@@ -39,6 +39,7 @@ function explain(access: InvitationAccessRecord): string {
 async function handOverCredentials(
 	host: InvitationHostDTO,
 	requestedLogin: string,
+	onRenamed: (login: string) => void,
 ): Promise<CreatedUserCredentialsDTO> {
 	let login = host.login;
 	const alias = requestedLogin.trim().toLowerCase();
@@ -46,6 +47,7 @@ async function handOverCredentials(
 		const renamed = await adminApi.updateUserLoginAlias(host.userId, { loginAlias: alias });
 		if (!renamed.item) throw new Error('El usuario de acceso no fue modificado.');
 		login = renamed.item.email;
+		onRenamed(login);
 	}
 	const reset = await adminApi.resetUserPassword(host.userId);
 	if (!reset.credentials) {
@@ -105,15 +107,19 @@ const InvitationAccessPanel: FC<Props> = ({ invitationId, archived }) => {
 				text: INVITATION_ACCESS_ACTION_COPY[pendingAction].success,
 			});
 			if (pendingAction === 'mark_paid' && host && handOver) {
+				let renamedTo = '';
 				try {
-					const issued = await handOverCredentials(host, newLogin);
-					setHost({ ...host, login: issued.email });
-					setNewLogin('');
+					const issued = await handOverCredentials(host, newLogin, (login) => {
+						renamedTo = login;
+						setHost({ ...host, login });
+						setNewLogin('');
+					});
 					setCredentials(issued);
 				} catch (error) {
+					const renamed = renamedTo ? ` El usuario de acceso ya es «${renamedTo}».` : '';
 					setFeedback({
 						kind: 'error',
-						text: `La invitación quedó pagada, pero no se generaron credenciales nuevas: ${toErrorMessage(error, 'error desconocido.')} Restablézcalas desde Usuarios.`,
+						text: `La invitación quedó pagada, pero no se generaron credenciales nuevas: ${toErrorMessage(error, 'error desconocido.')}${renamed} Restablézcalas desde Usuarios.`,
 					});
 				}
 			}

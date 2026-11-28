@@ -35,7 +35,10 @@ export const GET: APIRoute = async ({ request, params }) => {
 			findEventByInvitationIdService(invitationId),
 		]);
 		if (!item) throw new ApiError(404, 'not_found', 'La invitación no tiene estado de acceso.');
-		const host = event?.ownerUserId ? await findHostAccountAdmin(event.ownerUserId) : null;
+		// A missing or unreadable host account must not hide the payment controls.
+		const host = event?.ownerUserId
+			? await findHostAccountAdmin(event.ownerUserId).catch(() => null)
+			: null;
 		return jsonResponse({ item, host });
 	} catch (error) {
 		return errorResponse(error);

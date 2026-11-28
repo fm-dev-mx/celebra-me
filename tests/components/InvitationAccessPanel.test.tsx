@@ -144,4 +144,29 @@ describe('InvitationAccessPanel', () => {
 		expect(adminApi.resetUserPassword).toHaveBeenCalledWith('host-1');
 		expect(screen.getByDisplayValue('ana-y-luis')).toBeInTheDocument();
 	});
+
+	it('keeps the renamed login when the password reset fails', async () => {
+		getAccess.mockResolvedValue({
+			item: { ...paidVisible, paymentStatus: 'unpaid' as const },
+			host: { userId: 'host-1', login: 'ana', managed: true },
+		});
+		setAccess.mockResolvedValue({ ...paidVisible, version: 3 });
+		(adminApi.updateUserLoginAlias as jest.Mock).mockResolvedValue({
+			item: { email: 'ana-y-luis' },
+			outcome: 'applied',
+		});
+		(adminApi.resetUserPassword as jest.Mock).mockRejectedValue(new Error('Falló.'));
+
+		render(<InvitationAccessPanel invitationId="inv-1" archived={false} />);
+		fireEvent.click(await screen.findByRole('button', { name: 'Marcar como pagada' }));
+		const dialog = screen.getByRole('dialog');
+		fireEvent.change(within(dialog).getByLabelText('Nuevo usuario (opcional)'), {
+			target: { value: 'ana-y-luis' },
+		});
+		fireEvent.click(within(dialog).getByRole('button', { name: 'Marcar como pagada' }));
+
+		expect(
+			await screen.findByText(/El usuario de acceso ya es «ana-y-luis»/),
+		).toBeInTheDocument();
+	});
 });
