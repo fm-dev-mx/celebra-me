@@ -18,7 +18,10 @@ type SectionData<K extends keyof Sections> = NonNullable<Sections[K]>;
 type RenderableSectionKey = Extract<InvitationRenderPlanItem, { type: 'section' }>['section'];
 type InterludeBlock = Extract<InvitationRenderPlanItem, { type: 'interlude' }>;
 
-type LocationProps = SectionData<'location'> & {
+/** Dress-code content lives in its own section; the location section never receives it. */
+type DressCodeFields = 'indications' | 'indicationsHeading' | 'indicationsReference';
+
+type LocationProps = Omit<SectionData<'location'>, DressCodeFields> & {
 	nextSectionLink?: {
 		href: string;
 		label?: string;
@@ -28,6 +31,7 @@ type LocationProps = SectionData<'location'> & {
 export type DressCodeProps = {
 	heading?: string;
 	indications: NonNullable<SectionData<'location'>['indications']>;
+	reference?: SectionData<'location'>['indicationsReference'];
 };
 
 type GiftsProps = Omit<SectionData<'gifts'>, 'items'> & {
@@ -53,6 +57,8 @@ type PersonalizedAccessProps = {
 };
 
 const DEFAULT_DEMO_GUEST_CAP = 2;
+
+const DRESS_CODE_NAV_TARGET = { href: '#codigo-vestimenta', label: 'Código de vestimenta' };
 
 const SECTION_NAV_TARGETS: Partial<Record<ContentSectionKey, { href: string; label: string }>> = {
 	quote: { href: '#quote-section', label: 'Mensaje' },
@@ -301,23 +307,29 @@ function renderGiftsSection(
 	};
 }
 
-/** Present only when the invitation opts in with `dressCode` in its section order. */
+/** The only home of `location.indications`; the render plan places it after the location. */
 function renderDressCode(pageContext: InvitationPageContext): DescriptorData | null {
 	const location = pageContext.viewModel.sections.location;
 	if (!location?.indications?.length) return null;
 	return {
 		component: 'dress-code' as const,
-		props: { heading: location.indicationsHeading, indications: location.indications },
+		props: {
+			heading: location.indicationsHeading,
+			indications: location.indications,
+			reference: location.indicationsReference,
+		},
 	};
 }
 
-/** An opted-in invitation shows its indications in the dress-code section, not in location. */
-function withoutSeparatedDressCode(
-	pageContext: InvitationPageContext,
+function withoutDressCode(
 	location: SectionData<'location'>,
-): SectionData<'location'> {
-	if (!pageContext.viewModel.sectionOrder.includes('dressCode')) return location;
-	const { indications: _indications, indicationsHeading: _heading, ...rest } = location;
+): Omit<SectionData<'location'>, DressCodeFields> {
+	const {
+		indications: _indications,
+		indicationsHeading: _heading,
+		indicationsReference: _reference,
+		...rest
+	} = location;
 	return rest;
 }
 
@@ -380,7 +392,7 @@ function renderSection(
 				? {
 						component: 'location' as const,
 						props: {
-							...withoutSeparatedDressCode(pageContext, sections.location),
+							...withoutDressCode(sections.location),
 							nextSectionLink,
 						},
 					}
@@ -530,6 +542,9 @@ function findNextSectionLink(
 	const immediateNext = renderPlan[index + 1];
 	if (immediateNext?.type === 'interlude') {
 		return undefined;
+	}
+	if (immediateNext?.type === 'dress-code') {
+		return DRESS_CODE_NAV_TARGET;
 	}
 
 	for (let nextIndex = index + 1; nextIndex < renderPlan.length; nextIndex += 1) {

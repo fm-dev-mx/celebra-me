@@ -156,7 +156,7 @@ async function expectContentContainersToReflow(page: import('@playwright/test').
 			'.family__content',
 			'.event-location__intro',
 			'.event-location__card-wrapper',
-			'.event-location__indications-container',
+			'.dress-code__container',
 			'.itinerary__header',
 			'.itinerary__items',
 			'.gifts-section__header',

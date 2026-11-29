@@ -843,7 +843,6 @@ html:has(.event--renata.theme-preset--editorial) body {
 		--location-title-color: var(--renata-olive);
 		--location-hour-color: var(--renata-olive-deep);
 		--location-flourish-color: var(--renata-olive);
-		--location-indications-heading-color: var(--renata-olive);
 		--location-date-display: none;
 		--location-bg: var(--renata-cream);
 		--location-card-bg: var(--renata-cream);
@@ -854,16 +853,11 @@ html:has(.event--renata.theme-preset--editorial) body {
 		--location-stack-gap: clamp(3.25rem, 7vw, 4.75rem);
 		--location-padding-block: var(--renata-space-emphasis);
 		--location-plate-row: minmax(5.25rem, min(11vw, 9.5rem));
-		--location-indications-spacing: clamp(2rem, 4.5vw, 3rem);
-		--location-indications-panel-bg: transparent;
-		--location-indications-panel-border: none;
 		--location-copy-button-border: 1px solid rgb(var(--renata-silver-rgb) / 38%);
 		--location-copy-button-opacity: 70%;
 		--location-map-preview-copy-bg: transparent;
 		--location-map-preview-copy-border: transparent;
 		--location-address-font-size: var(--renata-body-size);
-		--location-indication-text-font-size: var(--renata-body-size);
-		--location-indications-heading-font-size: var(--renata-meta-size);
 		--location-title-font-size: var(--renata-meta-size);
 
 		overflow: hidden;
@@ -885,8 +879,7 @@ html:has(.event--renata.theme-preset--editorial) body {
 
 		.event-location__heading,
 		.event-location__lede,
-		.event-location__card,
-		.event-location__indications {
+		.event-location__card {
 			position: relative;
 			z-index: 1;
 		}

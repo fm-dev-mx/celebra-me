@@ -210,11 +210,6 @@
 	--location-title-font-size: 0.72rem;
 	--location-title-font-weight: 700;
 	--location-title-letter-spacing: 0.24em;
-	--location-indications-heading-color: rgb(var(--aithan-asphalt-rgb) / 72%);
-	--location-indications-heading-font-family: var(--font-label);
-	--location-indications-heading-font-size: 0.72rem;
-	--location-indications-heading-font-weight: 700;
-	--location-indications-heading-letter-spacing: 0.24em;
 	--location-flourish-color: var(--aithan-red);
 	--location-map-preview-line: rgb(var(--aithan-asphalt-rgb) / 14%);
 
@@ -242,17 +237,6 @@
 	}
 
 	// Pit boards: asphalt boards with a yellow ordinal (asphalt on yellow 12:1, paper on asphalt
-	// 17:1). The board declares its tokens on the list itself.
-	.event-location .event-location__indications[data-indications-style='numbered-board'] {
-		--location-board-bg: var(--aithan-asphalt);
-		--location-board-color: var(--aithan-paper);
-		--location-board-muted: rgb(var(--aithan-paper-rgb) / 84%);
-		--location-board-number-bg: var(--aithan-piston);
-		--location-board-number-color: var(--aithan-asphalt);
-		--location-board-icon-color: var(--aithan-piston);
-		--location-board-number-font: var(--font-display);
-		--location-board-radius: 0;
-	}
 
 	// Next-section button: the preset never defines the emphasis token, so it fell back to the
 	// base gold (2.6:1). Asphalt at rest, text red on hover/focus.

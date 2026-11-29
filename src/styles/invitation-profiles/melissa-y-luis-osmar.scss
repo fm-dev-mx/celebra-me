@@ -846,51 +846,6 @@
 		--location-copy-button-radius: 4px;
 		--location-copy-button-opacity: 90%;
 
-		// 5. Pliego de Consideraciones (Indications: sin tarjetas anidadas, pliego editorial limpio)
-		--location-indications-spacing: clamp(3rem, 6vw, 4.5rem);
-		--location-indications-container-max-width: 48rem;
-		--location-indications-panel-bg: transparent;
-		--location-indications-panel-border: none;
-		--location-indications-border-radius: 0;
-		--location-indications-panel-padding: 0;
-		--location-indications-heading-font-family: var(--font-display);
-		--location-indications-heading-font-size: clamp(1.75rem, 3vw, 2.25rem);
-		--location-indications-heading-font-weight: 400;
-		--location-indications-heading-letter-spacing: 0.03em;
-		--location-indications-heading-color: var(--melissa-cocoa);
-		--location-indications-heading-margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-
-		// Ítems de consideración: flotantes sobre la superficie de papel (cero cajas)
-		--location-indication-item-bg: transparent;
-		--location-indication-item-border: none;
-		--location-indication-item-radius: 0;
-		--location-indication-item-padding: 0;
-		--location-indication-item-gap: 1.15rem;
-		--location-indication-item-hover-bg: transparent;
-		--location-indication-item-hover-border-color: transparent;
-		--location-indication-item-hover-box-shadow: none;
-		--location-indication-item-hover-transform: none;
-
-		// Medallón circular discreto para iconos (DressCode / FlowerSeal)
-		--location-indication-icon-size: 2.5rem;
-		--location-indication-icon-bg: rgb(var(--melissa-pearl-rgb) / 90%);
-		--location-indication-icon-border: 1px solid rgb(var(--melissa-champagne-rgb) / 40%);
-		--location-indication-icon-radius: 50%;
-		--location-indication-icon-color: var(--melissa-aged-bronze);
-		--location-indication-icon-shadow: none;
-		--location-indication-icon-svg-size: 18px;
-		--location-indication-icon-svg-stroke: 1.2px;
-		--location-indication-icon-opacity: 100%;
-
-		// Tipografía de consideraciones
-		--location-indication-text-font-family: var(--font-ui);
-		--location-indication-text-font-size: 1.125rem;
-		--location-indication-text-line-height: 1.6;
-		--location-indication-text-letter-spacing: 0.01em;
-		--location-indication-text-color: var(--melissa-ink-soft);
-		--location-indication-strong-color: var(--melissa-cocoa);
-		--location-indication-strong-font-weight: 600;
-
 		.event-location__eyebrow {
 			font-family: var(--font-ui);
 			font-size: 0.875rem;
@@ -966,59 +921,6 @@
 		.event-location__card-map-preview-foot {
 			background: rgb(var(--melissa-pearl-rgb) / 95%);
 			border-top: 1px solid rgb(var(--melissa-champagne-rgb) / 22%);
-		}
-
-		.event-location__divider {
-			display: none;
-		}
-
-		// Pliego de consideraciones: sin contenedor tipo card ni ítems encasillados
-		.event-location__indications-container {
-			background: transparent;
-			border: none;
-			border-top: 1px solid rgb(var(--melissa-champagne-rgb) / 28%);
-			box-shadow: none;
-			padding-top: clamp(2.5rem, 5vw, 3.5rem);
-		}
-
-		.event-location__indications {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: clamp(1.5rem, 4vw, 3rem);
-		}
-
-		.event-location__indication-item {
-			background: transparent;
-			border: none;
-			padding: 0;
-			box-shadow: none;
-			transition: none;
-		}
-
-		.event-location__indication-title {
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-			margin-bottom: 0.35rem;
-			font: 500 0.875rem / 1.4 var(--font-ui);
-			letter-spacing: 0.16em;
-			color: var(--melissa-aged-bronze);
-			text-transform: uppercase;
-		}
-
-		.event-location__indication-number {
-			display: none;
-		}
-
-		.event-location__indication-text {
-			color: var(--melissa-ink-soft);
-		}
-
-		@media (width <= 44rem) {
-			.event-location__indications {
-				grid-template-columns: 1fr;
-				gap: 1.5rem;
-			}
 		}
 	}
 

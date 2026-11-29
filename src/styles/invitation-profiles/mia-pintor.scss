@@ -261,21 +261,15 @@
 	// RSVP shell is transparent by default; keep the sky paper instead of the global canvas.
 	--rsvp-shell-background: transparent;
 
-	// Location: sea-blue dates (5.2:1), calendar links in the accent, script band heading.
+	// Location: sea-blue dates (5.2:1), calendar links in the accent.
 	--location-date-color: var(--color-action-accent);
 	--location-calendar-link-color: var(--color-action-accent);
-	--location-band-heading-color: var(--color-text-primary);
 	--location-bg: var(--mia-paper-grain), var(--color-pearl-gray);
 	--location-intro-heading-font-family: var(--mia-heading-font);
 	--location-intro-heading-style: italic;
 	--location-intro-heading-size: clamp(2.4rem, 9vw, 3.75rem);
 	--location-intro-heading-font-synthesis: none;
 	--location-intro-heading-font-weight: 400;
-	--location-indications-heading-font-family: var(--mia-heading-font);
-	--location-indications-heading-style: italic;
-	--location-indications-heading-transform: none;
-	--location-indications-heading-letter-spacing: 0;
-	--location-indications-heading-font-weight: 400;
 
 	// Program ink, links, drawings and rules are declared by the variant on its own element, so
 	// they are set below on that element (`.event-location[data-variant='program-sheet']`), not
@@ -290,14 +284,6 @@
 	--location-program-links-align: auto;
 	--location-program-link-size: 1rem;
 	--location-program-link-tracking: 0.14em;
-	--location-enclosure-bg: var(--mia-paper-grain), rgb(251 253 254);
-	--location-enclosure-mask: var(--mia-deckle);
-	--location-enclosure-shadow: none;
-	--location-enclosure-edge-shadow: drop-shadow(0 1px 1px rgb(40 60 80 / 20%))
-		drop-shadow(0 8px 14px rgb(40 60 80 / 7%));
-	--location-enclosure-rule: rgb(138 154 168 / 55%);
-	--location-enclosure-muted: var(--mia-ink-muted);
-	--location-enclosure-swatch: rgb(169 210 238);
 
 	// Program entries: the venue leads (larger, heavier), the address follows in full ink, and
 	// the event label and the written hour sit smaller in muted ink; nothing under 1rem on phones.
@@ -313,13 +299,6 @@
 	--location-program-address-size: clamp(1.12rem, 2.1vw, 1.3rem);
 	--location-program-address-color: var(--color-text-primary);
 	--location-program-address-margin: 0.1rem 0 0.25rem;
-
-	// Details card: wider margins and short centered rules between the notes instead of
-	// full-width dividers, so it reads as a printed enclosure rather than a boxed list.
-	--location-enclosure-padding: clamp(2.75rem, 9vw, 3.75rem) clamp(2rem, 8vw, 4rem)
-		clamp(2.5rem, 8vw, 3.25rem);
-	--location-enclosure-note-rule-width: 3.5rem;
-	--location-enclosure-note-padding: 1.3rem;
 
 	// Itinerary (timeline-paper): the sheet lies flat and the ink keeps the browser's text
 	// rasterization. The SVG ink-bleed filter (a 0.3 px Gaussian blur merged over the glyphs), the

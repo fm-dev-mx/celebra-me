@@ -113,10 +113,6 @@
 	}
 
 	// Dress code and RSVP deadline on the light indications card: the shared ivory emphasis was
-	// written for a dark ground, so it fell to 1.04:1 here; burgundy reads at about 12:1.
-	.event-location {
-		--location-indication-strong-color: var(--color-velvet-burgundy);
-	}
 
 	// Phones: a smaller quote pill (its position lives in the preset shell).
 	@media (width <= 600px) {

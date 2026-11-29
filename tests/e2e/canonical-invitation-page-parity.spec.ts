@@ -192,16 +192,31 @@ test.describe('Canonical invitation complete-page visual parity', () => {
 				if (definition) {
 					const publishedContent = definition.buildPublishedContent(
 						buildSemanticAssetMap(definition),
-					) as { sectionOrder?: unknown };
+					) as {
+						sectionOrder?: unknown;
+						location?: { indications?: unknown[] };
+					};
 					const expectedSectionOrder = Array.isArray(publishedContent.sectionOrder)
 						? publishedContent.sectionOrder.map((section) =>
 								String(
 									section === 'personalizedAccess'
 										? 'personalized-access'
-										: section,
+										: section === 'dressCode'
+											? 'dress-code'
+											: section,
 								),
 							)
 						: [];
+					// Indications render only through the standalone dress-code section, which the
+					// render plan inserts right after location when the order does not name it.
+					const locationIndex = expectedSectionOrder.indexOf('location');
+					if (
+						locationIndex !== -1 &&
+						!expectedSectionOrder.includes('dress-code') &&
+						publishedContent.location?.indications?.length
+					) {
+						expectedSectionOrder.splice(locationIndex + 1, 0, 'dress-code');
+					}
 					const actualSectionOrder = await page
 						.locator('.invitation-section-wrapper[data-section-kind]')
 						.evaluateAll((sections) =>

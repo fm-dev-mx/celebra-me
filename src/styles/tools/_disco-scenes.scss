@@ -156,58 +156,6 @@
 		0 0 / 200% 100%;
 }
 
-// Dress-code pass. Include on an `.event-location__enclosure`: a foil strip runs along its top
-// edge, a sequin dress beside a dinner jacket opens the dress-code note, and the swatch reads as a
-// sequin.
-@mixin dress-pass($glow-rgb: var(--color-rose-glow-rgb)) {
-	position: relative;
-	overflow: hidden;
-
-	&::before {
-		@include foil-strip($glow-rgb);
-
-		position: absolute;
-		inset: 0 0 auto;
-		display: block;
-		height: 0.45rem;
-		clip-path: none;
-		content: '';
-		pointer-events: none;
-	}
-
-	.event-location__enclosure-note:first-of-type .event-location__enclosure-title::before {
-		display: block;
-		width: 5.6rem;
-		height: 4.05rem;
-		margin: 0 auto 0.7rem;
-		background: disco.$glam-attire center / contain no-repeat;
-		filter: drop-shadow(0 0 0.4rem rgb($glow-rgb / 85%))
-			drop-shadow(0 0 1.1rem rgb($glow-rgb / 45%));
-		content: '';
-	}
-
-	.event-location__enclosure-swatch {
-		background-image:
-			radial-gradient(circle at 30% 30%, rgb(255 255 255 / 70%) 0 12%, transparent 30%),
-			radial-gradient(circle, rgb(255 255 255 / 25%) 0 1px, transparent 1.5px);
-		background-size:
-			100% 100%,
-			0.35rem 0.35rem;
-	}
-
-	@include motion.motion-safe {
-		&::before {
-			animation: disco-foil-sheen 5s ease-in-out infinite alternate;
-		}
-	}
-
-	@keyframes disco-foil-sheen {
-		to {
-			background-position-x: 100%;
-		}
-	}
-}
-
 // Night program. Include on an `.itinerary`: the timeline becomes the set list of a disco night.
 // Two stage lights swing across the ground, the title is a neon sign, a mirror ball comes down
 // over a neon thread that pays out with the scroll, and every act is a dark glass card that

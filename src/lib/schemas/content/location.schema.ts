@@ -86,8 +86,8 @@ const locationBaseSchema = z.object({
 	ornament: AssetSchema.optional(),
 	indicationsHeading: z.string().default(''),
 	/**
-	 * Reference picture for the indications (a dress-code moodboard): a button on the enclosure
-	 * card opens it full screen. Rendered only by `indicationsLayout: 'enclosure'`.
+	 * Reference picture for the indications (a dress-code moodboard): a button in the standalone
+	 * dress-code section opens it full screen.
 	 */
 	indicationsReference: z
 		.object({

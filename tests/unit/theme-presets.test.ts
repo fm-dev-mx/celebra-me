@@ -212,7 +212,6 @@ describe('Angelic presence section coverage', () => {
 		expect(angelicContent).toContain('--location-card-bg');
 		expect(angelicContent).toContain('--location-image-aspect-ratio');
 		expect(angelicContent).toContain('--location-nav-bg');
-		expect(angelicContent).toContain('--location-indications-grid-template');
 	});
 
 	it('styles interludes through the base interlude contract', () => {
@@ -311,7 +310,6 @@ describe('Celestial blue section coverage', () => {
 		expect(celestialContent).toContain('--location-card-bg');
 		expect(celestialContent).toContain('--location-image-aspect-ratio');
 		expect(celestialContent).toContain('--location-nav-bg');
-		expect(celestialContent).toContain('--location-indications-grid-template');
 	});
 
 	it('styles interludes through the base interlude contract', () => {
@@ -389,7 +387,6 @@ describe('Enchanted rose section coverage', () => {
 		expect(enchantedContent).toContain('--location-card-bg');
 		expect(enchantedContent).toContain('--location-image-aspect-ratio');
 		expect(enchantedContent).toContain('--location-nav-bg');
-		expect(enchantedContent).toContain('--location-indications-grid-template');
 	});
 
 	it('styles interludes through the base interlude contract', () => {
@@ -482,7 +479,6 @@ describe('Storybook lilac theme isolation', () => {
 		expectInterludeContract(storybookContent);
 		expectFamilyContract(storybookContent);
 		expect(storybookContent).toContain('--location-bg');
-		expect(storybookContent).toContain('--location-indications-grid-template');
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
@@ -559,7 +555,6 @@ describe('Sage champagne theme isolation', () => {
 		expectInterludeContract(sageContent);
 		expectFamilyContract(sageContent);
 		expect(sageContent).toContain('--location-bg');
-		expect(sageContent).toContain('--location-indications-grid-template');
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
@@ -649,7 +644,6 @@ describe('Storybook emerald theme isolation', () => {
 		expectInterludeContract(emeraldContent);
 		expectFamilyContract(emeraldContent);
 		expect(emeraldContent).toContain('--location-bg');
-		expect(emeraldContent).toContain('--location-indications-grid-template');
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
@@ -716,7 +710,6 @@ describe('Storybook blush theme isolation', () => {
 		expectInterludeContract(blushContent);
 		expectFamilyContract(blushContent);
 		expect(blushContent).toContain('--location-bg');
-		expect(blushContent).toContain('--location-indications-grid-template');
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {

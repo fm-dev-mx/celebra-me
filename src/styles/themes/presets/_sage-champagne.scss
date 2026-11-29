@@ -445,10 +445,6 @@
 	// ---------------------------------------------------------------------
 	--location-bg-fallback: var(--sage-paper);
 	--location-text-color: var(--color-forest-ink);
-	--location-enclosure-swatch: var(--color-sage);
-	--location-enclosure-ink: var(--color-forest-ink);
-	--location-enclosure-muted: var(--color-forest-ink-soft);
-	--location-enclosure-rule: rgb(var(--color-champagne-rgb) / 50%);
 	--location-padding-block-fallback: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 8vh, 6rem);
 	--location-padding-inline: clamp(1rem, 4vw, 1.5rem);
 	--location-card-bg-fallback: var(--color-cream);
@@ -473,15 +469,6 @@
 	--location-nav-hover-bg: var(--color-forest-ink);
 	--location-nav-hover-color: var(--color-cream);
 	--location-nav-hover-border-color: var(--color-forest-ink);
-	--location-indications-grid-template: repeat(2, minmax(0, 1fr));
-	--location-indications-heading-color-fallback: var(--color-forest-ink-soft);
-	--location-indication-item-bg: var(--color-cream);
-	--location-indication-item-border: 1px solid rgb(var(--color-champagne-rgb) / 26%);
-	--location-indication-item-radius: 2px;
-	--location-indication-item-reserved-border-color: rgb(var(--color-sage-rgb) / 70%);
-	--location-indication-icon-color-fallback: var(--color-champagne-ink);
-	--location-indication-text-color-fallback: var(--color-forest-ink);
-	--location-indication-strong-color: var(--color-champagne-ink);
 
 	// ---------------------------------------------------------------------
 	// Personalized access and reply card: a cream card on sage mist.

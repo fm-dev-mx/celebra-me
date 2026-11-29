@@ -174,8 +174,8 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			component: 'location',
 			props: {
 				nextSectionLink: {
-					href: '#itinerary',
-					label: 'Itinerario',
+					href: '#codigo-vestimenta',
+					label: 'Código de vestimenta',
 				},
 			},
 		});
@@ -187,6 +187,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			id: 'event-demos/xv/demo-xv-jewelry-box',
 			data: {
 				...fixture,
+				location: { ...fixture.location, indications: [] },
 				interludes: [
 					...fixture.interludes,
 					{
@@ -414,6 +415,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			'family',
 			'interlude',
 			'location',
+			'dress-code',
 			'itinerary',
 			'gallery',
 			'interlude',

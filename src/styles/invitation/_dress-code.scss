@@ -1,4 +1,4 @@
-/* Dress-code section — the opt-in standalone home of location.indications.
+/* Dress-code section — the only home of location.indications.
  *
  * Base layout only; every visual value is a public `--dress-code-*` token so presets and
  * profiles skin it without layout overrides.
@@ -9,12 +9,17 @@
 	--dress-code-color: var(--color-text-primary);
 	--dress-code-muted: var(--color-text-secondary, var(--color-text-primary));
 	--dress-code-accent: var(--color-action-accent);
+
+	// Heading and label ink: the theme text by default, so pale accents never carry text.
+	--dress-code-ink: var(--color-text-primary);
 	--dress-code-heading-font: var(--font-display);
 	--dress-code-heading-size: clamp(2.25rem, 9vw, 3.25rem);
 	--dress-code-title-font: var(--font-body);
 	--dress-code-title-size: 0.85rem;
 	--dress-code-text-size: clamp(1rem, 3.8vw, 1.15rem);
 	--dress-code-gap: 1.75rem;
+	--dress-code-art: none;
+	--dress-code-art-space: 0;
 
 	display: grid;
 	place-items: center;
@@ -29,6 +34,10 @@
 	display: grid;
 	gap: var(--dress-code-gap);
 	width: min(100%, 32rem);
+
+	// Optional drawing above the heading: a background shorthand plus the room it needs.
+	padding-top: var(--dress-code-art-space);
+	background: var(--dress-code-art);
 }
 
 .dress-code__heading {
@@ -37,7 +46,7 @@
 	font-size: var(--dress-code-heading-size);
 	font-weight: 400;
 	line-height: 1.1;
-	color: var(--dress-code-accent);
+	color: var(--dress-code-ink);
 }
 
 .dress-code__items {
@@ -65,7 +74,7 @@
 	font-size: var(--dress-code-title-size);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
-	color: var(--dress-code-accent);
+	color: var(--dress-code-ink);
 }
 
 .dress-code__text {
@@ -74,4 +83,102 @@
 	font-size: var(--dress-code-text-size);
 	line-height: 1.6;
 	color: var(--dress-code-muted);
+}
+
+// Opens the reference picture (`location.indicationsReference`).
+// Tokens: --dress-code-reference-{bg,ink,border,backdrop} and
+// --dress-code-reference-trigger-{border,ink,bg}
+.dress-code__reference-trigger {
+	justify-self: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem;
+	border: 1px solid var(--dress-code-reference-trigger-border, currentcolor);
+	border-radius: var(--radius-pill, 999px);
+	font-family: var(--font-label, var(--font-body));
+	font-size: var(--dress-code-text-size);
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.14em;
+	color: var(--dress-code-reference-trigger-ink, var(--dress-code-accent));
+	cursor: pointer;
+	background: var(--dress-code-reference-trigger-bg, transparent);
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+.dress-code__reference-dialog {
+	flex-direction: column;
+	gap: 0.85rem;
+	align-items: center;
+	width: min(100vw - 1.5rem, 34rem);
+	max-width: none;
+	max-height: calc(100dvh - 1.5rem);
+	margin: auto;
+	padding: 0.85rem;
+	border: 1px solid var(--dress-code-reference-border, rgb(16 24 32 / 18%));
+	border-radius: var(--radius-lg, 0.75rem);
+	color: var(--dress-code-reference-ink, var(--color-text-primary));
+	background: var(--dress-code-reference-bg, var(--color-surface-primary));
+
+	&[open] {
+		display: flex;
+	}
+
+	&::backdrop {
+		background: var(--dress-code-reference-backdrop, rgb(0 0 0 / 78%));
+	}
+}
+
+.dress-code__reference-figure {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	align-items: center;
+	min-height: 0;
+	margin: 0;
+}
+
+.dress-code__reference-image {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	max-height: calc(100dvh - 11rem);
+	border-radius: var(--radius-sm, 0.4rem);
+	object-fit: contain;
+}
+
+.dress-code__reference-note {
+	font-family: var(--font-body);
+	font-size: var(--dress-code-text-size);
+	font-style: italic;
+	line-height: 1.4;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.dress-code__reference-close {
+	flex: none;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.5rem;
+	border: 1px solid currentcolor;
+	border-radius: var(--radius-pill, 999px);
+	font-family: var(--font-label, var(--font-body));
+	font-size: var(--dress-code-text-size);
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.14em;
+	color: inherit;
+	cursor: pointer;
+	background: transparent;
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+html:has(.dress-code__reference-dialog[open]) {
+	overflow: hidden;
 }

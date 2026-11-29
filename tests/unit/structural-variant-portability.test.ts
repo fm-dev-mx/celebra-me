@@ -719,11 +719,9 @@ describe('registry-driven canonical variant portability', () => {
 		expect(stackedPlates).toContain('@include plates.venue-plates');
 		expect(nightRoute).toContain('@include plates.venue-plates');
 		expect(venuePlates).toContain('.event-location__intro');
-		expect(venuePlates).toContain('.event-location__indications-container');
 		expect(venuePlates).toContain('--location-plate-row');
 		expect(venuePlates).toContain('--location-place-letter-spacing');
 		expect(venuePlates).toContain('--location-copy-button-radius');
-		expect(venuePlates).toContain('--location-indication-icon-svg-size');
 		expect(combined).toContain(".family[data-variant='split-groups']");
 		expect(combined).toContain(".family[data-variant='asymmetric-groups']");
 		expect(combined).toContain(".gallery-section[data-variant='feature-stack']");

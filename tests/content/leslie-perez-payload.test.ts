@@ -195,6 +195,7 @@ describe('Leslie Perez provision contract', () => {
 			'countdown',
 			'quote',
 			'location',
+			'dress-code',
 			'interlude-after-location',
 			'itinerary',
 			'gallery',
