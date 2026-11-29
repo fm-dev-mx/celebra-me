@@ -5,6 +5,7 @@ import {
 	buildSectionBundleUrlMap,
 	buildInvitationFeatureUrlMap,
 	resolveInvitationCssLoadPlan as resolveInvitationCssLoadPlanFromMaps,
+	resolveSectionBaseCssUrls as resolveSectionBaseCssUrlsFromMap,
 	type InvitationCssLoadItem,
 	type InvitationCssResolverInput,
 } from '@/lib/invitation/section-css-resolver-map';
@@ -50,6 +51,10 @@ if (import.meta.env.DEV) {
 			);
 		}
 	}
+}
+
+export function resolveSectionBaseCssUrls(input: InvitationCssResolverInput): string[] {
+	return resolveSectionBaseCssUrlsFromMap(sectionVariantUrlMap, input);
 }
 
 export function resolveInvitationCssLoadPlan(

@@ -8,7 +8,10 @@ import { buildDraftPreviewPageContext } from '@/lib/invitation/draft-preview-hel
 import { computeEffectiveContent } from '@/lib/intake/services/merge-content.service';
 import { resolveAssetSlug } from '@/lib/assets/asset-slug';
 import type { InvitationPageContext } from '@/lib/invitation/page-data';
-import { buildInvitationHeadLinks } from '@/lib/invitation/invitation-head-links';
+import {
+	buildInvitationHeadLinks,
+	buildInvitationSectionBaseHrefs,
+} from '@/lib/invitation/invitation-head-links';
 
 import DashboardLayout from '@/layouts/DashboardLayout.astro';
 import Layout from '@/layouts/Layout.astro';
@@ -203,6 +206,7 @@ const headLinks = pageCtx
 			</div>
 
 <style is:inline lang="scss" set:html={pageCtx.wrapper.scopedStyles} />
+			{buildInvitationSectionBaseHrefs(pageCtx).map((href) => <link rel="stylesheet" href={href} />)}
 			<div class={pageCtx.wrapper.className} {...wrapperDataAttributes}>
 				<InvitationPageScripts />
 				{revealState !== 'internal' && (

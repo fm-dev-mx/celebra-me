@@ -206,6 +206,47 @@ function resolveSectionVariantLoadItems(
 	});
 }
 
+/**
+ * Section base sheets that carry CSS rules, in the order `themes/sections` forwarded them. Each one
+ * loads only when the page has its section.
+ */
+const SECTION_BASE_SHEETS: ReadonlyArray<{
+	section: CanonicalVariantSection;
+	/** Set when the sheet belongs to one variant of the section. */
+	variant?: string;
+	canonicalPath: string;
+}> = [
+	{ section: 'gallery', canonicalPath: 'src/styles/themes/sections/gallery/_base.scss' },
+	{ section: 'hero', canonicalPath: 'src/styles/themes/sections/hero/_base.scss' },
+	{
+		section: 'personalizedAccess',
+		canonicalPath: 'src/styles/themes/sections/personalized-access/_base.scss',
+	},
+	{
+		section: 'personalizedAccess',
+		variant: 'ornamented',
+		canonicalPath: 'src/styles/themes/sections/personalized-access/_ornamented.scss',
+	},
+	{ section: 'rsvp', canonicalPath: 'src/styles/themes/sections/rsvp/_base.scss' },
+];
+
+/**
+ * Base sheets of the sections on the page. They stay out of the head load plan: they must cascade
+ * after the preset and variant sheets, so the routes link them at the start of the body.
+ */
+export function resolveSectionBaseCssUrls(
+	sectionUrlMap: SectionUrlMap,
+	input: InvitationCssResolverInput,
+): string[] {
+	return SECTION_BASE_SHEETS.flatMap(({ section, variant, canonicalPath }) => {
+		const selected = input.sectionVariants?.[section];
+		if (!selected || (variant && selected !== variant)) return [];
+		const href = sectionUrlMap.__canonicalPaths?.[canonicalPath];
+		if (!href) throw new Error(`Missing CSS delivery for ${section} base: ${canonicalPath}`);
+		return [href];
+	});
+}
+
 /** The footer has no registry entry: its non-standard variants own `footer/_<variant>.scss`. */
 function resolveFooterVariantLoadItem(
 	sectionUrlMap: SectionUrlMap,

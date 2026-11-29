@@ -28,7 +28,10 @@ import InvitationRevealEntry from '@/components/invitation/InvitationRevealEntry
 import InvitationPageScripts from '@/components/invitation/InvitationPageScripts.astro';
 import type { InvitationGuestContext } from '@/lib/invitation/page-data';
 import type { InvitationViewModel } from '@/lib/adapters/types';
-import { buildInvitationHeadLinks } from '@/lib/invitation/invitation-head-links';
+import {
+	buildInvitationHeadLinks,
+	buildInvitationSectionBaseHrefs,
+} from '@/lib/invitation/invitation-head-links';
 import { buildHeroImagePreloads } from '@/lib/invitation/hero-image-preload';
 import InvitationError from '@/components/invitation/InvitationError.astro';
 import InvitationUnavailable from '@/components/invitation/InvitationUnavailable.astro';
@@ -299,6 +302,8 @@ const storedRevealInlineScript = `(function() {
 					</style>
 				)
 			}
+			{/* Section base sheets: blocking, and after the head sheets so the cascade keeps its order. */}
+			{buildInvitationSectionBaseHrefs(page).map((href) => <link rel="stylesheet" href={href} />)}
 			<div class={page.wrapper.className} {...wrapperDataAttributes} data-screenshot="invitation-root">
 				{previewMode && <PreviewBanner />}
 				{
