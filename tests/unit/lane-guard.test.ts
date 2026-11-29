@@ -58,17 +58,34 @@ describe('lane guard', () => {
 		expect(result.stderr).toContain('lane: unknown');
 	});
 
-	it.each(['f13-suelto'])('refuses the unlisted %s checkout', (segment) => {
+	it.each([
+		'f13-suelto',
+		'f06-landing',
+		'agente-claude',
+		'claude',
+		'claude/T12',
+		'codex/sin-tarea',
+		'otro/T12-x',
+	])('refuses the unlisted or retired %s checkout', (segment) => {
 		const result = runGuard(createCheckout(segment));
 		expect(result.status).toBe(1);
 		expect(result.stderr).toContain('lane: unknown');
 		expect(result.stderr).not.toContain(`${segment} (`);
 	});
 
-	it('accepts a canonical lane on a task branch', () => {
-		const checkout = createCheckout('f06-landing');
+	it('accepts a fixed lane on a task branch', () => {
+		const checkout = createCheckout('f11-preview');
 		expect(runGuard(checkout).status).toBe(0);
 	});
+
+	it.each(['prod-release', 'claude/T1554-vista-mapa', 'codex/revision-T1554'])(
+		'accepts the %s lane, for sessions and for commits',
+		(segment) => {
+			const checkout = createCheckout(segment);
+			expect(runGuard(checkout).status).toBe(0);
+			expect(runGuard(checkout, true).status).toBe(0);
+		},
+	);
 
 	it('refuses commits on develop from an external lane', () => {
 		const checkout = createCheckout('f12-release');
@@ -81,7 +98,7 @@ describe('lane guard', () => {
 
 	it('inspects the checkout even when a hook passes inherited Git location variables', () => {
 		const integration = createCheckout(null);
-		const lane = createCheckout('f06-landing');
+		const lane = createCheckout('claude/T12-x');
 		// Without the scrub, GIT_DIR would report Integration's develop and refuse the commit.
 		const result = runCommand(process.execPath, [GUARD_PATH, '--commit'], {
 			cwd: lane,
