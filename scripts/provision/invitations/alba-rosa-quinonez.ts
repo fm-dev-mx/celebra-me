@@ -132,6 +132,7 @@ export function buildAlbaPublishedContent(
 		sectionOrder: [
 			'countdown',
 			'location',
+			'dressCode',
 			'gallery',
 			'gifts',
 			'personalizedAccess',

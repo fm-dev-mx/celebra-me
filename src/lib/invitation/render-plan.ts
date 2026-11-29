@@ -82,8 +82,8 @@ function interludeToRenderItem(
 
 /**
  * The dress code is always its own section. An invitation may place `dressCode` anywhere in its
- * section order; without it, the section follows the location directly, ahead of any interlude
- * authored after the location.
+ * section order; without it, the section follows the location directly. Whenever it follows the
+ * location directly, it stays ahead of any interlude authored after the location.
  */
 function withDressCode(viewModel: InvitationViewModel): {
 	order: InvitationViewModel['sectionOrder'];
@@ -91,12 +91,12 @@ function withDressCode(viewModel: InvitationViewModel): {
 } {
 	const order = viewModel.sectionOrder;
 	const locationIndex = order.indexOf('location');
-	if (
-		order.includes('dressCode') ||
-		locationIndex === -1 ||
-		!viewModel.sections.location?.indications?.length
-	) {
+	const hasDressCode = Boolean(viewModel.sections.location?.indications?.length);
+	if (locationIndex === -1 || !hasDressCode) {
 		return { order, followsLocation: false };
+	}
+	if (order.includes('dressCode')) {
+		return { order, followsLocation: order[locationIndex + 1] === 'dressCode' };
 	}
 	return {
 		order: [
@@ -137,11 +137,10 @@ export function buildInvitationRenderPlan(
 			});
 		}
 		if (followsLocation && section === 'location') continue;
-		appendInterludes(
-			items,
-			viewModel,
-			followsLocation && section === 'dressCode' ? 'location' : section,
-		);
+		if (followsLocation && section === 'dressCode') {
+			appendInterludes(items, viewModel, 'location');
+		}
+		appendInterludes(items, viewModel, section);
 	}
 
 	return items;

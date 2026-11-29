@@ -123,6 +123,7 @@ export interface VenueBase {
 	city?: string;
 	date: string;
 	time: string;
+	durationMinutes?: number;
 	mapUrl?: string;
 	appleMapsUrl?: string;
 	googleMapsUrl?: string;
@@ -391,6 +392,7 @@ export interface InvitationViewModel {
 			variant: ItineraryVariant;
 			closingNote?: string;
 			scene?: ItineraryScene;
+			timeFormat?: '12h' | '12h-es';
 		};
 		rsvp?: {
 			eventSlug: string;
@@ -449,6 +451,8 @@ export interface InvitationViewModel {
 			presentation: GiftsPresentation;
 			items: GiftItem[];
 			variant: GiftsVariant;
+			/** Closing note printed below the gift cards. */
+			note?: string;
 		};
 		thankYou?: {
 			message: string;

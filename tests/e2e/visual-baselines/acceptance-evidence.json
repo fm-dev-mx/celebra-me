@@ -1,0 +1,25 @@
+{
+    "referenceSha": "7ee6b5c7d1c29312a0f2427ab7e8d0939fc1fb9d",
+    "acceptedAt": "2026-11-24T00:25:27.062Z",
+    "matrixHash": "7f0b37f16e877c178860187e2211460f124703eae395aed58f8d7318a8894c52",
+    "candidateManifestSha256": "94fa2d968f442a86e5d29d3c050b484669d7b75ae51d6b49e612eaff2f9a59df",
+    "acceptedManifestSha256": "3bfa48c797f73ea16ca20ed742dd073a4a3afff508ab8e5f0adee044044aee76",
+    "reviewedPaths": [
+        "pages/invitation-xv-maripau-charles-mobile.png",
+        "pages/invitation-xv-maripau-charles-desktop.png"
+    ],
+    "items": [
+        {
+            "file": "pages/invitation-xv-maripau-charles-mobile.png",
+            "status": "new",
+            "sha256": "717cac5cad76424912b9ccb4fd2748d342c71223c6752e19cbfd0db6c87f3671"
+        },
+        {
+            "file": "pages/invitation-xv-maripau-charles-desktop.png",
+            "status": "new",
+            "sha256": "2eeba3a3a468a2ddd03baa0e2f3aad45bf6a4ec80098612b345b80853501c060"
+        }
+    ],
+    "renderNoise": 135,
+    "removed": []
+}

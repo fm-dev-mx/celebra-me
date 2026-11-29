@@ -18,6 +18,7 @@ import { invitationProvenanceReference } from '@/lib/invitation/preview/provenan
 import { buildPageContextFromViewModel, prepareInvitationPageContext } from '@/lib/invitation/page-data';
 import { resolveRoutePersonalization } from '@/lib/invitation/route-personalization';
 import Layout from '@/layouts/Layout.astro';
+import { buildStoredRevealFreshExpression } from '@/lib/invitation/reveal-manager';
 import '@/styles/invitation.scss';
 import Footer from '@/components/invitation/Footer.astro';
 import Hero from '@/components/invitation/Hero.astro';
@@ -38,6 +39,7 @@ import { getDemoRouteSlug } from '@/lib/invitation/demo-routes';
 import { getDemoMetadata } from '@/lib/seo/demo-metadata';
 import { safeErr } from '@/lib/server/safe-error';
 import { keepsLegacyRsvpDefaults } from '@/lib/invitation/legacy-rsvp-defaults';
+import { loadPublicRsvpWindow } from '@/lib/rsvp/services/rsvp-deadline.service';
 
 const slug = Astro.params.slug!;
 const eventType = Astro.params.eventType!;
@@ -155,6 +157,15 @@ try {
 					eventType: routeEventType,
 					screenshotMode,
 				});
+				if (!viewModel.isDemo) {
+					// A deadline lookup failure must not take the invitation down.
+					try {
+						const rsvpWindow = await loadPublicRsvpWindow(slug);
+						if (rsvpWindow) page.rsvpWindow = rsvpWindow;
+					} catch (error) {
+						console.error(`[PublicRoute] RSVP deadline lookup failed slug="${slug}":`, safeErr(error));
+					}
+				}
 			}
 		}
 	}
@@ -201,6 +212,8 @@ const wrapperDataAttributes = page
 	? {
 			...page.wrapper.dataAttributes,
 			...(skipEnvelope ? { 'data-reveal-state': 'revealed' } : {}),
+			// A still frame cannot show a scroll-driven scene, so captures get its static layout.
+			...(animationsOff ? { 'data-scroll-scenes': 'static' } : {}),
 			...(contentSource ? { 'data-content-source': contentSource } : {}),
 			...(contentSource === 'published' && contentVersion !== null
 				? { 'data-content-version': String(contentVersion) }
@@ -219,6 +232,31 @@ const isDemoConversion = demoConversion !== undefined;
 
 // Unpaid client invitation: preview banner and image copy friction.
 const previewMode = accessMode === 'preview' && Boolean(page);
+
+// Runs before the reveal component: a guest who opened the gate recently lands on the open page.
+const storedRevealFresh = buildStoredRevealFreshExpression('window.localStorage.getItem(key)');
+const storedRevealInlineScript = `(function() {
+								try {
+									const script = document.currentScript;
+									const wrapper = script ? script.closest('.event-theme-wrapper') : null;
+									if (!wrapper) return;
+									const slug = wrapper.getAttribute('data-event-slug');
+									if (!slug) return;
+									const key = 'envelope-opened-' + slug;
+									const isDemo = wrapper.getAttribute('data-is-demo') === 'true';
+									const force = new URLSearchParams(window.location.search).get('forceEnvelope') === 'true';
+									if (!isDemo && !force && ${storedRevealFresh}) {
+										wrapper.setAttribute('data-reveal-state', 'revealed');
+										const envelope = wrapper.querySelector('ds-envelope-reveal');
+										if (envelope) {
+											envelope.hidden = true;
+										}
+										document.documentElement.classList.remove('envelope-open');
+									}
+								} catch {
+									// Ignore localStorage access errors
+								}
+							})();`;
 
 ---
 
@@ -241,6 +279,7 @@ const previewMode = accessMode === 'preview' && Boolean(page);
 			themeMode="dark"
 			headLinks={headLinks}
 		>
+			<meta slot="head" name="color-scheme" content="light only" />
 			<InvitationDeferredCssPromotion
 				slot="head"
 				eventSlug={slug}
@@ -280,30 +319,7 @@ const previewMode = accessMode === 'preview' && Boolean(page);
 				<InvitationPageScripts />
 				{
 					!skipEnvelope && page.envelope && page.envelope.revealVariant !== 'editorial-cover' && (
-						<script is:inline>
-							(function() {
-								try {
-									const script = document.currentScript;
-									const wrapper = script ? script.closest('.event-theme-wrapper') : null;
-									if (!wrapper) return;
-									const slug = wrapper.getAttribute('data-event-slug');
-									if (!slug) return;
-									const key = 'envelope-opened-' + slug;
-									const isDemo = wrapper.getAttribute('data-is-demo') === 'true';
-									const force = new URLSearchParams(window.location.search).get('forceEnvelope') === 'true';
-									if (!isDemo && !force && window.localStorage.getItem(key) === 'true') {
-										wrapper.setAttribute('data-reveal-state', 'revealed');
-										const envelope = wrapper.querySelector('ds-envelope-reveal');
-										if (envelope) {
-											envelope.hidden = true;
-										}
-										document.documentElement.classList.remove('envelope-open');
-									}
-								} catch {
-									// Ignore localStorage access errors
-								}
-							})();
-						</script>
+						<script is:inline set:html={storedRevealInlineScript} />
 					)
 				}
 
@@ -357,7 +373,7 @@ const previewMode = accessMode === 'preview' && Boolean(page);
 								class={isDemoConversion ? 'demo-conversion-farewell' : undefined}
 								eventSlug={page.viewModel.id}
 								showEnvelope={page.wrapper.showEnvelope}
-								variant="standard"
+								variant={page.viewModel.composition?.footerVariant ?? 'standard'}
 								closingPhrase={page.footerClosingPhrase}
 								showFooterBranding={page.viewModel.brandingVisibility.showFooterBranding && !isDemoConversion}
 								showContactCta={page.viewModel.brandingVisibility.showContactCta && !isDemoConversion}

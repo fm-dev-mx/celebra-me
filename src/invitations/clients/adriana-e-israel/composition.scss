@@ -1,0 +1,600 @@
+@use '../../../styles/fonts/cormorant-garamond';
+@use '../../../styles/tools/motion';
+@use '../../../styles/tools/night-stationery-variants' as stationery;
+@use '../../../styles/tools/indigo-stationery-gifts';
+@use '../../../styles/tools/indigo-stationery-register';
+@use '../../../styles/tools/indigo-stationery-scenes';
+@use '../../../styles/tools/pinned-program-dress-code';
+
+// Adriana e Israel: every section renders through a shared variant (hero veiled-arch, reveal
+// silver-thread, quote veiled-photo, family framed-groups, location pinned-program, gifts
+// framed-card, personalized-access framed-pass, rsvp framed-register, footer framed-closing). The
+// client keeps only its palette, art and strings, set as tokens in the profile. The variants
+// expect Cormorant Garamond, loaded here.
+
+// Family: an editorial, left-aligned page. The heading and its champagne sprig hang on the left
+// margin; each group stands on a silver hairline at its left edge, the script title a step above
+// its names. From 62rem the heading takes a narrow left column and the groups the wider right
+// one, so the block reads across the screen instead of down a centered axis.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding .family[data-variant='framed-groups'] {
+	--framed-groups-title-size: clamp(2rem, 1.3rem + 3.2vw, 3.5rem);
+
+	// The names are what the guest reads, so they outweigh the script titles above them.
+	--framed-groups-group-title-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem);
+	--framed-groups-name-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.65rem);
+
+	@include stationery.margin-family(
+		rgb(var(--indigo-silver-rgb) / 70%),
+		var(--indigo-indigo),
+		var(--indigo-indigo-deep)
+	);
+
+	// The block sits above the optical centre, and the groups step in from the title's edge.
+	.family__container {
+		padding-block-end: clamp(3rem, 12svh, 7rem);
+	}
+
+	.family__groups {
+		row-gap: clamp(1.5rem, 4svh, 2.5rem);
+		padding-inline-start: clamp(0.75rem, 3vw, 2rem);
+	}
+}
+
+// Cover and quote: shared indigo stationery scenes.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	@include indigo-stationery-scenes.veiled-arch-hero;
+	@include indigo-stationery-scenes.veiled-photo-quote;
+}
+
+// Reveal: under the monogram the guest's name leads; the small lines step back to light ivory.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.envelope-wrapper[data-variant='silver-thread'] {
+	// The action line sits closer to the monogram instead of at the foot of the screen.
+	padding-bottom: max(22svh, 4.5rem);
+
+	.personalized-label {
+		font-size: 0.6875rem;
+		letter-spacing: 0.26em;
+	}
+
+	.personalized-name {
+		font-size: clamp(1.75rem, 8vw, 2.4rem);
+		font-style: normal;
+		line-height: 1.1;
+		letter-spacing: 0.02em;
+	}
+
+	.envelope-external-instruction__button {
+		font-size: 0.8125rem;
+		font-weight: 400;
+		letter-spacing: 0.28em;
+		color: rgb(var(--indigo-ivory-rgb) / 85%);
+	}
+
+	// The date carries the palette's champagne accent against the silver monogram.
+	.silver-thread__details {
+		color: color-mix(in srgb, var(--indigo-champagne-light) 72%, var(--indigo-ivory));
+	}
+
+	// Phones held sideways: a smaller name keeps the action line on screen.
+	@media (height <= 34rem) {
+		padding-bottom: 0.5rem;
+
+		.personalized-name {
+			font-size: 1.5rem;
+		}
+	}
+}
+
+// Frames: only the guest pass keeps a silver hairline; the full-screen frames around the location
+// and the gifts are dropped, so the page does not read as a stack of boxes.
+// Each scene mixin below keeps its own scope rule so the cascade order stays as authored.
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	// Cotton stationery shared by the gifts envelope and the guest pass: fine grain, long fibres.
+	--indigo-env-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.26 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url%28%23n%29'/%3E%3C/svg%3E");
+	--indigo-env-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01 0.35' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.43 0 0 0 0 0.3 0.6 0 0 0 -0.36'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23f%29'/%3E%3C/svg%3E");
+
+	.countdown-section::before,
+	.countdown-section::after,
+	.event-location::after,
+	.gifts-section::after {
+		display: none;
+	}
+}
+
+// Gallery: five portrait selfies in one framed screen with no empty cell. Phones stack two
+// photographs, a wide strip and two more; tablets and desktop set three upright photographs over
+// two wider ones. The faces sit in the upper third of every photograph, so each one keeps its own
+// focal point (invitation.ts) and the wide cells crop from the top.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.gallery-section[data-variant='rising-stack'] {
+	--rising-stack-paper: var(--indigo-ivory);
+
+	height: 100svh;
+
+	.gallery-grid {
+		grid-template:
+			'a b' minmax(0, 1fr)
+			'c c' minmax(0, 1.1fr)
+			'd e' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0.6rem;
+		max-height: none;
+	}
+
+	// gallery01 (index 0) has both faces spread across the frame, so it takes the wide strip. Faces
+	// sit in the upper part of every selfie: the focal points match invitation.ts and also hold
+	// for content published before them.
+	@each $index, $area, $focal in (0 c 10%, 1 a 15%, 2 b 25%, 3 d 15%, 4 e 20%) {
+		.gallery-grid .gallery-grid__item[data-gallery-index='#{$index}'] {
+			grid-area: $area;
+
+			img {
+				object-position: 50% $focal;
+			}
+		}
+	}
+
+	// Wide screens: three upright photographs over two wider ones, gallery01 among the wide ones.
+	@media (width >= 48rem) {
+		// Longhands: `repeat()` is not allowed in the `grid-template` shorthand once it names areas,
+		// so the browser would drop the whole declaration.
+		.gallery-grid {
+			/* stylelint-disable-next-line declaration-block-no-redundant-longhand-properties */
+			grid-template-areas:
+				'a a b b d d'
+				'c c c e e e';
+			grid-template-rows: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 0.9rem;
+		}
+	}
+
+	@media (width >= 64rem) {
+		.gallery-section__container {
+			grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+		}
+
+		.gallery-section__title {
+			font-size: clamp(3.8rem, 2.6rem + 2.2vw, 4.75rem);
+		}
+	}
+
+	@keyframes indigo-gallery-last {
+		0%,
+		60% {
+			opacity: 0%;
+			translate: 0 1rem;
+		}
+
+		90%,
+		100% {
+			opacity: 100%;
+			translate: 0 0;
+		}
+	}
+}
+
+// The fifth photograph joins the pinned sequence last.
+@include motion.motion-safe {
+	@supports (animation-timeline: view()) {
+		.event--adriana-e-israel.theme-preset--jewelry-box-wedding:not(
+				[data-scroll-scenes='static']
+			)
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-section-kind='gallery']
+			.gallery-section
+			.gallery-grid__item[data-gallery-index='4'] {
+			animation-name: indigo-gallery-last;
+		}
+
+		// The ceremony is already on the card while it rises over the countdown, so scrolling back
+		// up never leaves an empty program on screen.
+		.event--adriana-e-israel.theme-preset--jewelry-box-wedding:not(
+				[data-scroll-scenes='static']
+			)
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-section-kind='location']:has(
+				.event-location[data-variant='pinned-program']
+			)
+			.event-location
+			.event-location__program-entry:first-child {
+			animation-name: adriana-pinned-ceremony;
+		}
+	}
+}
+
+// Keyframes of the ceremony entry above, kept inside the slug scope.
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	@keyframes adriana-pinned-ceremony {
+		0%,
+		34% {
+			visibility: visible;
+			opacity: 100%;
+			translate: 0 0;
+		}
+
+		46%,
+		100% {
+			visibility: hidden;
+			opacity: 0%;
+			translate: -2.5rem 0;
+		}
+	}
+}
+
+// Gifts: the night-indigo ground of the cover returns, and the single entry is an ivory envelope
+// with its flap closed by a champagne seal (shared indigo stationery gifts).
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	@include indigo-stationery-gifts.sealed-envelope-gifts;
+}
+
+// Guest pass: a place card of the same cotton stationery as the gifts envelope, on the night-indigo
+// ground. A champagne hairline frames it with a silver one inside, a fine indigo lattice runs
+// along its head, the seal is pressed in champagne, and the reserved places sit in an indigo chip
+// lettered in champagne. The perforated stub keeps its notches, punched through to the ground.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.invitation-section-wrapper.invitation-section-wrapper.invitation-section-wrapper[data-section-kind='personalized-access'] {
+	background: var(--indigo-indigo-deep);
+}
+
+// The indigo ground is always painted, so the light page never shows while the pass waits to
+// enter; only the card rises in (or fades, under reduced motion).
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	#invitation-sections-container
+	> .invitation-section-wrapper[data-reveal='editorial'][data-section-kind='personalized-access'] {
+	opacity: 100%;
+	/* stylelint-disable-next-line declaration-no-important */
+	animation: none !important;
+
+	&[data-reveal-pending] .access-card {
+		opacity: 0%;
+	}
+
+	&.is-visible .access-card {
+		animation: editorial-rise 600ms var(--editorial-ease) 200ms backwards;
+
+		@include motion.reduced-motion {
+			animation: invitation-reveal-fade 200ms ease-out backwards;
+		}
+	}
+}
+
+// RSVP: the wrapper carries the section's own indigo and never fades, so the white wrapper ground
+// never shows while the register waits to enter; only the register card rises in.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	#invitation-sections-container
+	> .invitation-section-wrapper.invitation-section-wrapper[data-section-kind='rsvp'] {
+	opacity: 100%;
+
+	// It opens in the exact deep indigo and grain of the guest pass above, holds it for a moment and
+	// only then eases into its own indigo, so the two read as one ground with no seam or band.
+	background:
+		var(--indigo-env-grain),
+		linear-gradient(
+			to bottom,
+			var(--indigo-indigo-deep) 0,
+			var(--indigo-indigo-deep) 2rem,
+			color-mix(in srgb, var(--indigo-indigo-deep) 55%, var(--indigo-indigo))
+				clamp(8rem, 22svh, 12rem),
+			var(--indigo-indigo) clamp(16rem, 48svh, 26rem)
+		);
+	/* stylelint-disable-next-line declaration-no-important */
+	animation: none !important;
+
+	// The shared silver band at the head of every section would draw a grey stripe on the seam.
+	&::before {
+		content: none;
+	}
+
+	// The register sits close under the pass instead of centered with a screen of air above it.
+	.rsvp-section {
+		background: transparent;
+	}
+
+	.rsvp-section:has(> .rsvp) {
+		padding-top: clamp(1.5rem, 5svh, 3rem);
+	}
+
+	.rsvp-section > .rsvp {
+		margin-bottom: auto;
+	}
+
+	&[data-reveal-pending] .rsvp {
+		opacity: 0%;
+	}
+
+	&.is-visible .rsvp {
+		animation: editorial-rise 600ms var(--editorial-ease) 200ms backwards;
+
+		@include motion.reduced-motion {
+			animation: invitation-reveal-fade 200ms ease-out backwards;
+		}
+	}
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	@include indigo-stationery-register.framed-pass-access;
+}
+
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	@include pinned-program-dress-code.pinned-program-dress-code;
+	@include indigo-stationery-scenes.pinned-program-location;
+
+	// Wide, short screens (phones held sideways): the pinned card is only as tall as the screen, so
+	// the program entries drop their vignette and the second one its extra air.
+	@media (height < 30rem) and (width >= 48rem) {
+		&:not([data-scroll-scenes='static'])
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-section-kind='location']
+			.event-location[data-variant='pinned-program'] {
+			.event-location__program-entry::before {
+				display: none;
+			}
+
+			.event-location__program
+				.event-location__program-entry
+				+ .event-location__program-entry {
+				padding-top: 0.9rem;
+			}
+		}
+	}
+}
+
+// Footer: held like the latest invitations (a pull past the thank-you opens it), in cool ivory ink
+// on the same indigo, with no seam. One centered column in three steps: the guests' link, then the
+// platform under a short silver rule (signature over its contact button), then the credits.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.invitation-footer[data-variant='framed-closing'] {
+	--invitation-footer-reveal: held;
+	--footer-open-glide: 720ms;
+	--framed-closing-beige-rgb: var(--indigo-ivory-rgb);
+	--framed-closing-ivory: var(--indigo-ivory);
+	--framed-closing-olive-deep: var(--indigo-indigo-deep);
+	--footer-border-color: transparent;
+	--footer-sky: none;
+	--footer-content-gap: 1.75rem;
+	--footer-replay-opacity: 92%;
+	--footer-replay-font-size: 0.75rem;
+	--footer-platform-rule-space: 2.25rem;
+	--footer-primary-row-direction: column;
+	--footer-primary-row-direction-sm: column;
+	--footer-logo-width: 132px;
+	--footer-logo-opacity: 92%;
+	--footer-powered-opacity: 55%;
+	--footer-rights-size: 0.6875rem;
+
+	.footer-reply__note,
+	.footer__closing-phrase {
+		display: none;
+	}
+
+	.footer__replay-link {
+		letter-spacing: 0.22em;
+	}
+
+	.footer__primary-row {
+		gap: 1.25rem;
+	}
+
+	.footer__rights {
+		letter-spacing: 0.04em;
+		line-height: 1.7;
+		text-wrap: balance;
+	}
+}
+
+// Thank-you on phones: a full-screen crop would cut both faces, so the selfie spans the width from
+// the top, whole and unframed (as the couple asked), and fades into indigo where the words sit.
+@media (width < 62rem) {
+	.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+		.thank-you-section[data-variant='veiled-photo'] {
+		--thank-you-bleed-photo-veil-content: '';
+		--thank-you-bleed-veil: linear-gradient(
+			180deg,
+			transparent 0%,
+			transparent 55%,
+			rgb(var(--indigo-indigo-deep-rgb) / 70%) 80%,
+			var(--indigo-indigo-deep) 100%
+		);
+
+		background: var(--indigo-indigo-deep);
+
+		.photo-frame {
+			--thank-you-focal-point: 50% 0%;
+
+			inset: 0 0 auto;
+			height: auto;
+			aspect-ratio: 3 / 4;
+		}
+
+		.hairline-frame {
+			display: none;
+		}
+	}
+}
+
+// Thank-you: the couple's selfie under the indigo veil, with their words at the foot. A selfie
+// spread across a wide screen would put the message on Adriana's face, so from 62rem the photo
+// stands unframed on the left, and the words take the right half of the indigo ground.
+@media (width >= 62rem) {
+	.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+		.thank-you-section[data-variant='veiled-photo'] {
+		--indigo-thanks-frame-top: calc(
+			var(--header-height-scrolled, 64px) + var(--preview-banner-height, 0px) + 2.5rem
+		);
+		--indigo-thanks-frame-bottom: 3.5rem;
+		--indigo-thanks-gutter: max(6vw, calc((100vw - 72rem) / 2));
+		--thank-you-bleed-veil: radial-gradient(
+			ellipse 55% 70% at 72% 50%,
+			rgb(var(--indigo-indigo-rgb) / 45%),
+			transparent 75%
+		);
+		--thank-you-bleed-photo-veil-content: none;
+
+		padding: var(--indigo-thanks-frame-top) var(--indigo-thanks-gutter)
+			var(--indigo-thanks-frame-bottom);
+		background: var(--indigo-indigo-deep);
+
+		.photo-frame {
+			--thank-you-focal-point: 50% 12%;
+
+			inset: var(--indigo-thanks-frame-top) auto var(--indigo-thanks-frame-bottom)
+				var(--indigo-thanks-gutter);
+			width: auto;
+			height: auto;
+			aspect-ratio: 3 / 4;
+			box-shadow: 0 30px 60px -24px rgb(0 0 0 / 60%);
+		}
+
+		.hairline-frame {
+			display: none;
+		}
+
+		.thank-you-content {
+			align-self: center;
+			width: min(30rem, 40vw);
+			margin: 0 0 0 auto;
+		}
+	}
+}
+
+// The countdown is set in silver, like the opening monogram: the sprig, the hairlines and the unit
+// labels, which are read, not ornament, so they keep a legible size and almost full strength.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.countdown-section[data-variant='framed-scene'] {
+	--framed-scene-label-size: clamp(0.75rem, 0.68rem + 0.3vw, 0.875rem);
+
+	.countdown-container::before {
+		background: rgb(var(--indigo-silver-rgb) / 90%);
+	}
+
+	.countdown__label {
+		color: rgb(var(--indigo-silver-rgb) / 88%);
+		opacity: 100%;
+	}
+}
+
+// RSVP: the register keeps its night-indigo ground (shared indigo stationery register).
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding {
+	@include indigo-stationery-register.framed-register-rsvp;
+}
+
+// Cover: two portraits in the arch. The star portrait eases in on the couple and resets unseen while
+// the second, on a layer above it under the shared veil (::after), covers it; the transform lifts
+// the image above unstacked siblings, so both layers take a z-index. Reduced motion: first, still.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.invitation-hero[data-variant='veiled-arch']
+	.invitation-hero__background::after {
+	z-index: 2;
+}
+
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.invitation-hero[data-variant='veiled-arch']
+	.invitation-hero__background
+	img {
+	transform-origin: 45% 68%;
+	animation: adriana-israel-hero-star-zoom 14s ease-in-out 3s infinite;
+
+	@include motion.reduced-motion {
+		animation: none;
+	}
+
+	@keyframes adriana-israel-hero-star-zoom {
+		33%,
+		60% {
+			transform: scale(1.08);
+		}
+
+		// The reset lands while the second portrait is fully opaque (45%-85%), so no zoom-out shows.
+		0%,
+		60.5%,
+		100% {
+			transform: scale(1);
+		}
+	}
+}
+
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.invitation-hero[data-variant='veiled-arch']
+	.invitation-hero__background::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	border-radius: inherit;
+	background: url('./assets/hero-02.webp') 50% 0% / cover no-repeat;
+	filter: opacity(0%);
+	pointer-events: none;
+	animation: adriana-israel-crossfade 14s ease-in-out 3s infinite;
+
+	@media (width >= 62rem) {
+		background-position: 50% 20%;
+	}
+
+	@include motion.reduced-motion {
+		display: none;
+	}
+}
+
+// Quote: both portraits start at the section top (the header hides on scroll); the second crossfades
+// on the hero's rhythm via `filter: opacity()`, since `opacity` belongs to the scroll animations.
+.event--adriana-e-israel.theme-preset--jewelry-box-wedding
+	.quote-section[data-variant='veiled-photo'] {
+	&::before {
+		top: 0;
+	}
+
+	.quote-texture {
+		position: absolute;
+		z-index: -1;
+		inset: 0 0 auto;
+		display: block;
+		aspect-ratio: 2 / 3;
+		background: var(--indigo-quote-photo-02) 50% 0 / 100% auto no-repeat;
+		opacity: 100%;
+		mix-blend-mode: normal;
+		filter: opacity(0%);
+		transform-origin: 50% 30%;
+		pointer-events: none;
+		animation: adriana-israel-crossfade 14s ease-in-out infinite;
+
+		@media (width >= 62rem) {
+			inset: 0 50% 0 0;
+			aspect-ratio: auto;
+			background-size: cover;
+		}
+
+		@include motion.reduced-motion {
+			display: none;
+		}
+
+		@supports (animation-timeline: view()) {
+			@include motion.motion-safe {
+				animation:
+					indigo-quote-near linear both,
+					adriana-israel-crossfade 14s ease-in-out infinite;
+				animation-timeline: --veiled-photo-stage, auto;
+			}
+		}
+
+		@keyframes adriana-israel-crossfade {
+			0%,
+			35%,
+			95%,
+			100% {
+				filter: opacity(0%);
+			}
+
+			45%,
+			85% {
+				filter: opacity(100%);
+			}
+		}
+	}
+}

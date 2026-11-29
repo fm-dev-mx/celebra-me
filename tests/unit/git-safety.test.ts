@@ -28,7 +28,7 @@ function newParent(prefix: string) {
 }
 
 /** Linked worktree at a canonical lane path, so the lane guard lets `start` run. */
-function createRepo(segment = 'f09-docs') {
+function createRepo(segment = 'claude/T12-slug') {
 	return createLaneFixture(newParent('git-safety-'), segment, 'Git Safety Tester');
 }
 
@@ -528,7 +528,7 @@ describe('git-safety start lane guard', () => {
 			const start = runGitSafety(loose, ['start']);
 			expect(start.status).toBe(1);
 			expect(start.stderr).toContain('lane: unknown');
-			expect(start.stderr).toContain('f06-landing (Win + F6)');
+			expect(start.stderr).toContain('f11-preview (Win + F11)');
 			expect(existsSync(baselinePath(loose))).toBe(false);
 		} finally {
 			cleanupFixture(repoRoot);
@@ -551,7 +551,7 @@ describe('git-safety start lane guard', () => {
 	});
 
 	it('allows a canonical lane on a task branch', () => {
-		const repoRoot = createRepo('f07-invitaciones');
+		const repoRoot = createRepo('codex/T7-x');
 		const start = runGitSafety(repoRoot, ['start']);
 		expect(start.status).toBe(0);
 	});

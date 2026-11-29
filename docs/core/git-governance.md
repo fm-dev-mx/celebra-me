@@ -35,7 +35,7 @@ release versioning and changelog policy are owned by [`release-process.md`](rele
 ## Lane model (Win + F5–F12)
 
 Integration plus six persistent native Git lanes isolate tasks. The single source for lane ids,
-folders, keys, runtime defaults and ports is `tablero.config.json` (`carriles`, plus
+folders, keys, runtime defaults and ports is `.agent/carriles.json` (`carriles`, plus
 `carrilesRetirados` for folders that take no tasks), which the board and
 [worktree-lane.ts](../../scripts/shared/worktree-lane.ts) both read. See the
 [lane guide](worktrees/README.md) for the map and environment-specific cards.
@@ -75,10 +75,10 @@ Runtime connectivity never authorizes database, publication or release mutations
      in invitations, the database, migrations, payments, secrets or Production) is reviewed by a
      Claude subagent with a clean context; medium and high risk keep Codex or Gemini. A new commit
      makes the review stale and needs a new round at the new SHA.
-   - The coordinator merges with a merge commit (the only method the repository allows), pinned to
-     the reviewed SHA, once the review is approved at that SHA, CI is green and the pull request is
-     clean against `develop` (d100). A release in progress does not hold merges: it leaves from a
-     fixed candidate, and what merges after the cut joins the next release (d289).
+   - PR merge authority and conditions follow the tablero core's `docs/agent-rules.md`, «Review
+     inside the session» (see [the board rule](../../.agent/rules/board.md)). Use a merge commit,
+     the only method the repository allows. A release in progress does not hold merges: it leaves
+     from a fixed candidate, and what merges after the cut joins the next release (d289).
 
    The merge header, `Merge pull request #<n> from <owner>/<task-branch>`, names the branch, so
    every task has one merge commit named after its branch and reverts the same way:

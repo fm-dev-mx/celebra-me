@@ -10,6 +10,184 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.78.1] - 2026-11-27
+
+Lightens invitation pages and documents the supported browser baseline. No database migrations.
+
+### Changed
+
+- Performance: invitation images request sizes closer to the mobile slot, fonts load only the latin
+  subset, and the thank-you section loads lazily (#1145).
+- Performance: RSVP loads framer-motion through strict LazyMotion, so the full bundle is never
+  imported (#1144).
+- Docs: the web platform browser baseline policy is documented (#1143).
+
+## [0.78.0] - 2026-11-24
+
+Publishes the new regular package prices and names on the landing, fixes old guest links and the
+Adriana e Israel copy, and hardens the dashboard and the guest import. No database migrations.
+
+### Changed
+
+- Landing: the regular package prices are 1,899, 2,299 and 2,999 MXN; promotional prices do not
+  change (#1138).
+- Landing: package names match the WhatsApp Business catalog (#1133).
+- Performance: the public tracking client no longer loads Zod (#1123), and RSVP and the dashboard
+  toast load framer-motion through LazyMotion (#1127).
+- Dashboard: the import, user and asset dialogs use the shared modal, with focus trapping and Escape
+  handling (#1129).
+- Provisioning: guests are read in pages, and a storage probe that fails blocks the import until it
+  succeeds (#1128).
+- Dependencies: Astro platform group (#1096), tooling group (#1099), Sass (#1100), Knip (#1098) and
+  Testing Library (#1097) updates.
+- Code and tests: shared helpers replace duplicates (#1130, #1132), unused exports are removed
+  (#1135), and end-to-end checks and CI timeouts are tightened (#1126, #1131, #1136, #1137).
+
+### Fixed
+
+- Invitations: guest links of the old Adriana e Israel slug redirect to the public guest path
+  instead of a 404 (#1122).
+- Invitations: Adriana e Israel uses couple wording and the corrected family name (#1139, #1140).
+- Dashboard: edits and the selected customer are kept while a request is pending (#1124).
+- Dashboard: guest search quotes its values, and storage calls have a deadline (#1125).
+- Demos: the Celestial hero photo plays its entrance (#1134).
+
+## [0.77.6] - 2026-11-24
+
+Lets the production write accept the Adriana e Israel rename. No database migrations.
+
+### Fixed
+
+- Provisioning: the pre-write revalidation accepts a live row on one of the package's previous slugs
+  when its managed identity matches exactly, instead of failing as PLAN_DRIFT.
+
+## [0.77.5] - 2026-11-24
+
+Lets production apply the Adriana e Israel rename. No database migrations.
+
+### Fixed
+
+- Provisioning: production applies a slug rename when the package's previous slug has an active row
+  with the same managed identity, keeping the R2 objects under the old prefix (#1114).
+- Provisioning: the production preflight now shows rekey errors instead of a generic message
+  (#1114).
+
+## [0.77.4] - 2026-11-23
+
+Publishes Maripau Charles' XV invitation and moves Adriana e Israel to its new slug. No database
+migrations.
+
+### Changed
+
+- Invitations: Maripau Charles gets the redesigned XV invitation with shared vellum variants (#1102)
+  and is ready to publish (#1106).
+- Invitations: Adriana e Israel drops the quote band and moves to `adriana-e-israel` (#1107).
+- Provisioning: a verified rekey can keep the R2 objects stored under the old slug (#1108).
+- Provisioning: a metadata repair after a verified rekey keeps the old slug's objects (#1109), and a
+  verified rekey can upload changed assets under the new slug (#1110).
+- Provisioning: the release hash baseline records both invitations as applied to Preview (#1111).
+
+## [0.77.3] - 2026-11-23
+
+Updates Adriana e Israel's photos and ceremony details. No database migrations.
+
+### Changed
+
+- Invitations: Adriana e Israel gets the new hero, quote and thank-you photos (crossfades turn off
+  with reduced motion), a one-column framed footer, and the ceremony at 17:00 in Claveles 291, Las
+  Flores Sur, Santa Lucía del Camino, with short Maps links for both venues (#1101).
+
+## [0.77.2] - 2026-11-21
+
+Sends the shared Adriana e Israel link to the published invitation. No database migrations.
+
+### Fixed
+
+- Invitations: `/adriana-e-israel` and `/boda/adriana-e-israel` answer with a permanent redirect to
+  `/adriana-y-israel` (#1092).
+
+## [0.77.1] - 2026-11-21
+
+Adds the background song to Adriana e Israel's invitation. No database migrations.
+
+### Added
+
+- Invitations: Adriana e Israel plays "Regalo de Dios" on saxophone with the equalizer control
+  (#1087).
+
+## [0.77.0] - 2026-11-21
+
+Adds the Maripau XV invitation and polishes Adriana e Israel's share card, reveal and program. No
+database migrations.
+
+### Added
+
+- Invitations: the Maripau XV invitation (#1082).
+
+### Fixed
+
+- Invitations: Adriana e Israel shares a 1200×630 couple photo, keeps the reveal text clear of the
+  monogram at every viewport, and scrolls smoothly back up through the pinned program (#1083).
+
+## [0.76.1] - 2026-11-20
+
+Finishes the Adriana e Israel wedding invitation with its indigo stationery revision. No database
+migrations.
+
+### Changed
+
+- Invitations: Adriana e Israel gets its indigo stationery revision across every section, with the
+  shared jewel-box variant styles moved into a reusable styles module (#1078).
+
+## [0.76.0] - 2026-11-20
+
+Ships Camila Beltrán's client rounds four to seven, her cinematic hero entrance, and the new Adriana
+e Israel wedding invitation. No database migrations.
+
+### Added
+
+- Invitations: the Adriana e Israel wedding invitation with its silver-thread reveal (#1051).
+
+### Changed
+
+- Invitations: Camila Beltrán opens with a cinematic hero entrance (#1063).
+- Invitations: Camila Beltrán round four brings a livelier rose-gold palette, a rose ornament,
+  larger cover lettering and date, an animated countdown, and the client's dress-code, gifts and
+  adults-only copy (#1067, #1068, #1069).
+- Invitations: Camila Beltrán round five updates the itinerary, family message and reply pill, and
+  opens the gallery with the full-length portrait (#1070, #1071).
+- Invitations: Camila Beltrán gallery photographs rise into view as the page scrolls (#1072, #1073).
+
+### Fixed
+
+- Invitations: the opening envelope is no longer skipped on phones; it is marked as opened only
+  after the guest really opens it (#1067).
+
+## [0.75.0] - 2026-11-18
+
+Applies two requested adjustments to Camila Beltrán on phones. No database migrations.
+
+### Changed
+
+- Invitations: Camila Beltrán shows its gallery at full width on phones, spread over two screens,
+  and uses the quiet equalizer music control (#1061).
+
+## [0.74.0] - 2026-11-18
+
+Ships the second design round for Camila Beltrán and Daniela Yáñez's requested adjustments to
+daniela-y-david. No database migrations.
+
+### Changed
+
+- Invitations: Camila Beltrán round two refines the envelope, palette, photographs and sections, and
+  fits every section to the viewport on phone, tablet and desktop (#1045).
+- Invitations: Camila Beltrán plays «A Thousand Years» by Christina Perri as its song (#1054).
+- Invitations: daniela-y-david keeps a single gallery photograph and shows the reserved places on a
+  perforated framed pass (#1050).
+- Invitations: the floating RSVP button and the footer reply link now track the RSVP section by
+  measuring its position, so they keep working on every invitation when that section remounts
+  (#1045).
+
 ## [0.73.1] - 2026-11-14
 
 Turns on the photo-sharing add-on for Valeria Hernández. No database migrations.

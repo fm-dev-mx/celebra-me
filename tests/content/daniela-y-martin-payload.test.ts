@@ -105,6 +105,7 @@ describe('Boda Daniela y Martín provision contract', () => {
 			'quote',
 			'countdown',
 			'location',
+			'dressCode',
 			'personalizedAccess',
 			'family',
 			'gallery',

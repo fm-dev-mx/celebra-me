@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -10,7 +11,7 @@ import { dirname, join } from 'node:path';
  * the same shape as before the split.
  */
 export const DEMO_MANIFEST_DIR = 'demos';
-export const DEMO_MANIFEST_VERSION = 1;
+const DEMO_MANIFEST_VERSION = 1;
 
 type Json = Record<string, unknown>;
 
@@ -105,7 +106,7 @@ export function mergeDemoManifests(root: Json, demos: readonly DemoManifest[]): 
 	return merged;
 }
 
-export function demoManifestDirectory(manifestPath: string): string {
+function demoManifestDirectory(manifestPath: string): string {
 	return join(dirname(manifestPath), DEMO_MANIFEST_DIR);
 }
 
@@ -136,6 +137,19 @@ function parseDemoManifest(file: string): DemoManifest {
 export function readAcceptedManifestFile(manifestPath: string): Json {
 	const root = JSON.parse(readFileSync(manifestPath, 'utf8')) as Json;
 	return mergeDemoManifests(root, listDemoManifestFiles(manifestPath).map(parseDemoManifest));
+}
+
+/**
+ * The accepted baseline identity: the root manifest bytes followed by each per-demo manifest in
+ * sorted order, read from the working tree. The pre-push certification hashes the same files in
+ * the same order from the commit, so the two match only when the manifests are committed.
+ */
+export function acceptedManifestSha256(manifestPath: string): string {
+	const bytes = Buffer.concat([
+		readFileSync(manifestPath),
+		...listDemoManifestFiles(manifestPath).map((file) => readFileSync(file)),
+	]);
+	return createHash('sha256').update(bytes).digest('hex');
 }
 
 /** Writes `manifest.json` plus one file per demo, with the indentation Prettier uses for JSON. */

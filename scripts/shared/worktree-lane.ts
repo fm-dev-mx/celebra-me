@@ -6,32 +6,35 @@
  *   <parent>/
  *   ├── <repo>/                   (repo root / Integration lane, Win + F5)
  *   └── <repo>-worktrees/         (external worktree root)
- *       ├── f06-landing/          (Win + F6)
- *       ├── …
- *       ├── f12-release/          (Win + F12)
- *       └── agente-claude/        (agent lane, no key)
+ *       ├── f11-preview/          (fixed lane, Win + F11)
+ *       ├── f12-release/          (fixed lane, Win + F12)
+ *       ├── prod-release/         (production worktree, no key)
+ *       └── <agent>/              (claude | codex | gemini)
+ *           ├── T<n>-<slug>/      (task lane, one per task)
+ *           └── revision-T<n>/    (review lane of task T<n>)
  *
- * `tablero.config.json` is the single source of truth for the task lanes:
- * `carriles` gives each lane's id, folder, port, key (`tecla`), name and runtime
- * (`entorno`); agent lanes (`agente-<name>`) have no key and are opened by the
- * board's bridges, not by a person. `carrilesRetirados` lists folders that stay
- * on disk but take no tasks (detected as `unknown`, so the guards refuse
- * sessions there). The board reads the same file. Integration is not a board lane and stays here.
- * Win + F4 opens the separate board project (`tablero`), not a lane. A lane's
- * role is a default, not a restriction; folders under `<repo>-worktrees/` are
- * never created ad hoc — change `tablero.config.json` in a pull request instead.
+ * `.agent/carriles.json` lists the fixed lanes: `carriles` gives each lane's id,
+ * folder, port, key (`tecla`, only for `fNN-*` ids), name and runtime (`entorno`).
+ * `carrilesRetirados` lists folders that stay on disk but take no tasks (detected
+ * as `unknown`, so the guards refuse sessions there). Task and review lanes are
+ * not listed: the folder pattern above is the rule, and the board creates them at
+ * claim and removes them when the task closes. Their dev-server port comes from
+ * the task number (see `getWorktreeDevServerPort`). Integration is not a board
+ * lane and stays here. Win + F4 opens the separate board project (`tablero`), not
+ * a lane. Any other folder under `<repo>-worktrees/` is not a lane: change
+ * `.agent/carriles.json` in a pull request instead.
  */
 
 import { execSync } from 'node:child_process';
 import { statSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
-import boardConfig from '../../tablero.config.json' with { type: 'json' };
+import laneFile from '../../.agent/carriles.json' with { type: 'json' };
 
 export type WorktreeRuntimeDefault = 'local' | 'preview';
 
 interface WorktreeLaneEntry {
 	readonly id: string;
-	/** Function key that opens the lane (Win + F<key>); null for agent lanes. */
+	/** Function key that opens the lane (Win + F<key>); null for lanes without one. */
 	readonly key: number | null;
 	/** Stable Astro/Vite dev server port. */
 	readonly port: number;
@@ -59,33 +62,44 @@ const INTEGRATION_LANE: WorktreeLaneEntry = Object.freeze({
 	runtimeDefault: 'local',
 });
 
-/** Agent lanes take tasks from the board's bridges and have no function key. */
-const AGENT_LANE_PREFIX = 'agente-';
-const LANE_ID_PATTERN = /^(?:f\d{2}|agente)-[a-z0-9-]+$/;
+/** Only `fNN-*` lanes have a function key; `prod-release` has none. */
+const KEYED_LANE_PATTERN = /^f\d{2}-[a-z0-9-]+$/;
+const LANE_ID_PATTERN = /^(?:f\d{2}-[a-z0-9-]+|prod-release)$/;
+
+/** Agents that own a folder of task and review lanes under `<repo>-worktrees/`. */
+export const TASK_LANE_AGENTS = ['claude', 'codex', 'gemini'] as const;
+const TASK_LANE_PATH = new RegExp(
+	`^(${TASK_LANE_AGENTS.join('|')})/(t(\\d+)-[a-z0-9][a-z0-9-]*|revision-t(\\d+))(?:/|$)`,
+);
+const TASK_LANE_ID =
+	/^(?:claude|codex|gemini)\/(?:T(\d+)-[A-Za-z0-9][A-Za-z0-9-]*|revision-T(\d+))$/;
+/** Task lanes use ports 4400-5399 and review lanes 5400-6399, by task number modulo 1000. */
+const TASK_PORT_BASE = 4400;
+const REVIEW_PORT_BASE = 5400;
 
 function laneConfigError(detail: string): Error {
-	return new Error(`Invalid lane config in tablero.config.json: ${detail}`);
+	return new Error(`Invalid lane config in .agent/carriles.json: ${detail}`);
 }
 
 function parseBoardLane(raw: BoardLaneConfig, index: number): WorktreeLaneEntry {
 	const { id, carpeta, puerto, tecla, nombre, entorno } = raw;
 	if (typeof id !== 'string' || !LANE_ID_PATTERN.test(id)) {
 		throw laneConfigError(
-			`carriles[${index}].id must look like "f06-landing" or "agente-codex"`,
+			`carriles[${index}].id must look like "f11-preview" or "prod-release"`,
 		);
 	}
 	if (typeof carpeta !== 'string' || basename(carpeta.replaceAll('\\', '/')) !== id) {
 		throw laneConfigError(`carriles[${index}].carpeta must end in "${id}"`);
 	}
-	const agentLane = id.startsWith(AGENT_LANE_PREFIX);
+	const keyed = KEYED_LANE_PATTERN.test(id);
 	if (!Number.isInteger(puerto)) {
 		throw laneConfigError(`carriles[${index}] needs an integer "puerto"`);
 	}
-	if (agentLane ? tecla !== undefined : !Number.isInteger(tecla)) {
+	if (keyed ? !Number.isInteger(tecla) : tecla !== undefined) {
 		throw laneConfigError(
-			agentLane
-				? `carriles[${index}] is an agent lane and takes no "tecla"`
-				: `carriles[${index}] needs an integer "tecla"`,
+			keyed
+				? `carriles[${index}] needs an integer "tecla"`
+				: `carriles[${index}] takes no "tecla" (only fNN lanes have a key)`,
 		);
 	}
 	if (typeof nombre !== 'string' || !nombre.trim()) {
@@ -96,7 +110,7 @@ function parseBoardLane(raw: BoardLaneConfig, index: number): WorktreeLaneEntry 
 	}
 	return Object.freeze({
 		id,
-		key: agentLane ? null : (tecla as number),
+		key: keyed ? (tecla as number) : null,
 		port: puerto as number,
 		segment: id,
 		displayName: nombre,
@@ -134,9 +148,9 @@ function loadLaneConfig(config: { carriles?: unknown; carrilesRetirados?: unknow
 	return { lanes: Object.freeze(lanes), retired: Object.freeze([...retired]) };
 }
 
-const LANE_CONFIG = loadLaneConfig(boardConfig);
+const LANE_CONFIG = loadLaneConfig(laneFile);
 
-/** Integration first, then the board lanes in `tablero.config.json` order. */
+/** Integration first, then the board lanes in `.agent/carriles.json` order. */
 export const WORKTREE_LANES: readonly WorktreeLaneEntry[] = LANE_CONFIG.lanes;
 
 /** Folders kept under `<repo>-worktrees/` that take no tasks (`carrilesRetirados`). */
@@ -155,8 +169,8 @@ export interface WorktreeLaneDefinition {
 	segment: string | null;
 }
 
-// 4399: never collides with a canonical lane (4321, 4326–4336) or the typical
-// 4324 fallback; surface the non-canonical cwd via detectWorktreeLane callers.
+// 4399: never collides with a fixed lane (4321, 4331, 4332, 4336), the task-lane
+// range (4400-6399) or the typical 4324 fallback; surface the non-canonical cwd via detectWorktreeLane callers.
 const UNKNOWN_LANE_PORT = 4399;
 
 /**
@@ -171,8 +185,25 @@ export const WORKTREE_DEV_SERVER_PORTS: Readonly<Record<WorktreeLaneId, number>>
 	unknown: UNKNOWN_LANE_PORT,
 });
 
+/**
+ * Port of a task or review lane from its id (`claude/T12-slug`, `codex/revision-T12`):
+ * 4400 + n % 1000 for a task lane, 5400 + n % 1000 for a review lane. Two tasks whose
+ * numbers differ by a multiple of 1000 would share a port; override with PORT.
+ */
+function taskLanePort(laneId: string): number | null {
+	const match = TASK_LANE_ID.exec(laneId);
+	if (!match) return null;
+	if (match[1] !== undefined) return TASK_PORT_BASE + (Number(match[1]) % 1000);
+	return REVIEW_PORT_BASE + (Number(match[2]) % 1000);
+}
+
+/** True for a task or review lane id such as `claude/T12-slug` or `codex/revision-T12`. */
+export function isTaskLaneId(laneId: string): boolean {
+	return TASK_LANE_ID.test(laneId);
+}
+
 export function getWorktreeDevServerPort(laneId: WorktreeLaneId): number {
-	return WORKTREE_DEV_SERVER_PORTS[laneId] ?? UNKNOWN_LANE_PORT;
+	return WORKTREE_DEV_SERVER_PORTS[laneId] ?? taskLanePort(laneId) ?? UNKNOWN_LANE_PORT;
 }
 
 /**
@@ -254,7 +285,40 @@ function unknownLane(): WorktreeLaneDefinition {
 	};
 }
 
+/** Task lane `<agent>/T<n>-<slug>` or review lane `<agent>/revision-T<n>`, read from the path under the external root. */
+function taskLaneFromRest(rest: string): WorktreeLaneEntry | null {
+	const match = TASK_LANE_PATH.exec(rest);
+	if (!match) return null;
+	const [, agent, folder, taskNumber] = match;
+	const id = `${agent}/${folder.replace(/^t/, 'T').replace(/^revision-t/, 'revision-T')}`;
+	return Object.freeze({
+		id,
+		key: null,
+		port: taskLanePort(id) ?? UNKNOWN_LANE_PORT,
+		segment: id,
+		displayName: taskNumber ? `Task lane T${taskNumber}` : `Review lane ${id}`,
+		runtimeDefault: 'local',
+	});
+}
+
+function detectTaskLane(lower: string, externalRoots: string[]): WorktreeLaneEntry | null {
+	const marker = '/celebra-me-worktrees/';
+	const at = lower.lastIndexOf(marker);
+	if (at >= 0) {
+		const found = taskLaneFromRest(lower.slice(at + marker.length));
+		if (found) return found;
+	}
+	for (const ext of externalRoots) {
+		if (!lower.startsWith(`${ext}/`)) continue;
+		const found = taskLaneFromRest(lower.slice(ext.length + 1));
+		if (found) return found;
+	}
+	return null;
+}
+
 function detectExternalPath(lower: string, externalRoots: string[]): WorktreeLaneEntry | null {
+	const taskLane = detectTaskLane(lower, externalRoots);
+	if (taskLane) return taskLane;
 	// Without a repo root hint, match the canonical sibling directory by exact segment.
 	for (const lane of WORKTREE_LANES) {
 		if (!lane.segment) continue;
@@ -334,7 +398,7 @@ export function listExpectedLanePaths(repoRoot: string): Array<{
  * runs only in a canonical lane, and Integration only on `develop`. Commits on
  * develop are refused everywhere except a merge completed in Integration; session
  * start on develop allows the authorized integration to begin. There is no
- * bypass: change tablero.config.json in a pull request when a task needs another lane.
+ * bypass: change .agent/carriles.json in a pull request when a task needs another lane.
  *
  * Returns null when allowed, otherwise the refusal message.
  */
@@ -347,7 +411,7 @@ export function checkLaneWorkPolicy(input: {
 	const freeLanes = WORKTREE_LANES.filter((lane) => lane.segment)
 		.map((lane) => (lane.key === null ? lane.segment : `${lane.segment} (Win + F${lane.key})`))
 		.join(', ');
-	const hint = `Request an explicit task assignment to a lane under <repo>-worktrees/: ${freeLanes}. Do not switch checkouts automatically.`;
+	const hint = `Request an explicit task assignment to a lane under <repo>-worktrees/: ${freeLanes}, or a task lane <agent>/T<n>-<slug> or review lane <agent>/revision-T<n> (agent: ${TASK_LANE_AGENTS.join(', ')}). Do not switch checkouts automatically.`;
 	if (input.lane.id === 'unknown') {
 		return `This checkout is not a canonical lane (lane: unknown). ${hint} Folders such as .claude/worktrees/* are for read-only subagents only.`;
 	}

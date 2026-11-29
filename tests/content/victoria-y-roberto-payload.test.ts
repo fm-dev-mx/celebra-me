@@ -107,6 +107,7 @@ describe('Boda Victoria y Roberto provision contract', () => {
 			'quote',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'family',
 			'gallery',

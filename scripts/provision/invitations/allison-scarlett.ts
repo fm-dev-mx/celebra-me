@@ -20,6 +20,7 @@ const content: CanonicalEventContentInput = {
 		'personalizedAccess',
 		'countdown',
 		'location',
+		'dressCode',
 		'gallery',
 		'gifts',
 		'rsvp',

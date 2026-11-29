@@ -165,7 +165,9 @@ export const thankYouSchema = z
 	.superRefine((thankYou, context) => {
 		if (
 			(thankYou.variant === 'full-bleed-photo' ||
+				thankYou.variant === 'veiled-photo' ||
 				thankYou.variant === 'portrait-letter' ||
+				thankYou.variant === 'inked-letter' ||
 				thankYou.variant === 'portrait-keepsake' ||
 				thankYou.variant === 'last-song') &&
 			!thankYou.image

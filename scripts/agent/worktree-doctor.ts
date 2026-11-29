@@ -18,9 +18,11 @@ import {
 	getExternalWorktreeRoot,
 	gitInspectionEnv,
 	RETIRED_LANE_SEGMENTS,
+	TASK_LANE_AGENTS,
 	WORKTREE_LANES,
 	type WorktreeLaneDefinition,
 } from '../shared/worktree-lane';
+import { isMainModule } from './git-helpers.mjs';
 import { inspectLane } from './worktree-status';
 import { assertCheckoutRuntime } from './env-files';
 
@@ -364,6 +366,8 @@ export function checkSweep(
 	const laneSegments = new Set<string>([
 		...WORKTREE_LANES.flatMap((lane) => lane.segment ?? []),
 		...RETIRED_LANE_SEGMENTS,
+		// Each agent folder holds its task and review lanes (<agent>/T<n>-<slug>).
+		...TASK_LANE_AGENTS,
 	]);
 	for (const name of deps.listDirs(externalRoot).sort()) {
 		if (laneSegments.has(name)) continue;
@@ -373,8 +377,8 @@ export function checkSweep(
 			kind: 'folder',
 			subject: displayPath(path),
 			detail: registered
-				? `${name} es un worktree fuera de los carriles de tablero.config.json; revíselo antes de quitarlo.`
-				: `${name} no es un carril de tablero.config.json ni un worktree registrado; revísela y bórrela a mano.`,
+				? `${name} es un worktree fuera de los carriles de .agent/carriles.json; revíselo antes de quitarlo.`
+				: `${name} no es un carril de .agent/carriles.json ni un worktree registrado; revísela y bórrela a mano.`,
 			command: registered
 				? `git -C "${root}" worktree remove "${displayPath(path)}"`
 				: undefined,
@@ -452,6 +456,6 @@ function main(): void {
 	]);
 }
 
-if (/worktree-doctor\.(ts|js|mjs)$/.test(process.argv[1] ?? '')) {
+if (isMainModule(undefined, { pattern: /worktree-doctor\.(ts|js|mjs)$/ })) {
 	main();
 }

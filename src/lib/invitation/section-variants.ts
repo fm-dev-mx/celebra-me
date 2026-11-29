@@ -57,6 +57,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 	},
 	{
 		section: 'hero',
+		variant: 'passe-partout-portrait',
+		default: false,
+		prerequisites: ['hero.backgroundImage'],
+		cssOwner: 'src/styles/themes/sections/hero/_passe-partout-portrait.scss',
+	},
+	{
+		section: 'hero',
 		variant: 'disco-stage',
 		default: false,
 		prerequisites: ['hero.backgroundImage'],
@@ -145,6 +152,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		default: false,
 		prerequisites: ['At least two visible venues'],
 		cssOwner: 'src/styles/themes/sections/location/_stacked-venue-plates.scss',
+	},
+	{
+		section: 'location',
+		variant: 'arched-scenes',
+		default: false,
+		prerequisites: ['At least two visible venues'],
+		cssOwner: 'src/styles/themes/sections/location/_arched-scenes.scss',
 	},
 	{
 		section: 'location',
@@ -308,6 +322,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/gifts/_gift-tag.scss',
 	},
 	{
+		section: 'gifts',
+		variant: 'sealed-envelope',
+		default: false,
+		prerequisites: ['gifts.items or an explicit compatible presentation'],
+		cssOwner: 'src/styles/themes/sections/gifts/_sealed-envelope.scss',
+	},
+	{
 		section: 'rsvp',
 		variant: 'standard',
 		default: true,
@@ -334,6 +355,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		default: false,
 		prerequisites: ['rsvp.personalizedAccess'],
 		cssOwner: 'src/styles/themes/sections/rsvp/_formal-register.scss',
+	},
+	{
+		section: 'rsvp',
+		variant: 'engraved-register',
+		default: false,
+		prerequisites: ['rsvp.personalizedAccess'],
+		cssOwner: 'src/styles/themes/sections/rsvp/_engraved-register.scss',
 	},
 	{
 		section: 'personalizedAccess',
@@ -390,6 +418,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		default: false,
 		prerequisites: ['thankYou.message', 'thankYou.closingName', 'thankYou.image'],
 		cssOwner: 'src/styles/themes/sections/thank-you/_portrait-letter.scss',
+	},
+	{
+		section: 'thankYou',
+		variant: 'inked-letter',
+		default: false,
+		prerequisites: ['thankYou.message', 'thankYou.closingName', 'thankYou.image'],
+		cssOwner: 'src/styles/themes/sections/thank-you/_inked-letter.scss',
 	},
 	{
 		section: 'thankYou',
@@ -455,6 +490,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/countdown/_clock-face.scss',
 	},
 	{
+		section: 'countdown',
+		variant: 'foil-calendar',
+		default: false,
+		prerequisites: ['countdown'],
+		cssOwner: 'src/styles/themes/sections/countdown/_foil-calendar.scss',
+	},
+	{
 		section: 'gallery',
 		variant: 'paired-portraits',
 		default: false,
@@ -496,6 +538,76 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		prerequisites: ['memories.publicSlug'],
 		cssOwner: 'src/styles/themes/sections/memories/_card.scss',
 	},
+	{
+		section: 'gifts',
+		variant: 'framed-card',
+		default: false,
+		prerequisites: noSpecialPrerequisites,
+		cssOwner: 'src/styles/themes/sections/gifts/_framed-card.scss',
+	},
+	{
+		section: 'family',
+		variant: 'framed-groups',
+		default: false,
+		prerequisites: ['family.groups'],
+		cssOwner: 'src/styles/themes/sections/family/_framed-groups.scss',
+	},
+	{
+		section: 'countdown',
+		variant: 'framed-scene',
+		default: false,
+		prerequisites: ['countdown'],
+		cssOwner: 'src/styles/themes/sections/countdown/_framed-scene.scss',
+	},
+	{
+		section: 'quote',
+		variant: 'veiled-photo',
+		default: false,
+		prerequisites: ['quote.text'],
+		cssOwner: 'src/styles/themes/sections/quote/_veiled-photo.scss',
+	},
+	{
+		section: 'rsvp',
+		variant: 'framed-register',
+		default: false,
+		prerequisites: noSpecialPrerequisites,
+		cssOwner: 'src/styles/themes/sections/rsvp/_framed-register.scss',
+	},
+	{
+		section: 'personalizedAccess',
+		variant: 'framed-pass',
+		default: false,
+		prerequisites: noSpecialPrerequisites,
+		cssOwner: 'src/styles/themes/sections/personalized-access/_framed-pass.scss',
+	},
+	{
+		section: 'gallery',
+		variant: 'rising-stack',
+		default: false,
+		prerequisites: ['gallery.items with at least three items'],
+		cssOwner: 'src/styles/themes/sections/gallery/_rising-stack.scss',
+	},
+	{
+		section: 'thankYou',
+		variant: 'veiled-photo',
+		default: false,
+		prerequisites: ['thankYou.image'],
+		cssOwner: 'src/styles/themes/sections/thank-you/_veiled-photo.scss',
+	},
+	{
+		section: 'location',
+		variant: 'pinned-program',
+		default: false,
+		prerequisites: ['At least one visible venue'],
+		cssOwner: 'src/styles/themes/sections/location/_pinned-program.scss',
+	},
+	{
+		section: 'hero',
+		variant: 'veiled-arch',
+		default: false,
+		prerequisites: ['hero.backgroundImage'],
+		cssOwner: 'src/styles/themes/sections/hero/_veiled-arch.scss',
+	},
 ] as const satisfies readonly CanonicalVariantRegistryEntry[];
 
 export const CANONICAL_VARIANT_REGISTRY = canonicalVariantRegistry;
@@ -532,7 +644,3 @@ export const MEMORIES_VARIANTS = variantsFor('memories');
 export type MemoriesVariant = (typeof MEMORIES_VARIANTS)[number];
 export const QUOTE_VARIANTS = variantsFor('quote');
 export type QuoteVariant = (typeof QUOTE_VARIANTS)[number];
-
-/** Sections without a layout/skin choice emit this closed value. */ type StandardSectionVariant =
-	'standard';
-export type SharedSectionVariant = StandardSectionVariant;

@@ -10,6 +10,7 @@ import {
 	shouldOptimizeThroughImageService,
 } from '@/lib/assets/image-delivery-policy';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
+import { joinSpanishNames } from '@/lib/invitation/spanish-names';
 import type { HeroVariant } from '@/lib/invitation/section-variants';
 import { buildR2ResponsiveSrcset } from '@/lib/intake/services/r2-invitation-media';
 import {
@@ -94,9 +95,10 @@ const isFramedPortrait =
 	variant === 'framed-portrait' ||
 	variant === 'bleed-portrait' ||
 	variant === 'cased-portrait' ||
+	variant === 'passe-partout-portrait' ||
 	variant === 'disco-stage';
 const isCeremonialPortrait = variant === 'ceremonial-portrait';
-const isNightArch = variant === 'night-arch';
+const isNightArch = variant === 'night-arch' || variant === 'veiled-arch';
 // The cover-approach scene pins the standard cover while its picture closes in.
 const isCoverApproach = scene === 'cover-approach' && variant === 'standard';
 const CoverStage = isCoverApproach ? ScrollScene : Fragment;
@@ -175,7 +177,7 @@ if (!isFramedPortrait && !isCeremonialPortrait) {
 const mobileSrcset = mobileBgSrc && isNightArch ? buildR2ResponsiveSrcset(mobileBgSrc) : undefined;
 const desktopSrcset =
 	desktopBgSrc && isNightArch ? buildR2ResponsiveSrcset(desktopBgSrc) : undefined;
-const imageAlt = isNightArch && secondaryName ? `${name} y ${secondaryName}` : name;
+const imageAlt = isNightArch && secondaryName ? joinSpanishNames(name, secondaryName) : name;
 
 if (!isEditorialCover && !isFramedPortrait && !isCeremonialPortrait) {
 	ageLockupMatch = displayLabel ? displayLabel.trim().match(/^(\d+)\s+(AÑOS)$/iu) : null;
@@ -200,7 +202,7 @@ if (!isEditorialCover && !isFramedPortrait && !isCeremonialPortrait) {
 	isCeremonialPortrait ? (
 	<CeremonialPortraitHero {...Astro.props} />
 	) : isFramedPortrait ? (
-	<FramedPortraitHero {...Astro.props} variant={variant === 'bleed-portrait' || variant === 'cased-portrait' || variant === 'disco-stage' ? variant : 'framed-portrait'} />
+	<FramedPortraitHero {...Astro.props} variant={variant === 'bleed-portrait' || variant === 'cased-portrait' || variant === 'passe-partout-portrait' || variant === 'disco-stage' ? variant : 'framed-portrait'} />
 	) : isEditorialCover ? (
 	<EditorialCoverHero
 		{...Astro.props}

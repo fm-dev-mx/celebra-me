@@ -1,5 +1,6 @@
 @use './composition';
 @use '../../../styles/fonts/parisienne';
+@use '../../../styles/fonts/eb-garamond-italic';
 
 // Camila: flat stationery in rose gold, beige, gold and white. A plain rose envelope closed with a
 // gold wax seal, a full photograph for the cover, then cream paper with dusty-rose script
@@ -7,8 +8,11 @@
 // with the variants.
 
 // A thin gold rule with a centre dot, for the section breaks.
-$camila-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' fill='none' stroke='%23C2A063' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M4 4h48M68 4h48'/%3E%3Ccircle cx='60' cy='4' r='2' fill='%23C2A063' stroke='none'/%3E%3C/svg%3E");
-$camila-flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 12' fill='%23C2A063'%3E%3Cpath d='M6 6 66 5.3v1.4zM154 6 94 5.3v1.4z'/%3E%3Ccircle cx='71' cy='6' r='1'/%3E%3Ccircle cx='89' cy='6' r='1'/%3E%3Cpath d='M80 1.2 84.8 6 80 10.8 75.2 6z' fill='none' stroke='%23C2A063' stroke-width='.9'/%3E%3Cpath d='M80 4 82 6 80 8 78 6z'/%3E%3C/svg%3E");
+$camila-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' fill='none' stroke='%23C9A27A' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M4 4h48M68 4h48'/%3E%3Ccircle cx='60' cy='4' r='2' fill='%23C9A27A' stroke='none'/%3E%3C/svg%3E");
+
+// Gold dot divider: two fine rules that taper into three dots (small, large, small).
+$camila-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 10' fill='%23C9A27A'%3E%3Cpath d='M8 5 64 4.6v.8zM152 5 96 4.6v.8z'/%3E%3Ccircle cx='70.5' cy='5' r='1.3'/%3E%3Ccircle cx='80' cy='5' r='2.4'/%3E%3Ccircle cx='89.5' cy='5' r='1.3'/%3E%3C/svg%3E");
+$camila-flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 12' fill='%23C9A27A'%3E%3Cpath d='M6 6 66 5.3v1.4zM154 6 94 5.3v1.4z'/%3E%3Ccircle cx='71' cy='6' r='1'/%3E%3Ccircle cx='89' cy='6' r='1'/%3E%3Cpath d='M80 1.2 84.8 6 80 10.8 75.2 6z' fill='none' stroke='%23C9A27A' stroke-width='.9'/%3E%3Cpath d='M80 4 82 6 80 8 78 6z'/%3E%3C/svg%3E");
 
 // Cotton paper: a fine tooth plus faint long fibres, in a deep rose so it reads on pink.
 $camila-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.2 0 0 0 0 0.25 0 0 0 0.16 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.06' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.97 0 0 0 0 0.96 0 0 0 0.16 -0.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23t)'/%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
@@ -17,50 +21,60 @@ $camila-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.06 0 0 0 0.14 0'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0.5 -0.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3Crect width='160' height='160' filter='url(%23s)'/%3E%3C/svg%3E");
 
 .event--camila-beltran.theme-preset--jewelry-box {
-	// Palette.
-	--jewel-cream: rgb(250 245 238);
-	--jewel-cream-rgb: 250 245 238;
-	--jewel-backdrop: rgb(198 185 183);
-	--jewel-beige: rgb(241 231 218);
-	--jewel-beige-rgb: 241 231 218;
-	--jewel-white: rgb(255 253 250);
-	--jewel-white-rgb: 255 253 250;
-	--jewel-petal: rgb(240 172 180);
-	--jewel-petal-deep: rgb(234 158 168);
-	--jewel-petal-light: rgb(245 186 192);
-	--jewel-petal-shade-rgb: 176 96 108;
+	--dress-code-artwork: url('./assets/evening-attire.svg');
+
+	// Palette, sampled from her dresses: warm blush satin, salmon-pink tulle, champagne satin and
+	// the rose-gold studio wall, with a warm rose-brown ink. No cold greys or mauves anywhere.
+	--jewel-cream: rgb(252 241 234);
+	--jewel-cream-rgb: 252 241 234;
+	--jewel-backdrop: rgb(244 192 204);
+	--jewel-beige: rgb(246 226 214);
+	--jewel-beige-rgb: 246 226 214;
+	--jewel-white: rgb(255 250 246);
+	--jewel-white-rgb: 255 250 246;
+	--jewel-petal: rgb(244 192 204);
+	--jewel-petal-deep: rgb(232 166 184);
+	--jewel-petal-light: rgb(250 218 226);
+	--jewel-petal-shade-rgb: 196 124 146;
 	--jewel-flap-paper: linear-gradient(
 		270deg,
 		var(--jewel-petal-light) 0%,
 		var(--jewel-petal) 100%
 	);
-	--jewel-rose: rgb(190 128 122);
-	--jewel-rose-rgb: 190 128 122;
-	--jewel-rose-deep: rgb(158 96 92);
-	--jewel-rose-deep-rgb: 158 96 92;
-	--jewel-blush: rgb(236 204 198);
-	--jewel-blush-rgb: 236 204 198;
-	--jewel-blush-deep: rgb(226 186 180);
-	--jewel-gold: rgb(194 160 99);
-	--jewel-gold-rgb: 194 160 99;
-	--jewel-gold-light: rgb(226 201 148);
-	--jewel-gold-deep: rgb(150 116 60);
-	--jewel-gold-ink: rgb(122 92 44);
-	--jewel-gold-ink-deep: rgb(104 77 35);
+	--jewel-rose: rgb(224 134 160);
+	--jewel-rose-rgb: 224 134 160;
+	--jewel-rose-deep: rgb(178 70 108);
+	--jewel-rose-deep-rgb: 178 70 108;
+	--jewel-mauve-deep: rgb(114 56 58);
+	--jewel-blush: rgb(251 224 230);
+	--jewel-blush-rgb: 251 224 230;
+	--jewel-blush-deep: rgb(244 196 210);
+	--jewel-gold: rgb(206 162 124);
+	--jewel-gold-rgb: 206 162 124;
+	--jewel-gold-light: rgb(236 210 184);
+	--jewel-gold-deep: rgb(181 124 96);
+	--jewel-gold-ink: rgb(140 88 64);
+	--jewel-gold-ink-deep: rgb(112 66 46);
+	--jewel-champagne-pill: linear-gradient(
+		180deg,
+		var(--jewel-gold-light) 0%,
+		var(--jewel-gold) 58%,
+		var(--jewel-gold-deep) 100%
+	);
 	--jewel-wax-shine: rgb(252 232 172);
 	--jewel-wax-gold: rgb(214 168 74);
 	--jewel-wax-deep: rgb(150 104 34);
 	--jewel-wax-edge: rgb(108 72 22);
-	--jewel-bronze: rgb(98 64 26);
-	--jewel-script: 'Parisienne', var(--font-calligraphy), cursive;
+	--jewel-bronze: rgb(114 56 58);
+	--jewel-script: 'Parisienne', cursive;
 	--jewel-serif: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
-	--jewel-title-size: clamp(2.6rem, 11vw, 3.4rem);
-	--jewel-ink: rgb(84 66 60);
-	--jewel-ink-rgb: 84 66 60;
-	--jewel-ink-soft: rgb(120 100 92);
-	--jewel-ink-soft-rgb: 120 100 92;
+	--jewel-ink: rgb(98 58 58);
+	--jewel-ink-rgb: 98 58 58;
+	--jewel-ink-soft: rgb(136 94 92);
+	--jewel-ink-soft-rgb: 136 94 92;
 	--jewel-rule: #{$camila-rule};
 	--jewel-flourish: #{$camila-flourish};
+	--jewel-dots: #{$camila-dots};
 	--jewel-paper-grain: #{$camila-paper-grain};
 	--jewel-wax-grain: #{$camila-wax-grain};
 
@@ -121,16 +135,14 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--hero-title-color-start-fallback: var(--jewel-white);
 	--hero-title-color-mid-fallback: var(--jewel-white);
 	--hero-title-color-end-fallback: var(--jewel-white);
-	--hero-label-color: var(--jewel-white);
+	--hero-label-color: rgb(240 200 188);
 	--hero-badge-text-fallback: var(--jewel-white);
 	--hero-badge-text: var(--jewel-white);
-	--hero-heading-paint: none;
-	--hero-heading-fill: var(--jewel-white);
-	--hero-heading-size: clamp(4.6rem, 23vw, 6.4rem);
+	--hero-heading-size: clamp(5.75rem, 30vw, 8rem);
 	--hero-heading-weight: 400;
 	--hero-heading-line-height: 1;
 	--hero-eyebrow-font: var(--font-label, var(--font-body));
-	--hero-eyebrow-size: 0.78rem;
+	--hero-eyebrow-size: 0.92rem;
 	--hero-eyebrow-weight: 500;
 	--hero-eyebrow-tracking: 0.34em;
 	--hero-date-size: 0.86rem;
@@ -142,17 +154,23 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--hero-overlay: rgb(var(--jewel-ink-rgb) / 0%);
 	--hero-overlay-gradient: linear-gradient(
 		180deg,
+		rgb(var(--jewel-ink-rgb) / 36%) 0%,
+		rgb(var(--jewel-ink-rgb) / 0%) 22%,
 		rgb(var(--jewel-ink-rgb) / 0%) 46%,
 		rgb(var(--jewel-ink-rgb) / 62%) 100%
 	);
 	--hero-copy-shadow: 0 1px 16px rgb(var(--jewel-ink-rgb) / 62%);
+
+	// The film-title opening: a soft warm glow behind the rose-gold name.
+	--hero-cinema-shadow: rgb(var(--jewel-ink-rgb) / 55%);
+	--hero-cinema-light: rgb(255 236 205 / 90%);
 
 	// Section grounds.
 	--quote-bg-fallback: var(--jewel-cream);
 	--quote-text-color-fallback: var(--jewel-ink);
 	--quote-author-color-fallback: var(--jewel-gold-ink);
 	--quote-accent-color-fallback: var(--jewel-gold);
-	--countdown-section-background: var(--jewel-cream);
+	--countdown-section-background: var(--jewel-blush);
 	--family-bg-fallback: var(--jewel-cream);
 	--family-panel-bg-fallback: transparent;
 	--family-panel-border-fallback: 0;
@@ -187,10 +205,10 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--location-nav-bg: rgb(var(--jewel-gold-rgb) / 8%);
 	--location-nav-color: var(--jewel-ink);
 	--location-nav-border: 1px solid rgb(var(--jewel-gold-rgb) / 30%);
-	--location-nav-hover-bg: var(--jewel-gold);
-	--location-nav-hover-color: var(--jewel-white);
-	--location-nav-primary-bg: var(--jewel-gold);
-	--location-nav-primary-color: var(--jewel-white);
+	--location-nav-hover-bg: var(--jewel-champagne-pill);
+	--location-nav-hover-color: var(--jewel-mauve-deep);
+	--location-nav-primary-bg: var(--jewel-champagne-pill);
+	--location-nav-primary-color: var(--jewel-mauve-deep);
 	--location-nav-apple-bg: var(--jewel-white);
 	--location-nav-apple-color: var(--jewel-ink);
 	--location-nav-apple-border: rgb(var(--jewel-gold-rgb) / 30%);
@@ -207,6 +225,87 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--color-surface-dark: var(--jewel-ink);
 	--color-surface-dark-rgb: var(--jewel-ink-rgb);
 	--color-text-on-dark: var(--jewel-white);
+
+	// Footer pull cue: a wax-gold orb with a soft rose pool and invitation label at the bottom edge.
+	--footer-pull-shape: 50%;
+	--footer-pull-color: var(--jewel-gold);
+	--footer-pull-body: radial-gradient(
+		circle at 36% 30%,
+		var(--jewel-wax-shine) 0%,
+		var(--jewel-wax-gold) 45%,
+		var(--jewel-wax-deep) 100%
+	);
+	--footer-pull-glow: rgb(var(--jewel-gold-rgb) / 50%);
+	--footer-pull-pool: radial-gradient(
+		ellipse 65% 100% at 50% 100%,
+		rgb(var(--jewel-rose-rgb) / 22%),
+		transparent 72%
+	);
+	--footer-pull-label: 'Deslice hacia arriba';
+	--footer-pull-label-color: var(--jewel-gold-ink);
+	--footer-pull-label-size: 0.875rem;
+	--footer-pull-breathe: footer-pull-breathe;
+	--camila-quote-ground:
+		radial-gradient(120% 55% at 50% 0%, var(--jewel-petal-light), transparent 70%),
+		radial-gradient(110% 50% at 50% 100%, var(--jewel-gold-light), transparent 72%),
+		var(--jewel-beige);
+
+	// Gold-frame parents block: script title in gold, italic names on a textured double-ruled card.
+	--camila-family-gold: rgb(172 136 82);
+	--jewel-accent-family-title-color: var(--camila-family-gold);
+	--camila-family-card:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+		radial-gradient(120% 90% at 50% 40%, rgb(253 248 241), rgb(244 231 216));
+
+	// Phone hero: the enlarged photo's top edge fades into the studio backdrop.
+	--camila-hero-phone-fade: linear-gradient(transparent, black 12%);
+
+	// Interlude side grounds, matched to each band photo's edge tones.
+	--camila-band-1: rgb(197 186 185), rgb(209 199 197) 50%, rgb(225 213 210);
+	--camila-band-2: rgb(192 183 178), rgb(201 192 188) 50%, rgb(215 195 185);
+	--camila-band-3: rgb(210 198 194), rgb(218 207 204) 50%, rgb(233 225 223);
+	--camila-band-4: rgb(178 162 162), rgb(218 192 186) 50%, rgb(214 196 192);
+
+	// Narrow portrait phones: tighter eyebrow tracking keeps «Mis XV años» off her face.
+	@media (aspect-ratio < 5/4) and (width < 390px) {
+		--hero-eyebrow-tracking: 0.22em;
+	}
+}
+
+// Gifts: two compact white tiles with a gold-ringed beige medallion, and an italic note. The
+// section declares its own defaults, so these are restated on it.
+.event--camila-beltran.theme-preset--jewelry-box .gifts-section {
+	--gifts-bg: var(--jewel-cream);
+	--gifts-padding-block: clamp(4rem, 12vw, 6rem);
+	--gifts-container-max-width: 34rem;
+	--gifts-header-margin-bottom: 2rem;
+	--gifts-flourish-display: none;
+	--gifts-separator-display: none;
+	--gifts-subtitle-size: 1.05rem;
+	--gifts-subtitle-color: var(--jewel-ink);
+	--gifts-subtitle-max-width: 26rem;
+	--gifts-grid-min-column: 8.5rem;
+	--gifts-grid-gap: 1rem;
+	--gifts-card-bg: var(--jewel-white);
+	--gifts-card-border: 1px solid rgb(var(--jewel-gold-rgb) / 45%);
+	--gifts-card-radius: 6px;
+	--gifts-card-shadow: 0 12px 24px -18px rgb(var(--jewel-rose-deep-rgb) / 45%);
+	--gifts-card-hover-transform: none;
+	--gifts-card-hover-shadow: var(--gifts-card-shadow);
+	--gifts-card-padding: 1.6rem 0.75rem;
+	--gifts-card-title-font: var(--jewel-serif);
+	--gifts-card-title-size: 1.15rem;
+	--gifts-card-title-color: var(--jewel-rose-deep);
+	--gifts-card-title-tracking: 0.01em;
+	--gifts-icon-size: 3.25rem;
+	--gifts-icon-bg: var(--jewel-beige);
+	--gifts-icon-border: 1px solid rgb(var(--jewel-gold-rgb) / 60%);
+	--gifts-icon-shadow: none;
+	--gifts-icon-color: var(--jewel-gold-deep);
+	--gifts-note-font: var(--jewel-serif);
+	--gifts-note-size: 1.1rem;
+	--gifts-note-color: var(--jewel-ink);
+	--gifts-note-gap: 1.75rem;
 }
 
 // Header and menu: white over the cover, warm ink on cream once scrolled; a cream drawer. The
@@ -231,12 +330,12 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--mobile-drawer-login-color: var(--jewel-ink-soft);
 	--mobile-drawer-login-hover-color: var(--jewel-ink);
 	--mobile-drawer-footer-copy: var(--jewel-ink-soft);
-	--mobile-drawer-cta-bg-fallback: var(--jewel-gold);
-	--mobile-drawer-cta-color-fallback: var(--jewel-white);
+	--mobile-drawer-cta-bg-fallback: var(--jewel-champagne-pill);
+	--mobile-drawer-cta-color-fallback: var(--jewel-mauve-deep);
 	--mobile-drawer-cta-border-fallback: 1px solid var(--jewel-gold);
 	--mobile-drawer-cta-shadow: 0 4px 16px rgb(var(--jewel-gold-rgb) / 30%);
-	--mobile-drawer-cta-hover-bg-fallback: var(--jewel-gold-deep);
-	--mobile-drawer-cta-hover-color-fallback: var(--jewel-white);
+	--mobile-drawer-cta-hover-bg-fallback: var(--jewel-gold);
+	--mobile-drawer-cta-hover-color-fallback: var(--jewel-mauve-deep);
 	--mobile-drawer-cta-hover-border: 1px solid var(--jewel-gold-deep);
 	--mobile-drawer-cta-hover-shadow: 0 8px 22px rgb(var(--jewel-gold-rgb) / 36%);
 }
@@ -244,6 +343,8 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 // RSVP: white fields on cream with gold hairlines, the two answers side by side as pills, the
 // chosen one blushed; the lantern and its track in gold.
 .event--camila-beltran.theme-preset--jewelry-box .rsvp {
+	--rsvp-subcopy-color: var(--jewel-ink);
+	--rsvp-subcopy-size: 1rem;
 	--rsvp-label-color: var(--jewel-gold-ink);
 	--rsvp-field-bg: var(--jewel-white);
 	--rsvp-field-bg-focus: var(--jewel-white);
@@ -271,66 +372,59 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--rsvp-steps-heading-align: center;
 }
 
-// Reserved passes: a flat white card with a gold hairline on cream, the title in rose script and
-// the seat count in a thin gold frame, matching the RSVP stationery below it.
-.event--camila-beltran.theme-preset--jewelry-box .personalized-access {
-	--pa-card-bg-color-fallback: var(--jewel-white);
-	--pa-card-bg-image: none;
-	--pa-card-bg-image-fallback: none;
-	--pa-card-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 45%);
-	--pa-card-inner-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 25%);
-	--pa-card-border-radius: 18px;
-	--pa-card-inner-radius: 12px;
-	--pa-card-shadow: 0 18px 40px rgb(var(--jewel-rose-deep-rgb) / 12%);
-	--pa-card-shadow-fallback: 0 18px 40px rgb(var(--jewel-rose-deep-rgb) / 12%);
-	--pa-card-glow: none;
-	--pa-card-glow-fallback: none;
-	--pa-corner-color: var(--jewel-gold);
-	--pa-corner-color-fallback: var(--jewel-gold);
-	--pa-corner-glow-blur: 0;
-	--pa-corner-glow-blur-fallback: 0;
-	--pa-title-font: var(--jewel-script);
-	--pa-title-size: clamp(2.6rem, 11vw, 3.2rem);
-	--pa-title-transform: none;
-	--pa-title-tracking: 0;
-	--pa-title-tracking-fallback: 0;
-	--pa-title-shadow: none;
-	--pa-title-color: var(--jewel-rose);
-	--pa-title-color-fallback: var(--jewel-rose);
-	--pa-subtitle-color-fallback: var(--jewel-gold-ink);
-	--pa-subtitle-font: var(--jewel-serif);
-	--pa-subtitle-font-style: italic;
-	--pa-eyebrow-color: var(--jewel-gold-ink);
-	--pa-eyebrow-color-fallback: var(--jewel-gold-ink);
-	--pa-guest-font: var(--jewel-serif);
-	--pa-guest-color: var(--jewel-ink);
-	--pa-guest-color-fallback: var(--jewel-ink);
-	--pa-divider-diamond-bg-fallback: var(--jewel-gold);
-	--pa-divider-diamond-shadow-fallback: none;
-	--pa-count-color: var(--jewel-rose-deep);
-	--pa-count-color-fallback: var(--jewel-rose-deep);
-	--pa-count-shadow: none;
-	--pa-count-frame-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 55%);
-	--pa-count-frame-inner-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 25%);
-	--pa-count-frame-shadow: none;
-	--pa-count-frame-shadow-fallback: none;
-	--pa-label-color: var(--jewel-gold-ink);
-	--pa-label-color-fallback: var(--jewel-gold-ink);
-	--pa-label-opacity: 1;
-	--pa-footer-bg: transparent;
-	--pa-footer-bg-fallback: transparent;
-	--pa-footer-border-top-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 30%);
-	--pa-footer-text-color-fallback: var(--jewel-rose-deep);
-	--pa-footer-text-font-style: italic;
-	--pa-seal-color: var(--jewel-gold);
-	--pa-padding-block-lg: clamp(2rem, 7svh, 5rem);
+// Admission ticket: fine ivory paper on a blush chapter, champagne perforation and hairlines,
+// the guest name as the headline and the camila palette in place of the dark formal chapter.
+.event--camila-beltran.theme-preset--jewelry-box
+	.invitation-section-wrapper[data-section-kind='personalized-access'] {
+	--formal-chapter-band: var(--jewel-rose-deep);
+	--formal-chapter-band-rgb: var(--jewel-rose-deep-rgb);
+	--formal-chapter-cream: var(--jewel-cream);
+	--formal-chapter-cream-rgb: var(--jewel-cream-rgb);
+	--formal-chapter-sand-rgb: var(--jewel-beige-rgb);
+	--formal-chapter-metal: var(--jewel-gold-deep);
+	--formal-chapter-metal-rgb: 184 137 90;
+	--formal-chapter-ink: var(--jewel-ink);
+	--formal-chapter-ink-rgb: var(--jewel-ink-rgb);
+	--formal-chapter-title: var(--jewel-rose-deep);
+	--formal-chapter-muted: var(--jewel-ink-soft);
+	--formal-chapter-meta: var(--jewel-gold-ink);
+	--pa-section-bg: var(--jewel-paper-grain), var(--jewel-blush-deep);
+}
 
-	// Short phones keep the whole pass on one screen.
-	@media (height <= 700px) {
-		--pa-padding-block: 1.5rem;
-		--pa-title-size: 2.5rem;
-		--pa-count-size: 2.75rem;
-	}
+.event--camila-beltran.theme-preset--jewelry-box .personalized-access {
+	--formal-chapter-display: var(--jewel-serif);
+	--formal-chapter-body: var(--jewel-serif);
+	--formal-chapter-label: var(--jewel-serif);
+	--pa-seal-display: none;
+	--pa-card-bg-image:
+		var(--jewel-paper-grain),
+		linear-gradient(
+			165deg,
+			var(--jewel-white) 0%,
+			var(--jewel-cream) 55%,
+			rgb(var(--jewel-beige-rgb) / 90%) 100%
+		);
+	--pa-card-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 55%);
+	--pa-card-shadow-fallback: 0 18px 40px rgb(var(--jewel-rose-deep-rgb) / 18%);
+	--pa-guest-font: var(--jewel-serif);
+	--pa-guest-color-fallback: var(--jewel-ink);
+	--pa-count-color-fallback: var(--jewel-rose-deep);
+	--pa-label-color-fallback: var(--jewel-gold-ink);
+	--pa-section-padding: clamp(2.5rem, 8svh, 4.5rem);
+	--pa-ticket-width: min(100%, 26rem);
+	--pa-ticket-header-padding: 2.25rem 2rem 0;
+	--pa-ticket-header-gap: 0.4rem;
+	--pa-ticket-signature-size: 2.4rem;
+	--pa-ticket-body-padding: 1.75rem 2rem 0;
+	--pa-ticket-body-gap: 0.75rem;
+	--pa-ticket-field-min-height: 0;
+	--pa-ticket-guest-size: clamp(2rem, 8.5vw, 2.6rem);
+	--pa-ticket-welcome-margin: 0 0 1.5rem;
+	--pa-welcome-size: 1.125rem;
+	--pa-welcome-wrap: balance;
+	--pa-ticket-quota-padding: 1.25rem 2rem 1.5rem;
+	--pa-ticket-count-size: 3.75rem;
+	--pa-seats-label-max-width: 10ch;
 }
 
 // Thank-you: centred stationery copy with a plain initial, and tighter padding so the portrait,
@@ -346,4 +440,207 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--thank-you-drop-cap-weight: inherit;
 	--thank-you-drop-cap-line-height: inherit;
 	--thank-you-drop-cap-margin: 0;
+}
+
+// Modern held footer: pull cue into an optional reply prompt under a wax-gold orb, closing script,
+// gold rule and restrained platform row.
+.event--camila-beltran.theme-preset--jewelry-box .invitation-footer {
+	--invitation-footer-reveal: held;
+	--footer-open-glide: 720ms;
+	--footer-reveal-duration: 520ms;
+	--footer-reveal-stagger: 0ms;
+	--footer-reveal-rise: 0.25rem;
+	--footer-reply-overshoot: 0;
+	--invitation-footer-reply: on;
+	--footer-reply-eyebrow: 'Su lugar está apartado';
+	--footer-reply-question: '¿Me acompaña el 11 de diciembre?';
+	--footer-reply-note: 'Antes del miércoles 25 de noviembre';
+	--footer-reply-answered: 'Nos vemos el viernes 11 de diciembre.';
+	--footer-reply-eyebrow-size: 0.78rem;
+	--footer-reply-question-font: var(--jewel-serif);
+	--footer-reply-question-size: clamp(1.5rem, 6vw, 1.9rem);
+	--footer-reply-note-size: 0.9375rem;
+	--footer-reply-ink: var(--jewel-white);
+	--footer-reply-muted: rgb(var(--jewel-beige-rgb) / 82%);
+	--footer-reply-accent: var(--jewel-gold-light);
+	--footer-reply-lantern-height: 1.4rem;
+	--footer-reply-lantern-glow: rgb(var(--jewel-gold-rgb) / 40%);
+	--footer-reply-lantern: radial-gradient(
+		circle at 36% 30%,
+		var(--jewel-wax-shine) 0%,
+		var(--jewel-wax-gold) 45%,
+		var(--jewel-wax-deep) 100%
+	);
+	--footer-reply-button-bg: var(--jewel-champagne-pill);
+	--footer-reply-button-ink: rgb(72 40 40);
+	--footer-reply-button-font: var(--font-label, var(--font-body));
+	--footer-reply-button-size: 0.8125rem;
+	--footer-reply-glint: linear-gradient(
+		105deg,
+		transparent 40%,
+		rgb(255 255 255 / 50%) 50%,
+		transparent 60%
+	);
+	--footer-reply-gap: 1.75rem;
+	--footer-bg: var(--jewel-ink);
+	--footer-sky: radial-gradient(
+		ellipse 65% 40% at 50% 0%,
+		rgb(var(--jewel-rose-rgb) / 14%),
+		transparent 70%
+	);
+	--footer-border-color: rgb(var(--jewel-gold-rgb) / 45%);
+	--footer-closing-font: var(--jewel-script);
+	--footer-closing-style: normal;
+	--footer-closing-size: clamp(2rem, 6vw, 2.5rem);
+	--footer-closing-color: var(--jewel-petal-light);
+	--footer-divider-display: block;
+	--footer-divider-line: rgb(var(--jewel-gold-rgb) / 55%);
+	--footer-divider-glow: none;
+	--footer-logo-claro: none;
+	--footer-logo-oscuro: block;
+	--footer-logo-width: 100px;
+	--footer-logo-opacity: 82%;
+	--footer-powered-size: 0.75rem;
+	--footer-powered-opacity: 75%;
+	--footer-rights-size: 0.75rem;
+	--footer-link-tap-padding: 0.875rem;
+	--footer-content-gap: 0.9rem;
+	--footer-primary-row-direction: column;
+	--footer-primary-row-direction-sm: column;
+	--footer-primary-row-gap-sm: 0.9rem;
+	--footer-platform-rule: none;
+	--footer-platform-rule-space: 0;
+	--footer-contact-bg: none;
+	--footer-contact-border: 0;
+	--footer-contact-padding: 0.55rem 1.35rem;
+	--footer-contact-color: rgb(var(--jewel-beige-rgb) / 85%);
+	--footer-contact-weight: 400;
+	--footer-contact-icon-filter: brightness(0) saturate(0) invert(92%) sepia(10%) saturate(300%)
+		hue-rotate(350deg);
+	--color-action-accent: var(--jewel-gold-light);
+	--color-text-primary: var(--jewel-beige);
+	--color-text-on-light: rgb(72 40 40);
+	--footer-control-font-size: 0.875rem;
+	--footer-replay-order: 0;
+	--footer-replay-color: var(--jewel-gold-light);
+	--footer-replay-font-size: 0.875rem;
+	--footer-replay-opacity: 100%;
+	--footer-padding-bottom: 2rem;
+}
+
+// Preserve the mobile mosaic and give the same crops more room on desktop.
+.event--camila-beltran.theme-preset--jewelry-box .gallery-section {
+	--gallery-section-padding-block: clamp(1rem, 3svh, 1.5rem);
+	--gallery-section-padding-inline: 1rem;
+	--gallery-header-gap: clamp(0.5rem, 2svh, 1.25rem);
+	--gallery-container-max-width: min(30rem, 90vw, calc((100svh - 12rem) / 2));
+	--gallery-grid-columns-mobile: 2;
+	--gallery-grid-columns-tablet: 2;
+	--gallery-grid-columns-desktop: 2;
+	--gallery-grid-column-gap: 0.25rem;
+	--gallery-grid-row-gap: 0.25rem;
+	--gallery-item-aspect-ratio: 3 / 4;
+	--gallery-item-radius: 0;
+	--gallery-item-border: 0;
+	--gallery-item-shadow: none;
+	--gallery-item-emphasis-shadow: none;
+	--gallery-item-emphasis-border-color: transparent;
+
+	// Phones: edge-to-edge photographs over two screens instead of one shrunken mosaic.
+	@media (width < 768px) {
+		--gallery-section-padding-inline: 0;
+		--gallery-container-max-width: 100%;
+	}
+
+	@media (width >= 1024px) {
+		--gallery-container-max-width: min(64rem, 90vw, calc((100svh - 12rem) * 1.125));
+		--gallery-grid-columns-desktop: 3;
+	}
+}
+
+.event--camila-beltran .floating-cta {
+	--floating-cta-avoid-content: on;
+	--floating-cta-bg: var(--jewel-champagne-pill);
+	--floating-cta-ink: var(--jewel-mauve-deep);
+	--floating-cta-border: 1px solid rgb(var(--jewel-gold-rgb) / 55%);
+	--floating-cta-shadow: 0 10px 26px -8px rgb(var(--jewel-ink-rgb) / 45%);
+	--floating-cta-panel-bg: var(--jewel-white);
+	--floating-cta-panel-ink: var(--jewel-ink);
+	--floating-cta-panel-muted: var(--jewel-gold-ink);
+	--floating-cta-glint: linear-gradient(
+		105deg,
+		transparent 40%,
+		rgb(255 255 255 / 40%) 50%,
+		transparent 60%
+	);
+}
+
+.event--camila-beltran .memories-section[data-variant='card'] {
+	--memories-action-bg: var(--jewel-champagne-pill);
+	--memories-action-ink: var(--jewel-mauve-deep);
+	--memories-action-radius: 999px;
+	--memories-action-font: var(--jewel-serif);
+	--memories-action-size: 1rem;
+}
+
+// Dress-code swatch: the blush of the client's dress, sampled from her photos.
+.event--camila-beltran .dress-code {
+	--camila-dress-swatch: radial-gradient(
+		circle at 32% 28%,
+		rgb(253 232 225),
+		rgb(242 207 198) 45%,
+		rgb(214 168 158)
+	);
+	--camila-dress-swatch-ring:
+		0 0 0 0.25rem rgb(255 255 255 / 75%), 0 0 0 0.3125rem var(--jewel-gold);
+}
+
+.event--camila-beltran .family {
+	--camila-divider-margin: 1.25rem auto 0;
+}
+
+.event--camila-beltran .rsvp {
+	--camila-rsvp-button-shadow:
+		inset 0 1px 0 rgb(var(--jewel-white-rgb) / 55%),
+		0 8px 18px -10px rgb(var(--jewel-rose-deep-rgb) / 55%);
+	--rsvp-button-color-hover: var(--jewel-mauve-deep);
+	--rsvp-button-bg-hover: var(--jewel-champagne-pill);
+	--rsvp-button-border-hover: transparent;
+	--rsvp-button-filter-hover: brightness(1.04);
+	--rsvp-button-shadow-hover:
+		inset 0 1px 0 rgb(var(--jewel-white-rgb) / 60%),
+		0 12px 22px -10px rgb(var(--jewel-rose-deep-rgb) / 60%);
+}
+
+// Fourth round: three families only (Parisienne, EB Garamond, Montserrat), a larger type scale
+// and the name in metallic rose gold; browsers without clipped text keep a solid rose gold.
+.event--camila-beltran.event--camila-beltran.theme-preset--jewelry-box {
+	// The script, the serif for titles and labels, the sans for the UI (parents: see below).
+	--font-calligraphy: var(--jewel-script);
+	--font-display: var(--jewel-serif);
+	--font-label: var(--jewel-serif);
+	--jewel-title-size: clamp(2.75rem, 12vw, 3.6rem);
+	--jewel-accent-body-size: clamp(1.0625rem, 4.4vw, 1.1875rem);
+	--location-place-font-family: var(--jewel-serif);
+	--calligraphy-accent-font: var(--jewel-script);
+
+	// The name in metallic rose gold; browsers without clipped text keep a solid rose gold.
+	--hero-cinema-gold: linear-gradient(
+		100deg,
+		rgb(250 226 214) 0%,
+		rgb(214 160 146) 26%,
+		rgb(255 243 234) 46%,
+		rgb(188 128 114) 66%,
+		rgb(242 206 192) 100%
+	);
+	--hero-heading-paint: none;
+	--hero-heading-fill: rgb(236 196 182);
+
+	// The parents' title in the gold Parisienne script.
+	--jewel-accent-family-title-font: 400 clamp(1.9rem, 8.2vw, 2.35rem) / 1.25 var(--jewel-script);
+
+	@supports (background-clip: text) or (-webkit-background-clip: text) {
+		--hero-heading-paint: var(--hero-cinema-gold);
+		--hero-heading-fill: transparent;
+	}
 }

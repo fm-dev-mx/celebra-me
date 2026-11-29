@@ -1,0 +1,171 @@
+// Silver thread: no envelope. A monogram drawn in one stroke waits on a plain ground; on open the
+// same stroke runs on to the cover (see `src/lib/invitation/silver-thread-reveal.ts`).
+// An invitation sets the palette and, when its cover has an arch the stroke should trace,
+// `--silver-thread-traces-arch: true` with `--silver-thread-arch-outset` in pixels.
+
+.envelope-wrapper[data-variant='silver-thread'] {
+	--silver-thread-ground: var(--color-surface-dark);
+	--silver-thread-ink: var(--color-cold-silver, currentcolor);
+	--silver-thread-weight: 1.25px;
+	--silver-thread-traces-arch: false;
+	--silver-thread-arch-outset: 0;
+	--env-text-primary: var(--silver-thread-ink);
+	--env-text-secondary: var(--silver-thread-ink);
+	--env-instruction-color: var(--silver-thread-ink);
+
+	// The guest's name and the action line sit low on the screen, but never above the details line:
+	// an in-flow spacer reserves the monogram and the details, and the first text block takes the
+	// free space above itself.
+	--silver-thread-text-floor: calc(40dvh + min(70vw, 50vh, 340px) / 3 + 1.25rem + 1.25rem);
+
+	justify-content: flex-start;
+	gap: 1.5rem;
+	padding: 0 1.5rem max(12svh, 3.5rem);
+
+	&::before {
+		flex: none;
+		height: var(--silver-thread-text-floor);
+		content: '';
+	}
+
+	> .envelope-guest-external,
+	> .envelope-external-instruction {
+		margin-top: auto;
+	}
+
+	> .envelope-guest-external ~ .envelope-external-instruction {
+		margin-top: 0;
+	}
+
+	// The ground is its own layer so it can clear while the stroke stays on screen.
+	background: transparent;
+	perspective: none;
+
+	.silver-thread__ground {
+		position: absolute;
+		inset: 0;
+		background: var(--silver-thread-ground);
+	}
+
+	.silver-thread {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	.silver-thread__path {
+		fill: none;
+		stroke: var(--silver-thread-ink);
+		stroke-width: var(--silver-thread-weight);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	// Until the script lays the stroke out there is nothing to draw.
+	&:not([data-silver-thread-ready]) .silver-thread__path {
+		visibility: hidden;
+	}
+
+	// The details line hangs just under the monogram box; its geometry mirrors
+	// `resolveMonogramBox` in `src/lib/invitation/silver-thread-reveal.ts` (centred at 40 % of the
+	// height, width min(70vw, 50vh, 340px), a 3:2 box).
+	.silver-thread__details {
+		position: absolute;
+		top: calc(40% + min(70vw, 50vh, 340px) / 3 + 1.25rem);
+		right: 1.5rem;
+		left: 1.5rem;
+		margin: 0;
+		color: var(--silver-thread-ink);
+		font-size: var(--silver-thread-details-size, 0.8125rem);
+		letter-spacing: 0.3em;
+		text-align: center;
+		pointer-events: none;
+		transition: opacity 350ms var(--ease-standard);
+	}
+
+	// The whole screen opens the invitation.
+	.silver-thread__trigger {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--silver-thread-ink);
+			outline-offset: -8px;
+		}
+	}
+
+	.envelope-guest-external,
+	.envelope-external-instruction {
+		position: relative;
+		z-index: 1;
+		text-align: center;
+		filter: none;
+		transition: opacity 350ms var(--ease-standard);
+	}
+
+	.envelope-guest-external {
+		pointer-events: none;
+	}
+
+	.envelope-external-instruction {
+		opacity: 100%;
+	}
+
+	.personalized-label {
+		opacity: 72%;
+	}
+
+	.personalized-name {
+		margin-top: 0.4rem;
+		color: var(--env-text-primary);
+		letter-spacing: 0.06em;
+	}
+
+	&.is-opening {
+		.silver-thread__details,
+		.envelope-guest-external,
+		.envelope-external-instruction {
+			opacity: 0%;
+		}
+	}
+
+	// Captures hold the closed screen; there is no letter to show.
+	&.is-letter-held,
+	&.is-preview-opened {
+		.envelope-guest-external {
+			display: none;
+		}
+	}
+
+	// Short screens (phones held sideways): tighten the stack so the action line stays on screen.
+	@media (height <= 34rem) {
+		--silver-thread-text-floor: calc(40dvh + min(70vw, 50vh, 340px) / 3 + 1.25rem + 1rem);
+
+		gap: 0.5rem;
+		padding-bottom: 0.5rem;
+
+		.instruction-line {
+			display: none;
+		}
+
+		.personalized-name {
+			margin-top: 0.2rem;
+		}
+	}
+}
+
+// The stroke outlives the hand-over: the script clears the ground and fades the stroke itself.
+// Reduced motion and the skip path never set `is-opening`, so they keep the plain fade.
+.event-theme-wrapper[data-reveal-state='revealed']
+	.envelope-wrapper[data-variant='silver-thread'].is-opening {
+	opacity: 100%;
+}

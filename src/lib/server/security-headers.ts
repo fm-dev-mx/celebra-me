@@ -184,6 +184,30 @@ export const PERMANENT_REDIRECTS: readonly PermanentRedirectRule[] = [
 		source: '/primera-comunion/demo-primera-comunion-illustrated',
 		destination: '/comunion-angelical',
 	},
+	{
+		source: '/adriana-y-israel',
+		destination: '/adriana-e-israel',
+	},
+	{
+		source: '/adriana-y-israel/',
+		destination: '/adriana-e-israel',
+	},
+	{
+		source: '/boda/adriana-y-israel',
+		destination: '/adriana-e-israel',
+	},
+	{
+		source: '/boda/adriana-y-israel/i/:shortId',
+		destination: '/boda/adriana-e-israel/i/:shortId',
+	},
+	{
+		source: '/adriana-y-israel/:code',
+		destination: '/adriana-e-israel/:code',
+	},
+	{
+		source: '/adriana-y-israel/:code/',
+		destination: '/adriana-e-israel/:code',
+	},
 ];
 
 const PARAM_PLACEHOLDER = /:([A-Za-z_][A-Za-z0-9_]*)/g;

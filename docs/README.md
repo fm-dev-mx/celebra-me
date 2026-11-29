@@ -26,7 +26,7 @@ historical evidence, not current policy.
 | Database safety boundaries                | [Database rule](../.agent/rules/database.md); operational procedure in [database workflow](database-workflow.md)                                                                     |
 | Native command approval policy            | [Permissions rule](../.agent/rules/permissions.md); adapter usage in [agent permissions](core/agent-permissions.md)                                                                  |
 | Board protocol and project additions      | [Board rule](../.agent/rules/board.md) links the generic protocol in the `tablero` repository; [coordinator guide](core/coordinator-board.md) owns Celebra-me setup and coordination |
-| Available commands and lane configuration | [package.json](../package.json) owns scripts; [tablero.config.json](../tablero.config.json) owns registered projects, lanes, and ports                                               |
+| Available commands and lane configuration | [package.json](../package.json) owns scripts; [.agent/carriles.json](../.agent/carriles.json) owns lanes and ports                                                                   |
 
 ## Documentation map
 
@@ -38,7 +38,7 @@ historical evidence, not current policy.
 | Session safety, worktrees                       | [core/git-safety-session.md](core/git-safety-session.md), [core/worktrees/](core/worktrees/)                                                                                                                 |
 | Coordinator and board                           | [core/coordinator-board.md](core/coordinator-board.md); board protocol in the `tablero` repo, `docs/agent-rules.md`                                                                                          |
 | Validation procedures                           | [core/validation-procedures.md](core/validation-procedures.md) (implements Gatekeeper)                                                                                                                       |
-| Architecture, conventions                       | [core/architecture.md](core/architecture.md), [core/project-conventions.md](core/project-conventions.md)                                                                                                     |
+| Architecture, conventions                       | [core/architecture.md](core/architecture.md), [core/project-conventions.md](core/project-conventions.md) (owns browser policy)                                                                               |
 | Content schema, invitations                     | [core/content-schema.md](core/content-schema.md), [core/invitation-creation-contract.md](core/invitation-creation-contract.md), [invitations/README.md](invitations/README.md)                               |
 | Content parity and RSVP isolation               | [core/content-parity-rsvp-isolation.md](core/content-parity-rsvp-isolation.md)                                                                                                                               |
 | Screenshots, visual compare                     | [core/screenshot-tool-contract.md](core/screenshot-tool-contract.md), [core/local-render-corpus.md](core/local-render-corpus.md), [operations/remote-visual-compare.md](operations/remote-visual-compare.md) |

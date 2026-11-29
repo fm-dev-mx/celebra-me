@@ -157,6 +157,7 @@ export function buildAbrilPublishedContent(
 			'family',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gallery',
 			'gifts',

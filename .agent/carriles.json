@@ -1,0 +1,39 @@
+{
+    "carriles": [
+        {
+            "id": "f11-preview",
+            "carpeta": "../celebra-me-worktrees/f11-preview",
+            "puerto": 4331,
+            "tecla": 11,
+            "nombre": "F11 Preview",
+            "entorno": "preview"
+        },
+        {
+            "id": "f12-release",
+            "carpeta": "../celebra-me-worktrees/f12-release",
+            "puerto": 4332,
+            "tecla": 12,
+            "nombre": "F12 Release",
+            "entorno": "preview"
+        },
+        {
+            "id": "prod-release",
+            "carpeta": "../celebra-me-worktrees/prod-release",
+            "puerto": 4336,
+            "nombre": "Prod Release",
+            "entorno": "preview"
+        }
+    ],
+    "carrilesRetirados": [
+        "f05-plataforma",
+        "f06-landing",
+        "f07-invitaciones",
+        "f08-demos",
+        "f09-docs",
+        "f10-libre",
+        "f13-prod-release",
+        "agente-claude",
+        "agente-codex",
+        "agente-gemini"
+    ]
+}

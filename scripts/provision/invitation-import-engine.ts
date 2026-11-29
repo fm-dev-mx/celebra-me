@@ -12,14 +12,12 @@ import { selectPackageApprovalAssetHashes } from './approval-asset-hashes.ts';
 import {
 	assertR2MutationTarget,
 	buildR2AssetObjectKey,
-	buildR2SocialImageUrl,
 	uploadOrReconcileR2Asset,
 	verifyR2Asset,
 } from './r2-adapter.ts';
 import {
 	R2_INVITATION_MEDIA,
 	buildR2PublicUrl,
-	isR2InvitationMediaUrl,
 } from '../../src/lib/intake/services/r2-invitation-media.ts';
 import {
 	classifyDbTarget,
@@ -301,6 +299,27 @@ function loadTargetInvitationRows(
 	);
 }
 
+/**
+ * Production never accepts a free-form --rekey-from. A rename is implied only when the package
+ * lists the old slug in previousSlugs, the active row on that slug already carries the SAME
+ * managedIdentityId, and the new slug is free. Anything else falls through to REKEY_REQUIRED.
+ */
+export function deriveProductionRekeyFrom(input: {
+	slug: string;
+	managedIdentityId: string;
+	previousSlugs: readonly string[];
+	activeRows: ReadonlyArray<Record<string, unknown>>;
+}): string | undefined {
+	if (input.activeRows.some((row) => String(row.slug) === input.slug)) return undefined;
+	for (const previousSlug of input.previousSlugs) {
+		const hit = input.activeRows.find((row) => String(row.slug) === previousSlug);
+		if (hit && String(hit.managed_identity_id ?? '') === input.managedIdentityId) {
+			return previousSlug;
+		}
+	}
+	return undefined;
+}
+
 function rowToManagedIdentity(row: Record<string, unknown> | null | undefined): {
 	id: string;
 	slug: string;
@@ -389,7 +408,22 @@ function fetchTargetDbAssets(
 	return targetDbAssets;
 }
 
-async function probeStorageStates(
+/**
+ * Supabase Storage answers HTTP 400 for a missing public object and carries the
+ * real 404 in the JSON body, so the status alone cannot tell "absent" from "failed".
+ */
+async function isMissingStorageObject(response: Response): Promise<boolean> {
+	if (response.status === 404) return true;
+	if (response.status !== 400) return false;
+	try {
+		const body = (await response.json()) as { statusCode?: unknown; message?: unknown } | null;
+		return String(body?.statusCode) === '404' && body?.message === 'Object not found';
+	} catch {
+		return false;
+	}
+}
+
+export async function probeStorageStates(
 	assets: InvitationPackageAsset[],
 	targetDbAssets: TargetAssetRecord[],
 	targetStorageUrl: string,
@@ -430,15 +464,27 @@ async function probeStorageStates(
 							httpStatus: fetchRes.status,
 						};
 						probedHashes[storagePath] = hash;
-					} else {
+					} else if (await isMissingStorageObject(fetchRes)) {
 						observedStorage[storagePath] = {
 							present: false,
 							sha256: null,
 							httpStatus: fetchRes.status,
 						};
+					} else {
+						observedStorage[storagePath] = {
+							present: 'unknown',
+							sha256: null,
+							httpStatus: fetchRes.status,
+							error: `HTTP ${fetchRes.status}`,
+						};
 					}
-				} catch {
-					observedStorage[storagePath] = { present: false, sha256: null };
+				} catch (err) {
+					const message = err instanceof Error ? err.message : String(err);
+					observedStorage[storagePath] = {
+						present: 'unknown',
+						sha256: null,
+						error: message,
+					};
 				}
 			}),
 		);
@@ -453,22 +499,32 @@ function hashTargetAssetState(
 	targetDbAssets: TargetAssetRecord[],
 	observedStorage: Record<string, ObservedStorageState>,
 ): string {
-	return createHash('sha256')
-		.update(
-			JSON.stringify({
-				rows: [...targetDbAssets].sort((a, b) =>
-					a.storagePath.localeCompare(b.storagePath),
-				),
-				observedStorage,
-			}),
-		)
-		.digest('hex');
+	// Exclude non-deterministic network error strings from the asset state hash
+	// to preserve deterministic hashing across transient network errors
+	const normalizedObserved: Record<
+		string,
+		{ present: boolean | 'unknown'; sha256: string | null; httpStatus?: number }
+	> = {};
+	for (const [key, val] of Object.entries(observedStorage)) {
+		normalizedObserved[key] = {
+			present: val.present,
+			sha256: val.sha256,
+			...(val.httpStatus !== undefined ? { httpStatus: val.httpStatus } : {}),
+		};
+	}
+	return sha256Hex(
+		JSON.stringify({
+			rows: [...targetDbAssets].sort((a, b) => a.storagePath.localeCompare(b.storagePath)),
+			observedStorage: normalizedObserved,
+		}),
+	);
 }
 
 export function assertReconciledMutationTargets(
 	reconciliation: AssetReconciliationResult,
 	targetDbAssets: TargetAssetRecord[],
 	targetIdentity: { environment: 'preview' | 'production'; eventType: string; slug: string },
+	verifiedRekeyFrom?: string,
 ): void {
 	for (const item of [...reconciliation.reconciledAssets, ...reconciliation.unreferencedAssets]) {
 		const targetRecord = targetDbAssets.find(
@@ -476,11 +532,63 @@ export function assertReconciledMutationTargets(
 				record.id === item.targetAssetId || record.storagePath === item.targetStoragePath,
 		);
 		if (targetRecord?.provider !== 'r2') continue;
-		assertR2MutationTarget(
-			targetRecord.providerPublicId ?? targetRecord.storagePath,
-			targetIdentity,
-		);
+		const objectKey = targetRecord.providerPublicId ?? targetRecord.storagePath;
+		if (
+			!SOURCE_DELETING_ASSET_ACTIONS.has(item.plannedAction) &&
+			isRekeySourceObject(objectKey, targetIdentity.eventType, verifiedRekeyFrom)
+		) {
+			continue;
+		}
+		assertR2MutationTarget(objectKey, targetIdentity);
 	}
+}
+
+/**
+ * Actions that delete the R2 object a row points at. Under a verified rekey source these stay
+ * blocked. The rest leave that object untouched: REUSE, RETAIN and REPAIR_METADATA keep it,
+ * and UPLOAD and OVERWRITE write the new binary under the new slug's own key
+ * (`uploadOrReconcileR2Asset` derives it from the target identity), so the old object remains.
+ */
+const SOURCE_DELETING_ASSET_ACTIONS: ReadonlySet<string> = new Set(['PRUNE_STORAGE_AND_METADATA']);
+
+/**
+ * A metadata repair after a verified rekey must keep the row on the object that already exists
+ * under the old slug; the canonical asset carries the new slug's key, which was never uploaded.
+ */
+export function keepRekeySourceObject(
+	pAsset: InvitationPackageAsset,
+	item: { targetAssetId?: string | null; targetStoragePath?: string | null },
+	targetDbAssets: readonly TargetAssetRecord[],
+	targetIdentity: { environment: 'preview' | 'production'; eventType: string } | undefined,
+	verifiedRekeyFrom: string | undefined,
+): InvitationPackageAsset {
+	if (!targetIdentity) return pAsset;
+	const record = targetDbAssets.find(
+		(candidate) =>
+			candidate.id === item.targetAssetId || candidate.storagePath === item.targetStoragePath,
+	);
+	if (record?.provider !== 'r2') return pAsset;
+	const objectKey = record.providerPublicId ?? record.storagePath;
+	if (!isRekeySourceObject(objectKey, targetIdentity.eventType, verifiedRekeyFrom)) return pAsset;
+	return {
+		...pAsset,
+		storagePath: record.storagePath,
+		providerPublicId: objectKey,
+		secureUrl: buildR2PublicUrl(targetIdentity.environment, objectKey),
+	};
+}
+
+/**
+ * True when the object lives under the verified rekey source prefix. A rekey keeps the
+ * invitation's binaries where they were uploaded; only reads and reuse may target them.
+ */
+export function isRekeySourceObject(
+	objectKey: string | undefined,
+	eventType: string,
+	verifiedRekeyFrom: string | undefined,
+): boolean {
+	if (!objectKey || !verifiedRekeyFrom) return false;
+	return objectKey.startsWith(`invitations/${eventType}/${verifiedRekeyFrom}/`);
 }
 async function scanAssetStatus(
 	assets: InvitationPackageAsset[],
@@ -492,6 +600,7 @@ async function scanAssetStatus(
 	definitionSlug?: string,
 	resultingContent?: Record<string, unknown>,
 	targetIdentity?: { environment: 'preview' | 'production'; eventType: string; slug: string },
+	verifiedRekeyFrom?: string,
 ): Promise<{
 	assetsToUpload: InvitationPackageAsset[];
 	assetsToUpsertDbOnly: InvitationPackageAsset[];
@@ -527,7 +636,12 @@ async function scanAssetStatus(
 	}
 
 	if (targetIdentity)
-		assertReconciledMutationTargets(reconciliation, targetDbAssets, targetIdentity);
+		assertReconciledMutationTargets(
+			reconciliation,
+			targetDbAssets,
+			targetIdentity,
+			verifiedRekeyFrom,
+		);
 	const assetsToUpload: InvitationPackageAsset[] = [];
 	const assetsToUpsertDbOnly: InvitationPackageAsset[] = [];
 	const assetsToDelete: Array<{ record: TargetAssetRecord; deleteStorage: boolean }> = [];
@@ -547,7 +661,15 @@ async function scanAssetStatus(
 				detail: `R2 binary and metadata up-to-date (SHA-256: ${item.canonicalHash.slice(0, 12)}…)`,
 			});
 		} else if (item.plannedAction === 'REPAIR_METADATA') {
-			assetsToUpsertDbOnly.push(pAsset);
+			assetsToUpsertDbOnly.push(
+				keepRekeySourceObject(
+					pAsset,
+					item,
+					targetDbAssets,
+					targetIdentity,
+					verifiedRekeyFrom,
+				),
+			);
 			assetActions.push({
 				resource: 'invitation_assets',
 				name: item.displayName,
@@ -654,6 +776,7 @@ async function verifyContentOnlyHostedAssets(
 	targetEnvironment: 'preview' | 'production',
 	targetAssets: readonly TargetAssetRecord[],
 	assetRefs: UploadedAssetMap,
+	verifiedRekeyFrom?: string,
 ): Promise<void> {
 	const failures: string[] = [];
 	for (const asset of assets) {
@@ -666,7 +789,9 @@ async function verifyContentOnlyHostedAssets(
 			if (provider === 'r2') {
 				const objectKey = record.providerPublicId ?? record.storagePath;
 				if (!objectKey) throw new Error('missing R2 object key.');
-				assertR2MutationTarget(objectKey, identity);
+				if (!isRekeySourceObject(objectKey, identity.eventType, verifiedRekeyFrom)) {
+					assertR2MutationTarget(objectKey, identity);
+				}
 				await verifyR2Asset({
 					targetEnvironment,
 					objectKey,
@@ -880,6 +1005,8 @@ export interface HostedAssetUpsertInput {
 	targetEnvironment: 'preview' | 'production';
 	eventType: string;
 	slug: string;
+	/** Set only after the rekey source was verified; lets the row keep the old slug's object. */
+	verifiedRekeyFrom?: string;
 }
 
 /**
@@ -891,7 +1018,8 @@ export function buildHostedAssetUpsertSql(input: HostedAssetUpsertInput): string
 	const provider = asset.provider ?? 'r2';
 	const providerPublicId = asset.providerPublicId ?? asset.storagePath;
 	if (provider === 'r2') {
-		assertR2MutationTarget(providerPublicId, input);
+		if (!isRekeySourceObject(providerPublicId, input.eventType, input.verifiedRekeyFrom))
+			assertR2MutationTarget(providerPublicId, input);
 		if (asset.secureUrl !== buildR2PublicUrl(input.targetEnvironment, providerPublicId))
 			throw new Error('Hosted R2 asset lacks its canonical destination URL.');
 	}
@@ -921,6 +1049,7 @@ function upsertAssetRows(
 	targetEnvironment: 'preview' | 'production',
 	eventType: string,
 	slug: string,
+	verifiedRekeyFrom?: string,
 ): number {
 	let count = 0;
 	for (const pAsset of assets) {
@@ -937,6 +1066,7 @@ function upsertAssetRows(
 				targetEnvironment,
 				eventType,
 				slug,
+				verifiedRekeyFrom,
 			}),
 			targetDbUrl,
 			{ tuplesOnly: false },
@@ -1020,7 +1150,7 @@ function buildPublicationRpcSql(
 		},
 		livePub?.content as Record<string, unknown> | undefined,
 	);
-	return `select row_to_json(t) from (select publish_invitation_atomic(p_invitation_id => '${targetInvitationId}'::uuid, p_draft_id => ${draftIdSql}::uuid, p_expected_draft_updated_at => ${draftUpdatedAtSql}::timestamptz, p_expected_published_version => ${expectedPublishedVersion ?? 'null'}, p_public_metadata_hash => ${sqlLiteral(publicMetadataHash)}, p_projection_hash => ${sqlLiteral(hashPublicationProjection(targetPublishedContent))}, p_idempotency_key => '${randomUUID()}'::uuid, p_slug => ${sqlLiteral(slug)}, p_event_type => ${sqlLiteral(eventType)}, p_is_demo => false, p_content => ${sqlLiteral(JSON.stringify(targetPublishedContent))}::jsonb)) t;`;
+	return `select row_to_json(t) from (select publish_invitation_atomic(p_invitation_id => '${targetInvitationId}'::uuid, p_draft_id => ${draftIdSql}::uuid, p_expected_draft_updated_at => ${draftUpdatedAtSql}::timestamptz, p_expected_published_version => ${expectedPublishedVersion ?? 'null'}, p_public_metadata_hash => ${sqlLiteral(publicMetadataHash)}, p_projection_hash => ${sqlLiteral(hashPublicationProjection(targetPublishedContent))}, p_idempotency_key => '${randomUUID()}'::uuid, p_slug => ${sqlLiteral(slug)}, p_event_type => ${sqlLiteral(eventType)}, p_content => ${sqlLiteral(JSON.stringify(targetPublishedContent))}::jsonb)) t;`;
 }
 
 // eslint-disable-next-line complexity -- Hosted adapter applies one verified plan across related DB resources while preserving target-owned fields.
@@ -1088,6 +1218,7 @@ function executeDatabaseUpserts(params: DatabaseUpsertParams): number {
 			params.targetEnvironment,
 			params.eventType,
 			params.slug,
+			params.rekeyFrom,
 		);
 	}
 
@@ -1578,161 +1709,20 @@ function analyzeTargetDrift(
 	};
 }
 
-export interface HostedAssetIdentityRow {
-	id: string;
-	display_name: string;
-	storage_path: string;
-	secure_url?: string | null;
-	bucket?: string | null;
-	deleted_at?: string | null;
-	managed_by_definition_slug?: string | null;
-	managed_source_key?: string | null;
-}
+import {
+	type HostedAssetIdentityRow,
+	selectHostedAssetIdentityRow,
+	resolveHostedUploadedAssetSrc,
+	rewriteUploadedDeliverySrcs,
+	applyUploadedSecureUrlsToRefs,
+} from './hosted-asset-identity.ts';
 
-function uniqueHostedAssetIdentityRows(
-	candidateRows: readonly HostedAssetIdentityRow[],
-): HostedAssetIdentityRow[] {
-	return [...new Map(candidateRows.map((row) => [row.id, row])).values()];
-}
-
-function throwAmbiguousHostedAssetIdentity(displayName: string): never {
-	throw new Error(
-		`La identidad del archivo "${displayName}" no se puede resolver de forma unívoca en el destino; no se reutilizará una fila arbitraria.`,
-	);
-}
-
-function hasHostedAssetBucketParity(
-	row: HostedAssetIdentityRow,
-	asset: Pick<InvitationPackageAsset, 'bucket'>,
-): boolean {
-	return typeof row.bucket !== 'string' || row.bucket === asset.bucket;
-}
-
-/**
- * Reuse a live managed row by its canonical definition identity before falling
- * back to path or display name. Path matching requires bucket parity (a null
- * row bucket matches any bucket). If none, reuse a soft-deleted row with the
- * same (bucket, storage_path) so ON CONFLICT (id) can undelete it.
- * Display-name matching ignores deleted rows to avoid colliding with a live alias.
- */
-export function selectHostedAssetIdentityRow(input: {
-	asset: Pick<InvitationPackageAsset, 'key' | 'displayName' | 'storagePath' | 'bucket'>;
-	rows: readonly HostedAssetIdentityRow[];
-	definitionSlug: string;
-	preferredAssetIds?: ReadonlySet<string>;
-}): HostedAssetIdentityRow | null {
-	const liveRows = input.rows.filter((row) => row.deleted_at == null);
-	const managedMatches = liveRows.filter(
-		(row) =>
-			row.managed_by_definition_slug === input.definitionSlug &&
-			row.managed_source_key === input.asset.key,
-	);
-	if (managedMatches.length > 1) {
-		throwAmbiguousHostedAssetIdentity(input.asset.displayName);
-	}
-	if (managedMatches[0]) return managedMatches[0];
-
-	const byPath = new Map<string, HostedAssetIdentityRow[]>();
-	const byDisplayName = new Map<string, HostedAssetIdentityRow[]>();
-	for (const row of liveRows) {
-		const pathRows = byPath.get(row.storage_path) ?? [];
-		pathRows.push(row);
-		byPath.set(row.storage_path, pathRows);
-		const displayRows = byDisplayName.get(row.display_name) ?? [];
-		displayRows.push(row);
-		byDisplayName.set(row.display_name, displayRows);
-	}
-	const candidates = uniqueHostedAssetIdentityRows([
-		...(byPath.get(input.asset.storagePath) ?? []).filter((row) =>
-			hasHostedAssetBucketParity(row, input.asset),
-		),
-		...(byDisplayName.get(input.asset.displayName) ?? []),
-	]);
-	const preferredAssetIds = input.preferredAssetIds ?? new Set<string>();
-	const preferred = candidates.filter((row) => preferredAssetIds.has(row.id));
-	if (preferred.length === 1) return preferred[0]!;
-	if (preferred.length > 1 || candidates.length > 1) {
-		throwAmbiguousHostedAssetIdentity(input.asset.displayName);
-	}
-	if (candidates[0]) return candidates[0];
-
-	const deletedPathMatches = uniqueHostedAssetIdentityRows(
-		input.rows.filter(
-			(row) =>
-				row.deleted_at != null &&
-				row.storage_path === input.asset.storagePath &&
-				hasHostedAssetBucketParity(row, input.asset),
-		),
-	);
-	if (deletedPathMatches.length > 1) {
-		throwAmbiguousHostedAssetIdentity(input.asset.displayName);
-	}
-	return deletedPathMatches[0] ?? null;
-}
-
-function isHttpUrl(value: string): boolean {
-	return /^https?:\/\//i.test(value.trim());
-}
-
-/**
- * Delivery src for a hosted uploaded ref. R2 package assets must never
- * rematerialize to a Supabase Storage URL.
- */
-export function resolveHostedUploadedAssetSrc(
-	asset: InvitationPackageAsset,
-	existingRecord: HostedAssetIdentityRow | null,
-	targetStorageUrl: string,
-): string {
-	if (asset.provider === 'r2') {
-		const persisted = existingRecord?.secure_url?.trim();
-		if (persisted && isHttpUrl(persisted)) return persisted;
-		const packaged = asset.secureUrl?.trim();
-		if (packaged && isHttpUrl(packaged)) return packaged;
-		throw new Error(`R2 package asset "${asset.key}" is missing secureUrl.`);
-	}
-	const storagePath = existingRecord?.storage_path ?? asset.storagePath;
-	return `${targetStorageUrl}/${storagePath}`;
-}
-
-export function rewriteUploadedDeliverySrcs(
-	value: unknown,
-	assetRefs: UploadedAssetMap,
-	parentKey?: string,
-): unknown {
-	if (Array.isArray(value)) {
-		return value.map((item) => rewriteUploadedDeliverySrcs(item, assetRefs, parentKey));
-	}
-	if (value === null || typeof value !== 'object') return value;
-	const record = value as Record<string, unknown>;
-	if (record.type === 'uploaded' && typeof record.assetId === 'string') {
-		const ref = Object.values(assetRefs).find(
-			(candidate) => candidate.assetId === record.assetId,
-		);
-		if (!ref) return record;
-		const src =
-			parentKey === 'ogImage' && isR2InvitationMediaUrl(ref.src)
-				? buildR2SocialImageUrl(ref.src)
-				: ref.src;
-		return { ...record, src };
-	}
-	return Object.fromEntries(
-		Object.entries(record).map(([key, item]) => [
-			key,
-			rewriteUploadedDeliverySrcs(item, assetRefs, key),
-		]),
-	);
-}
-
-function applyUploadedSecureUrlsToRefs(
-	assetRefs: UploadedAssetMap,
-	assets: InvitationPackageAsset[],
-): void {
-	for (const asset of assets) {
-		const ref = assetRefs[asset.key];
-		if (!ref || !asset.secureUrl || !isHttpUrl(asset.secureUrl)) continue;
-		assetRefs[asset.key] = { ...ref, src: asset.secureUrl };
-	}
-}
+export {
+	type HostedAssetIdentityRow,
+	selectHostedAssetIdentityRow,
+	resolveHostedUploadedAssetSrc,
+	rewriteUploadedDeliverySrcs,
+};
 
 function resolveTargetAssetRefs(
 	pkg: InvitationPackageData,
@@ -1815,15 +1805,13 @@ function computeTargetAssetFingerprint(targetDbUrl: string, invitationId: string
 		return refs.sort();
 	};
 
-	return createHash('sha256')
-		.update(
-			JSON.stringify({
-				dbRows,
-				draftRefs: extractRefs(draftContent),
-				pubRefs: extractRefs(pubContent),
-			}),
-		)
-		.digest('hex');
+	return sha256Hex(
+		JSON.stringify({
+			dbRows,
+			draftRefs: extractRefs(draftContent),
+			pubRefs: extractRefs(pubContent),
+		}),
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -1873,7 +1861,21 @@ export async function runImportEngine(options: ImportEngineOptions): Promise<Imp
 		rekeyFrom: options.rekeyFrom,
 	});
 	const activeRows = invitationRows.filter((row) => row.archived_at === null);
-	const rekeyFrom = options.rekeyFrom?.trim();
+	const rekeyFrom =
+		options.rekeyFrom?.trim() ||
+		(expectedTarget === 'production'
+			? deriveProductionRekeyFrom({
+					slug: pkg.invitation.slug,
+					managedIdentityId,
+					previousSlugs,
+					activeRows,
+				})
+			: undefined);
+	if (rekeyFrom && !options.rekeyFrom) {
+		console.log(
+			`[IDENTITY_REKEY] Production rename verified by managedIdentityId ${managedIdentityId}: "${rekeyFrom}" -> "${pkg.invitation.slug}" (R2 objects stay under the old prefix).`,
+		);
+	}
 	let existingInvitationRow: Record<string, unknown> | null;
 	if (rekeyFrom) {
 		const sourceByOldSlug = activeRows.find((row) => String(row.slug) === rekeyFrom) ?? null;
@@ -2024,6 +2026,7 @@ export async function runImportEngine(options: ImportEngineOptions): Promise<Imp
 		pkg.sourceSlug,
 		drift.targetDraftContent,
 		{ environment: expectedTarget, eventType: pkg.invitation.eventType, slug: drift.slug },
+		rekeyFrom,
 	);
 	assertContentOnlyAllowsNoAssetMutations({
 		updateScope,
@@ -2038,6 +2041,7 @@ export async function runImportEngine(options: ImportEngineOptions): Promise<Imp
 			expectedTarget,
 			fetchTargetDbAssets(targetDbUrl, drift.targetInvitationId),
 			assetRefs,
+			rekeyFrom,
 		);
 	}
 	const actions = buildResourceActions({
@@ -2599,6 +2603,7 @@ export async function runImportEngine(options: ImportEngineOptions): Promise<Imp
 			pkg.sourceSlug,
 			targetDraftContent,
 			{ environment: expectedTarget, eventType: pkg.invitation.eventType, slug: drift.slug },
+			rekeyFrom,
 		);
 		if (
 			finalAssets.assetsToUpload.length > 0 ||

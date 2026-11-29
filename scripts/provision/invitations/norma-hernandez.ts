@@ -124,6 +124,7 @@ function buildNormaPublishedContent(
 			'gallery',
 			'countdown',
 			'location',
+			'dressCode',
 			'gifts',
 			'personalizedAccess',
 			'rsvp',

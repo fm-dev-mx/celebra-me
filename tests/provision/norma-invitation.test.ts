@@ -53,8 +53,9 @@ describe('Norma invitation publication contract', () => {
 		expect(content.gifts?.items).toHaveLength(1);
 		expect(content.gifts?.items?.[0]).toMatchObject({ type: 'cash' });
 		const giftsIndex = content.sectionOrder!.indexOf('gifts');
-		expect(content.sectionOrder!.slice(giftsIndex - 1, giftsIndex + 2)).toEqual([
+		expect(content.sectionOrder!.slice(giftsIndex - 2, giftsIndex + 2)).toEqual([
 			'location',
+			'dressCode',
 			'gifts',
 			'personalizedAccess',
 		]);

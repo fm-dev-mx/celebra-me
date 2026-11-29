@@ -26,22 +26,21 @@ import {
 } from '../../scripts/shared/worktree-lane';
 
 describe('worktree lane detection', () => {
-	const laneSegments = [
+	const laneSegments = ['f11-preview', 'f12-release', 'prod-release'] as const;
+	const retiredSegments = [
 		'f05-plataforma',
 		'f06-landing',
 		'f07-invitaciones',
 		'f08-demos',
 		'f09-docs',
 		'f10-libre',
-		'f11-preview',
-		'f12-release',
 		'f13-prod-release',
 		'agente-claude',
 		'agente-codex',
 		'agente-gemini',
 	] as const;
 
-	it('recognizes Integration and the six keyed lanes', () => {
+	it('recognizes Integration and the fixed lanes', () => {
 		expect(detectWorktreeLane('/mock/celebra-me').id).toBe('integration');
 		for (const segment of laneSegments) {
 			expect(detectWorktreeLane(`/mock/celebra-me-worktrees/${segment}`).id).toBe(segment);
@@ -50,8 +49,8 @@ describe('worktree lane detection', () => {
 
 	it('detects lanes from Unix-style checkout roots as well', () => {
 		expect(detectWorktreeLane('/home/dev/celebra-me').id).toBe('integration');
-		expect(detectWorktreeLane('/home/dev/celebra-me-worktrees/f06-landing').id).toBe(
-			'f06-landing',
+		expect(detectWorktreeLane('/home/dev/celebra-me-worktrees/f12-release').id).toBe(
+			'f12-release',
 		);
 		expect(detectWorktreeLane('/home/dev/celebra-me-worktrees/f11-preview').id).toBe(
 			'f11-preview',
@@ -59,14 +58,55 @@ describe('worktree lane detection', () => {
 	});
 
 	it('does not recognize paths outside the canonical external layout', () => {
-		expect(detectWorktreeLane('/mock/celebra-me/.worktrees/f06-landing').id).toBe('unknown');
+		expect(detectWorktreeLane('/mock/celebra-me/.worktrees/f11-preview').id).toBe('unknown');
 		expect(detectWorktreeLane('/mock/celebra-me/.claude/worktrees/task-1a2b').id).toBe(
 			'unknown',
 		);
-		expect(detectWorktreeLane('/mock/celebra-me-worktrees/f06-landing2').id).toBe('unknown');
+		expect(detectWorktreeLane('/mock/celebra-me-worktrees/f11-preview2').id).toBe('unknown');
 		// Folders the board config does not list are not lanes.
 		expect(detectWorktreeLane('/mock/celebra-me-worktrees/f13-suelto').id).toBe('unknown');
 		expect(detectWorktreeLane('/mock/celebra-me-worktrees/dev-local').id).toBe('unknown');
+	});
+
+	it('treats the retired lanes as unknown but keeps them listed', () => {
+		for (const segment of retiredSegments) {
+			expect(detectWorktreeLane(`/mock/celebra-me-worktrees/${segment}`).id).toBe('unknown');
+		}
+		expect(RETIRED_LANE_SEGMENTS).toEqual(retiredSegments);
+	});
+
+	it('recognizes task lanes and review lanes under an agent folder', () => {
+		const task = detectWorktreeLane('/mock/celebra-me-worktrees/claude/T1554-vista-mapa');
+		expect(task.id).toBe('claude/T1554-vista-mapa');
+		expect(task.key).toBeNull();
+		expect(task.runtimeDefault).toBe('local');
+		expect(detectWorktreeLane('/mock/celebra-me-worktrees/codex/revision-T1554').id).toBe(
+			'codex/revision-T1554',
+		);
+		expect(
+			detectWorktreeLane('/home/dev/celebra-me-worktrees/gemini/T7-x/src/components').id,
+		).toBe('gemini/T7-x');
+		expect(
+			detectWorktreeLane(
+				'D:\\code\\celebra-me-worktrees\\claude\\T12-a',
+				'D:\\code\\celebra-me',
+			).id,
+		).toBe('claude/T12-a');
+	});
+
+	it('refuses task-lane lookalikes', () => {
+		for (const path of [
+			'/mock/celebra-me-worktrees/claude',
+			'/mock/celebra-me-worktrees/claude/T12',
+			'/mock/celebra-me-worktrees/claude/12-x',
+			'/mock/celebra-me-worktrees/claude/revision-12',
+			'/mock/celebra-me-worktrees/claude/revision-T12-x',
+			'/mock/celebra-me-worktrees/otro/T12-x',
+			'/mock/celebra-me-worktrees/claude/sueltos/T12-x',
+			'/mock/celebra-me/claude/T12-x',
+		]) {
+			expect(detectWorktreeLane(path).id).toBe('unknown');
+		}
 	});
 
 	it('does not treat a linked worktree named like the repository as Integration', () => {
@@ -83,56 +123,48 @@ describe('worktree lane detection', () => {
 	});
 
 	it('detects lanes from subdirectories of a lane checkout', () => {
-		expect(detectWorktreeLane('/mock/celebra-me-worktrees/f09-docs/src').id).toBe('f09-docs');
+		expect(detectWorktreeLane('/mock/celebra-me-worktrees/f12-release/src').id).toBe(
+			'f12-release',
+		);
 	});
 
 	it('lists expected lane paths, keys and runtimes under the repository root', () => {
 		const lanes = listExpectedLanePaths('/mock/celebra-me');
 		expect(lanes.map((lane) => lane.id)).toEqual(['integration', ...laneSegments]);
-		expect(lanes.map((lane) => lane.key)).toEqual([
-			5,
-			3,
-			6,
-			7,
-			8,
-			9,
-			10,
-			11,
-			12,
-			13,
-			null,
-			null,
-			null,
-		]);
+		expect(lanes.map((lane) => lane.key)).toEqual([5, 11, 12, null]);
 		expect(
 			lanes.filter((lane) => lane.runtimeDefault === 'preview').map((lane) => lane.id),
-		).toEqual(['f11-preview', 'f12-release', 'f13-prod-release']);
+		).toEqual(['f11-preview', 'f12-release', 'prod-release']);
 	});
 
-	it('takes each lane port from tablero.config.json', () => {
+	it('takes each lane port from .agent/carriles.json', () => {
 		expect(getWorktreeDevServerPort('integration')).toBe(4321);
-		expect(getWorktreeDevServerPort('f06-landing')).toBe(4326);
-		expect(getWorktreeDevServerPort('f08-demos')).toBe(4328);
 		expect(getWorktreeDevServerPort('f11-preview')).toBe(4331);
 		expect(getWorktreeDevServerPort('f12-release')).toBe(4332);
-		expect(getWorktreeDevServerPort('f13-prod-release')).toBe(4336);
-		expect(getWorktreeDevServerPort('agente-claude')).toBe(4333);
-		expect(getWorktreeDevServerPort('agente-gemini')).toBe(4335);
+		expect(getWorktreeDevServerPort('prod-release')).toBe(4336);
+		expect(getWorktreeDevServerPort('f06-landing')).toBe(4399);
 		expect(getWorktreeDevServerPort('unknown')).toBe(4399);
 	});
 
-	it('never lets two Local lanes share a port', () => {
-		const localPorts = listExpectedLanePaths('/mock/celebra-me')
-			.filter((lane) => lane.runtimeDefault === 'local')
-			.map((lane) => WORKTREE_DEV_SERVER_PORTS[lane.id]);
-		expect(localPorts).toHaveLength(10);
-		expect(new Set(localPorts).size).toBe(localPorts.length);
-		expect(localPorts).not.toContain(WORKTREE_DEV_SERVER_PORTS.unknown);
+	it('derives the port of a task or review lane from the task number', () => {
+		expect(getWorktreeDevServerPort('claude/T1554-vista-mapa')).toBe(4954);
+		expect(getWorktreeDevServerPort('codex/T7-x')).toBe(4407);
+		expect(getWorktreeDevServerPort('codex/T1000-x')).toBe(4400);
+		expect(getWorktreeDevServerPort('gemini/revision-T1554')).toBe(5954);
+		const ports = listExpectedLanePaths('/mock/celebra-me').map((lane) => lane.port);
+		for (const port of [4954, 4407, 5954]) expect(ports).not.toContain(port);
 	});
 
-	it('derives every non-Integration lane from tablero.config.json', () => {
+	it('never lets two fixed lanes share a port', () => {
+		const ports = listExpectedLanePaths('/mock/celebra-me').map((lane) => lane.port);
+		expect(ports).toHaveLength(4);
+		expect(new Set(ports).size).toBe(ports.length);
+		expect(ports).not.toContain(WORKTREE_DEV_SERVER_PORTS.unknown);
+	});
+
+	it('derives every non-Integration lane from .agent/carriles.json', () => {
 		const config = JSON.parse(
-			readFileSync(join(process.cwd(), 'tablero.config.json'), 'utf8'),
+			readFileSync(join(process.cwd(), '.agent', 'carriles.json'), 'utf8'),
 		) as {
 			carriles: Array<{
 				id: string;
@@ -177,10 +209,12 @@ describe('lane work policy', () => {
 			branch: 'feat/x',
 		});
 		expect(message).toContain('lane: unknown');
-		expect(message).toContain('f06-landing (Win + F6)');
+		expect(message).toContain('f11-preview (Win + F11)');
 		expect(message).toContain('f12-release (Win + F12)');
-		expect(message).toContain('f13-prod-release (Win + F13)');
-		expect(message).toContain('agente-codex,');
+		expect(message).toContain('prod-release');
+		expect(message).toContain('<agent>/T<n>-<slug>');
+		expect(message).toContain('<agent>/revision-T<n>');
+		expect(message).not.toContain('f06-landing');
 		expect(message).not.toContain('Win + Fnull');
 	});
 
@@ -207,14 +241,14 @@ describe('lane work policy', () => {
 		expect(checkLaneWorkPolicy({ lane: integration, branch: null })).toContain('detached HEAD');
 	});
 
-	it('allows any branch in a keyed lane', () => {
-		const docs = lane('/mock/celebra-me-worktrees/f09-docs');
+	it('allows any branch in a fixed lane', () => {
+		const docs = lane('/mock/celebra-me-worktrees/f11-preview');
 		expect(checkLaneWorkPolicy({ lane: docs, branch: 'chore/x' })).toBeNull();
 	});
 
-	it('lets an agent lane commit on a task branch but never on develop', () => {
-		const agent = lane('/mock/celebra-me-worktrees/agente-gemini');
-		expect(agent.id).toBe('agente-gemini');
+	it('lets a task lane commit on a task branch but never on develop', () => {
+		const agent = lane('/mock/celebra-me-worktrees/gemini/T618-x');
+		expect(agent.id).toBe('gemini/T618-x');
 		expect(agent.key).toBeNull();
 		expect(
 			checkLaneWorkPolicy({ lane: agent, branch: 'gemini/t618', operation: 'commit' }),
@@ -224,8 +258,8 @@ describe('lane work policy', () => {
 		).toContain('Direct task commits on develop are forbidden');
 	});
 
-	it('lets a keyed lane start on develop but never commit there, even while merging', () => {
-		const docs = lane('/mock/celebra-me-worktrees/f09-docs');
+	it('lets a fixed lane start on develop but never commit there, even while merging', () => {
+		const docs = lane('/mock/celebra-me-worktrees/f12-release');
 		expect(checkLaneWorkPolicy({ lane: docs, branch: 'develop' })).toBeNull();
 		for (const merging of [false, true]) {
 			expect(
@@ -295,7 +329,7 @@ describe('celebra runtime env bootstrap', () => {
 		}
 		expect(() =>
 			resolveRuntimeTarget({
-				cwd: writeLane('f06-landing'),
+				cwd: writeLane('claude/T12-x'),
 				env: { CELEBRA_DEPLOY_ENV: 'Production' },
 			}),
 		).toThrow(/must be exactly/);
@@ -328,7 +362,7 @@ describe('celebra runtime env bootstrap', () => {
 		).toThrow(/Production/);
 	});
 
-	it.each(['f11-preview', 'f12-release', 'f13-prod-release'])(
+	it.each(['f11-preview', 'f12-release', 'prod-release'])(
 		'bootstraps %s from .env.preview.local',
 		(segment) => {
 			const cwd = writeLane(segment);

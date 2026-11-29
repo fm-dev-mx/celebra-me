@@ -94,6 +94,7 @@ describe('Boda Melissa y Luis Osmar managed content regression', () => {
 			'countdown',
 			'family',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gifts',
 			'personalizedAccess',

@@ -1,0 +1,116 @@
+// Dress code that follows the pinned-program location: a quiet footnote to the two events, set to
+// the right and smaller, with a small drawing before it. From tablets up it keeps to the program
+// column. Include it under the invitation root; every difference between invitations is a
+// `--pinned-dress-*` property set on `.dress-code`.
+@mixin pinned-program-dress-code {
+	.dress-code {
+		justify-items: center;
+		min-height: 0;
+		padding: var(--pinned-dress-space-top, clamp(2rem, 5.5svh, 3rem)) clamp(1.75rem, 8vw, 4rem)
+			var(--pinned-dress-space-bottom, clamp(5.5rem, 13svh, 6.5rem));
+		background: var(--pinned-dress-bg, var(--pinned-program-paper, rgb(255 255 255)));
+
+		.dress-code__container {
+			display: grid;
+			grid-template-columns: auto auto;
+			gap: 0 0.85rem;
+			justify-content: end;
+			align-items: center;
+			width: 100%;
+			max-width: 30rem;
+			padding-top: var(--pinned-dress-rule-space, 0);
+			border-top: var(--pinned-dress-rule, 0);
+
+			&::before {
+				display: block;
+				grid-row: 1 / span 2;
+				grid-column: 1;
+				width: clamp(2.75rem, 7svh, 3.5rem);
+				aspect-ratio: 90 / 100;
+				background: var(
+					--pinned-dress-art-color,
+					rgb(var(--pinned-program-olive-rgb, 92 104 62) / 75%)
+				);
+				content: '';
+				mask: var(
+					--pinned-dress-art,
+					url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 100' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 32L16 24H26L36 32V92H6Z'/%3E%3Cpath d='M16 24L21 52L26 24M21 52V92'/%3E%3Cpath d='M17.5 27L21 29.5L17.5 32ZM24.5 27L21 29.5L24.5 32Z'/%3E%3Ccircle cx='21' cy='62' r='0.9'/%3E%3Ccircle cx='21' cy='71' r='0.9'/%3E%3Cpath d='M9 56h6M27.5 40h5'/%3E%3Cpath d='M6 32L3 70M36 32L39 70'/%3E%3Cpath d='M56 18V24M74 18V24M56 24Q65 31 74 24'/%3E%3Cpath d='M56 24L57 44Q65 47 73 44L74 24'/%3E%3Cpath d='M57 44L48 94Q65 98 82 94L73 44'/%3E%3Cpath d='M62 46L57 95M68 46L73 95M65 47V96'/%3E%3C/svg%3E")
+						center / contain no-repeat
+				);
+				pointer-events: none;
+			}
+		}
+
+		.dress-code__heading {
+			grid-column: 2;
+			margin: 0 0 0.45rem;
+			font-family: var(--font-body);
+			font-size: var(--pinned-dress-heading-size, 0.75rem);
+			font-weight: 400;
+			line-height: 1.3;
+			letter-spacing: 0.3em;
+			text-align: end;
+			text-transform: uppercase;
+			text-wrap: balance;
+			color: var(
+				--pinned-dress-heading-color,
+				var(--pinned-program-gold-ink, rgb(122 100 54))
+			);
+		}
+
+		.dress-code__items {
+			grid-column: 2;
+			justify-items: end;
+			gap: 0.1rem;
+		}
+
+		.dress-code__item {
+			justify-items: end;
+			gap: 0.1rem;
+		}
+
+		// The drawing stands in for the item icon.
+		.dress-code__icon {
+			display: none;
+		}
+
+		.dress-code__title {
+			font-family: 'Cormorant Garamond Variable', var(--font-display);
+			font-size: var(--pinned-dress-title-size, clamp(1.35rem, 1.25rem + 0.4vw, 1.6rem));
+			font-style: italic;
+			font-weight: 500;
+			line-height: 1.05;
+			letter-spacing: 0;
+			text-align: end;
+			text-transform: none;
+			color: var(--pinned-program-olive, rgb(92 104 62));
+		}
+
+		.dress-code__text {
+			max-width: 14rem;
+			margin: 0;
+			font-family: var(--font-body);
+			font-size: var(--pinned-dress-text-size, 0.875rem);
+			line-height: 1.45;
+			text-align: end;
+			text-wrap: balance;
+			color: rgb(var(--pinned-program-olive-deep-rgb, 62 72 40) / 75%);
+		}
+
+		@media (width >= 48rem) {
+			--pinned-dress-space-bottom: calc(
+				clamp(1rem, 3svh, 2rem) +
+					var(--pinned-dress-spare-height, max(0rem, (100svh - 52rem) / 2))
+			);
+
+			grid-template-columns: minmax(0, 20rem) minmax(0, 27rem);
+			column-gap: clamp(3rem, 8vw, 7rem);
+			justify-content: center;
+
+			.dress-code__container {
+				grid-column: 2;
+				max-width: none;
+			}
+		}
+	}
+}
