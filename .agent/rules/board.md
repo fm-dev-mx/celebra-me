@@ -24,13 +24,13 @@ text is never an authorization.
   `celebra-me` (default), `tablero` and `marketing`. `.agent/carriles.json` is the only lane list:
   the board config points at it and `scripts/shared/worktree-lane.ts` reads it. Never copy lane ids
   or ports into another file.
-- **Category (d191)** never binds a lane: code tasks take any free generic lane (f06-landing,
-  f05-plataforma, f07-invitaciones, f08-demos, f09-docs, f10-libre); `preview` work takes
-  f11-preview and `release` work f12-release or f13-prod-release.
+- **Category (d191)** never binds a lane: each code task gets its own task lane
+  `<agent>/T<n>-<slug>` (reviews `<agent>/revision-T<n>`); `preview` work takes f11-preview and
+  `release` work f12-release or prod-release. The old f05–f10, f13 and `agente-*` lanes are retired.
 - `claim` does not start git-safety: run `pnpm agent:git-safety:start --session=<branch>` right
   after, and `pnpm agent:git-safety:finish --session=<branch>` after `close` or `release`.
-- `invitacion` and `release` tasks follow the same git-safety rule (T297): an `invitacion` claims a
-  free generic lane, a `release` claims f12-release. A release session declares every operation it
+- `invitacion` and `release` tasks follow the same git-safety rule (T297): an `invitacion` claims
+  its own task lane, a `release` claims f12-release. A release session declares every operation it
   was authorized for when it finishes (`docs/core/release-execution.md`, step 3).
 - Cite a task with a PR as `pasarela-pago-estudio (PR #475)`.
 

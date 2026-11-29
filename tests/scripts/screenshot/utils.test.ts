@@ -218,17 +218,17 @@ describe('screenshot CLI utilities', () => {
 	it('resolves screenshot base URL from the worktree lane port table', () => {
 		expect(
 			resolveScreenshotLaneContext({
-				cwd: '/mock/celebra-me-worktrees/f08-demos',
+				cwd: '/mock/celebra-me-worktrees/claude/T1554-vista-mapa',
 			}),
 		).toMatchObject({
-			laneId: 'f08-demos',
-			port: 4328,
-			baseUrl: 'http://localhost:4328',
+			laneId: 'claude/T1554-vista-mapa',
+			port: 4954,
+			baseUrl: 'http://localhost:4954',
 			portSource: 'lane',
 		});
-		expect(resolveScreenshotBaseUrl({ cwd: '/mock/celebra-me-worktrees/f06-landing' })).toBe(
-			'http://localhost:4326',
-		);
+		expect(
+			resolveScreenshotBaseUrl({ cwd: '/mock/celebra-me-worktrees/codex/revision-T7' }),
+		).toBe('http://localhost:5407');
 		expect(resolveScreenshotBaseUrl({ cwd: '/mock/celebra-me-worktrees/f11-preview' })).toBe(
 			'http://localhost:4331',
 		);
@@ -243,7 +243,7 @@ describe('screenshot CLI utilities', () => {
 	it('lets ASTRO_PORT and explicit base URL override the lane table', () => {
 		expect(
 			resolveScreenshotLaneContext({
-				cwd: '/mock/celebra-me-worktrees/f09-docs',
+				cwd: '/mock/celebra-me-worktrees/f12-release',
 				env: { ASTRO_PORT: '4390' },
 			}),
 		).toMatchObject({
@@ -253,7 +253,7 @@ describe('screenshot CLI utilities', () => {
 		});
 		expect(
 			resolveScreenshotLaneContext({
-				cwd: '/mock/celebra-me-worktrees/f09-docs',
+				cwd: '/mock/celebra-me-worktrees/f12-release',
 				explicitBaseUrl: 'http://127.0.0.1:9999/',
 			}),
 		).toMatchObject({

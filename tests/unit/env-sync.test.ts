@@ -22,7 +22,7 @@ afterAll(() => {
 	for (const parent of parents) cleanupFixture(parent);
 });
 
-function fixture(segment = 'f09-docs') {
+function fixture(segment = 'claude/T12-slug') {
 	const parent = mkdtempSync(join(tmpdir(), 'env-sync-'));
 	parents.push(parent);
 	const target = createLaneFixture(parent, segment, 'Env Sync Tester');
@@ -39,7 +39,7 @@ function fixture(segment = 'f09-docs') {
 	return { source, target };
 }
 
-const options = { targets: ['f09-docs'], purposes: ['local'] as const, apply: false };
+const options = { targets: ['claude/T12-slug'], purposes: ['local'] as const, apply: false };
 const request = (apply = false) => ({ ...options, purposes: [...options.purposes], apply });
 
 describe('scoped configuration synchronization', () => {
@@ -103,9 +103,9 @@ describe('scoped configuration synchronization', () => {
 		]) {
 			expect(() => parseSyncArgs(args)).toThrow();
 		}
-		expect(parseSyncArgs(['--target', 'f09-docs', '--purpose', 'local', '--apply'])).toEqual(
-			request(true),
-		);
+		expect(
+			parseSyncArgs(['--target', 'claude/T12-slug', '--purpose', 'local', '--apply']),
+		).toEqual(request(true));
 	});
 
 	it('dry-runs without copying and reads only selected purposes', () => {
@@ -126,7 +126,7 @@ describe('scoped configuration synchronization', () => {
 		expect(readFileSync(join(target, '.env.local'), 'utf8')).toBe('A=synthetic-secret\n');
 		expect(existsSync(join(target, '.env.preview.local'))).toBe(false);
 		expect(existsSync(join(target, '.env.production.local'))).toBe(false);
-		expect(output.join('\n')).toContain('f09-docs/.env.local: copied');
+		expect(output.join('\n')).toContain('T12-slug/.env.local: copied');
 		output.length = 0;
 		synchronizeEnv(source, request(true), (line) => output.push(line));
 		expect(output.join('\n')).toContain('identical');
@@ -161,7 +161,13 @@ describe('scoped configuration synchronization', () => {
 
 	it('rejects unknown/traversing targets and untyped Production purposes', () => {
 		const { source } = fixture();
-		for (const target of ['integration', '../scratch', 'f09-docs/../f11-preview', 'unknown']) {
+		for (const target of [
+			'integration',
+			'../scratch',
+			'claude/T12-slug/../../f11-preview',
+			'f09-docs',
+			'unknown',
+		]) {
 			expect(() => synchronizeEnv(source, { ...request(), targets: [target] })).toThrow(
 				'external lane id',
 			);
