@@ -42,9 +42,28 @@ export interface QuickSaleContext {
 	options?: CommercialOrderServiceOptions;
 }
 
-/** Noon UTC keeps the calendar day in Mexico City whatever the server time zone is. */
-export function saleDateToTimestamp(date: string): string {
-	return `${date}T12:00:00.000Z`;
+const MEXICO_CITY_DAY = new Intl.DateTimeFormat('en-CA', {
+	timeZone: 'America/Mexico_City',
+	year: 'numeric',
+	month: '2-digit',
+	day: '2-digit',
+});
+
+/** Today's calendar day (`YYYY-MM-DD`) in Mexico City. */
+export function todayInMexicoCity(now: Date = new Date()): string {
+	return MEXICO_CITY_DAY.format(now);
+}
+
+/**
+ * Noon UTC keeps the calendar day in Mexico City whatever the server time zone is. A day after
+ * today is refused, and today never lands later than now.
+ */
+export function saleDateToTimestamp(date: string, now: Date = new Date()): string {
+	if (date > todayInMexicoCity(now)) {
+		throw new ApiError(400, 'bad_request', 'La fecha no puede ser posterior a hoy.');
+	}
+	const noon = new Date(`${date}T12:00:00.000Z`);
+	return (noon > now ? now : noon).toISOString();
 }
 
 function money(value: number): number {
@@ -140,7 +159,14 @@ export async function registerQuickSale(
 			invitationId: input.invitationId,
 		},
 		context.options,
-	);
+	).catch((error: unknown) => {
+		// Two requests raced for the same invitation; the unique index let only one through.
+		const message = error instanceof Error ? error.message : '';
+		if (/23505|duplicate key/i.test(message) && message.includes('invitation_id')) {
+			throw new ApiError(409, 'conflict', 'Esta invitación ya tiene una venta.');
+		}
+		throw error;
+	});
 
 	if (input.amountPaid > 0 && order.amountPaid === 0) {
 		await markCommercialOrderDepositPaid(
@@ -188,6 +214,7 @@ interface QuickSaleRow {
 	cancelled_at: string | null;
 	cancel_reason: string | null;
 	invitation_id: string | null;
+	customer_id: string | null;
 	customers?: Embedded<{ display_name: string | null }>;
 	invitations?: Embedded<{ title: string | null }>;
 }
@@ -211,20 +238,44 @@ const QUICK_SALE_SELECT = [
 	'cancelled_at',
 	'cancel_reason',
 	'invitation_id',
+	'customer_id',
 	'customers(display_name)',
 	'invitations(title)',
 ].join(',');
 
-async function listTestQaOrderIds(): Promise<Set<string>> {
-	const rows = await supabaseRestRequest<{ record_id: string }[]>({
-		pathWithQuery:
-			'commercial_record_classifications?record_type=eq.sales_order&classification=eq.test_qa&revoked_at=is.null&select=record_id&limit=1000',
-		useServiceRole: true,
-	});
-	return new Set(rows.map((row) => row.record_id));
+const PAGE_SIZE = 1000;
+
+/** Reads every row of a PostgREST query, one page at a time. */
+async function readAllPages<T>(pathWithQuery: string): Promise<T[]> {
+	const rows: T[] = [];
+	for (let offset = 0; ; offset += PAGE_SIZE) {
+		const page = await supabaseRestRequest<T[]>({
+			pathWithQuery: `${pathWithQuery}&limit=${PAGE_SIZE}&offset=${offset}`,
+			useServiceRole: true,
+		});
+		rows.push(...page);
+		if (page.length < PAGE_SIZE) return rows;
+	}
 }
 
-function toQuickSaleRecord(row: QuickSaleRow, testIds: Set<string>): QuickSaleRecord {
+/** Ids of orders, and of customers, marked as QA tests. */
+interface TestQaIds {
+	orders: Set<string>;
+	customers: Set<string>;
+}
+
+async function listTestQaIds(): Promise<TestQaIds> {
+	const rows = await readAllPages<{ record_type: string; record_id: string }>(
+		'commercial_record_classifications?record_type=in.(sales_order,customer)&classification=eq.test_qa&revoked_at=is.null&select=record_type,record_id&order=id.asc',
+	);
+	const ids: TestQaIds = { orders: new Set(), customers: new Set() };
+	for (const row of rows) {
+		(row.record_type === 'customer' ? ids.customers : ids.orders).add(row.record_id);
+	}
+	return ids;
+}
+
+function toQuickSaleRecord(row: QuickSaleRow, testIds: TestQaIds): QuickSaleRecord {
 	const discount = Number(row.discount_amount ?? 0);
 	return {
 		id: row.id,
@@ -240,7 +291,9 @@ function toQuickSaleRecord(row: QuickSaleRow, testIds: Set<string>): QuickSaleRe
 		refundedAmount: money(Number(row.refunded_amount ?? 0)),
 		saleSource: row.sale_source,
 		isPastSale: Boolean(row.is_past_sale),
-		isTestQa: testIds.has(row.id),
+		isTestQa:
+			testIds.orders.has(row.id) ||
+			(row.customer_id !== null && testIds.customers.has(row.customer_id)),
 		soldAt: row.sold_at,
 		confirmedAt: row.confirmed_at,
 		createdAt: row.created_at,
@@ -254,11 +307,10 @@ function toQuickSaleRecord(row: QuickSaleRow, testIds: Set<string>): QuickSaleRe
 /** Sales that count or were cancelled; drafts, quotes and lost deals are not sales. */
 export async function listQuickSales(): Promise<QuickSaleRecord[]> {
 	const [rows, testIds] = await Promise.all([
-		supabaseRestRequest<QuickSaleRow[]>({
-			pathWithQuery: `sales_orders?select=${QUICK_SALE_SELECT}&status=in.(confirmed,deposit_paid,paid,cancelled)&order=created_at.desc&limit=500`,
-			useServiceRole: true,
-		}),
-		listTestQaOrderIds(),
+		readAllPages<QuickSaleRow>(
+			`sales_orders?select=${QUICK_SALE_SELECT}&status=in.(confirmed,deposit_paid,paid,cancelled)&order=created_at.desc,id.desc`,
+		),
+		listTestQaIds(),
 	]);
 	return rows.map((row) => toQuickSaleRecord(row, testIds));
 }
@@ -366,12 +418,15 @@ function priceChangeColumns(
 		throw new ApiError(400, 'bad_request', 'Escriba el precio cobrado.');
 	}
 	const pricing = priceQuickSale(pkg.id, charged);
-	return {
+	const columns: Record<string, unknown> = {
 		package_id: pkg.id === 'custom' ? null : pkg.id,
 		package_name: pkg.name,
 		total_amount: pricing.chargedAmount,
 		discount_amount: pricing.discountAmount,
 	};
+	// A paid past sale whose price changes is settled or still owes, by the new price.
+	if (paid > 0) columns.status = paid >= pricing.chargedAmount ? 'paid' : 'deposit_paid';
+	return columns;
 }
 
 export async function updateQuickSale(orderId: string, input: UpdateQuickSaleInput): Promise<void> {
@@ -410,14 +465,25 @@ export async function addQuickSalePayment(
 	if (order.status === 'cancelled') {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada no recibe pagos.');
 	}
+	if (input.amount <= 0) throw new ApiError(400, 'bad_request', 'Escriba el monto del pago.');
+	const paidAt = saleDateToTimestamp(input.paidAt);
+	// A retry of a payment already recorded is a no-op; checking the balance first would refuse
+	// it, because the first attempt already counts in amount_paid.
+	const recorded = await supabaseRestRequest<{ order_id: string }[]>({
+		pathWithQuery: `sales_order_payments?idempotency_key=eq.${encodeURIComponent(input.idempotencyKey)}&select=order_id&limit=1`,
+		useServiceRole: true,
+	});
+	if (recorded[0]) {
+		if (recorded[0].order_id === orderId) return;
+		throw new ApiError(409, 'conflict', 'Esta clave de pago ya se usó en otra venta.');
+	}
 	const net = Number(order.total_amount);
 	const paid = Number(order.amount_paid ?? 0);
-	if (input.amount <= 0) throw new ApiError(400, 'bad_request', 'Escriba el monto del pago.');
+	// The database enforces the balance atomically; this only answers early with a clear message.
 	if (paid + input.amount > net) {
 		throw new ApiError(400, 'bad_request', 'El pago rebasa lo que falta por cobrar.');
 	}
-	const paidAt = saleDateToTimestamp(input.paidAt);
-	if (paid === 0) {
+	if (order.status === 'confirmed') {
 		await markCommercialOrderDepositPaid(
 			{
 				orderId,

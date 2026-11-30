@@ -48,6 +48,8 @@ begin
          cancelled_by = p_actor_id,
          cancel_reason = v_reason,
          refunded_amount = v_refund,
+         -- invitation_id is unique: free the invitation so it can be sold again.
+         invitation_id = null,
          updated_at = now()
    where id = p_order_id
   returning * into v_order;

@@ -41,6 +41,7 @@ import {
 	markQuickSaleAsTest,
 	registerQuickSale,
 	saleDateToTimestamp,
+	todayInMexicoCity,
 	updateQuickSale,
 	type RegisterQuickSaleInput,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
@@ -107,6 +108,18 @@ beforeEach(() => {
 });
 
 describe('saleDateToTimestamp', () => {
+	it('refuses a day after today in Mexico City', () => {
+		const now = new Date('2026-11-29T05:00:00.000Z'); // 28 Nov, 23:00 in Mexico City
+		expect(todayInMexicoCity(now)).toBe('2026-11-28');
+		expect(() => saleDateToTimestamp('2026-11-29', now)).toThrow(ApiError);
+	});
+
+	it('never places today later than now', () => {
+		const now = new Date('2026-11-29T08:00:00.000Z'); // 29 Nov, 02:00 in Mexico City
+		expect(saleDateToTimestamp('2026-11-29', now)).toBe('2026-11-29T08:00:00.000Z');
+		expect(saleDateToTimestamp('2026-11-28', now)).toBe('2026-11-28T12:00:00.000Z');
+	});
+
 	it('pins the calendar day at noon UTC', () => {
 		expect(saleDateToTimestamp('2026-11-20')).toBe('2026-11-20T12:00:00.000Z');
 	});
@@ -238,6 +251,22 @@ describe('registerQuickSale', () => {
 		expect(mockCreateOrder).not.toHaveBeenCalled();
 	});
 
+	it('maps a lost race for the same invitation to 409', async () => {
+		rest.mockResolvedValueOnce([] as never);
+		mockCreateOrder.mockRejectedValueOnce(
+			new Error(
+				'Supabase error (409): {"code":"23505","message":"duplicate key value violates unique constraint \\"sales_orders_invitation_id_key\\"","details":"Key (invitation_id)=(x) already exists."}',
+			),
+		);
+		await expectApiError(registerQuickSale(baseInput({ invitationId: INV_ID }), context), 409);
+		expect(mockDeposit).not.toHaveBeenCalled();
+	});
+
+	it('rejects a sale dated after today', async () => {
+		await expectApiError(registerQuickSale(baseInput({ soldAt: '2999-01-01' }), context), 400);
+		expect(mockCreateOrder).not.toHaveBeenCalled();
+	});
+
 	it('rejects a second sale for an invitation that already has one (409)', async () => {
 		rest.mockResolvedValueOnce([
 			{ id: 'other-order', order_number: 'CM-9', idempotency_key: 'another-key' },
@@ -353,6 +382,32 @@ describe('updateQuickSale', () => {
 		await expectApiError(updateQuickSale(ORDER_ID, { chargedAmount: 1400 }), 409);
 	});
 
+	it('settles or reopens a paid past sale by its new price', async () => {
+		rest.mockResolvedValueOnce([
+			editableRow({ status: 'deposit_paid', amount_paid: 1000, is_past_sale: true }),
+		] as never);
+		await updateQuickSale(ORDER_ID, { chargedAmount: 1000 });
+		expect(lastPatchBody()).toMatchObject({ total_amount: 1000, status: 'paid' });
+
+		rest.mockReset();
+		rest.mockResolvedValueOnce([
+			editableRow({
+				status: 'paid',
+				amount_paid: 1000,
+				total_amount: 1000,
+				is_past_sale: true,
+			}),
+		] as never);
+		await updateQuickSale(ORDER_ID, { chargedAmount: 1500 });
+		expect(lastPatchBody()).toMatchObject({ total_amount: 1500, status: 'deposit_paid' });
+	});
+
+	it('leaves the status alone when an unpaid sale changes price', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never);
+		await updateQuickSale(ORDER_ID, { chargedAmount: 1200 });
+		expect(lastPatchBody()).not.toHaveProperty('status');
+	});
+
 	it('allows a price change on a paid past sale', async () => {
 		rest.mockResolvedValueOnce([
 			editableRow({ amount_paid: 500, is_past_sale: true }),
@@ -393,7 +448,7 @@ describe('addQuickSalePayment', () => {
 	const payment = { amount: 300, paidAt: '2026-11-21', idempotencyKey: KEY };
 
 	it('records the first payment as a deposit', async () => {
-		rest.mockResolvedValueOnce([editableRow()] as never);
+		rest.mockResolvedValueOnce([editableRow()] as never).mockResolvedValueOnce([] as never);
 		await addQuickSalePayment(ORDER_ID, payment, context);
 		expect(mockDeposit).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -408,7 +463,9 @@ describe('addQuickSalePayment', () => {
 	});
 
 	it('records later payments as regular payments', async () => {
-		rest.mockResolvedValueOnce([editableRow({ amount_paid: 500 })] as never);
+		rest.mockResolvedValueOnce([
+			editableRow({ status: 'deposit_paid', amount_paid: 500 }),
+		] as never).mockResolvedValueOnce([] as never);
 		await addQuickSalePayment(ORDER_ID, payment, context);
 		expect(mockPayment).toHaveBeenCalledWith(
 			expect.objectContaining({ orderId: ORDER_ID, amount: 300 }),
@@ -418,9 +475,43 @@ describe('addQuickSalePayment', () => {
 	});
 
 	it('rejects a payment that exceeds the balance', async () => {
-		rest.mockResolvedValueOnce([editableRow({ amount_paid: 1400 })] as never);
+		rest.mockResolvedValueOnce([
+			editableRow({ status: 'deposit_paid', amount_paid: 1400 }),
+		] as never).mockResolvedValueOnce([] as never);
 		await expectApiError(addQuickSalePayment(ORDER_ID, payment, context), 400);
 		expect(mockPayment).not.toHaveBeenCalled();
+	});
+
+	it('treats a retry of a recorded payment as done, even when it filled the balance', async () => {
+		rest.mockResolvedValueOnce([
+			editableRow({ status: 'paid', amount_paid: 1500 }),
+		] as never).mockResolvedValueOnce([{ order_id: ORDER_ID }] as never);
+		await addQuickSalePayment(ORDER_ID, payment, context);
+		expect(mockPayment).not.toHaveBeenCalled();
+		expect(mockDeposit).not.toHaveBeenCalled();
+	});
+
+	it('retries a first payment as a deposit by status, not by the amount already paid', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never).mockResolvedValueOnce([] as never);
+		await addQuickSalePayment(ORDER_ID, payment, context);
+		expect(mockDeposit).toHaveBeenCalledTimes(1);
+	});
+
+	it('refuses a payment key already used on another sale', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never).mockResolvedValueOnce([
+			{ order_id: 'other-order' },
+		] as never);
+		await expectApiError(addQuickSalePayment(ORDER_ID, payment, context), 409);
+		expect(mockDeposit).not.toHaveBeenCalled();
+	});
+
+	it('refuses a payment date after today', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never);
+		await expectApiError(
+			addQuickSalePayment(ORDER_ID, { ...payment, paidAt: '2999-01-01' }, context),
+			400,
+		);
+		expect(mockDeposit).not.toHaveBeenCalled();
 	});
 
 	it('rejects a non-positive amount', async () => {
@@ -601,6 +692,66 @@ describe('reads', () => {
 			isPastSale: false,
 			isTestQa: true,
 		});
+	});
+
+	it('flags every sale of a customer marked as a QA test', async () => {
+		const row = (id: string, customerId: string | null) => ({
+			id,
+			order_number: id,
+			status: 'paid',
+			event_type: 'xv',
+			package_id: null,
+			package_name: 'Esencial',
+			total_amount: 1500,
+			discount_amount: 0,
+			amount_paid: 1500,
+			refunded_amount: 0,
+			sale_source: 'referral',
+			is_past_sale: false,
+			sold_at: null,
+			confirmed_at: null,
+			created_at: '2026-11-20T00:00:00Z',
+			cancelled_at: null,
+			cancel_reason: null,
+			invitation_id: null,
+			customer_id: customerId,
+		});
+		rest.mockResolvedValueOnce([
+			row('o-1', 'c-test'),
+			row('o-2', 'c-real'),
+			row('o-3', null),
+		] as never);
+		rest.mockResolvedValueOnce([{ record_type: 'customer', record_id: 'c-test' }] as never);
+		const sales = await listQuickSales();
+		expect(sales.map((sale) => sale.isTestQa)).toEqual([true, false, false]);
+		expect(String(rest.mock.calls[1][0].pathWithQuery)).toContain(
+			'record_type=in.(sales_order,customer)',
+		);
+	});
+
+	it('reads every page of sales, not only the first thousand', async () => {
+		const page = (offset: number, size: number) =>
+			Array.from({ length: size }, (_, i) => ({
+				id: `o-${offset + i}`,
+				status: 'confirmed',
+				total_amount: 0,
+				amount_paid: 0,
+				created_at: '2026-11-20T00:00:00Z',
+				customer_id: null,
+				invitation_id: null,
+			}));
+		rest.mockImplementation((async ({ pathWithQuery }: { pathWithQuery: string }) => {
+			if (pathWithQuery.startsWith('commercial_record_classifications')) return [];
+			const offset = Number(/offset=(\d+)/.exec(pathWithQuery)?.[1]);
+			return offset === 0 ? page(0, 1000) : page(offset, 5);
+		}) as never);
+		const sales = await listQuickSales();
+		expect(sales).toHaveLength(1005);
+		const salePaths = rest.mock.calls
+			.map((call) => String(call[0].pathWithQuery))
+			.filter((path) => path.startsWith('sales_orders'));
+		expect(salePaths).toHaveLength(2);
+		expect(salePaths[1]).toContain('&limit=1000&offset=1000');
 	});
 
 	it('maps invitations with and without a sale', async () => {

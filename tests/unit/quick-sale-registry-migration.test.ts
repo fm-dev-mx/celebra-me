@@ -58,6 +58,10 @@ describe('quick sale registry migration (SQL contract, without database executio
 		expect(fn).toMatch(/v_refund < 0 or v_refund > v_order\.amount_paid/);
 	});
 
+	it('frees the invitation of a cancelled sale so it can be sold again', () => {
+		expect(cancelFunction()).toMatch(/invitation_id = null,/);
+	});
+
 	it('is idempotent for an order that is already cancelled', () => {
 		expect(cancelFunction()).toMatch(
 			/if v_order\.status = 'cancelled' then\s+return jsonb_build_object\([^;]*'idempotent', true\)/,
