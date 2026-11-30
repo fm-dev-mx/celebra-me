@@ -77,6 +77,8 @@ const isGilded = style === 'rose' || style === 'comunion';
 // Celestial and hacienda frame only the main card above the cut; angelical frames the whole piece.
 const framesMain = style === 'celestial' || style === 'hacienda';
 const framesTicket = style === 'angelical';
+// The wreath and the monogram are drawn for a short mark such as XV; a longer one would overflow them.
+const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 ---
 
 <article class="kp" data-keepsake-style={style} aria-label={ariaLabel}>
@@ -278,7 +280,7 @@ const framesTicket = style === 'angelical';
 									<path d="M104 66c9 2 15-3 16-9-7-1-13 3-16 9z" />
 									<path d="M92 82c8 4 15 1 18-5-7-2-14 0-18 5z" />
 								</g>
-								<text class="kp__wreath-mark" x="64" y="66">{editionMark}</text>
+								{shortMark && <text class="kp__wreath-mark" x="64" y="66">{shortMark}</text>}
 							</svg>
 						)
 					}
@@ -289,7 +291,7 @@ const framesTicket = style === 'angelical';
 								<h3 class="kp__pase" id="personalized-access-title">{title}</h3>
 								<svg class="kp__monogram" viewBox="0 0 74 46" aria-hidden="true">
 									<path d="M14 12 L22 4 L30 10 L37 1 L44 10 L52 4 L60 12" />
-									<text x="37" y="44">{editionMark}</text>
+									{shortMark && <text x="37" y="44">{shortMark}</text>}
 								</svg>
 							</div>
 						) : (
