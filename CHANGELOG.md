@@ -10,6 +10,26 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-11-30
+
+Adds the quick sales registry to the dashboard and hands host credentials over when an invitation is
+marked paid. Includes one database migration (`20261129120000_quick_sale_registry.sql`).
+
+### Added
+
+- Dashboard: quick sales registry at `/dashboard/ventas`, with promotional price and sale origin
+  (#1155).
+- Dashboard: marking an invitation paid removes the preview label and hands over new host
+  credentials (#1148).
+
+### Changed
+
+- Commercial: QA test sales are dropped from customers that have confirmed sales (#1156).
+- Invitations: the dress code renders only as a standalone section (#1153), and below-fold section
+  CSS loads from a deferred sheet (#1147).
+- Governance: task and review lanes replace the numbered lanes (#1154).
+- Tests: the Preview content probe maps the dress code section kind (#1158).
+
 ## [0.78.1] - 2026-11-27
 
 Lightens invitation pages and documents the supported browser baseline. No database migrations.
