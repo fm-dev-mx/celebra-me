@@ -35,7 +35,7 @@ const FROZEN_PROFILE_SHA256: Record<string, string> = {
 	'naydelin-paredes': '0ec34ca3c58f968fc4ade0374ae66c3f21eb4f2d2cfa8d95fa9bc228a51ff446',
 	'norma-hernandez': '53b57ed8ffbc94cd334d7a0118fb7fdb143c8c557687b3fa18a9e2ef4623dc19',
 	renata: '78d653fbc45edaf22a37433a2a9c35f7fffc6e123b3f9acc094872c5afa5b1dd',
-	'romina-rios-chaparro': '017e52614e9ca5f4111ef13d018e1466a2cff33258a61dded61d20c62a9d290f',
+	'romina-rios-chaparro': 'd8b4a6141e793fdde29b8371338c97c66f60aa26385281e0237bcc184ece8ae8',
 	'valentina-hernandez': '22d31e5071b86a5ecddeac75073d98ffbd0c0c768285d956d3597f1a6f4763bc',
 	'victoria-y-roberto': 'bab16fd8495913c8fa2249a1e50002d9317ff70264ea66f59d58a6a608c726f5',
 	'xareni-iyarit': 'af48b689a3d9a0a488fe12c08a3908980264e8ed2052ad1087a27159387341c5',

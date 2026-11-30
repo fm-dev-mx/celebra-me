@@ -539,6 +539,12 @@
 		--location-indication-number-display: none;
 		--location-plates-notes-max-width: 46rem;
 
+		// The dress code sits at the foot of the same sky, so it holds the night's last tone.
+		&.event-location--dress-code {
+			--location-route-sky: var(--olivia-navy-deep);
+			--location-dress-seam-color: var(--olivia-navy-deep);
+		}
+
 		// Each stop is titled by its venue; the time reads above it as a champagne lead.
 		--location-lead-time-size: 1.5rem;
 		--location-lead-time-color: var(--olivia-champagne);

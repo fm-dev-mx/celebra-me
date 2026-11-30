@@ -792,7 +792,7 @@
 			}
 		}
 
-		// The dress code section closes the page of the two events, without a frame of its own. Its
+		// The dress code section closes the page of the two events and the frame with it. Its
 		// bottom pad keeps it clear of the fixed «Confirmar asistencia» button.
 		&.event-location--dress-code {
 			min-height: 0;
@@ -801,8 +801,10 @@
 			padding-top: 0;
 			padding-bottom: clamp(5.5rem, 13svh, 6.5rem);
 
+			// No `display` here: invitations that drop the frame keep it dropped.
 			&::after {
-				display: none;
+				top: 0;
+				border-top: 0;
 			}
 
 			// The same two columns as the section above, so the footnote keeps to the program one.
@@ -852,6 +854,13 @@
 			}
 		}
 	}
+
+	// Followed by its dress code, the frame stays open at the seam: one frame around both.
+	.invitation-section-wrapper:has(+ .invitation-section-wrapper[data-section-kind='dress-code'])
+		.event-location[data-variant='pinned-program']::after {
+		bottom: 0;
+		border-bottom: 0;
+	}
 }
 
 @include a11y.motion-safe {
@@ -859,6 +868,22 @@
 		// Captures (`data-scroll-scenes='static'`) keep the static layout: a still frame of this scene
 		// shows an empty track and both events in one cell.
 		.event-theme-wrapper:not([data-scroll-scenes='static']) {
+			// Pinned on its own, the card and the dress code after it each take a closed frame.
+			#invitation-sections-container
+				> .invitation-section-wrapper.has-motion[data-section-kind='location']
+				.event-location[data-variant='pinned-program']::after {
+				bottom: clamp(0.6rem, 2vw, 1rem);
+				border-bottom: 1px solid rgb(var(--pinned-program-gold-rgb, 201 174 118) / 55%);
+			}
+
+			#invitation-sections-container
+				> .invitation-section-wrapper.has-motion[data-section-kind='location']
+				+ .invitation-section-wrapper[data-section-kind='dress-code']
+				.event-location[data-variant='pinned-program']::after {
+				top: clamp(0.6rem, 2vw, 1rem);
+				border-top: 1px solid rgb(var(--pinned-program-gold-rgb, 201 174 118) / 55%);
+			}
+
 			// Ceremony and reception: a pinned card. It rises over the countdown, then the two events
 			// come in turn while it stands still; scrolling back takes them away.
 			#invitation-sections-container

@@ -120,6 +120,15 @@
 	}
 }
 
+// The dress notes close the location chapter, so they keep its stacking over the next section: an
+// arch that rose behind a blended location stays behind its dress code too.
+.invitation-section-wrapper[data-section-kind='location'][data-intersection='atmospheric-blend']
+	+ .invitation-section-wrapper[data-section-kind='dress-code']
+	> :not([role='dialog']) {
+	position: relative;
+	z-index: 1;
+}
+
 // Pattern band: a short decorative strip (checker or lane markings by default) on the incoming
 // edge. Its height is reserved as static padding, so it never covers content or shifts layout.
 // Profiles pick the pattern with `--intersection-band-pattern` and recolor it with the

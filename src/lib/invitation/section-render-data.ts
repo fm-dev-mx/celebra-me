@@ -48,6 +48,8 @@ export type DressCodeProps = {
 	nextSectionLink?: LocationProps['nextSectionLink'];
 	/** The location runs a route scene, which words and styles that cue its own way. */
 	routeScene?: boolean;
+	/** The star route's footnote, printed after these notes when they close the location chapter. */
+	footnote?: string;
 };
 
 type GiftsProps = Omit<SectionData<'gifts'>, 'items'> & {
@@ -332,6 +334,7 @@ function renderGiftsSection(
 /** The only home of `location.indications`; the render plan places it after the location. */
 function renderDressCode(
 	pageContext: InvitationPageContext,
+	closesChapter: boolean,
 	nextSectionLink?: LocationProps['nextSectionLink'],
 ): DescriptorData | null {
 	const location = pageContext.viewModel.sections.location;
@@ -348,8 +351,14 @@ function renderDressCode(
 			layout: location.indicationsLayout,
 			nextSectionLink,
 			routeScene: hasRouteScene(location),
+			footnote: closesChapter && hasStarFootnote(location) ? location.introLede : undefined,
 		},
 	};
+}
+
+/** The star route prints its intro lede as a footnote at the foot of the location chapter. */
+function hasStarFootnote(location: SectionData<'location'>): boolean {
+	return location.variant === 'star-route' && Boolean(location.introLede);
 }
 
 function withoutDressCode(
@@ -364,6 +373,18 @@ function withoutDressCode(
 		...rest
 	} = location;
 	return rest;
+}
+
+function locationProps(
+	location: SectionData<'location'>,
+	dressCodeClosesChapter: boolean,
+): Omit<SectionData<'location'>, DressCodeFields> {
+	const props = withoutDressCode(location);
+	// The footnote moves to the dress code when that section closes the chapter.
+	if (dressCodeClosesChapter && hasStarFootnote(location)) {
+		return { ...props, introLede: undefined };
+	}
+	return props;
 }
 
 function getMonogram(name: string): string {
@@ -381,6 +402,7 @@ function renderSection(
 	pageContext: InvitationPageContext,
 	section: RenderableSectionKey,
 	nextSectionLink?: LocationProps['nextSectionLink'],
+	dressCodeClosesChapter = false,
 ): DescriptorData | null {
 	const { sections, hero } = pageContext.viewModel;
 
@@ -425,7 +447,7 @@ function renderSection(
 				? {
 						component: 'location' as const,
 						props: {
-							...withoutDressCode(sections.location),
+							...locationProps(sections.location, dressCodeClosesChapter),
 							nextSectionLink,
 						},
 					}
@@ -494,27 +516,28 @@ function renderBlock(
 		case 'personalized-access':
 			return withRenderMetadata(renderPersonalizedAccess(pageContext), metadata, motion);
 
-		case 'dress-code':
+		case 'dress-code': {
+			const closesChapter = closesLocationChapter(pageContext, renderPlan, index);
 			return withRenderMetadata(
 				renderDressCode(
 					pageContext,
-					closesLocationChapter(pageContext, renderPlan, index)
-						? findNextSectionLink(renderPlan, index)
-						: undefined,
+					closesChapter,
+					closesChapter ? findNextSectionLink(renderPlan, index) : undefined,
 				),
 				metadata,
 				motion,
 			);
+		}
 
 		case 'section': {
+			const handsOverChapter = closesLocationChapter(pageContext, renderPlan, index + 1);
 			const nextSectionLink =
-				block.section === 'location' &&
-				!closesLocationChapter(pageContext, renderPlan, index + 1)
+				block.section === 'location' && !handsOverChapter
 					? findNextSectionLink(renderPlan, index)
 					: undefined;
 
 			return withRenderMetadata(
-				renderSection(pageContext, block.section, nextSectionLink),
+				renderSection(pageContext, block.section, nextSectionLink, handsOverChapter),
 				metadata,
 				motion,
 			);
@@ -524,7 +547,7 @@ function renderBlock(
 
 /**
  * The dress code notes were drawn as the end of the location chapter: when their section directly
- * follows the location, the chapter's next-section cue closes it from there. The card list was
+ * follows the location, the chapter's next-section cue and star footnote close it from there. The card list was
  * always a section of its own, so the cue stays in the location.
  */
 function closesLocationChapter(
