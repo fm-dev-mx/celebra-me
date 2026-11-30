@@ -536,6 +536,7 @@
 		flex: 0 0 116px;
 		min-width: 0;
 		display: grid;
+		align-content: start;
 		gap: 4px;
 		padding: 5px 5px 9px;
 		border: 1px solid var(--vitrina-line);
@@ -574,11 +575,10 @@
 
 	&__style-name {
 		padding-inline: 4px;
-		overflow: hidden;
 		font-size: var(--vitrina-fs-small);
 		font-weight: 600;
-		white-space: nowrap;
-		text-overflow: ellipsis;
+		line-height: 1.25;
+		overflow-wrap: anywhere;
 	}
 
 	&__style-meta {

@@ -7,12 +7,15 @@ export const prerender = true;
 import Layout from '@/layouts/Layout.astro';
 import Footer from '@/components/home/Footer.astro';
 import { footerData } from '@/data/footer.data';
+import '@/styles/landing.scss';
 ---
 
 <Layout
 	title="Política de Privacidad | Celebra-me"
 	description="Política de privacidad y protección de datos personales de Celebra-me"
 	canonicalPath="/privacidad"
+	className="theme-preset--jewelry-box-landing"
+	transparentHeader={false}
 >
 	<article class="legal-page">
 		<div class="legal-page__container">
@@ -149,6 +152,11 @@ import { footerData } from '@/data/footer.data';
 
 <style lang="scss">
 	.legal-page {
+		// Long reading text: darker tones than the landing preset uses for short copy on this ivory.
+		--color-text-muted: rgb(var(--color-text-dark-rgb) / 72%);
+		--color-text-secondary: rgb(var(--color-text-dark-rgb) / 78%);
+		--color-action-accent: var(--color-rose-deep);
+
 		padding: 8rem 1.5rem 4rem;
 		min-height: 100vh;
 		background: linear-gradient(

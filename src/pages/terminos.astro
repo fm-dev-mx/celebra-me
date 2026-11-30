@@ -18,6 +18,7 @@ import {
 	PROMO_CURRENCY,
 	PROMO_SCHEDULE,
 } from '@/data/promo-campaign.data';
+import '@/styles/landing.scss';
 
 // Prerendered: lists the rows that have not ended on the build day.
 const buildTime = Date.now();
@@ -43,6 +44,8 @@ const atelierName = getCatalogPackage('atelier').name;
 	title="Términos y Condiciones | Celebra-me"
 	description="Términos y condiciones de uso de la plataforma Celebra-me"
 	canonicalPath="/terminos"
+	className="theme-preset--jewelry-box-landing"
+	transparentHeader={false}
 >
 	<article class="legal-page">
 		<div class="legal-page__container">
@@ -142,6 +145,11 @@ const atelierName = getCatalogPackage('atelier').name;
 
 <style lang="scss">
 	.legal-page {
+		// Long reading text: darker tones than the landing preset uses for short copy on this ivory.
+		--color-text-muted: rgb(var(--color-text-dark-rgb) / 72%);
+		--color-text-secondary: rgb(var(--color-text-dark-rgb) / 78%);
+		--color-action-accent: var(--color-rose-deep);
+
 		padding: 8rem 1.5rem 4rem;
 		min-height: 100vh;
 		background: linear-gradient(
