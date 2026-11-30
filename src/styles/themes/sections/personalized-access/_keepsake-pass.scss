@@ -877,13 +877,13 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 // Rose: gilded edge, wine ink and a wax seal.
 .kp[data-keepsake-style='rose'] {
-	--kp-paper: rgb(248 240 225);
-	--kp-ink: rgb(58 13 24);
+	--kp-paper: rgb(250 242 236);
+	--kp-ink: rgb(52 18 28);
 	--kp-soft: rgb(138 90 58);
 	--kp-accent: rgb(107 26 45);
 	--kp-pase-color: rgb(107 26 45);
 	--kp-script-color: rgb(107 26 45);
-	--kp-perf: rgb(92 20 38 / 35%);
+	--kp-perf: rgb(214 184 112 / 70%);
 	--kp-perf-inset: #{u(28)};
 	--kp-radius: #{u(14)};
 	--kp-main-h: #{u(653)};
@@ -892,8 +892,28 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-stub-pad: 0 #{u(33)} 0 #{u(43)};
 	--kp-stub-justify: space-between;
 	--kp-stub-gap: #{u(24)};
-	--kp-motif-w: #{u(128)};
-	--kp-seal-w: #{u(136)};
+	--kp-motif-w: #{u(150)};
+	--kp-seal-w: #{u(150)};
+
+	text-align: start;
+
+	// Gold column: the access label runs up a gilded rule on the left, so the text aligns to it.
+	.kp__main > .kp__paper {
+		padding-left: max(104px, #{u(132)});
+	}
+
+	.kp__head {
+		position: static;
+		align-items: flex-start;
+	}
+
+	.kp__motif {
+		position: absolute;
+		top: u(44);
+		right: u(52);
+		width: u(104);
+		margin: 0;
+	}
 
 	.kp__bud {
 		fill: rgb(107 26 45);
@@ -907,35 +927,92 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__pase {
-		margin-top: u(14);
+		position: absolute;
+		top: u(52);
+		bottom: u(52);
+		left: u(46);
+		margin: 0;
+		padding-left: u(16);
+		border-left: u(2) solid rgb(176 138 66);
+		color: rgb(176 96 112);
+		font: 500 max(12px, #{u(20)}) / 1.2 $serif-display;
+		letter-spacing: 0.36em;
+		text-align: center;
+		transform: rotate(180deg);
+		white-space: nowrap;
+		writing-mode: vertical-rl;
 	}
 
 	.kp__celeb {
-		margin-top: u(18);
+		margin-top: u(70);
+		color: rgb(176 96 112);
+		font-size: var(--kp-lead-size, #{u(24)});
 
 		b {
-			font-size: var(--kp-celeb-size, #{u(70)});
+			margin-top: u(6);
+			color: rgb(107 26 45);
+			font-size: var(--kp-celeb-size, #{u(92)});
+			line-height: 1;
 		}
 	}
 
 	.kp__for {
-		margin-top: u(26);
+		margin-top: u(36);
+	}
+
+	.kp__lab {
+		color: rgb(176 96 112);
+		font-size: var(--kp-lab-size, max(12px, #{u(22)}));
+	}
+
+	.kp__guest {
+		color: rgb(52 18 28);
+		font-size: var(--kp-guest-size, #{u(50)});
 	}
 
 	.kp__when {
 		margin-top: u(28);
+		color: rgb(110 74 70);
+		font-size: var(--kp-when-size, #{u(24)});
+	}
+
+	// The stub turns to wine velvet, so the pass ends on a contrast block instead of more ivory.
+	.kp__stub > .kp__paper {
+		background: radial-gradient(ellipse at 30% 25%, rgb(128 34 57), rgb(72 14 29));
+	}
+
+	.kp__d {
+		color: rgb(251 240 225 / 78%);
+	}
+
+	.kp__n {
+		background: linear-gradient(
+			165deg,
+			rgb(243 223 160) 0%,
+			rgb(168 132 62) 45%,
+			rgb(230 201 131) 60%,
+			rgb(140 104 44) 100%
+		);
+		background-clip: text;
+		color: transparent;
+	}
+
+	.kp__w {
+		color: rgb(230 201 131);
+		font: 500 #{u(28)} / 1.1 $serif-display;
+		letter-spacing: 0.3em;
 	}
 
 	.kp__seal-ring {
 		fill: none;
-		opacity: 60%;
-		stroke: rgb(62 11 24);
+		opacity: 70%;
+		stroke: rgb(110 78 28);
 		stroke-width: 3;
 	}
 
 	.kp__seal-ring--light {
-		opacity: 70%;
-		stroke: rgb(196 86 111);
+		opacity: 80%;
+		stroke: rgb(255 240 200);
 		stroke-width: 1.2;
 	}
 
@@ -946,11 +1023,24 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__seal-text {
-		fill: rgb(62 11 24 / 85%);
+		fill: rgb(92 20 38 / 88%);
 	}
 
 	.kp__seal-echo {
-		fill: rgb(210 107 132 / 50%);
+		fill: rgb(255 240 200 / 70%);
+	}
+
+	.kp__crown-edge {
+		fill: none;
+		stroke: rgb(128 92 36);
+		stroke-linejoin: round;
+		stroke-width: 1.4;
+	}
+
+	.kp__crown-gem {
+		fill: rgb(107 26 45);
+		stroke: rgb(243 223 160);
+		stroke-width: 0.8;
 	}
 }
 
