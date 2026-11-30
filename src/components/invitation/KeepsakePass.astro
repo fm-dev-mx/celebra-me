@@ -294,10 +294,13 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 						style === 'editorial' ? (
 							<div class="kp__top">
 								<h3 class="kp__pase" id="personalized-access-title">{title}</h3>
-								<svg class="kp__monogram" viewBox="0 0 74 46" aria-hidden="true">
-									<path d="M14 12 L22 4 L30 10 L37 1 L44 10 L52 4 L60 12" />
-									{shortMark && <text x="37" y="44">{shortMark}</text>}
-								</svg>
+								{shortMark && (
+									<svg class="kp__monogram" viewBox="0 0 64 64" aria-hidden="true">
+										<circle class="kp__roundel" cx="32" cy="32" r="31" />
+										<circle class="kp__roundel-ring" cx="32" cy="32" r="26.5" />
+										<text x="32" y="41">{shortMark}</text>
+									</svg>
+								)}
 							</div>
 						) : (
 							<h3 class={style === 'serenata' ? 'kp__pase kp__pase--press' : 'kp__pase'} id="personalized-access-title">
@@ -341,13 +344,8 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 									<div>
 										<dt>Cuándo</dt>
 										<dd>
-											{eventDate}
-											{firstVenue?.time && (
-												<>
-													<br />
-													{firstVenue.time}
-												</>
-											)}
+											{eventDate.replace(/ (\S+)$/, ' $1')}
+											{firstVenue?.time && <i>{firstVenue.time}</i>}
 										</dd>
 									</div>
 								)}
