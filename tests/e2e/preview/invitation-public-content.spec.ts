@@ -61,19 +61,42 @@ for (const { entry, viewports } of selectContentProbeCases(
 				);
 			// Assert every declared interlude, including anchors on personalized access.
 			// Public invitations do not fabricate personalized access without a guest.
-			const expected = content.sectionOrder.flatMap((kind: string) => [
-				...(kind === 'personalizedAccess'
-					? entry.kind === 'demo'
-						? ['personalized-access']
-						: []
-					: // The dress-code component renders the dressCode content section.
-						[kind === 'dressCode' ? 'dress-code' : kind]),
-				...(content.interludes ?? [])
+			// Mirrors withDressCode in src/lib/invitation/render-plan.ts: the dress code renders only
+			// with location indications, follows the location when the order omits it, and when it
+			// follows the location it stays ahead of the interludes authored after the location.
+			const interludesAfter = (anchor: string) =>
+				(content.interludes ?? [])
 					.filter(
-						(interlude: { afterSection: string }) => interlude.afterSection === kind,
+						(interlude: { afterSection: string }) => interlude.afterSection === anchor,
 					)
-					.map(() => 'interlude'),
-			]);
+					.map(() => 'interlude');
+			const hasDressCode = Boolean(content.location?.indications?.length);
+			const declaredOrder: string[] = content.sectionOrder;
+			const locationIndex = declaredOrder.indexOf('location');
+			const order =
+				hasDressCode && locationIndex !== -1 && !declaredOrder.includes('dressCode')
+					? [
+							...declaredOrder.slice(0, locationIndex + 1),
+							'dressCode',
+							...declaredOrder.slice(locationIndex + 1),
+						]
+					: declaredOrder;
+			const followsLocation =
+				hasDressCode && locationIndex !== -1 && order[locationIndex + 1] === 'dressCode';
+			const expected = order.flatMap((kind: string) => {
+				if (kind === 'dressCode' && !hasDressCode) return [];
+				if (followsLocation && kind === 'location') return ['location'];
+				return [
+					...(kind === 'personalizedAccess'
+						? entry.kind === 'demo'
+							? ['personalized-access']
+							: []
+						: // The dress-code component renders the dressCode content section.
+							[kind === 'dressCode' ? 'dress-code' : kind]),
+					...(followsLocation && kind === 'dressCode' ? interludesAfter('location') : []),
+					...interludesAfter(kind),
+				];
+			});
 			expect(actual).toEqual(expected);
 			for (const [key, selector] of [
 				['gallery', '.gallery-section'],
