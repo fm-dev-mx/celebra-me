@@ -1,183 +1,49 @@
 {
-    "referenceSha": "702d890f1c67c99e397282d8c666b1bcd282df92",
-    "acceptedAt": "2026-11-30T17:20:05.890Z",
+    "referenceSha": "ff9e15bde7a42f3b2a2387146ce983d4ba5624ce",
+    "acceptedAt": "2026-11-30T19:49:30.389Z",
     "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
-    "candidateManifestSha256": "a476b2ce789fa18eee85b8460594f9ee0b4ff843dd44846c596938b5af947d59",
-    "acceptedManifestSha256": "339e9724bdb4b653a77c49193501682822910d4e76181d35f246602ef1c11e38",
+    "candidateManifestSha256": "278c8668726b586f8a122c55701f66c5a9632729d0efce2cbf05190afa6a6dee",
+    "acceptedManifestSha256": "eab4f203fc45b6ae89822c11a1b259865f82e569f78d418f6820ccbe0aa2bf60",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-serenata-desktop.png",
-        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-xv-demo-xv-editorial-desktop.png",
-        "pages/demo-boda-demo-brisa-desktop.png",
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
-        "pages/demo-xv-demo-xv-serenata-mobile.png",
-        "pages/demo-boda-demo-brisa-mobile.png",
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
-        "pages/demo-xv-demo-xv-editorial-mobile.png",
-        "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
         "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
-        "jewelry-box-desktop-personalizedAccess-keepsake-pass.png"
+        "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
+        "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+        "pages/demo-xv-demo-xv-celestial-blue-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
-            "status": "changed",
-            "sha256": "2be2de9ad2ce2eb1beaa4b6bfc0f7ce1a663befbdca04f13ea3554070463dd64",
-            "previousSha256": "1f426228dce59ea84006143b6f42eacab83b2ae31d08fc29e699f7956e23004b",
-            "differentPixels": 2149899,
-            "pixelRatio": 0.1201501220559043,
-            "heightDelta": 699
-        },
-        {
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "status": "changed",
-            "sha256": "aa233ca4780d739b7ae850b4576b9cfa8e02735857c64737b45f47990fe0020a",
-            "previousSha256": "74f29fc45ed2d92eacd158383b4cc2d34786cf2cc6ec0cf1acc8e8529f59ad13",
-            "differentPixels": 2284728,
-            "pixelRatio": 0.12316539874760649,
-            "heightDelta": 493
-        },
-        {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-            "status": "changed",
-            "sha256": "f9d2dbce830363e3cdbcf6e413015fa8e80e4985e72460aa323e3477576a06fc",
-            "previousSha256": "f97c3f1f7da5eb08a316cd6c9158e502cfa95cab2e63719f09330f97b64bf699",
-            "differentPixels": 2454051,
-            "pixelRatio": 0.12294943246038044,
-            "heightDelta": 479
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
-            "status": "changed",
-            "sha256": "739035198e07eb77a5a235855c727802bde445a8a12f903192bd7ab0e12aa803",
-            "previousSha256": "7a22e83864cc0c0b2c694ca94650b21683a8c75de650e477f9efc93ee4ad564c",
-            "differentPixels": 2342858,
-            "pixelRatio": 0.10715831668459608,
-            "heightDelta": 384
-        },
-        {
-            "file": "pages/demo-boda-demo-brisa-desktop.png",
-            "status": "changed",
-            "sha256": "d37f092c7b5c3cbe1dd358c2422315787dc265e9166cfcdf9ebe255362388c4d",
-            "previousSha256": "d9db2503fa1585af3ae921b2becd214d5eef064d0c9936860e86c7b44706ff4b",
-            "differentPixels": 4119676,
-            "pixelRatio": 0.19682738982532585,
-            "heightDelta": 377
-        },
-        {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-            "status": "changed",
-            "sha256": "75bb259a5ecda7547150828b17d5633509cc9925e87a0c2be583738e679bfbf6",
-            "previousSha256": "8f35013bf8740ceb84d69c9af2ffd3c6b19bb3050d7ca6eee3b65d9d8a5081d9",
-            "differentPixels": 1094339,
-            "pixelRatio": 0.05740294877928007,
-            "heightDelta": 318
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-            "status": "changed",
-            "sha256": "1dd017ed7561d8b6baf8c023dc76de8e41a19fd5a36ee1d2ae8d3839891542b7",
-            "previousSha256": "cea8c78078f68c9e12782f83832d0aaa0297786e1aafa0a0f591bff93dba4dcc",
-            "differentPixels": 2145269,
-            "pixelRatio": 0.11069773657964697,
-            "heightDelta": 306
-        },
-        {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
-            "status": "changed",
-            "sha256": "af3667ca3e8e09a50fbdc4b1ae045a3094bf73a0632417dad2b24840d3788ca2",
-            "previousSha256": "06ef45df5dde2ea3041e8497a62f85a3c318033b5b6d9774ab6b694a9e1c7a1c",
-            "differentPixels": 2236461,
-            "pixelRatio": 0.09616705366357069,
-            "heightDelta": 292
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "status": "changed",
-            "sha256": "abc6eeedc4e2fec8b6105f7da994ff70a32018ea875908d69bcf9f2fa10f6c2e",
-            "previousSha256": "fc6cbe374788c96f8b3b36c678b20cf20ce7f05cbb506aa743adba483044e13e",
-            "differentPixels": 296401,
-            "pixelRatio": 0.06664350790096142,
-            "heightDelta": 213
-        },
-        {
-            "file": "pages/demo-boda-demo-brisa-mobile.png",
-            "status": "changed",
-            "sha256": "f78751b8baf6b6d391c0658784067a96e4cd0de872bcf07fd80191a7b43f2714",
-            "previousSha256": "6e66d011de14b967a59d0a2da04cd7006f99d6bb8488978686723591ae96f085",
-            "differentPixels": 971669,
-            "pixelRatio": 0.16947547611448027,
-            "heightDelta": -192
-        },
-        {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-            "status": "changed",
-            "sha256": "782704dc249edcd6d335222dddc480d5d4b0f3982b9d3a69eb96a67a6a051b87",
-            "previousSha256": "563eadbe07b560b0fd203dc5ea10807a5cd887427bfed59996f37dba6ddb9eb7",
-            "differentPixels": 1286729,
-            "pixelRatio": 0.20393776290055188,
-            "heightDelta": -178
-        },
-        {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "status": "changed",
-            "sha256": "f0a90e0280859eab9b6936580fc47025f1b0e84d4c1358f1371d662e142db7db",
-            "previousSha256": "e9e831bed1ec411149adaad23f10942830ed643a86eaadc6ca864a2025d99503",
-            "differentPixels": 268012,
-            "pixelRatio": 0.04887349807341273,
-            "heightDelta": -108
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
-            "status": "changed",
-            "sha256": "18e9ea6a1bc738423d875646a4f128a313956e508b504bf29c170458fda13cc1",
-            "previousSha256": "7937cf94845f49560046016f7eb51d3a43a30676020810f4f9d2e4f7fad63da5",
-            "differentPixels": 399956,
-            "pixelRatio": 0.08084573946615728,
-            "heightDelta": -98
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "status": "changed",
-            "sha256": "ab540d177fc50c0db90cc3ea8dcd04fcbe96d0e64de213e70cc1919f40dc0c7d",
-            "previousSha256": "93c9cc30cc19616200580159c0bc2a68e8dc57792814e79248a4388a9f19b9e9",
-            "differentPixels": 406827,
-            "pixelRatio": 0.07107836970878671,
-            "heightDelta": -75
+            "sha256": "bdd254e0147963ed5158f0ae5a25d411d405fd5857519284a563c03e67e00274",
+            "previousSha256": "aa233ca4780d739b7ae850b4576b9cfa8e02735857c64737b45f47990fe0020a",
+            "differentPixels": 461976,
+            "pixelRatio": 0.023986292834890965,
+            "heightDelta": 76
         },
         {
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
             "status": "changed",
-            "sha256": "11d118991d1c44f97243e2c53e1124168fddccc755ffd013533a9f4aed0efa8f",
-            "previousSha256": "94d45014fc8430d4b3b1f4f8398a11fadbf89a8de0480ac71316a85f96f0630d",
-            "differentPixels": 307074,
-            "pixelRatio": 0.060923029307430425,
-            "heightDelta": -30
-        },
-        {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "status": "changed",
-            "sha256": "879257ad84d426edc0b9341c08e1f1f23fcdaea3121b8cc70454f7fb07b57416",
-            "previousSha256": "26e25a389cc1eb604b6f09d48356c3f0ec7d29bbfb04d56e888d9c9335394b59",
-            "differentPixels": 221522,
-            "pixelRatio": 0.046443591840157665,
-            "heightDelta": -23
+            "sha256": "5f0c38311ef044f4b2186cdd922c53d50688b9159fbe21c32e6385e1401abda8",
+            "previousSha256": "11d118991d1c44f97243e2c53e1124168fddccc755ffd013533a9f4aed0efa8f",
+            "differentPixels": 202684,
+            "pixelRatio": 0.04030576734159796,
+            "heightDelta": 56
         },
         {
             "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
-            "status": "new",
-            "sha256": "72a0f6e4458696b1b7621650b2bbf428b28daf6e14702374e5a7101b4f757f7d"
+            "status": "changed",
+            "sha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
+            "previousSha256": "72a0f6e4458696b1b7621650b2bbf428b28daf6e14702374e5a7101b4f757f7d",
+            "differentPixels": 36078,
+            "pixelRatio": 0.10960627050674444
         },
         {
             "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
-            "status": "new",
-            "sha256": "264c747ad23e71af27e8e785b5f5090ee892acd0db07e1afae69b874f2ca4da5"
+            "status": "changed",
+            "sha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
+            "previousSha256": "264c747ad23e71af27e8e785b5f5090ee892acd0db07e1afae69b874f2ca4da5",
+            "differentPixels": 57303,
+            "pixelRatio": 0.04421527777777778
         }
     ],
     "renderNoise": 142,
