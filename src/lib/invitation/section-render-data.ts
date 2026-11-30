@@ -12,6 +12,7 @@ import { getContactPhone, isPlaceholderContactPhone } from '@/utils/whatsapp';
 import { getLatestMessage } from '@/lib/rsvp/core/guest-message';
 import { DEMO_GUEST_NAME, type RsvpDefaultCopy } from '@/components/invitation/rsvp-logic';
 import { keepsLegacyRsvpDefaults } from '@/lib/invitation/legacy-rsvp-defaults';
+import { hasRouteScene } from '@/lib/invitation/location-helper';
 
 type Sections = InvitationPageContext['viewModel']['sections'];
 type SectionData<K extends keyof Sections> = NonNullable<Sections[K]>;
@@ -43,6 +44,10 @@ export type DressCodeProps = {
 	style?: SectionData<'location'>['indicationsStyle'];
 	/** Unset when the invitation declares none; only an explicit `list` picks the card list. */
 	layout?: SectionData<'location'>['indicationsLayout'];
+	/** The location's next-section cue, shown here when these notes close the location chapter. */
+	nextSectionLink?: LocationProps['nextSectionLink'];
+	/** The location runs a route scene, which words and styles that cue its own way. */
+	routeScene?: boolean;
 };
 
 type GiftsProps = Omit<SectionData<'gifts'>, 'items'> & {
@@ -68,8 +73,6 @@ type PersonalizedAccessProps = {
 };
 
 const DEFAULT_DEMO_GUEST_CAP = 2;
-
-const DRESS_CODE_NAV_TARGET = { href: '#codigo-vestimenta', label: 'Código de vestimenta' };
 
 const SECTION_NAV_TARGETS: Partial<Record<ContentSectionKey, { href: string; label: string }>> = {
 	quote: { href: '#quote-section', label: 'Mensaje' },
@@ -327,7 +330,10 @@ function renderGiftsSection(
 }
 
 /** The only home of `location.indications`; the render plan places it after the location. */
-function renderDressCode(pageContext: InvitationPageContext): DescriptorData | null {
+function renderDressCode(
+	pageContext: InvitationPageContext,
+	nextSectionLink?: LocationProps['nextSectionLink'],
+): DescriptorData | null {
 	const location = pageContext.viewModel.sections.location;
 	if (!location?.indications?.length) return null;
 	return {
@@ -340,6 +346,8 @@ function renderDressCode(pageContext: InvitationPageContext): DescriptorData | n
 			presentation: location.presentation,
 			style: location.indicationsStyle,
 			layout: location.indicationsLayout,
+			nextSectionLink,
+			routeScene: hasRouteScene(location),
 		},
 	};
 }
@@ -487,11 +495,23 @@ function renderBlock(
 			return withRenderMetadata(renderPersonalizedAccess(pageContext), metadata, motion);
 
 		case 'dress-code':
-			return withRenderMetadata(renderDressCode(pageContext), metadata, motion);
+			return withRenderMetadata(
+				renderDressCode(
+					pageContext,
+					closesLocationChapter(pageContext, renderPlan, index)
+						? findNextSectionLink(renderPlan, index)
+						: undefined,
+				),
+				metadata,
+				motion,
+			);
 
 		case 'section': {
 			const nextSectionLink =
-				block.section === 'location' ? findNextSectionLink(renderPlan, index) : undefined;
+				block.section === 'location' &&
+				!closesLocationChapter(pageContext, renderPlan, index + 1)
+					? findNextSectionLink(renderPlan, index)
+					: undefined;
 
 			return withRenderMetadata(
 				renderSection(pageContext, block.section, nextSectionLink),
@@ -500,6 +520,26 @@ function renderBlock(
 			);
 		}
 	}
+}
+
+/**
+ * The dress code notes were drawn as the end of the location chapter: when their section directly
+ * follows the location, the chapter's next-section cue closes it from there. The card list was
+ * always a section of its own, so the cue stays in the location.
+ */
+function closesLocationChapter(
+	pageContext: InvitationPageContext,
+	renderPlan: InvitationRenderPlanItem[],
+	dressCodeIndex: number,
+): boolean {
+	const dressCode = renderPlan[dressCodeIndex];
+	const previous = renderPlan[dressCodeIndex - 1];
+	return (
+		dressCode?.type === 'dress-code' &&
+		previous?.type === 'section' &&
+		previous.section === 'location' &&
+		pageContext.viewModel.sections.location?.indicationsLayout !== 'list'
+	);
 }
 
 function isLockedRsvpDescriptor(descriptor: DescriptorData): boolean {
@@ -571,9 +611,6 @@ function findNextSectionLink(
 	const immediateNext = renderPlan[index + 1];
 	if (immediateNext?.type === 'interlude') {
 		return undefined;
-	}
-	if (immediateNext?.type === 'dress-code') {
-		return DRESS_CODE_NAV_TARGET;
 	}
 
 	for (let nextIndex = index + 1; nextIndex < renderPlan.length; nextIndex += 1) {

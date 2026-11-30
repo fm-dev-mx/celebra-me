@@ -1864,3 +1864,19 @@ html:has(.event-location__reference-dialog[open]) {
 		rotate: 0deg;
 	}
 }
+
+// A dress code that directly follows the location continues the same chapter: the two share
+// one seam, so only the spacing of the dress code block separates them.
+.invitation-section-wrapper[data-section-kind='location']:has(
+		+ [data-section-kind='dress-code']
+			.event-location--dress-code:not([data-variant='pinned-program'])
+	)
+	.event-location {
+	padding-block-end: 0;
+}
+
+.invitation-section-wrapper[data-section-kind='location']
+	+ .invitation-section-wrapper[data-section-kind='dress-code']
+	.event-location--dress-code:not([data-variant='pinned-program']) {
+	padding-block-start: 0;
+}

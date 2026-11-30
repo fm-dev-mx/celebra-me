@@ -7,6 +7,7 @@
  */
 import '@/styles/invitation/_event-location.scss';
 import Icon from '@/components/common/icons/Icon.astro';
+import SectionNavButton from '@/components/invitation/components/SectionNavButton.astro';
 import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
 import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
 import type { DressCodeProps } from '@/lib/invitation/section-render-data';
@@ -21,6 +22,8 @@ const {
 	presentation,
 	style: indicationsStyle = 'list',
 	layout: indicationsLayout = 'list',
+	nextSectionLink,
+	routeScene = false,
 } = Astro.props;
 
 const referenceImage = indicationsReference?.image.src;
@@ -33,6 +36,8 @@ const isIndicationsBand = indicationsLayout === 'band';
 const isIndicationsEnclosure = indicationsLayout === 'enclosure';
 // Star route notes are light editorial rows.
 const isStarRoute = variant === 'star-route';
+// A printed program owns its rhythm and carries no cue unless it runs a route scene.
+const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant !== 'pinned-program');
 ---
 
 <section
@@ -160,6 +165,16 @@ const isStarRoute = variant === 'star-route';
 				Cerrar
 			</button>
 		</dialog>
+	)}
+
+	{nextSectionLink && showNextSectionCue && (
+		<div class:list={['nav-button-container', { 'location-route__next': routeScene }]}>
+			<SectionNavButton
+				href={nextSectionLink.href}
+				class="event-location"
+				section={routeScene ? `Continúe: ${nextSectionLink.label ?? 'siguiente capítulo'}` : nextSectionLink.label}
+			/>
+		</div>
 	)}
 </section>
 <script>

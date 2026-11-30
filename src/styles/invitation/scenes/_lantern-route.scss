@@ -69,6 +69,14 @@ $mirror-ball-sky:
 		);
 
 @mixin styles {
+	// The route's next-section cue closes the dress code when its notes follow the location.
+	.event-location--dress-code .location-route__next {
+		--section-nav-animation: none;
+		--section-nav-label-size: 1rem;
+		--section-nav-label-opacity: 100%;
+		--section-nav-label-tracking: 0.04em;
+	}
+
 	.event-location:is(
 		[data-location-scene='lantern-route'],
 		[data-location-scene='butterfly-route'],

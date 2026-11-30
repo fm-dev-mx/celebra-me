@@ -26,7 +26,7 @@ const FROZEN_PROFILE_SHA256: Record<string, string> = {
 	'alba-rosa-quinonez': '3ac7a0b5bc7bb3ea4d2f4b53c8f3db4478f38be7561fb009988e02aa73d61bcc',
 	'allison-scarlett': '6d7212a2b87605534c3b11d5901f000f1c1492998edec25d6fdcebd236beda9a',
 	'america-johana': '996031dc4049d002ba8d3957111f1a67cccb4bab215e1df85bd08f4cd5e297e5',
-	'daniela-y-martin': '05642fcef87c9784e93dc617ba93293a12f9efbb55fa015094c25e8f174ab51a',
+	'daniela-y-martin': '07c330e35fd3a7ce3a940c75b72d381dbcc82ed0812b0574bc116c171f58328b',
 	'destenid-sofia': 'b52467805f54e12cad36aef31930d8b060cf7616f029f6af68cc0910d1fa7157',
 	'leah-lexa': '111de6c9850ae7bad10045e42cdbf6e17faa42864f22e2f28765fae0e3080ffb',
 	'leslie-perez': 'e215524f1f8f3a8c65b7382f90c2f51056b746843c8ecd1cb1d6f462160164c3',

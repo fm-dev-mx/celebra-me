@@ -10,7 +10,7 @@ import VenueProgramEntry from '@/components/invitation/components/VenueProgramEn
 import VenueStarStop from '@/components/invitation/components/VenueStarStop.astro';
 import ScrollScene from '@/components/invitation/ScrollScene.astro';
 import { formatVenueDateForDisplay } from '@/lib/invitation/venue-datetime';
-import { groupVenues, type GroupedVenue } from '@/lib/invitation/location-helper';
+import { groupVenues, hasRouteScene, type GroupedVenue } from '@/lib/invitation/location-helper';
 import Icon from '@/components/common/icons/Icon.astro';
 import SectionNavButton from '@/components/invitation/components/SectionNavButton.astro';
 import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
@@ -92,7 +92,7 @@ const isProgramSheet = variant === 'program-sheet' || variant === 'pinned-progra
 const isStarRoute = variant === 'star-route';
 const headerLede = isStarRoute ? undefined : introLede;
 // A route scene pins the intro and the program together; it needs two stops to travel.
-const isRouteScene = scene !== undefined && isProgramSheet && !isLocked && displayVenues.length >= 2;
+const isRouteScene = hasRouteScene({ scene, variant, isLocked, venues: venueEntries });
 const isButterflyRoute = isRouteScene && scene === 'butterfly-route';
 const isMirrorBallRoute = isRouteScene && scene === 'mirror-ball-route';
 // The mirror ball does not pin: its stops stand one below the other on a lit dance floor, so the
