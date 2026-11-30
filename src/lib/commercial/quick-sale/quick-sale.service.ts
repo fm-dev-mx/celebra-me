@@ -239,7 +239,7 @@ const QUICK_SALE_SELECT = [
 	'cancel_reason',
 	'invitation_id',
 	'customer_id',
-	'customers(display_name)',
+	'customers!sales_orders_customer_id_fkey(display_name)',
 	'invitations(title)',
 ].join(',');
 
