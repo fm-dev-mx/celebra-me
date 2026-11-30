@@ -133,27 +133,25 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 					<header class="kp__head">
 					{
 						style === 'celestial' && (
-							<svg class="kp__motif" viewBox="0 0 190 74" aria-hidden="true">
+							<svg class="kp__motif" viewBox="0 0 200 104" aria-hidden="true">
 								<defs>
 									<linearGradient id={id('silver')} x1="0" y1="0" x2="1" y2="1">
 										<stop offset="0" stop-color="rgb(244 246 248)" />
-										<stop offset=".5" stop-color="rgb(166 175 187)" />
-										<stop offset="1" stop-color="rgb(227 231 236)" />
+										<stop offset=".5" stop-color="rgb(176 186 200)" />
+										<stop offset="1" stop-color="rgb(232 236 242)" />
 									</linearGradient>
 								</defs>
-								<g fill="none" stroke={ref('silver')} stroke-linecap="round" stroke-linejoin="round">
-									<path d="M14 66 C 40 58, 150 58, 176 66" stroke-width="4" />
-									<path d="M22 62 L40 34 L62 54 L95 18 L128 54 L150 34 L168 62" stroke-width="2.4" />
-									<path d="M40 34 L62 54 M95 18 L95 58 M150 34 L128 54" stroke-width="1.2" opacity=".6" />
-								</g>
+								<path class="kp__moon" fill={ref('silver')} d="M100 2a14 14 0 1 0 0 28a17 17 0 0 1 0-28z" />
+								<path class="kp__halo" d="M28 88 A 78 62 0 0 1 172 88" />
 								<g fill={ref('silver')}>
-									<path d="M95 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
-									<path d="M40 22l2.2 5 5 2.2-5 2.2-2.2 5-2.2-5-5-2.2 5-2.2z" />
-									<path d="M150 22l2.2 5 5 2.2-5 2.2-2.2 5-2.2-5-5-2.2 5-2.2z" />
-									<circle cx="62" cy="54" r="3.4" />
-									<circle cx="128" cy="54" r="3.4" />
-									<circle cx="95" cy="44" r="5" />
+									<path d="M44 52l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" />
+									<path d="M156 52l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" />
+									<circle cx="68" cy="34" r="2.2" />
+									<circle cx="132" cy="34" r="2.2" />
+									<circle cx="32" cy="76" r="1.8" />
+									<circle cx="168" cy="76" r="1.8" />
 								</g>
+								{shortMark && <text class="kp__motif-mark" fill={ref('silver')} x="100" y="90">{shortMark}</text>}
 							</svg>
 						)
 					}
