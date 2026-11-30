@@ -7,6 +7,7 @@ import type { DraftContent } from '@/lib/intake/schemas/invitation-content-draft
 import { FieldRow } from '@/components/intake/shared/FieldRow';
 import { VenueSection } from '@/components/intake/shared/VenueSection';
 import { ICON_CATALOG } from '@/lib/icons/icon-catalog';
+import { isRecord } from '@/lib/shared/data-utils';
 import {
 	SECTION_LABELS,
 	PHOTO_LABELS,
@@ -22,10 +23,6 @@ interface Props {
 	invitationId: string;
 }
 
-function isVenueRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function venueTitle(venue: Record<string, unknown>, index: number): string {
 	if (typeof venue.label === 'string' && venue.label.trim()) return venue.label.trim();
 	if (venue.type === 'ceremony') return 'Ceremonia';
@@ -39,7 +36,7 @@ function venueKey(venue: Record<string, unknown>, index: number): string {
 
 function locationVenueRecords(location: Record<string, unknown> | undefined) {
 	if (!location || !Array.isArray(location.venues)) return [];
-	return (location.venues as unknown[]).filter(isVenueRecord);
+	return (location.venues as unknown[]).filter(isRecord);
 }
 
 const DraftReview: FC<Props> = ({ invitationId }) => {

@@ -31,14 +31,13 @@ import {
 	buildOrderReferralPayload,
 } from '@/components/dashboard/commercial/ReferralFields';
 import { ORDER_STAGE_LABELS, getOrderPaymentStatus } from '@/lib/commercial/order-payment-status';
+import { formatMxn as money, todayInDashboardZone as today } from '@/lib/shared/dashboard-format';
 
 interface OrderPage {
 	items: SalesOrderListItem[];
 	nextOffset: number | null;
 }
 
-const money = (value: number) =>
-	new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 const statusLabel = (order: SalesOrder) =>
 	({ quoted: 'Cotizado', partial: 'Pagado parcial', paid: 'Pagado', lost: 'Perdido' })[
 		getOrderPaymentStatus(order)
@@ -55,7 +54,6 @@ const filterQuery = (filters: OrderFilters) =>
 		.filter(([, value]) => value)
 		.map(([key, value]) => `&${key}=${encodeURIComponent(value)}`)
 		.join('');
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mazatlan' });
 
 export default function OrdersWorkspace() {
 	const [step, setStep] = useState(1);
