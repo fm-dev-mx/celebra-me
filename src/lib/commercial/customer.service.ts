@@ -5,8 +5,8 @@ import {
 	linkCommercialLeadToCustomer,
 	updateCommercialCustomerAttributes,
 	upsertCommercialCustomer,
-	type CommercialCustomer,
 } from '@/lib/commercial/customer.repository';
+import type { CommercialCustomer } from '@/lib/commercial/customer.types';
 import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
 
 export interface CreateCommercialCustomerInput {

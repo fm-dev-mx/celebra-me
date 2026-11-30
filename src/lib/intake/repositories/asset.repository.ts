@@ -1,5 +1,5 @@
 import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
-import type { InvitationAsset } from '@/lib/intake/types';
+import type { CreateInvitationAssetInput, InvitationAsset } from '@/lib/intake/types';
 
 interface AssetRow {
 	id: string;
@@ -54,24 +54,7 @@ function toInvitationAsset(row: AssetRow): InvitationAsset {
 const SELECT_COLUMNS =
 	'id,invitation_id,display_name,default_alt_text,bucket,storage_path,mime_type,width,height,file_size,validation_version,original_mime_type,original_file_size,provider,provider_public_id,secure_url,sha256,created_at,updated_at,deleted_at';
 
-export async function createAsset(input: {
-	invitationId: string;
-	displayName: string;
-	defaultAltText?: string;
-	bucket: string;
-	storagePath: string;
-	mimeType: string;
-	width?: number;
-	height?: number;
-	fileSize?: number;
-	validationVersion?: number;
-	originalMimeType?: string;
-	originalFileSize?: number;
-	provider?: 'supabase' | 'r2';
-	providerPublicId?: string;
-	secureUrl?: string;
-	sha256?: string;
-}): Promise<InvitationAsset> {
+export async function createAsset(input: CreateInvitationAssetInput): Promise<InvitationAsset> {
 	const body: Record<string, unknown> = {
 		invitation_id: input.invitationId,
 		display_name: input.displayName,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SalesOrder, SalesOrderListItem } from '@/lib/commercial/orders.repository';
 import { OrdersAgenda, OrdersStageBoard } from '@/components/dashboard/orders/OrdersFollowUp';
-import type { Customer, LeadCandidate } from '@/components/dashboard/commercial/LeadCandidatesList';
+import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 import InvitationDataPanel from '@/components/dashboard/commercial/InvitationDataPanel';
 import OrderDetailPanel from '@/components/dashboard/orders/OrderDetailPanel';
 import OrderCustomerDetail, {
