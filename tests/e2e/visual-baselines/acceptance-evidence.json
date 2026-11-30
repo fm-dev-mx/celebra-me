@@ -1,25 +1,32 @@
 {
-    "referenceSha": "7ee6b5c7d1c29312a0f2427ab7e8d0939fc1fb9d",
-    "acceptedAt": "2026-11-24T00:25:27.062Z",
+    "referenceSha": "788907ff950fad32f05de6e3993e7a5323ee2017",
+    "acceptedAt": "2026-11-30T03:18:23.269Z",
     "matrixHash": "7f0b37f16e877c178860187e2211460f124703eae395aed58f8d7318a8894c52",
-    "candidateManifestSha256": "94fa2d968f442a86e5d29d3c050b484669d7b75ae51d6b49e612eaff2f9a59df",
-    "acceptedManifestSha256": "3bfa48c797f73ea16ca20ed742dd073a4a3afff508ab8e5f0adee044044aee76",
+    "candidateManifestSha256": "6c297e5493a72541afdb6b5f45b2e89ccdd9acad4db326037c8bfbc92b5636ed",
+    "acceptedManifestSha256": "ff155117de2a468f2f4b1d7070f1d336f96fee19dc2cee1574191932820f86d5",
     "reviewedPaths": [
-        "pages/invitation-xv-maripau-charles-mobile.png",
-        "pages/invitation-xv-maripau-charles-desktop.png"
+        "pages/invitation-boda-daniela-y-david-desktop.png",
+        "jewelry-box-desktop-location-pinned-program.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-xv-maripau-charles-mobile.png",
-            "status": "new",
-            "sha256": "717cac5cad76424912b9ccb4fd2748d342c71223c6752e19cbfd0db6c87f3671"
+            "file": "pages/invitation-boda-daniela-y-david-desktop.png",
+            "status": "changed",
+            "sha256": "64f08e632e2d1868cd5809119f23cd6f391db2907bec07211a9797cf7d51559b",
+            "previousSha256": "ffae1dccb62a27797116e0f9bacc3cb905e44858ec84e2b5327b64409faf4d07",
+            "differentPixels": 51976,
+            "pixelRatio": 0.0038640878326136863,
+            "heightDelta": -2
         },
         {
-            "file": "pages/invitation-xv-maripau-charles-desktop.png",
-            "status": "new",
-            "sha256": "2eeba3a3a468a2ddd03baa0e2f3aad45bf6a4ec80098612b345b80853501c060"
+            "file": "jewelry-box-desktop-location-pinned-program.png",
+            "status": "changed",
+            "sha256": "7523517d4668b7730872a06e1c6a198ab8962a91d198dd6e60e6f13524b61975",
+            "previousSha256": "1248d63f50a8b7fa01c139acf4c6b1c69bfe20b43bb9585a4ef31b3f52a993b7",
+            "differentPixels": 37990,
+            "pixelRatio": 0.02931327160493827
         }
     ],
-    "renderNoise": 135,
+    "renderNoise": 158,
     "removed": []
 }

@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
             "sha256": "563eadbe07b560b0fd203dc5ea10807a5cd887427bfed59996f37dba6ddb9eb7",
-            "contentHash": "774a2adebee7ce5ab9274b6120d50e5b0d2fad47e240e85b845a481d2e4fa633",
+            "contentHash": "684d2f4a8a9072115ba246f2ff6fefcf36eeb7b181c58f335263a7c765a892aa",
             "assetHash": "277839dd3b99610828992e64e266ef327be839038bd279e2bbbba5808718a0b8",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
             "sha256": "06ef45df5dde2ea3041e8497a62f85a3c318033b5b6d9774ab6b694a9e1c7a1c",
-            "contentHash": "774a2adebee7ce5ab9274b6120d50e5b0d2fad47e240e85b845a481d2e4fa633",
+            "contentHash": "684d2f4a8a9072115ba246f2ff6fefcf36eeb7b181c58f335263a7c765a892aa",
             "assetHash": "277839dd3b99610828992e64e266ef327be839038bd279e2bbbba5808718a0b8",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
             "sha256": "563eadbe07b560b0fd203dc5ea10807a5cd887427bfed59996f37dba6ddb9eb7",
-            "contentHash": "774a2adebee7ce5ab9274b6120d50e5b0d2fad47e240e85b845a481d2e4fa633",
+            "contentHash": "684d2f4a8a9072115ba246f2ff6fefcf36eeb7b181c58f335263a7c765a892aa",
             "assetHash": "277839dd3b99610828992e64e266ef327be839038bd279e2bbbba5808718a0b8",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
             "sha256": "06ef45df5dde2ea3041e8497a62f85a3c318033b5b6d9774ab6b694a9e1c7a1c",
-            "contentHash": "774a2adebee7ce5ab9274b6120d50e5b0d2fad47e240e85b845a481d2e4fa633",
+            "contentHash": "684d2f4a8a9072115ba246f2ff6fefcf36eeb7b181c58f335263a7c765a892aa",
             "assetHash": "277839dd3b99610828992e64e266ef327be839038bd279e2bbbba5808718a0b8",
             "comparisonResult": "CANDIDATE"
         }
