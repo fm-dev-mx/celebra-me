@@ -796,15 +796,13 @@
 		// bottom pad keeps it clear of the fixed «Confirmar asistencia» button.
 		&.event-location--dress-code {
 			min-height: 0;
-			padding-top: clamp(2rem, 5.5svh, 3rem);
+
+			// The footnote's own top margin is the only space between the program and the dress code.
+			padding-top: 0;
 			padding-bottom: clamp(5.5rem, 13svh, 6.5rem);
 
 			&::after {
 				display: none;
-			}
-
-			.event-location__indications-container {
-				margin-top: 0;
 			}
 
 			// The same two columns as the section above, so the footnote keeps to the program one.
@@ -847,6 +845,10 @@
 
 			.event-location__program-actions {
 				margin-top: 0.45rem;
+			}
+
+			.event-location__indications-container {
+				margin-top: 0.8rem;
 			}
 		}
 	}

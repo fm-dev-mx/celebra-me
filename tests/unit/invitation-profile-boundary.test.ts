@@ -22,9 +22,9 @@ const PROFILES_DIR = path.join(process.cwd(), 'src/styles/invitation-profiles');
  */
 const FROZEN_PROFILE_SHA256: Record<string, string> = {
 	'abril-michelle-becerra-rea':
-		'0d9b1d89193c3ac696604d98b7300ffe0c4785a87c66e3036d47a24f70ba8fdc',
+		'a1d3dad40c2166f3a9327f778a6becc56ace72525aafba56bc2cbb3c21106232',
 	'alba-rosa-quinonez': '3ac7a0b5bc7bb3ea4d2f4b53c8f3db4478f38be7561fb009988e02aa73d61bcc',
-	'allison-scarlett': '6d7212a2b87605534c3b11d5901f000f1c1492998edec25d6fdcebd236beda9a',
+	'allison-scarlett': '118af3ce087930ef9a5ea063e38127d2c94138374b00382c584d87067d0bf081',
 	'america-johana': '996031dc4049d002ba8d3957111f1a67cccb4bab215e1df85bd08f4cd5e297e5',
 	'daniela-y-martin': '07c330e35fd3a7ce3a940c75b72d381dbcc82ed0812b0574bc116c171f58328b',
 	'destenid-sofia': 'b52467805f54e12cad36aef31930d8b060cf7616f029f6af68cc0910d1fa7157',
