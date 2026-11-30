@@ -1,33 +1,33 @@
 {
-    "referenceSha": "2be33638117f2b9bf4b7bb1e6bae305e38d144f9",
-    "acceptedAt": "2026-11-30T22:02:54.486Z",
+    "referenceSha": "2c2a2b945d372fe06bbfb099bdc1eba5853781f9",
+    "acceptedAt": "2026-11-30T22:56:36.695Z",
     "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
-    "candidateManifestSha256": "f1101acac7e4e92b7ba5f34860ac6ebedaba89e44779db3f3142b81e2639ad10",
-    "acceptedManifestSha256": "fd67e45bed2cf715cea670ade787d179ce80749a319adb2992c7931ec5316de7",
+    "candidateManifestSha256": "7412161d938092924708dca74559c7901f52bad4c8cf5393e852a6c33cdb53b9",
+    "acceptedManifestSha256": "040301100dc9105590d2d429d3efb4f0346a11723363ccd05d28fd3d01d2e943",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png"
+        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
             "status": "changed",
-            "sha256": "c4d60dacc477b7294fc71125ae5315675e02aab74caf751bb445f43baac27ca1",
-            "previousSha256": "1dd017ed7561d8b6baf8c023dc76de8e41a19fd5a36ee1d2ae8d3839891542b7",
-            "differentPixels": 473299,
-            "pixelRatio": 0.023879676047014756,
-            "heightDelta": 17
+            "sha256": "b530d2df7de3b98a246757fd3255aac6a31c4842f87a80cc592f022e7fa7651f",
+            "previousSha256": "af3667ca3e8e09a50fbdc4b1ae045a3094bf73a0632417dad2b24840d3788ca2",
+            "differentPixels": 577167,
+            "pixelRatio": 0.024377230061225316,
+            "heightDelta": 45
         },
         {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
             "status": "changed",
-            "sha256": "4e9de9b17c1e2d67ffb73ed7494c680e4d5834112b592529e302c45d196e8aee",
-            "previousSha256": "18e9ea6a1bc738423d875646a4f128a313956e508b504bf29c170458fda13cc1",
-            "differentPixels": 136329,
-            "pixelRatio": 0.027771632514621312,
-            "heightDelta": 10
+            "sha256": "61653b1c8dfa6ad0e6e31c31ae3b422dfbfbdceacac93afc00f4f11483c5a9e8",
+            "previousSha256": "782704dc249edcd6d335222dddc480d5d4b0f3982b9d3a69eb96a67a6a051b87",
+            "differentPixels": 158686,
+            "pixelRatio": 0.02543044871794872,
+            "heightDelta": 24
         }
     ],
-    "renderNoise": 147,
+    "renderNoise": 146,
     "removed": []
 }
