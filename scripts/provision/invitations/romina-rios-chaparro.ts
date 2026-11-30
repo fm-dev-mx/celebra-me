@@ -168,6 +168,7 @@ export function buildRominaPublishedContent(
 			'family',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gallery',
 			'personalizedAccess',

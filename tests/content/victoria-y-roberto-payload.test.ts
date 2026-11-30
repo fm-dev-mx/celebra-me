@@ -52,9 +52,6 @@ describe('Boda Victoria y Roberto provision contract', () => {
 		expect(profile).toContain('--family-deceased-symbol-color');
 		expect(profile).toContain('--location-title-color: var(--victoria-meta)');
 		expect(profile).toContain('--location-date-display: none');
-		expect(profile).toContain(
-			"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'",
-		);
 		expect(profile).not.toContain('.event-location__card-map-preview-artwork');
 		expect(profile).not.toContain("data-variant='single'");
 		expect(fs.readFileSync(singleKeepsakeStylesPath, 'utf8')).toContain(
@@ -110,6 +107,7 @@ describe('Boda Victoria y Roberto provision contract', () => {
 			'quote',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'family',
 			'gallery',
@@ -321,6 +319,7 @@ describe('Boda Victoria y Roberto provision contract', () => {
 			'countdown',
 			'interlude',
 			'location',
+			'dress-code',
 			'itinerary',
 			'family',
 			'gallery',

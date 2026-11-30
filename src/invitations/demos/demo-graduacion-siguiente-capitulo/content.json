@@ -10,7 +10,16 @@
         "fontFamily": "serif",
         "preset": "editorial"
     },
-    "sectionOrder": ["quote", "gallery", "countdown", "location", "itinerary", "rsvp", "thankYou"],
+    "sectionOrder": [
+        "quote",
+        "gallery",
+        "countdown",
+        "location",
+        "dressCode",
+        "itinerary",
+        "rsvp",
+        "thankYou"
+    ],
     "hero": {
         "variant": "framed-portrait",
         "name": "Lucía",

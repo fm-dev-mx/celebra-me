@@ -473,6 +473,12 @@
 		--location-star-button-bg: var(--color-deep-blue-graphite);
 		--location-star-button-color: var(--color-diamond-white);
 		--location-star-swatch: var(--color-satin-blue);
+
+		// The dress notes close the location chapter in their own section, so their ground holds
+		// the end tone of the preset gradient instead of restarting it and its corner glow.
+		&.event-location--dress-code {
+			--location-bg: rgb(var(--color-pearl-gray-rgb) / 54%);
+		}
 	}
 
 	.gifts-section {

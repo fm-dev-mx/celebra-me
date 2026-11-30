@@ -36,6 +36,9 @@ export interface SalesOrderInput {
 	discountAmount?: number;
 	referrerCreditRedeemed?: number;
 	eventDate?: string;
+	/** Set only by the quick sale registry; omitted otherwise so older schemas keep working. */
+	saleSource?: string;
+	invitationId?: string;
 }
 
 export interface SalesOrder {
@@ -195,6 +198,13 @@ export async function redeemCustomerReferralCredit(
 	return result === true;
 }
 
+function quickSaleColumns(input: SalesOrderInput): Record<string, string> {
+	const columns: Record<string, string> = {};
+	if (input.saleSource) columns.sale_source = input.saleSource;
+	if (input.invitationId) columns.invitation_id = input.invitationId;
+	return columns;
+}
+
 export async function createSalesOrder(input: SalesOrderInput): Promise<SalesOrder> {
 	const rows = await supabaseRestRequest<SalesOrderRow[]>({
 		pathWithQuery: `sales_orders?on_conflict=idempotency_key&select=${ORDER_SELECT}`,
@@ -224,6 +234,7 @@ export async function createSalesOrder(input: SalesOrderInput): Promise<SalesOrd
 			discount_amount: input.discountAmount ?? 0,
 			referrer_credit_redeemed: input.referrerCreditRedeemed ?? 0,
 			event_date: emptyToUndefined(input.eventDate),
+			...quickSaleColumns(input),
 		},
 	});
 	const wasCreated = Boolean(rows[0]);

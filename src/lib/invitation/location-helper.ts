@@ -114,3 +114,18 @@ export function groupVenues(venues: VenueEntry[]): GroupedVenue[] {
 
 	return grouped;
 }
+
+/** A program sheet pins its intro and program as a scene, which needs two stops to travel. */
+export function hasRouteScene(location: {
+	scene?: string;
+	variant?: string;
+	isLocked?: boolean;
+	venues: VenueEntry[];
+}): boolean {
+	return (
+		location.scene !== undefined &&
+		(location.variant === 'program-sheet' || location.variant === 'pinned-program') &&
+		!location.isLocked &&
+		groupVenues(location.venues).length >= 2
+	);
+}

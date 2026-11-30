@@ -223,6 +223,13 @@ const InvitationTableRow: FC<InvitationTableRowProps> = ({
 									window.location.href = `/dashboard/invitaciones/${invitation.id}`;
 								},
 							},
+							{
+								label: 'Registrar venta',
+								hidden: !isActive || invitation.kind !== 'client',
+								onClick: () => {
+									window.location.href = `/dashboard/ventas?invitacion=${encodeURIComponent(invitation.id)}`;
+								},
+							},
 							...accessActions.map((action) => ({
 								label: INVITATION_ACCESS_ACTION_COPY[action].menuLabel,
 								destructive: INVITATION_ACCESS_ACTION_COPY[action].destructive,

@@ -507,7 +507,8 @@ function buildLocationSectionData(context: AdaptationContext) {
 			eventSlug,
 			data.location.indicationsReference,
 		),
-		indicationsLayout: data.location.presentationOptions?.indicationsLayout ?? 'list',
+		// No default: an explicit `list` selects the dress code card list, an unset layout does not.
+		indicationsLayout: data.location.presentationOptions?.indicationsLayout,
 		showCalendarLinks: data.location.presentationOptions?.showCalendarLinks ?? false,
 		scene: data.location.presentationOptions?.scene,
 		venueCard: data.location.presentationOptions?.venueCard,

@@ -406,11 +406,8 @@ Shared changes (minimal, backward compatible, defaults identical):
   and itinerary, so its output is unchanged. Preset folios resolve from `--editorial-folio-*` with
   unchanged fallbacks.
 - `location.presentationOptions.indicationsStyle` (`list` default | `numbered-board`): typed in the
-  content, intake draft and editor schemas; rendered as `data-indications-style`; styles isolated in
-  `src/styles/invitation/_location-indications.scss` behind `--location-board-*` tokens.
-- Ordinal spacing fix ("01Inscripción"): `:where(.event-location__indication-title)` lays the
-  ordinal and title out with a gap. Zero specificity, so the frozen profiles that lay the spans out
-  themselves (destenid-sofia, valentina-hernandez, melissa-y-luis-osmar) keep their rendering.
+  content, intake draft and editor schemas. Location indications now render only through the
+  standalone dress-code section (`DressCode.astro`), which uses one design for every invitation.
 - `gallery.variantOptions.arrangement` (`stacked` default | `overlap`, paired-portraits only):
   schema rejects it on other variants; `data-arrangement` only renders on paired-portraits; prints
   are capped at `--gallery-item-native-width`.

@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
             "sha256": "d2893bd7dcf55ac06134c26b74bfe01c3f598e6803835c0185c30c70c408e614",
-            "contentHash": "8738414f6725efd0e2474608dccabaee31700fe0c09fea836c92abb02b9dbbe5",
+            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
             "sha256": "5101ab42ebc020c548e866705e35ccbe00d5d3d26c7e7d17738f2a209f78466d",
-            "contentHash": "8738414f6725efd0e2474608dccabaee31700fe0c09fea836c92abb02b9dbbe5",
+            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
             "sha256": "d2893bd7dcf55ac06134c26b74bfe01c3f598e6803835c0185c30c70c408e614",
-            "contentHash": "8738414f6725efd0e2474608dccabaee31700fe0c09fea836c92abb02b9dbbe5",
+            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
             "sha256": "5101ab42ebc020c548e866705e35ccbe00d5d3d26c7e7d17738f2a209f78466d",
-            "contentHash": "8738414f6725efd0e2474608dccabaee31700fe0c09fea836c92abb02b9dbbe5",
+            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "CANDIDATE"
         }

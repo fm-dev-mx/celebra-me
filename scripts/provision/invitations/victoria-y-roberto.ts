@@ -153,6 +153,7 @@ export function buildVictoriaPublishedContent(
 			'quote',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'family',
 			'gallery',
