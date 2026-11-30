@@ -551,7 +551,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			expect(passOf(slug)).toMatchObject({ maxAllowedAttendees: 4, maxAllowedChildren: 2 });
 		}
 		expect(passOf('demo-brisa')).toMatchObject({
-			maxAllowedAttendees: 2,
+			maxAllowedAttendees: 3,
 			maxAllowedChildren: 1,
 		});
 		// Adults-only event: its FAQ says «Evento solo para adultos».

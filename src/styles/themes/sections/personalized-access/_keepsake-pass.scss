@@ -97,10 +97,21 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	margin-inline: auto;
 }
 
+// A drop shadow on a masked ticket falls inside the notches and greys them; the notches stay
+// clear and every pass rests on a soft contact shadow instead.
+.kp__stage::after {
+	position: absolute;
+	inset: auto 8% u(-14);
+	height: u(28);
+	background: radial-gradient(closest-side, var(--kp-contact, rgb(20 16 10 / 22%)), transparent);
+	content: '';
+	pointer-events: none;
+}
+
 .kp__ticket {
 	position: relative;
 	z-index: 1;
-	filter: drop-shadow(0 #{u(10)} #{u(18)} rgb(20 16 10 / 18%));
+	filter: var(--kp-edge, none);
 }
 
 .kp__main,
@@ -279,6 +290,22 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		color: var(--kp-ink);
 		font-weight: 700;
 	}
+
+	i {
+		font-style: normal;
+		font-weight: 500;
+
+		&::before {
+			content: ' · ';
+		}
+	}
+}
+
+// One block per event: the event and its time on top, the venue below without a broken name.
+.kp__venue {
+	display: flex;
+	flex-direction: column;
+	text-wrap: balance;
 }
 
 .kp__acc {
@@ -352,24 +379,10 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-frame-inset: #{u(22)};
 	--kp-frame-line: #{u(1.5)} solid rgb(200 212 232 / 30%);
 	--kp-frame-radius: #{u(10)};
+	--kp-contact: rgb(10 16 30 / 28%);
 
 	// Asymmetric: the text runs flush left while the crest sits alone in the upper right corner.
 	text-align: start;
-
-	// A drop shadow on a masked ticket falls inside the notches and greys them; the notches stay
-	// clear and the pass rests on a soft contact shadow instead.
-	.kp__ticket {
-		filter: none;
-	}
-
-	.kp__stage::after {
-		position: absolute;
-		inset: auto 8% u(-14);
-		height: u(28);
-		background: radial-gradient(closest-side, rgb(10 16 30 / 28%), transparent);
-		content: '';
-		pointer-events: none;
-	}
 
 	.kp__head {
 		align-items: flex-start;
@@ -498,65 +511,165 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 }
 
-// Brisa: deep green band over linen, interlaced gold rings.
+// Brisa: forest-green band over warm ivory, interlaced gold rings, set flush left.
 .kp[data-keepsake-style='brisa'] {
-	--kp-paper: rgb(247 242 231);
-	--kp-ink: rgb(23 58 50);
-	--kp-soft: rgb(93 122 112);
-	--kp-accent: rgb(47 81 72);
-	--kp-perf: rgb(23 58 50 / 35%);
-	--kp-radius: #{u(12)};
-	--kp-main-h: #{u(700)};
-	--kp-stub-h: #{u(260)};
-	--kp-main-pad: 0 #{u(50)} #{u(36)};
-	--kp-motif-w: #{u(104)};
+	--kp-paper: rgb(250 246 237);
+	--kp-ink: rgb(22 52 45);
+	--kp-soft: rgb(96 117 108);
+	--kp-accent: rgb(134 101 42);
+	--kp-perf: rgb(22 52 45 / 32%);
+	--kp-radius: #{u(14)};
+	--kp-main-h: #{u(720)};
+	--kp-stub-h: #{u(250)};
+	--kp-main-pad: 0 #{u(60)} #{u(48)};
+	--kp-stub-pad: 0 #{u(60)};
+	--kp-stub-justify: flex-start;
+	--kp-stub-gap: #{u(28)};
+	--kp-motif-w: #{u(96)};
+	--kp-contact: rgb(22 52 45 / 26%);
+
+	// Ivory on a light page: a hairline contour traces the edge, so the notches read as cut-outs.
+	--kp-edge: drop-shadow(#{u(1.6)} 0 0 rgb(22 52 45 / 30%))
+		drop-shadow(#{u(-1.6)} 0 0 rgb(22 52 45 / 30%))
+		drop-shadow(0 #{u(1.6)} 0 rgb(22 52 45 / 30%))
+		drop-shadow(0 #{u(-1.6)} 0 rgb(22 52 45 / 30%));
+
+	// Asymmetric: text runs flush left; the rings sit alone in the band's upper right corner.
+	text-align: start;
 
 	.kp__head {
-		min-height: u(268);
-		margin-inline: u(-50);
-		padding: u(34) u(40) u(30);
-		background: rgb(23 58 50);
+		position: relative;
+		min-height: u(280);
+		margin-inline: u(-60);
+		padding: u(46) u(60) u(36);
+		align-items: flex-start;
+		background: linear-gradient(160deg, rgb(28 66 56), rgb(17 44 38));
 		border-radius: var(--kp-radius) var(--kp-radius) 0 0;
-		color: rgb(243 236 220);
+		color: rgb(240 233 216);
+	}
+
+	.kp__motif {
+		position: absolute;
+		top: u(40);
+		right: u(52);
+		margin: 0;
 	}
 
 	.kp__gem {
-		fill: rgb(243 236 220);
+		fill: rgb(240 233 216);
 	}
 
 	.kp__gem-line {
 		fill: none;
-		stroke: rgb(243 236 220);
+		stroke: rgb(240 233 216);
 		stroke-width: 1.4;
 	}
 
+	.kp__pase {
+		margin-top: 0;
+		color: rgb(214 196 150);
+		font: 500 #{u(23)} / 1.2 $caps;
+		letter-spacing: 0.36em;
+	}
+
+	// "Nuestra boda" gets its own line with room above the names instead of a cramped caption.
 	.kp__celeb {
-		color: rgb(207 220 212);
+		margin-top: u(40);
+		color: rgb(200 214 205);
+		font: italic 500 #{u(30)} / 1.3 $serif-text;
+		letter-spacing: 0.02em;
 
 		b {
-			color: rgb(230 214 172);
+			margin-top: u(4);
+			background: linear-gradient(
+				180deg,
+				rgb(246 231 186),
+				rgb(205 172 104) 60%,
+				rgb(232 210 150)
+			);
+			background-clip: text;
+			color: transparent;
+			font-size: var(--kp-celeb-size, #{u(70)});
 		}
 	}
 
 	.kp__for {
-		margin-top: u(32);
+		margin-top: u(52);
+	}
+
+	.kp__lab {
+		color: var(--kp-accent);
+		font: italic 500 #{u(28)} / 1.2 $serif-text;
 	}
 
 	.kp__guest {
-		font-size: var(--kp-guest-size, #{u(68)});
-		line-height: 1;
+		margin-top: u(8);
+		font-weight: 600;
+		font-size: var(--kp-guest-size, #{u(64)});
+		line-height: 1.04;
+		text-wrap: balance;
 	}
 
 	.kp__guest--long {
 		font-size: var(--kp-guest-size, #{u(54)});
 	}
 
+	// A short gold rule separates the guest from the date and gives the body room to breathe.
 	.kp__when {
-		margin-top: u(28);
+		margin-top: u(40);
+		color: var(--kp-ink);
+		font: 500 #{u(30)} / 1.3 $serif-text;
+
+		&::before {
+			display: block;
+			width: u(72);
+			height: u(2);
+			margin: 0 0 u(30);
+			background: var(--kp-accent);
+			content: '';
+		}
+	}
+
+	.kp__where {
+		margin-top: u(24);
+		padding-left: u(22);
+		gap: u(18);
+		border-left: u(2) solid rgb(134 101 42 / 45%);
+		font: 500 #{u(28)} / 1.3 $serif-text;
+
+		b {
+			color: var(--kp-ink);
+			font: 600 #{u(23)} / 1.5 $sans;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+		}
+
+		i {
+			color: var(--kp-accent);
+			letter-spacing: 0.08em;
+		}
+	}
+
+	// The breakdown sits on the numeral's baseline, with "Accesos" set just above it.
+	.kp__acc {
+		align-items: stretch;
+	}
+
+	.kp__acc-text {
+		justify-content: flex-end;
+		gap: u(14);
+		margin-bottom: u(-9);
+	}
+
+	.kp__w {
+		font: 600 #{u(32)} / 1 $caps;
+		letter-spacing: 0.16em;
 	}
 
 	.kp__d {
-		color: var(--kp-accent);
+		margin-top: 0;
+		color: var(--kp-soft);
+		line-height: 1;
 	}
 }
 
