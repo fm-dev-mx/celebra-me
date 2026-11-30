@@ -126,7 +126,7 @@ describe('location indicationsStyle', () => {
 	});
 
 	it('keeps the board styles isolated behind the typed attribute', () => {
-		const markup = readSource('src/components/invitation/EventLocation.astro');
+		const markup = readSource('src/components/invitation/DressCodeNotes.astro');
 		expect(markup).toContain('data-indications-style={indicationsStyle}');
 		const styles = readSource('src/styles/invitation/_location-indications.scss');
 		expect(styles).toContain("[data-indications-style='numbered-board']");

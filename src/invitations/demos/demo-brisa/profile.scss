@@ -410,6 +410,13 @@
 		--location-indications-heading-letter-spacing: var(--brisa-label-tracking);
 		--location-indication-number-display: none;
 		--location-plates-notes-max-width: 46rem;
+
+		// The dress code sits at the foot of the same sky, so it holds its last tone.
+		&.event-location--dress-code {
+			--location-route-sky: var(--brisa-sea-deep);
+			--location-dress-seam-color: var(--brisa-sea-deep);
+		}
+
 		--location-lead-time-size: 1.5rem;
 		--location-lead-time-color: var(--brisa-sand);
 		--location-route-place-size: 2rem;

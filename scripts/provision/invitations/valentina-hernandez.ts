@@ -178,6 +178,7 @@ export function buildValentinaPublishedContent(
 			'countdown',
 			'itinerary',
 			'location',
+			'dressCode',
 			'gallery',
 			'gifts',
 			'personalizedAccess',

@@ -596,6 +596,28 @@ describe('adaptEvent', () => {
 			expect(viewModel.sections.location?.indicationsHeading).toBe('');
 		});
 
+		it('does not default the indications layout, which picks the dress code design', () => {
+			const fixture = loadFixture(
+				'src/invitations/demos/demo-xv-enchanted-rose/content.json',
+			);
+			const adaptWithLayout = (indicationsLayout?: 'list') =>
+				adaptEvent(
+					contentDocumentFromEntry({
+						id: 'event-demos/xv/demo-xv-enchanted-rose',
+						data: {
+							...fixture,
+							location: {
+								...fixture.location,
+								presentationOptions: { indicationsLayout },
+							},
+						},
+					} as EventContentEntry),
+				).sections.location?.indicationsLayout;
+
+			expect(adaptWithLayout()).toBeUndefined();
+			expect(adaptWithLayout('list')).toBe('list');
+		});
+
 		it('maps dressCode and additionalIndications into location.indications array via published content', () => {
 			const event = {
 				id: 'events/test',

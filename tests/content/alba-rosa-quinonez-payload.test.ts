@@ -61,6 +61,7 @@ describe('Alba Rosa Quiñónez provision contract', () => {
 		expect(content.sectionOrder).toEqual([
 			'countdown',
 			'location',
+			'dressCode',
 			'gallery',
 			'gifts',
 			'personalizedAccess',

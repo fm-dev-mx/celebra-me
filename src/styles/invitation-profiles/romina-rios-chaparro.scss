@@ -291,6 +291,18 @@
 
 	// Location section — card layout, map sizing, and touch targets
 	.event-location {
+		// The dress notes close the location chapter in their own section: their ground holds the
+		// end tone of the location gradient and the shade the last venue card casts onto it.
+		&.event-location--dress-code {
+			--location-bg:
+				linear-gradient(
+					180deg,
+					rgb(var(--romina-botanical-rgb) / 20%) 0%,
+					transparent 3.5rem
+				),
+				rgb(var(--romina-sage-rgb) / 42%);
+		}
+
 		&__card {
 			box-shadow: var(--location-card-shadow);
 		}

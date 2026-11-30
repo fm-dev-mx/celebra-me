@@ -950,9 +950,14 @@ html:has(.event--abril-michelle-becerra-rea) body {
 		padding-top: max(7rem, calc(var(--abril-transition-blend-depth) + 1.5rem));
 	}
 
-	// Countdown → location: cards begin only after the wine-to-ivory blend.
+	// Countdown → location: cards begin only after the wine-to-ivory blend. The dress code closes
+	// the same chapter, so it ends with the same room before the next plate.
 	#invitation-sections-container
 		> .invitation-section-wrapper[data-section-kind='location'][data-intersection='atmospheric-blend']
+		.event-location,
+	#invitation-sections-container
+		> .invitation-section-wrapper[data-section-kind='location'][data-intersection='atmospheric-blend']
+		+ .invitation-section-wrapper[data-section-kind='dress-code']
 		.event-location {
 		--location-padding-block: max(
 				clamp(4.5rem, 8vw, 6.5rem),

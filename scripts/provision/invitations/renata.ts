@@ -172,6 +172,7 @@ export function buildRenataPublishedContent(
 			'family',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gallery',
 			'gifts',

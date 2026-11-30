@@ -223,6 +223,7 @@ export function buildDestenidPublishedContent(
 			'countdown',
 			'itinerary',
 			'location',
+			'dressCode',
 			'gallery',
 			'gifts',
 			'personalizedAccess',

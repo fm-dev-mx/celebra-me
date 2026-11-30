@@ -390,6 +390,11 @@
 			border-top: 1px solid var(--color-cold-silver);
 		}
 
+		// The dress code keeps the room it had below the venue's map button.
+		&.event-location--dress-code .event-location__indications-container {
+			margin-top: 2.5rem;
+		}
+
 		.event-location__divider {
 			display: none;
 		}

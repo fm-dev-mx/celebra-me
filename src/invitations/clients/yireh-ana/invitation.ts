@@ -42,6 +42,7 @@ const content: CanonicalEventContentInput = {
 		'itinerary',
 		'gifts',
 		'location',
+		'dressCode',
 		// Round 1: the count sits on the pass, right after the venue and the map.
 		'countdown',
 		'personalizedAccess',

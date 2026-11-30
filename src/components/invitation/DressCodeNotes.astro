@@ -1,0 +1,195 @@
+---
+/*
+  DressCodeNotes Component
+  The notes designs of the dress code: the star notes, the enclosure card, or the list and band
+  layouts. The section keeps the `event-location` classes, variant and presentation, which the
+  theme and invitation styles of these designs are written against.
+ */
+import '@/styles/invitation/_event-location.scss';
+import Icon from '@/components/common/icons/Icon.astro';
+import SectionNavButton from '@/components/invitation/components/SectionNavButton.astro';
+import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
+import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
+import type { DressCodeProps } from '@/lib/invitation/section-render-data';
+
+type Props = DressCodeProps;
+
+const {
+	heading: indicationsHeading,
+	indications,
+	reference: indicationsReference,
+	variant,
+	presentation,
+	style: indicationsStyle = 'list',
+	layout: indicationsLayout = 'list',
+	nextSectionLink,
+	routeScene = false,
+	footnote,
+} = Astro.props;
+
+const referenceImage = indicationsReference?.image.src;
+const referenceSize =
+	referenceImage && typeof referenceImage !== 'string'
+		? { width: referenceImage.width, height: referenceImage.height }
+		: {};
+const isIndicationsBand = indicationsLayout === 'band';
+// Enclosure: the indications become a small details card of the suite, without icons.
+const isIndicationsEnclosure = indicationsLayout === 'enclosure';
+// Star route notes are light editorial rows.
+const isStarRoute = variant === 'star-route';
+// A printed program owns its rhythm and carries no cue unless it runs a route scene.
+const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant !== 'pinned-program');
+---
+
+<section
+	id="codigo-vestimenta"
+	class="event-location event-location--dress-code"
+	data-screenshot-section="dress-code"
+	data-variant={variant}
+	data-presentation={presentation}
+	aria-label={indicationsHeading || 'Código de vestimenta'}
+>
+	{indications && indications.length > 0 && isStarRoute && (
+		<div class="event-location__star-notes" data-reveal-item>
+			{indicationsHeading && <h2 class="event-location__star-notes-heading">{indicationsHeading}</h2>}
+			<ul class="event-location__star-notes-list">
+				{indications.map((indication) => {
+					const isReserved = indication.styleVariant === 'reserved';
+					return (
+						<li class:list={['event-location__star-note', { 'event-location__star-note--reserved': isReserved }]}>
+							<span class="event-location__star-note-mark" aria-hidden="true"></span>
+							<span class="event-location__star-note-copy">
+								{indication.title && <span class="event-location__star-note-title">{indication.title}</span>}
+								<span class="event-location__star-note-text" set:html={sanitizeIndicationHtml(indication.text)} />
+							</span>
+						</li>
+					);
+				})}
+			</ul>
+		</div>
+	)}
+	{footnote && <p class="event-location__footnote">{footnote}</p>}
+	{indications && indications.length > 0 && !isStarRoute && isIndicationsEnclosure && (
+		<div class="event-location__indications-container" data-indications-layout="enclosure">
+			<div class="event-location__enclosure" data-reveal-role="item">
+				{indicationsHeading && <h2 class="event-location__indications-heading">{indicationsHeading}</h2>}
+				{indications.map((indication, index) => {
+					const isReserved = indication.styleVariant === 'reserved';
+					return (
+						<div class={`event-location__enclosure-note ${isReserved ? 'event-location__enclosure-note--reserved' : ''}`}>
+							{isReserved && <span class="event-location__enclosure-swatch" aria-hidden="true"></span>}
+							<div class="event-location__enclosure-copy">
+								{indication.title && <p class="event-location__enclosure-title">{indication.title}</p>}
+								<p class="event-location__enclosure-text" set:html={sanitizeIndicationHtml(indication.text)} />
+							</div>
+							{index === 0 && indicationsReference && (
+								<button
+									type="button"
+									class="event-location__reference-trigger"
+									aria-haspopup="dialog"
+									aria-controls="event-location-reference"
+									data-location-reference-open
+								>
+									{indicationsReference.label}
+								</button>
+							)}
+						</div>
+					);
+				})}
+			</div>
+		</div>
+	)}
+	{indications && indications.length > 0 && !isStarRoute && !isIndicationsEnclosure && (
+		<div class="event-location__indications-container" data-indications-layout={indicationsLayout}>
+			{!isIndicationsBand && <div class="event-location__divider" aria-hidden="true"></div>}
+			{indicationsHeading && (isIndicationsBand ? (
+				<h2 class="event-location__indications-heading">{indicationsHeading}</h2>
+			) : (
+				<p class="event-location__indications-heading">{indicationsHeading}</p>
+			))}
+			<div class="event-location__indications" data-indications-style={indicationsStyle}>
+				{indications.map((indication, index) => {
+					const isReserved = indication.styleVariant === 'reserved';
+					const editorialNoteTitle = indication.title;
+					return (
+						<>
+						{isIndicationsBand && index === 1 && (
+							<div class="event-location__divider" aria-hidden="true"></div>
+						)}
+						<div class={`event-location__indication-item ${isReserved ? 'event-location__indication-item--reserved' : ''}`}>
+							<div class="event-location__indication-icon">
+								<Icon name={indication.iconName} size={24} />
+							</div>
+							<div class="event-location__indication-copy">
+								{editorialNoteTitle && (
+									<p class="event-location__indication-title">
+										{!isIndicationsBand && (
+											<span class="event-location__indication-number">
+												{String(index + 1).padStart(2, '0')}
+											</span>
+										)}
+										<span class="event-location__indication-label">{editorialNoteTitle}</span>
+									</p>
+								)}
+								<p
+									class="event-location__indication-text"
+									set:html={sanitizeIndicationHtml(indication.text)}
+								/>
+							</div>
+						</div>
+						</>
+					);
+				})}
+			</div>
+		</div>
+	)}
+
+	{indicationsReference && isIndicationsEnclosure && !isStarRoute && (
+		<dialog
+			id="event-location-reference"
+			class="event-location__reference-dialog"
+			aria-label={indicationsReference.label}
+		>
+			<figure class="event-location__reference-figure">
+				<img
+					class="event-location__reference-image"
+					src={plainImgSrc(indicationsReference.image.src)}
+					alt={indicationsReference.image.alt}
+					loading="lazy"
+					decoding="async"
+					{...referenceSize}
+				/>
+				{indicationsReference.note && (
+					<figcaption class="event-location__reference-note">{indicationsReference.note}</figcaption>
+				)}
+			</figure>
+			<button type="button" class="event-location__reference-close" data-location-reference-close>
+				Cerrar
+			</button>
+		</dialog>
+	)}
+
+	{nextSectionLink && showNextSectionCue && (
+		<div class:list={['nav-button-container', { 'location-route__next': routeScene }]}>
+			<SectionNavButton
+				href={nextSectionLink.href}
+				class="event-location"
+				section={routeScene ? `Continúe: ${nextSectionLink.label ?? 'siguiente capítulo'}` : nextSectionLink.label}
+			/>
+		</div>
+	)}
+</section>
+<script>
+	// The reference picture opens in a native modal <dialog>: Escape closes it and focus returns
+	// to the button. A press on the backdrop or on the close button closes it too.
+	document.querySelectorAll<HTMLElement>('[data-location-reference-open]').forEach((trigger) => {
+		const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+		if (!(dialog instanceof HTMLDialogElement)) return;
+		trigger.addEventListener('click', () => dialog.showModal());
+		dialog.addEventListener('click', (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (target === dialog || target.closest('[data-location-reference-close]')) dialog.close();
+		});
+	});
+</script>

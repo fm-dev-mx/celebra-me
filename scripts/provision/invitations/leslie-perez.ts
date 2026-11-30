@@ -225,6 +225,7 @@ export function buildLesliePublishedContent(
 			'countdown',
 			'quote',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gallery',
 			'gifts',

@@ -80,11 +80,40 @@ function interludeToRenderItem(
 	};
 }
 
+/**
+ * The dress code is always its own section. An invitation may place `dressCode` anywhere in its
+ * section order; without it, the section follows the location directly. Whenever it follows the
+ * location directly, it stays ahead of any interlude authored after the location.
+ */
+function withDressCode(viewModel: InvitationViewModel): {
+	order: InvitationViewModel['sectionOrder'];
+	followsLocation: boolean;
+} {
+	const order = viewModel.sectionOrder;
+	const locationIndex = order.indexOf('location');
+	const hasDressCode = Boolean(viewModel.sections.location?.indications?.length);
+	if (locationIndex === -1 || !hasDressCode) {
+		return { order, followsLocation: false };
+	}
+	if (order.includes('dressCode')) {
+		return { order, followsLocation: order[locationIndex + 1] === 'dressCode' };
+	}
+	return {
+		order: [
+			...order.slice(0, locationIndex + 1),
+			'dressCode',
+			...order.slice(locationIndex + 1),
+		],
+		followsLocation: true,
+	};
+}
+
 export function buildInvitationRenderPlan(
 	viewModel: InvitationViewModel,
 ): InvitationRenderPlanItem[] {
 	const items: InvitationRenderPlanItem[] = [];
-	for (const section of viewModel.sectionOrder) {
+	const { order, followsLocation } = withDressCode(viewModel);
+	for (const section of order) {
 		if (section === 'personalizedAccess') {
 			items.push({
 				type: 'personalized-access',
@@ -106,6 +135,10 @@ export function buildInvitationRenderPlan(
 				section,
 				intersection: resolveRenderPlanIntersection(viewModel.composition, section),
 			});
+		}
+		if (followsLocation && section === 'location') continue;
+		if (followsLocation && section === 'dressCode') {
+			appendInterludes(items, viewModel, 'location');
 		}
 		appendInterludes(items, viewModel, section);
 	}

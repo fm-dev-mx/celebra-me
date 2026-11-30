@@ -171,6 +171,7 @@ describe('Aithan Darell managed definition', () => {
 			'quote',
 			'countdown',
 			'location',
+			'dressCode',
 			'gifts',
 			'gallery',
 			'personalizedAccess',

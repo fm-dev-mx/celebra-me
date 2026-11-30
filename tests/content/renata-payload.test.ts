@@ -161,6 +161,7 @@ describe('XV Renata provision contract', () => {
 			'family',
 			'countdown',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gallery',
 			'gifts',

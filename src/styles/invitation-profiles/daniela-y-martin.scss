@@ -657,6 +657,15 @@
 		);
 	}
 
+	// The chapter fades to beige once, at the end of the dress code that continues it.
+	.invitation-section-wrapper[data-section-kind='location'] .event-location {
+		background: var(--daniela-cream);
+	}
+
+	.invitation-section-wrapper[data-section-kind='dress-code'] {
+		background: var(--daniela-cream);
+	}
+
 	// -------------------------------------------------------------------------
 	// Location — denser information; wrap date heading; continuous indications
 	// -------------------------------------------------------------------------

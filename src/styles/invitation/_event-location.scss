@@ -1864,3 +1864,29 @@ html:has(.event-location__reference-dialog[open]) {
 		rotate: 0deg;
 	}
 }
+
+// A dress code that directly follows the location continues the same chapter: the two share
+// one seam, so only the spacing of the dress code block separates them.
+.invitation-section-wrapper[data-section-kind='location']:has(
+		+ [data-section-kind='dress-code']
+			.event-location--dress-code:not([data-variant='pinned-program'])
+	)
+	.event-location {
+	padding-block-end: 0;
+}
+
+.invitation-section-wrapper[data-section-kind='location']
+	+ .invitation-section-wrapper[data-section-kind='dress-code']
+	.event-location--dress-code:not([data-variant='pinned-program']) {
+	padding-block-start: 0;
+}
+
+// Without the top padding, the margin of the first dress code block would collapse out of the
+// section and show the page ground as a strip along the seam. Zero specificity lets any theme
+// that lays the section out another way keep its own display.
+:where(.event-location--dress-code) {
+	display: flow-root;
+
+	// Covers the sub-pixel hairline at the seam when a profile names its end tone.
+	box-shadow: 0 -1px 0 var(--location-dress-seam-color, transparent);
+}

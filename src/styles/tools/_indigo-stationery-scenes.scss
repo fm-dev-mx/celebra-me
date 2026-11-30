@@ -489,8 +489,8 @@
 		}
 	}
 
-	// Short phones: the pinned scene keeps the reception (its hour, both buttons) and the dress code
-	// inside one screen, so the program never shrinks under its entries and the gaps tighten.
+	// Short phones: the pinned scene keeps the reception (its hour, both buttons) inside one screen,
+	// so the program never shrinks under its entries and the gaps tighten.
 	@media (height < 45rem) {
 		&:not([data-scroll-scenes='static'])
 			#invitation-sections-container
@@ -501,11 +501,6 @@
 			.event-location__program {
 				flex-shrink: 0;
 				margin-top: 1.25rem;
-			}
-
-			.event-location__indications-container {
-				margin-top: 1rem;
-				padding-top: 0.85rem;
 			}
 		}
 	}
@@ -538,14 +533,23 @@
 		}
 	}
 
-	// Short screens (phones and small laptops): the program, the dress code and the venue entries
-	// tighten so the whole location section fits one screen, as the other sections do.
+	// Short screens (phones and small laptops): the program, the venue entries and the dress code
+	// section after them tighten, as the other sections do.
 	@media (height < 56rem) {
 		.event-location[data-variant='pinned-program'] {
 			--pinned-program-heading-size: 2.6rem;
 
 			padding-top: 1.75rem;
 			padding-bottom: 1.75rem;
+
+			// The program and the dress code section after it read as one page: no pad at the seam.
+			&:not(.event-location--dress-code) {
+				padding-bottom: 0;
+			}
+
+			&.event-location--dress-code {
+				padding-top: 0;
+			}
 
 			.event-location__lede {
 				margin-bottom: 0.5rem;

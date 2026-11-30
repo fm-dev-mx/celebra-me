@@ -36,6 +36,7 @@ const content: CanonicalEventContentInput = {
 		'quote',
 		'countdown',
 		'location',
+		'dressCode',
 		'itinerary',
 		'family',
 		'gallery',
