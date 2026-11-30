@@ -1239,14 +1239,16 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 }
 
-// Angelical: lace-edged ivory card, embossed shell and an ivory seal.
+// Angelical: lace-edged ivory card in champagne gold, a baptism drop with a cross and a left
+// column with the drop as counterweight in the top-right corner.
 .kp[data-keepsake-style='angelical'] {
 	--kp-paper: rgb(248 244 234);
 	--kp-ink: rgb(62 61 48);
 	--kp-soft: rgb(107 106 85);
-	--kp-accent: rgb(90 90 69);
-	--kp-script-color: rgb(90 90 69);
-	--kp-perf: rgb(90 90 69 / 38%);
+	--kp-accent: rgb(158 124 62);
+	--kp-gold: rgb(176 142 78);
+	--kp-script-color: rgb(150 118 60);
+	--kp-perf: rgb(176 142 78 / 70%);
 	--kp-perf-inset: #{u(56)};
 	--kp-radius: 0;
 	--kp-main-h: #{u(660)};
@@ -1258,7 +1260,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-motif-w: #{u(104)};
 	--kp-seal-w: #{u(124)};
 	--kp-frame-inset: #{u(34)};
-	--kp-frame-line: #{u(1.2)} solid rgb(140 132 102 / 35%);
+	--kp-frame-line: #{u(1.4)} solid rgb(176 142 78 / 55%);
 	--kp-frame-radius: #{u(4)};
 
 	.kp__ticket {
@@ -1273,40 +1275,164 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		mask: none;
 	}
 
-	.kp__shell {
+	.kp__main > .kp__body {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.kp__head {
+		align-items: flex-start;
+	}
+
+	.kp__motif {
+		position: absolute;
+		top: u(44);
+		right: u(56);
+		margin: 0;
+	}
+
+	.kp__drop {
 		fill: none;
-		opacity: 60%;
-		stroke: rgb(154 144 112);
+		opacity: 85%;
+		stroke: var(--kp-gold);
+		stroke-linecap: round;
 		stroke-linejoin: round;
-		stroke-width: 2;
+		stroke-width: 2.4;
 	}
 
-	.kp__shell--light {
-		opacity: 100%;
-		stroke: rgb(255 255 255);
-		stroke-width: 3.6;
+	.kp__drop-gleam {
+		opacity: 50%;
 	}
 
+	.kp__drop-wave {
+		opacity: 60%;
+	}
+
+	// Small type keeps a 13px floor on a phone; the wide tracking closes up with the artboard unit
+	// so the labels still fit at 375px.
 	.kp__pase {
-		margin-top: u(8);
+		margin-top: u(30);
+		color: var(--kp-accent);
+		font: 600 max(13px, #{u(19)}) / 1.2 $sans;
+		letter-spacing: clamp(3px, calc(#{u(10)} - 2px), 0.42em);
+	}
+
+	.kp__celeb {
+		max-width: u(380);
+		margin-top: u(22);
+		color: rgb(120 116 92);
+		font: italic 500 max(15px, #{u(28)}) / 1.3 $serif-text;
+
+		b {
+			margin-top: u(2);
+		}
+	}
+
+	.kp__for {
+		margin-top: u(40);
+	}
+
+	.kp__lab {
+		color: var(--kp-accent);
+		font: 600 max(13px, #{u(17)}) / 1.2 $sans;
+		letter-spacing: clamp(3px, calc(#{u(5.4)} + 0.4px), 0.34em);
+		text-transform: uppercase;
 	}
 
 	.kp__guest {
-		font-size: var(--kp-guest-size, #{u(64)});
+		margin-top: u(14);
+		color: rgb(52 50 38);
+		font-size: var(--kp-guest-size, #{u(70)});
+		line-height: 1.04;
+		overflow-wrap: normal;
+		text-wrap: balance;
+	}
+
+	// A short gold bar opens the details instead of a full rule; the date stays on one line.
+	.kp__when {
+		width: 100%;
+		margin-top: u(34);
+		padding-top: u(22);
+		background: linear-gradient(var(--kp-gold), var(--kp-gold)) left top / #{u(72)} #{u(2)}
+			no-repeat;
+		color: var(--kp-ink);
+		font: 600 max(15px, #{u(29)}) / 1.2 $serif-text;
+		white-space: nowrap;
+	}
+
+	.kp__where {
+		display: grid;
+		width: 100%;
+		margin-top: u(20);
+		grid-template-columns: auto 1fr;
+		column-gap: clamp(10px, calc(#{u(44)} - 12px), 32px);
+		font: 500 max(14px, #{u(25)}) / 1.3 $serif-text;
+
+		b {
+			display: flex;
+			margin-bottom: u(6);
+			flex-direction: column;
+			align-items: flex-start;
+			color: var(--kp-accent);
+			font: 600 max(13px, #{u(17)}) / 1.3 $sans;
+			letter-spacing: clamp(1.3px, calc(#{u(5.6)} - 1.5px), 0.24em);
+			text-transform: uppercase;
+		}
+
+		i {
+			margin-top: u(4);
+			color: var(--kp-ink);
+			font: italic 600 max(15px, #{u(27)}) / 1.3 $serif-text;
+			letter-spacing: 0;
+			text-transform: none;
+
+			&::before {
+				content: none;
+			}
+		}
+	}
+
+	.kp__venue + .kp__venue {
+		padding-left: clamp(10px, calc(#{u(44)} - 12px), 32px);
+		border-left: u(1) solid rgb(176 142 78 / 45%);
+	}
+
+	.kp__stub > .kp__body {
+		background: linear-gradient(180deg, rgb(236 230 212), rgb(228 221 200));
 	}
 
 	.kp__n {
+		background: linear-gradient(
+			165deg,
+			rgb(214 184 120) 0%,
+			rgb(160 124 58) 50%,
+			rgb(206 174 108) 70%,
+			rgb(140 106 46) 100%
+		);
+		background-clip: text;
+		color: transparent;
 		font-size: var(--kp-number-size, #{u(150)});
 	}
 
+	.kp__w {
+		letter-spacing: 0.3em;
+	}
+
+	.kp__d {
+		font: italic 500 max(14px, #{u(26)}) / 1.2 $serif-text;
+	}
+
 	.kp__seal-blob {
-		stroke: rgb(191 178 145);
+		stroke: var(--kp-gold);
 		stroke-width: 1;
 	}
 
 	.kp__seal-ring {
 		fill: none;
-		stroke: rgb(179 166 130);
+		stroke: var(--kp-gold);
 		stroke-width: 2.4;
 	}
 
@@ -1322,7 +1448,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__seal-text {
-		fill: rgb(168 154 116);
+		fill: var(--kp-accent);
 	}
 
 	.kp__seal-echo {
