@@ -378,13 +378,12 @@
 .event-theme-wrapper {
 	// Ceremony and reception: an editorial page, not a card. A kicker and an italic heading lead
 	// from the left; the two events hang from a thin gold rail with their line drawing at the
-	// right; the dress code closes under a eucalyptus sprig drawn in olive. From tablets up the
-	// heading takes the left column and the program the right one.
+	// right. From tablets up the heading takes the left column and the program the right one.
+	// The dress code that follows is its own section with the same variant.
 	.event-location[data-variant='pinned-program'] {
 		position: relative;
 		display: flex;
 		box-sizing: border-box;
-		min-height: 100svh;
 		flex-direction: column;
 		justify-content: center;
 
@@ -422,7 +421,6 @@
 		);
 		--location-enclosure-note-padding: 0;
 
-		// The bottom pad keeps the dress code clear of the fixed «Confirmar asistencia» button.
 		padding: var(
 				--pinned-program-stage-top,
 				calc(
@@ -430,12 +428,8 @@
 						0.75rem
 				)
 			)
-			clamp(1.75rem, 8vw, 4rem) clamp(5.5rem, 13svh, 6.5rem);
+			clamp(1.75rem, 8vw, 4rem) 0;
 		background: var(--pinned-program-paper, rgb(255 255 255));
-
-		@media (width >= 48rem) {
-			padding-bottom: clamp(1rem, 3svh, 2rem);
-		}
 
 		&::after {
 			position: absolute;
@@ -488,8 +482,7 @@
 			}
 		}
 
-		// The events and the dress code share one left indent; the step numerals live in it, with
-		// no line behind them.
+		// The events share one left indent; the step numerals live in it, with no line behind them.
 		.event-location__program {
 			display: grid;
 			box-sizing: border-box;
@@ -764,41 +757,73 @@
 			text-align: end;
 		}
 
-		// Tablets and up: the heading holds the left column, the program and the dress code the
-		// right one.
+		// Tablets and up: the heading holds the left column, the program the right one.
+		// While it stands still, this section and the dress code after it share one tall screen:
+		// the spare height splits around the two, and the heading centres against both.
 		@media (width >= 48rem) {
 			display: grid;
 			grid-template-columns: minmax(0, 20rem) minmax(0, 27rem);
 			column-gap: clamp(3rem, 8vw, 7rem);
 			place-content: center center;
+			padding-top: calc(
+				var(
+						--pinned-program-stage-top,
+						calc(
+							var(--header-height-scrolled, 70px) +
+								var(--preview-banner-height, 0px) + 0.75rem
+						)
+					) +
+					var(--pinned-program-spare-height, max(0rem, (100svh - 52rem) / 2))
+			);
 
 			.event-location__intro {
-				grid-row: 1 / span 2;
+				position: relative;
+				top: var(--pinned-program-intro-offset, 4.75rem);
+				grid-row: 1;
 				grid-column: 1;
 				align-self: center;
 				margin: 0;
 			}
 
-			.event-location__program,
-			.event-location__indications-container {
-				grid-column: 2;
-				margin-inline: 0;
-			}
-
 			.event-location__program {
 				grid-row: 1;
-				margin-top: 0;
-			}
-
-			.event-location__indications-container {
-				grid-row: 2;
+				grid-column: 2;
+				margin: 0;
 			}
 		}
 
-		// Short phones (360×640) keep the events and the dress code inside one screen.
-		@media (height < 45rem) {
-			padding-bottom: 4.75rem;
+		// The dress code section closes the page of the two events and the frame with it. Its
+		// bottom pad keeps it clear of the fixed «Confirmar asistencia» button.
+		&.event-location--dress-code {
+			min-height: 0;
 
+			// The footnote's own top margin is the only space between the program and the dress code.
+			padding-top: 0;
+			padding-bottom: clamp(5.5rem, 13svh, 6.5rem);
+
+			// No `display` here: invitations that drop the frame keep it dropped.
+			&::after {
+				top: 0;
+				border-top: 0;
+			}
+
+			// The same two columns as the section above, so the footnote keeps to the program one.
+			@media (width >= 48rem) {
+				padding-bottom: calc(
+					clamp(1rem, 3svh, 2rem) +
+						var(--pinned-program-spare-height, max(0rem, (100svh - 52rem) / 2))
+				);
+
+				.event-location__indications-container {
+					grid-row: 1;
+					grid-column: 2;
+					margin-inline: 0;
+				}
+			}
+		}
+
+		// Short phones (360×640) keep the events inside one screen.
+		@media (height < 45rem) {
 			.event-location__heading {
 				font-size: var(--pinned-program-heading-size, 2.3rem);
 			}
@@ -829,6 +854,13 @@
 			}
 		}
 	}
+
+	// Followed by its dress code, the frame stays open at the seam: one frame around both.
+	.invitation-section-wrapper:has(+ .invitation-section-wrapper[data-section-kind='dress-code'])
+		.event-location[data-variant='pinned-program']::after {
+		bottom: 0;
+		border-bottom: 0;
+	}
 }
 
 @include a11y.motion-safe {
@@ -836,13 +868,29 @@
 		// Captures (`data-scroll-scenes='static'`) keep the static layout: a still frame of this scene
 		// shows an empty track and both events in one cell.
 		.event-theme-wrapper:not([data-scroll-scenes='static']) {
+			// Pinned on its own, the card and the dress code after it each take a closed frame.
+			#invitation-sections-container
+				> .invitation-section-wrapper.has-motion[data-section-kind='location']
+				.event-location[data-variant='pinned-program']::after {
+				bottom: clamp(0.6rem, 2vw, 1rem);
+				border-bottom: 1px solid rgb(var(--pinned-program-gold-rgb, 201 174 118) / 55%);
+			}
+
+			#invitation-sections-container
+				> .invitation-section-wrapper.has-motion[data-section-kind='location']
+				+ .invitation-section-wrapper[data-section-kind='dress-code']
+				.event-location[data-variant='pinned-program']::after {
+				top: clamp(0.6rem, 2vw, 1rem);
+				border-top: 1px solid rgb(var(--pinned-program-gold-rgb, 201 174 118) / 55%);
+			}
+
 			// Ceremony and reception: a pinned card. It rises over the countdown, then the two events
-			// and the dress code come in turn while it stands still; scrolling back takes them away.
+			// come in turn while it stands still; scrolling back takes them away.
 			#invitation-sections-container
 				> .invitation-section-wrapper.has-motion[data-section-kind='location']:has(
 					.event-location[data-variant='pinned-program']
 				) {
-				height: 300svh;
+				height: 260svh;
 				view-timeline-name: --pinned-program-loc;
 
 				// The waiting reception stands 2.5rem to the right; clipping keeps it from widening the
@@ -853,6 +901,24 @@
 					height: 100svh;
 					min-height: 0;
 					overflow-x: clip;
+
+					// The bottom pad keeps the pinned card clear of the fixed «Confirmar
+					// asistencia» button.
+					padding-bottom: clamp(5.5rem, 13svh, 6.5rem);
+
+					// Pinned, it has the screen to itself: no height to share and no offset.
+					// The unit stays: the spare height is added inside calc().
+					// stylelint-disable-next-line length-zero-no-unit
+					--pinned-program-spare-height: 0px;
+					--pinned-program-intro-offset: 0;
+
+					@media (width >= 48rem) {
+						padding-bottom: clamp(1rem, 3svh, 2rem);
+					}
+
+					@media (height < 45rem) {
+						padding-bottom: 4.75rem;
+					}
 				}
 
 				// One place at a time: both events share one grid cell and hand over to each other. Two
@@ -898,15 +964,14 @@
 					}
 				}
 
-				// Short phones keep the step, the dress code and the frame inside one screen.
+				// Short phones keep the step and the frame inside one screen.
 				@media (height < 45rem) {
 					.event-location .event-location__program {
 						min-height: 10.5rem;
 					}
 				}
 
-				.event-location
-					:is([data-reveal-item], [data-reveal-role], .word, .event-location__enclosure) {
+				.event-location :is([data-reveal-item], [data-reveal-role], .word) {
 					opacity: 100%;
 					animation: none;
 					transition: none;
@@ -922,12 +987,6 @@
 
 				.event-location .event-location__program-entry + .event-location__program-entry {
 					animation-name: pinned-program-loc-1;
-				}
-
-				.event-location .event-location__enclosure {
-					animation: pinned-program-loc-2 linear both;
-					animation-range: contain 0% contain 100%;
-					animation-timeline: --pinned-program-loc;
 				}
 			}
 
@@ -948,24 +1007,24 @@
 }
 
 // Ceremony and reception over the pinned stretch: the ceremony comes in and slides away to the
-// left, the reception arrives from the right and stays, and the dress code rises right after it.
+// left, and the reception arrives from the right and stays.
 // Visibility follows opacity so a hidden event never catches taps meant for the visible one.
 @keyframes pinned-program-loc-0 {
 	0%,
-	4% {
+	5% {
 		visibility: hidden;
 		opacity: 0%;
 		translate: 0 1rem;
 	}
 
-	18%,
-	34% {
+	22.5%,
+	42.5% {
 		visibility: visible;
 		opacity: 100%;
 		translate: 0 0;
 	}
 
-	46%,
+	57.5%,
 	100% {
 		visibility: hidden;
 		opacity: 0%;
@@ -975,13 +1034,13 @@
 
 @keyframes pinned-program-loc-1 {
 	0%,
-	42% {
+	52.5% {
 		visibility: hidden;
 		opacity: 0%;
 		translate: 2.5rem 0;
 	}
 
-	56%,
+	70%,
 	100% {
 		visibility: visible;
 		opacity: 100%;
@@ -992,11 +1051,11 @@
 // The numeral of the event on screen is full gold; the other one fades back.
 @keyframes pinned-program-loc-mark-1 {
 	0%,
-	34% {
+	42.5% {
 		opacity: 100%;
 	}
 
-	46%,
+	57.5%,
 	100% {
 		opacity: 45%;
 	}
@@ -1004,26 +1063,12 @@
 
 @keyframes pinned-program-loc-mark-2 {
 	0%,
-	42% {
+	52.5% {
 		opacity: 45%;
 	}
 
-	56%,
+	70%,
 	100% {
 		opacity: 100%;
-	}
-}
-
-@keyframes pinned-program-loc-2 {
-	0%,
-	60% {
-		opacity: 0%;
-		translate: 0 1rem;
-	}
-
-	74%,
-	100% {
-		opacity: 100%;
-		translate: 0 0;
 	}
 }

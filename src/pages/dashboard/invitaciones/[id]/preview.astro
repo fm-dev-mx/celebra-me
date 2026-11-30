@@ -1,6 +1,8 @@
 ---
 export const prerender = false;
 
+// Imported first: Astro orders page CSS by import position, and the shared invitation sheet must precede component styles.
+import '@/styles/invitation.scss';
 import { findDraftByInvitationId } from '@/lib/intake/repositories/invitation-content-draft.repository';
 import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
 import { findPublishedByInvitationId } from '@/lib/intake/repositories/published-invitation-content.repository';
@@ -20,7 +22,6 @@ import EventHeader from '@/components/invitation/EventHeader.astro';
 import InvitationRevealEntry from '@/components/invitation/InvitationRevealEntry.astro';
 import InvitationPageScripts from '@/components/invitation/InvitationPageScripts.astro';
 import InvitationDeferredCssPromotion from '@/components/invitation/InvitationDeferredCssPromotion.astro';
-import '@/styles/invitation.scss';
 import '@/styles/invitation/_preview-banner.scss';
 
 import { evaluatePreviewRevision } from '@/lib/editor/preview-revision';

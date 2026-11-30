@@ -92,6 +92,7 @@ export function buildMelissaPublishedContent(assets: UploadedAssetMap<MelissaAss
 			'countdown',
 			'family',
 			'location',
+			'dressCode',
 			'itinerary',
 			'gifts',
 			'personalizedAccess',

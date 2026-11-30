@@ -127,6 +127,7 @@ export function buildDanielaPublishedContent(
 			'quote',
 			'countdown',
 			'location',
+			'dressCode',
 			'personalizedAccess',
 			'family',
 			'gallery',

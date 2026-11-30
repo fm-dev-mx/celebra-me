@@ -1,0 +1,217 @@
+/**
+ * Quick sale form rules shared by the dashboard island and its tests. Client-safe: no server
+ * imports.
+ */
+import {
+	SALE_SOURCES,
+	findQuickSalePackage,
+	priceQuickSale,
+	type SaleSource,
+} from '@/lib/commercial/quick-sale/sale-sources';
+import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
+
+export type PaymentChoice = 'full' | 'partial' | 'none';
+
+export interface QuickSaleFormState {
+	isRetroactive: boolean;
+	invitationId: string;
+	customerName: string;
+	customerPhone: string;
+	customerEmail: string;
+	eventType: string;
+	packageId: string;
+	/** Text as typed, in MXN. */
+	chargedAmount: string;
+	payment: PaymentChoice;
+	/** Only read when the payment is partial. */
+	amountPaid: string;
+	soldAt: string;
+	saleSource: SaleSource | '';
+}
+
+export interface QuickSalePayload {
+	invitationId?: string;
+	customerName: string;
+	customerPhone?: string;
+	customerEmail?: string;
+	eventType: string;
+	packageId: string;
+	chargedAmount: number;
+	amountPaid: number;
+	soldAt: string;
+	saleSource: SaleSource;
+	isRetroactive: boolean;
+	idempotencyKey: string;
+}
+
+export type QuickSaleFormErrors = Partial<Record<keyof QuickSaleFormState, string>>;
+
+export function todayInMexicoCity(now: Date = new Date()): string {
+	return now.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+}
+
+export function emptyQuickSaleForm(today: string): QuickSaleFormState {
+	const pkg = findQuickSalePackage('esencial');
+	return {
+		isRetroactive: false,
+		invitationId: '',
+		customerName: '',
+		customerPhone: '',
+		customerEmail: '',
+		eventType: 'xv',
+		packageId: pkg?.id ?? 'custom',
+		chargedAmount: pkg?.regularPrice ? String(pkg.regularPrice) : '',
+		payment: 'full',
+		amountPaid: '',
+		soldAt: today,
+		saleSource: '',
+	};
+}
+
+/** Empty text is zero; anything that is not a finite, non-negative number is null. */
+export function parseMoney(text: string): number | null {
+	const cleaned = text.replace(/[$,\s]/g, '');
+	if (cleaned === '') return 0;
+	const value = Number(cleaned);
+	return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : null;
+}
+
+function paidAmount(form: QuickSaleFormState, charged: number): number | null {
+	if (form.payment === 'full') return charged;
+	if (form.payment === 'none') return 0;
+	return parseMoney(form.amountPaid);
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function amountErrors(form: QuickSaleFormState, errors: QuickSaleFormErrors): void {
+	const charged = parseMoney(form.chargedAmount);
+	if (charged === null) {
+		errors.chargedAmount = 'Escriba el precio con números, por ejemplo 1899.';
+		return;
+	}
+	if (charged === 0 && !form.isRetroactive) {
+		errors.chargedAmount = 'Escriba el precio cobrado.';
+		return;
+	}
+	const paid = paidAmount(form, charged);
+	if (paid === null) errors.amountPaid = 'Escriba el monto con números, por ejemplo 500.';
+	else if (form.payment === 'partial' && paid <= 0)
+		errors.amountPaid = 'Escriba cuánto pagó el cliente.';
+	else if (paid > charged) errors.amountPaid = 'Lo pagado no puede ser mayor al precio cobrado.';
+}
+
+export function validateQuickSaleForm(
+	form: QuickSaleFormState,
+	today: string,
+): QuickSaleFormErrors {
+	const errors: QuickSaleFormErrors = {};
+	if (form.customerName.trim().length < 2) errors.customerName = 'Escriba el nombre del cliente.';
+	const email = form.customerEmail.trim();
+	if (email && !EMAIL_PATTERN.test(email)) errors.customerEmail = 'Correo inválido.';
+	if (!form.eventType) errors.eventType = 'Elija el tipo de evento.';
+	if (!findQuickSalePackage(form.packageId)) errors.packageId = 'Elija un paquete.';
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(form.soldAt)) errors.soldAt = 'Elija la fecha de la venta.';
+	else if (form.soldAt > today) errors.soldAt = 'La fecha no puede ser futura.';
+	if (!form.isRetroactive && !form.saleSource) errors.saleSource = 'Elija el origen de la venta.';
+	amountErrors(form, errors);
+	return errors;
+}
+
+export function buildQuickSalePayload(
+	form: QuickSaleFormState,
+	idempotencyKey: string,
+): QuickSalePayload {
+	const charged = parseMoney(form.chargedAmount) ?? 0;
+	const saleSource: SaleSource =
+		form.saleSource && SALE_SOURCES.includes(form.saleSource) ? form.saleSource : 'unknown';
+	return {
+		invitationId: form.invitationId || undefined,
+		customerName: form.customerName.trim(),
+		customerPhone: form.customerPhone.trim() || undefined,
+		customerEmail: form.customerEmail.trim() || undefined,
+		eventType: form.eventType,
+		packageId: form.packageId,
+		chargedAmount: charged,
+		amountPaid: paidAmount(form, charged) ?? 0,
+		soldAt: form.soldAt,
+		saleSource,
+		isRetroactive: form.isRetroactive,
+		idempotencyKey,
+	};
+}
+
+/** «Descuento de $400 sobre $2,299» when a catalog sale is charged below its price. */
+export function discountHint(packageId: string, chargedText: string): string | null {
+	const charged = parseMoney(chargedText);
+	if (!charged) return null;
+	const pricing = priceQuickSale(packageId, charged);
+	if (pricing.discountAmount <= 0) return null;
+	return `Descuento de ${formatMoney(pricing.discountAmount)} sobre ${formatMoney(pricing.listAmount)}`;
+}
+
+const moneyFormatter = new Intl.NumberFormat('es-MX', {
+	style: 'currency',
+	currency: 'MXN',
+	maximumFractionDigits: 2,
+	minimumFractionDigits: 0,
+});
+
+export function formatMoney(value: number): string {
+	return moneyFormatter.format(value);
+}
+
+export type SaleStatusKey = 'test' | 'cancelled' | 'unknown-price' | 'paid' | 'partial' | 'unpaid';
+
+export const SALE_STATUS_LABELS: Record<SaleStatusKey, string> = {
+	test: 'Prueba (QA)',
+	cancelled: 'Cancelada',
+	'unknown-price': 'Precio desconocido',
+	paid: 'Pagada',
+	partial: 'Pago parcial',
+	unpaid: 'Sin pago',
+};
+
+export function saleStatus(
+	sale: Pick<QuickSaleRecord, 'isTestQa' | 'status' | 'totalAmount' | 'amountPaid'>,
+): SaleStatusKey {
+	if (sale.isTestQa) return 'test';
+	if (sale.status === 'cancelled') return 'cancelled';
+	if (sale.totalAmount <= 0) return 'unknown-price';
+	if (sale.amountPaid >= sale.totalAmount) return 'paid';
+	return sale.amountPaid > 0 ? 'partial' : 'unpaid';
+}
+
+export function balanceDue(sale: Pick<QuickSaleRecord, 'totalAmount' | 'amountPaid'>): number {
+	return Math.max(0, Math.round((sale.totalAmount - sale.amountPaid) * 100) / 100);
+}
+
+const MONTH_LABEL = new Intl.DateTimeFormat('es-MX', {
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+
+/** `2026-11` → «noviembre de 2026». */
+export function monthLabel(month: string): string {
+	const [year, monthNumber] = month.split('-').map(Number);
+	if (!year || !monthNumber) return month;
+	return MONTH_LABEL.format(new Date(Date.UTC(year, monthNumber - 1, 15)));
+}
+
+/** `2026-11-29T12:00:00Z` → `29/11/2026` in Mexico City. */
+export function saleDateLabel(iso: string | null): string {
+	if (!iso) return 'Sin fecha';
+	return new Date(iso).toLocaleDateString('es-MX', {
+		timeZone: 'America/Mexico_City',
+		day: '2-digit',
+		month: '2-digit',
+		year: 'numeric',
+	});
+}
+
+/** The `YYYY-MM-DD` of a stored sale date in Mexico City, for the edit form. */
+export function saleDateInput(iso: string | null): string {
+	if (!iso) return '';
+	return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+}

@@ -12,13 +12,22 @@ import { getContactPhone, isPlaceholderContactPhone } from '@/utils/whatsapp';
 import { getLatestMessage } from '@/lib/rsvp/core/guest-message';
 import { DEMO_GUEST_NAME, type RsvpDefaultCopy } from '@/components/invitation/rsvp-logic';
 import { keepsLegacyRsvpDefaults } from '@/lib/invitation/legacy-rsvp-defaults';
+import { hasRouteScene } from '@/lib/invitation/location-helper';
 
 type Sections = InvitationPageContext['viewModel']['sections'];
 type SectionData<K extends keyof Sections> = NonNullable<Sections[K]>;
 type RenderableSectionKey = Extract<InvitationRenderPlanItem, { type: 'section' }>['section'];
 type InterludeBlock = Extract<InvitationRenderPlanItem, { type: 'interlude' }>;
 
-type LocationProps = SectionData<'location'> & {
+/** Dress-code content lives in its own section; the location section never receives it. */
+type DressCodeFields =
+	| 'indications'
+	| 'indicationsHeading'
+	| 'indicationsReference'
+	| 'indicationsStyle'
+	| 'indicationsLayout';
+
+type LocationProps = Omit<SectionData<'location'>, DressCodeFields> & {
 	nextSectionLink?: {
 		href: string;
 		label?: string;
@@ -28,6 +37,19 @@ type LocationProps = SectionData<'location'> & {
 export type DressCodeProps = {
 	heading?: string;
 	indications: NonNullable<SectionData<'location'>['indications']>;
+	reference?: SectionData<'location'>['indicationsReference'];
+	/** The location variant and presentation, which the notes designs are styled by. */
+	variant: SectionData<'location'>['variant'];
+	presentation?: SectionData<'location'>['presentation'];
+	style?: SectionData<'location'>['indicationsStyle'];
+	/** Unset when the invitation declares none; only an explicit `list` picks the card list. */
+	layout?: SectionData<'location'>['indicationsLayout'];
+	/** The location's next-section cue, shown here when these notes close the location chapter. */
+	nextSectionLink?: LocationProps['nextSectionLink'];
+	/** The location runs a route scene, which words and styles that cue its own way. */
+	routeScene?: boolean;
+	/** The star route's footnote, printed after these notes when they close the location chapter. */
+	footnote?: string;
 };
 
 type GiftsProps = Omit<SectionData<'gifts'>, 'items'> & {
@@ -309,24 +331,60 @@ function renderGiftsSection(
 	};
 }
 
-/** Present only when the invitation opts in with `dressCode` in its section order. */
-function renderDressCode(pageContext: InvitationPageContext): DescriptorData | null {
+/** The only home of `location.indications`; the render plan places it after the location. */
+function renderDressCode(
+	pageContext: InvitationPageContext,
+	closesChapter: boolean,
+	nextSectionLink?: LocationProps['nextSectionLink'],
+): DescriptorData | null {
 	const location = pageContext.viewModel.sections.location;
 	if (!location?.indications?.length) return null;
 	return {
 		component: 'dress-code' as const,
-		props: { heading: location.indicationsHeading, indications: location.indications },
+		props: {
+			heading: location.indicationsHeading,
+			indications: location.indications,
+			reference: location.indicationsReference,
+			variant: location.variant,
+			presentation: location.presentation,
+			style: location.indicationsStyle,
+			layout: location.indicationsLayout,
+			nextSectionLink,
+			routeScene: hasRouteScene(location),
+			footnote: closesChapter && hasStarFootnote(location) ? location.introLede : undefined,
+		},
 	};
 }
 
-/** An opted-in invitation shows its indications in the dress-code section, not in location. */
-function withoutSeparatedDressCode(
-	pageContext: InvitationPageContext,
+/** The star route prints its intro lede as a footnote at the foot of the location chapter. */
+function hasStarFootnote(location: SectionData<'location'>): boolean {
+	return location.variant === 'star-route' && Boolean(location.introLede);
+}
+
+function withoutDressCode(
 	location: SectionData<'location'>,
-): SectionData<'location'> {
-	if (!pageContext.viewModel.sectionOrder.includes('dressCode')) return location;
-	const { indications: _indications, indicationsHeading: _heading, ...rest } = location;
+): Omit<SectionData<'location'>, DressCodeFields> {
+	const {
+		indications: _indications,
+		indicationsHeading: _heading,
+		indicationsReference: _reference,
+		indicationsStyle: _style,
+		indicationsLayout: _layout,
+		...rest
+	} = location;
 	return rest;
+}
+
+function locationProps(
+	location: SectionData<'location'>,
+	dressCodeClosesChapter: boolean,
+): Omit<SectionData<'location'>, DressCodeFields> {
+	const props = withoutDressCode(location);
+	// The footnote moves to the dress code when that section closes the chapter.
+	if (dressCodeClosesChapter && hasStarFootnote(location)) {
+		return { ...props, introLede: undefined };
+	}
+	return props;
 }
 
 function getMonogram(name: string): string {
@@ -344,6 +402,7 @@ function renderSection(
 	pageContext: InvitationPageContext,
 	section: RenderableSectionKey,
 	nextSectionLink?: LocationProps['nextSectionLink'],
+	dressCodeClosesChapter = false,
 ): DescriptorData | null {
 	const { sections, hero } = pageContext.viewModel;
 
@@ -388,7 +447,7 @@ function renderSection(
 				? {
 						component: 'location' as const,
 						props: {
-							...withoutSeparatedDressCode(pageContext, sections.location),
+							...locationProps(sections.location, dressCodeClosesChapter),
 							nextSectionLink,
 						},
 					}
@@ -457,20 +516,53 @@ function renderBlock(
 		case 'personalized-access':
 			return withRenderMetadata(renderPersonalizedAccess(pageContext), metadata, motion);
 
-		case 'dress-code':
-			return withRenderMetadata(renderDressCode(pageContext), metadata, motion);
+		case 'dress-code': {
+			const closesChapter = closesLocationChapter(pageContext, renderPlan, index);
+			return withRenderMetadata(
+				renderDressCode(
+					pageContext,
+					closesChapter,
+					closesChapter ? findNextSectionLink(renderPlan, index) : undefined,
+				),
+				metadata,
+				motion,
+			);
+		}
 
 		case 'section': {
+			const handsOverChapter = closesLocationChapter(pageContext, renderPlan, index + 1);
 			const nextSectionLink =
-				block.section === 'location' ? findNextSectionLink(renderPlan, index) : undefined;
+				block.section === 'location' && !handsOverChapter
+					? findNextSectionLink(renderPlan, index)
+					: undefined;
 
 			return withRenderMetadata(
-				renderSection(pageContext, block.section, nextSectionLink),
+				renderSection(pageContext, block.section, nextSectionLink, handsOverChapter),
 				metadata,
 				motion,
 			);
 		}
 	}
+}
+
+/**
+ * The dress code notes were drawn as the end of the location chapter: when their section directly
+ * follows the location, the chapter's next-section cue and star footnote close it from there. The card list was
+ * always a section of its own, so the cue stays in the location.
+ */
+function closesLocationChapter(
+	pageContext: InvitationPageContext,
+	renderPlan: InvitationRenderPlanItem[],
+	dressCodeIndex: number,
+): boolean {
+	const dressCode = renderPlan[dressCodeIndex];
+	const previous = renderPlan[dressCodeIndex - 1];
+	return (
+		dressCode?.type === 'dress-code' &&
+		previous?.type === 'section' &&
+		previous.section === 'location' &&
+		pageContext.viewModel.sections.location?.indicationsLayout !== 'list'
+	);
 }
 
 function isLockedRsvpDescriptor(descriptor: DescriptorData): boolean {

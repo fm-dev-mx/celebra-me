@@ -456,6 +456,7 @@ $yireh-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 	.invitation-section-wrapper:is(
 		[data-section-kind='location'],
+		[data-section-kind='dress-code'],
 		[data-section-kind='family'],
 		[data-section-kind='itinerary'],
 		[data-section-kind='gallery'],
@@ -494,6 +495,7 @@ $yireh-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 	.invitation-section-wrapper:is(
 		[data-section-kind='location'],
+		[data-section-kind='dress-code'],
 		[data-section-kind='gallery'],
 		[data-section-kind='personalized-access'],
 		[data-section-kind='rsvp']

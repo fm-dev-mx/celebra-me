@@ -18,6 +18,7 @@ import {
 	getExternalWorktreeRoot,
 	gitInspectionEnv,
 	RETIRED_LANE_SEGMENTS,
+	TASK_LANE_AGENTS,
 	WORKTREE_LANES,
 	type WorktreeLaneDefinition,
 } from '../shared/worktree-lane';
@@ -365,6 +366,8 @@ export function checkSweep(
 	const laneSegments = new Set<string>([
 		...WORKTREE_LANES.flatMap((lane) => lane.segment ?? []),
 		...RETIRED_LANE_SEGMENTS,
+		// Each agent folder holds its task and review lanes (<agent>/T<n>-<slug>).
+		...TASK_LANE_AGENTS,
 	]);
 	for (const name of deps.listDirs(externalRoot).sort()) {
 		if (laneSegments.has(name)) continue;

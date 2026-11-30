@@ -166,19 +166,43 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 		});
 
 		const descriptors = buildInvitationSectionRenderDescriptors(pageContext);
-		const locationDescriptor = descriptors.find(
-			(descriptor) => descriptor.component === 'location',
-		);
+		const propsOf = (component: string) =>
+			descriptors.find((descriptor) => descriptor.component === component)?.props as {
+				nextSectionLink?: { href: string; label?: string };
+			};
 
-		expect(locationDescriptor).toMatchObject({
-			component: 'location',
-			props: {
-				nextSectionLink: {
-					href: '#itinerary',
-					label: 'Itinerario',
+		// The dress code notes close the location chapter, so the cue moves under them.
+		expect(propsOf('location').nextSectionLink).toBeUndefined();
+		expect(propsOf('dress-code').nextSectionLink?.href).toMatch(/^#/);
+		expect(propsOf('dress-code').nextSectionLink?.href).not.toBe('#codigo-vestimenta');
+	});
+
+	it('keeps the cue in the location when the dress code is a card list', () => {
+		const fixture = loadFixture('tests/fixtures/content/xv-jewelry-box.json');
+		const eventEntry = {
+			id: 'event-demos/xv/demo-xv-jewelry-box',
+			data: {
+				...fixture,
+				location: {
+					...fixture.location,
+					presentationOptions: {
+						...fixture.location.presentationOptions,
+						indicationsLayout: 'list',
+					},
 				},
 			},
-		});
+		} as Parameters<typeof prepareInvitationPageContext>[0]['eventEntry'];
+
+		const descriptors = buildInvitationSectionRenderDescriptors(
+			prepareInvitationPageContext({ eventEntry }),
+		);
+		const propsOf = (component: string) =>
+			descriptors.find((descriptor) => descriptor.component === component)?.props as {
+				nextSectionLink?: { href: string };
+			};
+
+		expect(propsOf('location').nextSectionLink?.href).toMatch(/^#/);
+		expect(propsOf('dress-code').nextSectionLink).toBeUndefined();
 	});
 
 	it('omits the location next-section cue when an interlude is the next visual plane', () => {
@@ -187,6 +211,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			id: 'event-demos/xv/demo-xv-jewelry-box',
 			data: {
 				...fixture,
+				location: { ...fixture.location, indications: [] },
 				interludes: [
 					...fixture.interludes,
 					{
@@ -414,6 +439,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			'family',
 			'interlude',
 			'location',
+			'dress-code',
 			'itinerary',
 			'gallery',
 			'interlude',

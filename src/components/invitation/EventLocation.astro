@@ -4,24 +4,20 @@ import SplitWords from '@/components/invitation/SplitWords.astro';
   EventLocation Component
   Displays modern, interactive cards for the event venues.
  */
-import '@/styles/invitation/_event-location.scss';
 import VenueCard from '@/components/invitation/components/VenueCard.astro';
 import VenueProgramEntry from '@/components/invitation/components/VenueProgramEntry.astro';
 import VenueStarStop from '@/components/invitation/components/VenueStarStop.astro';
 import ScrollScene from '@/components/invitation/ScrollScene.astro';
 import { formatVenueDateForDisplay } from '@/lib/invitation/venue-datetime';
-import { groupVenues, type GroupedVenue } from '@/lib/invitation/location-helper';
+import { groupVenues, hasRouteScene, type GroupedVenue } from '@/lib/invitation/location-helper';
 import Icon from '@/components/common/icons/Icon.astro';
 import SectionNavButton from '@/components/invitation/components/SectionNavButton.astro';
-import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
 import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
 import { buildVenueCalendarLinks } from '@/lib/calendar/venue-calendar-links';
 
 import type { ImageAsset } from '@/lib/assets/asset-registry';
-import type { Indication, VenueEntry } from '@/lib/adapters/types';
+import type { VenueEntry } from '@/lib/adapters/types';
 import type {
-	LocationIndicationsLayout,
-	LocationIndicationsStyle,
 	LocationMapStyle,
 	LocationPresentation,
 	LocationScene,
@@ -35,15 +31,11 @@ interface Props {
 	lockedMessage?: string;
 	lockedCtaLabel?: string;
 	venues: VenueEntry[];
-	indications?: Indication[];
 	variant: LocationVariant;
 	mapStyle: LocationMapStyle;
 	presentation?: LocationPresentation;
 	showFlourishes?: boolean;
 	showNavigationButtons?: boolean;
-	indicationsStyle?: LocationIndicationsStyle;
-	indicationsHeading?: string;
-	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
 	/** Pinned scroll scene over the program; see LocationPresentationOptions.scene. */
 	scene?: LocationScene;
@@ -60,8 +52,6 @@ interface Props {
 	introLede?: string;
 	/** Decorative cutout printed after the intro. */
 	ornament?: ImageAsset;
-	/** Reference picture a button on the indications enclosure opens full screen. */
-	indicationsReference?: { image: ImageAsset; label: string; note?: string };
 }
 
 const {
@@ -70,15 +60,11 @@ const {
 	lockedMessage = 'Los detalles del lugar se mostrarán después de confirmar asistencia.',
 	lockedCtaLabel = 'Confirmar asistencia',
 	venues: venueEntries,
-	indications,
 	variant,
 	mapStyle,
 	presentation,
 	showFlourishes = true,
 	showNavigationButtons = true,
-	indicationsStyle = 'list',
-	indicationsHeading,
-	indicationsLayout = 'list',
 	showCalendarLinks = false,
 	scene,
 	venueCard,
@@ -89,14 +75,7 @@ const {
 	introHeading,
 	introLede,
 	ornament,
-	indicationsReference,
 } = Astro.props;
-
-const referenceImage = indicationsReference?.image.src;
-const referenceSize =
-	referenceImage && typeof referenceImage !== 'string'
-		? { width: referenceImage.width, height: referenceImage.height }
-		: {};
 
 const displayVenues = groupVenues(venueEntries);
 
@@ -106,16 +85,13 @@ const calendarFor = (venue: GroupedVenue) =>
 	showCalendarLinks && calendarEventTitle
 		? buildVenueCalendarLinks(venue, { eventTitle: calendarEventTitle, timeZone: eventTimeZone })
 		: null;
-const isIndicationsBand = indicationsLayout === 'band';
-// Enclosure: the indications become a small details card of the suite, without icons.
-const isIndicationsEnclosure = indicationsLayout === 'enclosure';
 // The printed program owns its rhythm; pinned routes also guide guests to the next chapter.
 const isProgramSheet = variant === 'program-sheet' || variant === 'pinned-program';
 // Star route: editorial rows on a starred line; its notes are light and the lede becomes a footnote.
 const isStarRoute = variant === 'star-route';
 const headerLede = isStarRoute ? undefined : introLede;
 // A route scene pins the intro and the program together; it needs two stops to travel.
-const isRouteScene = scene !== undefined && isProgramSheet && !isLocked && displayVenues.length >= 2;
+const isRouteScene = hasRouteScene({ scene, variant, isLocked, venues: venueEntries });
 const isButterflyRoute = isRouteScene && scene === 'butterfly-route';
 const isMirrorBallRoute = isRouteScene && scene === 'mirror-ball-route';
 // The mirror ball does not pin: its stops stand one below the other on a lit dance floor, so the
@@ -247,100 +223,6 @@ const venueType = (venue: GroupedVenue) =>
 		</p>
 	)}
 	</SceneWrapper>
-	{indications && indications.length > 0 && isStarRoute && (
-		<div class="event-location__star-notes" data-reveal-item>
-			{indicationsHeading && <h2 class="event-location__star-notes-heading">{indicationsHeading}</h2>}
-			<ul class="event-location__star-notes-list">
-				{indications.map((indication) => {
-					const isReserved = indication.styleVariant === 'reserved';
-					return (
-						<li class:list={['event-location__star-note', { 'event-location__star-note--reserved': isReserved }]}>
-							<span class="event-location__star-note-mark" aria-hidden="true"></span>
-							<span class="event-location__star-note-copy">
-								{indication.title && <span class="event-location__star-note-title">{indication.title}</span>}
-								<span class="event-location__star-note-text" set:html={sanitizeIndicationHtml(indication.text)} />
-							</span>
-						</li>
-					);
-				})}
-			</ul>
-		</div>
-	)}
-	{indications && indications.length > 0 && !isStarRoute && isIndicationsEnclosure && (
-		<div class="event-location__indications-container" data-indications-layout="enclosure">
-			<div class="event-location__enclosure" data-reveal-role="item">
-				{indicationsHeading && <h2 class="event-location__indications-heading">{indicationsHeading}</h2>}
-				{indications.map((indication, index) => {
-					const isReserved = indication.styleVariant === 'reserved';
-					return (
-						<div class={`event-location__enclosure-note ${isReserved ? 'event-location__enclosure-note--reserved' : ''}`}>
-							{isReserved && <span class="event-location__enclosure-swatch" aria-hidden="true"></span>}
-							<div class="event-location__enclosure-copy">
-								{indication.title && <p class="event-location__enclosure-title">{indication.title}</p>}
-								<p class="event-location__enclosure-text" set:html={sanitizeIndicationHtml(indication.text)} />
-							</div>
-							{index === 0 && indicationsReference && (
-								<button
-									type="button"
-									class="event-location__reference-trigger"
-									aria-haspopup="dialog"
-									aria-controls="event-location-reference"
-									data-location-reference-open
-								>
-									{indicationsReference.label}
-								</button>
-							)}
-						</div>
-					);
-				})}
-			</div>
-		</div>
-	)}
-	{indications && indications.length > 0 && !isStarRoute && !isIndicationsEnclosure && (
-		<div class="event-location__indications-container" data-indications-layout={indicationsLayout}>
-			{!isIndicationsBand && <div class="event-location__divider" aria-hidden="true"></div>}
-			{indicationsHeading && (isIndicationsBand ? (
-				<h2 class="event-location__indications-heading">{indicationsHeading}</h2>
-			) : (
-				<p class="event-location__indications-heading">{indicationsHeading}</p>
-			))}
-			<div class="event-location__indications" data-indications-style={indicationsStyle}>
-				{indications.map((indication, index) => {
-					const isReserved = indication.styleVariant === 'reserved';
-					const editorialNoteTitle = indication.title;
-					return (
-						<>
-						{isIndicationsBand && index === 1 && (
-							<div class="event-location__divider" aria-hidden="true"></div>
-						)}
-						<div class={`event-location__indication-item ${isReserved ? 'event-location__indication-item--reserved' : ''}`}>
-							<div class="event-location__indication-icon">
-								<Icon name={indication.iconName} size={24} />
-							</div>
-							<div class="event-location__indication-copy">
-								{editorialNoteTitle && (
-									<p class="event-location__indication-title">
-										{!isIndicationsBand && (
-											<span class="event-location__indication-number">
-												{String(index + 1).padStart(2, '0')}
-											</span>
-										)}
-										<span class="event-location__indication-label">{editorialNoteTitle}</span>
-									</p>
-								)}
-								<p
-									class="event-location__indication-text"
-									set:html={sanitizeIndicationHtml(indication.text)}
-								/>
-							</div>
-						</div>
-						</>
-					);
-				})}
-			</div>
-		</div>
-	)}
-
 	{isStarRoute && introLede && <p class="event-location__footnote">{introLede}</p>}
 
 	{nextSectionLink && (!isProgramSheet || isRouteScene) && (
@@ -352,31 +234,6 @@ const venueType = (venue: GroupedVenue) =>
 			/>
 		</div>
 	)}
-
-	{indicationsReference && isIndicationsEnclosure && !isStarRoute && (
-		<dialog
-			id="event-location-reference"
-			class="event-location__reference-dialog"
-			aria-label={indicationsReference.label}
-		>
-			<figure class="event-location__reference-figure">
-				<img
-					class="event-location__reference-image"
-					src={plainImgSrc(indicationsReference.image.src)}
-					alt={indicationsReference.image.alt}
-					loading="lazy"
-					decoding="async"
-					{...referenceSize}
-				/>
-				{indicationsReference.note && (
-					<figcaption class="event-location__reference-note">{indicationsReference.note}</figcaption>
-				)}
-			</figure>
-			<button type="button" class="event-location__reference-close" data-location-reference-close>
-				Cerrar
-			</button>
-		</dialog>
-	)}
 </section>
 <script>
 	import { initCopyButtons, revealIOSOnly } from '@/utils/ui';
@@ -387,22 +244,6 @@ const venueType = (venue: GroupedVenue) =>
 		initCopyButtons('.copy-button', 'data-address');
 		revealIOSOnly('[data-apple-link]');
 		initCalendarMenus();
-		initReferenceDialog();
-	}
-
-	// The reference picture opens in a native modal <dialog>: Escape closes it and focus returns
-	// to the button. A press on the backdrop or on the close button closes it too.
-	function initReferenceDialog() {
-		document.querySelectorAll<HTMLElement>('[data-location-reference-open]').forEach((trigger) => {
-			const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
-			if (!(dialog instanceof HTMLDialogElement)) return;
-			trigger.addEventListener('click', () => dialog.showModal());
-			dialog.addEventListener('click', (event) => {
-				const target = event.target;
-				if (!(target instanceof Element)) return;
-				if (target === dialog || target.closest('[data-location-reference-close]')) dialog.close();
-			});
-		});
 	}
 
 	// The calendar menu is a native <details> (it works without JavaScript), which only closes

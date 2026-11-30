@@ -9,9 +9,7 @@ import {
 	URGENT_WINDOW_DAYS,
 	type FollowUpOrder,
 } from '@/lib/commercial/order-follow-up';
-
-const money = (value: number) =>
-	new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
+import { formatMxn as money } from '@/lib/shared/dashboard-format';
 
 function whenLabel(eventDate: string, today: string) {
 	const days = daysUntil(eventDate, today);

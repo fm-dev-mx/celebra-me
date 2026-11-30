@@ -31,6 +31,9 @@ const allowedHydratedComponents = new Set([
 	// Owner order entry uses the browser-safe dashboard API client for customer, order,
 	// first-payment and private form-link requests. No runtime server imports.
 	'OrdersWorkspace',
+	// Quick sale registry: create, pay, edit, cancel and mark-test through the browser-safe
+	// dashboard API client; imports only catalog prices, labels and pure summary helpers.
+	'QuickSaleWorkspace',
 	'CapiOutboxPanel',
 	// Lead records: search and stage changes through the browser-safe dashboard API client;
 	// imports only labels, zod schemas and types. No server-only modules.

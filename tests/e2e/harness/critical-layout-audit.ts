@@ -17,6 +17,7 @@ export const CRITICAL_TEXT_SELECTORS: readonly string[] = Object.freeze([
 	'.rsvp__title',
 	'.event-location__heading',
 	'.event-location__indications-heading',
+	'.dress-code__heading',
 	'.access-card__title',
 ]);
 

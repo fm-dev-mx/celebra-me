@@ -9,7 +9,7 @@
  * Usage:
  *   pnpm env:check                      # compare this checkout's files with their templates
  *   pnpm env:check -- --runtime local   # validate the runtime files this lane needs (or preview)
- *   pnpm env:sync -- --target f09-docs --purpose local          # dry run
+ *   pnpm env:sync -- --target claude/T12-slug --purpose local          # dry run
  *   pnpm env:sync -- --target f11-preview --purpose preview --apply
  *   pnpm env:audit                      # templates vs code: unread, undocumented, stale names
  */
@@ -29,7 +29,14 @@ import {
 } from 'node:fs';
 import { basename, extname, join, relative, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
-import { findRepoRoot, gitInspectionEnv, listExpectedLanePaths } from '../shared/worktree-lane';
+import {
+	findRepoRoot,
+	getExternalWorktreeRoot,
+	getWorktreeDevServerPort,
+	gitInspectionEnv,
+	isTaskLaneId,
+	listExpectedLanePaths,
+} from '../shared/worktree-lane';
 import { assertRuntimeSupabaseIdentity } from '../shared/celebra-runtime-env';
 
 export interface EnvFileSpec {
@@ -418,11 +425,26 @@ function syncEntry(repoRoot: string, target: string, spec: EnvFileSpec): SyncEnt
 }
 
 /** Plans are transient, contain secrets and must never be serialized or persisted. */
+/** Task and review lanes are not listed in carriles.json; their folder follows from the id. */
+function taskLaneEntry(repoRoot: string, id: string) {
+	if (!isTaskLaneId(id)) return null;
+	return {
+		id,
+		key: null,
+		displayName: id,
+		runtimeDefault: 'local' as const,
+		port: getWorktreeDevServerPort(id),
+		path: resolve(getExternalWorktreeRoot(repoRoot), id),
+	};
+}
+
 function prepareSync(repoRoot: string, options: SyncOptions): SyncEntry[] {
 	const lanes = listExpectedLanePaths(repoRoot);
 	// Validate every id before inspecting any destination.
 	const selected = [...new Set(options.targets)].map((id) => {
-		const lane = lanes.find((entry) => entry.id === id && entry.id !== 'integration');
+		const lane =
+			lanes.find((entry) => entry.id === id && entry.id !== 'integration') ??
+			taskLaneEntry(repoRoot, id);
 		if (!lane)
 			throw new EnvSyncError('Destination must be an explicitly named external lane id.');
 		return lane;

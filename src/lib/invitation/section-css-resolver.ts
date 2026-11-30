@@ -4,6 +4,7 @@ import {
 	buildInvitationProfileUrlMap,
 	buildSectionBundleUrlMap,
 	buildInvitationFeatureUrlMap,
+	SECTION_CONTENT_FEATURE,
 	resolveInvitationCssLoadPlan as resolveInvitationCssLoadPlanFromMaps,
 	type InvitationCssLoadItem,
 	type InvitationCssResolverInput,
@@ -40,6 +41,11 @@ const sectionVariantUrlMap = buildSectionUrlMap(sectionVariantModules);
 const sectionBundleUrlMap = buildSectionBundleUrlMap(sectionBundleModules);
 const invitationProfileUrlMap = buildInvitationProfileUrlMap(invitationProfileModules);
 const invitationFeatureUrlMap = buildInvitationFeatureUrlMap(invitationFeatureModules);
+
+// Section components no longer import their styles; without this sheet every section renders bare.
+if (!invitationFeatureUrlMap[SECTION_CONTENT_FEATURE]) {
+	throw new Error(`Missing invitation feature stylesheet: ${SECTION_CONTENT_FEATURE}`);
+}
 
 if (import.meta.env.DEV) {
 	const map = new Map(Object.entries(sectionBundleUrlMap));

@@ -31,6 +31,9 @@ git() {
     cat
     return "$LFS_TEST_STATUS"
   fi
+  if [ "$1" = merge-base ] && [ "$2" = --is-ancestor ]; then
+    return 0
+  fi
   if [ "$1" = merge-base ]; then
     case ",$MISSING_REFS," in *",$3,"*) return 1 ;; esac
     printf '%s\\n' "$3"
@@ -105,6 +108,70 @@ shift
 			expect(result.error).toBeUndefined();
 			expect(result.status).toBe(0);
 			expect(result.stdout).toContain('PENDING:2');
+		} finally {
+			cleanupFixture(directory);
+		}
+	});
+	it('skips develop history merged into an already pushed task branch', () => {
+		const directory = mkdtempSync(resolve(tmpdir(), 'pre-push-update-'));
+		try {
+			initGitRepo(directory, 'Range Fixture', 'range@example.invalid');
+			const git = (...args: string[]) =>
+				execFileSync('git', args, { cwd: directory, encoding: 'utf8' }).trim();
+			const commit = (index: number) => {
+				writeFileSync(
+					resolve(directory, `fixture-${index}.txt`),
+					`${index}
+`,
+				);
+				git('add', '.');
+				git('commit', '-m', `test(range): verify fixture revision ${index}`);
+				return git('rev-parse', 'HEAD');
+			};
+			const root = commit(0);
+			git('update-ref', 'refs/remotes/origin/main', root);
+			git('checkout', '-q', '-b', 'task');
+			const pushed = commit(1);
+			git('checkout', '-q', '-b', 'trunk', root);
+			commit(2);
+			const develop = commit(3);
+			git('update-ref', 'refs/remotes/origin/develop', develop);
+			git('checkout', '-q', 'task');
+			git('merge', '-q', '--no-edit', '-m', 'chore(git): merge develop into task', 'trunk');
+			const head = commit(4);
+			const push = (remoteSha: string) =>
+				spawnSync(
+					shell,
+					[
+						'-c',
+						`
+git() { if [ "$1" = lfs ]; then cat >/dev/null; else command git "$@"; fi; }
+node() { printf 'PENDING:'; command git rev-list --count "$2..$3"; }
+hook=$1
+shift
+. "$hook"
+`,
+						'test',
+						hook,
+						'origin',
+					],
+					{
+						cwd: directory,
+						encoding: 'utf8',
+						timeout: 10000,
+						input: `refs/heads/task ${head} refs/heads/task ${remoteSha}
+`,
+					},
+				);
+			const merged = push(pushed);
+			expect(merged.status).toBe(0);
+			// Branch commits after develop's merge-base: the pushed one, the merge and the new one.
+			expect(merged.stdout).toContain('PENDING:3');
+			git('update-ref', 'refs/remotes/origin/develop', root);
+			const unmerged = push(pushed);
+			expect(unmerged.status).toBe(0);
+			// Develop's merge-base is older than the pushed head, so the pushed head stays the base.
+			expect(unmerged.stdout).toContain('PENDING:4');
 		} finally {
 			cleanupFixture(directory);
 		}

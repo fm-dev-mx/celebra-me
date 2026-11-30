@@ -35,6 +35,21 @@ do
     fi
   else
     BASE_SHA=$(git merge-base "$local_sha" "$remote_sha")
+    # A task branch that merged develop since its last push carries develop's commits, which were
+    # validated when they reached develop. Start where Repository CI does, at the develop
+    # merge-base, whenever the previously pushed head does not already contain that point.
+    case "$remote_ref" in
+      refs/heads/main|refs/heads/develop) ;;
+      refs/heads/*)
+        if [ "$1" = "origin" ]; then
+          DEVELOP_BASE=$(git merge-base "$local_sha" origin/develop 2>/dev/null || true)
+          if [ -n "$DEVELOP_BASE" ] && [ -n "$BASE_SHA" ] && \
+            ! git merge-base --is-ancestor "$DEVELOP_BASE" "$BASE_SHA" 2>/dev/null; then
+            BASE_SHA="$DEVELOP_BASE"
+          fi
+        fi
+        ;;
+    esac
   fi
 
   if [ -n "$BASE_SHA" ]; then

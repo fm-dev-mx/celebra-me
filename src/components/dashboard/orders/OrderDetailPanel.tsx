@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dashboardApi } from '@/lib/dashboard/api-client';
 import type { SalesOrder, SalesOrderPayment } from '@/lib/commercial/orders.repository';
 import type { OrderStageProgress } from '@/lib/commercial/order-stages';
+import { formatMxn as money, todayInDashboardZone as today } from '@/lib/shared/dashboard-format';
 
 interface OrderDetail {
 	order: SalesOrder;
@@ -10,9 +11,6 @@ interface OrderDetail {
 }
 
 const API = '/api/dashboard/commercial/orders';
-const money = (value: number) =>
-	new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mazatlan' });
 const dayLabel = (iso: string) =>
 	new Date(iso).toLocaleDateString('es-MX', {
 		timeZone: 'America/Mazatlan',
