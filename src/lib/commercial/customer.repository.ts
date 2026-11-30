@@ -332,7 +332,7 @@ export async function listCustomersWithConfirmedSales(): Promise<CommercialCusto
 	]);
 
 	const excludedOrders = new Set(
-		classifications.filter((c) => c.record_type === 'order').map((c) => c.record_id),
+		classifications.filter((c) => c.record_type === 'sales_order').map((c) => c.record_id),
 	);
 	const excludedCustomers = new Set(
 		classifications.filter((c) => c.record_type === 'customer').map((c) => c.record_id),
