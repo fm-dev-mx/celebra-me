@@ -28,7 +28,15 @@ marked paid. Includes one database migration (`20261129120000_quick_sale_registr
 - Invitations: the dress code renders only as a standalone section (#1153), and below-fold section
   CSS loads from a deferred sheet (#1147).
 - Governance: task and review lanes replace the numbered lanes (#1154).
-- Tests: the Preview content probe maps the dress code section kind (#1158).
+- Dashboard: MXN and today formatters are shared instead of copied per component (#1157).
+- Tests: the Preview content probe maps the dress code section kind (#1158) and mirrors the dress
+  code placement in the public section order (#1165).
+
+### Dependencies
+
+- React and React DOM with `@types/react` (#1164), `@supabase/supabase-js` 2.119.2 (#1162), wrangler
+  4.166.0 (#1159), `@axe-core/playwright` 4.14.0 (#1163) and the tooling group (#1160).
+- Back-merge of v0.78.1 from main (#1152).
 
 ## [0.78.1] - 2026-11-27
 
