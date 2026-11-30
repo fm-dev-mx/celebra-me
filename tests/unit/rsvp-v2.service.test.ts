@@ -9,7 +9,7 @@ import {
 import {
 	RSVP_SUBMIT_BY_INVITE_MUTATION_RPCS,
 	RSVP_SUBMIT_BY_INVITE_SERVICE_LOOKUPS,
-} from '@/lib/rsvp/rsvp-operation-contract';
+} from '../helpers/rsvp-operation-contract';
 import { assertObservedOperationCount } from '@/lib/invitation/delivery-contract';
 import { isEventInvitationUnavailable } from '@/lib/invitation/access/invitation-access.repository';
 import type { EventRecord, GuestInvitationRecord } from '@/interfaces/rsvp/domain.interface';
