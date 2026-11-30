@@ -66,7 +66,8 @@ for (const { entry, viewports } of selectContentProbeCases(
 					? entry.kind === 'demo'
 						? ['personalized-access']
 						: []
-					: [kind]),
+					: // The dress-code component renders the dressCode content section.
+						[kind === 'dressCode' ? 'dress-code' : kind]),
 				...(content.interludes ?? [])
 					.filter(
 						(interlude: { afterSection: string }) => interlude.afterSection === kind,
