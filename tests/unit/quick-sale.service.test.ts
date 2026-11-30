@@ -382,14 +382,16 @@ describe('updateQuickSale', () => {
 		await expectApiError(updateQuickSale(ORDER_ID, { chargedAmount: 1400 }), 409);
 	});
 
-	it('settles or reopens a paid past sale by its new price', async () => {
+	it('settles a partly paid past sale whose price drops to what was paid', async () => {
 		rest.mockResolvedValueOnce([
 			editableRow({ status: 'deposit_paid', amount_paid: 1000, is_past_sale: true }),
 		] as never);
 		await updateQuickSale(ORDER_ID, { chargedAmount: 1000 });
 		expect(lastPatchBody()).toMatchObject({ total_amount: 1000, status: 'paid' });
+		expect(lastPatchBody()).toHaveProperty('paid_at');
+	});
 
-		rest.mockReset();
+	it('refuses to reopen a settled sale by raising its price', async () => {
 		rest.mockResolvedValueOnce([
 			editableRow({
 				status: 'paid',
@@ -398,8 +400,7 @@ describe('updateQuickSale', () => {
 				is_past_sale: true,
 			}),
 		] as never);
-		await updateQuickSale(ORDER_ID, { chargedAmount: 1500 });
-		expect(lastPatchBody()).toMatchObject({ total_amount: 1500, status: 'deposit_paid' });
+		await expectApiError(updateQuickSale(ORDER_ID, { chargedAmount: 1500 }), 409);
 	});
 
 	it('leaves the status alone when an unpaid sale changes price', async () => {

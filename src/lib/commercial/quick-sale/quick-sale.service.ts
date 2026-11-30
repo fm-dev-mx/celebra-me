@@ -414,6 +414,14 @@ function priceChangeColumns(
 	if (charged < paid) {
 		throw new ApiError(400, 'bad_request', 'El precio no puede ser menor a lo ya pagado.');
 	}
+	// A settled sale already has its settlement payment; reopening it would need a second one.
+	if (order.status === 'paid' && charged > paid) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'Esta venta ya está liquidada. Para subir su precio, cancélela y regístrela de nuevo.',
+		);
+	}
 	if (charged <= 0 && !order.is_past_sale) {
 		throw new ApiError(400, 'bad_request', 'Escriba el precio cobrado.');
 	}
@@ -424,8 +432,11 @@ function priceChangeColumns(
 		total_amount: pricing.chargedAmount,
 		discount_amount: pricing.discountAmount,
 	};
-	// A paid past sale whose price changes is settled or still owes, by the new price.
-	if (paid > 0) columns.status = paid >= pricing.chargedAmount ? 'paid' : 'deposit_paid';
+	// A partly paid past sale whose price drops to what was paid becomes settled.
+	if (order.status === 'deposit_paid' && paid >= pricing.chargedAmount) {
+		columns.status = 'paid';
+		columns.paid_at = new Date().toISOString();
+	}
 	return columns;
 }
 
