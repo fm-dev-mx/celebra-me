@@ -17,10 +17,9 @@ import {
 	EVENT_TYPE_LABELS,
 	labelCommercialEventType,
 } from '@/lib/tracking/commercial-presentation';
+import { formatMxn as money } from '@/lib/shared/dashboard-format';
 
 const API = '/api/dashboard/commercial';
-const money = (value: number) =>
-	new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value);
 const dateTime = new Intl.DateTimeFormat('es-MX', {
 	timeZone: 'America/Mazatlan',
 	day: 'numeric',
