@@ -192,19 +192,23 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 										<stop offset="1" stop-color="rgb(230 201 131)" />
 									</linearGradient>
 								</defs>
-								<g fill="none" stroke={ref('crown')} stroke-linejoin="round" stroke-linecap="round">
-									<path d="M18 58 L12 28 L38 44 L64 22 L90 44 L116 28 L110 58 Z" stroke-width="3" />
-									<path d="M18 58 H110" stroke-width="5" />
-									<path d="M64 22 V 16" stroke-width="2" />
-									<path d="M64 17 C 60 17, 57 15, 56 12 M64 17 C 68 17, 71 15, 72 12" stroke-width="1.6" />
-								</g>
+								<path
+									fill={ref('crown')}
+									d="M18 50 L11 24 L36 39 L64 18 L92 39 L117 24 L110 50 Z"
+								/>
+								<path class="kp__crown-edge" d="M18 50 L11 24 L36 39 L64 18 L92 39 L117 24 L110 50 Z" />
+								<rect fill={ref('crown')} x="14" y="49" width="100" height="11" rx="2.5" />
+								<rect class="kp__crown-edge" x="14" y="49" width="100" height="11" rx="2.5" />
 								<g fill={ref('crown')}>
-									<circle cx="12" cy="26" r="4" />
-									<circle cx="116" cy="26" r="4" />
-									<circle cx="38" cy="52" r="2.4" />
-									<circle cx="90" cy="52" r="2.4" />
-									<circle cx="64" cy="51" r="3.2" />
+									<circle cx="11" cy="22" r="4.5" />
+									<circle cx="117" cy="22" r="4.5" />
+									<circle cx="36" cy="37" r="2.6" />
+									<circle cx="92" cy="37" r="2.6" />
 								</g>
+								<ellipse class="kp__crown-gem" cx="38" cy="54.5" rx="4" ry="3" />
+								<ellipse class="kp__crown-gem" cx="90" cy="54.5" rx="4" ry="3" />
+								<path class="kp__crown-gem" d="M64 49.5 L69 54.5 L64 59.5 L59 54.5 Z" />
+								<path class="kp__crown-gem" d="M64 30 L67.5 35 L64 40 L60.5 35 Z" />
 								<path
 									class="kp__bud"
 									d="M64 16 C 58 15, 55 10, 57 5 C 59 1, 63 0, 64 2 C 65 0, 69 1, 71 5 C 73 10, 70 15, 64 16 Z"
@@ -403,9 +407,9 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 							<svg class="kp__seal" viewBox="0 0 150 150" aria-hidden="true">
 								<defs>
 									<radialGradient id={id('wax')} cx=".4" cy=".35" r=".75">
-										<stop offset="0" stop-color="rgb(168 52 79)" />
-										<stop offset=".55" stop-color="rgb(107 26 45)" />
-										<stop offset="1" stop-color="rgb(62 11 24)" />
+										<stop offset="0" stop-color="rgb(246 228 172)" />
+										<stop offset=".55" stop-color="rgb(196 156 78)" />
+										<stop offset="1" stop-color="rgb(122 88 34)" />
 									</radialGradient>
 								</defs>
 								<path
