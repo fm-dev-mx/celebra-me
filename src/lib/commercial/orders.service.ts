@@ -68,6 +68,10 @@ export interface CreateCommercialSalesOrderInput {
 	applyReferralDiscount?: boolean;
 	applyReferrerCredit?: boolean;
 	eventDate?: string;
+	saleSource?: string;
+	invitationId?: string;
+	/** A past sale whose price nobody remembers is recorded with a zero total. */
+	allowUnknownPrice?: boolean;
 }
 
 export interface MarkCommercialOrderDepositPaidInput {
@@ -282,7 +286,8 @@ export async function createCommercialSalesOrder(
 	input: CreateCommercialSalesOrderInput,
 	options: CommercialOrderServiceOptions = {},
 ): Promise<SalesOrder> {
-	assertPositiveAmount(input.totalAmount, 'Total order amount must be greater than zero.');
+	if (!(input.allowUnknownPrice && input.isPastSale && input.totalAmount === 0))
+		assertPositiveAmount(input.totalAmount, 'Total order amount must be greater than zero.');
 	assertNonNegativeAmount(input.depositAmount, 'Deposit amount cannot be negative.');
 	assertMxnCurrency(input.currency);
 
@@ -296,7 +301,7 @@ export async function createCommercialSalesOrder(
 	const isPastSale = input.isPastSale ?? attribution.isPastSale ?? false;
 	const soldAt = isPastSale
 		? (input.soldAt ?? (input.now ?? new Date()).toISOString())
-		: undefined;
+		: input.soldAt;
 	const { referredByCustomerId, referralCodeUsed } = await resolveReferrer(input, attribution);
 	const pricing = await priceOrder(input, isPastSale, referredByCustomerId);
 
@@ -322,6 +327,8 @@ export async function createCommercialSalesOrder(
 		discountAmount: pricing.discountAmount,
 		referrerCreditRedeemed: pricing.referrerCreditRedeemed,
 		eventDate: input.eventDate,
+		saleSource: input.saleSource,
+		invitationId: input.invitationId,
 	}).catch((error: unknown) => {
 		if (error instanceof Error && error.message.includes('ORDER_IDEMPOTENCY_CONFLICT')) {
 			throw new ApiError(409, 'conflict', ORDER_IDEMPOTENCY_CONFLICT_MESSAGE);

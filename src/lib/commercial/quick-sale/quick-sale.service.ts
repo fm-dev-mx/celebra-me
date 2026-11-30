@@ -1,0 +1,619 @@
+/**
+ * Quick sale registry: one form records a sale (customer, order and first payment) in one step,
+ * optionally linked to an invitation. Server-only.
+ */
+import { ApiError } from '@/lib/rsvp/core/errors';
+import { supabaseRestRequest, SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import {
+	createCommercialSalesOrder,
+	markCommercialOrderDepositPaid,
+	registerCommercialOrderPayment,
+	type CommercialOrderServiceOptions,
+} from '@/lib/commercial/orders.service';
+import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
+import {
+	CUSTOM_PACKAGE_NAME,
+	SALE_SOURCES,
+	findQuickSalePackage,
+	priceQuickSale,
+	type SaleSource,
+} from './sale-sources';
+import { buildSalesSummary, type QuickSaleRecord, type SalesSummary } from './sales-summary';
+
+export interface RegisterQuickSaleInput {
+	invitationId?: string;
+	customerName: string;
+	customerPhone?: string;
+	customerEmail?: string;
+	eventType: string;
+	packageId: string;
+	chargedAmount: number;
+	amountPaid: number;
+	/** `YYYY-MM-DD`. */
+	soldAt: string;
+	saleSource?: SaleSource;
+	isRetroactive: boolean;
+	idempotencyKey: string;
+}
+
+export interface QuickSaleContext {
+	actorId: string;
+	options?: CommercialOrderServiceOptions;
+}
+
+const MEXICO_CITY_DAY = new Intl.DateTimeFormat('en-CA', {
+	timeZone: 'America/Mexico_City',
+	year: 'numeric',
+	month: '2-digit',
+	day: '2-digit',
+});
+
+/** Today's calendar day (`YYYY-MM-DD`) in Mexico City. */
+export function todayInMexicoCity(now: Date = new Date()): string {
+	return MEXICO_CITY_DAY.format(now);
+}
+
+/**
+ * Noon UTC keeps the calendar day in Mexico City whatever the server time zone is. A day after
+ * today is refused, and today never lands later than now.
+ */
+export function saleDateToTimestamp(date: string, now: Date = new Date()): string {
+	if (date > todayInMexicoCity(now)) {
+		throw new ApiError(400, 'bad_request', 'La fecha no puede ser posterior a hoy.');
+	}
+	const noon = new Date(`${date}T12:00:00.000Z`);
+	return (noon > now ? now : noon).toISOString();
+}
+
+function money(value: number): number {
+	return Math.round(value * 100) / 100;
+}
+
+interface OrderKeyRow {
+	id: string;
+	order_number: string;
+	idempotency_key: string | null;
+}
+
+async function findOrderForInvitation(invitationId: string): Promise<OrderKeyRow | null> {
+	const rows = await supabaseRestRequest<OrderKeyRow[]>({
+		pathWithQuery: `sales_orders?invitation_id=eq.${encodeURIComponent(invitationId)}&select=id,order_number,idempotency_key&limit=1`,
+		useServiceRole: true,
+	});
+	return rows[0] ?? null;
+}
+
+async function assertInvitationAvailable(
+	invitationId: string,
+	allowed: { orderId?: string; idempotencyKey?: string },
+): Promise<void> {
+	const invitation = await findInvitationById(invitationId, true);
+	if (!invitation) throw new ApiError(404, 'not_found', 'No se encontró la invitación.');
+	const existing = await findOrderForInvitation(invitationId);
+	if (!existing) return;
+	if (allowed.orderId && existing.id === allowed.orderId) return;
+	if (allowed.idempotencyKey && existing.idempotency_key === allowed.idempotencyKey) return;
+	throw new ApiError(
+		409,
+		'conflict',
+		`Esta invitación ya tiene la venta ${existing.order_number}.`,
+	);
+}
+
+export async function registerQuickSale(
+	input: RegisterQuickSaleInput,
+	context: QuickSaleContext,
+): Promise<{ orderId: string; orderNumber: string }> {
+	const pkg = findQuickSalePackage(input.packageId);
+	if (!pkg) throw new ApiError(400, 'bad_request', 'Elija un paquete.');
+	if (!input.isRetroactive && input.chargedAmount <= 0) {
+		throw new ApiError(400, 'bad_request', 'Escriba el precio cobrado.');
+	}
+	if (input.amountPaid < 0 || input.chargedAmount < 0) {
+		throw new ApiError(400, 'bad_request', 'Los montos no pueden ser negativos.');
+	}
+	if (input.amountPaid > input.chargedAmount) {
+		throw new ApiError(400, 'bad_request', 'Lo pagado no puede ser mayor al precio cobrado.');
+	}
+	const saleSource = input.saleSource ?? 'unknown';
+	if (!SALE_SOURCES.includes(saleSource)) {
+		throw new ApiError(400, 'bad_request', 'Elija el origen de la venta.');
+	}
+
+	if (input.invitationId) {
+		await assertInvitationAvailable(input.invitationId, {
+			idempotencyKey: input.idempotencyKey,
+		});
+	}
+
+	const customerResult = await createCommercialCustomer({
+		displayName: input.customerName,
+		email: input.customerEmail,
+		phone: input.customerPhone,
+		isPastClient: input.isRetroactive || saleSource === 'past_client',
+	});
+	const customer =
+		customerResult.outcome === 'conflict' ? customerResult.matches[0] : customerResult.customer;
+
+	const pricing = priceQuickSale(pkg.id, input.chargedAmount);
+	const soldAt = saleDateToTimestamp(input.soldAt);
+	const order = await createCommercialSalesOrder(
+		{
+			customerId: customer.id,
+			status: 'confirmed',
+			eventType: input.eventType,
+			packageId: pkg.id === 'custom' ? undefined : pkg.id,
+			packageName: pkg.id === 'custom' ? CUSTOM_PACKAGE_NAME : pkg.name,
+			totalAmount: pricing.listAmount,
+			// An explicit discount (even 0) prices the order exactly as charged: no referral
+			// discount or credit is applied on top. A retroactive sale with no known price passes
+			// none, because an explicit discount floors the net total at 1.
+			discountAmount: pricing.listAmount > 0 ? pricing.discountAmount : undefined,
+			createdBy: context.actorId,
+			idempotencyKey: input.idempotencyKey,
+			isPastSale: input.isRetroactive,
+			allowUnknownPrice: input.isRetroactive,
+			soldAt,
+			saleSource,
+			invitationId: input.invitationId,
+		},
+		context.options,
+	).catch((error: unknown) => {
+		// Two requests raced for the same invitation; the unique index let only one through.
+		const message = error instanceof Error ? error.message : '';
+		if (/23505|duplicate key/i.test(message) && message.includes('invitation_id')) {
+			throw new ApiError(409, 'conflict', 'Esta invitación ya tiene una venta.');
+		}
+		throw error;
+	});
+
+	if (input.amountPaid > 0 && order.amountPaid === 0) {
+		await markCommercialOrderDepositPaid(
+			{
+				orderId: order.id,
+				amountPaid: input.amountPaid,
+				paidAt: soldAt,
+				actorId: context.actorId,
+				idempotencyKey: `${input.idempotencyKey}:payment`,
+			},
+			context.options,
+		);
+	}
+
+	return { orderId: order.id, orderNumber: order.orderNumber };
+}
+
+// ---------------------------------------------------------------------------
+// Reads
+// ---------------------------------------------------------------------------
+
+type Embedded<T> = T | T[] | null;
+
+function firstEmbedded<T>(value: Embedded<T> | undefined): T | null {
+	if (Array.isArray(value)) return value[0] ?? null;
+	return value ?? null;
+}
+
+interface QuickSaleRow {
+	id: string;
+	order_number: string;
+	status: string;
+	event_type: string;
+	package_id: string | null;
+	package_name: string | null;
+	total_amount: number | string;
+	discount_amount: number | string | null;
+	amount_paid: number | string | null;
+	refunded_amount: number | string | null;
+	sale_source: SaleSource | null;
+	is_past_sale: boolean | null;
+	sold_at: string | null;
+	confirmed_at: string | null;
+	created_at: string;
+	cancelled_at: string | null;
+	cancel_reason: string | null;
+	invitation_id: string | null;
+	customer_id: string | null;
+	customers?: Embedded<{ display_name: string | null }>;
+	invitations?: Embedded<{ title: string | null }>;
+}
+
+const QUICK_SALE_SELECT = [
+	'id',
+	'order_number',
+	'status',
+	'event_type',
+	'package_id',
+	'package_name',
+	'total_amount',
+	'discount_amount',
+	'amount_paid',
+	'refunded_amount',
+	'sale_source',
+	'is_past_sale',
+	'sold_at',
+	'confirmed_at',
+	'created_at',
+	'cancelled_at',
+	'cancel_reason',
+	'invitation_id',
+	'customer_id',
+	'customers(display_name)',
+	'invitations(title)',
+].join(',');
+
+const PAGE_SIZE = 1000;
+
+/** Reads every row of a PostgREST query, one page at a time. */
+async function readAllPages<T>(pathWithQuery: string): Promise<T[]> {
+	const rows: T[] = [];
+	for (let offset = 0; ; offset += PAGE_SIZE) {
+		const page = await supabaseRestRequest<T[]>({
+			pathWithQuery: `${pathWithQuery}&limit=${PAGE_SIZE}&offset=${offset}`,
+			useServiceRole: true,
+		});
+		rows.push(...page);
+		if (page.length < PAGE_SIZE) return rows;
+	}
+}
+
+/** Ids of orders, and of customers, marked as QA tests. */
+interface TestQaIds {
+	orders: Set<string>;
+	customers: Set<string>;
+}
+
+async function listTestQaIds(): Promise<TestQaIds> {
+	const rows = await readAllPages<{ record_type: string; record_id: string }>(
+		'commercial_record_classifications?record_type=in.(sales_order,customer)&classification=eq.test_qa&revoked_at=is.null&select=record_type,record_id&order=id.asc',
+	);
+	const ids: TestQaIds = { orders: new Set(), customers: new Set() };
+	for (const row of rows) {
+		(row.record_type === 'customer' ? ids.customers : ids.orders).add(row.record_id);
+	}
+	return ids;
+}
+
+function toQuickSaleRecord(row: QuickSaleRow, testIds: TestQaIds): QuickSaleRecord {
+	const discount = Number(row.discount_amount ?? 0);
+	return {
+		id: row.id,
+		orderNumber: row.order_number,
+		status: row.status,
+		customerName: firstEmbedded(row.customers)?.display_name ?? null,
+		eventType: row.event_type,
+		packageId: row.package_id,
+		packageName: row.package_name,
+		totalAmount: money(Number(row.total_amount)),
+		discountAmount: money(discount),
+		amountPaid: money(Number(row.amount_paid ?? 0)),
+		refundedAmount: money(Number(row.refunded_amount ?? 0)),
+		saleSource: row.sale_source,
+		isPastSale: Boolean(row.is_past_sale),
+		isTestQa:
+			testIds.orders.has(row.id) ||
+			(row.customer_id !== null && testIds.customers.has(row.customer_id)),
+		soldAt: row.sold_at,
+		confirmedAt: row.confirmed_at,
+		createdAt: row.created_at,
+		cancelledAt: row.cancelled_at,
+		cancelReason: row.cancel_reason,
+		invitationId: row.invitation_id,
+		invitationTitle: firstEmbedded(row.invitations)?.title ?? null,
+	};
+}
+
+/** Sales that count or were cancelled; drafts, quotes and lost deals are not sales. */
+export async function listQuickSales(): Promise<QuickSaleRecord[]> {
+	const [rows, testIds] = await Promise.all([
+		readAllPages<QuickSaleRow>(
+			`sales_orders?select=${QUICK_SALE_SELECT}&status=in.(confirmed,deposit_paid,paid,cancelled)&order=created_at.desc,id.desc`,
+		),
+		listTestQaIds(),
+	]);
+	return rows.map((row) => toQuickSaleRecord(row, testIds));
+}
+
+export async function getSalesSummary(): Promise<SalesSummary> {
+	return buildSalesSummary(await listQuickSales());
+}
+
+export interface InvitationForSale {
+	id: string;
+	title: string;
+	slug: string | null;
+	eventType: string;
+	clientName: string | null;
+	clientEmail: string | null;
+	clientWhatsapp: string | null;
+	order: { id: string; orderNumber: string } | null;
+}
+
+interface InvitationForSaleRow {
+	id: string;
+	title: string;
+	slug: string | null;
+	event_type: string;
+	client_name: string | null;
+	client_email: string | null;
+	client_whatsapp: string | null;
+	sales_orders?: Embedded<{ id: string; order_number: string }>;
+}
+
+export async function listInvitationsForSale(): Promise<InvitationForSale[]> {
+	const rows = await supabaseRestRequest<InvitationForSaleRow[]>({
+		pathWithQuery:
+			'invitations?select=id,title,slug,event_type,client_name,client_email,client_whatsapp,sales_orders(id,order_number)&kind=eq.client&archived_at=is.null&order=created_at.desc&limit=500',
+		useServiceRole: true,
+	});
+	return rows.map((row) => {
+		const order = firstEmbedded(row.sales_orders);
+		return {
+			id: row.id,
+			title: row.title,
+			slug: row.slug,
+			eventType: row.event_type,
+			clientName: row.client_name,
+			clientEmail: row.client_email,
+			clientWhatsapp: row.client_whatsapp,
+			order: order ? { id: order.id, orderNumber: order.order_number } : null,
+		};
+	});
+}
+
+// ---------------------------------------------------------------------------
+// Changes after the sale
+// ---------------------------------------------------------------------------
+
+interface EditableOrderRow {
+	id: string;
+	status: string;
+	total_amount: number | string;
+	discount_amount: number | string | null;
+	amount_paid: number | string | null;
+	is_past_sale: boolean | null;
+	package_id: string | null;
+}
+
+async function findEditableOrder(orderId: string): Promise<EditableOrderRow> {
+	const rows = await supabaseRestRequest<EditableOrderRow[]>({
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}&select=id,status,total_amount,discount_amount,amount_paid,is_past_sale,package_id&limit=1`,
+		useServiceRole: true,
+	});
+	if (!rows[0]) throw new ApiError(404, 'not_found', 'No se encontró la venta.');
+	return rows[0];
+}
+
+export interface UpdateQuickSaleInput {
+	saleSource?: SaleSource;
+	soldAt?: string;
+	eventType?: string;
+	invitationId?: string | null;
+	packageId?: string;
+	chargedAmount?: number;
+}
+
+/** Columns for a package or price change. A paid sale keeps its price unless it is a past sale. */
+function priceChangeColumns(
+	order: EditableOrderRow,
+	input: Pick<UpdateQuickSaleInput, 'packageId' | 'chargedAmount'>,
+): Record<string, unknown> {
+	const pkg = findQuickSalePackage(input.packageId ?? order.package_id ?? 'custom');
+	if (!pkg) throw new ApiError(400, 'bad_request', 'Elija un paquete.');
+	const currentNet = Number(order.total_amount);
+	const charged = input.chargedAmount ?? currentNet;
+	const paid = Number(order.amount_paid ?? 0);
+	if (charged !== currentNet && paid > 0 && !order.is_past_sale) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'Para cambiar el precio de una venta ya pagada, cancélela y regístrela de nuevo.',
+		);
+	}
+	if (charged < paid) {
+		throw new ApiError(400, 'bad_request', 'El precio no puede ser menor a lo ya pagado.');
+	}
+	// A settled sale already has its settlement payment; reopening it would need a second one.
+	if (order.status === 'paid' && charged > paid) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'Esta venta ya está liquidada. Para subir su precio, cancélela y regístrela de nuevo.',
+		);
+	}
+	if (charged <= 0 && !order.is_past_sale) {
+		throw new ApiError(400, 'bad_request', 'Escriba el precio cobrado.');
+	}
+	const pricing = priceQuickSale(pkg.id, charged);
+	const columns: Record<string, unknown> = {
+		package_id: pkg.id === 'custom' ? null : pkg.id,
+		package_name: pkg.name,
+		total_amount: pricing.chargedAmount,
+		discount_amount: pricing.discountAmount,
+	};
+	// A partly paid past sale whose price drops to what was paid becomes settled.
+	if (order.status === 'deposit_paid' && paid >= pricing.chargedAmount) {
+		columns.status = 'paid';
+		columns.paid_at = new Date().toISOString();
+	}
+	return columns;
+}
+
+export async function updateQuickSale(orderId: string, input: UpdateQuickSaleInput): Promise<void> {
+	const order = await findEditableOrder(orderId);
+	if (order.status === 'cancelled') {
+		throw new ApiError(409, 'conflict', 'Una venta cancelada ya no se puede editar.');
+	}
+	const body: Record<string, unknown> = {};
+	if (input.saleSource !== undefined) body.sale_source = input.saleSource;
+	if (input.soldAt !== undefined) body.sold_at = saleDateToTimestamp(input.soldAt);
+	if (input.eventType !== undefined) body.event_type = input.eventType;
+	if (input.invitationId !== undefined) {
+		if (input.invitationId) await assertInvitationAvailable(input.invitationId, { orderId });
+		body.invitation_id = input.invitationId;
+	}
+	if (input.chargedAmount !== undefined || input.packageId !== undefined) {
+		Object.assign(body, priceChangeColumns(order, input));
+	}
+	if (Object.keys(body).length === 0) return;
+	body.updated_at = new Date().toISOString();
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=minimal',
+		body,
+	});
+}
+
+export async function addQuickSalePayment(
+	orderId: string,
+	input: { amount: number; paidAt: string; idempotencyKey: string },
+	context: QuickSaleContext,
+): Promise<void> {
+	const order = await findEditableOrder(orderId);
+	if (order.status === 'cancelled') {
+		throw new ApiError(409, 'conflict', 'Una venta cancelada no recibe pagos.');
+	}
+	if (input.amount <= 0) throw new ApiError(400, 'bad_request', 'Escriba el monto del pago.');
+	const paidAt = saleDateToTimestamp(input.paidAt);
+	// A retry of a payment already recorded is a no-op; checking the balance first would refuse
+	// it, because the first attempt already counts in amount_paid.
+	const recorded = await supabaseRestRequest<{ order_id: string }[]>({
+		pathWithQuery: `sales_order_payments?idempotency_key=eq.${encodeURIComponent(input.idempotencyKey)}&select=order_id&limit=1`,
+		useServiceRole: true,
+	});
+	if (recorded[0]) {
+		if (recorded[0].order_id === orderId) return;
+		throw new ApiError(409, 'conflict', 'Esta clave de pago ya se usó en otra venta.');
+	}
+	const net = Number(order.total_amount);
+	const paid = Number(order.amount_paid ?? 0);
+	// The database enforces the balance atomically; this only answers early with a clear message.
+	if (paid + input.amount > net) {
+		throw new ApiError(400, 'bad_request', 'El pago rebasa lo que falta por cobrar.');
+	}
+	if (order.status === 'confirmed') {
+		await markCommercialOrderDepositPaid(
+			{
+				orderId,
+				amountPaid: input.amount,
+				paidAt,
+				actorId: context.actorId,
+				idempotencyKey: input.idempotencyKey,
+			},
+			context.options,
+		);
+		return;
+	}
+	await registerCommercialOrderPayment(
+		{
+			orderId,
+			amount: input.amount,
+			paidAt,
+			actorId: context.actorId,
+			idempotencyKey: input.idempotencyKey,
+		},
+		context.options,
+	);
+}
+
+function databaseMessage(error: SupabaseHttpError): string | null {
+	try {
+		const parsed = JSON.parse(error.body) as { message?: unknown };
+		return typeof parsed.message === 'string' ? parsed.message : null;
+	} catch {
+		return null;
+	}
+}
+
+export async function cancelQuickSale(
+	orderId: string,
+	input: { reason: string; refundedAmount: number },
+	context: QuickSaleContext,
+): Promise<{ skippedEvents: number }> {
+	try {
+		const result = await supabaseRestRequest<{ skippedEvents: number }>({
+			pathWithQuery: 'rpc/cancel_commercial_sales_order',
+			method: 'POST',
+			useServiceRole: true,
+			body: {
+				p_order_id: orderId,
+				p_actor_id: context.actorId,
+				p_reason: input.reason,
+				p_refunded_amount: input.refundedAmount,
+			},
+		});
+		return { skippedEvents: result?.skippedEvents ?? 0 };
+	} catch (error) {
+		if (error instanceof SupabaseHttpError && error.code === '22023') {
+			throw new ApiError(
+				400,
+				'bad_request',
+				databaseMessage(error) ?? 'Revise el motivo y el reembolso.',
+			);
+		}
+		if (error instanceof SupabaseHttpError && error.code === 'P0002') {
+			throw new ApiError(404, 'not_found', 'No se encontró la venta.');
+		}
+		throw error;
+	}
+}
+
+/**
+ * Marks an order as a QA test: it leaves the sales summary and its Meta events still in the
+ * outbox are skipped. The CAPI sender also refuses test orders, so a later retry cannot send them.
+ */
+export async function markQuickSaleAsTest(
+	orderId: string,
+	input: { reason: string },
+	context: QuickSaleContext,
+): Promise<{ alreadyMarked: boolean }> {
+	await findEditableOrder(orderId);
+	const existing = await supabaseRestRequest<{ id: string }[]>({
+		pathWithQuery: `commercial_record_classifications?record_type=eq.sales_order&record_id=eq.${encodeURIComponent(orderId)}&classification=eq.test_qa&revoked_at=is.null&select=id&limit=1`,
+		useServiceRole: true,
+	});
+	const alreadyMarked = existing.length > 0;
+	if (!alreadyMarked) {
+		try {
+			await supabaseRestRequest<unknown>({
+				pathWithQuery: 'commercial_record_classifications',
+				method: 'POST',
+				useServiceRole: true,
+				prefer: 'return=minimal',
+				body: {
+					record_type: 'sales_order',
+					record_id: orderId,
+					classification: 'test_qa',
+					reason: input.reason,
+					classified_by: context.actorId,
+				},
+			});
+		} catch (error) {
+			// A concurrent mark already holds the unique slot; the order is marked either way.
+			if (
+				!/duplicate key|unique constraint/i.test(
+					error instanceof Error ? error.message : '',
+				)
+			) {
+				throw error;
+			}
+		}
+	}
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `meta_conversion_events?order_id=eq.${encodeURIComponent(orderId)}&status=in.(pending,failed)`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=minimal',
+		body: {
+			status: 'skipped',
+			last_error_code: 'TEST_QA',
+			last_error_message: 'The order is a QA test and is never sent to Meta.',
+			next_attempt_at: null,
+			updated_at: new Date().toISOString(),
+		},
+	});
+	return { alreadyMarked };
+}

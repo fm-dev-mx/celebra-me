@@ -556,6 +556,66 @@ customer who opts out before the next upload.
 5. **Lista para Meta:** «Descargar lista de clientes para Meta (CSV)» descarga el archivo para
    subirlo a una audiencia personalizada.
 
+### Quick sale registry (`/dashboard/ventas`)
+
+Migration `20261129120000_quick_sale_registry.sql` is additive. It adds nullable `sale_source`,
+`cancelled_at`, `cancelled_by` and `cancel_reason` columns plus `refunded_amount` (default 0) to
+`sales_orders`, and one service-role-only function, `cancel_commercial_sales_order`. Existing orders
+keep a null `sale_source`, which the dashboard reads as «Desconocido». Apply it only through the
+guarded local/Preview workflow; Production is applied by the owner with the release.
+
+The super-admin page `/dashboard/ventas` records one sale in about two minutes, without SQL. Hosts
+are redirected to `/dashboard/invitados`. The API is `/api/dashboard/commercial/quick-sales`
+(`GET ?view=recent|invitations|summary`, `POST` create) and
+`/api/dashboard/commercial/quick-sales/{orderId}` (`PATCH` edit, `POST` with `action` `payment`,
+`cancel` or `mark-test`). Reads need a strong admin session; writes need admin mutation access and
+are rate limited.
+
+`/dashboard/ventas` is the fast entry point; `/dashboard/pedidos` stays the single place to filter
+orders by stage or balance and to see the customer with payments and referrals. The recent-sales
+list links there instead of repeating those views.
+
+| Field         | Rule                                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| Invitation    | Optional. One sale per invitation; a second one is refused with the existing order number.          |
+| Package       | `PACKAGE_CATALOG` in `src/data/promo-campaign.data.ts` (regular $1,899/$2,299/$2,999), or `custom`. |
+| Charged price | `total_amount` is the **net** price. Below the catalog price, the gap is `discount_amount`.         |
+| Promo price   | «Precio promoción» fills `PRICE_TIERS.promo` ($999/$1,399/$1,999), saved as that discount.          |
+| Payment       | Full, partial (amount ≤ price) or none. More payments are added later from the list.                |
+| Sale date     | Mexico City date, never in the future. It decides the month the sale counts for.                    |
+| Origin        | `SALE_SOURCES` in `src/lib/commercial/quick-sale/sale-sources.ts`; required for new sales.          |
+| Retroactive   | «Venta pasada» makes price and origin optional (`unknown`); it is a past sale, never sent.          |
+| Idempotency   | The form keeps its key after a network error, so a retry cannot create the sale twice.              |
+
+**Summary.** `buildSalesSummary` groups sales by Mexico City month: count, revenue, collected money,
+discounts, average ticket (priced sales only) and revenue by origin. Cancelled sales leave revenue
+and are reported apart with their refunds. Orders with an active `test_qa` classification are never
+counted.
+
+**Cancel or refund.** Cancelling needs a reason (3–500 characters) and caps the refund at
+`amount_paid`. It skips the order's Meta events that are still `pending` or `failed`; events already
+`sent` cannot be withdrawn from Meta. Cancelling twice is a no-op. A cancelled sale cannot be
+edited, and the price of a paid sale (other than a past sale) cannot change: cancel it and record it
+again.
+
+**Mark as QA test.** «Marcar como prueba (QA)» writes a `test_qa` classification on the
+`sales_order` with a reason. The CAPI sender checks `findTestQaClassification`
+(`src/lib/commercial/meta-capi/test-qa-guard.ts`) before every send: an event whose event row,
+order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and never reaches Meta.
+
+#### Registro de ventas (owner)
+
+1. Abra «Ventas» en el panel. Si viene de una invitación, el enlace `?invitacion=` ya la elige.
+2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, y pulse
+   «Registrar venta». La lista y el resumen del mes se actualizan. Si vendió con la promoción, pulse
+   «Precio promoción»: el sistema guarda el precio regular y la diferencia como descuento.
+3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha, tipo o precio use
+   «Editar»; para una cancelación use «Cancelar o reembolsar».
+4. Para capturar ventas anteriores marque «Venta pasada (captura retroactiva)». Precio y origen
+   pueden quedar como desconocidos.
+5. Para un pedido de prueba use «Marcar como prueba (QA)». Deja de contar y no se envía a Meta.
+6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos».
+
 ### Order Status Semantics
 
 | Status         | Meaning                                      | CAPI Purchase Triggered                              |

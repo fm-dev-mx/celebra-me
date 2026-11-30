@@ -1,4 +1,5 @@
 import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { findTestQaClassification } from './test-qa-guard';
 import { ORDER_SETTLED_EVENT_NAME } from '@/lib/commercial/meta-capi/order-settled';
 import { isProductionDeployment } from '@/lib/server/deploy-identity';
 import { getEnv } from '@/lib/server/env';
@@ -30,6 +31,7 @@ interface OutboxDetail {
 	event_name: string;
 	event_id: string;
 	trigger_status: string;
+	order_id?: string | null;
 	customer_id?: string | null;
 	lead_id?: string | null;
 	session_id?: string | null;
@@ -447,7 +449,7 @@ export async function processPendingMetaConversionEvents(): Promise<ProcessResul
 
 async function fetchEventDetails(outboxId: string): Promise<OutboxDetail | null> {
 	const details = await supabaseRestRequest<OutboxDetail[]>({
-		pathWithQuery: `meta_conversion_events?id=eq.${encodeURIComponent(outboxId)}&select=id,event_name,event_id,trigger_status,customer_id,lead_id,session_id,event_source_path,created_at,value,currency,customers(email,phone_e164,display_name,city),sales_orders(session_id,deposit_paid_at,created_at),leads(consent_marketing,session_id,phone_e164,fbp,fbc,fbclid)`,
+		pathWithQuery: `meta_conversion_events?id=eq.${encodeURIComponent(outboxId)}&select=id,event_name,event_id,trigger_status,order_id,customer_id,lead_id,session_id,event_source_path,created_at,value,currency,customers(email,phone_e164,display_name,city),sales_orders(session_id,deposit_paid_at,created_at),leads(consent_marketing,session_id,phone_e164,fbp,fbc,fbclid)`,
 		method: 'GET',
 		useServiceRole: true,
 	});
@@ -776,6 +778,7 @@ export async function deliverMetaConversionEvent(
 
 	const ineligibility =
 		getDeliveryIneligibility(detail, session) ??
+		(await findTestQaClassification(detail)) ??
 		(await findDuplicatePurchase(detail)) ??
 		(await findDuplicateLead(detail));
 	if (ineligibility) {
