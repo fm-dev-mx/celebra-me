@@ -119,6 +119,23 @@
 	--location-nav-maps-hover-bg: rgb(var(--color-velvet-burgundy-rgb) / 8%);
 	--location-nav-maps-hover-border-color: var(--color-velvet-burgundy);
 	--location-nav-min-height-xs: 2.75rem;
+	--location-indications-spacing: clamp(2.5rem, 6vw, 4.5rem);
+	--location-indications-container-max-width: min(62rem, calc(100vw - 2rem));
+	--location-indications-grid-template: repeat(2, minmax(0, 1fr));
+	--location-indications-gap-fallback: clamp(0.9rem, 2vw, 1.25rem);
+	--location-indications-heading-color-fallback: var(--color-deep-rose-red);
+	--location-indication-item-gap-fallback: 0.7rem;
+	--location-indication-item-bg: rgb(var(--color-rose-shadow-rgb) / 14%);
+	--location-indication-item-border: 1px solid rgb(var(--color-antique-gold-rgb) / 12%);
+	--location-indication-item-radius: 6px;
+	--location-indication-item-padding: clamp(0.65rem, 1.6vw, 0.9rem);
+	--location-indication-item-box-shadow: none;
+	--location-indication-icon-bg: rgb(var(--color-warm-ivory-rgb) / 5%);
+	--location-indication-icon-color-fallback: var(--color-deep-rose-red);
+	--location-indication-icon-shadow: inset 0 0 0 1px rgb(var(--color-candle-gold-rgb) / 10%);
+	--location-indication-icon-size: 1.75rem;
+	--location-indication-text-color-fallback: rgb(var(--color-warm-ivory-rgb) / 80%);
+	--location-indication-strong-color: var(--color-warm-ivory);
 
 	padding-inline: clamp(1rem, 4vw, 2rem);
 	box-shadow:
@@ -157,6 +174,7 @@
 
 	.event-location__intro,
 	.event-location__container,
+	.event-location__indications-container,
 	.nav-button-container {
 		position: relative;
 		z-index: 1;
@@ -273,8 +291,25 @@
 		text-shadow: none;
 	}
 
+	.event-location__indications-container {
+		&::before {
+			content: '';
+			display: block;
+			width: min(14rem, 48vw);
+			height: 1px;
+			margin: 0 auto clamp(1.5rem, 3vw, 2.2rem);
+			background: var(--location-er-route-line);
+			opacity: 50%;
+		}
+	}
+
+	.event-location__indication-item {
+		backdrop-filter: blur(6px);
+	}
+
 	@include mixins.respond-below(md) {
 		--location-padding-block-fallback: clamp(3.5rem, 10vw, 4.5rem) clamp(3rem, 8vw, 4rem);
+		--location-indications-grid-template: 1fr;
 
 		.event-location__intro {
 			margin-bottom: clamp(2rem, 6vw, 2.8rem);
@@ -321,10 +356,22 @@
 			box-shadow var(--duration-premium) var(--ease-premium);
 	}
 
+	&.has-motion .event-location__indications-container {
+		animation: none;
+		transition:
+			opacity var(--motion-reveal-duration, var(--duration-reveal))
+				var(--motion-reveal-ease, var(--ease-premium)),
+			transform var(--motion-reveal-duration, var(--duration-reveal))
+				var(--motion-reveal-ease, var(--ease-premium)),
+			filter var(--motion-reveal-duration, var(--duration-reveal))
+				var(--motion-reveal-ease, var(--ease-premium));
+	}
+
 	@include mixins.motion-safe {
 		&.has-motion:not(.is-visible) {
 			.event-location__intro,
-			.event-location__card {
+			.event-location__card,
+			.event-location__indications-container {
 				opacity: 0%;
 				transform: translateY(var(--motion-reveal-distance, 18px));
 				filter: blur(var(--motion-reveal-blur, 0));
@@ -335,7 +382,8 @@
 	@include mixins.reduced-motion {
 		&.has-motion:not(.is-visible) {
 			.event-location__intro,
-			.event-location__card {
+			.event-location__card,
+			.event-location__indications-container {
 				opacity: 100%;
 				transform: none;
 				filter: none;
@@ -343,10 +391,18 @@
 		}
 	}
 
+	&.has-motion.is-visible .event-location__indications-container {
+		opacity: 100%;
+		transform: translateY(0);
+		filter: blur(0);
+		transition-delay: 0.24s;
+	}
+
 	@include mixins.reduced-motion {
 		.event-location__card,
 		.event-location__card-image,
-		.event-location__intro {
+		.event-location__intro,
+		.event-location__indications-container {
 			transition: none;
 			opacity: 100%;
 			transform: none;

@@ -147,7 +147,7 @@ export interface VenueEntry extends VenueBase {
 	sortOrder?: number;
 }
 
-interface Indication {
+export interface Indication {
 	iconName: IconName;
 	styleVariant: IndicationStyleVariant;
 	text: string;

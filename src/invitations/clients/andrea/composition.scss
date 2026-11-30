@@ -16,7 +16,7 @@ $andrea-text-zoom: 1.125;
 // warmer honey (profile tokens), so the golds differ in tone instead of reading as one flat ink. Split titles carry
 // the foil on each word, since a word that animates on its own does not paint through its parent.
 $andrea-day-titles: '.event-location__heading, .family__title, .itinerary__title, .gallery-section__title, .gifts-section__title, .rsvp__title, .memories-section__title, .framed-portrait-hero__name';
-$andrea-night-titles: '.stacked-card[data-moment="Waltz"] .stacked-card__label';
+$andrea-night-titles: '.event-location__indications-heading, .stacked-card[data-moment="Waltz"] .stacked-card__label';
 $andrea-text: 'h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption, label, legend, button, a, time, span';
 
 .event--andrea {
@@ -393,6 +393,11 @@ $andrea-moments: (
 }
 
 // The dress-code card: the closing rule («NO NIÑOS») reads as a band between two gold hairlines,
+// so it stands apart from the etiquette above it.
+.event--andrea .event-location__enclosure-note:last-of-type .event-location__enclosure-text {
+	padding: 0.6rem 1rem;
+	border-block: 1px solid rgb(var(--color-pale-gold-rgb) / 45%);
+}
 
 // The photo-sharing card as the printed table card: an inner gold hairline inside the frame, the
 // butterfly inside the frame above the title, the day rule under the title, and the QR plate

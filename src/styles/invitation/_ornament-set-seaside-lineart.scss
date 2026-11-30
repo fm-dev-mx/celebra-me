@@ -100,6 +100,13 @@
 		display: none;
 	}
 
+	.event-location__divider {
+		height: 1px;
+		border: 0;
+		background: var(--ornament-hairline);
+		opacity: 100%;
+	}
+
 	// Marine motifs (opt-in; every spot is a free pseudo-element with no content and is off by
 	// default). See `motif-spot` for the per-spot tokens. The masks are exposed as tokens so a
 	// profile can compose several pieces in one spot.

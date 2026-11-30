@@ -124,6 +124,16 @@ describe('location indicationsStyle', () => {
 			);
 		}
 	});
+
+	it('keeps the board styles isolated behind the typed attribute', () => {
+		const markup = readSource('src/components/invitation/DressCodeNotes.astro');
+		expect(markup).toContain('data-indications-style={indicationsStyle}');
+		const styles = readSource('src/styles/invitation/_location-indications.scss');
+		expect(styles).toContain("[data-indications-style='numbered-board']");
+		// The ordinal spacing rule must not outrank profiles that lay the spans out themselves.
+		expect(styles).toContain(':where(.event-location__indication-title)');
+		expect(styles).not.toMatch(/event--|aithan/);
+	});
 });
 
 describe('paired-portraits arrangement', () => {

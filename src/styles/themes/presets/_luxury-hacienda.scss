@@ -293,6 +293,24 @@
 	--location-nav-apple-hover-border-color: var(--color-action-accent);
 	--location-nav-maps-hover-bg: var(--color-action-accent);
 	--location-nav-maps-hover-border-color: var(--color-action-accent);
+	--location-indications-spacing: clamp(3rem, 6vw, 4.5rem);
+	--location-indications-container-max-width: 48rem;
+	--location-indications-grid-template: repeat(2, minmax(0, 1fr));
+	--location-indications-gap-fallback: clamp(0.9rem, 2vw, 1.2rem);
+	--location-indication-item-bg: rgb(250 244 229 / 56%);
+	--location-indication-item-border: 1px solid rgb(var(--color-action-accent-rgb) / 18%);
+	--location-indication-item-radius: 7px;
+	--location-indication-item-padding: clamp(1rem, 2vw, 1.2rem);
+	--location-indication-icon-bg: rgb(255 250 238 / 66%);
+	--location-indication-icon-color-fallback: var(--color-action-accent);
+	--location-indication-icon-size: 1.8rem;
+	--location-indication-icon-shadow: inset 0 0 0 1px rgb(var(--color-action-accent-rgb) / 22%);
+	--location-indication-icon-svg-size: 15px;
+	--location-indication-text-color-fallback: rgb(var(--color-text-primary-rgb) / 78%);
+	--location-indication-text-font-family: var(--font-body-hacienda);
+	--location-indication-text-font-size-fallback: 0.92rem;
+	--location-indication-text-line-height: 1.55;
+	--location-indication-strong-color: var(--color-text-primary);
 
 	// ---------------------------------------------------------------------
 	// Music Player

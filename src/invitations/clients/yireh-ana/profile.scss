@@ -502,19 +502,52 @@ $yireh-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 		--yireh-ground-rgb: var(--color-lilac-mist-rgb);
 	}
 
-	--location-program-address-size: 1.125rem;
+	--location-enclosure-bg: rgb(var(--color-story-cream-rgb) / 82%);
+	--location-enclosure-ink: var(--color-violet-ink);
+	--location-enclosure-muted: var(--color-violet-ink-soft);
+	--location-enclosure-rule: rgb(var(--color-leaf-gold-rgb) / 45%);
+	--location-enclosure-shadow: none;
 
-	// The dress code opens with her drawing: a gown tied with her yellow bow beside a suit with a
-	// yellow bow tie, each on a gold hanger.
-	.dress-code {
-		--dress-code-art: url('./assets/dress-code.svg') center top / 10.5rem auto no-repeat;
-		--dress-code-art-space: 9.5rem;
-		--dress-code-heading-font: var(--yireh-title-font);
-		--dress-code-color: var(--color-violet-ink);
-		--dress-code-muted: var(--color-violet-ink-soft);
-		--dress-code-accent: var(--color-gold-ink);
-		--dress-code-ink: var(--dress-code-accent);
-	}
+	// The dress card speaks the pass's language: same width, rounded corners, cream ground and a
+	// double gold line. Its drawing is a gown tied with her yellow bow beside a suit with a yellow
+	// bow tie, each on a gold hanger.
+	--location-enclosure-shape: none;
+	--location-enclosure-outline: 0 solid transparent;
+	--location-enclosure-frame-display: none;
+	--location-enclosure-art: url('./assets/dress-code.svg') center 2.25rem / 10.5rem auto no-repeat;
+	--location-enclosure-padding: 11.25rem 1.75rem 2.25rem;
+	--location-enclosure-max-width: 26rem;
+	--location-enclosure-hanger-display: none;
+	// stylelint-disable-next-line length-zero-no-unit -- read inside calc() sums, so it needs a unit
+	--location-enclosure-hanger-height: 0px;
+	--location-enclosure-swing: none;
+	--location-enclosure-edge-shadow: none;
+	--location-enclosure-heading-font: var(--yireh-title-font);
+	--location-enclosure-heading-size: clamp(2.2rem, 8.5vw, 2.75rem);
+	--location-enclosure-heading-color: var(--color-violet-ink);
+	--location-enclosure-note-padding: 0.85rem;
+	--location-enclosure-note-rule-width: 3rem;
+	--location-enclosure-lead-title-color: var(--color-gold-ink);
+	--location-enclosure-swatch: conic-gradient(
+		from 45deg,
+		var(--color-lilac-deep) 0 50%,
+		var(--color-candle-gold) 0
+	);
+	--location-enclosure-swatch-size: 1.4rem;
+	--location-enclosure-swatch-ring: 0 0 0 1px rgb(var(--color-candle-gold-rgb) / 70%);
+	--location-enclosure-reserved-title-font: var(--font-display);
+	--location-enclosure-reserved-title-size: clamp(1.4rem, 5vw, 1.6rem);
+	--location-enclosure-reserved-title-caps: normal;
+	--location-enclosure-reserved-title-line-height: 1.15;
+	--location-enclosure-reserved-title-tracking: 0;
+	--location-enclosure-reserved-title-color: var(--color-gold-ink);
+	--location-enclosure-last-text-font: var(--font-label);
+	--location-enclosure-last-text-size: 1.125rem;
+	--location-enclosure-lead-title-size: 1.125rem;
+	--location-program-address-size: 1.125rem;
+	--location-enclosure-last-text-transform: none;
+	--location-enclosure-last-text-tracking: 0.02em;
+	--location-enclosure-last-text-color: var(--color-violet-ink-soft);
 
 	.event-location {
 		--location-program-max-width: 26rem;

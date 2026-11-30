@@ -1,5 +1,4 @@
 @use '../../../styles/fonts/cormorant-garamond';
-@use '../../../styles/tools/pinned-program-dress-code';
 
 // Daniela y David: every section renders through a shared variant (hero veiled-arch, reveal
 // pocket-fold, quote and thank-you veiled-photo, family framed-groups, countdown framed-scene,
@@ -71,6 +70,8 @@
 	--pinned-program-program-label-size: 0.75rem;
 	--pinned-program-program-address-size: 0.9375rem;
 	--pinned-program-program-link-size: 0.6875rem;
+	--location-enclosure-heading-size: 0.75rem;
+	--location-enclosure-last-text-size: 0.9375rem;
 
 	.event-location__lede {
 		margin-bottom: 1rem;
@@ -92,12 +93,18 @@
 	.event-location__program-actions {
 		margin-top: 1.25rem;
 	}
-}
 
-// Dress code: its own section, set as the footnote that closes the program.
-/* stylelint-disable-next-line no-duplicate-selectors */
-.event--daniela-y-david.theme-preset--jewelry-box-wedding {
-	@include pinned-program-dress-code.pinned-program-dress-code;
+	.event-location__indications-container {
+		margin-top: clamp(2rem, 5.5svh, 3rem);
+	}
+
+	.event-location__enclosure .event-location__indications-heading {
+		margin-bottom: 0.45rem;
+	}
+
+	.event-location__indications-container .event-location__enclosure {
+		--location-enclosure-last-text-size: 0.875rem;
+	}
 }
 
 // The program numerals: smaller solid gold seals with white figures instead of outlined rings.

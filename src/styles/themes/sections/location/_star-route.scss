@@ -53,6 +53,7 @@
 
 	.event-location__intro,
 	.event-location__star-route,
+	.event-location__star-notes,
 	.event-location__footnote {
 		max-width: var(--location-star-max-width, 68rem);
 		margin-inline: auto;
@@ -357,6 +358,75 @@
 	}
 
 	// --- Notes and footnote ----------------------------------------------------------------------
+
+	.event-location__star-notes {
+		margin-top: clamp(4rem, 11vw, 6.5rem);
+		padding-top: 2rem;
+		border-top: 1px solid var(--location-star-line);
+	}
+
+	.event-location__star-notes-heading {
+		margin: 0 0 1.25rem;
+		font-family: var(--location-star-label-font, var(--font-label, var(--font-body)));
+		font-size: var(--star-route-label-size);
+		font-weight: 600;
+		letter-spacing: 0.28em;
+		text-transform: uppercase;
+		color: var(--location-star-muted);
+	}
+
+	.event-location__star-notes-list {
+		display: grid;
+		gap: 1rem 3rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		@include mixins.respond-to(md) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.event-location__star-note {
+		display: grid;
+		grid-template-columns: 1.25rem minmax(0, 1fr);
+		column-gap: 0.85rem;
+		align-items: start;
+		font-family: var(--font-body);
+		font-size: var(--star-route-note-size);
+		line-height: 1.6;
+		color: var(--location-star-muted);
+
+		strong {
+			font-weight: 600;
+			color: var(--location-star-ink);
+		}
+	}
+
+	.event-location__star-note-mark {
+		justify-self: center;
+		width: 0.4rem;
+		height: 0.4rem;
+		margin-top: 0.6rem;
+		border-radius: 50%;
+		background: var(--location-star-line);
+	}
+
+	.event-location__star-note--reserved .event-location__star-note-mark {
+		width: 1rem;
+		height: 1rem;
+		margin-top: 0.3rem;
+		background: var(--location-star-swatch, var(--color-accent, currentcolor));
+		box-shadow:
+			0 0 0 2px var(--location-bg, var(--color-surface-primary)),
+			0 0 0 3px var(--location-star-line);
+	}
+
+	.event-location__star-note-title {
+		display: block;
+		font-weight: 600;
+		color: var(--location-star-ink);
+	}
 
 	.event-location__footnote {
 		margin-top: clamp(2.5rem, 7vw, 3.5rem);

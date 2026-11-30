@@ -9,6 +9,7 @@
  *     the frame variables to add padding, backgrounds, and shadows.
  */
 @use '../global/mixins' as mixins;
+@use 'location-indications';
 
 :root {
 	// ---------------------------------------------------------------------
@@ -239,6 +240,77 @@
 	// Nav button responsive
 	--location-nav-min-height-xs: 0;
 	--location-nav-padding-inline-xs: initial;
+
+	// Indications panel
+	--location-indications-spacing: 2rem;
+	--location-indications-spacing-xs: var(--location-indications-spacing);
+	--location-indications-grid-template: initial;
+	--location-indications-gap-fallback: 1rem;
+	--location-indications-panel-bg-fallback: transparent;
+	--location-indications-panel-border-fallback: none;
+	--location-indications-panel-padding-fallback: 0;
+	--location-indications-backdrop-filter: none;
+	--location-indications-border-radius: 0;
+	--location-indications-margin-bottom: 0;
+	--location-indications-before-display: none;
+
+	// Indications container
+	--location-indications-container-max-width: 700px;
+	--location-indications-container-margin-bottom: 0;
+
+	// Indications heading
+	--location-indications-heading-color-fallback: var(--color-text-secondary);
+	--location-indications-heading-font-family-fallback: var(--font-label);
+	--location-indications-heading-font-size-fallback: 0.65rem;
+	--location-indications-heading-letter-spacing-fallback: 0.2em;
+	--location-indications-heading-margin-bottom: 1rem;
+	--location-indications-heading-font-weight-fallback: 400;
+	--location-indications-heading-text-align: center;
+
+	// Indication item
+	--location-indication-item-bg: transparent;
+	--location-indication-item-border: none;
+	--location-indication-item-radius: 0;
+	--location-indication-item-padding: 0.5rem 0;
+	--location-indication-item-gap-fallback: 0.9rem;
+	--location-indication-item-min-height: auto;
+	--location-indication-item-box-shadow: none;
+	--location-indication-item-transition: opacity var(--duration-snappy) var(--ease-standard);
+	--location-indication-item-hover-bg: none;
+	--location-indication-item-hover-border-color: currentcolor;
+	--location-indication-item-hover-transform: none;
+	--location-indication-item-hover-box-shadow: none;
+
+	// Indication item gold line (editorial/premiere)
+	--location-indication-item-after-bg: none;
+	--location-indication-item-after-width: 0;
+	--location-indication-item-after-height: 0;
+	--location-indication-item-after-scale: 0;
+	--location-indication-item-after-hover-scale: 1;
+
+	// Indication item --reserved modifier
+	--location-indication-item-reserved-border-color: currentcolor;
+
+	// Indication icon
+	--location-indication-icon-bg: transparent;
+	--location-indication-icon-border: none;
+	--location-indication-icon-color-fallback: var(--color-action-accent);
+	--location-indication-icon-opacity: 100%;
+	--location-indication-icon-radius: 999px;
+	--location-indication-icon-size: 2rem;
+	--location-indication-icon-shadow: none;
+	--location-indication-icon-font-size: 1.5rem;
+	--location-indication-icon-svg-size: 16px;
+	--location-indication-icon-svg-stroke: 1px;
+
+	// Indication text
+	--location-indication-text-color-fallback: var(--color-text-primary);
+	--location-indication-text-font-family: var(--font-body);
+	--location-indication-text-font-size-fallback: clamp(0.88rem, 1.2vw, 0.98rem);
+	--location-indication-text-line-height: 1.65;
+	--location-indication-text-letter-spacing: 0.01em;
+	--location-indication-strong-color: var(--color-text-primary);
+	--location-indication-strong-font-weight: 600;
 }
 
 .event-location {
@@ -986,6 +1058,175 @@
 		}
 	}
 
+	&__indications-container {
+		margin: var(--location-indications-spacing) auto
+			var(--location-indications-container-margin-bottom) auto;
+		max-width: var(--location-indications-container-max-width);
+		position: relative;
+	}
+
+	&__indications-heading {
+		font-family: var(
+			--location-indications-heading-font-family,
+			var(--location-indications-heading-font-family-fallback)
+		);
+		font-size: var(
+			--location-indications-heading-font-size,
+			var(--location-indications-heading-font-size-fallback)
+		);
+		letter-spacing: var(
+			--location-indications-heading-letter-spacing,
+			var(--location-indications-heading-letter-spacing-fallback)
+		);
+		font-style: var(--location-indications-heading-style, inherit);
+		text-transform: var(--location-indications-heading-transform, uppercase);
+		color: var(
+			--location-indications-heading-color,
+			var(--location-indications-heading-color-fallback)
+		);
+		font-weight: var(
+			--location-indications-heading-font-weight,
+			var(--location-indications-heading-font-weight-fallback)
+		);
+		margin-bottom: var(--location-indications-heading-margin-bottom);
+		text-align: var(--location-indications-heading-text-align);
+	}
+
+	&__divider {
+		height: 1px;
+		background: radial-gradient(
+			circle,
+			var(--location-flourish-color, var(--location-flourish-color-fallback)) 0%,
+			transparent 70%
+		);
+		opacity: 30%;
+		margin-bottom: 4rem;
+		display: var(--location-divider-display);
+	}
+
+	&__indications {
+		display: grid;
+		gap: var(--location-indications-gap, var(--location-indications-gap-fallback));
+		padding: var(
+			--location-indications-panel-padding,
+			var(--location-indications-panel-padding-fallback)
+		);
+		background: var(
+			--location-indications-panel-bg,
+			var(--location-indications-panel-bg-fallback)
+		);
+		backdrop-filter: var(--location-indications-backdrop-filter);
+		border: var(
+			--location-indications-panel-border,
+			var(--location-indications-panel-border-fallback)
+		);
+		border-radius: var(--location-indications-border-radius);
+		position: relative;
+		grid-template-columns: var(--location-indications-grid-template);
+		margin-bottom: var(--location-indications-margin-bottom);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 6px;
+			border: 1px solid rgb(var(--color-action-accent-rgb) / 10%);
+			pointer-events: none;
+			display: var(--location-indications-before-display);
+		}
+	}
+
+	&__indication-item {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: var(--location-indication-item-gap, var(--location-indication-item-gap-fallback));
+		align-items: start;
+		min-height: var(--location-indication-item-min-height);
+		padding: var(--location-indication-item-padding);
+		background: var(--location-indication-item-bg);
+		border: var(--location-indication-item-border);
+		border-radius: var(--location-indication-item-radius);
+		box-shadow: var(--location-indication-item-box-shadow);
+		transition: var(--location-indication-item-transition);
+		position: relative;
+		overflow: hidden;
+
+		&::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 50%;
+			width: var(--location-indication-item-after-width);
+			height: var(--location-indication-item-after-height);
+			background: var(--location-indication-item-after-bg);
+			transform: translateX(-50%) scaleX(var(--location-indication-item-after-scale, 0));
+			transition: transform var(--motion-interaction-duration, 0.2s) var(--ease-premium);
+			pointer-events: none;
+		}
+
+		&:hover {
+			background: var(--location-indication-item-hover-bg);
+			border-color: var(--location-indication-item-hover-border-color);
+			transform: var(--location-indication-item-hover-transform);
+			box-shadow: var(--location-indication-item-hover-box-shadow);
+		}
+
+		&:hover::after {
+			transform: translateX(-50%) scaleX(var(--location-indication-item-after-hover-scale, 1));
+		}
+
+		&--reserved {
+			border-color: var(--location-indication-item-reserved-border-color);
+		}
+	}
+
+	&__indication-icon {
+		color: var(
+			--location-indication-icon-color,
+			var(--location-indication-icon-color-fallback)
+		);
+		opacity: var(--location-indication-icon-opacity);
+		flex-shrink: 0;
+		font-size: var(--location-indication-icon-font-size);
+		background: var(--location-indication-icon-bg);
+		border: var(--location-indication-icon-border);
+		display: grid;
+		place-items: center;
+		width: var(--location-indication-icon-size);
+		height: var(--location-indication-icon-size);
+		border-radius: var(--location-indication-icon-radius);
+		box-shadow: var(--location-indication-icon-shadow);
+		transition:
+			transform var(--motion-interaction-duration, 0.2s) var(--ease-premium),
+			filter var(--motion-interaction-duration, 0.2s) var(--ease-premium);
+
+		svg {
+			width: var(--location-indication-icon-svg-size);
+			height: var(--location-indication-icon-svg-size);
+			stroke-width: var(--location-indication-icon-svg-stroke);
+		}
+	}
+
+	&__indication-text {
+		margin: 0;
+		color: var(
+			--location-indication-text-color,
+			var(--location-indication-text-color-fallback)
+		);
+		font-family: var(--location-indication-text-font-family);
+		font-size: var(
+			--location-indication-text-font-size,
+			var(--location-indication-text-font-size-fallback)
+		);
+		line-height: var(--location-indication-text-line-height);
+		letter-spacing: var(--location-indication-text-letter-spacing);
+		text-align: left;
+
+		strong {
+			font-weight: var(--location-indication-strong-font-weight);
+			color: var(--location-indication-strong-color);
+		}
+	}
+
 	// -------------------------------------------------------------------------
 	// Responsive breakpoints
 	// -------------------------------------------------------------------------
@@ -1006,6 +1247,10 @@
 
 		&__card-content-place {
 			font-size: var(--location-place-font-size-sm);
+		}
+
+		&__indications {
+			grid-template-columns: 1fr;
 		}
 	}
 
@@ -1054,6 +1299,10 @@
 		&__nav-button {
 			min-height: var(--location-nav-min-height-xs);
 			padding-inline: var(--location-nav-padding-inline-xs);
+		}
+
+		&__indications-container {
+			margin-top: var(--location-indications-spacing-xs);
 		}
 	}
 }
@@ -1137,5 +1386,481 @@
 		&:focus-visible {
 			@include mixins.focus-ring(var(--color-action-accent));
 		}
+	}
+}
+
+// ==========================================================================
+// INDICATIONS BAND — `presentationOptions.indicationsLayout: 'band'`.
+// A titled band without per-item cards: the first indication is featured, the rest read as
+// notes after a separator.
+// Tokens: --location-band-{max-width,padding-block,heading-font,heading-color,gap,
+//         icon-color,title-font,featured-title-font,text-color}
+// ==========================================================================
+.event-location__indications-container[data-indications-layout='band'] {
+	box-sizing: border-box;
+	max-width: var(--location-band-max-width, 34rem);
+	margin-inline: auto;
+	padding: var(--location-band-padding-block, clamp(2.5rem, 7vw, 4rem) 0 0);
+	padding-inline: 1.25rem;
+	text-align: center;
+
+	.event-location__indications-heading {
+		margin: 0 0 1.75rem;
+		font: var(
+			--location-band-heading-font,
+			400 clamp(2.4rem, 9vw, 3.4rem) / 1.2 var(--font-calligraphy, var(--font-display))
+		);
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--location-band-heading-color, var(--color-text-primary));
+	}
+
+	.event-location__indications {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--location-band-gap, 1.6rem);
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		backdrop-filter: none;
+
+		&::before,
+		&::after {
+			content: none;
+		}
+	}
+
+	.event-location__indication-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.55rem;
+		max-width: 28rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		text-align: center;
+
+		&::before,
+		&::after {
+			content: none;
+		}
+	}
+
+	.event-location__indication-icon {
+		display: grid;
+		place-items: center;
+		width: auto;
+		height: auto;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		color: var(--location-band-icon-color, var(--ornament-ink, var(--color-text-secondary)));
+		opacity: 100%;
+
+		svg {
+			width: var(--location-band-icon-size, 1.75rem);
+			height: var(--location-band-icon-size, 1.75rem);
+		}
+	}
+
+	.event-location__indication-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.3rem;
+	}
+
+	.event-location__indication-title {
+		margin: 0;
+		font: var(--location-band-title-font, 500 1.2rem / 1.3 var(--font-display));
+		letter-spacing: 0.03em;
+		text-transform: none;
+		color: var(--color-text-primary);
+	}
+
+	.event-location__indication-text {
+		max-width: var(--location-band-text-max-width, none);
+		margin: 0 auto;
+		text-align: center;
+		font: var(
+			--location-band-text-font,
+			400 1rem / 1.6 var(--location-indication-text-font-family)
+		);
+		letter-spacing: var(
+			--location-band-text-letter-spacing,
+			var(--location-indication-text-letter-spacing)
+		);
+		color: var(--location-band-text-color, var(--color-text-primary));
+	}
+
+	.event-location__indication-item:first-child .event-location__indication-title {
+		font: var(--location-band-featured-title-font, 500 1.65rem / 1.2 var(--font-display));
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.event-location__divider {
+		margin: 0.25rem auto;
+	}
+}
+
+// ==========================================================================
+// INDICATIONS ENCLOSURE — `presentationOptions.indicationsLayout: 'enclosure'`.
+// The details card of a stationery suite: one small cotton card with an inner hairline, the
+// heading and short notes, no icons and no numbering. A `reserved` note shows a single color
+// swatch (the color it reserves).
+// Tokens: --location-enclosure-{bg,rule,shadow,max-width,ink,muted,swatch,mask,edge-shadow},
+// --location-enclosure-reserved-title-{font,size,caps,line-height,tracking,color,tilt}
+// A masked (deckle) card clips its own shadow; `edge-shadow` is a drop-shadow filter on the
+// container that follows the deckle instead.
+// Optional, for a hanging tag (all default to the plain card):
+//   --location-enclosure-shape / -outline   Card clip-path and its inner hairline outline
+//   --location-enclosure-frame-display / -frame / -frame-shape / -frame-inset
+//                                          A hairline that follows the shape (two stacked layers)
+//   --location-enclosure-art / -frame-art  A drawing over the card's ground (inside the frame)
+//   --location-enclosure-hanger / -hanger-display / -hanger-width / -hanger-height / -hanger-to
+//                                          A cord from above the card down to its eyelet
+//   --location-enclosure-swing             Scroll-linked keyframes as the card arrives
+//                                          (`location-enclosure-swing`), around -swing-origin
+//   --location-enclosure-heading-{transform,tracking,color,shadow}
+//   --location-enclosure-palette / -palette-display / -palette-width / -palette-height / -palette-mask
+//                                          A strip under the first note (the allowed colors)
+//   --location-enclosure-lead-title-{font,size,caps,tracking,color}  First note's title
+//   --location-enclosure-swatch-size / -swatch-ring
+//   --location-enclosure-last-text-{font,size,caps,transform,tracking,color}  Last note's text
+// ==========================================================================
+.event-location__indications-container[data-indications-layout='enclosure'] {
+	position: relative;
+	box-sizing: border-box;
+	max-width: var(--location-enclosure-max-width, 34rem);
+	margin: calc(clamp(3.25rem, 9vw, 5rem) + var(--location-enclosure-hanger-height, 0px)) auto 0;
+	filter: var(--location-enclosure-edge-shadow, none);
+
+	// The cord the card hangs from, down into its eyelet.
+	&::before {
+		content: '';
+		display: var(--location-enclosure-hanger-display, none);
+		position: absolute;
+		z-index: 2;
+		top: calc(-1 * var(--location-enclosure-hanger-height, 0px));
+		left: 50%;
+		width: var(--location-enclosure-hanger-width, 1px);
+		height: calc(
+			var(--location-enclosure-hanger-height, 0px) + var(--location-enclosure-hanger-to, 0px)
+		);
+		translate: -50% 0;
+		background: var(--location-enclosure-hanger, none);
+		pointer-events: none;
+	}
+
+	.event-location__enclosure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: var(
+			--location-enclosure-padding,
+			clamp(2.5rem, 8vw, 3.5rem) clamp(1.75rem, 7vw, 3.5rem) clamp(2.25rem, 7vw, 3rem)
+		);
+		position: relative;
+		background:
+			var(--location-enclosure-art, none),
+			var(--location-enclosure-bg, var(--color-surface-elevated));
+		box-shadow: var(--location-enclosure-shadow, 0 1px 2px rgb(16 24 32 / 14%));
+		outline: var(
+			--location-enclosure-outline,
+			1px solid var(--location-enclosure-rule, rgb(16 24 32 / 18%))
+		);
+		outline-offset: calc(-1 * clamp(0.6rem, 2.4vw, 0.85rem));
+		clip-path: var(--location-enclosure-shape, none);
+		mask: var(--location-enclosure-mask, none) center / 100% 100% no-repeat;
+		color: var(--location-enclosure-ink, var(--color-text-primary));
+		text-align: center;
+
+		// A hairline that follows a clipped shape: a rule-coloured layer and the ground over it,
+		// a pixel smaller, both cut to the frame shape.
+		&::before,
+		&::after {
+			content: '';
+			display: var(--location-enclosure-frame-display, none);
+			position: absolute;
+			inset: var(--location-enclosure-frame-inset, 0.6rem);
+			clip-path: var(--location-enclosure-frame-shape, none);
+			pointer-events: none;
+		}
+
+		&::before {
+			background: var(--location-enclosure-frame, var(--location-enclosure-rule));
+		}
+
+		&::after {
+			inset: calc(var(--location-enclosure-frame-inset, 0.6rem) + 1px);
+			background:
+				var(--location-enclosure-frame-art, none),
+				var(--location-enclosure-bg, var(--color-surface-elevated));
+		}
+
+		> * {
+			position: relative;
+			z-index: 1;
+		}
+	}
+
+	.event-location__indications-heading {
+		margin: 0 0 1.25rem;
+		font-family: var(--location-enclosure-heading-font, var(--font-display));
+		font-size: var(--location-enclosure-heading-size, clamp(1.9rem, 7vw, 2.6rem));
+		font-style: var(--location-indications-heading-style, inherit);
+		font-weight: 400;
+		line-height: var(--location-enclosure-heading-line-height, 1.12);
+		letter-spacing: var(--location-enclosure-heading-tracking, 0);
+		text-transform: var(--location-enclosure-heading-transform, none);
+		text-wrap: balance;
+		color: var(--location-enclosure-heading-color, inherit);
+		text-shadow: var(--location-enclosure-heading-shadow, none);
+	}
+
+	.event-location__enclosure-note:first-of-type::after {
+		content: '';
+		display: var(--location-enclosure-palette-display, none);
+		width: var(--location-enclosure-palette-width, 100%);
+		height: var(--location-enclosure-palette-height, 1.5rem);
+		margin-top: 0.5rem;
+		background: var(--location-enclosure-palette, none);
+		mask: var(--location-enclosure-palette-mask, none);
+	}
+
+	.event-location__enclosure-note:first-of-type .event-location__enclosure-title {
+		font-family: var(--location-enclosure-lead-title-font, var(--font-label, var(--font-body)));
+		font-size: var(--location-enclosure-lead-title-size, 1rem);
+		font-variant-caps: var(--location-enclosure-lead-title-caps, all-small-caps);
+		letter-spacing: var(--location-enclosure-lead-title-tracking, 0.16em);
+		color: var(
+			--location-enclosure-lead-title-color,
+			var(--location-enclosure-muted, var(--color-text-secondary))
+		);
+	}
+
+	.event-location__enclosure-note:last-of-type .event-location__enclosure-text {
+		font-family: var(--location-enclosure-last-text-font, var(--font-body));
+		font-size: var(--location-enclosure-last-text-size, clamp(1.1rem, 2vw, 1.25rem));
+		font-variant-caps: var(--location-enclosure-last-text-caps, normal);
+		text-transform: var(--location-enclosure-last-text-transform, none);
+		letter-spacing: var(--location-enclosure-last-text-tracking, normal);
+		color: var(--location-enclosure-last-text-color, inherit);
+	}
+
+	.event-location__enclosure-note {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		align-items: center;
+		width: 100%;
+		padding-block: var(--location-enclosure-note-padding, 1.1rem);
+
+		// Rule between notes; `--location-enclosure-note-rule-width` shortens it from the center
+		// (100% keeps the full-width hairline).
+		& + .event-location__enclosure-note {
+			border-top: 1px solid var(--location-enclosure-rule, rgb(16 24 32 / 18%));
+			border-image: linear-gradient(
+					90deg,
+					transparent calc(50% - var(--location-enclosure-note-rule-width, 100%) / 2),
+					var(--location-enclosure-rule, rgb(16 24 32 / 18%)) 0,
+					var(--location-enclosure-rule, rgb(16 24 32 / 18%))
+						calc(50% + var(--location-enclosure-note-rule-width, 100%) / 2),
+					transparent 0
+				)
+				1;
+		}
+	}
+
+	.event-location__enclosure-swatch {
+		flex: none;
+		width: var(--location-enclosure-swatch-size, 1rem);
+		height: var(--location-enclosure-swatch-size, 1rem);
+		border-radius: 50%;
+		background: var(--location-enclosure-swatch, var(--color-action-accent));
+		box-shadow: var(--location-enclosure-swatch-ring, inset 0 0 0 1px rgb(16 24 32 / 25%));
+	}
+
+	.event-location__enclosure-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.event-location__enclosure-title {
+		margin: 0;
+		font-family: var(--font-label, var(--font-body));
+		font-size: 1rem;
+		font-variant-caps: all-small-caps;
+		letter-spacing: 0.16em;
+		color: var(--location-enclosure-muted, var(--color-text-secondary));
+	}
+
+	.event-location__enclosure-text {
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: clamp(1.1rem, 2vw, 1.25rem);
+		line-height: 1.5;
+		text-wrap: balance;
+
+		strong {
+			font-weight: inherit;
+		}
+	}
+
+	.event-location__enclosure-note--reserved .event-location__enclosure-text {
+		font-style: italic;
+	}
+
+	// The reserved color may be written by hand instead of set as a label: an invitation opts in
+	// with `--location-enclosure-reserved-title-font` (and size, caps, tracking, color, tilt).
+	.event-location__enclosure-note--reserved .event-location__enclosure-title {
+		font-family: var(
+			--location-enclosure-reserved-title-font,
+			var(--font-label, var(--font-body))
+		);
+		font-size: var(--location-enclosure-reserved-title-size, 1rem);
+		font-variant-caps: var(--location-enclosure-reserved-title-caps, all-small-caps);
+		line-height: var(--location-enclosure-reserved-title-line-height, normal);
+		letter-spacing: var(--location-enclosure-reserved-title-tracking, 0.16em);
+		color: var(
+			--location-enclosure-reserved-title-color,
+			var(--location-enclosure-muted, var(--color-text-secondary))
+		);
+		rotate: var(--location-enclosure-reserved-title-tilt, 0deg);
+	}
+
+	// Opens the reference picture; sits under the palette of the first note.
+	.event-location__reference-trigger {
+		order: 1;
+		min-height: 2.75rem;
+		margin-top: 0.35rem;
+		padding: 0.5rem 1.25rem;
+		border: 1px solid var(--location-reference-trigger-border, currentcolor);
+		border-radius: var(--radius-pill, 999px);
+		font-family: var(--font-label, var(--font-body));
+		font-size: var(--location-reference-label-size, 0.95rem);
+		font-variant-caps: all-small-caps;
+		letter-spacing: 0.14em;
+		color: var(--location-reference-trigger-ink, inherit);
+		cursor: pointer;
+		background: var(--location-reference-trigger-bg, transparent);
+		box-shadow: var(--location-reference-trigger-shadow, none);
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: 3px;
+		}
+	}
+}
+
+// Reference picture of the enclosure (`location.indicationsReference`), in the top layer.
+// Tokens: --location-reference-{bg,ink,border,backdrop} and
+// --location-reference-trigger-{border,ink,bg,shadow}
+.event-location__reference-dialog {
+	flex-direction: column;
+	gap: 0.85rem;
+	align-items: center;
+	width: min(100vw - 1.5rem, 34rem);
+	max-width: none;
+	max-height: calc(100dvh - 1.5rem);
+	margin: auto;
+	padding: 0.85rem;
+	border: 1px solid var(--location-reference-border, rgb(16 24 32 / 18%));
+	border-radius: var(--radius-lg, 0.75rem);
+	color: var(--location-reference-ink, var(--color-text-primary));
+	background: var(--location-reference-bg, var(--color-surface-primary));
+
+	&[open] {
+		display: flex;
+	}
+
+	&::backdrop {
+		background: var(--location-reference-backdrop, rgb(0 0 0 / 78%));
+	}
+}
+
+.event-location__reference-figure {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	align-items: center;
+	min-height: 0;
+	margin: 0;
+}
+
+.event-location__reference-image {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	max-height: calc(100dvh - 11rem);
+	border-radius: var(--radius-sm, 0.4rem);
+	object-fit: contain;
+}
+
+.event-location__reference-note {
+	font-family: var(--font-body);
+	font-size: var(--location-reference-note-size, 0.95rem);
+	font-style: italic;
+	line-height: 1.4;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.event-location__reference-close {
+	flex: none;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.5rem;
+	border: 1px solid currentcolor;
+	border-radius: var(--radius-pill, 999px);
+	font-family: var(--font-label, var(--font-body));
+	font-size: var(--location-reference-label-size, 0.95rem);
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.14em;
+	color: inherit;
+	cursor: pointer;
+	background: transparent;
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+html:has(.event-location__reference-dialog[open]) {
+	overflow: hidden;
+}
+
+// The tag settles from a slight swing on its cord as it arrives (opt-in, scroll-linked).
+@supports (animation-timeline: view()) {
+	@include mixins.motion-safe {
+		.event-location__indications-container[data-indications-layout='enclosure'] {
+			transform-origin: var(--location-enclosure-swing-origin, 50% 0);
+			animation: var(--location-enclosure-swing, none) auto ease-out;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 45%;
+		}
+	}
+}
+
+@keyframes location-enclosure-swing {
+	0% {
+		rotate: -5deg;
+	}
+
+	60% {
+		rotate: 1.5deg;
+	}
+
+	100% {
+		rotate: 0deg;
 	}
 }

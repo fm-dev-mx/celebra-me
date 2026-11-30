@@ -336,6 +336,30 @@
 	--location-nav-primary-color: var(--color-pure-ivory);
 	--location-nav-buttons-gap: 0;
 	--location-nav-buttons-margin-top: 1.75rem;
+	--location-indications-spacing: clamp(1.5rem, 3vh, 2.5rem);
+	--location-indications-container-max-width: 480px;
+	--location-indications-heading-color-fallback: rgb(var(--color-sacred-gold-rgb) / 84%);
+	--location-indications-heading-letter-spacing-fallback: 0.25em;
+	--location-indications-heading-font-weight-fallback: 600;
+	--location-indication-item-padding: 1.25rem 0;
+	--location-indication-item-gap-fallback: 1rem;
+	--location-indication-icon-bg: rgb(var(--color-pure-ivory-rgb) / 85%);
+	--location-indication-icon-color-fallback: var(--color-sacred-gold-readable);
+	--location-indication-icon-size: 40px;
+	--location-indication-icon-radius: 50%;
+	--location-indication-icon-svg-size: 18px;
+	--location-indication-text-color-fallback: rgb(var(--color-eternal-ink-rgb) / 78%);
+	--location-indication-text-font-family: var(--font-body);
+	--location-indication-text-font-size-fallback: 0.9rem;
+	--location-indication-text-line-height: 1.5;
+	--location-indication-strong-color: rgb(var(--color-sacred-gold-rgb) / 94%);
+
+	// Persistent divider between indication items.
+	// Base ::after uses scaleX(0) (hover-only); this override makes it always visible.
+	--location-indication-item-after-bg: rgb(var(--color-sacred-gold-rgb) / 22%);
+	--location-indication-item-after-width: 70px;
+	--location-indication-item-after-height: 1px;
+	--location-indication-item-after-scale: 1;
 
 	// ---------------------------------------------------------------------
 	// Personalized Access Section

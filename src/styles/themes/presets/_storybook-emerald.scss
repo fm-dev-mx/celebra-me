@@ -444,6 +444,10 @@
 	// ---------------------------------------------------------------------
 	--location-bg-fallback: var(--storybook-night);
 	--location-text-color: var(--color-pale-cream);
+	--location-enclosure-swatch: var(--color-emerald-glow);
+	--location-enclosure-ink: var(--color-forest-ink);
+	--location-enclosure-muted: var(--color-forest-ink-soft);
+	--location-enclosure-rule: rgb(var(--color-leaf-gold-rgb) / 50%);
 	--location-padding-block-fallback: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 8vh, 6rem);
 	--location-padding-inline: clamp(1rem, 4vw, 1.5rem);
 	--location-card-bg-fallback: rgb(var(--color-story-cream-rgb) / 5%);
@@ -468,6 +472,15 @@
 	--location-nav-hover-bg: var(--color-pale-gold);
 	--location-nav-hover-color: var(--color-emerald-night);
 	--location-nav-hover-border-color: var(--color-pale-gold);
+	--location-indications-grid-template: repeat(2, minmax(0, 1fr));
+	--location-indications-heading-color-fallback: var(--color-night-sage);
+	--location-indication-item-bg: rgb(var(--color-story-cream-rgb) / 5%);
+	--location-indication-item-border: 1px solid rgb(var(--color-pale-gold-rgb) / 26%);
+	--location-indication-item-radius: 2px;
+	--location-indication-item-reserved-border-color: rgb(var(--color-emerald-glow-rgb) / 70%);
+	--location-indication-icon-color-fallback: var(--color-pale-gold);
+	--location-indication-text-color-fallback: var(--color-pale-cream);
+	--location-indication-strong-color: var(--color-pale-gold);
 
 	// ---------------------------------------------------------------------
 	// Personalized access and reply card: a cream card printed for the night.

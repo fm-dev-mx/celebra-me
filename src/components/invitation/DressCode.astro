@@ -2,90 +2,43 @@
 /*
   DressCode Component
   The only home of location.indications: its own section, placed after the location unless the
-  invitation's section order puts `dressCode` elsewhere. An optional reference picture opens in
-  a native modal dialog.
+  invitation's section order puts `dressCode` elsewhere. An invitation that declares the `list`
+  indications layout gets the card list below; every other one gets DressCodeNotes.
  */
 import '@/styles/invitation/_dress-code.scss';
 import Icon from '@/components/common/icons/Icon.astro';
-import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
+import DressCodeNotes from '@/components/invitation/DressCodeNotes.astro';
 import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
 import type { DressCodeProps } from '@/lib/invitation/section-render-data';
 
 type Props = DressCodeProps;
 
-const { heading, indications, reference } = Astro.props;
-
-const referenceImage = reference?.image.src;
-const referenceSize =
-	referenceImage && typeof referenceImage !== 'string'
-		? { width: referenceImage.width, height: referenceImage.height }
-		: {};
+const { heading, indications, layout } = Astro.props;
 ---
 
-<section
-	id="codigo-vestimenta"
-	class="dress-code"
-	data-screenshot-section="dress-code"
-	aria-labelledby={heading ? 'codigo-vestimenta-heading' : undefined}
-	aria-label={heading ? undefined : 'Código de vestimenta'}
->
-	<div class="dress-code__container">
-		{heading && <h2 id="codigo-vestimenta-heading" class="dress-code__heading">{heading}</h2>}
-		<ul class="dress-code__items">
-			{indications.map((indication) => (
-				<li class:list={['dress-code__item', { 'dress-code__item--reserved': indication.styleVariant === 'reserved' }]}>
-					<span class="dress-code__icon" aria-hidden="true">
-						<Icon name={indication.iconName} size={28} />
-					</span>
-					{indication.title && <p class="dress-code__title">{indication.title}</p>}
-					<div class="dress-code__text" set:html={sanitizeIndicationHtml(indication.text)} />
-				</li>
-			))}
-		</ul>
-		{reference && (
-			<button
-				type="button"
-				class="dress-code__reference-trigger"
-				aria-haspopup="dialog"
-				aria-controls="dress-code-reference"
-				data-dress-code-reference-open
-			>
-				{reference.label}
-			</button>
-		)}
-	</div>
-
-	{reference && (
-		<dialog id="dress-code-reference" class="dress-code__reference-dialog" aria-label={reference.label}>
-			<figure class="dress-code__reference-figure">
-				<img
-					class="dress-code__reference-image"
-					src={plainImgSrc(reference.image.src)}
-					alt={reference.image.alt}
-					loading="lazy"
-					decoding="async"
-					{...referenceSize}
-				/>
-				{reference.note && <figcaption class="dress-code__reference-note">{reference.note}</figcaption>}
-			</figure>
-			<button type="button" class="dress-code__reference-close" data-dress-code-reference-close>
-				Cerrar
-			</button>
-		</dialog>
-	)}
-</section>
-
-<script>
-	// The reference picture opens in a native modal <dialog>: Escape closes it and focus returns
-	// to the button. A press on the backdrop or on the close button closes it too.
-	document.querySelectorAll<HTMLElement>('[data-dress-code-reference-open]').forEach((trigger) => {
-		const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
-		if (!(dialog instanceof HTMLDialogElement)) return;
-		trigger.addEventListener('click', () => dialog.showModal());
-		dialog.addEventListener('click', (event) => {
-			const target = event.target;
-			if (!(target instanceof Element)) return;
-			if (target === dialog || target.closest('[data-dress-code-reference-close]')) dialog.close();
-		});
-	});
-</script>
+{layout !== 'list' ? (
+	<DressCodeNotes {...Astro.props} />
+) : (
+	<section
+		id="codigo-vestimenta"
+		class="dress-code"
+		data-screenshot-section="dress-code"
+		aria-labelledby={heading ? 'codigo-vestimenta-heading' : undefined}
+		aria-label={heading ? undefined : 'Código de vestimenta'}
+	>
+		<div class="dress-code__container">
+			{heading && <h2 id="codigo-vestimenta-heading" class="dress-code__heading">{heading}</h2>}
+			<ul class="dress-code__items">
+				{indications.map((indication) => (
+					<li class:list={['dress-code__item', { 'dress-code__item--reserved': indication.styleVariant === 'reserved' }]}>
+						<span class="dress-code__icon" aria-hidden="true">
+							<Icon name={indication.iconName} size={28} />
+						</span>
+						{indication.title && <p class="dress-code__title">{indication.title}</p>}
+						<div class="dress-code__text" set:html={sanitizeIndicationHtml(indication.text)} />
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+)}

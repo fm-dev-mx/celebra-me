@@ -59,6 +59,73 @@
 	--location-program-lede-font: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
 	--location-program-lede-size: 1.125rem;
 
+	// The dress code is a dark club tag in the language of the pass: the theme in cherry neon, the
+	// three allowed colors as mirror balls, and the wine kept for the quinceañera as a glowing one.
+	--location-enclosure-bg:
+		radial-gradient(120% 70% at 50% 0%, rgb(var(--color-rose-dusk-rgb) / 55%), transparent 70%),
+		rgb(30 5 13);
+	--location-enclosure-ink: var(--color-night-blush);
+	--location-enclosure-muted: rgb(var(--color-night-blush-rgb) / 74%);
+	--location-enclosure-rule: rgb(var(--color-night-blush-rgb) / 24%);
+	--location-enclosure-shadow: none;
+	--location-enclosure-edge-shadow: drop-shadow(0 1.2rem 1.6rem rgb(0 0 0 / 45%));
+	--location-enclosure-max-width: 22rem;
+	--location-enclosure-heading-font: var(--font-calligraphy);
+	--location-enclosure-heading-size: clamp(3rem, 14vw, 3.75rem);
+	--location-enclosure-heading-line-height: 1;
+	--location-enclosure-heading-color: rgb(255 244 246);
+	--location-enclosure-heading-shadow:
+		0 0 0.2rem rgb(255 255 255 / 55%), 0 0 0.7rem rgb(var(--color-rose-glow-rgb) / 90%),
+		0 0 1.8rem rgb(var(--color-rose-glow-rgb) / 55%);
+	--location-enclosure-note-padding: 0.9rem;
+	--location-enclosure-note-rule-width: 3rem;
+	--location-enclosure-reserved-title-color: var(--color-rose-glow);
+
+	// Each color is a small mirror ball: a facet grid, a round shade and one hot spot.
+	--location-enclosure-ball-facets:
+		repeating-linear-gradient(0deg, rgb(0 0 0 / 26%) 0 1px, transparent 1px 0.34rem),
+		repeating-linear-gradient(90deg, rgb(0 0 0 / 26%) 0 1px, transparent 1px 0.34rem);
+	--location-enclosure-ball-light: radial-gradient(
+		circle 1.5rem at 34% 28%,
+		rgb(255 255 255 / 70%),
+		rgb(255 255 255 / 8%) 30%,
+		transparent 45%,
+		rgb(0 0 0 / 55%)
+	);
+	--location-enclosure-palette-display: block;
+	--location-enclosure-palette-width: 7.6rem;
+	--location-enclosure-palette-height: 2rem;
+	--location-enclosure-palette-mask:
+		radial-gradient(circle 1rem, rgb(0 0 0) 96%, transparent) 0 0 / 2rem 2rem no-repeat,
+		radial-gradient(circle 1rem, rgb(0 0 0) 96%, transparent) 2.8rem 0 / 2rem 2rem no-repeat,
+		radial-gradient(circle 1rem, rgb(0 0 0) 96%, transparent) 5.6rem 0 / 2rem 2rem no-repeat;
+	--location-enclosure-palette:
+		var(--location-enclosure-ball-light) 0 0 / 2rem 2rem no-repeat,
+		var(--location-enclosure-ball-light) 2.8rem 0 / 2rem 2rem no-repeat,
+		var(--location-enclosure-ball-light) 5.6rem 0 / 2rem 2rem no-repeat,
+		var(--location-enclosure-ball-facets),
+		linear-gradient(
+			90deg,
+			rgb(44 40 44) 0 2.4rem,
+			rgb(206 208 216) 2.4rem 5.2rem,
+			rgb(204 164 86) 5.2rem
+		);
+
+	// The «Vino» ball is the wine kept for the quinceañera, not the cherry accent.
+	--location-enclosure-swatch:
+		var(--location-enclosure-ball-light) center / 100% 100% no-repeat,
+		var(--location-enclosure-ball-facets), rgb(122 16 40);
+	--location-enclosure-swatch-size: 2rem;
+	--location-reference-trigger-border: rgb(var(--color-night-blush-rgb) / 55%);
+	--location-reference-trigger-shadow: 0 0 0.9rem rgb(var(--color-rose-glow-rgb) / 35%);
+	--location-reference-bg: rgb(18 12 20);
+	--location-reference-ink: var(--color-night-blush);
+	--location-reference-border: rgb(var(--color-night-blush-rgb) / 28%);
+	--location-reference-backdrop: rgb(6 3 8 / 86%);
+	--location-enclosure-swatch-ring:
+		0 0 0 1px rgb(var(--color-night-blush-rgb) / 45%),
+		0 0 0.9rem rgb(var(--color-rose-glow-rgb) / 70%);
+
 	// The disco variants read the cherry night: cherry light, silver sequins, blush ink on wine.
 	--disco-stage-glow-rgb: var(--color-rose-glow-rgb);
 	--disco-stage-silver-rgb: var(--color-leaf-silver-rgb);
@@ -120,6 +187,17 @@
 		--header-nav-cta-border: var(--color-night-blush);
 		--header-nav-cta-shadow: none;
 	}
+
+	// The location card hangs from a silver thread and swings into place, like a sign over the
+	// dance floor.
+	--location-enclosure-hanger-display: block;
+	--location-enclosure-hanger: linear-gradient(rgb(233 234 238), rgb(233 234 238)) center top /
+		1px 100% no-repeat;
+	--location-enclosure-hanger-width: 8px;
+	--location-enclosure-hanger-height: 3rem;
+	--location-enclosure-hanger-to: 0.55rem;
+	--location-enclosure-swing: location-enclosure-swing;
+	--location-enclosure-swing-origin: 50% -3rem;
 
 	// The footer waits below the closing: a small mirror ball rests at the bottom edge and rises on
 	// its thread as the guest keeps scrolling, opening the footer.
@@ -237,23 +315,6 @@
 	.countdown-section[data-variant='mirror-ball'] {
 		--countdown-type-label-size: clamp(0.62rem, 3.4vw, 0.95rem);
 		--mirror-ball-invitation-size: clamp(2.4rem, 10.5vw, 3.1rem);
-	}
-
-	// The dress code reads on the wine night: the theme in a neon calligraphy, the notes in night
-	// blush, the labels in rose veil, and the inspiration dialog as a dark club card.
-	.dress-code {
-		--dress-code-color: var(--color-night-blush);
-		--dress-code-muted: rgb(var(--color-night-blush-rgb) / 80%);
-		--dress-code-accent: var(--color-rose-veil);
-		--dress-code-ink: var(--dress-code-accent);
-		--dress-code-heading-font: var(--font-calligraphy);
-		--dress-code-heading-size: clamp(3rem, 14vw, 3.75rem);
-		--dress-code-reference-trigger-border: rgb(var(--color-night-blush-rgb) / 55%);
-		--dress-code-reference-trigger-ink: var(--color-night-blush);
-		--dress-code-reference-bg: rgb(18 12 20);
-		--dress-code-reference-ink: var(--color-night-blush);
-		--dress-code-reference-border: rgb(var(--color-night-blush-rgb) / 28%);
-		--dress-code-reference-backdrop: rgb(6 3 8 / 86%);
 	}
 
 	// The route scene runs on the same wine night: a silver mirror ball, a cherry dance floor and

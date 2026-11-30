@@ -171,6 +171,9 @@ test.describe('Invitation visual computed-style contracts (seed)', () => {
 			'data-variant',
 			'editorial-back-cover',
 		);
-		await expect(page.locator('.dress-code__heading')).toContainText(/guía privada/i);
+		await expect(page.locator('.event-location__indications-heading')).toContainText(
+			/guía privada/i,
+		);
+		await expect(page.locator('.event-location__indication-number').first()).toHaveText('01');
 	});
 });

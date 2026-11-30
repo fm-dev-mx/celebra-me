@@ -4,7 +4,6 @@
 @use '../../../styles/tools/indigo-stationery-gifts';
 @use '../../../styles/tools/indigo-stationery-register';
 @use '../../../styles/tools/indigo-stationery-scenes';
-@use '../../../styles/tools/pinned-program-dress-code';
 
 // Adriana e Israel: every section renders through a shared variant (hero veiled-arch, reveal
 // silver-thread, quote veiled-photo, family framed-groups, location pinned-program, gifts
@@ -320,13 +319,14 @@
 	@include indigo-stationery-register.framed-pass-access;
 }
 
+// Location: the small lines step up to a readable size and each event gets more air.
 /* stylelint-disable-next-line no-duplicate-selectors */
 .event--adriana-e-israel.theme-preset--jewelry-box-wedding {
-	@include pinned-program-dress-code.pinned-program-dress-code;
 	@include indigo-stationery-scenes.pinned-program-location;
 
 	// Wide, short screens (phones held sideways): the pinned card is only as tall as the screen, so
-	// the program entries drop their vignette and the second one its extra air.
+	// the program entries drop their vignette and the second one its extra air, leaving room for
+	// the dress code under them.
 	@media (height < 30rem) and (width >= 48rem) {
 		&:not([data-scroll-scenes='static'])
 			#invitation-sections-container

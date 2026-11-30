@@ -182,11 +182,20 @@
 		--color-text-secondary: var(--editorial-paper-ink);
 	}
 
-	// Location: the calendar link and the map buttons each get their own row.
+	// Location: the calendar link and the map buttons each get their own row, and the notes for
+	// the night print as a ruled band in the issue's ink.
 	.event-location {
 		--location-calendar-margin-top: 1.5rem;
 		--location-nav-buttons-margin-top: 1rem;
 		--location-nav-buttons-gap: 0.75rem;
+		--location-band-heading-color: var(--color-action-accent);
+		--location-band-icon-color: var(--color-action-accent);
+		--location-band-text-color: rgb(var(--color-text-primary-rgb) / 78%);
+
+		// The notes are read, not scanned: book serif in sentence case instead of tracked caps.
+		--location-band-text-font: 400 1.0625rem / 1.6 var(--font-display);
+		--location-band-text-letter-spacing: 0;
+		--location-band-text-max-width: 30ch;
 	}
 
 	// The program reads on the black page in ivory and gold, like the rest of the issue.

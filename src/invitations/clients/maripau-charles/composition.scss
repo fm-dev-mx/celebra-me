@@ -1,6 +1,5 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/motion';
-@use '../../../styles/tools/vellum-dress-code';
 
 // Maripau: ivory stationery with sand, champagne gold and espresso, in the manner of the ivory
 // jewelry-box invitations. The cover photograph carries an inset hairline; the envelope is paper
@@ -407,10 +406,4 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 			}
 		}
 	}
-}
-
-// Dress code: the third scene after the venues.
-/* stylelint-disable-next-line no-duplicate-selectors */
-.event--maripau-charles.theme-preset--jewelry-box {
-	@include vellum-dress-code.vellum-dress-code;
 }

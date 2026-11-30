@@ -190,6 +190,36 @@
 	--location-address-letter-spacing: 0.12em;
 	--location-address-padding-top: 2rem;
 	--location-address-border-top: 1px solid rgb(var(--color-text-primary-rgb) / 5%);
+	--location-indications-spacing: 10rem;
+	--location-indications-container-max-width: 900px;
+	--location-indications-grid-template: repeat(auto-fit, minmax(320px, 1fr));
+	--location-indications-margin-bottom: 2rem;
+	--location-indication-item-bg: rgb(var(--color-surface-primary-rgb) / 16%);
+	--location-indication-item-border: 1px solid rgb(var(--color-action-accent-rgb) / 12%);
+	--location-indication-item-radius: 16px;
+	--location-indication-item-padding: 0 2.5rem;
+	--location-indication-item-gap-fallback: 0.1rem;
+	--location-indication-item-box-shadow:
+		0 10px 30px -10px rgb(var(--color-surface-dark-rgb) / 5%),
+		inset 0 0 40px rgb(var(--color-action-accent-rgb) / 3%);
+	--location-indication-item-hover-bg: rgb(var(--color-surface-primary-rgb) / 40%);
+	--location-indication-item-hover-border-color: rgb(var(--color-action-accent-rgb) / 30%);
+	--location-indication-item-hover-transform: translateY(-8px);
+	--location-indication-item-hover-box-shadow:
+		0 30px 60px -15px rgb(0 0 0 / 10%), 0 0 30px rgb(var(--color-action-accent-rgb) / 8%);
+	--location-indication-item-after-bg: var(--gold-metallic);
+	--location-indication-item-after-width: 40px;
+	--location-indication-item-after-height: 1px;
+	--location-indication-icon-font-size: 2.4rem;
+	--location-indication-icon-color-fallback: transparent;
+	--location-indication-icon-size: auto;
+	--location-indication-icon-radius: 0;
+	--location-indication-text-font-family: var(--font-label);
+	--location-indication-text-font-size-fallback: 0.82rem;
+	--location-indication-text-letter-spacing: 0.12em;
+	--location-indication-text-color-fallback: rgb(var(--color-text-primary-rgb) / 72%);
+	--location-indication-text-line-height: 1.7;
+	--location-indication-strong-color: var(--color-text-primary);
 	--location-nav-bg: #{color.change(sys.$sys-color-floral-500, $alpha: 0.1)};
 	--location-nav-color: var(--color-text-primary);
 	--location-nav-border: 1px solid rgb(var(--color-action-accent-rgb) / 40%);

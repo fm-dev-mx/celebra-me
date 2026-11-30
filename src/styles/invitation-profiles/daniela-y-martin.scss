@@ -59,6 +59,15 @@
 	--location-date-white-space: normal;
 	--location-date-font-family: var(--font-body);
 	--location-date-letter-spacing: 0.08em;
+	--location-indications-heading-color: var(--daniela-olive);
+
+	// Panel chrome lives on `__indications-container` below; keep inner panel unset.
+	--location-indications-panel-bg: transparent;
+	--location-indications-panel-border: none;
+	--location-indications-panel-padding: 0;
+	--location-indications-gap: var(--daniela-location-indications-gap);
+	--location-indication-item-gap: 1rem;
+	--location-indication-icon-color: var(--daniela-olive);
 
 	// Family — light ceremonial chapter; kill preset sepia media filter
 	--family-bg: linear-gradient(
@@ -144,6 +153,7 @@
 	--daniela-location-padding-block: var(--daniela-space-xl) clamp(3.25rem, 7vw, 5.25rem);
 	--daniela-location-heading-gap: clamp(1.75rem, 4vw, 2.75rem);
 	--daniela-location-card-gap: clamp(1.75rem, 4.5vw, 2.85rem);
+	--daniela-location-indications-gap: clamp(2.25rem, 5vw, 3.5rem);
 	--daniela-family-padding-block: clamp(3.75rem, 8vw, 6rem);
 
 	// -------------------------------------------------------------------------
@@ -804,6 +814,34 @@
 
 			.event-location__card-map-preview-action svg {
 				transform: translateX(3px);
+			}
+		}
+
+		.event-location__indications {
+			margin-top: var(--daniela-location-indications-gap);
+		}
+
+		.event-location__indications-heading {
+			font-family: var(--font-body);
+			font-weight: 500;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+			font-size: 0.78rem;
+		}
+
+		.event-location__indication-text {
+			font-family: var(--font-body);
+			line-height: 1.5;
+			color: var(--daniela-ink);
+		}
+
+		.event-location__indication-item:last-child {
+			.event-location__indication-icon {
+				color: var(--daniela-gold);
+			}
+
+			.event-location__indication-text {
+				font-weight: 500;
 			}
 		}
 
@@ -1656,6 +1694,30 @@
 			margin-right: 0;
 			padding: 0.55rem;
 			border-color: rgb(var(--daniela-gold-rgb) / 34%);
+		}
+
+		:where(.event-location__indications-container) {
+			max-width: 42rem;
+			margin-inline: auto;
+			padding: clamp(1.35rem, 3.5vw, 2rem) clamp(1rem, 3vw, 1.5rem);
+			border: 1px solid rgb(var(--daniela-gold-rgb) / 20%);
+			background: rgb(var(--daniela-beige-rgb) / 38%);
+		}
+
+		:where(.event-location__indication-item) {
+			align-items: flex-start;
+			text-align: left;
+		}
+
+		--location-indication-item-divider: none;
+
+		:where(.event-location__indication-icon) {
+			flex: 0 0 2rem;
+			width: 2rem;
+			height: 2rem;
+			border: 1px solid rgb(var(--daniela-gold-rgb) / 28%);
+			border-radius: 50%;
+			background: rgb(var(--daniela-cream-rgb) / 52%);
 		}
 	}
 

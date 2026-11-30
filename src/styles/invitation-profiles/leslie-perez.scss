@@ -840,6 +840,9 @@
 		--location-split-map-min: 360px;
 		--location-content-list-margin-bottom: 0;
 		--location-content-list-margin-bottom-xs: 0;
+		--location-indications-spacing: 0;
+		--location-indications-spacing-xs: 0;
+		--location-indications-container-margin-bottom: 0;
 		--location-divider-display: none;
 		--location-nav-bg: transparent;
 		--location-nav-border: transparent;
@@ -874,7 +877,8 @@
 		}
 
 		.event-location__intro,
-		.event-location__container {
+		.event-location__container,
+		.event-location__indications-container {
 			width: min(88%, 56rem);
 			max-width: 56rem;
 			margin-inline: auto;
@@ -1164,6 +1168,116 @@
 			&:focus-visible::after {
 				transform: translateX(4px);
 			}
+		}
+
+		.event-location__indications-container {
+			margin: clamp(2.5rem, 5vw, 3.5rem) 0 0 auto;
+			width: min(88%, 56rem);
+			max-width: 56rem;
+			position: relative;
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			grid-template-areas: 'icon text';
+			align-items: center;
+			justify-content: end;
+			gap: clamp(0.75rem, 2vw, 1.25rem);
+
+			@include mixins.respond-to(md) {
+				margin-inline: auto 0;
+				max-width: 420px;
+				width: 100%;
+			}
+
+			&::before {
+				content: '';
+				grid-area: icon;
+				display: block;
+				width: clamp(52px, 6vw, 68px);
+				height: clamp(34px, 4vw, 44px);
+				aspect-ratio: 220 / 140;
+				margin: 0;
+				background-color: var(--color-deep-blue-graphite, rgb(20 30 45));
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 140' fill='none'%3E%3Cg fill='%23000'%3E%3Cpath d='M42 22 C46 16 54 12 56 12 C58 12 66 16 70 22 C67 27 63 32 56 36 C49 32 45 27 42 22 Z'/%3E%3Cpath d='M43 23 C42 29 41 38 43 45 C49 46 63 46 69 45 C71 38 70 29 69 23 C64 28 58 31 56 31 C54 31 48 28 43 23 Z'/%3E%3Cpath d='M43 45 C38 60 26 95 16 126 C15 130 18 132 23 132 C40 131 72 131 89 132 C94 132 97 130 96 126 C86 95 74 60 69 45 Z'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cpath d='M152 16 L144 20 L152 24 L160 20 Z'/%3E%3Cpath d='M132 24 C132 24 140 22 144 22 L152 64 L152 100 L126 100 L124 50 C124 40 128 28 132 24 Z'/%3E%3Cpath d='M172 24 C172 24 164 22 160 22 L152 64 L152 100 L178 100 L180 50 C180 40 176 28 172 24 Z'/%3E%3Cpath d='M124 50 L114 88 C113 92 116 94 120 94 L126 94 L126 58 Z'/%3E%3Cpath d='M180 50 L190 88 C191 92 188 94 184 94 L178 94 L178 58 Z'/%3E%3Cpath d='M129 101 L148 101 L146 132 L131 132 Z'/%3E%3Cpath d='M156 101 L175 101 L173 132 L158 132 Z'/%3E%3C/g%3E%3C/svg%3E")
+					center / contain no-repeat;
+				opacity: 75%;
+				flex-shrink: 0;
+			}
+		}
+
+		.event-location__indications {
+			grid-area: text;
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			justify-items: stretch;
+			width: 100%;
+			min-width: 0;
+			text-align: left;
+		}
+
+		.event-location__divider {
+			display: none;
+			margin: 0;
+		}
+
+		.event-location__indication-item {
+			display: block;
+			padding: 0;
+			border: none;
+			border-radius: 0;
+			background: transparent;
+			box-shadow: none;
+			overflow: visible;
+			width: 100%;
+			min-width: 0;
+			text-align: left;
+
+			&:not(:first-child) {
+				border-top: none;
+				margin-top: 0.2rem;
+			}
+		}
+
+		.event-location__indication-item--reserved {
+			background: transparent;
+			border: none;
+			overflow: visible;
+		}
+
+		.event-location__indication-icon {
+			display: none;
+		}
+
+		.event-location__indication-copy {
+			flex: 1;
+			min-width: 0;
+			overflow: visible;
+			text-align: inherit;
+		}
+
+		.event-location__indication-text {
+			font-family: var(--font-body);
+			font-size: clamp(0.9rem, 1.25vw, 0.98rem);
+			font-weight: 600;
+			line-height: 1.35;
+			color: var(--color-deep-blue-graphite, rgb(20 30 45));
+			max-width: none;
+			text-align: left;
+			margin: 0;
+			white-space: normal;
+			overflow-wrap: break-word;
+			word-break: normal;
+			overflow: visible;
+		}
+
+		.event-location__indication-item--reserved .event-location__indication-text {
+			font-family: var(--font-display);
+			font-style: italic;
+			font-size: clamp(0.82rem, 1.25vw, 0.92rem);
+			font-weight: 400;
+			letter-spacing: 0.01em;
+			line-height: 1.38;
+			color: rgb(var(--color-deep-blue-graphite-rgb, 20 30 45) / 72%);
 		}
 	}
 

@@ -889,7 +889,8 @@
 
 	.event-location__card-flourish,
 	.event-location__card-map-preview-grid,
-	.event-location__card-content-itinerary-dot {
+	.event-location__card-content-itinerary-dot,
+	.event-location__divider {
 		display: none;
 	}
 
@@ -1248,7 +1249,6 @@
 	--dress-code-color: var(--jewel-ink);
 	--dress-code-muted: var(--jewel-ink);
 	--dress-code-accent: var(--jewel-gold-ink);
-	--dress-code-ink: var(--dress-code-accent);
 	--dress-code-title-font: var(--font-label, var(--font-body));
 	--dress-code-gap: clamp(1rem, 3svh, 1.75rem);
 

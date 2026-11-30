@@ -894,6 +894,32 @@ $satin-wide: (4 82 -11 50 18 6 0.45 0.22 0.6) (0 0 12 34 16 4 1.6 0.14 0.45)
 		padding-bottom: 2rem;
 	}
 
+	.event-location__enclosure {
+		border: var(--location-program-entry-border);
+		border-radius: var(--location-program-entry-radius);
+		box-shadow: var(--location-program-entry-shadow);
+	}
+
+	// A short gold rule with a bead closes the title before the note.
+	.event-location__indications-heading {
+		margin-bottom: 0.35rem;
+
+		&::after {
+			content: '';
+			display: block;
+			width: 5.5rem;
+			height: 7px;
+			margin: 0.9rem auto 0;
+			background:
+				radial-gradient(circle, var(--color-gold-ink) 2.5px, transparent 3px) center / 7px
+					7px no-repeat,
+				linear-gradient(rgb(var(--color-leaf-gold-rgb) / 70%) 0 0) left center / 2rem 1px
+					no-repeat,
+				linear-gradient(rgb(var(--color-leaf-gold-rgb) / 70%) 0 0) right center / 2rem 1px
+					no-repeat;
+		}
+	}
+
 	.personalized-access {
 		// The pass settles before its lower edge shows, so the reply half is never seen apart.
 		.access-card {

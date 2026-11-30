@@ -199,6 +199,12 @@ $camila-wax-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--location-card-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 22%);
 	--location-card-shadow-fallback: 0 12px 30px rgb(var(--jewel-rose-deep-rgb) / 10%);
 	--location-card-hover-shadow-fallback: 0 12px 32px rgb(var(--jewel-rose-deep-rgb) / 14%);
+	--location-indications-panel-bg-fallback: rgb(var(--jewel-white-rgb) / 70%);
+	--location-indications-panel-border-fallback: 1px solid rgb(var(--jewel-gold-rgb) / 22%);
+	--location-indications-heading-color-fallback: var(--jewel-gold-ink);
+	--location-indication-text-color-fallback: var(--jewel-ink);
+	--location-indication-strong-color: var(--jewel-ink);
+	--location-indication-icon-color-fallback: var(--jewel-gold);
 	--location-copy-button-color: var(--jewel-gold-ink);
 	--location-copy-button-border: 1px solid rgb(var(--jewel-gold-rgb) / 30%);
 	--location-copy-button-hover-color: var(--jewel-gold-deep);

@@ -379,6 +379,7 @@
 	// Ceremony and reception: an editorial page, not a card. A kicker and an italic heading lead
 	// from the left; the two events hang from a thin gold rail with their line drawing at the
 	// right. From tablets up the heading takes the left column and the program the right one.
+	// The dress code that follows is its own section with the same variant.
 	.event-location[data-variant='pinned-program'] {
 		position: relative;
 		display: flex;
@@ -392,6 +393,33 @@
 		--location-program-link-primary-color: var(--pinned-program-ivory, rgb(251 249 243));
 		--location-program-link-primary-border: 1px solid
 			var(--pinned-program-olive, rgb(92 104 62));
+		--location-enclosure-bg: none;
+		--location-enclosure-shadow: none;
+		--location-enclosure-outline: none;
+		--location-enclosure-frame-display: none;
+		--location-enclosure-padding: 0;
+		--location-enclosure-max-width: none;
+		--location-enclosure-heading-font: var(--font-body);
+		--location-enclosure-heading-size: 0.62rem;
+		--location-enclosure-heading-line-height: 1.3;
+		--location-enclosure-heading-tracking: 0.3em;
+		--location-enclosure-heading-transform: uppercase;
+		--location-enclosure-heading-color: var(--pinned-program-gold-ink, rgb(122 100 54));
+		--location-enclosure-heading-shadow: none;
+		--location-enclosure-lead-title-font: var(--pinned-program-serif);
+		--location-enclosure-lead-title-size: clamp(2rem, 1.8rem + 0.8vw, 2.5rem);
+		--location-enclosure-lead-title-caps: normal;
+		--location-enclosure-lead-title-tracking: 0;
+		--location-enclosure-lead-title-color: var(--pinned-program-olive, rgb(92 104 62));
+		--location-enclosure-last-text-font: var(--font-body);
+		--location-enclosure-last-text-size: 0.8rem;
+		--location-enclosure-last-text-caps: normal;
+		--location-enclosure-last-text-transform: none;
+		--location-enclosure-last-text-tracking: 0;
+		--location-enclosure-last-text-color: rgb(
+			var(--pinned-program-olive-deep-rgb, 62 72 40) / 75%
+		);
+		--location-enclosure-note-padding: 0;
 
 		padding: var(
 				--pinned-program-stage-top,
@@ -645,6 +673,90 @@
 			--location-calendar-menu-ink: var(--pinned-program-olive-deep, rgb(62 72 40));
 		}
 
+		.event-location__indications-container {
+			width: 100%;
+			max-width: 30rem;
+			margin: clamp(1.25rem, 4svh, 2.25rem) auto 0;
+		}
+
+		// The dress code is a quiet footnote to the two events: set to the right, smaller, with a
+		// small drawing of the attire before it.
+		.event-location__indications-container .event-location__enclosure {
+			position: relative;
+			display: grid;
+			grid-template-columns: auto auto;
+			column-gap: 0.85rem;
+			justify-content: end;
+			align-items: center;
+			max-width: none;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			outline: 0;
+			text-align: end;
+			background: none;
+			box-shadow: none;
+
+			--location-enclosure-lead-title-size: clamp(1.35rem, 1.25rem + 0.4vw, 1.6rem);
+			--location-enclosure-last-text-size: 0.74rem;
+
+			&::before {
+				position: static;
+				display: block;
+				grid-row: 1 / span 2;
+				grid-column: 1;
+				width: clamp(2.75rem, 7svh, 3.5rem);
+				aspect-ratio: 90 / 100;
+				border: 0;
+				background: rgb(var(--pinned-program-olive-rgb, 92 104 62) / 75%);
+				content: '';
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 100' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 32L16 24H26L36 32V92H6Z'/%3E%3Cpath d='M16 24L21 52L26 24M21 52V92'/%3E%3Cpath d='M17.5 27L21 29.5L17.5 32ZM24.5 27L21 29.5L24.5 32Z'/%3E%3Ccircle cx='21' cy='62' r='0.9'/%3E%3Ccircle cx='21' cy='71' r='0.9'/%3E%3Cpath d='M9 56h6M27.5 40h5'/%3E%3Cpath d='M6 32L3 70M36 32L39 70'/%3E%3Cpath d='M56 18V24M74 18V24M56 24Q65 31 74 24'/%3E%3Cpath d='M56 24L57 44Q65 47 73 44L74 24'/%3E%3Cpath d='M57 44L48 94Q65 98 82 94L73 44'/%3E%3Cpath d='M62 46L57 95M68 46L73 95M65 47V96'/%3E%3C/svg%3E")
+					center / contain no-repeat;
+				pointer-events: none;
+			}
+
+			&::after,
+			.event-location__enclosure-note::after {
+				display: none;
+			}
+		}
+
+		.event-location__enclosure .event-location__indications-heading {
+			grid-column: 2;
+			margin: 0 0 0.2rem;
+			text-align: end;
+		}
+
+		.event-location__enclosure .event-location__enclosure-note {
+			grid-column: 2;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+		}
+
+		.event-location__enclosure .event-location__enclosure-copy {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 0.1rem;
+		}
+
+		.event-location__enclosure-copy .event-location__enclosure-title {
+			margin: 0;
+			font-style: italic;
+			font-weight: 500;
+			line-height: 1.05;
+			text-transform: none;
+		}
+
+		.event-location__enclosure-copy .event-location__enclosure-text {
+			max-width: 14rem;
+			margin: 0;
+			line-height: 1.45;
+			text-align: end;
+		}
+
 		// Tablets and up: the heading holds the left column, the program the right one.
 		// While it stands still, this section and the dress code after it share one tall screen:
 		// the spare height splits around the two, and the heading centres against both.
@@ -677,6 +789,36 @@
 				grid-row: 1;
 				grid-column: 2;
 				margin: 0;
+			}
+		}
+
+		// The dress code section closes the page of the two events, without a frame of its own. Its
+		// bottom pad keeps it clear of the fixed «Confirmar asistencia» button.
+		&.event-location--dress-code {
+			min-height: 0;
+			padding-top: clamp(2rem, 5.5svh, 3rem);
+			padding-bottom: clamp(5.5rem, 13svh, 6.5rem);
+
+			&::after {
+				display: none;
+			}
+
+			.event-location__indications-container {
+				margin-top: 0;
+			}
+
+			// The same two columns as the section above, so the footnote keeps to the program one.
+			@media (width >= 48rem) {
+				padding-bottom: calc(
+					clamp(1rem, 3svh, 2rem) +
+						var(--pinned-program-spare-height, max(0rem, (100svh - 52rem) / 2))
+				);
+
+				.event-location__indications-container {
+					grid-row: 1;
+					grid-column: 2;
+					margin-inline: 0;
+				}
 			}
 		}
 

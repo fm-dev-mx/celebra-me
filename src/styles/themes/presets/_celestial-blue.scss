@@ -656,6 +656,41 @@
 	--location-nav-buttons-margin-top: 0;
 	--location-nav-min-height-xs: 2.75rem;
 	--location-nav-padding-inline-xs: 1rem;
+	--location-indications-spacing: clamp(2.8rem, 6vw, 5rem);
+	--location-indications-spacing-xs: 2.5rem;
+	--location-indications-grid-template: repeat(2, minmax(0, 1fr));
+	--location-indications-gap-fallback: clamp(1rem, 2.6vw, 1.6rem);
+	--location-indications-container-max-width: 58rem;
+	--location-indications-container-margin-bottom: clamp(3.5rem, 7vw, 5rem);
+	--location-indications-heading-color-fallback: rgb(var(--color-soft-graphite-rgb) / 58%);
+	--location-indications-heading-letter-spacing-fallback: 0.34em;
+	--location-indications-heading-margin-bottom: clamp(1.2rem, 2.5vw, 1.8rem);
+	--location-indication-item-bg:
+		linear-gradient(135deg, rgb(var(--color-diamond-white-rgb) / 58%), transparent 72%),
+		rgb(var(--color-ice-blue-rgb) / 16%);
+	--location-indication-item-border: 1px solid rgb(var(--color-liquid-silver-rgb) / 34%);
+	--location-indication-item-radius: 8px;
+	--location-indication-item-padding: clamp(1.1rem, 2.4vw, 1.45rem) clamp(1rem, 2.4vw, 1.35rem);
+	--location-indication-item-gap-fallback: clamp(0.9rem, 2vw, 1.2rem);
+	--location-indication-item-min-height: 100%;
+	--location-indication-item-box-shadow: 0 18px 46px -34px
+		rgb(var(--color-deep-blue-graphite-rgb) / 34%);
+	--location-indication-item-hover-bg:
+		linear-gradient(135deg, rgb(var(--color-diamond-white-rgb) / 72%), transparent 72%),
+		rgb(var(--color-ice-blue-rgb) / 24%);
+	--location-indication-item-hover-border-color: rgb(var(--color-satin-blue-rgb) / 42%);
+	--location-indication-item-hover-transform: translateY(-2px);
+	--location-indication-item-reserved-border-color: rgb(var(--color-satin-blue-rgb) / 42%);
+	--location-indication-icon-bg: rgb(var(--color-diamond-white-rgb) / 62%);
+	--location-indication-icon-color-fallback: var(--color-satin-blue);
+	--location-indication-icon-size: 1.9rem;
+	--location-indication-icon-shadow: inset 0 0 0 1px rgb(var(--color-satin-blue-rgb) / 28%);
+	--location-indication-icon-svg-stroke: 0.8px;
+	--location-indication-text-color-fallback: rgb(var(--color-deep-blue-graphite-rgb) / 78%);
+	--location-indication-text-font-family: var(--font-body);
+	--location-indication-text-font-size-fallback: clamp(0.86rem, 1.15vw, 0.95rem);
+	--location-indication-text-line-height: 1.6;
+	--location-indication-strong-color: var(--color-deep-blue-graphite);
 
 	// ---------------------------------------------------------------------
 	// Personalized Access Section — soft paper credential (not a glass tile)

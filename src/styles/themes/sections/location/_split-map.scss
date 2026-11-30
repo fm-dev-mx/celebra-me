@@ -104,5 +104,11 @@
 		.event-location__card-image-container {
 			aspect-ratio: 4 / 5;
 		}
+
+		.event-location__indications-container {
+			width: calc(54% - clamp(1.25rem, 3vw, 2.5rem));
+			margin-left: 0;
+			margin-right: auto;
+		}
 	}
 }

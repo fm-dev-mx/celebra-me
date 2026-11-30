@@ -19,7 +19,12 @@ type RenderableSectionKey = Extract<InvitationRenderPlanItem, { type: 'section' 
 type InterludeBlock = Extract<InvitationRenderPlanItem, { type: 'interlude' }>;
 
 /** Dress-code content lives in its own section; the location section never receives it. */
-type DressCodeFields = 'indications' | 'indicationsHeading' | 'indicationsReference';
+type DressCodeFields =
+	| 'indications'
+	| 'indicationsHeading'
+	| 'indicationsReference'
+	| 'indicationsStyle'
+	| 'indicationsLayout';
 
 type LocationProps = Omit<SectionData<'location'>, DressCodeFields> & {
 	nextSectionLink?: {
@@ -32,6 +37,12 @@ export type DressCodeProps = {
 	heading?: string;
 	indications: NonNullable<SectionData<'location'>['indications']>;
 	reference?: SectionData<'location'>['indicationsReference'];
+	/** The location variant and presentation, which the notes designs are styled by. */
+	variant: SectionData<'location'>['variant'];
+	presentation?: SectionData<'location'>['presentation'];
+	style?: SectionData<'location'>['indicationsStyle'];
+	/** Unset when the invitation declares none; only an explicit `list` picks the card list. */
+	layout?: SectionData<'location'>['indicationsLayout'];
 };
 
 type GiftsProps = Omit<SectionData<'gifts'>, 'items'> & {
@@ -325,6 +336,10 @@ function renderDressCode(pageContext: InvitationPageContext): DescriptorData | n
 			heading: location.indicationsHeading,
 			indications: location.indications,
 			reference: location.indicationsReference,
+			variant: location.variant,
+			presentation: location.presentation,
+			style: location.indicationsStyle,
+			layout: location.indicationsLayout,
 		},
 	};
 }
@@ -336,6 +351,8 @@ function withoutDressCode(
 		indications: _indications,
 		indicationsHeading: _heading,
 		indicationsReference: _reference,
+		indicationsStyle: _style,
+		indicationsLayout: _layout,
 		...rest
 	} = location;
 	return rest;

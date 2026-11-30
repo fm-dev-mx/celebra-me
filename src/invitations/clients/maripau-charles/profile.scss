@@ -175,16 +175,23 @@
 	// Location
 	--location-outer-frame-bg: rgb(var(--vellum-pearl-rgb));
 	--location-inner-frame-bg: rgb(255 255 255);
+	--location-indications-panel-bg-fallback: rgb(var(--vellum-blush-rgb) / 80%);
+	--location-indications-panel-border-fallback: 1px solid rgb(var(--vellum-rose-rgb) / 40%);
 	--location-place-color-fallback: rgb(var(--vellum-ink-rgb));
 	--location-address-color-fallback: rgb(var(--vellum-muted-rgb));
 	--location-date-color: rgb(var(--vellum-rose-deep-rgb));
 	--location-date-font-family: var(--vellum-font-serif);
 	--location-flourish-color-fallback: rgb(var(--vellum-rose-rgb));
 
-	// Eyebrow, venue titles and hours share the title color.
+	// Eyebrow, venue titles, hours and the indications heading share the title color.
 	--location-title-color: rgb(var(--vellum-rose-deep-rgb));
 	--location-map-preview-link-color: rgb(var(--vellum-rose-deep-rgb));
 	--location-card-hover-border-color: rgb(var(--vellum-rose-rgb) / 70%);
+	--location-indication-text-color-fallback: rgb(var(--vellum-muted-rgb));
+	--location-indication-strong-color: rgb(var(--vellum-ink-rgb));
+	--location-indication-icon-color-fallback: rgb(var(--vellum-rose-deep-rgb));
+	--location-indication-item-hover-border-color: rgb(var(--vellum-rose-rgb) / 60%);
+	--location-indication-item-reserved-border-color: rgb(var(--vellum-rose-rgb) / 60%);
 
 	// Guest pass: white card stock with a rose edge.
 	--pa-section-bg: rgb(var(--vellum-pearl-rgb));
