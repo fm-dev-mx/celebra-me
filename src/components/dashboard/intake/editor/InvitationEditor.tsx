@@ -10,9 +10,13 @@ import MainSectionEditor from '@/components/dashboard/intake/editor/MainSectionE
 import MetadataSection from '@/components/dashboard/intake/editor/MetadataSection';
 import PublicationSection from '@/components/dashboard/intake/editor/PublicationSection';
 import SectionCard from '@/components/dashboard/intake/editor/SectionCard';
-import Field from '@/components/dashboard/intake/editor/Field';
-import TextArea from '@/components/dashboard/intake/editor/TextArea';
-import TextPresetPicker from '@/components/dashboard/intake/editor/TextPresetPicker';
+import CountdownSectionEditor from '@/components/dashboard/intake/editor/CountdownSectionEditor';
+import EditorConfirmationModals, {
+	type EditorConfirmationState,
+} from '@/components/dashboard/intake/editor/EditorConfirmationModals';
+import EditorHeaderBanner from '@/components/dashboard/intake/editor/EditorHeaderBanner';
+import MessagesSectionEditor from '@/components/dashboard/intake/editor/MessagesSectionEditor';
+import MusicSectionEditor from '@/components/dashboard/intake/editor/MusicSectionEditor';
 import RsvpSectionEditor from '@/components/dashboard/intake/editor/RsvpSectionEditor';
 import EnvelopeSectionEditor from '@/components/dashboard/intake/editor/EnvelopeSectionEditor';
 import GiftsSectionEditor from '@/components/dashboard/intake/editor/GiftsSectionEditor';
@@ -21,11 +25,8 @@ import EditorActionBar from '@/components/dashboard/intake/editor/EditorActionBa
 import OrderDraftSource from '@/components/dashboard/intake/editor/OrderDraftSource';
 import EditorPreviewPane from '@/components/dashboard/intake/editor/EditorPreviewPane';
 import EditorSidebar from '@/components/dashboard/intake/editor/EditorSidebar';
-import ConfirmModal from '@/components/dashboard/intake/ConfirmModal';
 import AssetPicker from '@/components/dashboard/intake/editor/AssetPicker';
 import AssetLibraryPanel from '@/components/dashboard/intake/editor/AssetLibraryPanel';
-import ImageAssetField from '@/components/dashboard/intake/editor/ImageAssetField';
-import OverlaySafeAreaFields from '@/components/dashboard/intake/editor/OverlaySafeAreaFields';
 import type {
 	InvitationEditorContextDTO,
 	InvitationEditorMetadata,
@@ -37,7 +38,6 @@ import type { InvitationEditorSectionKey } from '@/lib/intake/schemas/invitation
 import type { DraftContent } from '@/lib/intake/schemas/invitation-content-draft.schema';
 import { ApiError, toErrorMessage } from '@/lib/rsvp/core/errors';
 import { getPublicSlug } from '@/lib/intake/slug';
-import { formatDateLong } from '@/lib/intake/constants';
 import {
 	DEFAULT_INVITATION_MESSAGE,
 	DEFAULT_REMINDER_MESSAGE,
@@ -52,7 +52,7 @@ import {
 	EDITOR_SECTION_PRESENTATION,
 	type EditorSectionId,
 } from '@/lib/intake/invitation-section-registry';
-import { INVITATION_STATUS_LABELS, supportsEnvelopeSealColorOptions } from '@/lib/intake/labels';
+import { supportsEnvelopeSealColorOptions } from '@/lib/intake/labels';
 import {
 	applySectionToBaseline,
 	buildSectionSaveValue,
@@ -63,8 +63,6 @@ import {
 	getPublicationFeedback,
 	type PublicationFeedback,
 } from '@/lib/intake/publication-feedback';
-import { buildPublicInvitationPath } from '@/utils/invitation-link';
-import EditorDivergenceBanner from '@/components/intake/EditorDivergenceBanner';
 
 interface Props {
 	initialContext: InvitationEditorContextDTO;
@@ -84,14 +82,6 @@ const SOURCE_LABELS: Record<string, string> = {
 	draft: 'Borrador',
 	published: 'Versión pública',
 	empty: 'Vacío',
-};
-
-const CONTENT_SOURCE_LABELS: Record<string, string> = {
-	...SOURCE_LABELS,
-	draft: 'Con borrador local',
-	published: 'Basado en versión pública',
-	empty: 'Sin contenido',
-	mixed: 'Contenido combinado',
 };
 
 const EDITOR_SECTION_KEYS: Record<string, string[]> = {
@@ -288,14 +278,7 @@ export default function InvitationEditor({ initialContext }: Props) {
 	};
 
 	const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
-	const [confirmation, setConfirmation] = useState<
-		| 'publish'
-		| 'restore'
-		| 'assign-owner'
-		| 'discard'
-		| { type: 'restore-section'; section: InvitationEditorSectionKey; label: string }
-		| null
-	>(null);
+	const [confirmation, setConfirmation] = useState<EditorConfirmationState>(null);
 	const [publicationPreflight, setPublicationPreflight] =
 		useState<InvitationPublicationPreflightDTO | null>(null);
 	const publicationIdempotencyKey = useRef<string | null>(null);
@@ -795,108 +778,16 @@ export default function InvitationEditor({ initialContext }: Props) {
 				editUrl={backUrl}
 				onPreviewRequest={requestPreview}
 			/>
-			<header className="invitation-editor__header">
-				<div className="invitation-editor__header-info">
-					<div className="invitation-editor__header-badges">
-						<span
-							className={`invitation-editor__content-badge invitation-editor__content-badge--${editor.context.contentSource}`}
-						>
-							{CONTENT_SOURCE_LABELS[editor.context.contentSource] ??
-								editor.context.contentSource}
-						</span>
-					</div>
-					<h1>{metadata.title}</h1>
-					<div className="invitation-editor__header-meta">
-						<span
-							className={`invitation-editor__status-badge invitation-editor__status-badge--${metadata.status}`}
-						>
-							{INVITATION_STATUS_LABELS[metadata.status] ?? metadata.status}
-						</span>
-						{editor.context.publication.version != null && (
-							<span className="invitation-editor__version-badge">
-								v{editor.context.publication.version}
-							</span>
-						)}
-						<span className="invitation-editor__publication-state">
-							{editor.context.publication.hasUnpublishedChanges
-								? 'Hay cambios sin publicar'
-								: 'La versión pública está actualizada'}
-						</span>
-					</div>
-					<EditorDivergenceBanner
-						divergenceState={editor.context.divergence?.state}
-						targetEnvironment={editor.context.divergence?.targetEnvironment}
-						affectedFieldCount={editor.context.divergence?.affectedFieldCount}
-						affectedSectionCount={editor.context.divergence?.affectedSectionCount}
-						affectedSections={editor.context.divergence?.affectedSections}
-						isReleaseBlocked={editor.context.divergence?.isReleaseBlocked}
-					/>
-				</div>
-				{noDraftWarning && (
-					<p className="invitation-editor__warning invitation-editor__warning--guard">
-						{noDraftWarning}
-					</p>
-				)}
-				{publishWarning && (
-					<div className="invitation-editor__warning invitation-editor__warning--guard">
-						<p>{publishWarning}</p>
-						{publishWarningSections.length > 0 && (
-							<div>
-								{publishWarningSections.map((section) => (
-									<a href={`#${section.id}`} key={section.id}>
-										{section.label}
-									</a>
-								))}
-							</div>
-						)}
-					</div>
-				)}
-				{!editor.context.publication.hasPublishedContent && (
-					<div className="invitation-editor__warning invitation-editor__warning--guard">
-						<p>
-							<strong>Sin publicación.</strong> La URL pública{' '}
-							<code>
-								/{editor.context.invitation.eventType}/
-								{editor.context.invitation.slug ?? '...'}
-							</code>{' '}
-							no está disponible hasta que publique. Use <strong>Vista previa</strong>{' '}
-							para ver el borrador.
-						</p>
-					</div>
-				)}
-				{success.publish && publishedSlug && confirmation !== 'publish' && (
-					<div className="invitation-editor__publish-success">
-						<h2>¡Publicado exitosamente!</h2>
-						<p>Los cambios ya están visibles en la página pública.</p>
-						<div className="invitation-editor__publish-actions">
-							<a
-								href={buildPublicInvitationPath(
-									editor.context.invitation.eventType,
-									publishedSlug,
-								)}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="invitation-editor__primary-action"
-							>
-								Ver página pública
-							</a>
-							<a
-								href="/dashboard/invitaciones"
-								className="invitation-editor__secondary-action"
-							>
-								Volver al listado
-							</a>
-							<button
-								type="button"
-								className="invitation-editor__secondary-action"
-								onClick={() => setPublishedSlug(null)}
-							>
-								Seguir editando
-							</button>
-						</div>
-					</div>
-				)}
-			</header>
+			<EditorHeaderBanner
+				context={editor.context}
+				metadata={metadata}
+				noDraftWarning={noDraftWarning}
+				publishWarning={publishWarning}
+				publishWarningSections={publishWarningSections}
+				showPublishSuccess={Boolean(success.publish) && confirmation !== 'publish'}
+				publishedSlug={publishedSlug}
+				onContinueEditing={() => setPublishedSlug(null)}
+			/>
 
 			<div className="invitation-editor__layout">
 				<EditorSidebar
@@ -987,49 +878,18 @@ export default function InvitationEditor({ initialContext }: Props) {
 						{...sectionRestoreProps('location', 'Fecha y ubicaciones')}
 					/>
 
-					<SectionCard
-						id="countdown"
-						title="Cuenta regresiva"
-						description="Esta sección pública usa la fecha principal de la invitación."
+					<CountdownSectionEditor
+						value={countdown}
+						localDateTime={content.eventTiming?.localDateTime}
+						heroDate={main.date}
+						onChange={updateCountdown}
 						dirty={dirty.has('countdown')}
 						error={errors.countdown}
 						success={success.countdown}
 						sourceBadge={sectionSource('countdown')}
 						visible={activeEditorCardId === 'countdown'}
 						{...sectionRestoreProps('countdown', 'Cuenta regresiva')}
-					>
-						<div className="invitation-editor__field-grid">
-							<Field
-								label="Título"
-								placeholder="La gala comienza en"
-								value={countdown.title ?? ''}
-								onChange={(value) => updateCountdown({ title: value })}
-							/>
-							<div className="invitation-editor__field">
-								<span>Fecha visible en cuenta regresiva</span>
-								<div className="invitation-editor__countdown-preview">
-									<span className="invitation-editor__countdown-preview-date">
-										{content.eventTiming?.localDateTime
-											? content.eventTiming.localDateTime.replace('T', ' ')
-											: main.date
-												? formatDateLong(main.date)
-												: 'Sin fecha'}
-									</span>
-								</div>
-							</div>
-						</div>
-						<TextArea
-							label="Texto inferior"
-							placeholder="Viñedos · Los Mochis, Sinaloa"
-							value={countdown.footerText ?? ''}
-							onChange={(value) => updateCountdown({ footerText: value })}
-						/>
-						<p className="invitation-editor__helper-text">
-							El texto inferior aparece debajo de la fecha. Use este campo para
-							mostrar lugar, ciudad o una frase corta. La fecha se toma
-							automáticamente de la Portada.
-						</p>
-					</SectionCard>
+					/>
 
 					<SectionCard
 						id="itinerary"
@@ -1060,53 +920,16 @@ export default function InvitationEditor({ initialContext }: Props) {
 						{...sectionRestoreProps('rsvp', 'Confirmación de asistencia')}
 					/>
 
-					<SectionCard
-						id="music"
-						title="Música"
-						description="Pista musical de la experiencia pública."
+					<MusicSectionEditor
+						value={music}
+						onChange={(next) => updateContent('music', next)}
 						dirty={dirty.has('music')}
 						error={errors.music}
 						success={success.music}
 						sourceBadge={sectionSource('music')}
 						visible={activeEditorCardId === 'music'}
 						{...sectionRestoreProps('music', 'Música')}
-					>
-						<div className="invitation-editor__field-grid">
-							<Field
-								label="URL de audio"
-								type="url"
-								value={music.url ?? ''}
-								onChange={(value) =>
-									updateContent('music', { ...music, url: value })
-								}
-							/>
-							<label className="invitation-editor__check">
-								<input
-									type="checkbox"
-									checked={music.autoPlay ?? false}
-									onChange={(event) =>
-										updateContent('music', {
-											...music,
-											autoPlay: event.target.checked,
-										})
-									}
-								/>
-								<span>Reproducir música automáticamente</span>
-							</label>
-							<p className="invitation-editor__hint">
-								Los navegadores pueden bloquear la reproducción automática. Si se
-								bloquea, el invitado verá un control para iniciar la música
-								manualmente.
-							</p>
-							<Field
-								label="Título"
-								value={music.title ?? ''}
-								onChange={(value) =>
-									updateContent('music', { ...music, title: value })
-								}
-							/>
-						</div>
-					</SectionCard>
+					/>
 
 					<EnvelopeSectionEditor
 						value={envelope}
@@ -1137,145 +960,24 @@ export default function InvitationEditor({ initialContext }: Props) {
 						{...sectionRestoreProps('gifts', 'Mesa de regalos')}
 					/>
 
-					<SectionCard
-						id="quote"
-						title="Frase"
-						description="Texto destacado que acompaña la apertura de la invitación."
+					<MessagesSectionEditor
+						quote={messages.quote}
+						thankYou={messages.thankYou}
+						eventType={eventType}
+						invitationId={invitationId}
+						assetLookupSlug={assetLookupSlug}
+						assets={editorAssets}
 						dirty={dirty.has('messages')}
 						error={errors.messages}
 						success={success.messages}
-						sourceBadge={sectionSource('quote')}
-						visible={activeEditorCardId === 'quote'}
-						{...sectionRestoreProps('messages', 'Frase y agradecimiento')}
-					>
-						<TextArea
-							label="Frase"
-							value={messages.quote.text ?? ''}
-							onChange={(value) =>
-								updateContent('quote', { ...messages.quote, text: value })
-							}
-							labelExtra={
-								<TextPresetPicker
-									section="quote"
-									eventType={eventType}
-									onSelect={(value) =>
-										updateContent('quote', { ...messages.quote, text: value })
-									}
-								/>
-							}
-						/>
-						<Field
-							label="Autor"
-							value={messages.quote.author ?? ''}
-							onChange={(value) =>
-								updateContent('quote', { ...messages.quote, author: value })
-							}
-						/>
-					</SectionCard>
-
-					<SectionCard
-						id="thankYou"
-						title="Agradecimiento"
-						description="Mensaje final visible al cierre de la invitación."
-						dirty={dirty.has('messages')}
-						error={errors.messages}
-						success={success.messages}
-						sourceBadge={sectionSource('thankYou')}
-						visible={activeEditorCardId === 'thankYou'}
-						{...sectionRestoreProps('messages', 'Frase y agradecimiento')}
-					>
-						<TextArea
-							label="Mensaje de agradecimiento"
-							value={messages.thankYou.message ?? ''}
-							onChange={(value) =>
-								updateContent('thankYou', { ...messages.thankYou, message: value })
-							}
-							labelExtra={
-								<TextPresetPicker
-									section="thankYou"
-									onSelect={(value) =>
-										updateContent('thankYou', {
-											...messages.thankYou,
-											message: value,
-										})
-									}
-								/>
-							}
-						/>
-						<Field
-							label="Firma"
-							value={messages.thankYou.closingName ?? ''}
-							onChange={(value) =>
-								updateContent('thankYou', {
-									...messages.thankYou,
-									closingName: value,
-								})
-							}
-						/>
-						<div className="invitation-editor__field-grid">
-							<Field
-								label="Frase de cierre"
-								value={messages.thankYou.closingPhrase ?? ''}
-								onChange={(value) =>
-									updateContent('thankYou', {
-										...messages.thankYou,
-										closingPhrase: value,
-									})
-								}
-							/>
-							<Field
-								label="Fecha visible"
-								value={messages.thankYou.date ?? ''}
-								onChange={(value) =>
-									updateContent('thankYou', { ...messages.thankYou, date: value })
-								}
-							/>
-							<Field
-								label="Punto focal"
-								value={messages.thankYou.focalPoint ?? ''}
-								onChange={(value) =>
-									updateContent('thankYou', {
-										...messages.thankYou,
-										focalPoint: value || undefined,
-									})
-								}
-							/>
-							<label className="invitation-editor__field">
-								<span>Ancla del texto</span>
-								<select
-									value={messages.thankYou.overlayAnchor ?? ''}
-									onChange={(event) =>
-										updateContent('thankYou', {
-											...messages.thankYou,
-											overlayAnchor: (event.target.value || undefined) as
-												'left' | 'right' | 'top' | 'bottom' | undefined,
-										})
-									}
-								>
-									<option value="">Automática</option>
-									<option value="left">Izquierda</option>
-									<option value="right">Derecha</option>
-									<option value="top">Arriba</option>
-									<option value="bottom">Abajo</option>
-								</select>
-							</label>
-						</div>
-						<OverlaySafeAreaFields
-							value={messages.thankYou.overlaySafeArea}
-							onChange={(overlaySafeArea) =>
-								updateContent('thankYou', { ...messages.thankYou, overlaySafeArea })
-							}
-						/>
-						{invitationId && (
-							<ImageAssetField
-								label="Imagen de agradecimiento"
-								value={messages.thankYou.image}
-								assetLookupSlug={assetLookupSlug}
-								assets={editorAssets}
-								onOpenLibrary={() => setPickerField('thankYou.image')}
-							/>
-						)}
-					</SectionCard>
+						quoteSourceBadge={sectionSource('quote')}
+						thankYouSourceBadge={sectionSource('thankYou')}
+						activeEditorCardId={activeEditorCardId}
+						restoreProps={sectionRestoreProps('messages', 'Frase y agradecimiento')}
+						onUpdateQuote={(next) => updateContent('quote', next)}
+						onUpdateThankYou={(next) => updateContent('thankYou', next)}
+						onOpenThankYouImagePicker={() => setPickerField('thankYou.image')}
+					/>
 
 					<SectionCard
 						id="gallery"
@@ -1380,84 +1082,20 @@ export default function InvitationEditor({ initialContext }: Props) {
 					onReload={refreshSavedPreview}
 				/>
 			</div>
-			{confirmation === 'assign-owner' && (
-				<ConfirmModal
-					title="¿Asignarse como propietario de esta invitación?"
-					message="La invitación quedará asignada a su cuenta. Se requiere un propietario para publicar."
-					confirmLabel="Asignarme"
-					loading={editor.operation.type === 'assigning-owner'}
-					onCancel={() => setConfirmation(null)}
-					onConfirm={() => void assignOwner()}
-				/>
-			)}
-			{confirmation === 'discard' && (
-				<ConfirmModal
-					title="¿Descartar todos los cambios sin guardar?"
-					message="Se perderán los cambios que no ha guardado. El borrador guardado y la versión pública no se modifican."
-					confirmLabel="Descartar cambios"
-					destructive
-					onCancel={() => setConfirmation(null)}
-					onConfirm={discardChanges}
-				/>
-			)}
-			{confirmation === 'restore' && (
-				<ConfirmModal
-					title="Restaurar todo el borrador"
-					message="Esta acción descartará todos los cambios no publicados del borrador y lo reemplazará con la versión pública actual convertida al contrato editable. El contenido publicado no se modifica."
-					confirmLabel="Descartar todos los cambios del borrador"
-					destructive
-					loading={editor.operation.type === 'restoring'}
-					onCancel={() => setConfirmation(null)}
-					onConfirm={() => void restorePublished()}
-				/>
-			)}
-			{confirmation &&
-				typeof confirmation === 'object' &&
-				confirmation.type === 'restore-section' && (
-					<ConfirmModal
-						title={`Restaurar «${confirmation.label}»`}
-						message={`Solo se descartarán los cambios no publicados de «${confirmation.label}». El resto del borrador se conserva. El contenido publicado no se modifica.`}
-						confirmLabel="Restaurar versión publicada"
-						destructive
-						loading={editor.operation.type === 'restoring'}
-						onCancel={() => setConfirmation(null)}
-						onConfirm={() => void restoreSection(confirmation.section)}
-					/>
-				)}
-			{confirmation === 'publish' && (
-				<ConfirmModal
-					title="Publicar cambios"
-					message={
-						editor.operation.type === 'preflighting'
-							? 'Estamos revisando los cambios guardados antes de publicar.'
-							: editor.operation.type === 'publishing'
-								? 'Estamos publicando la revisión confirmada. No cierre esta ventana.'
-								: 'El borrador guardado reemplazará la versión pública actual. Revise la vista previa antes de continuar.'
-					}
-					confirmLabel={
-						publicationFeedback.state === 'success' ||
-						(publicationFeedback.state === 'error' && !publicationFeedback.retryable)
-							? 'Cerrar'
-							: 'Publicar cambios'
-					}
-					previewUrl={previewUrl}
-					summary={
-						publicationPreflight?.changedSections.map(
-							(section) => section.sectionLabel,
-						) ?? []
-					}
-					feedback={
-						publicationFeedback.state === 'idle' ? undefined : publicationFeedback
-					}
-					hideCancel={publicationFeedback.state === 'success'}
-					loading={
-						editor.operation.type === 'publishing' ||
-						editor.operation.type === 'preflighting'
-					}
-					onCancel={closePublicationConfirmation}
-					onConfirm={confirmPublicationAction}
-				/>
-			)}
+			<EditorConfirmationModals
+				confirmation={confirmation}
+				operationType={editor.operation.type}
+				previewUrl={previewUrl}
+				publicationPreflight={publicationPreflight}
+				publicationFeedback={publicationFeedback}
+				onCancel={() => setConfirmation(null)}
+				onAssignOwner={() => void assignOwner()}
+				onDiscardChanges={discardChanges}
+				onRestorePublished={() => void restorePublished()}
+				onRestoreSection={(section) => void restoreSection(section)}
+				onClosePublication={closePublicationConfirmation}
+				onConfirmPublication={confirmPublicationAction}
+			/>
 			{pickerField && (
 				<AssetPicker
 					invitationId={invitationId}
