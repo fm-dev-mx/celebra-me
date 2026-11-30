@@ -693,6 +693,12 @@ describe('reads', () => {
 			isPastSale: false,
 			isTestQa: true,
 		});
+		// sales_orders has two FKs to customers (customer_id, referred_by_customer_id);
+		// an unhinted embed is ambiguous in PostgREST (PGRST201) and fails the list.
+		const [[ordersRequest]] = rest.mock.calls as unknown as [[{ pathWithQuery: string }]];
+		expect(ordersRequest.pathWithQuery).toContain(
+			'customers!sales_orders_customer_id_fkey(display_name)',
+		);
 	});
 
 	it('flags every sale of a customer marked as a QA test', async () => {
