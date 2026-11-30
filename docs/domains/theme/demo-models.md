@@ -92,12 +92,13 @@ above apply to any reuse.
 - Hometown: Morelia, Michoacán, México.
 - Father: Gustavo Arizmendi Lara. Mother: Fabiola Solórzano Ibarra.
 - Godparents: Claudia Solórzano Ibarra and Hernán Becerril Ochoa (text only).
-- Visual anchors: an editorial studio session in three looks — a black sequin mini dress with draped
-  crystal-bead sleeves and plain white leather high-top sneakers; a black ribbed-knit long-sleeve
-  mini with black over-the-knee boots and a small gold pendant; a red long-sleeve dress with a
-  bubble skirt and ivory boots. Sets: pale grey seamless studio with rippling water-caustic light
-  and a silver reflective floor, a large white circular spotlight on a grey wall, a warm beige salon
-  with a crystal chandelier and white hydrangeas. Never disco balls, neon or brand logos.
+- Visual anchors: an editorial studio session in three looks — a black sequin above-the-knee dress
+  with sheer long sleeves and plain white leather high-top sneakers; a black ribbed-knit long-sleeve
+  knee-length dress with black knee-high boots and a small gold pendant; a deep red long-sleeve
+  dress with a full knee-length skirt and ivory ankle boots. Sets: pale grey seamless studio with
+  rippling water-caustic light and a silver reflective floor, a large white circular spotlight on a
+  grey wall, a warm beige salon with a crystal chandelier and white hydrangeas. Never disco balls,
+  neon or brand logos.
 - Voice: confident, joyful and grateful; Spanish guest-facing copy uses “usted.”
 - Purpose: showroom demo of the `jewelry-box` design (ivory, sand, champagne-gold foil, espresso)
   first built for a client invitation. The demo reuses the design only: the client's photos, face,
@@ -110,9 +111,8 @@ above apply to any reuse.
 ### Photographic slots
 
 The `jewelry-box` design has nine photographic slots. Each prompt keeps the pose and framing of the
-reference design while the person, face and identity are new. The reference task described a black
-studio with rose gold; the reference photos are actually a pale grey and white studio with black
-wardrobe and one red dress, and the prompts follow the photos.
+reference design while the person, face and identity are new. Wardrobe details deliberately differ
+from the reference so the demo cannot be linked to it.
 
 | Slot               | Role                          | Aspect | Delivery size | Prompt |
 | ------------------ | ----------------------------- | ------ | ------------- | ------ |
@@ -146,10 +146,10 @@ same person.
 
 **P1 — hero (4:5, vertical).** She sits on a polished silver reflective floor, leaning back on both
 hands, knees bent up together, face tilted up toward the light, laughing with eyes half closed. Long
-dark wavy hair falls behind her shoulders. Black sequin mini dress with draped crystal-bead chain
+dark wavy hair falls behind her shoulders. Black sequin above-the-knee dress with sheer long
 sleeves, statement drop earrings, plain white leather high-top sneakers. Pale grey seamless studio
-lit with rippling water-caustic light patterns on the wall and floor. She sits in the right half of
-the frame, with calm negative space above her head for the title.
+lit with rippling water-caustic light patterns on the wall and floor. Center her horizontally (the
+cover crop is 50 % / 50 %), with calm negative space above her head for the title.
 
 **P2 — gallery01 (4:5, vertical, full length).** She stands facing the camera in a wide confident
 stance, one hand resting on top of her head, the other on her hip, smiling straight at the lens.
@@ -163,19 +163,20 @@ white hydrangeas and lit ivory candles at her side. Keep her face in the upper t
 about 50 % across, 30 % down) because the frame is cropped tall.
 
 **P4 — gallery03 (4:5, vertical, profile).** Side profile: she sits on a black director's chair,
-head thrown back in a laugh, both legs raised and extended playfully. Black ribbed-knit long-sleeve
-mini outfit and black over-the-knee boots. Plain grey wall with a large crisp white circular
-spotlight behind her, framing her head and shoulders.
+head thrown back in a laugh, one knee lifted with the boot resting on the chair's footrest. Black
+ribbed-knit long-sleeve knee-length dress and black knee-high boots. Plain grey wall with a large
+crisp white circular spotlight behind her, framing her head and shoulders.
 
 **P5 — gallery04, album feature (5:4, horizontal).** She reclines on the silver reflective floor,
-propped on one forearm, legs extended toward the left of the frame, looking down with a gentle
-smile. Black ribbed-knit outfit, over-the-knee boots, small gold pendant. White circular spotlight
-on the grey wall behind her. Her whole body fits the frame with her reflection on the floor.
+propped on one forearm, legs gently bent together toward the left of the frame, looking down with a
+gentle smile. Black ribbed-knit outfit, knee-high boots, small gold pendant. White circular
+spotlight on the grey wall behind her. Her whole body fits the frame with her reflection on the
+floor.
 
 **P6 — gallery05 (4:5, vertical, from behind).** Seen from behind, she stands on a low white round
-pedestal with both hands lifted to her head, showing long dark wavy hair with two small braids. Red
-long-sleeve dress with a bubble skirt, ivory boots. Soft white draped fabric backdrop and a gold
-crystal chandelier in the upper left. Her face is not visible.
+pedestal with both hands lifted to her head, showing long dark wavy hair in a low half-up twist.
+Deep red long-sleeve dress with a full knee-length skirt, ivory ankle boots. Soft white draped
+fabric backdrop and a gold crystal chandelier in the upper left. Her face is not visible.
 
 **P7 — interludeSpotlight, second interlude (5:4, wide horizontal, 2000 x 1600).** Same reclining
 pose and wardrobe as P5, but she looks at the camera with a warm smile. Place her in the right half
