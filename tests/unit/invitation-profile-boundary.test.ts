@@ -196,11 +196,15 @@ const COMPOSITION_MAX_LINES = 600;
 const COMPOSITION_USE_TARGET =
 	/^(?:\.\.\/){3}styles\/(?:tools\/[a-z0-9_/-]+|fonts\/[a-z0-9-]+)$|^sass:[a-z]+$/u;
 
-/** Client profiles that load their composition, keyed by slug. */
-function clientCompositions(): Map<string, string> {
+/** Client and demo profiles that load their composition, keyed by slug. */
+function slugCompositions(): Map<string, string> {
 	const compositions = new Map<string, string>();
 	for (const slug of listClientInvitationSlugs()) {
 		const file = path.resolve(CLIENT_INVITATIONS_DIR, slug, 'composition.scss');
+		if (fs.existsSync(file)) compositions.set(slug, file);
+	}
+	for (const { slug, contentPath } of listDemoInvitationFiles()) {
+		const file = path.join(path.dirname(contentPath), 'composition.scss');
 		if (fs.existsSync(file)) compositions.set(slug, file);
 	}
 	return compositions;
@@ -309,7 +313,7 @@ describe('invitation profile boundary', () => {
 	});
 
 	it('restricts every other profile to token declarations', () => {
-		const compositions = clientCompositions();
+		const compositions = slugCompositions();
 		for (const id of ids.filter((candidate) => !(candidate in FROZEN_PROFILE_SHA256))) {
 			const source = compositions.has(id)
 				? readProfile(id).replace(COMPOSITION_USE, '')
@@ -322,7 +326,7 @@ describe('invitation profile boundary', () => {
 	});
 
 	it('loads each slug composition from its profile and keeps it scoped and bounded', () => {
-		for (const [slug, file] of clientCompositions()) {
+		for (const [slug, file] of slugCompositions()) {
 			const profile = readProfile(slug);
 			expect({ slug, loaded: COMPOSITION_USE.test(profile) }).toEqual({ slug, loaded: true });
 			expect({
