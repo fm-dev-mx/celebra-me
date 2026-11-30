@@ -678,8 +678,20 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-paper: rgb(251 250 247);
 	--kp-ink: rgb(13 13 13);
 	--kp-soft: rgb(74 74 74);
-	--kp-accent: rgb(13 13 13);
-	--kp-perf: rgb(13 13 13 / 40%);
+
+	// Metallic accent (champagne gold): a deep tone for text on ivory, a bright one on black,
+	// and a foil sweep for the numeral.
+	--kp-accent: rgb(146 112 56);
+	--kp-accent-hi: rgb(216 186 126);
+	--kp-foil: linear-gradient(
+		165deg,
+		rgb(240 218 166) 0%,
+		rgb(178 138 72) 42%,
+		rgb(236 210 152) 58%,
+		rgb(146 108 50) 100%
+	);
+	--kp-frame: rgb(216 186 126 / 55%);
+	--kp-perf: transparent;
 	--kp-radius: #{u(6)};
 	--kp-main-h: #{u(676)};
 	--kp-stub-h: #{u(254)};
@@ -687,50 +699,72 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-stub-pad: 0 #{u(52)};
 	--kp-stub-justify: flex-start;
 
+	// Ivory on a light page: a hairline contour traces the edge, so the notches read as cut-outs.
+	--kp-edge: drop-shadow(#{u(1.6)} 0 0 rgb(13 13 13 / 26%))
+		drop-shadow(#{u(-1.6)} 0 0 rgb(13 13 13 / 26%))
+		drop-shadow(0 #{u(1.6)} 0 rgb(13 13 13 / 26%))
+		drop-shadow(0 #{u(-1.6)} 0 rgb(13 13 13 / 26%));
+
 	text-align: start;
 
 	.kp__head {
 		align-items: stretch;
 	}
 
+	// Magazine masthead: a small running head, an ink roundel and a heavy-over-hairline double rule.
 	.kp__top {
 		display: flex;
-		padding-bottom: u(14);
+		padding-bottom: u(18);
 		align-items: center;
 		justify-content: space-between;
-		border-bottom: u(3) solid var(--kp-ink);
+		border-bottom: u(4) solid var(--kp-ink);
+		box-shadow:
+			0 u(4) 0 var(--kp-paper),
+			0 u(5.5) 0 var(--kp-accent);
 	}
 
 	.kp__pase {
 		margin: 0;
-		font-family: $sans;
-		letter-spacing: 0.3em;
+		font: 500 #{u(20)} / 1.2 $serif-didone;
+		letter-spacing: 0.32em;
+		white-space: nowrap;
 	}
 
 	.kp__monogram {
-		width: u(74);
+		width: u(64);
 		height: auto;
 
-		path {
-			fill: none;
-			stroke: var(--kp-ink);
-			stroke-width: 1.6;
-		}
-
 		text {
-			fill: var(--kp-ink);
-			font: italic 600 32px $serif-didone;
+			fill: var(--kp-accent-hi);
+			font: italic 500 26px $serif-didone;
 			text-anchor: middle;
 		}
 	}
 
+	.kp__roundel {
+		fill: var(--kp-ink);
+	}
+
+	.kp__roundel-ring {
+		fill: none;
+		stroke: var(--kp-accent-hi);
+		stroke-width: 0.9;
+	}
+
+	// The celebrant is the secondary line: an accent kicker over a light Didone italic.
 	.kp__celeb {
-		margin-top: u(22);
-		font: italic 400 #{u(30)} / 1.2 $serif-didone;
+		margin-top: u(38);
+		color: var(--kp-accent);
+		font: 500 #{u(20)} / 1.2 $serif-didone;
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
 
 		b {
-			margin-top: u(8);
-			font: italic 500 #{u(58)} / 1.05 $serif-didone;
+			margin-top: u(10);
+			color: var(--kp-ink);
+			font: italic 400 #{u(58)} / 1 $serif-didone;
+			letter-spacing: -0.01em;
+			text-transform: none;
 		}
 	}
 
@@ -739,9 +773,12 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__for {
-		margin-top: u(32);
-		padding-top: u(24);
-		border-top: u(1.5) solid var(--kp-ink);
+		margin-top: u(46);
+	}
+
+	.kp__lab {
+		color: var(--kp-soft);
+		font: italic 400 #{u(24)} / 1.2 $serif-didone;
 	}
 
 	.kp__lab,
@@ -750,9 +787,12 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		font-weight: 400;
 	}
 
+	// The guest is the headline. Sized so "Fernanda Solís" fits one line; words never split mid-word.
 	.kp__guest {
-		font: 700 #{u(80)} / 0.98 $serif-didone;
-		letter-spacing: -0.02em;
+		margin-top: u(8);
+		font: 600 #{u(72)} / 0.98 $serif-didone;
+		letter-spacing: -0.025em;
+		overflow-wrap: break-word;
 
 		small {
 			font: italic 400 #{u(38)} / 1.1 $serif-didone;
@@ -764,27 +804,74 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		font-size: var(--kp-guest-size, #{u(60)});
 	}
 
+	// Facts read as a ruled table: a small label column against the value, one hairline per row.
 	.kp__facts {
-		display: grid;
-		margin: u(34) 0 0;
-		grid-template-columns: 1.2fr 1fr;
-		gap: u(20);
+		margin: u(44) 0 0;
+		border-top: u(1.5) solid var(--kp-ink);
+
+		> div {
+			display: grid;
+			padding: u(16) 0;
+			grid-template-columns: u(136) 1fr;
+			align-items: baseline;
+			border-bottom: u(1) solid rgb(13 13 13 / 22%);
+		}
 
 		dt {
 			color: rgb(107 107 107);
-			font: 600 #{u(26)} / 1.2 $sans;
-			letter-spacing: 0.16em;
+			font: 500 #{u(20)} / 1.2 $serif-didone;
+			letter-spacing: 0.26em;
 			text-transform: uppercase;
 		}
 
 		dd {
-			margin: u(10) 0 0;
-			font: 500 #{u(32)} / 1.15 $serif-didone;
+			margin: 0;
+			font: 400 #{u(27)} / 1.25 $serif-didone;
+
+			// The time sits on its own line under the date, never as a wrapped fragment.
+			i {
+				display: block;
+				color: var(--kp-soft);
+				font-style: italic;
+			}
 		}
 	}
 
+	// The stub turns to black, so the pass ends on a contrast block instead of more ivory.
+	.kp__stub > .kp__body,
+	.kp__stub > .kp__paper {
+		background: var(--kp-ink);
+		box-shadow: inset 0 0 0 u(1.5) var(--kp-frame);
+	}
+
 	.kp__n {
-		font: 600 #{u(168)} / 0.78 $serif-didone;
+		background: var(--kp-foil);
+		background-clip: text;
+		color: transparent;
+		font: 500 #{u(168)} / 0.78 $serif-didone;
+	}
+
+	// The breakdown sits on the numeral's baseline, with "Accesos" set just above it.
+	.kp__acc {
+		align-items: stretch;
+	}
+
+	.kp__acc-text {
+		justify-content: flex-end;
+		gap: u(14);
+		margin-bottom: u(2);
+	}
+
+	.kp__d {
+		margin-top: 0;
+		color: rgb(251 250 247 / 72%);
+		line-height: 1;
+	}
+
+	.kp__w {
+		color: var(--kp-accent-hi);
+		font: 500 #{u(30)} / 1.1 $serif-didone;
+		letter-spacing: 0.24em;
 	}
 }
 
