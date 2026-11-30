@@ -148,7 +148,7 @@
     "rsvp": {
         "variant": "formal-register",
         "title": "Confirme su asistencia",
-        "guestCap": 2,
+        "guestCap": 3,
         "demoMaxChildren": 1,
         "subcopy": "Le pedimos registrar su respuesta a más tardar el sábado 7 de noviembre. El número de lugares corresponde al pase asignado.",
         "lockedMessage": "Esta invitación es personal. Abra su pase para confirmar su asistencia.",
@@ -177,15 +177,14 @@
             "startsAt": "2026-11-15T00:30:00.000Z"
         },
         "personalizedAccess": {
-            "variant": "formal-pass",
-            "ticket": {
-                "signature": "Ximena & Diego",
-                "monogram": "X · D"
-            },
+            "variant": "keepsake-pass",
             "title": "Pase personal",
             "subtitle": "Será un placer celebrar con usted.",
             "noteText": "Su pase incluye a {count} {personWord}. Gracias por acompañarnos.",
-            "footerText": "Confirme su asistencia y celebremos juntos."
+            "footerText": "Confirme su asistencia y celebremos juntos.",
+            "presentationOptions": {
+                "passStyle": "brisa"
+            }
         }
     },
     "quote": {

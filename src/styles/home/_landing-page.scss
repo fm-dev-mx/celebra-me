@@ -27,8 +27,8 @@ html {
 
 .theme-preset--jewelry-box-landing {
 	// @fontsource-variable registers the "… Variable" family names; the plain names stay as
-	// fallbacks. Scoped to this stylesheet, which only index.astro loads, so demo, legal and
-	// invitation routes keep their current typography.
+	// fallbacks. They apply only under this preset class, so invitation routes, demo invitations
+	// included, keep their current typography.
 	--font-display: 'Playfair Display Variable', 'Playfair Display', serif;
 	--font-body: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
 	--font-ui: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;

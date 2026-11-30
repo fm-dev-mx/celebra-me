@@ -1,32 +1,33 @@
 {
-    "referenceSha": "788907ff950fad32f05de6e3993e7a5323ee2017",
-    "acceptedAt": "2026-11-30T03:18:23.269Z",
-    "matrixHash": "7f0b37f16e877c178860187e2211460f124703eae395aed58f8d7318a8894c52",
-    "candidateManifestSha256": "6c297e5493a72541afdb6b5f45b2e89ccdd9acad4db326037c8bfbc92b5636ed",
-    "acceptedManifestSha256": "ff155117de2a468f2f4b1d7070f1d336f96fee19dc2cee1574191932820f86d5",
+    "referenceSha": "2be33638117f2b9bf4b7bb1e6bae305e38d144f9",
+    "acceptedAt": "2026-11-30T22:02:54.486Z",
+    "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
+    "candidateManifestSha256": "f1101acac7e4e92b7ba5f34860ac6ebedaba89e44779db3f3142b81e2639ad10",
+    "acceptedManifestSha256": "fd67e45bed2cf715cea670ade787d179ce80749a319adb2992c7931ec5316de7",
     "reviewedPaths": [
-        "pages/invitation-boda-daniela-y-david-desktop.png",
-        "jewelry-box-desktop-location-pinned-program.png"
+        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-boda-daniela-y-david-desktop.png",
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
             "status": "changed",
-            "sha256": "64f08e632e2d1868cd5809119f23cd6f391db2907bec07211a9797cf7d51559b",
-            "previousSha256": "ffae1dccb62a27797116e0f9bacc3cb905e44858ec84e2b5327b64409faf4d07",
-            "differentPixels": 51976,
-            "pixelRatio": 0.0038640878326136863,
-            "heightDelta": -2
+            "sha256": "c4d60dacc477b7294fc71125ae5315675e02aab74caf751bb445f43baac27ca1",
+            "previousSha256": "1dd017ed7561d8b6baf8c023dc76de8e41a19fd5a36ee1d2ae8d3839891542b7",
+            "differentPixels": 473299,
+            "pixelRatio": 0.023879676047014756,
+            "heightDelta": 17
         },
         {
-            "file": "jewelry-box-desktop-location-pinned-program.png",
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
             "status": "changed",
-            "sha256": "7523517d4668b7730872a06e1c6a198ab8962a91d198dd6e60e6f13524b61975",
-            "previousSha256": "1248d63f50a8b7fa01c139acf4c6b1c69bfe20b43bb9585a4ef31b3f52a993b7",
-            "differentPixels": 37990,
-            "pixelRatio": 0.02931327160493827
+            "sha256": "4e9de9b17c1e2d67ffb73ed7494c680e4d5834112b592529e302c45d196e8aee",
+            "previousSha256": "18e9ea6a1bc738423d875646a4f128a313956e508b504bf29c170458fda13cc1",
+            "differentPixels": 136329,
+            "pixelRatio": 0.027771632514621312,
+            "heightDelta": 10
         }
     ],
-    "renderNoise": 158,
+    "renderNoise": 147,
     "removed": []
 }

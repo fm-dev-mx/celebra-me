@@ -1,3 +1,6 @@
+// Loaded by every page that renders the landing header or footer (home, demos, legal), so the shared
+// components they use get their base styles here, not from whichever section happens to be on the page.
+@use 'components/actions/whatsapp-button';
 @use 'themes/landing/presets';
 @use 'home/landing-page';
 @use 'home/landing-device';

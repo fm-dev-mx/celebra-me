@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-11-30T03:17:39.446Z",
+    "generatedAt": "2026-11-30T21:59:48.158Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -11,16 +11,16 @@
         "locale": "en-US",
         "timezone": "UTC",
         "deviceScaleFactor": 1,
-        "lockfileSha256": "e592056a54cd41de8e051ec2b7d4940d2de86bb777fcfa7f2d579ea9d9cbc739",
-        "cssSha256": "1363144999f77a6bd44613d1a3389179bcb93531d8692105b76164ab5546d50f",
+        "lockfileSha256": "07824405d64919f14e3129a0cf6a734b178b368c20a4e55d78c12156b6d49734",
+        "cssSha256": "ea9a599996867ed0ae679f0c864f2265db6c240f07b8e65be4cc1b8b012a1d05",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
     "status": "ACCEPTED",
     "mode": "accepted",
-    "totalCaptures": 252,
-    "matrixHash": "7f0b37f16e877c178860187e2211460f124703eae395aed58f8d7318a8894c52",
+    "totalCaptures": 254,
+    "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
     "baselinePreset": "jewelry-box",
     "crossPreset": "celestial-blue",
     "captures": [
@@ -2210,6 +2210,34 @@
         },
         {
             "kind": "variant",
+            "section": "personalizedAccess",
+            "variant": "keepsake-pass",
+            "preset": "jewelry-box",
+            "viewport": "mobile",
+            "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
+            "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
+            "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
+            "sha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
+            "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
+            "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "variant",
+            "section": "personalizedAccess",
+            "variant": "keepsake-pass",
+            "preset": "jewelry-box",
+            "viewport": "desktop",
+            "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
+            "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
+            "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
+            "sha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
+            "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
+            "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "variant",
             "section": "gallery",
             "variant": "rising-stack",
             "preset": "jewelry-box",
@@ -3177,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "788907ff950fad32f05de6e3993e7a5323ee2017",
+    "referenceSha": "2be33638117f2b9bf4b7bb1e6bae305e38d144f9",
     "variantManifest": {
-        "generatedAt": "2026-11-30T03:17:39.446Z",
+        "generatedAt": "2026-11-30T21:59:48.158Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3191,16 +3219,16 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "e592056a54cd41de8e051ec2b7d4940d2de86bb777fcfa7f2d579ea9d9cbc739",
-            "cssSha256": "1363144999f77a6bd44613d1a3389179bcb93531d8692105b76164ab5546d50f",
+            "lockfileSha256": "07824405d64919f14e3129a0cf6a734b178b368c20a4e55d78c12156b6d49734",
+            "cssSha256": "ea9a599996867ed0ae679f0c864f2265db6c240f07b8e65be4cc1b8b012a1d05",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
         "status": "CANDIDATE",
         "mode": "candidate",
-        "totalCaptures": 184,
-        "matrixHash": "6dd1feb9f2c8ff259ac3908cdfe5a5dd4d6887dbf4fe0ea4a1badf35589fb2b7",
+        "totalCaptures": 186,
+        "matrixHash": "88f8a3de380d24beb60079899b7524eb875e4fb2f929899e6f516d8d85e21f75",
         "baselinePreset": "jewelry-box",
         "crossPreset": "celestial-blue",
         "captures": [
@@ -5390,6 +5418,34 @@
             },
             {
                 "kind": "variant",
+                "section": "personalizedAccess",
+                "variant": "keepsake-pass",
+                "preset": "jewelry-box",
+                "viewport": "mobile",
+                "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
+                "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
+                "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
+                "sha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
+                "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
+                "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
+                "comparisonResult": "CANDIDATE"
+            },
+            {
+                "kind": "variant",
+                "section": "personalizedAccess",
+                "variant": "keepsake-pass",
+                "preset": "jewelry-box",
+                "viewport": "desktop",
+                "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
+                "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
+                "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
+                "sha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
+                "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
+                "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
+                "comparisonResult": "CANDIDATE"
+            },
+            {
+                "kind": "variant",
                 "section": "gallery",
                 "variant": "rising-stack",
                 "preset": "jewelry-box",
@@ -5781,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "788907ff950fad32f05de6e3993e7a5323ee2017"
+        "referenceSha": "2be33638117f2b9bf4b7bb1e6bae305e38d144f9"
     },
     "pageManifest": {
-        "generatedAt": "2026-11-30T03:17:39.455Z",
+        "generatedAt": "2026-11-30T21:59:48.212Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5796,8 +5852,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "e592056a54cd41de8e051ec2b7d4940d2de86bb777fcfa7f2d579ea9d9cbc739",
-            "cssSha256": "1363144999f77a6bd44613d1a3389179bcb93531d8692105b76164ab5546d50f",
+            "lockfileSha256": "07824405d64919f14e3129a0cf6a734b178b368c20a4e55d78c12156b6d49734",
+            "cssSha256": "ea9a599996867ed0ae679f0c864f2265db6c240f07b8e65be4cc1b8b012a1d05",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6385,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "788907ff950fad32f05de6e3993e7a5323ee2017"
+        "referenceSha": "2be33638117f2b9bf4b7bb1e6bae305e38d144f9"
     },
-    "candidateManifestSha256": "6c297e5493a72541afdb6b5f45b2e89ccdd9acad4db326037c8bfbc92b5636ed",
-    "acceptedFromCommit": "788907ff950fad32f05de6e3993e7a5323ee2017",
-    "acceptedAt": "2026-11-30T03:18:23.269Z"
+    "candidateManifestSha256": "f1101acac7e4e92b7ba5f34860ac6ebedaba89e44779db3f3142b81e2639ad10",
+    "acceptedFromCommit": "2be33638117f2b9bf4b7bb1e6bae305e38d144f9",
+    "acceptedAt": "2026-11-30T22:02:54.486Z"
 }

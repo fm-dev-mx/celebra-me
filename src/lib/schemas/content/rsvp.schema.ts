@@ -4,7 +4,8 @@ import { rsvpResponseMessagesSchema } from '@/lib/schemas/content/shared.schema'
 import { guestChildrenCapSchema, rsvpGuestCapSchema } from '@/lib/rsvp/guest-cap';
 import { PERSONALIZED_ACCESS_VARIANTS, RSVP_VARIANTS } from '@/lib/invitation/section-variants';
 import {
-	PASS_STYLE_VARIANTS,
+	KEEPSAKE_PASS_STYLES,
+	PASS_STYLE_VARIANT,
 	PERSONALIZED_ACCESS_PASS_STYLES,
 } from '@/lib/invitation/personalized-access-presentation';
 
@@ -77,14 +78,23 @@ export const rsvpSchema = z
 			.strict()
 			.superRefine((access, ctx) => {
 				const passStyle = access.presentationOptions?.passStyle ?? 'classic';
-				if (
-					passStyle !== 'classic' &&
-					!(PASS_STYLE_VARIANTS as readonly string[]).includes(access.variant)
-				) {
+				if (passStyle === 'classic') {
+					// The keepsake markup has no classic face: it always draws one of its styles.
+					if (access.variant === 'keepsake-pass') {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['presentationOptions', 'passStyle'],
+							message: `variant keepsake-pass requires a passStyle of ${KEEPSAKE_PASS_STYLES.join(', ')}.`,
+						});
+					}
+					return;
+				}
+				const requiredVariant = PASS_STYLE_VARIANT[passStyle];
+				if (access.variant !== requiredVariant) {
 					ctx.addIssue({
 						code: 'custom',
 						path: ['presentationOptions', 'passStyle'],
-						message: `passStyle=${passStyle} requires variant ${PASS_STYLE_VARIANTS.join(' or ')}.`,
+						message: `passStyle=${passStyle} requires variant ${requiredVariant}.`,
 					});
 				}
 			}),

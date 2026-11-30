@@ -261,10 +261,13 @@
         "confirmationMode": "api",
         "flow": "steps",
         "personalizedAccess": {
-            "variant": "reply-card",
+            "variant": "keepsake-pass",
             "title": "Su lugar ya está apartado",
             "subtitle": "Lleva su nombre.",
-            "footerText": "Confírmelo abajo."
+            "footerText": "Confírmelo abajo.",
+            "presentationOptions": {
+                "passStyle": "serenata"
+            }
         },
         "labels": {
             "name": "Su nombre",

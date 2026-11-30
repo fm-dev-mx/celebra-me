@@ -1,6 +1,5 @@
 // Landing hero (Hero.astro): copy, price, WhatsApp CTA and event chips beside a fan of three demo
 // phones. Light ivory band under the solid header; the phones and chips open the showroom below.
-@use '../components/actions/whatsapp-button';
 @use '../tokens/type-scale';
 @use '../global/a11y' as a11y;
 

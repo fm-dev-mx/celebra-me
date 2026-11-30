@@ -1,0 +1,460 @@
+---
+import { formatPassBreakdown } from '@/lib/rsvp/guest-cap';
+import type { KeepsakePassStyle } from '@/lib/invitation/personalized-access-presentation';
+import type { PassVenue } from '@/lib/invitation/section-render-data';
+
+/**
+ * Keepsake pass: a vertical printed pass with a tear-off stub. The guest name and the access count
+ * lead; each style draws its own paper, edge and motif (see `KEEPSAKE_PASS_STYLES`). Every word on
+ * the pass comes from the invitation: guest, seats, celebrant, occasion, date and venues.
+ * Layout and colour live in `_keepsake-pass.scss`, scoped by `data-keepsake-style`.
+ */
+interface Props {
+	passStyle: KeepsakePassStyle;
+	guestName: string;
+	maxAllowedAttendees: number;
+	maxAllowedChildren?: number;
+	title: string;
+	ariaLabel: string;
+	editionMark?: string;
+	celebrant?: string;
+	eventLabel?: string;
+	eventDate?: string;
+	venues?: PassVenue[];
+}
+
+const {
+	passStyle,
+	guestName,
+	maxAllowedAttendees,
+	maxAllowedChildren = 0,
+	title,
+	ariaLabel,
+	editionMark = 'XV',
+	celebrant,
+	eventLabel,
+	eventDate,
+	venues = [],
+} = Astro.props;
+
+const style = passStyle;
+const id = (name: string) => `kp-${style}-${name}`;
+const ref = (name: string) => `url(#${id(name)})`;
+
+// "Familia Pérez" and "Sr. y Sra. Pérez" set the courtesy prefix small above the surname.
+const guestMatch = guestName.match(/^(Familia|Sr\. y Sra\.)\s+(.+)$/);
+const guestPrefix = guestMatch?.[1];
+const guestRest = guestMatch?.[2] ?? guestName;
+const isLongGuest = guestRest.length > 22;
+// A three-word name keeps its last two words together, so it breaks as "María / Fernanda Solís"
+// instead of leaving the surname alone on the second line.
+const guestWords = guestRest.split(/\s+/);
+const guestDisplay =
+	guestWords.length >= 3 && guestWords.slice(-2).join(' ').length <= 18
+		? `${guestWords.slice(0, -2).join(' ')} ${guestWords.slice(-2).join(' ')}`
+		: guestRest;
+const isLongCelebrant = (celebrant ?? '').length > 18;
+
+const initials = (celebrant ?? '')
+	.split(/\s+|&/)
+	.filter(Boolean)
+	.slice(0, 2)
+	.map((word) => word.charAt(0).toUpperCase())
+	.join('');
+const firstInitial = initials.charAt(0);
+
+// "60 Años" → the hacienda stamp's number and word, and the lead "Celebramos los 60 años de".
+const yearsMatch = (eventLabel ?? '').match(/(\d+)\s*(.*)/);
+const stampNumber = yearsMatch?.[1];
+const stampWord = (yearsMatch?.[2] || 'Años').toUpperCase();
+const lead =
+	style === 'hacienda' && stampNumber
+		? `Celebramos los ${stampNumber} ${(yearsMatch?.[2] || 'años').toLowerCase()} de`
+		: eventLabel;
+
+const breakdown = formatPassBreakdown(maxAllowedAttendees, maxAllowedChildren);
+const accessWord = maxAllowedAttendees === 1 ? 'Acceso' : 'Accesos';
+
+const venueLine = (venue: PassVenue) => [venue.time, venue.name].filter(Boolean).join(' · ');
+const firstVenue = venues[0];
+const inlineWhen = style === 'celestial' || style === 'rose' || style === 'hacienda';
+const listWhere =
+	style === 'brisa' || style === 'angelical' || style === 'comunion' || style === 'serenata';
+const isGilded = style === 'rose' || style === 'comunion';
+// Celestial and hacienda frame only the main card above the cut; angelical frames the whole piece.
+const framesMain = style === 'celestial' || style === 'hacienda';
+const framesTicket = style === 'angelical';
+// The wreath and the monogram are drawn for a short mark such as XV; a longer one would overflow them.
+const shortMark = editionMark.length <= 3 ? editionMark : undefined;
+---
+
+<article class="kp" data-keepsake-style={style} aria-label={ariaLabel}>
+	<div class="kp__stage">
+		{
+			style === 'comunion' && (
+				<svg class="kp__ribbon" viewBox="0 0 620 260" aria-hidden="true">
+					<defs>
+						<linearGradient id={id('satin')} x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stop-color="rgb(217 211 198)" />
+							<stop offset=".35" stop-color="rgb(255 255 255)" />
+							<stop offset=".6" stop-color="rgb(236 231 220)" />
+							<stop offset="1" stop-color="rgb(207 200 184)" />
+						</linearGradient>
+						<linearGradient id={id('eyelet')} x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stop-color="rgb(246 231 180)" />
+							<stop offset=".5" stop-color="rgb(155 119 51)" />
+							<stop offset="1" stop-color="rgb(230 201 131)" />
+						</linearGradient>
+					</defs>
+					<path
+						class="kp__ribbon-shadow"
+						d="M310 206 C 250 150, 262 20, 310 14 C 358 20, 370 150, 310 206"
+						transform="translate(2 3)"
+					/>
+					<path
+						d="M310 206 C 250 150, 262 20, 310 14 C 358 20, 370 150, 310 206"
+						fill="none"
+						stroke={ref('satin')}
+						stroke-width="16"
+					/>
+					<path class="kp__ribbon-shine" d="M310 206 C 254 150, 266 24, 310 18" />
+					<circle class="kp__eyelet-ring" cx="310" cy="206" r="20" />
+					<circle cx="310" cy="206" r="15.5" fill="none" stroke={ref('eyelet')} stroke-width="9" />
+				</svg>
+			)
+		}
+		{
+			style === 'serenata' && (
+				<div class="kp__envelope" aria-hidden="true">
+					<div class="kp__liner" />
+				</div>
+			)
+		}
+
+		<div class="kp__ticket">
+			{framesTicket && <div class="kp__frame" aria-hidden="true" />}
+
+			<div class="kp__main">
+				{framesMain && <div class="kp__frame" aria-hidden="true" />}
+				<div class={isGilded ? 'kp__paper' : 'kp__body'}>
+					<header class="kp__head">
+					{
+						style === 'celestial' && (
+							<svg class="kp__motif" viewBox="0 0 200 104" aria-hidden="true">
+								<defs>
+									<linearGradient id={id('silver')} x1="0" y1="0" x2="1" y2="1">
+										<stop offset="0" stop-color="rgb(244 246 248)" />
+										<stop offset=".5" stop-color="rgb(176 186 200)" />
+										<stop offset="1" stop-color="rgb(232 236 242)" />
+									</linearGradient>
+								</defs>
+								<path class="kp__moon" fill={ref('silver')} d="M100 2a14 14 0 1 0 0 28a17 17 0 0 1 0-28z" />
+								<path class="kp__halo" d="M28 88 A 78 62 0 0 1 172 88" />
+								<g fill={ref('silver')}>
+									<path d="M44 52l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" />
+									<path d="M156 52l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" />
+									<circle cx="68" cy="34" r="2.2" />
+									<circle cx="132" cy="34" r="2.2" />
+									<circle cx="32" cy="76" r="1.8" />
+									<circle cx="168" cy="76" r="1.8" />
+								</g>
+								{shortMark && <text class="kp__motif-mark" fill={ref('silver')} x="100" y="90">{shortMark}</text>}
+							</svg>
+						)
+					}
+					{
+						style === 'brisa' && (
+							<svg class="kp__motif" viewBox="0 0 112 62" aria-hidden="true">
+									<defs>
+										<linearGradient id={id('gold')} x1="0" y1="0" x2="1" y2="1">
+											<stop offset="0" stop-color="rgb(246 231 180)" />
+											<stop offset=".5" stop-color="rgb(184 149 77)" />
+											<stop offset="1" stop-color="rgb(236 217 154)" />
+										</linearGradient>
+									</defs>
+									<g fill="none" stroke={ref('gold')} stroke-width="5">
+										<circle cx="42" cy="36" r="22" />
+										<circle cx="70" cy="36" r="22" />
+										<path d="M60.5 17.2 A22 22 0 0 1 63 50" />
+									</g>
+									<path class="kp__gem" d="M42 14 l-6 -8 h12 z" />
+									<path class="kp__gem-line" d="M36 6 l6 -4 l6 4" />
+								</svg>
+						)
+					}
+					{
+						style === 'rose' && (
+							<svg class="kp__motif" viewBox="0 0 128 66" aria-hidden="true">
+								<defs>
+									<linearGradient id={id('crown')} x1="0" y1="0" x2="1" y2="1">
+										<stop offset="0" stop-color="rgb(243 223 160)" />
+										<stop offset=".5" stop-color="rgb(168 132 62)" />
+										<stop offset="1" stop-color="rgb(230 201 131)" />
+									</linearGradient>
+								</defs>
+								<path
+									fill={ref('crown')}
+									d="M18 50 L11 24 L36 39 L64 18 L92 39 L117 24 L110 50 Z"
+								/>
+								<path class="kp__crown-edge" d="M18 50 L11 24 L36 39 L64 18 L92 39 L117 24 L110 50 Z" />
+								<rect fill={ref('crown')} x="14" y="49" width="100" height="11" rx="2.5" />
+								<rect class="kp__crown-edge" x="14" y="49" width="100" height="11" rx="2.5" />
+								<g fill={ref('crown')}>
+									<circle cx="11" cy="22" r="4.5" />
+									<circle cx="117" cy="22" r="4.5" />
+									<circle cx="36" cy="37" r="2.6" />
+									<circle cx="92" cy="37" r="2.6" />
+								</g>
+								<ellipse class="kp__crown-gem" cx="38" cy="54.5" rx="4" ry="3" />
+								<ellipse class="kp__crown-gem" cx="90" cy="54.5" rx="4" ry="3" />
+								<path class="kp__crown-gem" d="M64 49.5 L69 54.5 L64 59.5 L59 54.5 Z" />
+								<path class="kp__crown-gem" d="M64 30 L67.5 35 L64 40 L60.5 35 Z" />
+								<path
+									class="kp__bud"
+									d="M64 16 C 58 15, 55 10, 57 5 C 59 1, 63 0, 64 2 C 65 0, 69 1, 71 5 C 73 10, 70 15, 64 16 Z"
+								/>
+								<path class="kp__bud-line" d="M60 6 C 62 9, 66 9, 68 6 M64 2 C 62 6, 62 11, 64 15" />
+							</svg>
+						)
+					}
+					{
+						style === 'hacienda' && initials && (
+							<svg class="kp__motif" viewBox="0 0 120 112" aria-hidden="true">
+								<defs>
+									<filter id={id('scorch')} x="-20%" y="-20%" width="140%" height="140%">
+										<feGaussianBlur stdDeviation="3.2" />
+									</filter>
+								</defs>
+								<text class="kp__brand kp__brand--scorch" x="60" y="92" filter={ref('scorch')}>
+									{initials}
+								</text>
+								<text class="kp__brand" x="60" y="92">
+									{initials}
+								</text>
+								<path class="kp__rocker" d="M14 106 C 40 100, 80 100, 106 106" />
+							</svg>
+						)
+					}
+					{
+						style === 'angelical' && (
+							<svg class="kp__motif" viewBox="0 0 120 120" aria-hidden="true">
+								<g class="kp__shell kp__shell--light" transform="translate(0 1.3)">
+									<path d="M60 82 L9.3 58.3 A11 11 0 0 1 21.6 41.2 A11 11 0 0 1 39.3 30 A11 11 0 0 1 60 26 A11 11 0 0 1 80.7 30 A11 11 0 0 1 98.4 41.2 A11 11 0 0 1 110.7 58.3 Z" />
+									<path d="M60 82 L21.6 41.2 M60 82 L39.3 30 M60 82 V26 M60 82 L80.7 30 M60 82 L98.4 41.2" />
+									<path d="M48 82 h24 l-4 8 h-16 z" />
+									<path d="M48 100 c0 4 -4 6 -4 9 a4 4 0 0 0 8 0 c0 -3 -4 -5 -4 -9z M60 104 c0 4 -4 6 -4 9 a4 4 0 0 0 8 0 c0 -3 -4 -5 -4 -9z M72 100 c0 4 -4 6 -4 9 a4 4 0 0 0 8 0 c0 -3 -4 -5 -4 -9z" />
+								</g>
+								<g class="kp__shell">
+									<path d="M60 82 L9.3 58.3 A11 11 0 0 1 21.6 41.2 A11 11 0 0 1 39.3 30 A11 11 0 0 1 60 26 A11 11 0 0 1 80.7 30 A11 11 0 0 1 98.4 41.2 A11 11 0 0 1 110.7 58.3 Z" />
+									<path d="M60 82 L21.6 41.2 M60 82 L39.3 30 M60 82 V26 M60 82 L80.7 30 M60 82 L98.4 41.2" />
+									<path d="M48 82 h24 l-4 8 h-16 z" />
+									<path d="M48 100 c0 4 -4 6 -4 9 a4 4 0 0 0 8 0 c0 -3 -4 -5 -4 -9z M60 104 c0 4 -4 6 -4 9 a4 4 0 0 0 8 0 c0 -3 -4 -5 -4 -9z M72 100 c0 4 -4 6 -4 9 a4 4 0 0 0 8 0 c0 -3 -4 -5 -4 -9z" />
+								</g>
+							</svg>
+						)
+					}
+					{
+						style === 'comunion' && (
+							<svg class="kp__motif" viewBox="0 0 100 120" aria-hidden="true">
+								<defs>
+									<linearGradient id={id('chalice')} x1="0" y1="0" x2="1" y2="1">
+										<stop offset="0" stop-color="rgb(201 168 94)" />
+										<stop offset=".5" stop-color="rgb(143 111 47)" />
+										<stop offset="1" stop-color="rgb(194 160 82)" />
+									</linearGradient>
+								</defs>
+								<g stroke={ref('chalice')} stroke-width="3" stroke-linejoin="round" fill="none">
+									<circle cx="50" cy="30" r="15" />
+									<path d="M44 30 H56 M50 24 V36" stroke-width="1.8" />
+									<path class="kp__cup" d="M22 44 H78 C78 66, 66 78, 50 80 C34 78, 22 66, 22 44Z" />
+									<path d="M50 80 V104" />
+									<ellipse cx="50" cy="91" rx="6" ry="4" />
+									<path class="kp__cup" d="M32 114 C 36 106, 44 104, 50 104 C 56 104, 64 106, 68 114 Z" />
+								</g>
+							</svg>
+						)
+					}
+					{
+						style === 'serenata' && (
+							<svg class="kp__motif" viewBox="0 0 128 100" aria-hidden="true">
+								<g class="kp__wreath">
+									<path class="kp__branch" d="M58 94 C 26 88, 12 60, 20 22" />
+									<path class="kp__branch" d="M70 94 C 102 88, 116 60, 108 22" />
+									<path d="M22 30c-8-4-10-12-7-17 6 3 9 10 7 17z" />
+									<path d="M19 48c-9-1-13-8-12-14 7 1 11 8 12 14z" />
+									<path d="M24 66c-9 2-15-3-16-9 7-1 13 3 16 9z" />
+									<path d="M36 82c-8 4-15 1-18-5 7-2 14 0 18 5z" />
+									<path d="M106 30c8-4 10-12 7-17-6 3-9 10-7 17z" />
+									<path d="M109 48c9-1 13-8 12-14-7 1-11 8-12 14z" />
+									<path d="M104 66c9 2 15-3 16-9-7-1-13 3-16 9z" />
+									<path d="M92 82c8 4 15 1 18-5-7-2-14 0-18 5z" />
+								</g>
+								{shortMark && <text class="kp__wreath-mark" x="64" y="66">{shortMark}</text>}
+							</svg>
+						)
+					}
+
+					{
+						style === 'editorial' ? (
+							<div class="kp__top">
+								<h3 class="kp__pase" id="personalized-access-title">{title}</h3>
+								{shortMark && (
+									<svg class="kp__monogram" viewBox="0 0 64 64" aria-hidden="true">
+										<circle class="kp__roundel" cx="32" cy="32" r="31" />
+										<circle class="kp__roundel-ring" cx="32" cy="32" r="26.5" />
+										<text x="32" y="41">{shortMark}</text>
+									</svg>
+								)}
+							</div>
+						) : (
+							<h3 class={style === 'serenata' ? 'kp__pase kp__pase--press' : 'kp__pase'} id="personalized-access-title">
+								{title}
+							</h3>
+						)
+					}
+
+					{
+						celebrant && (
+							<p class={isLongCelebrant ? 'kp__celeb kp__celeb--long' : 'kp__celeb'}>
+								{lead}
+								<b>{celebrant}</b>
+							</p>
+						)
+					}
+
+					{
+						style === 'celestial' && (
+							<svg class="kp__rule" viewBox="0 0 150 18" aria-hidden="true">
+								<path class="kp__rule-line" d="M24 9H150" />
+								<path class="kp__rule-star" d="M8 1l2.4 5.6L16 9l-5.6 2.4L8 17l-2.4-5.6L0 9l5.6-2.4z" />
+							</svg>
+						)
+					}
+
+					</header>
+
+					<div class="kp__for">
+						<p class="kp__lab">con cariño para</p>
+						<p class={isLongGuest ? 'kp__guest kp__guest--long' : 'kp__guest'}>
+							{guestPrefix && <small>{guestPrefix}</small>}
+							{guestDisplay}
+						</p>
+					</div>
+
+					{
+						style === 'editorial' && (eventDate || firstVenue) && (
+							<dl class="kp__facts">
+								{eventDate && (
+									<div>
+										<dt>Cuándo</dt>
+										<dd>
+											{eventDate.replace(/ (\S+)$/, ' $1')}
+											{firstVenue?.time && <i>{firstVenue.time}</i>}
+										</dd>
+									</div>
+								)}
+								{firstVenue && (
+									<div>
+										<dt>Dónde</dt>
+										<dd>{firstVenue.name}</dd>
+									</div>
+								)}
+							</dl>
+						)
+					}
+
+					{
+						inlineWhen && (eventDate || firstVenue) && (
+							<p class="kp__when">
+								{eventDate}
+								{eventDate && firstVenue && <br />}
+								{firstVenue && <i>{venueLine(firstVenue)}</i>}
+							</p>
+						)
+					}
+
+					{listWhere && eventDate && <p class="kp__when">{eventDate}</p>}
+					{
+						listWhere && venues.length > 0 && (
+							<p class="kp__where">
+								{venues.map((venue) => (
+									<span class="kp__venue">
+										<b>
+											{venue.event}
+											{venue.time && <i>{venue.time}</i>}
+										</b>
+										{venue.name}
+									</span>
+								))}
+							</p>
+						)
+					}
+				</div>
+			</div>
+
+			<div class="kp__stub">
+				<div class={isGilded ? 'kp__paper' : 'kp__body'}>
+					<div class="kp__acc">
+						<span class="kp__n">{maxAllowedAttendees}</span>
+						<span class="kp__acc-text">
+							<span class="kp__w">{accessWord}</span>
+							{breakdown && <span class="kp__d">{breakdown}</span>}
+						</span>
+					</div>
+
+					{
+						style === 'rose' && initials && (
+							<svg class="kp__seal" viewBox="0 0 150 150" aria-hidden="true">
+								<defs>
+									<radialGradient id={id('wax')} cx=".4" cy=".35" r=".75">
+										<stop offset="0" stop-color="rgb(246 228 172)" />
+										<stop offset=".55" stop-color="rgb(196 156 78)" />
+										<stop offset="1" stop-color="rgb(122 88 34)" />
+									</radialGradient>
+								</defs>
+								<path
+									fill={ref('wax')}
+									d="M75 6c13 2 20 0 29 8s9 15 18 22 6 17 12 26-1 18 0 28-10 16-17 23-17 7-26 12-18 1-28 0-16-10-25-15-13-10-17-21 1-18-3-27 5-17 12-25 9-15 18-21 17-8 27-10z"
+								/>
+								<circle class="kp__seal-ring" cx="75" cy="75" r="44" />
+								<circle class="kp__seal-ring kp__seal-ring--light" cx="75" cy="75" r="44" transform="translate(-1.2 -1.2)" />
+								<text class="kp__seal-echo" x="74" y="91">{initials}</text>
+								<text class="kp__seal-text" x="75" y="92">{initials}</text>
+							</svg>
+						)
+					}
+					{
+						style === 'hacienda' && stampNumber && (
+							<div class="kp__stamp" aria-hidden="true">
+								<span class="kp__stamp-b">{stampNumber}</span>
+								<span class="kp__stamp-a">{stampWord}</span>
+							</div>
+						)
+					}
+					{
+						style === 'angelical' && firstInitial && (
+							<svg class="kp__seal" viewBox="0 0 116 116" aria-hidden="true">
+								<defs>
+									<radialGradient id={id('wax')} cx=".4" cy=".35" r=".75">
+										<stop offset="0" stop-color="rgb(255 253 246)" />
+										<stop offset=".55" stop-color="rgb(236 228 207)" />
+										<stop offset="1" stop-color="rgb(199 187 155)" />
+									</radialGradient>
+								</defs>
+								<path
+									class="kp__seal-blob"
+									fill={ref('wax')}
+									d="M58 5c10 2 15 0 22 6s7 12 14 17 5 13 9 20-1 14 0 22-8 12-13 18-13 5-20 9-14 1-22 0-12-8-19-12-10-8-13-16 1-14-2-21 4-13 9-19 7-12 14-16 13-6 21-8z"
+								/>
+								<circle class="kp__seal-ring kp__seal-ring--light" cx="58" cy="58" r="34" transform="translate(-1 -1)" />
+								<circle class="kp__seal-ring" cx="58" cy="58" r="34" />
+								<text class="kp__seal-text" x="58" y="74">{firstInitial}</text>
+								<text class="kp__seal-echo" x="57" y="73">{firstInitial}</text>
+							</svg>
+						)
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</article>

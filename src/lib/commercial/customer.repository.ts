@@ -319,7 +319,7 @@ export async function listCustomersWithConfirmedSales(): Promise<CommercialCusto
 	}
 	const [orderRows, classifications] = await Promise.all([
 		supabaseRestRequest<ConfirmedOrderWithCustomerRow[]>({
-			pathWithQuery: `sales_orders?status=in.(confirmed,deposit_paid,paid)&select=id,customer_id,customers(${CUSTOMER_SELECT})&order=created_at.desc&limit=5000`,
+			pathWithQuery: `sales_orders?status=in.(confirmed,deposit_paid,paid)&select=id,customer_id,customers!sales_orders_customer_id_fkey(${CUSTOMER_SELECT})&order=created_at.desc&limit=5000`,
 			method: 'GET',
 			useServiceRole: true,
 		}),

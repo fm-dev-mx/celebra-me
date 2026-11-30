@@ -212,7 +212,9 @@ Footer remains a visual theme surface and has no independent section variant.
   `description`, `startsAt`).
 - **Personalized access** (`rsvp.personalizedAccess`): optional `ticket` (`signature`, `monogram`),
   `title`, `subtitle`, `footerText`, `noteText`, `presentationOptions.passStyle` (`classic` |
-  `race-credential`; any non-`classic` style requires the `formal-pass` variant),
+  `race-credential` | `celestial` | `brisa` | `editorial` | `rose` | `hacienda` | `angelical` |
+  `comunion` | `serenata`; `race-credential` requires the `formal-pass` variant and the eight
+  keepsake styles require `keepsake-pass`, which in turn requires one of them),
   `presentationOptions.checkInQr` (decorative QR check-in preview on any variant; it encodes nothing
   and renders on demo previews only until check-in ships).
 - **Variant Contract**: `formal-register` keeps the shared RSVP renderer and owns the underline
@@ -360,7 +362,7 @@ validated by the schemas; the second table is **authoring guidance, not validate
 | `thankYou.portrait-keepsake`    | `image`                                                                                                   |
 | `thankYou.last-song`            | `image`                                                                                                   |
 | `thankYou.veiled-photo`         | `image`                                                                                                   |
-| `personalizedAccess` (any)      | `passStyle` other than `classic` requires `formal-pass`                                                   |
+| `personalizedAccess` (any)      | `race-credential` requires `formal-pass`; keepsake styles require `keepsake-pass` (and vice versa)        |
 
 | Section.variant               | Authoring guidance (not validated)                       |
 | ----------------------------- | -------------------------------------------------------- |

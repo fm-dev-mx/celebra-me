@@ -30,7 +30,7 @@
             "nameLeadWords": 1
         },
         "name": "Camila Torres Rivas",
-        "label": "Mis XV Años",
+        "label": "Mis XV años",
         "date": "2027-09-12T19:00:00.000Z",
         "backgroundImage": "hero",
         "backgroundImageDesktop": "heroDesktop",
@@ -166,21 +166,18 @@
     "rsvp": {
         "title": "Confirme su asistencia",
         "guestCap": 4,
+        "demoMaxChildren": 1,
         "accessMode": "hybrid",
         "confirmationMessage": "Gracias por confirmar. Le espero con mucha alegría en esta noche tan especial.",
         "confirmationMode": "api",
         "personalizedAccess": {
-            "variant": "formal-pass",
-            "ticket": {
-                "signature": "Camila",
-                "monogram": "XV · 2027"
-            },
-            "title": "Pase de entrada",
+            "variant": "keepsake-pass",
+            "title": "Pase de acceso",
             "subtitle": "Será un honor recibirle en mi noche.",
             "noteText": "Su pase incluye a {count} {personWord}.",
             "footerText": "Confirme a continuación para apartar sus lugares",
             "presentationOptions": {
-                "checkInQr": true
+                "passStyle": "celestial"
             }
         },
         "variant": "standard",
