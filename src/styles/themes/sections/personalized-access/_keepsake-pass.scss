@@ -333,7 +333,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 }
 
-// Celestial: night-blue card, silver tiara and foil script.
+// Celestial: night-blue card, XV crest (crescent, star halo) and foil script.
 .kp[data-keepsake-style='celestial'] {
 	--kp-paper: radial-gradient(ellipse at 50% 14%, rgb(34 55 94), rgb(11 20 38) 60%, rgb(7 13 25));
 	--kp-ink: rgb(238 241 247);
@@ -342,46 +342,118 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-pase-color: rgb(223 230 242);
 	--kp-perf: rgb(200 212 232 / 40%);
 	--kp-radius: #{u(16)};
-	--kp-main-h: #{u(676)};
-	--kp-stub-h: #{u(264)};
-	--kp-main-pad: #{u(46)} #{u(50)} #{u(36)};
-	--kp-stub-gap: #{u(30)};
-	--kp-motif-w: #{u(190)};
+	--kp-main-h: #{u(780)};
+	--kp-stub-h: #{u(236)};
+	--kp-main-pad: #{u(70)} #{u(64)} #{u(60)};
+	--kp-stub-pad: 0 #{u(64)};
+	--kp-stub-justify: flex-start;
+	--kp-stub-gap: #{u(28)};
+	--kp-motif-w: #{u(128)};
 	--kp-frame-inset: #{u(22)};
 	--kp-frame-line: #{u(1.5)} solid rgb(200 212 232 / 30%);
 	--kp-frame-radius: #{u(10)};
+
+	// Asymmetric: the text runs flush left while the crest sits alone in the upper right corner.
+	text-align: start;
+
+	// A drop shadow on a masked ticket falls inside the notches and greys them; the notches stay
+	// clear and the pass rests on a soft contact shadow instead.
+	.kp__ticket {
+		filter: none;
+	}
+
+	.kp__stage::after {
+		position: absolute;
+		inset: auto 8% u(-14);
+		height: u(28);
+		background: radial-gradient(closest-side, rgb(10 16 30 / 28%), transparent);
+		content: '';
+		pointer-events: none;
+	}
+
+	.kp__head {
+		align-items: flex-start;
+	}
+
+	.kp__motif {
+		position: absolute;
+		top: u(56);
+		right: u(56);
+		margin: 0;
+	}
 
 	.kp__body::after {
 		mix-blend-mode: screen;
 		opacity: 8%;
 	}
 
+	.kp__halo {
+		fill: none;
+		stroke: rgb(200 212 232 / 55%);
+		stroke-width: 1.2;
+		stroke-dasharray: 1 5;
+		stroke-linecap: round;
+	}
+
+	.kp__motif-mark {
+		font: 600 40px / 1 $caps;
+		letter-spacing: 0.08em;
+		text-anchor: middle;
+	}
+
 	.kp__pase {
-		font: 600 #{u(28)} / 1.2 $caps;
-		letter-spacing: 0.3em;
+		margin-top: 0;
+		font: 500 #{u(20)} / 1.2 $caps;
+		letter-spacing: 0.4em;
 	}
 
 	.kp__celeb {
-		margin-top: u(16);
-		color: rgb(185 198 220);
+		margin-top: u(64);
+		color: rgb(198 210 230);
+		font: italic 500 #{u(28)} / 1.2 $serif-text;
 
 		b {
-			background: $foil-silver;
+			margin-top: u(8);
+			background: linear-gradient(
+				180deg,
+				rgb(255 255 255),
+				rgb(226 233 244) 45%,
+				rgb(186 200 222)
+			);
 			background-clip: text;
 			color: transparent;
-			font-size: var(--kp-celeb-size, #{u(76)});
+			font-size: var(--kp-celeb-size, #{u(84)});
+			line-height: 1.08;
+			text-wrap: balance;
+			filter: drop-shadow(0 0 #{u(10)} rgb(160 190 240 / 35%));
 		}
 	}
 
 	.kp__celeb--long b {
-		font-size: var(--kp-celeb-size, #{u(56)});
+		font-size: var(--kp-celeb-size, #{u(68)});
+	}
+
+	.kp__lab {
+		font: italic 500 #{u(28)} / 1.2 $serif-text;
+	}
+
+	.kp__guest {
+		margin-top: u(12);
+		font-weight: 600;
+		font-size: var(--kp-guest-size, #{u(58)});
+		line-height: 1.08;
+		text-wrap: balance;
+	}
+
+	.kp__guest--long {
+		font-size: var(--kp-guest-size, #{u(48)});
 	}
 
 	.kp__rule {
 		display: block;
 		width: u(150);
 		height: auto;
-		margin: u(16) auto;
+		margin: u(40) 0 u(44);
 	}
 
 	.kp__rule-line {
@@ -399,8 +471,11 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__when {
-		margin-top: u(26);
+		margin-top: u(52);
+		padding-left: u(22);
+		border-left: u(2) solid rgb(200 212 232 / 45%);
 		color: rgb(214 222 235);
+		font: 500 #{u(28)} / 1.45 $serif-text;
 
 		i {
 			color: rgb(185 198 220);
@@ -408,16 +483,18 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__n {
+		font-weight: 500;
 		font-size: var(--kp-number-size, #{u(176)});
 	}
 
 	.kp__w {
-		font: 600 #{u(36)} / 1.1 $caps;
+		font: 600 #{u(34)} / 1.1 $caps;
+		letter-spacing: 0.16em;
 	}
 
 	.kp__d {
 		margin-top: u(12);
-		font-style: italic;
+		font: italic 500 #{u(32)} / 1.2 $serif-text;
 	}
 }
 
