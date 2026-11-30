@@ -46,6 +46,13 @@ const guestMatch = guestName.match(/^(Familia|Sr\. y Sra\.)\s+(.+)$/);
 const guestPrefix = guestMatch?.[1];
 const guestRest = guestMatch?.[2] ?? guestName;
 const isLongGuest = guestRest.length > 22;
+// A three-word name keeps its last two words together, so it breaks as "María / Fernanda Solís"
+// instead of leaving the surname alone on the second line.
+const guestWords = guestRest.split(/\s+/);
+const guestDisplay =
+	guestWords.length >= 3 && guestWords.slice(-2).join(' ').length <= 18
+		? `${guestWords.slice(0, -2).join(' ')} ${guestWords.slice(-2).join(' ')}`
+		: guestRest;
 const isLongCelebrant = (celebrant ?? '').length > 18;
 
 const initials = (celebrant ?? '')
@@ -323,7 +330,7 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 						<p class="kp__lab">con cariño para</p>
 						<p class={isLongGuest ? 'kp__guest kp__guest--long' : 'kp__guest'}>
 							{guestPrefix && <small>{guestPrefix}</small>}
-							{guestRest}
+							{guestDisplay}
 						</p>
 					</div>
 
@@ -369,8 +376,12 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 						listWhere && venues.length > 0 && (
 							<p class="kp__where">
 								{venues.map((venue) => (
-									<span>
-										<b>{venue.event}</b> {venueLine(venue)}
+									<span class="kp__venue">
+										<b>
+											{venue.event}
+											{venue.time && <i>{venue.time}</i>}
+										</b>
+										{venue.name}
 									</span>
 								))}
 							</p>
