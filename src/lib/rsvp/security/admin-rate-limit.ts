@@ -73,6 +73,9 @@ const RATE_LIMITS = {
 	'commercial:meta-conversions:process': { maxHits: 20, windowSec: 60 }, // 20 req/min
 	'commercial:meta-conversions:requeue': { maxHits: 10, windowSec: 60 }, // 10 req/min
 	'commercial:classifications:write': { maxHits: 20, windowSec: 60 }, // 20 req/min
+	// Quick sale registry: one sale per form submit; edits, cancellations and QA marks.
+	'commercial:quick-sales:create': { maxHits: 20, windowSec: 60 },
+	'commercial:quick-sales:update': { maxHits: 30, windowSec: 60 },
 	// Private invitation data link: issue or replace a link, mark answers as reviewed.
 	'commercial:invitation-data:write': { maxHits: 20, windowSec: 60 },
 } as const satisfies Record<string, RateLimitConfig>;

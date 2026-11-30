@@ -1,6 +1,10 @@
 /**
  * @jest-environment node
  */
+// The QA-test guard has its own unit test; here no record is marked as a test.
+jest.mock('@/lib/commercial/meta-capi/test-qa-guard', () => ({
+	findTestQaClassification: jest.fn(async () => undefined),
+}));
 jest.mock('@/lib/rsvp/repositories/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
