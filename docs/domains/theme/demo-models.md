@@ -82,3 +82,116 @@ fictional; no invented street addresses, payment details or misleading venue-map
 The 2027 XV edition is Saturday 20 November 2027 in Querétaro: 18:00 mass, 19:30 reception, 20:30
 waltz, 21:00 dinner, 22:00 serenade and 01:00 farewell on Sunday. The same event-edition rules as
 above apply to any reuse.
+
+## Ivanna Itzel Arizmendi Solórzano
+
+- Model identifier: `ivanna-arizmendi-v1`.
+- Full name: Ivanna Itzel Arizmendi Solórzano. Cover, envelope and signature: Ivanna; closing line:
+  Ivanna Itzel.
+- Persona monogram: I·A. Fictional birth date: 12 March 2012 (internal consistency only).
+- Hometown: Morelia, Michoacán, México.
+- Father: Gustavo Arizmendi Lara. Mother: Fabiola Solórzano Ibarra.
+- Godparents: Claudia Solórzano Ibarra and Hernán Becerril Ochoa (text only).
+- Visual anchors: an editorial studio session in three looks — a black sequin mini dress with draped
+  crystal-bead sleeves and plain white leather high-top sneakers; a black ribbed-knit long-sleeve
+  mini with black over-the-knee boots and a small gold pendant; a red long-sleeve dress with a
+  bubble skirt and ivory boots. Sets: pale grey seamless studio with rippling water-caustic light
+  and a silver reflective floor, a large white circular spotlight on a grey wall, a warm beige salon
+  with a crystal chandelier and white hydrangeas. Never disco balls, neon or brand logos.
+- Voice: confident, joyful and grateful; Spanish guest-facing copy uses “usted.”
+- Purpose: showroom demo of the `jewelry-box` design (ivory, sand, champagne-gold foil, espresso)
+  first built for a client invitation. The demo reuses the design only: the client's photos, face,
+  names, guests, music, venues and payment details never enter it.
+- Source: owner-generated synthetic session «Joyero» (pending). The owner chooses and pays the
+  external generation service; agents open no accounts and pay nothing. The prompts below are the
+  brief for that session.
+- Active candidate: none yet. The demo is built only after the owner delivers the generated photos.
+
+### Photographic slots
+
+The `jewelry-box` design has nine photographic slots. Each prompt keeps the pose and framing of the
+reference design while the person, face and identity are new. The reference task described a black
+studio with rose gold; the reference photos are actually a pale grey and white studio with black
+wardrobe and one red dress, and the prompts follow the photos.
+
+| Slot               | Role                          | Aspect | Delivery size | Prompt |
+| ------------------ | ----------------------------- | ------ | ------------- | ------ |
+| hero               | cover portrait, passe-partout | 4:5    | 1080 x 1350   | P1     |
+| og-share           | share card                    | 1.91:1 | 1200 x 630    | P1 cut |
+| gallery01          | album, full-length stance     | 4:5    | 1080 x 1350   | P2     |
+| gallery02          | first interlude, tall         | 3:4    | 1080 x 1440   | P3     |
+| gallery03          | album, director's chair       | 4:5    | 1080 x 1350   | P4     |
+| gallery04          | album feature, reclining      | 5:4    | 1350 x 1080   | P5     |
+| gallery05          | album, from behind            | 4:5    | 1080 x 1350   | P6     |
+| interludeSpotlight | second interlude, wide        | 5:4    | 2000 x 1600   | P7     |
+| thankYouPortrait   | thank-you letter, arch        | 7:10   | 1080 x 1540   | P8     |
+
+The share card is a horizontal cut of P1 with the face and shoulders in the left two thirds; if the
+cut loses the pose, generate P1 again at 1.91:1 with the same prompt.
+
+### Rules for every prompt
+
+Append this block to each prompt:
+
+> Photorealistic editorial fashion photograph of a fictional 15-year-old Mexican girl, an original
+> person who does not resemble any real individual or celebrity. Natural skin texture, tasteful and
+> age-appropriate styling, modest hemline. Professional studio lighting, 85 mm lens look, sharp
+> focus on the face, soft depth of field. No text, no watermark, no studio mark, no logos or brand
+> marks on clothing or shoes, no disco ball, no neon, no extra people.
+
+Use the same face reference (the first approved shot) for every later shot so that all nine show the
+same person.
+
+### Prompts
+
+**P1 — hero (4:5, vertical).** She sits on a polished silver reflective floor, leaning back on both
+hands, knees bent up together, face tilted up toward the light, laughing with eyes half closed. Long
+dark wavy hair falls behind her shoulders. Black sequin mini dress with draped crystal-bead chain
+sleeves, statement drop earrings, plain white leather high-top sneakers. Pale grey seamless studio
+lit with rippling water-caustic light patterns on the wall and floor. She sits in the right half of
+the frame, with calm negative space above her head for the title.
+
+**P2 — gallery01 (4:5, vertical, full length).** She stands facing the camera in a wide confident
+stance, one hand resting on top of her head, the other on her hip, smiling straight at the lens.
+Same sequin dress, earrings and white high-tops. Same pale grey caustic-light studio and silver
+floor, her reflection visible below. Head to toe in frame with a little floor space.
+
+**P3 — gallery02, first interlude (3:4, tall vertical, three-quarter length).** She stands turned
+slightly toward the camera, one hand at her hip, soft closed-mouth smile, half-up wavy hair. Black
+sequin dress. Warm beige salon wall, a crystal chandelier in the upper right, a gold side table with
+white hydrangeas and lit ivory candles at her side. Keep her face in the upper third (focal point
+about 50 % across, 30 % down) because the frame is cropped tall.
+
+**P4 — gallery03 (4:5, vertical, profile).** Side profile: she sits on a black director's chair,
+head thrown back in a laugh, both legs raised and extended playfully. Black ribbed-knit long-sleeve
+mini outfit and black over-the-knee boots. Plain grey wall with a large crisp white circular
+spotlight behind her, framing her head and shoulders.
+
+**P5 — gallery04, album feature (5:4, horizontal).** She reclines on the silver reflective floor,
+propped on one forearm, legs extended toward the left of the frame, looking down with a gentle
+smile. Black ribbed-knit outfit, over-the-knee boots, small gold pendant. White circular spotlight
+on the grey wall behind her. Her whole body fits the frame with her reflection on the floor.
+
+**P6 — gallery05 (4:5, vertical, from behind).** Seen from behind, she stands on a low white round
+pedestal with both hands lifted to her head, showing long dark wavy hair with two small braids. Red
+long-sleeve dress with a bubble skirt, ivory boots. Soft white draped fabric backdrop and a gold
+crystal chandelier in the upper left. Her face is not visible.
+
+**P7 — interludeSpotlight, second interlude (5:4, wide horizontal, 2000 x 1600).** Same reclining
+pose and wardrobe as P5, but she looks at the camera with a warm smile. Place her in the right half
+of the frame (focal point about 50 % across, 36 % down on desktop, and still readable when cropped
+to her alone on mobile, about 92 % across). White circular spotlight on the grey wall, generous
+empty grey space on the left.
+
+**P8 — thankYouPortrait (7:10, vertical).** She perches on a white cube and looks back over her
+shoulder at the camera, laughing. Black sequin dress and white high-tops. Warm golden caustic light
+on a pale wall and a silver floor. Keep her head and shoulders in the upper middle so the arch frame
+of the thank-you letter does not cut the face.
+
+### Next steps
+
+1. The owner generates P1–P8 with an external service of their choice and drops the approved shots
+   into the creative-ops session folder `demo-photo-sessions/xv-joyero/`.
+2. An agent then builds the demo (`demo-xv-joyero`) from the `jewelry-box` design with this persona,
+   fictional venues and the shared demo guest, converts the shots to the delivery sizes above and
+   records the source bindings here, in the same table format as the personas above.
