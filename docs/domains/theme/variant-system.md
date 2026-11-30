@@ -71,7 +71,8 @@ audit tooling (`pnpm invitation:published-audit`).
 - **RSVP:** `standard`, `editorial-press-pass`, `formal-register`, `reply-card`, `framed-register`,
   `engraved-register`.
 - **Personalized Access:** `standard`, `ornamented`, `editorial-pass`, `formal-pass`, `reply-card`,
-  `framed-pass`.
+  `framed-pass`, `keepsake-pass` (one of eight printed keepsake styles, picked by
+  `presentationOptions.passStyle`).
 - **Thank You:** `standard`, `editorial-back-cover`, `portrait-letter`, `full-bleed-photo`,
   `portrait-keepsake`, `last-song`, `ceremonial-closing`, `veiled-photo`, `inked-letter`;
   `full-bleed-photo` and `veiled-photo` require `thankYou.image`.

@@ -89,9 +89,8 @@ it('places the access pass next to RSVP and marks unverified maps as illustrativ
 	const order = demo.sectionOrder;
 	expect(order[order.indexOf('rsvp') - 1]).toBe('personalizedAccess');
 	expect(demo.rsvp.personalizedAccess).toMatchObject({
-		variant: 'formal-pass',
-		ticket: { signature: 'Camila' },
-		presentationOptions: { checkInQr: true },
+		variant: 'keepsake-pass',
+		presentationOptions: { passStyle: 'celestial' },
 	});
 	expect(demo.location.introLede).toBe('Ubicación ilustrativa de la demo');
 	expect(JSON.stringify(demo)).not.toMatch(/maps\.app\.goo\.gl\/example/);

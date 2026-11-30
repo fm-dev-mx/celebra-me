@@ -13,6 +13,7 @@ import { getLatestMessage } from '@/lib/rsvp/core/guest-message';
 import { DEMO_GUEST_NAME, type RsvpDefaultCopy } from '@/components/invitation/rsvp-logic';
 import { keepsLegacyRsvpDefaults } from '@/lib/invitation/legacy-rsvp-defaults';
 import { hasRouteScene } from '@/lib/invitation/location-helper';
+import { formatVenueTimeForDisplay } from '@/lib/invitation/venue-datetime';
 
 type Sections = InvitationPageContext['viewModel']['sections'];
 type SectionData<K extends keyof Sections> = NonNullable<Sections[K]>;
@@ -72,7 +73,15 @@ type PersonalizedAccessProps = {
 	noteText?: string;
 	passStyle?: PersonalizedAccessPassStyle;
 	checkInQr?: boolean;
+	/** Keepsake passes: who is celebrated, the occasion and when and where it happens. */
+	celebrant?: string;
+	eventLabel?: string;
+	eventDate?: string;
+	venues?: PassVenue[];
 };
+
+/** One venue line on a keepsake pass (`Misa · 5:00 p. m. · Parroquia …`). */
+export type PassVenue = { event: string; time?: string; name: string };
 
 const DEFAULT_DEMO_GUEST_CAP = 2;
 
@@ -212,6 +221,31 @@ function resolvePassChildren(
 	return isDemoPreview ? (demoChildren ?? 0) : 0;
 }
 
+/** `Sábado 12 de septiembre de 2027`, read in UTC like the cover date. */
+function formatPassDate(value: string | undefined): string | undefined {
+	if (!value) return undefined;
+	const date = new Date(value);
+	if (isNaN(date.getTime())) return undefined;
+	const text = date.toLocaleDateString('es-MX', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	});
+	return text.charAt(0).toUpperCase() + text.slice(1).replace(',', '');
+}
+
+/** The first two venues, unless the location is held back until the guest confirms. */
+function resolvePassVenues(location: Sections['location']): PassVenue[] {
+	if (!location || location.isLocked) return [];
+	return location.venues.slice(0, 2).map((venue) => ({
+		event: venue.venueEvent,
+		time: formatVenueTimeForDisplay(venue.time) ?? undefined,
+		name: venue.venueName,
+	}));
+}
+
 function renderPersonalizedAccess(pageContext: InvitationPageContext): DescriptorData | null {
 	const config = resolvePersonalizedAccessConfig(pageContext);
 	if (!config) return null;
@@ -250,6 +284,12 @@ function renderPersonalizedAccess(pageContext: InvitationPageContext): Descripto
 			noteText: access?.noteText,
 			passStyle: access?.passStyle,
 			checkInQr: access?.checkInQr,
+			celebrant: [pageContext.viewModel.hero.name, pageContext.viewModel.hero.secondaryName]
+				.filter(Boolean)
+				.join(' & '),
+			eventLabel: pageContext.viewModel.hero.label,
+			eventDate: formatPassDate(pageContext.viewModel.hero.date),
+			venues: resolvePassVenues(pageContext.viewModel.sections.location),
 		},
 	};
 }

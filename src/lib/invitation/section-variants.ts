@@ -581,6 +581,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/personalized-access/_framed-pass.scss',
 	},
 	{
+		section: 'personalizedAccess',
+		variant: 'keepsake-pass',
+		default: false,
+		prerequisites: ['rsvp.personalizedAccess', 'presentationOptions.passStyle keepsake style'],
+		cssOwner: 'src/styles/themes/sections/personalized-access/_keepsake-pass.scss',
+	},
+	{
 		section: 'gallery',
 		variant: 'rising-stack',
 		default: false,

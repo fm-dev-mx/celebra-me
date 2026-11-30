@@ -156,7 +156,10 @@
             "title": "Pase de acceso",
             "subtitle": "Este pase le identifica como invitado y muestra el número de lugares reservados.",
             "footerText": "Confirme su asistencia justo debajo de este pase.",
-            "variant": "standard"
+            "variant": "keepsake-pass",
+            "presentationOptions": {
+                "passStyle": "hacienda"
+            }
         },
         "subcopy": "Su confirmación nos ayuda a preparar cada detalle de esta velada tan especial.",
         "labels": {

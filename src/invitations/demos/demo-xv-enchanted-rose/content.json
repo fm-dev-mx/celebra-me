@@ -214,7 +214,10 @@
             "title": "Pase de acceso",
             "subtitle": "Este pase le identifica como invitado y muestra el número de lugares reservados.",
             "footerText": "Confirme su asistencia en la sección de RSVP al final de la invitación.",
-            "variant": "ornamented"
+            "variant": "keepsake-pass",
+            "presentationOptions": {
+                "passStyle": "rose"
+            }
         },
         "variant": "standard",
         "labels": {
