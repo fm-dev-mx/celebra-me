@@ -5,7 +5,6 @@ import {
 	resolveInvitationCssLoadPlan,
 	resolveSectionBundleCssUrl,
 	resolveSectionCssUrl,
-	resolveSectionBaseCssUrls,
 } from '@/lib/invitation/section-css-resolver-map';
 import { resolveInvitationCssUrls } from '../helpers/invitation-css-urls';
 
@@ -629,57 +628,5 @@ describe('section-css-resolver-map', () => {
 				blocking: true,
 			},
 		]);
-	});
-
-	describe('section base sheets', () => {
-		const basePaths = [
-			'gallery/_base',
-			'hero/_base',
-			'personalized-access/_base',
-			'personalized-access/_ornamented',
-			'rsvp/_base',
-		];
-		const baseUrlMap = buildSectionUrlMap(
-			Object.fromEntries(
-				basePaths.map((path) => [
-					`/src/styles/themes/sections/${path}.scss`,
-					{ default: `/_astro/${path}.css` },
-				]),
-			),
-		);
-
-		it('keeps the common sheet order for the sections on the page', () => {
-			expect(
-				resolveSectionBaseCssUrls(baseUrlMap, {
-					themePreset: 'editorial',
-					sectionVariants: {
-						rsvp: 'standard',
-						personalizedAccess: 'ornamented',
-						hero: 'standard',
-						gallery: 'uniform-grid',
-					},
-				}),
-			).toEqual(basePaths.map((path) => `/_astro/${path}.css`));
-		});
-
-		it('links only the sheets of present sections and selected variants', () => {
-			expect(
-				resolveSectionBaseCssUrls(baseUrlMap, {
-					themePreset: 'editorial',
-					sectionVariants: { hero: 'editorial-cover', personalizedAccess: 'standard' },
-				}),
-			).toEqual(['/_astro/hero/_base.css', '/_astro/personalized-access/_base.css']);
-		});
-
-		it('fails when a needed base sheet has no delivery', () => {
-			expect(() =>
-				resolveSectionBaseCssUrls(buildSectionUrlMap({}), {
-					themePreset: 'editorial',
-					sectionVariants: { hero: 'standard' },
-				}),
-			).toThrow(
-				'Missing CSS delivery for hero base: src/styles/themes/sections/hero/_base.scss',
-			);
-		});
 	});
 });

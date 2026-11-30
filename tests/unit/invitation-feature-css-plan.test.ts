@@ -99,6 +99,31 @@ describe('invitation feature stylesheets in the CSS load plan', () => {
 		]);
 	});
 
+	it('links the section content sheet last and deferred, after every feature sheet', () => {
+		const withSectionContent = {
+			...featureUrlMap,
+			'section-content': '/_astro/section-content.css',
+		};
+		const items = resolveInvitationCssLoadPlan(
+			bundleUrlMap,
+			{},
+			{
+				themePreset: 'storybook-lilac',
+				visualProfileId: 'america',
+				editorialCover: 'standard',
+				ornamentSet: 'seaside-lineart',
+			},
+			profileUrlMap,
+			withSectionContent,
+		).map(({ href, owner, blocking }) => ({ href, owner, blocking }));
+		expect(items.at(-2)?.href).toBe('/_astro/ornaments-seaside-lineart.css');
+		expect(items.at(-1)).toEqual({
+			href: '/_astro/section-content.css',
+			owner: 'section-content',
+			blocking: false,
+		});
+	});
+
 	it('fails loudly when a page asks for an ornament set without a stylesheet', () => {
 		expect(() => plan({ ornamentSet: 'paper-cranes' })).toThrow(
 			'Missing invitation feature stylesheet: ornaments-paper-cranes',
@@ -165,7 +190,7 @@ describe('invitation feature inputs from the page', () => {
 describe('invitation feature stylesheet files', () => {
 	const read = (file: string) => fs.readFileSync(path.join(projectRoot, file), 'utf8');
 
-	it('ships one sheet per ornament set and per editorial cover edition', () => {
+	it('ships one sheet per ornament set, per editorial cover edition and for section content', () => {
 		const files = fs
 			.readdirSync(path.join(projectRoot, 'src/styles/invitation-features'))
 			.sort();
@@ -174,6 +199,7 @@ describe('invitation feature stylesheet files', () => {
 				'editorial-cover.scss',
 				'editorial-cover-collector.scss',
 				...SECTION_ORNAMENT_SETS.map((set) => `ornaments-${set}.scss`),
+				'section-content.scss',
 			].sort(),
 		);
 	});

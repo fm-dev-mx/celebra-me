@@ -1,6 +1,8 @@
 ---
 export const prerender = false;
 
+// Imported first: Astro orders page CSS by import position, and the shared invitation sheet must precede component styles.
+import '@/styles/invitation.scss';
 import { findDraftByInvitationId } from '@/lib/intake/repositories/invitation-content-draft.repository';
 import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
 import { findPublishedByInvitationId } from '@/lib/intake/repositories/published-invitation-content.repository';
@@ -8,10 +10,7 @@ import { buildDraftPreviewPageContext } from '@/lib/invitation/draft-preview-hel
 import { computeEffectiveContent } from '@/lib/intake/services/merge-content.service';
 import { resolveAssetSlug } from '@/lib/assets/asset-slug';
 import type { InvitationPageContext } from '@/lib/invitation/page-data';
-import {
-	buildInvitationHeadLinks,
-	buildInvitationSectionBaseHrefs,
-} from '@/lib/invitation/invitation-head-links';
+import { buildInvitationHeadLinks } from '@/lib/invitation/invitation-head-links';
 
 import DashboardLayout from '@/layouts/DashboardLayout.astro';
 import Layout from '@/layouts/Layout.astro';
@@ -23,7 +22,6 @@ import EventHeader from '@/components/invitation/EventHeader.astro';
 import InvitationRevealEntry from '@/components/invitation/InvitationRevealEntry.astro';
 import InvitationPageScripts from '@/components/invitation/InvitationPageScripts.astro';
 import InvitationDeferredCssPromotion from '@/components/invitation/InvitationDeferredCssPromotion.astro';
-import '@/styles/invitation.scss';
 import '@/styles/invitation/_preview-banner.scss';
 
 import { evaluatePreviewRevision } from '@/lib/editor/preview-revision';
@@ -206,7 +204,6 @@ const headLinks = pageCtx
 			</div>
 
 <style is:inline lang="scss" set:html={pageCtx.wrapper.scopedStyles} />
-			{buildInvitationSectionBaseHrefs(pageCtx).map((href) => <link rel="stylesheet" href={href} />)}
 			<div class={pageCtx.wrapper.className} {...wrapperDataAttributes}>
 				<InvitationPageScripts />
 				{revealState !== 'internal' && (

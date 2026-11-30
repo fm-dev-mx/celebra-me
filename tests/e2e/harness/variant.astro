@@ -12,10 +12,7 @@ import variantHarnessCssUrl from './variant-harness.scss?url';
 import InvitationSections from '@/components/invitation/InvitationSections.astro';
 import { eventContentSchema } from '@/lib/schemas/content/base-event.schema';
 import { prepareInvitationPageContext } from '@/lib/invitation/page-data';
-import {
-	buildInvitationHeadLinks,
-	buildInvitationSectionBaseHrefs,
-} from '@/lib/invitation/invitation-head-links';
+import { buildInvitationHeadLinks } from '@/lib/invitation/invitation-head-links';
 import { buildSyntheticVariantEvent } from '../../fixtures/structural-variants/synthetic-variant-fixtures';
 import { getRoutableEventEntry } from '@/lib/content/events';
 import { listInvitationDefinitions } from '../../../scripts/provision/invitations/registry';
@@ -162,7 +159,6 @@ headLinks = buildInvitationHeadLinks({ page, forceBlocking: true });
 	<title>{fullPageContext?.layout.title ?? `${section}.${variant} (${preset})`}</title>
 	<link rel="stylesheet" href={variantHarnessCssUrl} />
 	{fullPresentation && <><link rel="stylesheet" href={globalCssUrl} data-capture-layer="global" /><link rel="stylesheet" href={invitationCssUrl} data-capture-layer="invitation" /></>}
-	{fullPresentation && buildInvitationSectionBaseHrefs(page).map((href) => <link rel="stylesheet" href={href} data-capture-layer="section-base" />)}
 	{(fullPageHeadLinks ?? headLinks).map((link) => (
 		<link rel="stylesheet" href={link.href} data-canonical-css-owner={link.canonicalPath} />
 	))}

@@ -32,7 +32,8 @@ type InvitationCssOwner =
 	| 'section-variant'
 	| 'visual-profile'
 	| 'editorial-cover'
-	| 'ornament-set';
+	| 'ornament-set'
+	| 'section-content';
 
 export interface InvitationCssLoadItem {
 	href: string;
@@ -152,6 +153,22 @@ function resolveFeatureLoadItems(
 	return items;
 }
 
+/** Feature sheet with the section styles the opening never paints. */
+export const SECTION_CONTENT_FEATURE = 'section-content';
+
+/**
+ * Section styles the opening never paints (`invitation-features/section-content.scss`). Every page
+ * links them last and deferred, so they keep their place after the variant, profile and feature
+ * sheets while the shared invitation sheet carries only the opening. The route resolver fails at
+ * load when the sheet is missing; unit fixtures without it get no item.
+ */
+function resolveSectionContentLoadItem(
+	featureUrlMap: InvitationFeatureUrlMap,
+): InvitationCssLoadItem | undefined {
+	const href = featureUrlMap[SECTION_CONTENT_FEATURE];
+	return href ? { href, owner: 'section-content', blocking: false } : undefined;
+}
+
 export function resolveSectionBundleCssUrl(
 	sectionBundleUrlMap: SectionBundleUrlMap,
 	preset: string,
@@ -203,47 +220,6 @@ function resolveSectionVariantLoadItems(
 				canonicalPath: entry.cssOwner,
 			},
 		];
-	});
-}
-
-/**
- * Section base sheets that carry CSS rules, in the order `themes/sections` forwarded them. Each one
- * loads only when the page has its section.
- */
-const SECTION_BASE_SHEETS: ReadonlyArray<{
-	section: CanonicalVariantSection;
-	/** Set when the sheet belongs to one variant of the section. */
-	variant?: string;
-	canonicalPath: string;
-}> = [
-	{ section: 'gallery', canonicalPath: 'src/styles/themes/sections/gallery/_base.scss' },
-	{ section: 'hero', canonicalPath: 'src/styles/themes/sections/hero/_base.scss' },
-	{
-		section: 'personalizedAccess',
-		canonicalPath: 'src/styles/themes/sections/personalized-access/_base.scss',
-	},
-	{
-		section: 'personalizedAccess',
-		variant: 'ornamented',
-		canonicalPath: 'src/styles/themes/sections/personalized-access/_ornamented.scss',
-	},
-	{ section: 'rsvp', canonicalPath: 'src/styles/themes/sections/rsvp/_base.scss' },
-];
-
-/**
- * Base sheets of the sections on the page. They stay out of the head load plan: they must cascade
- * after the preset and variant sheets, so the routes link them at the start of the body.
- */
-export function resolveSectionBaseCssUrls(
-	sectionUrlMap: SectionUrlMap,
-	input: InvitationCssResolverInput,
-): string[] {
-	return SECTION_BASE_SHEETS.flatMap(({ section, variant, canonicalPath }) => {
-		const selected = input.sectionVariants?.[section];
-		if (!selected || (variant && selected !== variant)) return [];
-		const href = sectionUrlMap.__canonicalPaths?.[canonicalPath];
-		if (!href) throw new Error(`Missing CSS delivery for ${section} base: ${canonicalPath}`);
-		return [href];
 	});
 }
 
@@ -300,6 +276,8 @@ export function resolveInvitationCssLoadPlan(
 	for (const item of resolveFeatureLoadItems(featureUrlMap, input)) {
 		push(item);
 	}
+
+	push(resolveSectionContentLoadItem(featureUrlMap));
 
 	return items;
 }
