@@ -2,7 +2,7 @@
  * Quick sale registry vocabulary, shared by the dashboard form and the server.
  * Client-safe: no server imports.
  */
-import { PACKAGE_CATALOG, type PromoPackageId } from '@/data/promo-campaign.data';
+import { PACKAGE_CATALOG, PRICE_TIERS, type PromoPackageId } from '@/data/promo-campaign.data';
 
 export const SALE_SOURCES = [
 	'meta_whatsapp',
@@ -34,7 +34,7 @@ export function saleSourceLabel(source: string | null | undefined): string {
 }
 
 /** «custom» is a price outside the catalog (special deal, extra pages, older price list). */
-export type QuickSalePackageId = PromoPackageId | 'custom';
+type QuickSalePackageId = PromoPackageId | 'custom';
 
 export const CUSTOM_PACKAGE_NAME = 'Otro precio';
 
@@ -42,6 +42,8 @@ export interface QuickSalePackageOption {
 	id: QuickSalePackageId;
 	name: string;
 	regularPrice: number | null;
+	/** Campaign promo price; a sale at it is stored as a discount from the regular price. */
+	promoPrice: number | null;
 }
 
 export const QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = [
@@ -49,8 +51,9 @@ export const QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = [
 		id: pkg.id,
 		name: pkg.name,
 		regularPrice: pkg.regularPrice,
+		promoPrice: PRICE_TIERS.promo[pkg.id],
 	})),
-	{ id: 'custom', name: CUSTOM_PACKAGE_NAME, regularPrice: null },
+	{ id: 'custom', name: CUSTOM_PACKAGE_NAME, regularPrice: null, promoPrice: null },
 ];
 
 export function findQuickSalePackage(id: string): QuickSalePackageOption | undefined {

@@ -224,7 +224,7 @@ async function listTestQaOrderIds(): Promise<Set<string>> {
 	return new Set(rows.map((row) => row.record_id));
 }
 
-export function toQuickSaleRecord(row: QuickSaleRow, testIds: Set<string>): QuickSaleRecord {
+function toQuickSaleRecord(row: QuickSaleRow, testIds: Set<string>): QuickSaleRecord {
 	const discount = Number(row.discount_amount ?? 0);
 	return {
 		id: row.id,

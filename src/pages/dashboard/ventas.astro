@@ -1,0 +1,14 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro';
+import QuickSaleWorkspace from '@/components/dashboard/sales/QuickSaleWorkspace';
+
+if (!Astro.locals.session?.isSuperAdmin) return Astro.redirect('/dashboard/invitados');
+---
+
+<DashboardLayout title="Ventas">
+	<header class="dashboard-page-header">
+		<h2>Ventas</h2>
+		<p>Registre cada venta en un par de minutos y vea cómo va el mes.</p>
+	</header>
+	<QuickSaleWorkspace client:load />
+</DashboardLayout>

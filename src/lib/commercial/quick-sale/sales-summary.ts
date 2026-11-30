@@ -4,7 +4,7 @@
  */
 import { SALE_SOURCES, type SaleSource } from './sale-sources';
 
-export const SALES_SUMMARY_TIME_ZONE = 'America/Mexico_City';
+const SALES_SUMMARY_TIME_ZONE = 'America/Mexico_City';
 
 export interface QuickSaleRecord {
 	id: string;
@@ -31,13 +31,13 @@ export interface QuickSaleRecord {
 	invitationTitle: string | null;
 }
 
-export interface SourceBreakdown {
+interface SourceBreakdown {
 	source: SaleSource;
 	count: number;
 	revenue: number;
 }
 
-export interface MonthSummary {
+interface MonthSummary {
 	/** `YYYY-MM` in Mexico City time. */
 	month: string;
 	count: number;
@@ -57,9 +57,7 @@ export interface SalesSummary {
 }
 
 /** The date a sale counts for: the recorded sale date, else confirmation, else creation. */
-export function saleDate(
-	record: Pick<QuickSaleRecord, 'soldAt' | 'confirmedAt' | 'createdAt'>,
-): string {
+function saleDate(record: Pick<QuickSaleRecord, 'soldAt' | 'confirmedAt' | 'createdAt'>): string {
 	return record.soldAt ?? record.confirmedAt ?? record.createdAt;
 }
 
