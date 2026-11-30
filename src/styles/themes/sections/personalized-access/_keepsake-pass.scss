@@ -946,7 +946,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	.kp__celeb {
 		margin-top: u(70);
 		color: rgb(176 96 112);
-		font-size: u(24);
+		font-size: var(--kp-lead-size, #{u(24)});
 
 		b {
 			margin-top: u(6);
@@ -962,7 +962,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 	.kp__lab {
 		color: rgb(176 96 112);
-		font-size: max(12px, #{u(22)});
+		font-size: var(--kp-lab-size, max(12px, #{u(22)}));
 	}
 
 	.kp__guest {
@@ -973,7 +973,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	.kp__when {
 		margin-top: u(28);
 		color: rgb(110 74 70);
-		font-size: u(24);
+		font-size: var(--kp-when-size, #{u(24)});
 	}
 
 	// The stub turns to wine velvet, so the pass ends on a contrast block instead of more ivory.
