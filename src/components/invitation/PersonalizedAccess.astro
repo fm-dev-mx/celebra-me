@@ -1,7 +1,12 @@
 ---
 import { formatPassBreakdown } from '@/lib/rsvp/guest-cap';
 import type { PersonalizedAccessVariant } from '@/lib/invitation/section-variants';
-import type { PersonalizedAccessPassStyle } from '@/lib/invitation/personalized-access-presentation';
+import {
+	isKeepsakePassStyle,
+	type PersonalizedAccessPassStyle,
+} from '@/lib/invitation/personalized-access-presentation';
+import type { PassVenue } from '@/lib/invitation/section-render-data';
+import KeepsakePass from './KeepsakePass.astro';
 
 interface Props {
 	ticket?: { signature: string; monogram: string };
@@ -21,6 +26,11 @@ interface Props {
 	passStyle?: PersonalizedAccessPassStyle;
 	/** Decorative QR check-in preview; drawn on demo previews only, until check-in ships. */
 	checkInQr?: boolean;
+	/** Keepsake passes: who is celebrated, the event lead, the date and the venues. */
+	celebrant?: string;
+	eventLabel?: string;
+	eventDate?: string;
+	venues?: PassVenue[];
 }
 
 const {
@@ -38,6 +48,10 @@ const {
 	noteText,
 	passStyle = 'classic',
 	checkInQr = false,
+	celebrant,
+	eventLabel,
+	eventDate,
+	venues = [],
 } = Astro.props;
 
 const seatsLabel =
@@ -59,6 +73,8 @@ const isReplyCard = variant === 'reply-card';
 // The race credential swaps the seal for a checkered flag and draws its own edges.
 const isRaceCredential = variant === 'formal-pass' && passStyle === 'race-credential';
 const showOrnaments = variant !== 'standard' && !isReplyCard && !isRaceCredential;
+// Keepsake passes draw their own printed piece instead of the access card.
+const isKeepsake = variant === 'keepsake-pass' && isKeepsakePassStyle(passStyle);
 
 // The reply card writes the seats out ("dos lugares") under the numeral, as stationery does.
 const SEAT_WORDS = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
@@ -119,6 +135,22 @@ if (showCheckInQr) {
 				VISTA PREVIA DEMO
 			</div>
 		)}
+		{isKeepsake && isKeepsakePassStyle(passStyle) && (
+			<KeepsakePass
+				passStyle={passStyle}
+				guestName={guestName}
+				maxAllowedAttendees={maxAllowedAttendees}
+				maxAllowedChildren={maxAllowedChildren}
+				title={title}
+				ariaLabel={accessAriaLabel}
+				editionMark={editionMark}
+				celebrant={celebrant}
+				eventLabel={eventLabel}
+				eventDate={eventDate}
+				venues={venues}
+			/>
+		)}
+		{!isKeepsake && (
 		<article class="access-card" aria-label={accessAriaLabel}>
 			{
 				showOrnaments && (
@@ -251,6 +283,7 @@ if (showCheckInQr) {
 				)
 			}
 		</article>
+		)}
 	</div>
 </section>
 

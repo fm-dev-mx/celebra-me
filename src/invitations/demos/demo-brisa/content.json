@@ -177,15 +177,14 @@
             "startsAt": "2026-11-15T00:30:00.000Z"
         },
         "personalizedAccess": {
-            "variant": "formal-pass",
-            "ticket": {
-                "signature": "Ximena & Diego",
-                "monogram": "X · D"
-            },
+            "variant": "keepsake-pass",
             "title": "Pase personal",
             "subtitle": "Será un placer celebrar con usted.",
             "noteText": "Su pase incluye a {count} {personWord}. Gracias por acompañarnos.",
-            "footerText": "Confirme su asistencia y celebremos juntos."
+            "footerText": "Confirme su asistencia y celebremos juntos.",
+            "presentationOptions": {
+                "passStyle": "brisa"
+            }
         }
     },
     "quote": {

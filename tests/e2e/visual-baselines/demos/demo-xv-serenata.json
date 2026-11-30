@@ -10,8 +10,8 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "sha256": "fc6cbe374788c96f8b3b36c678b20cf20ce7f05cbb506aa743adba483044e13e",
-            "contentHash": "9f9e93fdeabf9b8dc64b4af4c187e6d413e4810d6d9241d9143163664591b784",
+            "sha256": "abc6eeedc4e2fec8b6105f7da994ff70a32018ea875908d69bcf9f2fa10f6c2e",
+            "contentHash": "e7f02c6bfe43afaaf6fd8acb0f17e3f3bc8d04b5776cd249191d70ef6097e201",
             "assetHash": "83f061b3dfccd05d6b801345587f6cd661e0a577bad69196ac9a8b439ba2ae7b",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "sage-champagne",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
-            "sha256": "1f426228dce59ea84006143b6f42eacab83b2ae31d08fc29e699f7956e23004b",
-            "contentHash": "9f9e93fdeabf9b8dc64b4af4c187e6d413e4810d6d9241d9143163664591b784",
+            "sha256": "2be2de9ad2ce2eb1beaa4b6bfc0f7ce1a663befbdca04f13ea3554070463dd64",
+            "contentHash": "e7f02c6bfe43afaaf6fd8acb0f17e3f3bc8d04b5776cd249191d70ef6097e201",
             "assetHash": "83f061b3dfccd05d6b801345587f6cd661e0a577bad69196ac9a8b439ba2ae7b",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "sha256": "fc6cbe374788c96f8b3b36c678b20cf20ce7f05cbb506aa743adba483044e13e",
-            "contentHash": "9f9e93fdeabf9b8dc64b4af4c187e6d413e4810d6d9241d9143163664591b784",
+            "sha256": "abc6eeedc4e2fec8b6105f7da994ff70a32018ea875908d69bcf9f2fa10f6c2e",
+            "contentHash": "e7f02c6bfe43afaaf6fd8acb0f17e3f3bc8d04b5776cd249191d70ef6097e201",
             "assetHash": "83f061b3dfccd05d6b801345587f6cd661e0a577bad69196ac9a8b439ba2ae7b",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "sage-champagne",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
-            "sha256": "1f426228dce59ea84006143b6f42eacab83b2ae31d08fc29e699f7956e23004b",
-            "contentHash": "9f9e93fdeabf9b8dc64b4af4c187e6d413e4810d6d9241d9143163664591b784",
+            "sha256": "2be2de9ad2ce2eb1beaa4b6bfc0f7ce1a663befbdca04f13ea3554070463dd64",
+            "contentHash": "e7f02c6bfe43afaaf6fd8acb0f17e3f3bc8d04b5776cd249191d70ef6097e201",
             "assetHash": "83f061b3dfccd05d6b801345587f6cd661e0a577bad69196ac9a8b439ba2ae7b",
             "comparisonResult": "CANDIDATE"
         }

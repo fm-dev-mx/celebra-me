@@ -170,17 +170,13 @@
         "confirmationMessage": "Gracias por confirmar. Le espero con mucha alegría en esta noche tan especial.",
         "confirmationMode": "api",
         "personalizedAccess": {
-            "variant": "formal-pass",
-            "ticket": {
-                "signature": "Camila",
-                "monogram": "XV · 2027"
-            },
+            "variant": "keepsake-pass",
             "title": "Pase de entrada",
             "subtitle": "Será un honor recibirle en mi noche.",
             "noteText": "Su pase incluye a {count} {personWord}.",
             "footerText": "Confirme a continuación para apartar sus lugares",
             "presentationOptions": {
-                "checkInQr": true
+                "passStyle": "celestial"
             }
         },
         "variant": "standard",

@@ -23,6 +23,7 @@ import path from 'node:path';
 
 import { adaptEvent } from '@/lib/adapters/event';
 import { contentDocumentFromEntry, type EventContentEntry } from '@/lib/content/events';
+import { KEEPSAKE_PASS_STYLES } from '@/lib/invitation/personalized-access-presentation';
 import { buildInvitationRenderPlan } from '@/lib/invitation/render-plan';
 import { eventContentSchema } from '@/lib/schemas/content/base-event.schema';
 import { SECTION_INTERSECTION_FAMILIES } from '@/lib/theme/theme-contract';
@@ -487,6 +488,18 @@ describe('personalized access passStyle', () => {
 		);
 		expect(styles).toContain("[data-pass-style='race-credential']");
 		expect(styles).not.toMatch(/event--|aithan/);
+	});
+
+	it('keeps the keepsake styles on their own piece and attribute', () => {
+		const markup = readSource('src/components/invitation/KeepsakePass.astro');
+		expect(markup).toContain('data-keepsake-style={style}');
+		const styles = readSource(
+			'src/styles/themes/sections/personalized-access/_keepsake-pass.scss',
+		);
+		for (const style of KEEPSAKE_PASS_STYLES) {
+			expect(styles).toContain(`[data-keepsake-style='${style}']`);
+		}
+		expect(styles).not.toContain('data-pass-style');
 	});
 });
 

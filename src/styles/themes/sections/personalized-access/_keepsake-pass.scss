@@ -1,0 +1,1089 @@
+@use '@fontsource-variable/bodoni-moda/index.css' as bodoni-moda;
+@use '@fontsource-variable/bodoni-moda/wght-italic.css' as bodoni-moda-italic;
+@use '@fontsource-variable/cinzel/index.css' as cinzel;
+@use '@fontsource-variable/cormorant-garamond/index.css' as cormorant-garamond;
+@use '@fontsource-variable/cormorant-garamond/wght-italic.css' as cormorant-garamond-italic;
+@use '@fontsource-variable/montserrat/index.css' as montserrat;
+@use '@fontsource-variable/playfair-display/index.css' as playfair-display;
+@use '@fontsource-variable/playfair-display/wght-italic.css' as playfair-display-italic;
+@use '@fontsource/pinyon-script/400.css' as pinyon-script;
+
+// Personalized Access keepsake-pass: a vertical printed pass with a tear-off stub, in eight styles
+// (`data-keepsake-style`). Every measure is drawn on a 640-unit artboard (`--kp-w`) and scaled to
+// the section width through `u()`, so the pass keeps its proportions from a phone to the desktop
+// column. Each piece owns its paper, ink and edge; host themes do not restyle it.
+
+@function u($n) {
+	@return calc(#{$n} * var(--kp-u));
+}
+
+$serif-display: 'Playfair Display Variable', 'Playfair Display', georgia, serif;
+$serif-text: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
+$serif-didone: 'Bodoni Moda Variable', 'Bodoni Moda', georgia, serif;
+$caps: 'Cinzel Variable', 'Cinzel', georgia, serif;
+$sans: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+$script: 'Pinyon Script', cursive;
+$gold-edge: linear-gradient(
+	160deg,
+	rgb(138 106 44),
+	rgb(240 220 156) 22%,
+	rgb(168 132 62) 42%,
+	rgb(246 231 180) 58%,
+	rgb(155 119 51) 78%,
+	rgb(220 192 122)
+);
+$foil-silver: linear-gradient(
+	100deg,
+	rgb(141 150 163),
+	rgb(244 246 248) 25%,
+	rgb(166 175 187) 45%,
+	rgb(255 255 255) 58%,
+	rgb(142 151 164) 78%,
+	rgb(214 219 225)
+);
+$fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+$guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22'%3E%3Cpath d='M0 11 C 15 0, 15 22, 30 11 S 45 0, 60 11' fill='none' stroke='rgb(184,149,95)' stroke-opacity='.2'/%3E%3Cpath d='M0 11 C 15 22, 15 0, 30 11 S 45 22, 60 11' fill='none' stroke='rgb(201,171,122)' stroke-opacity='.15'/%3E%3C/svg%3E");
+$olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='rgb(107,124,84)' fill-opacity='.35'%3E%3Cpath d='M14 26c-7-3-9-10-6-15 6 2 8 9 6 15z'/%3E%3Cpath d='M42 54c-7-3-9-10-6-15 6 2 8 9 6 15z'/%3E%3Cpath d='M44 18c6-4 8-11 5-15-6 3-7 10-5 15z'/%3E%3C/g%3E%3C/svg%3E");
+
+// The section host only centres the piece; the pass draws its own surface. The column opens to
+// the full 640-unit artboard so the printed type keeps its drawn size on desktop.
+.personalized-access[data-variant='keepsake-pass'] {
+	.personalized-access__container {
+		width: min(100%, 40rem);
+		container-type: inline-size;
+	}
+
+	.kp {
+		margin-inline: auto;
+	}
+}
+
+// The pass is taller than a desktop viewport: pinned as a stack source, its lower half would stay
+// under the rising RSVP card and fade before it is read. A source holding it scrolls in normal flow.
+@supports (animation-timeline: view()) {
+	.invitation-section-wrapper[data-intersection-anchor='stack']:has(
+			.personalized-access[data-variant='keepsake-pass']
+		) {
+		position: relative;
+
+		> * {
+			animation: none;
+		}
+	}
+}
+
+.kp {
+	--kp-w: 640;
+	--kp-notch: #{u(22)};
+	--kp-radius: #{u(14)};
+	--kp-perf-inset: #{u(34)};
+	--kp-stub-justify: center;
+	--kp-stub-gap: #{u(28)};
+	--kp-main-pad: #{u(46)} #{u(50)} #{u(36)};
+	--kp-stub-pad: 0 #{u(50)};
+
+	// The unit lives on the piece itself so every unit-based token above (and in each style
+	// block) resolves here; it reads the host column, the nearest size container.
+	--kp-u: calc(min(100cqi, 640px) / var(--kp-w));
+
+	width: 100%;
+	color: var(--kp-ink);
+	text-align: center;
+}
+
+.kp__stage {
+	position: relative;
+	width: calc(var(--kp-w) * var(--kp-u));
+	margin-inline: auto;
+}
+
+.kp__ticket {
+	position: relative;
+	z-index: 1;
+	filter: drop-shadow(0 #{u(10)} #{u(18)} rgb(20 16 10 / 18%));
+}
+
+.kp__main,
+.kp__stub {
+	position: relative;
+}
+
+.kp__main {
+	border-radius: var(--kp-radius) var(--kp-radius) 0 0;
+	mask:
+		radial-gradient(
+			circle at 0 100%,
+			transparent var(--kp-notch),
+			black calc(var(--kp-notch) + 0.5px)
+		),
+		radial-gradient(
+			circle at 100% 100%,
+			transparent var(--kp-notch),
+			black calc(var(--kp-notch) + 0.5px)
+		);
+	mask-composite: intersect;
+}
+
+.kp__stub {
+	border-end-start-radius: var(--kp-radius);
+	border-end-end-radius: var(--kp-radius);
+	mask:
+		radial-gradient(
+			circle at 0 0,
+			transparent var(--kp-notch),
+			black calc(var(--kp-notch) + 0.5px)
+		),
+		radial-gradient(
+			circle at 100% 0,
+			transparent var(--kp-notch),
+			black calc(var(--kp-notch) + 0.5px)
+		);
+	mask-composite: intersect;
+
+	&::before {
+		position: absolute;
+		inset: 0 var(--kp-perf-inset) auto;
+		z-index: 2;
+		border-top: #{u(3)} dashed var(--kp-perf);
+		content: '';
+	}
+}
+
+.kp__body,
+.kp__paper {
+	position: relative;
+	isolation: isolate;
+	background: var(--kp-paper);
+	border-radius: inherit;
+
+	&::after {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: $fibre;
+		background-size: #{u(180)};
+		border-radius: inherit;
+		content: '';
+		mix-blend-mode: multiply;
+		opacity: 22%;
+		pointer-events: none;
+	}
+}
+
+.kp__main > .kp__body,
+.kp__main > .kp__paper {
+	min-height: var(--kp-main-h);
+	padding: var(--kp-main-pad);
+}
+
+.kp__stub > .kp__body,
+.kp__stub > .kp__paper {
+	display: flex;
+	min-height: var(--kp-stub-h);
+	padding: var(--kp-stub-pad);
+	align-items: center;
+	justify-content: var(--kp-stub-justify);
+	gap: var(--kp-stub-gap);
+}
+
+.kp__frame {
+	position: absolute;
+	inset: var(--kp-frame-inset);
+	z-index: 3;
+	border: var(--kp-frame-line);
+	border-radius: var(--kp-frame-radius);
+	pointer-events: none;
+}
+
+.kp__head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.kp__motif {
+	display: block;
+	width: var(--kp-motif-w);
+	height: auto;
+	margin-inline: auto;
+}
+
+.kp__pase {
+	margin: #{u(12)} 0 0;
+	color: var(--kp-pase-color, inherit);
+	font: 700 #{u(28)} / 1.2 $sans;
+	letter-spacing: 0.34em;
+	text-transform: uppercase;
+}
+
+.kp__celeb {
+	margin: #{u(14)} 0 0;
+	color: var(--kp-soft);
+	font: italic 500 #{u(30)} / 1.25 $serif-text;
+
+	b {
+		display: block;
+		color: var(--kp-script-color, inherit);
+		font: 400 #{u(66)} / 1.05 $script;
+	}
+}
+
+.kp__celeb--long b {
+	font-size: var(--kp-celeb-size, #{u(50)});
+}
+
+.kp__for {
+	margin-top: u(22);
+}
+
+.kp__lab {
+	margin: 0;
+	color: var(--kp-soft);
+	font: italic 500 #{u(30)} / 1.2 $serif-text;
+}
+
+.kp__guest {
+	margin: #{u(10)} 0 0;
+	font: 700 #{u(66)} / 1.02 $serif-display;
+	overflow-wrap: anywhere;
+
+	small {
+		display: block;
+		margin-bottom: u(4);
+		color: var(--kp-accent);
+		font: italic 500 #{u(38)} / 1.1 $serif-display;
+	}
+}
+
+.kp__guest--long {
+	font-size: var(--kp-guest-size, #{u(52)});
+}
+
+.kp__when {
+	margin: #{u(22)} 0 0;
+	font: 600 #{u(32)} / 1.1 $serif-text;
+
+	i {
+		color: var(--kp-accent);
+	}
+}
+
+.kp__where {
+	display: flex;
+	margin: #{u(10)} 0 0;
+	flex-direction: column;
+	color: var(--kp-soft);
+	font: 500 #{u(30)} / 1.35 $serif-text;
+
+	b {
+		color: var(--kp-ink);
+		font-weight: 700;
+	}
+}
+
+.kp__acc {
+	display: flex;
+	align-items: center;
+	gap: var(--kp-stub-gap);
+	text-align: start;
+}
+
+.kp__n {
+	font: 700 #{u(160)} / 0.78 $serif-display;
+	font-variant-numeric: lining-nums;
+}
+
+.kp__acc-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.kp__w {
+	font: 600 #{u(34)} / 1.1 $sans;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.kp__d {
+	margin-top: u(10);
+	color: var(--kp-soft);
+	font: italic 500 #{u(30)} / 1.2 $serif-text;
+}
+
+.kp__seal {
+	display: block;
+	flex: none;
+	width: var(--kp-seal-w);
+	height: auto;
+}
+
+// Playfair-led styles: the lead and the date set in the display serif.
+.kp[data-keepsake-style='celestial'],
+.kp[data-keepsake-style='rose'],
+.kp[data-keepsake-style='hacienda'] {
+	.kp__celeb,
+	.kp__lab,
+	.kp__d {
+		font-family: $serif-display;
+		font-weight: 400;
+	}
+
+	.kp__when {
+		font: 400 #{u(30)} / 1.35 $serif-display;
+	}
+}
+
+// Celestial: night-blue card, silver tiara and foil script.
+.kp[data-keepsake-style='celestial'] {
+	--kp-paper: radial-gradient(ellipse at 50% 14%, rgb(34 55 94), rgb(11 20 38) 60%, rgb(7 13 25));
+	--kp-ink: rgb(238 241 247);
+	--kp-soft: rgb(159 176 204);
+	--kp-accent: rgb(201 211 230);
+	--kp-pase-color: rgb(223 230 242);
+	--kp-perf: rgb(200 212 232 / 40%);
+	--kp-radius: #{u(16)};
+	--kp-main-h: #{u(676)};
+	--kp-stub-h: #{u(264)};
+	--kp-main-pad: #{u(46)} #{u(50)} #{u(36)};
+	--kp-stub-gap: #{u(30)};
+	--kp-motif-w: #{u(190)};
+	--kp-frame-inset: #{u(22)};
+	--kp-frame-line: #{u(1.5)} solid rgb(200 212 232 / 30%);
+	--kp-frame-radius: #{u(10)};
+
+	.kp__body::after {
+		mix-blend-mode: screen;
+		opacity: 8%;
+	}
+
+	.kp__pase {
+		font: 600 #{u(28)} / 1.2 $caps;
+		letter-spacing: 0.3em;
+	}
+
+	.kp__celeb {
+		margin-top: u(16);
+		color: rgb(185 198 220);
+
+		b {
+			background: $foil-silver;
+			background-clip: text;
+			color: transparent;
+			font-size: var(--kp-celeb-size, #{u(76)});
+		}
+	}
+
+	.kp__celeb--long b {
+		font-size: var(--kp-celeb-size, #{u(56)});
+	}
+
+	.kp__rule {
+		display: block;
+		width: u(150);
+		height: auto;
+		margin: u(16) auto;
+	}
+
+	.kp__rule-line {
+		fill: none;
+		stroke: rgb(159 176 204);
+		stroke-width: 1.2;
+	}
+
+	.kp__rule-star {
+		fill: rgb(223 229 239);
+	}
+
+	.kp__for {
+		margin-top: 0;
+	}
+
+	.kp__when {
+		margin-top: u(26);
+		color: rgb(214 222 235);
+
+		i {
+			color: rgb(185 198 220);
+		}
+	}
+
+	.kp__n {
+		font-size: var(--kp-number-size, #{u(176)});
+	}
+
+	.kp__w {
+		font: 600 #{u(36)} / 1.1 $caps;
+	}
+
+	.kp__d {
+		margin-top: u(12);
+		font-style: italic;
+	}
+}
+
+// Brisa: deep green band over linen, interlaced gold rings.
+.kp[data-keepsake-style='brisa'] {
+	--kp-paper: rgb(247 242 231);
+	--kp-ink: rgb(23 58 50);
+	--kp-soft: rgb(93 122 112);
+	--kp-accent: rgb(47 81 72);
+	--kp-perf: rgb(23 58 50 / 35%);
+	--kp-radius: #{u(12)};
+	--kp-main-h: #{u(700)};
+	--kp-stub-h: #{u(260)};
+	--kp-main-pad: 0 #{u(50)} #{u(36)};
+	--kp-motif-w: #{u(104)};
+
+	.kp__head {
+		min-height: u(268);
+		margin-inline: u(-50);
+		padding: u(34) u(40) u(30);
+		background: rgb(23 58 50);
+		border-radius: var(--kp-radius) var(--kp-radius) 0 0;
+		color: rgb(243 236 220);
+	}
+
+	.kp__gem {
+		fill: rgb(243 236 220);
+	}
+
+	.kp__gem-line {
+		fill: none;
+		stroke: rgb(243 236 220);
+		stroke-width: 1.4;
+	}
+
+	.kp__celeb {
+		color: rgb(207 220 212);
+
+		b {
+			color: rgb(230 214 172);
+		}
+	}
+
+	.kp__for {
+		margin-top: u(32);
+	}
+
+	.kp__guest {
+		font-size: var(--kp-guest-size, #{u(68)});
+		line-height: 1;
+	}
+
+	.kp__guest--long {
+		font-size: var(--kp-guest-size, #{u(54)});
+	}
+
+	.kp__when {
+		margin-top: u(28);
+	}
+
+	.kp__d {
+		color: var(--kp-accent);
+	}
+}
+
+// Editorial: black on ivory, Bodoni and a left-set column.
+.kp[data-keepsake-style='editorial'] {
+	--kp-paper: rgb(251 250 247);
+	--kp-ink: rgb(13 13 13);
+	--kp-soft: rgb(74 74 74);
+	--kp-accent: rgb(13 13 13);
+	--kp-perf: rgb(13 13 13 / 40%);
+	--kp-radius: #{u(6)};
+	--kp-main-h: #{u(676)};
+	--kp-stub-h: #{u(254)};
+	--kp-main-pad: #{u(46)} #{u(52)} #{u(36)};
+	--kp-stub-pad: 0 #{u(52)};
+	--kp-stub-justify: flex-start;
+
+	text-align: start;
+
+	.kp__head {
+		align-items: stretch;
+	}
+
+	.kp__top {
+		display: flex;
+		padding-bottom: u(14);
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: u(3) solid var(--kp-ink);
+	}
+
+	.kp__pase {
+		margin: 0;
+		font-family: $sans;
+		letter-spacing: 0.3em;
+	}
+
+	.kp__monogram {
+		width: u(74);
+		height: auto;
+
+		path {
+			fill: none;
+			stroke: var(--kp-ink);
+			stroke-width: 1.6;
+		}
+
+		text {
+			fill: var(--kp-ink);
+			font: italic 600 32px $serif-didone;
+			text-anchor: middle;
+		}
+	}
+
+	.kp__celeb {
+		margin-top: u(22);
+		font: italic 400 #{u(30)} / 1.2 $serif-didone;
+
+		b {
+			margin-top: u(8);
+			font: italic 500 #{u(58)} / 1.05 $serif-didone;
+		}
+	}
+
+	.kp__celeb--long b {
+		font-size: var(--kp-celeb-size, #{u(46)});
+	}
+
+	.kp__for {
+		margin-top: u(32);
+		padding-top: u(24);
+		border-top: u(1.5) solid var(--kp-ink);
+	}
+
+	.kp__lab,
+	.kp__d {
+		font-family: $serif-didone;
+		font-weight: 400;
+	}
+
+	.kp__guest {
+		font: 700 #{u(80)} / 0.98 $serif-didone;
+		letter-spacing: -0.02em;
+
+		small {
+			font: italic 400 #{u(38)} / 1.1 $serif-didone;
+			letter-spacing: 0;
+		}
+	}
+
+	.kp__guest--long {
+		font-size: var(--kp-guest-size, #{u(60)});
+	}
+
+	.kp__facts {
+		display: grid;
+		margin: u(34) 0 0;
+		grid-template-columns: 1.2fr 1fr;
+		gap: u(20);
+
+		dt {
+			color: rgb(107 107 107);
+			font: 600 #{u(26)} / 1.2 $sans;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+		}
+
+		dd {
+			margin: u(10) 0 0;
+			font: 500 #{u(32)} / 1.15 $serif-didone;
+		}
+	}
+
+	.kp__n {
+		font: 600 #{u(168)} / 0.78 $serif-didone;
+	}
+}
+
+// Rose: gilded edge, wine ink and a wax seal.
+.kp[data-keepsake-style='rose'] {
+	--kp-paper: rgb(248 240 225);
+	--kp-ink: rgb(58 13 24);
+	--kp-soft: rgb(138 90 58);
+	--kp-accent: rgb(107 26 45);
+	--kp-pase-color: rgb(107 26 45);
+	--kp-script-color: rgb(107 26 45);
+	--kp-perf: rgb(92 20 38 / 35%);
+	--kp-perf-inset: #{u(28)};
+	--kp-radius: #{u(14)};
+	--kp-main-h: #{u(653)};
+	--kp-stub-h: #{u(253)};
+	--kp-main-pad: #{u(49)} #{u(49)} #{u(36)};
+	--kp-stub-pad: 0 #{u(33)} 0 #{u(43)};
+	--kp-stub-justify: space-between;
+	--kp-stub-gap: #{u(24)};
+	--kp-motif-w: #{u(128)};
+	--kp-seal-w: #{u(136)};
+
+	.kp__bud {
+		fill: rgb(107 26 45);
+	}
+
+	.kp__bud-line {
+		fill: none;
+		opacity: 80%;
+		stroke: rgb(196 86 111);
+		stroke-width: 1;
+	}
+
+	.kp__pase {
+		margin-top: u(14);
+	}
+
+	.kp__celeb {
+		margin-top: u(18);
+
+		b {
+			font-size: var(--kp-celeb-size, #{u(70)});
+		}
+	}
+
+	.kp__for {
+		margin-top: u(26);
+	}
+
+	.kp__when {
+		margin-top: u(28);
+	}
+
+	.kp__seal-ring {
+		fill: none;
+		opacity: 60%;
+		stroke: rgb(62 11 24);
+		stroke-width: 3;
+	}
+
+	.kp__seal-ring--light {
+		opacity: 70%;
+		stroke: rgb(196 86 111);
+		stroke-width: 1.2;
+	}
+
+	.kp__seal-text,
+	.kp__seal-echo {
+		font: 400 50px $script;
+		text-anchor: middle;
+	}
+
+	.kp__seal-text {
+		fill: rgb(62 11 24 / 85%);
+	}
+
+	.kp__seal-echo {
+		fill: rgb(210 107 132 / 50%);
+	}
+}
+
+// Hacienda: guilloché paper, branding iron and a rubber stamp.
+.kp[data-keepsake-style='hacienda'] {
+	--kp-paper: #{$guilloche} 0 0 / #{u(60)} #{u(22)} repeat, rgb(241 230 207);
+	--kp-ink: rgb(42 26 14);
+	--kp-soft: rgb(90 65 40);
+	--kp-accent: rgb(91 50 22);
+	--kp-perf: rgb(91 50 22 / 40%);
+	--kp-radius: #{u(12)};
+	--kp-main-h: #{u(620)};
+	--kp-stub-h: #{u(264)};
+	--kp-main-pad: #{u(44)} #{u(52)} #{u(36)};
+	--kp-stub-pad: 0 #{u(40)} 0 #{u(52)};
+	--kp-stub-justify: space-between;
+	--kp-stub-gap: #{u(24)};
+	--kp-motif-w: #{u(120)};
+	--kp-frame-inset: #{u(20)};
+	--kp-frame-line: #{u(2)} solid rgb(91 50 22 / 50%);
+	--kp-frame-radius: #{u(6)};
+
+	.kp__brand {
+		fill: rgb(59 29 12);
+		font: 700 64px $caps;
+		letter-spacing: 0.02em;
+		text-anchor: middle;
+	}
+
+	.kp__brand--scorch {
+		fill: rgb(122 63 26 / 35%);
+	}
+
+	.kp__rocker {
+		fill: none;
+		stroke: rgb(59 29 12);
+		stroke-linecap: round;
+		stroke-width: 5;
+	}
+
+	.kp__pase {
+		margin-top: u(8);
+		font: 700 #{u(28)} / 1.2 $caps;
+		letter-spacing: 0.3em;
+	}
+
+	.kp__celeb {
+		margin-top: u(16);
+
+		b {
+			margin-top: u(10);
+			color: rgb(91 50 22);
+			font: 600 #{u(40)} / 1.05 $caps;
+			letter-spacing: 0.06em;
+		}
+	}
+
+	.kp__celeb--long b {
+		font-size: var(--kp-celeb-size, #{u(32)});
+	}
+
+	.kp__for {
+		margin-top: u(28);
+	}
+
+	.kp__when {
+		margin-top: u(26);
+
+		i {
+			color: var(--kp-soft);
+		}
+	}
+
+	.kp__w {
+		font: 600 #{u(34)} / 1.1 $caps;
+	}
+
+	.kp__stamp {
+		display: flex;
+		position: relative;
+		flex: none;
+		width: u(150);
+		height: u(150);
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		border: u(4) solid rgb(108 42 72);
+		border-radius: 50%;
+		color: rgb(108 42 72);
+		opacity: 80%;
+		rotate: -12deg;
+
+		&::before {
+			position: absolute;
+			inset: u(8);
+			border: u(1.5) solid currentcolor;
+			border-radius: 50%;
+			content: '';
+		}
+	}
+
+	.kp__stamp-b {
+		font: 700 #{u(60)} / 1 $caps;
+	}
+
+	.kp__stamp-a {
+		font: 700 #{u(26)} / 1.1 $caps;
+		letter-spacing: 0.12em;
+	}
+}
+
+// Angelical: lace-edged ivory card, embossed shell and an ivory seal.
+.kp[data-keepsake-style='angelical'] {
+	--kp-paper: rgb(248 244 234);
+	--kp-ink: rgb(62 61 48);
+	--kp-soft: rgb(107 106 85);
+	--kp-accent: rgb(90 90 69);
+	--kp-script-color: rgb(90 90 69);
+	--kp-perf: rgb(90 90 69 / 38%);
+	--kp-perf-inset: #{u(56)};
+	--kp-radius: 0;
+	--kp-main-h: #{u(660)};
+	--kp-stub-h: #{u(240)};
+	--kp-main-pad: #{u(60)} #{u(60)} #{u(36)};
+	--kp-stub-pad: 0 #{u(64)} #{u(14)};
+	--kp-stub-justify: space-between;
+	--kp-stub-gap: #{u(24)};
+	--kp-motif-w: #{u(104)};
+	--kp-seal-w: #{u(124)};
+	--kp-frame-inset: #{u(34)};
+	--kp-frame-line: #{u(1.2)} solid rgb(140 132 102 / 35%);
+	--kp-frame-radius: #{u(4)};
+
+	.kp__ticket {
+		mask:
+			radial-gradient(circle #{u(13)}, black 96%, transparent) 0 0 / #{u(28)} #{u(28)} round,
+			linear-gradient(black 0 0) center / calc(100% - #{u(26)}) calc(100% - #{u(26)})
+				no-repeat;
+	}
+
+	.kp__main,
+	.kp__stub {
+		mask: none;
+	}
+
+	.kp__shell {
+		fill: none;
+		opacity: 60%;
+		stroke: rgb(154 144 112);
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	.kp__shell--light {
+		opacity: 100%;
+		stroke: rgb(255 255 255);
+		stroke-width: 3.6;
+	}
+
+	.kp__pase {
+		margin-top: u(8);
+	}
+
+	.kp__guest {
+		font-size: var(--kp-guest-size, #{u(64)});
+	}
+
+	.kp__n {
+		font-size: var(--kp-number-size, #{u(150)});
+	}
+
+	.kp__seal-blob {
+		stroke: rgb(191 178 145);
+		stroke-width: 1;
+	}
+
+	.kp__seal-ring {
+		fill: none;
+		stroke: rgb(179 166 130);
+		stroke-width: 2.4;
+	}
+
+	.kp__seal-ring--light {
+		stroke: rgb(255 255 255);
+		stroke-width: 1;
+	}
+
+	.kp__seal-text,
+	.kp__seal-echo {
+		font: 400 46px $script;
+		text-anchor: middle;
+	}
+
+	.kp__seal-text {
+		fill: rgb(168 154 116);
+	}
+
+	.kp__seal-echo {
+		fill: rgb(255 253 246 / 70%);
+	}
+}
+
+// Comunión: gilded card hanging from a satin ribbon, with a chalice.
+.kp[data-keepsake-style='comunion'] {
+	--kp-w: 620;
+	--kp-paper: rgb(247 241 227);
+	--kp-ink: rgb(63 59 40);
+	--kp-soft: rgb(110 103 72);
+	--kp-accent: rgb(91 82 51);
+	--kp-script-color: rgb(91 82 51);
+	--kp-perf: rgb(91 82 51 / 38%);
+	--kp-notch: #{u(20)};
+	--kp-radius: #{u(14)};
+	--kp-main-h: #{u(723)};
+	--kp-stub-h: #{u(223)};
+	--kp-main-pad: #{u(85)} #{u(43)} #{u(36)};
+	--kp-stub-pad: 0 #{u(43)};
+	--kp-stub-gap: #{u(26)};
+	--kp-motif-w: #{u(84)};
+
+	.kp__ticket {
+		margin-top: u(150);
+	}
+
+	.kp__ribbon {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 2;
+		width: 100%;
+		height: auto;
+	}
+
+	.kp__ribbon-shadow {
+		fill: none;
+		stroke: rgb(60 50 30 / 18%);
+		stroke-width: 18;
+	}
+
+	.kp__ribbon-shine {
+		fill: none;
+		opacity: 80%;
+		stroke: rgb(255 255 255);
+		stroke-width: 2;
+	}
+
+	.kp__eyelet-ring {
+		fill: none;
+		stroke: rgb(80 60 20 / 35%);
+		stroke-width: 1;
+	}
+
+	.kp__cup {
+		fill: var(--kp-paper);
+	}
+
+	.kp__celeb b {
+		font-size: var(--kp-celeb-size, #{u(64)});
+	}
+
+	.kp__for {
+		margin-top: u(20);
+	}
+
+	.kp__guest {
+		font-size: var(--kp-guest-size, #{u(62)});
+	}
+
+	.kp__where {
+		color: rgb(94 88 64);
+	}
+
+	.kp__d {
+		color: rgb(94 88 64);
+	}
+}
+
+// Gilded edge (rose, comunión): the gold shows as a frame and around each notch.
+.kp[data-keepsake-style='rose'],
+.kp[data-keepsake-style='comunion'] {
+	.kp__main,
+	.kp__stub {
+		background: $gold-edge;
+	}
+
+	.kp__main {
+		padding: u(7) u(7) 0;
+	}
+
+	.kp__stub {
+		padding: 0 u(7) u(7);
+	}
+
+	.kp__paper {
+		--kp-inner-notch: calc(var(--kp-notch) + #{u(7)});
+	}
+
+	.kp__main > .kp__paper {
+		border-radius: var(--kp-paper-top-radius, #{u(8) u(8) 0 0});
+		mask:
+			radial-gradient(
+				circle at #{u(-7)} 100%,
+				transparent var(--kp-inner-notch),
+				black calc(var(--kp-inner-notch) + 0.5px)
+			),
+			radial-gradient(
+				circle at calc(100% + #{u(7)}) 100%,
+				transparent var(--kp-inner-notch),
+				black calc(var(--kp-inner-notch) + 0.5px)
+			);
+		mask-composite: intersect;
+	}
+
+	.kp__stub > .kp__paper {
+		border-radius: var(--kp-paper-bottom-radius, #{0 0 u(8) u(8)});
+		mask:
+			radial-gradient(
+				circle at #{u(-7)} 0,
+				transparent var(--kp-inner-notch),
+				black calc(var(--kp-inner-notch) + 0.5px)
+			),
+			radial-gradient(
+				circle at calc(100% + #{u(7)}) 0,
+				transparent var(--kp-inner-notch),
+				black calc(var(--kp-inner-notch) + 0.5px)
+			);
+		mask-composite: intersect;
+	}
+}
+
+// Serenata: deckled card tucked into an olive-lined envelope.
+.kp[data-keepsake-style='serenata'] {
+	--kp-w: 760;
+	--kp-paper: rgb(246 240 225);
+	--kp-ink: rgb(44 61 52);
+	--kp-soft: rgb(75 92 82);
+	--kp-accent: rgb(63 90 63);
+	--kp-script-color: rgb(63 90 63);
+	--kp-perf: rgb(44 61 52 / 40%);
+	--kp-perf-inset: #{u(30)};
+	--kp-notch: #{u(20)};
+	--kp-radius: #{u(4)};
+	--kp-main-h: #{u(640)};
+	--kp-stub-h: #{u(230)};
+	--kp-main-pad: #{u(40)} #{u(54)} #{u(36)};
+	--kp-stub-gap: #{u(26)};
+	--kp-motif-w: #{u(128)};
+
+	// flow-root keeps the ticket's top margin inside the stage, so the envelope flap shows above it.
+	.kp__stage {
+		display: flow-root;
+		min-height: u(1010);
+	}
+
+	.kp__envelope {
+		position: absolute;
+		top: u(8);
+		left: u(130);
+		width: u(600);
+		height: u(820);
+		background: rgb(44 61 52);
+		border-radius: var(--kp-envelope-radius, #{u(4)});
+		box-shadow: 0 u(10) u(24) rgb(20 30 24 / 25%);
+		rotate: 2.4deg;
+	}
+
+	.kp__liner {
+		position: absolute;
+		inset: 0 u(16) auto;
+		height: u(300);
+		background:
+			$olive-leaves 0 0 / #{u(56)} #{u(56)},
+			rgb(233 223 198);
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+	}
+
+	.kp__ticket {
+		width: u(620);
+		margin: u(116) 0 0 u(14);
+		rotate: -1.3deg;
+	}
+
+	.kp__wreath path {
+		fill: rgb(63 90 63 / 28%);
+		stroke: rgb(63 90 63);
+		stroke-width: 1;
+	}
+
+	.kp__wreath .kp__branch {
+		fill: none;
+		stroke-width: 1.6;
+	}
+
+	.kp__wreath-mark {
+		fill: rgb(44 61 52);
+		font: italic 600 46px $serif-text;
+		text-anchor: middle;
+	}
+
+	.kp__pase--press {
+		text-shadow:
+			0 1px 0 rgb(255 255 255 / 70%),
+			0 -0.6px 0 rgb(0 0 0 / 25%);
+	}
+
+	.kp__celeb b {
+		font-size: var(--kp-celeb-size, #{u(64)});
+	}
+
+	.kp__when {
+		margin-top: u(24);
+	}
+}

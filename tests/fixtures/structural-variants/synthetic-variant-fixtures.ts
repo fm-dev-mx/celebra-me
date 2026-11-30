@@ -267,6 +267,10 @@ export function buildSyntheticVariantEvent(overrides: SyntheticVariantOverrides)
 				title: 'Pase de Acceso',
 				subtitle: 'Este pase muestra los accesos asignados.',
 				footerText: 'Acceso válido para adultos y niños.',
+				// A keepsake pass must name one of its printed styles.
+				...(section === 'personalizedAccess' && variant === 'keepsake-pass'
+					? { presentationOptions: { passStyle: 'celestial' } }
+					: {}),
 			},
 		},
 		thankYou: {

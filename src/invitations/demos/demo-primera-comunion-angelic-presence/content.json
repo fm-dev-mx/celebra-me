@@ -193,7 +193,10 @@
             "title": "Pase de acceso",
             "subtitle": "Este pase le identifica como invitado y muestra el número de lugares reservados para usted.",
             "footerText": "Confirme su asistencia en la sección de RSVP al final de la invitación.",
-            "variant": "standard"
+            "variant": "keepsake-pass",
+            "presentationOptions": {
+                "passStyle": "comunion"
+            }
         },
         "subcopy": "Su respuesta nos ayuda a preparar cada detalle de esta celebración eucarística.",
         "labels": {

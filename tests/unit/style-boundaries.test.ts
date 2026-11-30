@@ -367,6 +367,7 @@ describe('Style boundary governance', () => {
 			'formal-pass',
 			'reply-card',
 			'framed-pass',
+			'keepsake-pass',
 		];
 
 		expect(forwarded).toContain('base');
@@ -420,6 +421,7 @@ describe('Style boundary governance', () => {
 			'formal-pass',
 			'reply-card',
 			'framed-pass',
+			'keepsake-pass',
 		];
 
 		// Every file on disk must be intentionally forwarded or imported by a bundle.
