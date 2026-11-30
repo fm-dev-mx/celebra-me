@@ -19,8 +19,7 @@ marked paid. Includes one database migration (`20261129120000_quick_sale_registr
 
 - Dashboard: quick sales registry at `/dashboard/ventas`, with promotional price and sale origin
   (#1155).
-- Dashboard: marking an invitation paid removes the preview label and hands over new host
-  credentials (#1148).
+- Dashboard: marking an invitation paid can hand over new host credentials (#1148).
 
 ### Changed
 
@@ -31,12 +30,12 @@ marked paid. Includes one database migration (`20261129120000_quick_sale_registr
 - Dashboard: MXN and today formatters are shared instead of copied per component (#1157).
 - Tests: the Preview content probe maps the dress code section kind (#1158) and mirrors the dress
   code placement in the public section order (#1165).
+- Release: v0.78.1 back-merged from main into develop (#1152).
 
 ### Dependencies
 
 - React and React DOM with `@types/react` (#1164), `@supabase/supabase-js` 2.119.2 (#1162), wrangler
   4.166.0 (#1159), `@axe-core/playwright` 4.14.0 (#1163) and the tooling group (#1160).
-- Back-merge of v0.78.1 from main (#1152).
 
 ## [0.78.1] - 2026-11-27
 
