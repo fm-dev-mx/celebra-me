@@ -1,51 +1,91 @@
 {
-    "referenceSha": "ff9e15bde7a42f3b2a2387146ce983d4ba5624ce",
-    "acceptedAt": "2026-11-30T19:49:30.389Z",
+    "referenceSha": "8166f1cd0b1928850fe6f57c8038f234f764853d",
+    "acceptedAt": "2026-11-30T20:33:31.773Z",
     "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
-    "candidateManifestSha256": "278c8668726b586f8a122c55701f66c5a9632729d0efce2cbf05190afa6a6dee",
-    "acceptedManifestSha256": "eab4f203fc45b6ae89822c11a1b259865f82e569f78d418f6820ccbe0aa2bf60",
+    "candidateManifestSha256": "e372fafef6e26126b2b521ec51b405e790b91ea6d99c09408eb67d961874280d",
+    "acceptedManifestSha256": "66c15100ce5e55b79e21b42d97da4ef271f3cfa2766e91d07c9439c498751ef9",
     "reviewedPaths": [
-        "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
-        "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
-        "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-        "pages/demo-xv-demo-xv-celestial-blue-desktop.png"
+        "pages/demo-boda-demo-brisa-desktop.png",
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+        "pages/demo-boda-demo-brisa-mobile.png",
+        "pages/demo-xv-demo-xv-serenata-desktop.png",
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+        "pages/demo-xv-demo-xv-serenata-mobile.png",
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "file": "pages/demo-boda-demo-brisa-desktop.png",
             "status": "changed",
-            "sha256": "bdd254e0147963ed5158f0ae5a25d411d405fd5857519284a563c03e67e00274",
-            "previousSha256": "aa233ca4780d739b7ae850b4576b9cfa8e02735857c64737b45f47990fe0020a",
-            "differentPixels": 461976,
-            "pixelRatio": 0.023986292834890965,
-            "heightDelta": 76
+            "sha256": "0db031f9f3d9f25426591609e717a1de62d7fe8ae57d2e4fe29848238e6be38b",
+            "previousSha256": "d37f092c7b5c3cbe1dd358c2422315787dc265e9166cfcdf9ebe255362388c4d",
+            "differentPixels": 622299,
+            "pixelRatio": 0.028980155802932762,
+            "heightDelta": 67
         },
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
             "status": "changed",
-            "sha256": "5f0c38311ef044f4b2186cdd922c53d50688b9159fbe21c32e6385e1401abda8",
-            "previousSha256": "11d118991d1c44f97243e2c53e1124168fddccc755ffd013533a9f4aed0efa8f",
-            "differentPixels": 202684,
-            "pixelRatio": 0.04030576734159796,
-            "heightDelta": 56
+            "sha256": "553d4b45990af3bc62fa64a3184f5b67d4855750cf188cc1ecfb398176ea8b6d",
+            "previousSha256": "f9d2dbce830363e3cdbcf6e413015fa8e80e4985e72460aa323e3477576a06fc",
+            "differentPixels": 567995,
+            "pixelRatio": 0.027506343948551063,
+            "heightDelta": 41
         },
         {
-            "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
             "status": "changed",
-            "sha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
-            "previousSha256": "72a0f6e4458696b1b7621650b2bbf428b28daf6e14702374e5a7101b4f757f7d",
-            "differentPixels": 36078,
-            "pixelRatio": 0.10960627050674444
+            "sha256": "2d34d06a56d2a1cf3dbc64751bbf83ca250a07d7209604e7b7ca906e6c3a7621",
+            "previousSha256": "f78751b8baf6b6d391c0658784067a96e4cd0de872bcf07fd80191a7b43f2714",
+            "differentPixels": 167374,
+            "pixelRatio": 0.02957916483314512,
+            "heightDelta": 34
         },
         {
-            "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
+            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "status": "changed",
-            "sha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
-            "previousSha256": "264c747ad23e71af27e8e785b5f5090ee892acd0db07e1afae69b874f2ca4da5",
-            "differentPixels": 57303,
-            "pixelRatio": 0.04421527777777778
+            "sha256": "968073ccd743f143bd498c9a42ae059cc67a36c4309ff5c9ba5937fe8e9b9a50",
+            "previousSha256": "2be2de9ad2ce2eb1beaa4b6bfc0f7ce1a663befbdca04f13ea3554070463dd64",
+            "differentPixels": 216259,
+            "pixelRatio": 0.011442275132275132,
+            "heightDelta": 34
+        },
+        {
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "status": "changed",
+            "sha256": "7f64066293a4367b662fab40648ebdb5cb116459c708fe3f830b031fab2363f3",
+            "previousSha256": "879257ad84d426edc0b9341c08e1f1f23fcdaea3121b8cc70454f7fb07b57416",
+            "differentPixels": 206321,
+            "pixelRatio": 0.04333810150964243,
+            "heightDelta": 21
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
+            "status": "changed",
+            "sha256": "1e45cede56f81071734b9ede5c4fcb297455daa39e6afce48821bcddf0f09b11",
+            "previousSha256": "abc6eeedc4e2fec8b6105f7da994ff70a32018ea875908d69bcf9f2fa10f6c2e",
+            "differentPixels": 58963,
+            "pixelRatio": 0.013014304853850347,
+            "heightDelta": 18
+        },
+        {
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+            "status": "changed",
+            "sha256": "4ab873558a1bacd965f0ce6357c755f2835aeb2a9647cf4601d0f488265390d3",
+            "previousSha256": "75bb259a5ecda7547150828b17d5633509cc9925e87a0c2be583738e679bfbf6",
+            "differentPixels": 24785,
+            "pixelRatio": 0.0012695880766803538
+        },
+        {
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+            "status": "changed",
+            "sha256": "00d7603086f37f0873bb38b28215ba2b796c5cd5165f16c4e0d836a8c285bf40",
+            "previousSha256": "f0a90e0280859eab9b6936580fc47025f1b0e84d4c1358f1371d662e142db7db",
+            "differentPixels": 6851,
+            "pixelRatio": 0.001258988509042261
         }
     ],
-    "renderNoise": 142,
+    "renderNoise": 151,
     "removed": []
 }
