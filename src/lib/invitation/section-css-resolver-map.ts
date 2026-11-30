@@ -22,6 +22,8 @@ export type InvitationCssResolverInput = {
 	ornamentSet?: string;
 	/** Closing variant from `composition.footerVariant`; `standard` needs no sheet. */
 	footerVariant?: string;
+	/** True when the RSVP section renders in locked mode. */
+	isLockedRsvp?: boolean;
 };
 
 type InvitationCssOwner =
@@ -30,7 +32,8 @@ type InvitationCssOwner =
 	| 'section-variant'
 	| 'visual-profile'
 	| 'editorial-cover'
-	| 'ornament-set';
+	| 'ornament-set'
+	| 'section-content';
 
 export interface InvitationCssLoadItem {
 	href: string;
@@ -150,6 +153,22 @@ function resolveFeatureLoadItems(
 	return items;
 }
 
+/** Feature sheet with the section styles the opening never paints. */
+export const SECTION_CONTENT_FEATURE = 'section-content';
+
+/**
+ * Section styles the opening never paints (`invitation-features/section-content.scss`). Every page
+ * links them last and deferred, so they keep their place after the variant, profile and feature
+ * sheets while the shared invitation sheet carries only the opening. The route resolver fails at
+ * load when the sheet is missing; unit fixtures without it get no item.
+ */
+function resolveSectionContentLoadItem(
+	featureUrlMap: InvitationFeatureUrlMap,
+): InvitationCssLoadItem | undefined {
+	const href = featureUrlMap[SECTION_CONTENT_FEATURE];
+	return href ? { href, owner: 'section-content', blocking: false } : undefined;
+}
+
 export function resolveSectionBundleCssUrl(
 	sectionBundleUrlMap: SectionBundleUrlMap,
 	preset: string,
@@ -197,7 +216,7 @@ function resolveSectionVariantLoadItems(
 			{
 				href: exactUrl,
 				owner: 'section-variant' as const,
-				blocking: section === 'hero',
+				blocking: section === 'hero' || (section === 'rsvp' && Boolean(input.isLockedRsvp)),
 				canonicalPath: entry.cssOwner,
 			},
 		];
@@ -257,6 +276,8 @@ export function resolveInvitationCssLoadPlan(
 	for (const item of resolveFeatureLoadItems(featureUrlMap, input)) {
 		push(item);
 	}
+
+	push(resolveSectionContentLoadItem(featureUrlMap));
 
 	return items;
 }

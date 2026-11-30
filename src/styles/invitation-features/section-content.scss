@@ -1,0 +1,14 @@
+// Section styles that the first viewport never paints. Every invitation page links this sheet last
+// in its head plan, deferred behind the envelope or cover (see section-css-resolver-map.ts), so the
+// shared invitation sheet keeps only what the opening needs. The order is the order these partials
+// held inside the shared sheet. Family, gallery, quote and thank-you stay in the shared sheet: they
+// size lazy images, and unsized images would pull those downloads ahead of the hero image.
+@use '../invitation/countdown';
+@use '../invitation/event-calendar';
+@use '../invitation/event-location';
+@use '../invitation/venue-map';
+@use '../invitation/gifts';
+@use '../invitation/interlude';
+@use '../invitation/itinerary';
+@use '../invitation/scenes/ribbon-route';
+@use '../invitation/dress-code';

@@ -1,6 +1,8 @@
 ---
 export const prerender = false;
 
+// Imported first: Astro orders page CSS by import position, and the shared invitation sheet must precede component styles.
+import '@/styles/invitation.scss';
 import InvitationSections from '@/components/invitation/InvitationSections.astro';
 import DemoConversion from '@/components/invitation/DemoConversion.astro';
 import DemoFloatingQuote from '@/components/invitation/DemoFloatingQuote.astro';
@@ -19,7 +21,6 @@ import { buildPageContextFromViewModel, prepareInvitationPageContext } from '@/l
 import { resolveRoutePersonalization } from '@/lib/invitation/route-personalization';
 import Layout from '@/layouts/Layout.astro';
 import { buildStoredRevealFreshExpression } from '@/lib/invitation/reveal-manager';
-import '@/styles/invitation.scss';
 import Footer from '@/components/invitation/Footer.astro';
 import Hero from '@/components/invitation/Hero.astro';
 import MusicPlayer from '@/components/invitation/MusicPlayer.astro';
