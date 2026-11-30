@@ -1,33 +1,33 @@
 {
-    "referenceSha": "2c2a2b945d372fe06bbfb099bdc1eba5853781f9",
-    "acceptedAt": "2026-11-30T22:56:36.695Z",
+    "referenceSha": "e40ec1b125a1c926963da7fc4da8f52d74c1d1bf",
+    "acceptedAt": "2026-11-30T23:48:53.417Z",
     "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
-    "candidateManifestSha256": "7412161d938092924708dca74559c7901f52bad4c8cf5393e852a6c33cdb53b9",
-    "acceptedManifestSha256": "040301100dc9105590d2d429d3efb4f0346a11723363ccd05d28fd3d01d2e943",
+    "candidateManifestSha256": "18162a3b3680f102d757e4f989c3f4bac2fdb499e2d6ee24575c66ad5b490fb9",
+    "acceptedManifestSha256": "b82968117e55ad3cf054e1f2aa98e5f92e7ddbf7135060f05e436693261e2205",
     "reviewedPaths": [
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png"
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
             "status": "changed",
-            "sha256": "b530d2df7de3b98a246757fd3255aac6a31c4842f87a80cc592f022e7fa7651f",
-            "previousSha256": "af3667ca3e8e09a50fbdc4b1ae045a3094bf73a0632417dad2b24840d3788ca2",
-            "differentPixels": 577167,
-            "pixelRatio": 0.024377230061225316,
-            "heightDelta": 45
+            "sha256": "40d155b79414cbf189a1b939e25cb162f1aedab0095a4ccbbd848dc739dd70e3",
+            "previousSha256": "4ab873558a1bacd965f0ce6357c755f2835aeb2a9647cf4601d0f488265390d3",
+            "differentPixels": 381144,
+            "pixelRatio": 0.019523739273683952,
+            "heightDelta": -81
         },
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
             "status": "changed",
-            "sha256": "61653b1c8dfa6ad0e6e31c31ae3b422dfbfbdceacac93afc00f4f11483c5a9e8",
-            "previousSha256": "782704dc249edcd6d335222dddc480d5d4b0f3982b9d3a69eb96a67a6a051b87",
-            "differentPixels": 158686,
-            "pixelRatio": 0.02543044871794872,
-            "heightDelta": 24
+            "sha256": "5c3517827acba6320fb48cd1a85324b21fef1944346c0587d51dd417f6cf71bb",
+            "previousSha256": "00d7603086f37f0873bb38b28215ba2b796c5cd5165f16c4e0d836a8c285bf40",
+            "differentPixels": 51428,
+            "pixelRatio": 0.009450775221577199,
+            "heightDelta": -7
         }
     ],
-    "renderNoise": 146,
+    "renderNoise": 145,
     "removed": []
 }
