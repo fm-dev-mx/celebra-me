@@ -10,6 +10,29 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-11-30
+
+Fixes the quick sales list at `/dashboard/ventas` and adds the keepsake pass styles. No database
+migrations.
+
+### Added
+
+- Invitations: the personalized-access keepsake pass gains a variant with 8 pass styles (#1171).
+
+### Changed
+
+- Invitations: the celestial (#1173) and brisa (#1175) keepsake passes are refined, and the editorial
+  (#1176) and rose (#1177) passes are redesigned.
+- Docs: jewelry-box demo persona and photo prompts (#1169), and the Ivanna demo session restyled as a
+  classic XV gala (#1172).
+- Release: v0.79.0 back-merged from main into develop (#1174).
+
+### Fixed
+
+- Dashboard: the quick sales list no longer fails with a server error, because the customer embed now
+  names its foreign key; the confirmed-sales customer list gets the same fix (#1180).
+- Landing: the showroom and legal page WhatsApp buttons are styled (#1170).
+
 ## [0.79.0] - 2026-11-30
 
 Adds the quick sales registry to the dashboard and hands host credentials over when an invitation is
