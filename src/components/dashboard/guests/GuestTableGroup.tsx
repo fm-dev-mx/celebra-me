@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { ChevronDownGlyph } from '@/components/dashboard/guests/GuestGlyphs';
-import { GUEST_TABLE_COL_COUNT } from '@/components/dashboard/guests/GuestTable';
 import {
+	GUEST_TABLE_COL_COUNT,
 	getGuestSectionNote,
 	type GuestStatusSection,
 } from '@/components/dashboard/guests/guest-presenter';

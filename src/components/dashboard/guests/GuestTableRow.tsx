@@ -1,13 +1,13 @@
 import React, { useId, useState } from 'react';
 import { MessageIcon } from '@/components/common/icons/ui';
 import GuestLastMessage from '@/components/dashboard/guests/GuestLastMessage';
-import { GUEST_TABLE_COL_COUNT } from '@/components/dashboard/guests/GuestTable';
 import GuestPrimaryAction from '@/components/dashboard/guests/GuestPrimaryAction';
 import GuestRowMenu from '@/components/dashboard/guests/GuestRowMenu';
 import type { DashboardGuestItem } from '@/interfaces/dashboard/guest.interface';
 import type { ShareMessagesConfig } from '@/lib/rsvp/services/shared/share-message-defaults';
 import type { ShareMessageDateContext } from '@/lib/rsvp/services/shared/share-message-date';
 import {
+	GUEST_TABLE_COL_COUNT,
 	getCompactGroupChips,
 	getGuestMessageCount,
 	getGuestPeopleLabel,

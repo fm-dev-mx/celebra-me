@@ -795,9 +795,9 @@ in `src/lib` on purpose: they encode domain contracts next to the runtime code t
   test/QA data or revoking that mark: `GET` lists marks and `POST` classifies or revokes, both
   behind a strong administrator session, and `tests/unit/commercial-classifications-api.test.ts`
   covers it.
-- `src/lib/rsvp/rsvp-operation-contract.ts` declares the RSVP submit lookup and RPC budget owned by
-  `docs/domains/invitations/performance-metrics.md`. Only `tests/unit/rsvp-v2.service.test.ts`
-  imports it: it is the executable form of that budget, not dead code.
+- `tests/helpers/rsvp-operation-contract.ts` declares the RSVP submit lookup and RPC budget owned by
+  `docs/domains/invitations/performance-metrics.md`. `tests/unit/rsvp-v2.service.test.ts` imports it
+  as the executable form of that budget.
 
 ### `?debug=1` diagnostics
 
