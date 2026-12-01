@@ -162,17 +162,76 @@
         },
         "presentationOptions": {
             "showNavigationButtons": false,
-            "showFlourishes": false
+            "showFlourishes": false,
+            "indicationsLayout": "enclosure"
         },
         "introEyebrow": "Morelia, Michoacán",
         "introHeading": "Ceremonia y recepción",
         "mapStyle": "dark",
         "indicationsHeading": "Para tomar en cuenta",
+        "indicationsReference": {
+            "image": "dressCodeReference",
+            "label": "Ver inspiración",
+            "alt": "Caballero con traje chocolate y corbata champaña",
+            "heading": "Ideas para su look",
+            "eyebrow": "Una idea para él",
+            "caption": "Traje chocolate y corbata champaña: elegante sin esforzarse.",
+            "avoid": {
+                "label": "Rosa pálido",
+                "color": "#efd3d4",
+                "note": "Reservado para la quinceañera."
+            },
+            "gallery": [
+                {
+                    "image": "dressCodeGallery01",
+                    "alt": "Dama con vestido largo de satín champaña",
+                    "eyebrow": "Para ella",
+                    "caption": "¿Satín champaña? Brilla sin robarle cámara a la festejada."
+                },
+                {
+                    "image": "dressCodeGallery02",
+                    "alt": "Dama con vestido largo de crepé chocolate con manga larga",
+                    "eyebrow": "Para ella",
+                    "caption": "Crepé chocolate de manga larga, por si refresca la noche."
+                },
+                {
+                    "image": "dressCodeGallery03",
+                    "alt": "Pareja de etiqueta bajo arcos coloniales al anochecer",
+                    "eyebrow": "En pareja",
+                    "caption": "Combinen tonos, no outfits idénticos."
+                },
+                {
+                    "image": "dressCodeGallery04",
+                    "alt": "Accesorios: corbata champaña, aretes de perla y crepé chocolate",
+                    "eyebrow": "Los detalles",
+                    "caption": "Unas perlas y un toque dorado hacen todo el trabajo."
+                },
+                {
+                    "image": "dressCodeGallery05",
+                    "alt": "Joven con vestido largo de satín bronce",
+                    "eyebrow": "Para las jóvenes",
+                    "caption": "Satín bronce, por si piensan cerrar la pista."
+                },
+                {
+                    "image": "dressCodeGallery06",
+                    "alt": "Joven con traje chocolate entallado",
+                    "eyebrow": "Para los jóvenes",
+                    "caption": "Traje entallado: formal, pero listo para bailar."
+                },
+                {
+                    "image": "dressCodeGallery07",
+                    "alt": "Señora con blusa y pantalón palazzo de crepé chocolate",
+                    "eyebrow": "Otra idea",
+                    "caption": "Palazzo de crepé: cómodo, elegante y con permiso para bailar."
+                }
+            ]
+        },
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
-                "text": "Código de vestimenta: <strong>formal</strong> (le pido evitar el rosa pálido)."
+                "title": "Código de vestimenta",
+                "text": "<strong>Formal</strong>Le pido evitar el rosa pálido."
             },
             {
                 "iconName": "Forbidden",

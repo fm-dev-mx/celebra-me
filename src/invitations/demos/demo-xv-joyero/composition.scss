@@ -1,8 +1,7 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/motion';
 
-// Joyero demo: ivory stationery with sand, champagne gold and espresso; the cover photo carries
-// an inset hairline and the envelope closes with a wax medallion.
+// Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, wax-medallion envelope.
 
 // The header floats over plain paper: no scrim, navigation in ink, the call to action edged in gold.
 .event--demo-xv-joyero.theme-preset--jewelry-box #event-header {
@@ -37,8 +36,7 @@
 		display: none;
 	}
 
-	// Confirmation register: a centred 40rem column on the espresso band, champagne title and a
-	// foil «XV» drifting behind. Shell tokens live on the wrapper (shells are ancestors of `.rsvp`).
+	// Confirmation register on the espresso band; shell tokens live on the wrapper (above `.rsvp`).
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		--formal-register-shell-padding: clamp(2.25rem, 5vw, 3.25rem) clamp(0.75rem, 2vw, 1.25rem);
 		--formal-register-shell-width: 40rem;
@@ -73,16 +71,14 @@
 	}
 }
 
-// Scroll-tied editorial motion, reversible; without view timelines it plays once, and reduced
-// motion shows everything at rest.
+// Reversible scroll-tied motion; plays once without view timelines, at rest under reduced motion.
 $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 .event--demo-xv-joyero.theme-preset--jewelry-box #invitation-sections-container {
 	@include motion.motion-safe {
 		@supports (animation-timeline: view()) {
 			#{$sections}.has-motion {
-				// `overflow: hidden` makes each section a scroll container, so `view()` would bind to
-				// it and never advance; `clip` cuts the same edge and lets the page scroll drive it.
+				// `clip`, not `hidden`: a scroll container would capture `view()` so it never advances.
 				> * {
 					overflow: clip;
 				}
@@ -104,7 +100,6 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 				[data-reveal-role='title'] .word {
 					animation: editorial-word linear both;
-					animation-delay: 0s;
 					animation-range: entry calc(10% + 8% * var(--i, 0)) entry
 						calc(70% + 8% * var(--i, 0));
 					animation-timeline: view();
@@ -112,14 +107,12 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 				[data-reveal-role='lede'] {
 					animation: editorial-rise linear both;
-					animation-delay: 0s;
 					animation-range: entry 20% entry 100%;
 					animation-timeline: view();
 				}
 
 				[data-reveal-role='media'] {
 					animation: editorial-media linear both;
-					animation-delay: 0s;
 					animation-range: entry 0% cover 40%;
 					animation-timeline: view();
 				}
@@ -131,7 +124,6 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 				:is([data-reveal-item], [data-reveal-role='item']) {
 					animation: editorial-rise linear both;
-					animation-delay: 0s;
 					animation-range: entry calc(10% + 6% * var(--editorial-order, 0)) entry
 						calc(80% + 6% * var(--editorial-order, 0));
 					animation-timeline: view();
@@ -140,7 +132,6 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 			#{$sections}.has-motion:not(:has([data-reveal-item], [data-reveal-role])) {
 				animation: editorial-rise linear both;
-				animation-delay: 0s;
 				animation-range: entry 0% entry 60%;
 				animation-timeline: view();
 			}
@@ -164,8 +155,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	}
 }
 
-// Guest pass: the rose keepsake pass in the joyero's palette (espresso and deep champagne),
-// so the seal echoes the envelope's wax and the stub closes it like a jewel-case lid.
+// Guest pass: the rose keepsake pass in espresso and deep champagne, closed like a jewel case.
 .event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
 	--kp-paper: rgb(251 246 237);
 	--kp-ink: rgb(48 34 25);
@@ -205,24 +195,21 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	}
 
 	.kp__pase,
-	.kp__lab {
+	.kp__lab,
+	.kp__celeb {
 		color: rgb(124 94 52);
 	}
 
-	.kp__celeb {
-		color: rgb(124 94 52);
+	.kp__celeb b {
+		color: rgb(74 52 38);
+		font-size: 3.75rem;
+		line-height: 1.05;
 
-		b {
-			color: rgb(74 52 38);
-			font-size: 3.75rem;
-			line-height: 1.05;
-
-			// Engraved into the card: a light lip below, a faint shade above.
-			text-shadow:
-				0 1px 0 rgb(255 255 255 / 95%),
-				0 2px 1px rgb(255 255 255 / 50%),
-				0 -1px 1px rgb(48 34 25 / 25%);
-		}
+		// Engraved into the card: a light lip below, a faint shade above.
+		text-shadow:
+			0 1px 0 rgb(255 255 255 / 95%),
+			0 2px 1px rgb(255 255 255 / 50%),
+			0 -1px 1px rgb(48 34 25 / 25%);
 	}
 
 	.kp__guest {
@@ -496,8 +483,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	}
 }
 
-// Interlude: medium photo band with an inset pearl hairline; the photo drifts with the scroll
-// (reversible) and rests still without scroll timelines or under reduced motion.
+// Interlude: photo band with a pearl hairline; drifts with the scroll, still under reduced motion.
 .event--demo-xv-joyero.theme-preset--jewelry-box
 	#invitation-sections-container
 	.invitation-interlude {
@@ -535,8 +521,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	}
 }
 
-// Letter: longer reading beat, given name alone and larger. Closed envelope: foil ribbon,
-// full name and date high on the top flap, guest low inside the bottom-flap V.
+// Letter: longer beat, larger given name. Envelope: foil ribbon, name/date high, guest in the V.
 .event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper {
 	--env-letter-hold: 2.4s;
 
@@ -565,8 +550,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 			linear-gradient(to bottom left, var(--env-fold-stops)) right bottom / 50% 46% no-repeat;
 	}
 
-	// Name and date ride the top flap together; the guest sits low, where the V is widest.
-	// No text crosses a fold.
+	// Name and date ride the top flap; the guest sits low where the V is widest; no text on a fold.
 	.envelope-name,
 	.tease-details-group,
 	.guest-personalized {
@@ -593,5 +577,84 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	.envelope-details {
 		font-size: 0.66rem;
 		letter-spacing: 0.012em;
+	}
+}
+
+// Dress code: no card. A foil tuxedo and gown, an eyebrow, «Formal» in display, ringed swatches and the button.
+.event--demo-xv-joyero.theme-preset--jewelry-box #codigo-vestimenta {
+	--location-enclosure-bg: transparent;
+	--location-enclosure-shadow: none;
+	--location-enclosure-outline: none;
+	--location-enclosure-padding: 0 1.25rem;
+	--location-enclosure-note-rule-width: 0;
+	--joyero-hairline: rgb(var(--vellum-foil-mid-rgb) / 70%);
+	--location-enclosure-ink: rgb(var(--vellum-ink-rgb) / 72%);
+	--location-enclosure-heading-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-lead-title-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-lead-title-size: var(--vellum-eyebrow-size);
+	--location-enclosure-lead-title-caps: normal;
+	--location-enclosure-lead-title-tracking: var(--vellum-eyebrow-spacing);
+	--location-enclosure-last-text-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-last-text-size: var(--vellum-eyebrow-size);
+	--location-enclosure-last-text-transform: uppercase;
+	--location-enclosure-last-text-tracking: var(--vellum-eyebrow-spacing);
+	--location-enclosure-palette-display: block;
+	--location-enclosure-palette-width: 11rem;
+	--location-enclosure-palette-height: 2.25rem;
+	--location-enclosure-palette: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 36'><circle cx='22' cy='18' r='16' fill='%23ecdcbe' stroke='%23c6a060' stroke-width='.8'/><circle cx='22' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='66' cy='18' r='16' fill='%23c6a060' stroke='%23c6a060' stroke-width='.8'/><circle cx='66' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='110' cy='18' r='16' fill='%23966c38' stroke='%23c6a060' stroke-width='.8'/><circle cx='110' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='154' cy='18' r='16' fill='%234a3426' stroke='%23c6a060' stroke-width='.8'/><circle cx='154' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/></svg>")
+		center / contain no-repeat;
+	--location-reference-trigger-border: rgb(var(--vellum-foil-mid-rgb) / 70%);
+	--location-reference-trigger-ink: rgb(var(--vellum-foil-deep-rgb));
+	--location-reference-trigger-bg: rgb(255 253 249 / 88%);
+	--location-reference-trigger-shadow: 0 0.75rem 1.5rem -1rem
+		rgb(var(--vellum-foil-deep-rgb) / 55%);
+	--location-reference-accent: rgb(var(--vellum-foil-deep-rgb));
+	--location-reference-rule: var(--joyero-hairline);
+	--location-reference-caption-accent: rgb(236 220 190);
+	--location-reference-arrow-ink: rgb(var(--vellum-ink-rgb));
+
+	.event-location__enclosure-note {
+		gap: 1.15rem;
+	}
+
+	.event-location__enclosure-note:first-of-type .event-location__enclosure-text {
+		font-size: 0.98rem;
+	}
+
+	.event-location__enclosure-note:first-of-type::before {
+		content: '';
+		order: -1;
+		width: 11rem;
+		height: 8.25rem;
+		background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'><defs><linearGradient id='f' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f4e4bd'/><stop offset='.45' stop-color='%23c6a060'/><stop offset='1' stop-color='%238c6830'/></linearGradient><linearGradient id='d' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a88246'/><stop offset='1' stop-color='%236e5022'/></linearGradient><radialGradient id='g' cx='.5' cy='.55' r='.5'><stop offset='0' stop-color='%23eedbb0' stop-opacity='.55'/><stop offset='1' stop-color='%23eedbb0' stop-opacity='0'/></radialGradient><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23c6a060' stop-opacity='0'/><stop offset='.5' stop-color='%23c6a060'/><stop offset='1' stop-color='%23c6a060' stop-opacity='0'/></linearGradient></defs><ellipse cx='80' cy='66' rx='78' ry='54' fill='url(%23g)'/><path d='M14 111.5H146' stroke='url(%23h)' stroke-width='.8'/><g transform='translate(-6 0)'><path d='M46 26 36 30Q31 32 31 38L33.5 70Q35.5 76 34 84L33 108H79L78 84Q76.5 76 78.5 70L81 38Q81 32 76 30L66 26Z' fill='url(%23f)'/><path d='M46 26 56 62 66 26Z' fill='%23fbf5e8'/><path d='M46 26 40 31 47 44 43 48 56 64ZM66 26 72 31 65 44 69 48 56 64Z' fill='url(%23d)'/><path d='M56 30.5 49 27V34ZM56 30.5 63 27V34Z' fill='%236e5022'/><circle cx='56' cy='30.5' r='1.5' fill='%236e5022'/><circle cx='56' cy='42' r='.9' fill='%238c6830'/><circle cx='56' cy='50' r='.9' fill='%238c6830'/><circle cx='56' cy='72' r='1.3' fill='%23fbf5e8'/><path d='M56 66V108' stroke='%236e5022' stroke-width='.5' opacity='.6'/><path d='M66 52H75L72.5 48.5Z' fill='%23fbf5e8'/><path d='M36 44 37.5 68M76 44 74.5 68' stroke='%23fbf5e8' stroke-width='.6' opacity='.45'/></g><g transform='translate(8 0)'><path d='M101.5 30 103.5 21M118.5 30 116.5 21' stroke='%23a88246' stroke-width='.8' fill='none'/><path d='M101 30Q105.5 27 110 31.5 114.5 27 119 30L117 52Q110 54.5 103 52Z' fill='url(%23f)'/><path d='M103 52Q110 54.5 117 52L117.4 55.5Q110 58 102.6 55.5Z' fill='url(%23d)'/><path d='M110 53.2 111.6 55 110 56.8 108.4 55Z' fill='%23fbf5e8'/><path d='M102.6 55.5Q96 82 82 108Q110 115 138 108Q124 82 117.4 55.5Q110 58 102.6 55.5Z' fill='url(%23f)'/><path d='M107 59Q102 84 94 110M113 59Q118 84 126 110M110 59V112' stroke='%23fbf5e8' stroke-width='.6' fill='none' opacity='.5'/><path d='M104 33Q110 36 116 33' stroke='%23fbf5e8' stroke-width='.5' fill='none' opacity='.6'/></g><g fill='%23c6a060'><path d='M18 22 19 26 23 27 19 28 18 32 17 28 13 27 17 26Z'/><path d='M144 18 144.8 21 148 22 144.8 23 144 26 143.2 23 140 22 143.2 21Z'/><path d='M82 6 82.6 8.4 85 9 82.6 9.6 82 12 81.4 9.6 79 9 81.4 8.4Z' opacity='.8'/><circle cx='150' cy='70' r='.9'/><circle cx='9' cy='62' r='.9'/><circle cx='134' cy='38' r='.6'/></g></svg>")
+			center / contain no-repeat;
+	}
+
+	.event-location__enclosure-title {
+		padding-inline: 2.6rem;
+		text-transform: uppercase;
+		background:
+			linear-gradient(var(--joyero-hairline) 0 0) left / 1.9rem 1px no-repeat,
+			linear-gradient(var(--joyero-hairline) 0 0) right / 1.9rem 1px no-repeat;
+	}
+
+	.event-location__enclosure-text strong {
+		display: block;
+		margin: 0.2rem 0 0.35rem;
+		font-family: var(--font-display);
+		font-size: clamp(2.6rem, 11vw, 3.2rem);
+		font-style: italic;
+		line-height: 1.05;
+		color: rgb(var(--vellum-foil-deep-rgb));
+	}
+
+	.event-location__reference-trigger::after {
+		content: '\00a0\00a0→';
+	}
+
+	.event-location__enclosure-note + .event-location__enclosure-note {
+		margin-top: 1.75rem;
+		background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'><path d='M0 5H50M70 5H120' stroke='%23c6a060' stroke-width='.6'/><path d='M60 1 64 5 60 9 56 5Z' fill='%23c6a060'/></svg>")
+			top center / 7.5rem 0.625rem no-repeat;
 	}
 }

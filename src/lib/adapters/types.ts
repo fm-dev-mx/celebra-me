@@ -299,8 +299,17 @@ export interface LocationSection {
 	/** Decorative cutout after the intro. */
 	ornament?: ImageAsset;
 	indicationsHeading?: string;
-	/** Reference picture opened from the indications enclosure. */
-	indicationsReference?: { image: ImageAsset; label: string; note?: string };
+	/** Reference picture opened from the indications enclosure, with optional further pictures. */
+	indicationsReference?: {
+		image: ImageAsset;
+		label: string;
+		note?: string;
+		heading?: string;
+		eyebrow?: string;
+		caption?: string;
+		gallery?: (ImageAsset & { eyebrow?: string; caption?: string })[];
+		avoid?: { label: string; color: string; note?: string };
+	};
 	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
 	scene?: LocationScene;
