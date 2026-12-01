@@ -536,7 +536,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 }
 
 // Letter: longer reading beat, given name alone and larger. Closed envelope: foil ribbon,
-// full name high on the top flap, date sized inside the bottom-flap V.
+// full name and date high on the top flap, guest low inside the bottom-flap V.
 .event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper {
 	--env-letter-hold: 2.4s;
 
@@ -585,9 +585,24 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 		transform: translateX(-50%);
 	}
 
-	// The name left the flow; this keeps the date at its original height.
+	// Name and date ride the top flap together; the guest sits low, where the V is widest.
+	// No text crosses a fold.
 	.tease-details-group {
-		margin-top: 3rem;
+		position: absolute;
+		top: 17%;
+		left: 50%;
+		width: 70%;
+		margin: 0;
+		transform: translateX(-50%);
+	}
+
+	.guest-personalized {
+		position: absolute;
+		bottom: 6%;
+		left: 50%;
+		width: 70%;
+		margin: 0;
+		transform: translateX(-50%);
 	}
 
 	.envelope-details {
