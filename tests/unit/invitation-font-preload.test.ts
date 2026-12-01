@@ -10,11 +10,13 @@ describe('invitation font preload keys', () => {
 			@use '@fontsource-variable/cormorant-garamond/index.css' as a;
 			@use '@fontsource-variable/cormorant-garamond/wght-italic.css' as b;
 			@use '../fonts/cinzel' as c;
+			@use '../../../styles/fonts/cormorant-garamond';
 		`);
 		expect(keys).toEqual([
 			'@fontsource-variable/cormorant-garamond/index.css',
 			'@fontsource-variable/cormorant-garamond/wght-italic.css',
 			'local:cinzel',
+			'local:cormorant-garamond',
 		]);
 	});
 
@@ -34,9 +36,11 @@ describe('invitation font preload keys', () => {
 		for (const group of ['demos', 'clients']) {
 			const folder = path.join(root, 'src/invitations', group);
 			for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-				const file = path.join(folder, entry.name, 'profile.scss');
-				if (entry.isDirectory() && fs.existsSync(file)) {
-					sources.push(fs.readFileSync(file, 'utf8'));
+				for (const name of ['profile.scss', 'composition.scss']) {
+					const file = path.join(folder, entry.name, name);
+					if (entry.isDirectory() && fs.existsSync(file)) {
+						sources.push(fs.readFileSync(file, 'utf8'));
+					}
 				}
 			}
 		}
