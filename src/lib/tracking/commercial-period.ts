@@ -1,6 +1,25 @@
 import { fromZonedTime } from 'date-fns-tz';
 
-export const COMMERCIAL_TIME_ZONE = 'America/Chihuahua';
+/** Local time of the business (UTC-7, no daylight saving). The whole commercial dashboard uses it. */
+export const COMMERCIAL_TIME_ZONE = 'America/Mazatlan';
+
+/** Noon of a `YYYY-MM-DD` business day as an ISO instant. */
+export function commercialNoon(date: string): string {
+	return fromZonedTime(`${date}T12:00:00`, COMMERCIAL_TIME_ZONE).toISOString();
+}
+
+/** Short date and hour in business time, for server-rendered and client dashboard views. */
+export function formatDateTime(value: string | null | undefined): string {
+	if (value == null) return 'Sin datos';
+	const date = new Date(value);
+	if (isNaN(date.getTime())) return 'Fecha inválida';
+	return new Intl.DateTimeFormat('es-MX', {
+		dateStyle: 'short',
+		timeStyle: 'short',
+		timeZone: COMMERCIAL_TIME_ZONE,
+	}).format(date);
+}
+
 export function commercialPeriod(days: 30 | 60 = 30, now = new Date()) {
 	const parts = new Intl.DateTimeFormat('en-CA', {
 		timeZone: COMMERCIAL_TIME_ZONE,

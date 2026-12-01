@@ -31,8 +31,8 @@ describe('complete-day demo conversion report', () => {
 		expect(commercialPeriod(30, new Date('2026-09-25T18:00:00Z'))).toMatchObject({
 			startDate: '2026-08-26',
 			endDate: '2026-09-24',
-			start: '2026-08-26T06:00:00.000Z',
-			end: '2026-09-25T06:00:00.000Z',
+			start: '2026-08-26T07:00:00.000Z',
+			end: '2026-09-25T07:00:00.000Z',
 		});
 		expect(commercialPeriod(60, new Date('2026-09-25T03:00:00Z'))).toMatchObject({
 			startDate: '2026-07-26',

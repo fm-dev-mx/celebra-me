@@ -5,6 +5,7 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
@@ -42,24 +43,24 @@ export interface QuickSaleContext {
 	options?: CommercialOrderServiceOptions;
 }
 
-const MEXICO_CITY_DAY = new Intl.DateTimeFormat('en-CA', {
-	timeZone: 'America/Mexico_City',
+const COMMERCIAL_DAY = new Intl.DateTimeFormat('en-CA', {
+	timeZone: COMMERCIAL_TIME_ZONE,
 	year: 'numeric',
 	month: '2-digit',
 	day: '2-digit',
 });
 
-/** Today's calendar day (`YYYY-MM-DD`) in Mexico City. */
-export function todayInMexicoCity(now: Date = new Date()): string {
-	return MEXICO_CITY_DAY.format(now);
+/** Today's calendar day (`YYYY-MM-DD`) in business time. */
+export function todayInCommercialZone(now: Date = new Date()): string {
+	return COMMERCIAL_DAY.format(now);
 }
 
 /**
- * Noon UTC keeps the calendar day in Mexico City whatever the server time zone is. A day after
+ * Noon UTC keeps the calendar day in business time whatever the server time zone is. A day after
  * today is refused, and today never lands later than now.
  */
 export function saleDateToTimestamp(date: string, now: Date = new Date()): string {
-	if (date > todayInMexicoCity(now)) {
+	if (date > todayInCommercialZone(now)) {
 		throw new ApiError(400, 'bad_request', 'La fecha no puede ser posterior a hoy.');
 	}
 	const noon = new Date(`${date}T12:00:00.000Z`);

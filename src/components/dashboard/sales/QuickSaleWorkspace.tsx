@@ -8,7 +8,7 @@ import {
 	loadRecentSales,
 	type InvitationForSale,
 } from '@/components/dashboard/sales/quick-sale-api';
-import { todayInMexicoCity } from '@/components/dashboard/sales/quick-sale-form';
+import { todayInCommercialZone } from '@/components/dashboard/sales/quick-sale-form';
 
 interface SalesData {
 	sales: QuickSaleRecord[];
@@ -20,7 +20,7 @@ function presetInvitationId(): string | null {
 }
 
 export default function QuickSaleWorkspace() {
-	const [today] = useState(() => todayInMexicoCity());
+	const [today] = useState(() => todayInCommercialZone());
 	const [data, setData] = useState<SalesData | null>(null);
 	const [invitations, setInvitations] = useState<InvitationForSale[] | null>(null);
 	const [preset, setPreset] = useState<string | null>(null);

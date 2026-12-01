@@ -4,6 +4,7 @@
  * resolution lives here so the client only paints.
  */
 
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import { SUPABASE_FREE_TIER } from './contract/limits';
 import type { PlatformUsageLevel } from './contract/meters';
 import type {
@@ -68,7 +69,7 @@ export function formatPlatformTime(iso: string): string {
 	return new Intl.DateTimeFormat('es-MX', {
 		dateStyle: 'short',
 		timeStyle: 'short',
-		timeZone: 'America/Mazatlan',
+		timeZone: COMMERCIAL_TIME_ZONE,
 	}).format(new Date(iso));
 }
 
