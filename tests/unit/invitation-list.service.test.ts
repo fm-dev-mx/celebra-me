@@ -1,10 +1,10 @@
 jest.mock('@/lib/intake/repositories/invitation.repository', () => ({
 	listInvitations: jest.fn(),
 }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 import { listInvitations } from '@/lib/intake/repositories/invitation.repository';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { getEnrichedInvitationList } from '@/lib/intake/services/invitation.service';
 import type { Invitation } from '@/lib/intake/types';
 

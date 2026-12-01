@@ -49,7 +49,7 @@ import {
 	findEventByIdService,
 	listAllEventsService,
 } from '@/lib/rsvp/repositories/event.repository';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { listEventMembershipsService } from '@/lib/rsvp/repositories/role-membership.repository';
 import type { EventMembershipRecord } from '@/interfaces/auth/session.interface';
 import { ADMIN_USER_ID, EVENT_ID, OWNER_USER_ID, PUBLIC_SLUG, buildSpace } from './fixtures';

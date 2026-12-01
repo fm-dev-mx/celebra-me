@@ -16,7 +16,7 @@ import {
 	MEMORIES_GUEST_ALIAS_PATTERN,
 	MEMORIES_RECOVERY_CODE_PATTERN,
 } from '@/lib/memories/contract/catalog';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import {
 	insertSession,
 	recoverSessionByRecoveryHash,

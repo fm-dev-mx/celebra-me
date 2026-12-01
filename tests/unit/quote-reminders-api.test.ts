@@ -1,6 +1,6 @@
 /** @jest-environment node */
 jest.mock('@/lib/rsvp/security/admin-rate-limit', () => ({ requireAdminRateLimit: jest.fn() }));
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 	requireAdminMutationAccess: jest.fn(),
 }));
@@ -8,10 +8,7 @@ jest.mock('@/lib/commercial/quote-reminders.service', () => ({
 	loadQuoteReminders: jest.fn(),
 	prepareQuoteReminder: jest.fn(),
 }));
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { loadQuoteReminders, prepareQuoteReminder } from '@/lib/commercial/quote-reminders.service';
 import { ApiError } from '@/lib/rsvp/core/errors';

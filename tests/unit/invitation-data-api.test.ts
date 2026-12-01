@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 	requireAdminStrongSession: jest.fn(),
 }));
@@ -19,10 +19,7 @@ jest.mock('@/lib/invitation-data/service', () => ({
 	saveInvitationDataForm: jest.fn(),
 }));
 
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import {
 	getInvitationDataSummary,

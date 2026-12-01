@@ -26,7 +26,7 @@ import {
 	MEMORIES_SESSION_MAX_IN_FLIGHT,
 } from '@/lib/memories/contract/limits';
 import { parseMemoriesObjectKey } from '@/lib/memories/contract/object-key';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { appendMemoriesAudit } from '@/lib/memories/server/audit';
 import {
 	claimValidation,

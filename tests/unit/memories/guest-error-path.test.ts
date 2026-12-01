@@ -49,8 +49,8 @@ import {
 	requestMemoriesUploadCapability,
 } from '@/lib/memories/server/worker-gateway';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { errorResponse } from '@/lib/rsvp/core/http';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { errorResponse } from '@/lib/server/http';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import {
 	CHECKSUM_SHA256,
 	CLIENT_REQUEST_ID,

@@ -1,5 +1,5 @@
 /** @jest-environment node */
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/commercial/meta-capi/service', () => ({ deliverMetaConversionEvent: jest.fn() }));
 jest.mock('@/lib/intake/storage', () => ({
 	uploadToStorage: jest.fn().mockResolvedValue('ok'),
@@ -7,7 +7,7 @@ jest.mock('@/lib/intake/storage', () => ({
 	getPublicUrl: (_bucket: string, path: string) => `https://example.invalid/${path}`,
 }));
 
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { deleteFromStorage, uploadToStorage } from '@/lib/intake/storage';
 import {
 	deleteInvitationDataPhoto,

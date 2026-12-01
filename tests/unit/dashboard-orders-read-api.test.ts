@@ -1,5 +1,5 @@
 /** @jest-environment node */
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 	requireAdminMutationAccess: jest.fn(),
 }));
@@ -23,7 +23,7 @@ import {
 	findCommercialCustomerByPhone,
 	findCommercialCustomerByEmail,
 } from '@/lib/commercial/customer.repository';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { createApiContext } from '../helpers/api-mocks';

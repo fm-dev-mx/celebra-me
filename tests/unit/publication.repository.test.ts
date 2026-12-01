@@ -1,8 +1,8 @@
 import { commitAtomicPublication } from '@/lib/intake/repositories/publication.repository';
-import { SupabaseHttpError, supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
-	...jest.requireActual('@/lib/rsvp/repositories/supabase'),
+jest.mock('@/lib/server/supabase', () => ({
+	...jest.requireActual('@/lib/server/supabase'),
 	supabaseRestRequest: jest.fn(),
 }));
 

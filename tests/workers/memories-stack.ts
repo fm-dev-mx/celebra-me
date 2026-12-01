@@ -21,7 +21,7 @@ import type {
 	StaleMediaCursor,
 } from '@/lib/memories/server/catalog.repository';
 import { MEMORIES_ENV } from '@/lib/memories/server/config';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import retrieveWorker from '../../workers/celebra-memories-retrieve/src/index';
 import type { MemoriesSignEnv } from '../../workers/celebra-memories-sign/src/env';
 import signWorker from '../../workers/celebra-memories-sign/src/index';

@@ -13,9 +13,9 @@ import {
 	runMetaEstimatedLeadValueRecalculation,
 	setEstimatedLeadValueCache,
 } from '@/lib/commercial/meta-capi/estimated-lead-value';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 	SupabaseHttpError: class SupabaseHttpError extends Error {
 		status: number;
