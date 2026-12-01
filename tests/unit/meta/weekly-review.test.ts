@@ -86,7 +86,7 @@ describe('weekly Meta review', () => {
 		fetchMock = jest
 			.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
 			.mockImplementation(async (url) =>
-				String(url).includes('graph.facebook.com') ? json(quality) : json({}),
+				new URL(String(url)).hostname === 'graph.facebook.com' ? json(quality) : json({}),
 			);
 		jest.spyOn(console, 'info').mockImplementation(() => undefined);
 		jest.spyOn(console, 'error').mockImplementation(() => undefined);
