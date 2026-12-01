@@ -5,7 +5,7 @@ import {
 	SaveInvitationEditorSectionSchema,
 } from '@/lib/intake/schemas/invitation-editor.schema';
 import { saveInvitationEditorSection } from '@/lib/intake/services/invitation-editor.service';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { createRuntimeMutationCommandContext } from '@/lib/server/runtime-mutation-context';

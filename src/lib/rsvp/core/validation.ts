@@ -4,7 +4,7 @@
 
 import { z } from 'zod';
 import { ApiError, isApiError } from '@/lib/rsvp/core/errors';
-import { badRequest, errorResponse, readBoundedRequestText } from '@/lib/rsvp/core/http';
+import { badRequest, errorResponse, readBoundedRequestText } from '@/lib/server/http';
 
 /**
  * Successful validation result.

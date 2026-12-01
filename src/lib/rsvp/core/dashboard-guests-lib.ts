@@ -2,7 +2,7 @@ import { ApiError } from '@/lib/rsvp/core/errors';
 import { formatPhoneError, normalizeOptionalNationalPhone } from '@/lib/rsvp/core/utils';
 import { isSupportedCountryCode } from '@/lib/phone/country-codes';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
-import { getIp } from '@/lib/rsvp/core/http';
+import { getIp } from '@/lib/server/http';
 
 export async function requireDashboardRateLimit(entityId: string, request: Request): Promise<void> {
 	const allowed = await checkRateLimit({

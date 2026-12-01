@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { findCommercialIdentityCandidates } from '@/lib/commercial/reconciliation.service';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
-import { errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
+import { errorResponse, successResponse } from '@/lib/server/http';
 import { validateQueryOrRespond } from '@/lib/rsvp/core/validation';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 

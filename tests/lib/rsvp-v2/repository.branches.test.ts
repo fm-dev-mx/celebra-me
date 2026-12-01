@@ -14,9 +14,9 @@ import {
 	findGuestsByEvent,
 	updateGuestById,
 } from '@/lib/rsvp/repositories/guest.repository';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 

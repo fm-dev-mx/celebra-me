@@ -1,6 +1,6 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
 	createMetaCrmLeadStageEventId,
 	enqueueMetaCrmLeadSalesStageEvents,

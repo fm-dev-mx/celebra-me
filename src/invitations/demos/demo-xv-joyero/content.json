@@ -1,0 +1,264 @@
+{
+    "eventType": "xv",
+    "isDemo": true,
+    "templateId": "xv-jewelry-box",
+    "_assetSlug": "demo-xv-joyero",
+    "visualProfileId": "demo-xv-joyero",
+    "title": "Mis XV años — Ivanna",
+    "description": "Ivanna cumple quince. Sábado 16 de octubre de 2027 en Morelia: una noche en marfil, champaña y oro.",
+    "theme": {
+        "preset": "jewelry-box",
+        "motion": "editorial"
+    },
+    "eventTiming": {
+        "localDateTime": "2027-10-16T19:00",
+        "timeZone": "America/Mexico_City",
+        "startsAtUtc": "2027-10-17T01:00:00.000Z"
+    },
+    "sectionOrder": [
+        "personalizedAccess",
+        "family",
+        "gallery",
+        "countdown",
+        "location",
+        "dressCode",
+        "rsvp",
+        "gifts",
+        "thankYou"
+    ],
+    "composition": {
+        "footerVariant": "foil-colophon",
+        "intersections": {
+            "rsvp": {
+                "family": "arch",
+                "source": "location"
+            },
+            "thankYou": {
+                "family": "atmospheric-blend",
+                "source": "gifts"
+            }
+        }
+    },
+    "hero": {
+        "variant": "passe-partout-portrait",
+        "name": "Ivanna Arizmendi Solórzano",
+        "label": "Mis XV años",
+        "date": "2027-10-16T12:00:00.000Z",
+        "backgroundImage": "hero",
+        "focalPoint": "50% 40%",
+        "focalPointMobile": "50% 40%",
+        "presentation": {
+            "venueIndex": 0,
+            "nameLeadWords": 1
+        },
+        "scrollLabel": "Descubra los detalles"
+    },
+    "envelope": {
+        "disabled": false,
+        "variant": "jewelry-box",
+        "revealVariant": "ivory-medallion",
+        "sealStyle": "wax",
+        "sealIcon": "wax-medallion",
+        "sealInitials": "IA",
+        "cardTagline": "Sábado 16 de octubre de 2027",
+        "microcopy": "Toque para abrir la invitación",
+        "teaserDetails": "16 de octubre de 2027 · Morelia"
+    },
+    "family": {
+        "variant": "ceremonial-family",
+        "presentation": "text-only",
+        "parentsOrder": "father-first",
+        "parents": {
+            "father": "Gustavo Arizmendi Lara",
+            "mother": "Fabiola Solórzano Ibarra"
+        },
+        "godparents": [
+            {
+                "name": "Claudia Solórzano Ibarra",
+                "role": "Madrina"
+            },
+            {
+                "name": "Hernán Becerril Ochoa",
+                "role": "Padrino"
+            }
+        ],
+        "labels": {
+            "sectionTitle": "Mi familia",
+            "sectionSubtitle": "",
+            "parentsTitle": "Mis padres",
+            "godparentsTitle": "Mis padrinos",
+            "fatherRole": "",
+            "motherRole": "",
+            "sectionMessage": "Con la bendición de Dios y el cariño de mis padres y padrinos."
+        }
+    },
+    "interludes": [
+        {
+            "image": "gallery02",
+            "afterSection": "personalizedAccess",
+            "alt": "Ivanna con vestido rosa pálido y ramo, en una galería de arcos.",
+            "height": "tall",
+            "focalPoint": "50% 30%"
+        },
+        {
+            "image": "interlude01",
+            "afterSection": "countdown",
+            "alt": "Ivanna recostada sobre la falda de su vestido, con su ramo, vista desde arriba.",
+            "height": "medium",
+            "focalPoint": "40% 30%",
+            "focalPointDesktop": "50% 32%"
+        }
+    ],
+    "gallery": {
+        "variant": "paired-feature-band",
+        "eyebrow": "Sesión de fotos",
+        "title": "Retratos de Ivanna",
+        "items": [
+            {
+                "image": "gallery01",
+                "alt": "Ivanna de perfil junto a una cava, con vestido café."
+            },
+            {
+                "image": "gallery03",
+                "alt": "Ivanna sentada en una banca color crema, con vestido café."
+            },
+            {
+                "image": "gallery05",
+                "alt": "Ivanna en la barra, sentada en un banco de ratán con vestido blanco de lunares."
+            },
+            {
+                "image": "gallery04",
+                "layoutRole": "feature",
+                "alt": "Ivanna en la cava, junto a una puerta de madera."
+            }
+        ]
+    },
+    "countdown": {
+        "variant": "foil-calendar",
+        "title": "Falta muy poco",
+        "footerText": ""
+    },
+    "location": {
+        "variant": "arched-scenes",
+        "accessPolicy": {
+            "visibility": "public"
+        },
+        "presentationOptions": {
+            "showNavigationButtons": false,
+            "showFlourishes": false
+        },
+        "introEyebrow": "Morelia, Michoacán",
+        "introHeading": "Ceremonia y recepción",
+        "mapStyle": "dark",
+        "indicationsHeading": "Para tomar en cuenta",
+        "indications": [
+            {
+                "iconName": "DressCode",
+                "styleVariant": "default",
+                "text": "Código de vestimenta: <strong>formal</strong> (le pido evitar el rosa pálido)."
+            },
+            {
+                "iconName": "Forbidden",
+                "styleVariant": "default",
+                "text": "Celebración sin niños."
+            }
+        ],
+        "venues": [
+            {
+                "type": "ceremony",
+                "venueEvent": "Ceremonia religiosa",
+                "venueName": "Capilla de las Arquerías",
+                "address": "Centro Histórico, Morelia",
+                "date": "16 de octubre de 2027",
+                "time": "19:00",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Capilla+de+las+Arquer%C3%ADas%2C+Morelia%2C+Michoac%C3%A1n",
+                "isVisible": true
+            },
+            {
+                "type": "reception",
+                "venueEvent": "Recepción",
+                "venueName": "Salón La Vitrina",
+                "address": "Centro Histórico, Morelia",
+                "date": "16 de octubre de 2027",
+                "time": "21:00",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n+La+Vitrina%2C+Morelia%2C+Michoac%C3%A1n",
+                "isVisible": true
+            },
+            {
+                "type": "custom",
+                "venueEvent": "Hospedaje sugerido",
+                "venueName": "Hotel Casona de Cantera",
+                "address": "Centro Histórico, Morelia",
+                "date": "16 de octubre de 2027",
+                "time": "",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel+Casona+de+Cantera%2C+Morelia%2C+Michoac%C3%A1n",
+                "isVisible": true
+            }
+        ]
+    },
+    "rsvp": {
+        "variant": "engraved-register",
+        "title": "Confirme su asistencia",
+        "subcopy": "Le agradeceré confirmar su asistencia a más tardar el viernes 1 de octubre.",
+        "lockedMessage": "Su pase es personal. Para confirmar, abra el enlace que le compartí junto con esta invitación.",
+        "guestCap": 4,
+        "accessMode": "personalized-only",
+        "confirmationMode": "api",
+        "personalizedAccess": {
+            "variant": "formal-pass",
+            "ticket": {
+                "signature": "Ivanna",
+                "monogram": "IA"
+            },
+            "title": "Pase de acceso",
+            "subtitle": "Con cariño le espero para celebrar mis XV años.",
+            "footerText": "Confirme su asistencia justo debajo de este pase."
+        },
+        "labels": {
+            "name": "Su nombre",
+            "attendance": "Asistencia",
+            "guestCount": "Número de asistentes",
+            "confirmButton": "Confirmar asistencia",
+            "notesLabel": "Un mensaje para Ivanna (opcional)",
+            "notesPlaceholder": "Escriba unas palabras para Ivanna…"
+        },
+        "confirmationMessage": "Respuesta de prueba completada. Esta demo no registra asistencia. La celebración ficticia es el sábado 16 de octubre de 2027.",
+        "responseMessages": {
+            "confirmed": {
+                "title": "Gracias por confirmar",
+                "subtitle": "Le espero el sábado 16 de octubre."
+            },
+            "declined": {
+                "title": "Gracias por avisarme",
+                "subtitle": "Lamento que no pueda acompañarme; le tendré presente en este día."
+            }
+        }
+    },
+    "gifts": {
+        "variant": "sealed-envelope",
+        "title": "Regalos",
+        "subtitle": "Su presencia es mi mejor regalo. Si además desea tener un detalle conmigo, esta es mi sugerencia:",
+        "items": [
+            {
+                "type": "cash",
+                "title": "Lluvia de sobres"
+            }
+        ]
+    },
+    "thankYou": {
+        "variant": "inked-letter",
+        "image": "thankYouPortrait",
+        "focalPoint": "50% 30%",
+        "message": "Gracias por ser parte de esta noche tan especial. Su compañía hará de mis XV años un recuerdo inolvidable.",
+        "closingName": "Ivanna Itzel",
+        "closingNameLeadWords": 1
+    },
+    "sharing": {
+        "ogImage": "ogShare",
+        "ogDescription": "Le invito a celebrar mis XV años el sábado 16 de octubre de 2027 en Morelia.",
+        "shareMessages": {
+            "invitation": "Hola, {{invitado}}: con mucho cariño le comparto la invitación a mis XV años.\n\n{{enlace}}\n\nEn ella encontrará los detalles y podrá confirmar su asistencia.",
+            "reminder": "Hola, {{invitado}}:\n\n{{hora_evento}}\n\n{{limite_confirmacion}}\n\n{{enlace}}"
+        }
+    }
+}

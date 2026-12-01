@@ -8,7 +8,7 @@ import {
 	jsonResponse,
 	readBoundedRequestText,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { parseClientEngagementBatch } from '@/lib/rsvp/engagement/event-contract';
 import { ingestClientEngagementBatch } from '@/lib/rsvp/engagement/engagement.service';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';

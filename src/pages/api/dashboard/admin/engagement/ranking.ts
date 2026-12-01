@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/server/http';
 import { getEngagementRanking } from '@/lib/rsvp/engagement/engagement-ranking.service';
 import { getHistoricalEstimates } from '@/lib/rsvp/engagement/engagement-historical.service';
 import { ApiError } from '@/lib/rsvp/core/errors';

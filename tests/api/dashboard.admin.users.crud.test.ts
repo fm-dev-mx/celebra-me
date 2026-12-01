@@ -2,10 +2,7 @@ import { GET as getUsers, POST as createUser } from '@/pages/api/dashboard/admin
 import { PATCH as updateUserRole } from '@/pages/api/dashboard/admin/users/[userId]/role';
 import { PATCH as updateUserMembership } from '@/pages/api/dashboard/admin/users/[userId]/memberships';
 import { PATCH as updateUserLoginAlias } from '@/pages/api/dashboard/admin/users/[userId]/login-alias';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import {
 	listAdminUsers,
 	changeUserRoleAdmin,
@@ -33,7 +30,7 @@ jest.mock('@/lib/rsvp/security/rate-limit-provider', () => ({
 	checkRateLimit: jest.fn().mockResolvedValue(true as never),
 }));
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 	requireAdminMutationAccess: jest.fn(),
 }));

@@ -1,5 +1,5 @@
 import type { InvitationDataAnswers, InvitationDataStatus } from '@/lib/invitation-data/form';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 export interface InvitationDataOrder {
 	id: string;

@@ -1,7 +1,7 @@
 jest.mock('@/lib/commercial/demo-inventory.server', () => ({
 	loadDemoInventory: jest.fn(async () => [{ slug: 'demo-xv-celestial-blue', eventType: 'xv' }]),
 }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/tracking/lead.repository', () => ({
 	findLeadByCode: jest.fn(),
 	upsertLead: jest.fn(),
@@ -10,7 +10,7 @@ jest.mock('@/lib/commercial/meta-capi/lead-stage-events', () => ({
 	enqueueMetaCrmLeadStageEvent: jest.fn(),
 	getMetaCrmLeadStageForFollowupAction: jest.fn(),
 }));
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadDemoInventory } from '@/lib/commercial/demo-inventory.server';
 import { findLeadByCode, upsertLead } from '@/lib/tracking/lead.repository';
 import {

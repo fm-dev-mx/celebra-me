@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-jest.mock('@/lib/rsvp/repositories/supabase', () => {
+jest.mock('@/lib/server/supabase', () => {
 	class SupabaseHttpError extends Error {
 		constructor(
 			public readonly status: number,
@@ -24,7 +24,7 @@ jest.mock('@/lib/intake/repositories/invitation.repository', () => ({
 	findInvitationById: jest.fn(),
 }));
 
-import { supabaseRestRequest, SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
 import {
 	createCommercialSalesOrder,

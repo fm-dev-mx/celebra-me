@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { requireHostSession } from '@/lib/rsvp/auth/auth';
-import { badRequest, csvResponse, errorResponse } from '@/lib/rsvp/core/http';
+import { badRequest, csvResponse, errorResponse } from '@/lib/server/http';
 import { sanitize, splitPhoneForExport } from '@/lib/rsvp/core/utils';
 import { listDashboardGuests } from '@/lib/rsvp/services/dashboard-guests.service';
 

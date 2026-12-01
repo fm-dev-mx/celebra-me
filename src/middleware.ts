@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { ApiError, isAuthRequestError } from '@/lib/rsvp/core/errors';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 import { PRIVATE_CACHE_CONTROL } from '@/lib/http/private-cache-path';
 import { authHtmlFailure } from '@/lib/server/middleware/auth-error-page';
 import { handleProtectedAuthRequest } from '@/lib/server/middleware/auth-session';

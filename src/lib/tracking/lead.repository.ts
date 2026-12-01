@@ -2,7 +2,7 @@ import { emptyToUndefined } from '@/lib/shared/data-utils';
 import { createHash } from 'node:crypto';
 import { findCommercialCustomerByReferralCode } from '@/lib/commercial/customer.repository';
 import { normalizeReferralCode } from '@/lib/commercial/referrals';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { MetaAttribution } from '@/lib/tracking/meta-attribution';
 
 export type LeadChannel = 'contact_form' | 'whatsapp' | 'manual';

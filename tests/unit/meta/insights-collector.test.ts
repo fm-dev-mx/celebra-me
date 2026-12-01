@@ -1,11 +1,11 @@
 /** @jest-environment node */
 import { runMetaInsightsCollector, normalizeAdAccountId } from '@/lib/meta/insights-collector';
-import { SupabaseHttpError, supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 import { getEnv } from '@/lib/server/env';
 
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn(() => '') }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
-	...jest.requireActual('@/lib/rsvp/repositories/supabase'),
+jest.mock('@/lib/server/supabase', () => ({
+	...jest.requireActual('@/lib/server/supabase'),
 	supabaseRestRequest: jest.fn(),
 }));
 

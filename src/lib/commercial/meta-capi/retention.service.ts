@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 /**
  * Meta conversion retention, run by the quarter-hour sweep. The rules live in the database

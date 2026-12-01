@@ -40,7 +40,7 @@ import { runMemoriesCleanup } from '@/lib/memories/server/cleanup.service';
 import { runMetaInsightsCollector } from '@/lib/meta/insights-collector';
 import { runMetaWeeklyReview } from '@/lib/meta/weekly-review.server';
 import { runPlatformUsageCollector } from '@/lib/platform/server/collector/run-collector';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { runEngagementMaintenance } from '@/lib/rsvp/engagement/engagement-maintenance.service';
 import { runMetaEstimatedLeadValueRecalculation } from '@/lib/commercial/meta-capi/estimated-lead-value';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';

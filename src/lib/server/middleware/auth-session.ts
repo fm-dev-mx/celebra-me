@@ -11,7 +11,7 @@ import type { AppUserRole } from '@/interfaces/auth/session.interface';
 import { verifyTrustedDevice } from '@/lib/rsvp/security/trusted-device';
 import { setCsrfToken } from '@/lib/rsvp/security/csrf';
 import { ApiError, isRejectedAuthCredential } from '@/lib/rsvp/core/errors';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 import { PRIVATE_CACHE_CONTROL } from '@/lib/http/private-cache-path';
 import { isDevMfaBypassEnabled } from '@/lib/server/dev-mfa-bypass';
 import { isLocalProcess } from '@/lib/server/deploy-identity';

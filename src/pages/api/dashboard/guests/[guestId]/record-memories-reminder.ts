@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { badRequest, errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { badRequest, errorResponse, jsonResponse } from '@/lib/server/http';
 import { sanitize } from '@/lib/rsvp/core/utils';
-import { requireDashboardMutationAccess } from '@/lib/rsvp/auth/authorization';
+import { requireDashboardMutationAccess } from '@/lib/server/authorization';
 import { recordGuestMemoriesReminderSent } from '@/lib/rsvp/services/dashboard-guests.service';
 import { requireDashboardRateLimit } from '@/lib/rsvp/core/dashboard-guests-lib';
 

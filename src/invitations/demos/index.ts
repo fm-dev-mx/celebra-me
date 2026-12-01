@@ -3,6 +3,7 @@ import type { DemoInvitationDocument } from '@/lib/invitation/demo-invitation';
 import xvCelestialBlue from './demo-xv-celestial-blue/invitation';
 import xvEnchantedRose from './demo-xv-enchanted-rose/invitation';
 import xvEditorial from './demo-xv-editorial/invitation';
+import xvJoyero from './demo-xv-joyero/invitation';
 import xvLanternGarden from './demo-xv-lantern-garden/invitation';
 import xvSerenata from './demo-xv-serenata/invitation';
 import bodaBrisa from './demo-brisa/invitation';
@@ -15,6 +16,7 @@ export const DEMO_INVITATIONS: readonly DemoInvitationDocument[] = [
 	xvCelestialBlue,
 	xvEnchantedRose,
 	xvEditorial,
+	xvJoyero,
 	xvLanternGarden,
 	xvSerenata,
 	bodaBrisa,

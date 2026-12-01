@@ -1,10 +1,10 @@
 import type { APIContext } from 'astro';
 import { readBuildIdentity } from '@/lib/environment';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { GET } from '@/pages/api/health';
 import { asHostedDeploy } from '@tests/helpers/deploy-identity';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 

@@ -22,7 +22,7 @@ import { mockAdminSecurityPass } from '../helpers/mock-admin-security';
 
 mockAdminSecurityPass();
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireDashboardSessionFromLocals: jest.fn().mockReturnValue({
 		userId: 'host-1',
 		email: 'host@test.com',

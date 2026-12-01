@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { getIp } from '@/lib/rsvp/core/http';
+import { getIp } from '@/lib/server/http';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import {
 	MEMORIES_APP_RATE_LIMITS,

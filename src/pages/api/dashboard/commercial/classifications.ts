@@ -1,13 +1,10 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const RecordTypeSchema = z.enum(['lead', 'customer', 'sales_order', 'meta_conversion_event']);
 const ClassificationMutationSchema = z.discriminatedUnion('action', [

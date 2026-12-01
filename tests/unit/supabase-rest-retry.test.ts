@@ -1,4 +1,4 @@
-import { SupabaseHttpError, supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 
 // ---------------------------------------------------------------------------
 // Mocks

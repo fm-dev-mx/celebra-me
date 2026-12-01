@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
@@ -17,7 +17,7 @@ import {
 	purgePlatformSnapshots,
 } from '@/lib/platform/server/collector/snapshot-store';
 import type { PlatformSnapshotRow } from '@/lib/platform/server/collector/types';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const ACCOUNT_ID = '0123456789abcdef0123456789abcdef';
 const CF_TOKEN = 'synthetic-analytics-token';

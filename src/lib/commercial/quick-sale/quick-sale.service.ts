@@ -3,7 +3,7 @@
  * optionally linked to an invitation. Server-only.
  */
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { supabaseRestRequest, SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
 import {
 	createCommercialSalesOrder,

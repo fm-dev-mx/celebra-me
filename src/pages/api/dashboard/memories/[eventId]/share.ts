@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
-import { requireDashboardMutationAccess } from '@/lib/rsvp/auth/authorization';
+import { requireDashboardMutationAccess } from '@/lib/server/authorization';
 import {
 	badRequest,
 	errorResponse,
 	jsonResponse,
 	parseJsonBody,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { requireOrganizerMemorySpace } from '@/lib/memories/server/organizer.service';
 import { memoriesRequestOrigin } from '@/lib/memories/server/public-origin';
 import { requireMemoriesRateLimit } from '@/lib/memories/server/rate-limit';

@@ -1,10 +1,7 @@
 import type { APIRoute } from 'astro';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import { errorResponse, jsonResponse, parseJsonBody, withPrivateCache } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, parseJsonBody, withPrivateCache } from '@/lib/server/http';
 import {
 	createMemorySpaceAdmin,
 	listMemorySpaceCandidatesAdmin,

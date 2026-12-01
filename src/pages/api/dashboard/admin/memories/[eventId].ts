@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { errorResponse, jsonResponse, parseJsonBody, withPrivateCache } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { errorResponse, jsonResponse, parseJsonBody, withPrivateCache } from '@/lib/server/http';
 import { updateMemorySpaceAdmin } from '@/lib/memories/server/admin.service';
 import { requireEventIdParam } from '@/lib/memories/server/route-guards';
 

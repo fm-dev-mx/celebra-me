@@ -8,7 +8,7 @@ import {
 	updateEventService,
 } from '@/lib/rsvp/repositories/event.repository';
 import { listMembershipsForHost } from '@/lib/rsvp/repositories/role-membership.repository';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import type { DashboardEventListDebug } from '@/interfaces/dashboard/admin.interface';
 import type { EventRecord } from '@/interfaces/rsvp/domain.interface';
 import { ApiError } from '@/lib/rsvp/core/errors';

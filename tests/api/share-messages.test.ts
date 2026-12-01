@@ -1,10 +1,10 @@
 import { POST } from '@/pages/api/dashboard/guests/share-messages';
-import { requireDashboardSessionFromLocals } from '@/lib/rsvp/auth/authorization';
+import { requireDashboardSessionFromLocals } from '@/lib/server/authorization';
 import { updateShareMessages } from '@/lib/rsvp/services/dashboard-guests.service';
 import { requireDashboardRateLimit } from '@/lib/rsvp/core/dashboard-guests-lib';
 import { createMockRequest } from '../helpers/api-mocks';
 
-jest.mock('@/lib/rsvp/auth/authorization', () => {
+jest.mock('@/lib/server/authorization', () => {
 	const resolveSession = jest.fn();
 	return {
 		requireDashboardSessionFromLocals: resolveSession,

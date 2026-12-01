@@ -1,17 +1,17 @@
 import type { APIContext } from 'astro';
 import { PATCH as updateEvent } from '@/pages/api/dashboard/admin/events/[eventId]';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { SupabaseHttpError, supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 import type { EventRow } from '@/lib/rsvp/repositories/shared/rows';
 import { UpdateEventSchema } from '@/lib/schemas';
 import { createMockRequest } from '../helpers/api-mocks';
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 }));
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
-	...jest.requireActual('@/lib/rsvp/repositories/supabase'),
+jest.mock('@/lib/server/supabase', () => ({
+	...jest.requireActual('@/lib/server/supabase'),
 	supabaseRestRequest: jest.fn(),
 }));
 

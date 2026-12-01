@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { InvitationMutationCommandContext } from '@/lib/intake/mutations/command-context';
 
 export interface AtomicEditorMutationResult {

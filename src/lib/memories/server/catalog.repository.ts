@@ -3,7 +3,7 @@
  * and embed names. Secrets (token and recovery hashes) travel in RPC bodies.
  */
 
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type {
 	MemoriesMediaActor,
 	MemoriesMediaKind,

@@ -11,7 +11,7 @@ import { mockAdminSecurityPass } from '../helpers/mock-admin-security';
 // Mock security functions
 mockAdminSecurityPass();
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireDashboardMutationAccess: jest.fn().mockResolvedValue({
 		userId: 'host-1',
 		email: 'host@test.com',

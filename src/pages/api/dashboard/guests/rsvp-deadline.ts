@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { badRequest, errorResponse, jsonResponse, parseJsonBody } from '@/lib/rsvp/core/http';
-import { requireDashboardMutationAccess } from '@/lib/rsvp/auth/authorization';
+import { badRequest, errorResponse, jsonResponse, parseJsonBody } from '@/lib/server/http';
+import { requireDashboardMutationAccess } from '@/lib/server/authorization';
 import { requireDashboardRateLimit } from '@/lib/rsvp/core/dashboard-guests-lib';
 import { getEventAccessOrThrow } from '@/lib/rsvp/services/shared/dashboard-guest-context';
 import { updateRsvpDeadline } from '@/lib/rsvp/services/rsvp-deadline.service';

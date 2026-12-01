@@ -1,9 +1,9 @@
 /**
  * @jest-environment node
  */
-import { errorResponse, parseJsonBody, readBoundedRequestBytes } from '@/lib/rsvp/core/http';
+import { errorResponse, parseJsonBody, readBoundedRequestBytes } from '@/lib/server/http';
 import { ApiError, isApiError } from '@/lib/rsvp/core/errors';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 
 describe('errorResponse — stack trace / secret exposure regression (CodeQL: Information exposure)', () => {
 	it('never leaks error.message for a non-ApiError Error instance containing a stack trace', async () => {

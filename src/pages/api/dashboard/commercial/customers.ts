@@ -10,12 +10,9 @@ import {
 import { buildMetaCustomerListCsv } from '@/lib/commercial/referrals';
 import { normalizeCommercialPhone, normalizeCommercialEmail } from '@/lib/commercial/phone';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond, validateQueryOrRespond } from '@/lib/rsvp/core/validation';
 
 const CreateCommercialCustomerSchema = z.object({

@@ -9,7 +9,7 @@ import {
 	listEngagementHistoricalEstimatesRpc,
 	type HistoricalEstimateRow,
 } from '@/lib/rsvp/repositories/engagement.repository';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { EVENT_TYPES } from '@/lib/theme/theme-contract';
 import type {
 	HistoricalEstimateInvitation,

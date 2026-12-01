@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 jest.mock('@/lib/tracking/lead-code', () => ({
@@ -14,7 +14,7 @@ import {
 	updateLeadStage,
 } from '@/lib/commercial/lead-record.service';
 import { enqueueMetaCrmLeadSalesStageEvents } from '@/lib/commercial/meta-capi/lead-stage-events';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const mockEnqueueStageEvents = jest.mocked(enqueueMetaCrmLeadSalesStageEvents);
 const mockRestRequest = supabaseRestRequest as jest.MockedFunction<typeof supabaseRestRequest>;

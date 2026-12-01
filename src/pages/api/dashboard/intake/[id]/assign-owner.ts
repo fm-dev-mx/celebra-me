@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { assignInvitationOwnerService } from '@/lib/intake/services/invitation.service';
 import { safeErr } from '@/lib/server/safe-error';

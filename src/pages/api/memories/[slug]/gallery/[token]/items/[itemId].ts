@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 import { getMediaObjectForRetrieval } from '@/lib/memories/server/guest-media.service';
 import { requireMemoriesRateLimit } from '@/lib/memories/server/rate-limit';
 import { requireItemId } from '@/lib/memories/server/route-guards';

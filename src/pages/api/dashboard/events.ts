@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { getSessionDebugSnapshotFromRequest } from '@/lib/rsvp/auth/auth';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { listHostEvents, listHostEventsWithDebug } from '@/lib/rsvp/services/event-admin.service';
 import { toDashboardEventItem } from '@/lib/rsvp/services/shared/dashboard-event-item';
 import type { DashboardEventListResponse } from '@/interfaces/dashboard/admin.interface';

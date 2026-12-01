@@ -26,7 +26,7 @@ import type {
 	PlatformWindow,
 } from '@/lib/platform/contract/types';
 import { readHostedDeployEnvironment } from '@/lib/server/deploy-identity';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { PlatformSnapshotProvider } from './collector/types';
 import { PLATFORM_ENV } from './config';
 import { readProfileVar } from './env-profiles';

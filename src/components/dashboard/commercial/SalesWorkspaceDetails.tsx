@@ -3,7 +3,7 @@ import CrmTimeline from '@/components/dashboard/commercial/CrmTimeline';
 import type { CrmTimelineEntry } from '@/lib/commercial/crm-timeline.service';
 
 import type { SalesOrder } from '@/components/dashboard/commercial/CustomerOrdersBox';
-import type { Customer, LeadCandidate } from '@/components/dashboard/commercial/LeadCandidatesList';
+import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 import { getUsableWhatsAppE164 } from '@/lib/commercial/phone';
 import { labelLeadChannel, labelLeadStatus } from '@/lib/tracking/commercial-dashboard';
 import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';

@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { Invitation, InvitationStatus } from '@/lib/intake/types';
 import type { WorkStatus } from '@/lib/intake/workflow';
 
