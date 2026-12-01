@@ -41,7 +41,7 @@ import {
 	markQuickSaleAsTest,
 	registerQuickSale,
 	saleDateToTimestamp,
-	todayInMexicoCity,
+	todayInCommercialZone,
 	updateQuickSale,
 	type RegisterQuickSaleInput,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
@@ -108,14 +108,14 @@ beforeEach(() => {
 });
 
 describe('saleDateToTimestamp', () => {
-	it('refuses a day after today in Mexico City', () => {
-		const now = new Date('2026-11-29T05:00:00.000Z'); // 28 Nov, 23:00 in Mexico City
-		expect(todayInMexicoCity(now)).toBe('2026-11-28');
+	it('refuses a day after today in business time (UTC-7)', () => {
+		const now = new Date('2026-11-29T06:30:00.000Z'); // 28 Nov, 23:30 in business time
+		expect(todayInCommercialZone(now)).toBe('2026-11-28');
 		expect(() => saleDateToTimestamp('2026-11-29', now)).toThrow(ApiError);
 	});
 
 	it('never places today later than now', () => {
-		const now = new Date('2026-11-29T08:00:00.000Z'); // 29 Nov, 02:00 in Mexico City
+		const now = new Date('2026-11-29T08:00:00.000Z'); // 29 Nov, 01:00 in business time
 		expect(saleDateToTimestamp('2026-11-29', now)).toBe('2026-11-29T08:00:00.000Z');
 		expect(saleDateToTimestamp('2026-11-28', now)).toBe('2026-11-28T12:00:00.000Z');
 	});

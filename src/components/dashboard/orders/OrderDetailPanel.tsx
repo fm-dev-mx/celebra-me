@@ -3,6 +3,7 @@ import { dashboardApi } from '@/lib/dashboard/api-client';
 import type { SalesOrder, SalesOrderPayment } from '@/lib/commercial/orders.repository';
 import type { OrderStageProgress } from '@/lib/commercial/order-stages';
 import { formatMxn as money, todayInDashboardZone as today } from '@/lib/shared/dashboard-format';
+import { COMMERCIAL_TIME_ZONE, commercialNoon } from '@/lib/tracking/commercial-period';
 
 interface OrderDetail {
 	order: SalesOrder;
@@ -13,7 +14,7 @@ interface OrderDetail {
 const API = '/api/dashboard/commercial/orders';
 const dayLabel = (iso: string) =>
 	new Date(iso).toLocaleDateString('es-MX', {
-		timeZone: 'America/Mazatlan',
+		timeZone: COMMERCIAL_TIME_ZONE,
 		dateStyle: 'medium',
 	});
 const PAYMENT_LABELS = { deposit: 'Anticipo', installment: 'Abono', settlement: 'Liquidación' };
@@ -99,7 +100,7 @@ export default function OrderDetailPanel({
 			attempt.current = {
 				key: crypto.randomUUID(),
 				amount: value,
-				paidAt: new Date(`${paidOn}T12:00:00-07:00`).toISOString(),
+				paidAt: commercialNoon(paidOn),
 			};
 		setBusy(true);
 		setError('');

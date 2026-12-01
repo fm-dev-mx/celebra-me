@@ -3,16 +3,14 @@ import type {
 	CommercialHealthCheck,
 	HealthSeverity,
 } from '@/lib/tracking/commercial-dashboard';
+import { formatDateTime } from '@/lib/tracking/commercial-period';
 
 function count(value: number): string {
 	return new Intl.NumberFormat('es-MX').format(value);
 }
 
 function dateTime(value: string | null): string {
-	if (!value) return 'Sin datos';
-	return new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(
-		new Date(value),
-	);
+	return value ? formatDateTime(value) : 'Sin datos';
 }
 
 export function buildCapiHealthChecks(

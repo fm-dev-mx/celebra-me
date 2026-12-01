@@ -1,6 +1,6 @@
-const MXN_FORMATTER = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
-export const DASHBOARD_TIME_ZONE = 'America/Mazatlan';
+const MXN_FORMATTER = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 export function formatMxn(value: number): string {
 	return MXN_FORMATTER.format(value);
@@ -8,5 +8,5 @@ export function formatMxn(value: number): string {
 
 /** Today's date as `YYYY-MM-DD` in the dashboard time zone. */
 export function todayInDashboardZone(): string {
-	return new Date().toLocaleDateString('en-CA', { timeZone: DASHBOARD_TIME_ZONE });
+	return new Date().toLocaleDateString('en-CA', { timeZone: COMMERCIAL_TIME_ZONE });
 }

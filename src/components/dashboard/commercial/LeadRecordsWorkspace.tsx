@@ -18,10 +18,11 @@ import {
 	labelCommercialEventType,
 } from '@/lib/tracking/commercial-presentation';
 import { formatMxn as money } from '@/lib/shared/dashboard-format';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 const API = '/api/dashboard/commercial';
 const dateTime = new Intl.DateTimeFormat('es-MX', {
-	timeZone: 'America/Mazatlan',
+	timeZone: COMMERCIAL_TIME_ZONE,
 	day: 'numeric',
 	month: 'short',
 	hour: '2-digit',
