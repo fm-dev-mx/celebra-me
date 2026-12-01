@@ -36,6 +36,7 @@ import { ApiError } from '@/lib/rsvp/core/errors';
 import {
 	addQuickSalePayment,
 	cancelQuickSale,
+	correctQuickSalePrice,
 	listInvitationsForSale,
 	listQuickSales,
 	markQuickSaleAsTest,
@@ -230,6 +231,37 @@ describe('registerQuickSale', () => {
 		expect(mockCustomer).toHaveBeenCalledWith(expect.objectContaining({ isPastClient: true }));
 	});
 
+	it('registers a past sale as cancelled with no payment', async () => {
+		rest.mockResolvedValueOnce({ skippedEvents: 0 } as never);
+		await registerQuickSale(
+			baseInput({ isRetroactive: true, amountPaid: 0, cancelReason: ' Nunca pagó ' }),
+			context,
+		);
+		expect(mockDeposit).not.toHaveBeenCalled();
+		expect(rest).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathWithQuery: 'rpc/cancel_commercial_sales_order',
+				body: expect.objectContaining({
+					p_order_id: ORDER_ID,
+					p_reason: 'Nunca pagó',
+					p_refunded_amount: 0,
+				}),
+			}),
+		);
+	});
+
+	it.each([
+		['a sale that is not past', { isRetroactive: false, amountPaid: 0 }],
+		['a cancelled sale with a payment', { isRetroactive: true, amountPaid: 500 }],
+		['a reason too short', { isRetroactive: true, amountPaid: 0, cancelReason: 'x' }],
+	])('refuses to register %s as cancelled', async (_label, overrides) => {
+		await expectApiError(
+			registerQuickSale(baseInput({ cancelReason: 'Nunca pagó', ...overrides }), context),
+			400,
+		);
+		expect(mockCreateOrder).not.toHaveBeenCalled();
+	});
+
 	it('reuses the existing customer when creation reports a conflict', async () => {
 		mockCustomer.mockResolvedValue({
 			outcome: 'conflict',
@@ -377,9 +409,45 @@ describe('updateQuickSale', () => {
 		expect(lastPatchBody()).toMatchObject({ invitation_id: INV_ID });
 	});
 
-	it('refuses a price change on a paid sale', async () => {
+	it('refuses a price change on a paid sale and points to the price correction', async () => {
 		rest.mockResolvedValueOnce([editableRow({ amount_paid: 500 })] as never);
-		await expectApiError(updateQuickSale(ORDER_ID, { chargedAmount: 1400 }), 409);
+		const promise = updateQuickSale(ORDER_ID, { chargedAmount: 1400 });
+		await expectApiError(promise, 409);
+		await expect(promise).rejects.toThrow('Corregir precio');
+	});
+
+	it('renames the client through the audited function without patching the order', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never);
+		rest.mockResolvedValueOnce(null as never);
+		await updateQuickSale(ORDER_ID, { customerName: 'María Almaguer' }, context);
+		expect(rest).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathWithQuery: 'rpc/rename_commercial_sales_order_customer',
+				body: {
+					p_order_id: ORDER_ID,
+					p_actor_id: 'admin-id',
+					p_display_name: 'María Almaguer',
+				},
+			}),
+		);
+		expect(rest.mock.calls.some(([arg]) => arg.method === 'PATCH')).toBe(false);
+	});
+
+	it('renames the client of a cancelled sale', async () => {
+		rest.mockResolvedValueOnce([editableRow({ status: 'cancelled' })] as never);
+		rest.mockResolvedValueOnce(null as never);
+		await expect(
+			updateQuickSale(ORDER_ID, { customerName: 'Antonio Vázquez' }, context),
+		).resolves.toBeUndefined();
+	});
+
+	it('does not rename when a cancelled sale also gets another change', async () => {
+		rest.mockResolvedValueOnce([editableRow({ status: 'cancelled' })] as never);
+		await expectApiError(
+			updateQuickSale(ORDER_ID, { customerName: 'Ana', saleSource: 'organic' }, context),
+			409,
+		);
+		expect(rest).toHaveBeenCalledTimes(1);
 	});
 
 	it('settles a partly paid past sale whose price drops to what was paid', async () => {
@@ -442,6 +510,90 @@ describe('updateQuickSale', () => {
 	it('answers 404 when the sale does not exist', async () => {
 		rest.mockResolvedValueOnce([] as never);
 		await expectApiError(updateQuickSale(ORDER_ID, { saleSource: 'organic' }), 404);
+	});
+});
+
+describe('correctQuickSalePrice', () => {
+	it('lowers the price through the audited function with the new discount', async () => {
+		rest.mockResolvedValueOnce([editableRow({ status: 'paid', amount_paid: 1199 })] as never);
+		rest.mockResolvedValueOnce({ updatedEvents: 1 } as never);
+		const result = await correctQuickSalePrice(
+			ORDER_ID,
+			{ newTotal: 899, reason: 'Precio acordado', courtesy: false },
+			context,
+		);
+		expect(result).toEqual({ updatedEvents: 1 });
+		expect(rest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				pathWithQuery: 'rpc/correct_commercial_sales_order_price',
+				body: expect.objectContaining({
+					p_order_id: ORDER_ID,
+					p_actor_id: 'admin-id',
+					p_new_total: 899,
+					p_reason: 'Precio acordado',
+					p_courtesy: false,
+				}),
+			}),
+		);
+	});
+
+	it('makes a courtesy at zero with no discount', async () => {
+		rest.mockResolvedValueOnce([editableRow({ status: 'paid', amount_paid: 899 })] as never);
+		rest.mockResolvedValueOnce(null as never);
+		await expect(
+			correctQuickSalePrice(
+				ORDER_ID,
+				{ newTotal: 450, reason: 'Cortesía', courtesy: true },
+				context,
+			),
+		).resolves.toEqual({ updatedEvents: 0 });
+		expect(rest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({
+					p_new_total: 0,
+					p_new_discount: 0,
+					p_courtesy: true,
+				}),
+			}),
+		);
+	});
+
+	it('refuses a cancelled sale', async () => {
+		rest.mockResolvedValueOnce([editableRow({ status: 'cancelled' })] as never);
+		await expectApiError(
+			correctQuickSalePrice(
+				ORDER_ID,
+				{ newTotal: 500, reason: 'Error', courtesy: false },
+				context,
+			),
+			409,
+		);
+	});
+
+	it('refuses a zero price that is not a courtesy', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never);
+		await expectApiError(
+			correctQuickSalePrice(
+				ORDER_ID,
+				{ newTotal: 0, reason: 'Error', courtesy: false },
+				context,
+			),
+			400,
+		);
+	});
+
+	it('maps a database refusal to 400 with its message', async () => {
+		rest.mockResolvedValueOnce([editableRow()] as never);
+		rest.mockRejectedValueOnce(
+			new SupabaseHttpError(400, JSON.stringify({ message: 'Only lowers' }), '22023'),
+		);
+		const promise = correctQuickSalePrice(
+			ORDER_ID,
+			{ newTotal: 1400, reason: 'Error', courtesy: false },
+			context,
+		);
+		await expectApiError(promise, 400);
+		await expect(promise).rejects.toThrow('Only lowers');
 	});
 });
 

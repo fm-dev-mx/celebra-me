@@ -24,6 +24,7 @@ export interface QuickSaleEdit {
 	invitationId?: string | null;
 	packageId?: string;
 	chargedAmount?: number;
+	customerName?: string;
 }
 
 export { OrdersMutationError as QuickSaleMutationError };
@@ -54,6 +55,7 @@ export async function editQuickSale(orderId: string, changes: QuickSaleEdit): Pr
 export type QuickSaleAction =
 	| { action: 'cancel'; reason: string; refundedAmount: number }
 	| { action: 'mark-test'; reason: string }
+	| { action: 'correct-price'; newTotal: number; reason: string; courtesy: boolean }
 	| { action: 'payment'; amount: number; paidAt: string; idempotencyKey: string };
 
 export function runQuickSaleAction(orderId: string, body: QuickSaleAction): Promise<unknown> {

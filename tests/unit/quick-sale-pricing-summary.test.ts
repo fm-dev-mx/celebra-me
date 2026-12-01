@@ -145,6 +145,14 @@ describe('buildSalesSummary', () => {
 		});
 	});
 
+	it('counts a courtesy as a sale without letting it lower the average ticket', () => {
+		const [month] = buildSalesSummary([
+			sale({ totalAmount: 899, amountPaid: 899 }),
+			sale({ id: 'b', totalAmount: 0, amountPaid: 0, isCourtesy: true }),
+		]).months;
+		expect(month).toMatchObject({ count: 2, revenue: 899, averageTicket: 899 });
+	});
+
 	it('has no average ticket when no sale has a price', () => {
 		const [month] = buildSalesSummary([sale({ totalAmount: 0, amountPaid: 0 })]).months;
 		expect(month?.averageTicket).toBeNull();

@@ -13,6 +13,7 @@ jest.mock('@/lib/commercial/quick-sale/quick-sale.service', () => ({
 	registerQuickSale: jest.fn(),
 	addQuickSalePayment: jest.fn(),
 	cancelQuickSale: jest.fn(),
+	correctQuickSalePrice: jest.fn(),
 	markQuickSaleAsTest: jest.fn(),
 	updateQuickSale: jest.fn(),
 }));
@@ -21,6 +22,7 @@ import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/ser
 import {
 	addQuickSalePayment,
 	cancelQuickSale,
+	correctQuickSalePrice,
 	getSalesSummary,
 	listInvitationsForSale,
 	listQuickSales,
@@ -147,6 +149,35 @@ describe('POST /quick-sales', () => {
 		expect(registerQuickSale).not.toHaveBeenCalled();
 	});
 
+	it('passes the cancellation reason of a past cancelled sale', async () => {
+		jest.mocked(registerQuickSale).mockResolvedValue({
+			orderId: ORDER_ID,
+			orderNumber: 'CM-2',
+		});
+		const response = await POST(
+			createApiContext(
+				createMockRequest({
+					...validSale,
+					amountPaid: 0,
+					isRetroactive: true,
+					cancelReason: 'Nunca pagó',
+				}),
+			) as never,
+		);
+		expect(response.status).toBe(201);
+		expect(registerQuickSale).toHaveBeenCalledWith(
+			expect.objectContaining({ isRetroactive: true, cancelReason: 'Nunca pagó' }),
+			expect.anything(),
+		);
+	});
+
+	it('rejects a too-short cancellation reason', async () => {
+		const response = await POST(
+			createApiContext(createMockRequest({ ...validSale, cancelReason: 'x' })) as never,
+		);
+		expect(response.status).toBe(400);
+	});
+
 	it('maps a service conflict to 409', async () => {
 		jest.mocked(registerQuickSale).mockRejectedValue(
 			new ApiError(409, 'conflict', 'Esta invitación ya tiene la venta CM-9.'),
@@ -176,23 +207,40 @@ describe('PATCH /quick-sales/[orderId]', () => {
 		jest.mocked(updateQuickSale).mockResolvedValue(undefined);
 		const response = await PATCH(actionContext({ chargedAmount: 1500, saleSource: 'organic' }));
 		expect(response.status).toBe(200);
-		expect(updateQuickSale).toHaveBeenCalledWith(ORDER_ID, {
-			chargedAmount: 1500,
-			saleSource: 'organic',
-		});
+		expect(updateQuickSale).toHaveBeenCalledWith(
+			ORDER_ID,
+			{ chargedAmount: 1500, saleSource: 'organic' },
+			{ actorId: 'admin-id' },
+		);
+	});
+
+	it('passes a client rename with the acting admin', async () => {
+		jest.mocked(updateQuickSale).mockResolvedValue(undefined);
+		const response = await PATCH(actionContext({ customerName: '  María Almaguer ' }));
+		expect(response.status).toBe(200);
+		expect(updateQuickSale).toHaveBeenCalledWith(
+			ORDER_ID,
+			{ customerName: 'María Almaguer' },
+			{ actorId: 'admin-id' },
+		);
 	});
 
 	it('accepts null to unlink the invitation', async () => {
 		jest.mocked(updateQuickSale).mockResolvedValue(undefined);
 		const response = await PATCH(actionContext({ invitationId: null }));
 		expect(response.status).toBe(200);
-		expect(updateQuickSale).toHaveBeenCalledWith(ORDER_ID, { invitationId: null });
+		expect(updateQuickSale).toHaveBeenCalledWith(
+			ORDER_ID,
+			{ invitationId: null },
+			{ actorId: 'admin-id' },
+		);
 	});
 
 	it.each([
 		['an empty body', {}, ORDER_ID],
 		['a negative price', { chargedAmount: -1 }, ORDER_ID],
 		['an unknown origin', { saleSource: 'tv' }, ORDER_ID],
+		['a one-letter client name', { customerName: 'A' }, ORDER_ID],
 		['an invalid order id', { chargedAmount: 10 }, 'not-a-uuid'],
 	])('rejects %s', async (_label, body, orderId) => {
 		const response = await PATCH(actionContext(body, orderId));
@@ -238,6 +286,50 @@ describe('POST /quick-sales/[orderId]', () => {
 			{ reason: 'Duplicate', refundedAmount: 0 },
 			context,
 		);
+	});
+
+	it('corrects the price with a reason', async () => {
+		jest.mocked(correctQuickSalePrice).mockResolvedValue({
+			oldTotal: 1199,
+			newTotal: 899,
+		} as never);
+		const response = await postAction(
+			actionContext({ action: 'correct-price', newTotal: 899, reason: 'Precio acordado' }),
+		);
+		expect(response.status).toBe(200);
+		expect(correctQuickSalePrice).toHaveBeenCalledWith(
+			ORDER_ID,
+			{ newTotal: 899, reason: 'Precio acordado', courtesy: false },
+			context,
+		);
+	});
+
+	it('makes a sale a courtesy at zero', async () => {
+		jest.mocked(correctQuickSalePrice).mockResolvedValue({
+			oldTotal: 899,
+			newTotal: 0,
+		} as never);
+		await postAction(
+			actionContext({
+				action: 'correct-price',
+				newTotal: 0,
+				reason: 'Cortesía',
+				courtesy: true,
+			}),
+		);
+		expect(correctQuickSalePrice).toHaveBeenCalledWith(
+			ORDER_ID,
+			{ newTotal: 0, reason: 'Cortesía', courtesy: true },
+			context,
+		);
+	});
+
+	it('rejects a negative corrected price', async () => {
+		const response = await postAction(
+			actionContext({ action: 'correct-price', newTotal: -1, reason: 'Error' }),
+		);
+		expect(response.status).toBe(400);
+		expect(correctQuickSalePrice).not.toHaveBeenCalled();
 	});
 
 	it('marks a sale as a test', async () => {
