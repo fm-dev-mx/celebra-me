@@ -17,7 +17,7 @@ import {
 	updateSingle,
 } from '@/lib/rsvp/repositories/shared/operations';
 import { normalizeOptionalPhonePair } from '@/lib/rsvp/core/utils';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const TABLE = 'guest_invitations';
 const ACTIVE_GUEST_FILTER = 'deleted_at=is.null';

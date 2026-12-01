@@ -5,7 +5,7 @@
 
 import { z } from 'zod';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import {
 	findEventByIdService,
 	listAllEventsService,

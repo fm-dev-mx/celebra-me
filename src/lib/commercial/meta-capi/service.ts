@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { findTestQaClassification } from './test-qa-guard';
 import { ORDER_SETTLED_EVENT_NAME } from '@/lib/commercial/meta-capi/order-settled';
 import { isProductionDeployment } from '@/lib/server/deploy-identity';

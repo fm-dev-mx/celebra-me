@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 /** Complete keyset reads, independent of a provider's default row cap. Fail closed on overflow. */
 export async function loadCommercialRows<T extends { id: string }>(query: string): Promise<T[]> {

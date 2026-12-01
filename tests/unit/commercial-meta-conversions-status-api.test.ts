@@ -1,13 +1,13 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { GET } from '@/pages/api/dashboard/commercial/meta-conversions/status';
 import { createApiContext } from '../helpers/api-mocks';

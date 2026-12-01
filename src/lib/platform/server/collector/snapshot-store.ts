@@ -4,7 +4,7 @@
  * service role reads the database size.
  */
 
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { PlatformSnapshotRow } from './types';
 
 const TABLE = 'platform_usage_snapshots';

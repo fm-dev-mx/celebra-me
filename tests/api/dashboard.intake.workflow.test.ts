@@ -1,10 +1,10 @@
 import { createMockRequest } from '../helpers/api-mocks';
-jest.mock('@/lib/rsvp/auth/authorization', () => ({ requireAdminMutationAccess: jest.fn() }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/authorization', () => ({ requireAdminMutationAccess: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 import { PATCH } from '@/pages/api/dashboard/intake/[id]/workflow';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const auth = jest.mocked(requireAdminMutationAccess);
 const db = jest.mocked(supabaseRestRequest);

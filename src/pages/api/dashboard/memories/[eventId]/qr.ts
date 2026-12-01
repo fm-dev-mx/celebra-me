@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { requireDashboardSessionFromLocals } from '@/lib/rsvp/auth/authorization';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { requireDashboardSessionFromLocals } from '@/lib/server/authorization';
+import { errorResponse } from '@/lib/server/http';
 import { requireOrganizerMemorySpace } from '@/lib/memories/server/organizer.service';
 import { memoriesRequestOrigin } from '@/lib/memories/server/public-origin';
 import { buildMemoriesQrDownloadResponse } from '@/lib/memories/server/qr-download';

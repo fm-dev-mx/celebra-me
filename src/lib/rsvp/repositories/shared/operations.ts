@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 export interface RequestOptions {
 	authToken?: string;

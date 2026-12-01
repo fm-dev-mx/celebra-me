@@ -6,7 +6,7 @@ import {
 	updateInvitationConditionally,
 	assignInvitationOwner,
 } from '@/lib/intake/repositories/invitation.repository';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { listInvitationAccessRecords } from '@/lib/invitation/access/invitation-access.repository';
 import {
 	resolveInvitationSchedule,

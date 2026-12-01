@@ -4,11 +4,8 @@ import {
 	getCommercialOrderDetail,
 	updateCommercialOrderEventDate,
 } from '@/lib/commercial/orders.service';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse, withPrivateCache } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 
 const EventDateSchema = z.object({ eventDate: z.iso.date().nullable() });

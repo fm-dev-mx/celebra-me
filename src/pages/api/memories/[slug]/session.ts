@@ -5,7 +5,7 @@ import {
 	jsonResponse,
 	parseJsonBody,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { parseCookieHeader } from '@/lib/rsvp/core/utils';
 import { buildMemoriesSessionCookieName } from '@/lib/memories/contract/private-request';
 import {

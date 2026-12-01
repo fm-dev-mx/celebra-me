@@ -5,11 +5,8 @@ import {
 	issueInvitationDataLink,
 	markInvitationDataAsReviewed,
 } from '@/lib/invitation-data/service';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 
 const ActionSchema = z.object({

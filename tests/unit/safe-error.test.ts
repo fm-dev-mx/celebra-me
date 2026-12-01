@@ -1,6 +1,6 @@
 import { safeErr } from '@/lib/server/safe-error';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 
 // Fictional values only.
 const PHONE = '+52 55 0000 0000';
@@ -74,7 +74,7 @@ describe('safeErr', () => {
 		const error = new Error(
 			`Supabase response parse error (200 GET /rest/v1/guests?phone=eq.${PHONE}&email=eq.${EMAIL}): invalid JSON body`,
 		);
-		error.stack = `Error: ${error.message}\n    at supabaseRestRequest (/app/src/lib/rsvp/repositories/supabase.ts:175:11)`;
+		error.stack = `Error: ${error.message}\n    at supabaseRestRequest (/app/src/lib/server/supabase.ts:175:11)`;
 		const result = safeErr(error);
 
 		expect(result).toEqual({

@@ -6,7 +6,7 @@ import {
 	getInvitationEditorContext,
 	restoreInvitationEditorSection,
 } from '@/lib/intake/services/invitation-editor.service';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 
 const RestoreSectionSchema = z.object({

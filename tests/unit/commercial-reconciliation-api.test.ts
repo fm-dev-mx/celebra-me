@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 
@@ -10,7 +10,7 @@ jest.mock('@/lib/commercial/reconciliation.service', () => ({
 	findCommercialIdentityCandidates: jest.fn(),
 }));
 
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { findCommercialIdentityCandidates } from '@/lib/commercial/reconciliation.service';
 import { GET } from '@/pages/api/dashboard/commercial/reconciliation';

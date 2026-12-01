@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 	requireAdminStrongSession: jest.fn(),
 }));
@@ -11,10 +11,7 @@ jest.mock('@/lib/commercial/orders.service', () => ({
 	updateCommercialOrderEventDate: jest.fn(),
 }));
 
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import {
 	getCommercialOrderDetail,
 	registerCommercialOrderPayment,

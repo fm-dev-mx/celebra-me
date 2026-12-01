@@ -1,12 +1,12 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { loadCrmTimeline } from '@/lib/commercial/crm-timeline.service';
 import { loadQuoteReminderTimeline } from '@/lib/commercial/quote-reminders.service';
 import { GET } from '@/pages/api/dashboard/commercial/timeline';
 import { createMockRequest } from '../helpers/api-mocks';
 jest.mock('@/lib/rsvp/security/admin-rate-limit', () => ({ requireAdminRateLimit: jest.fn() }));
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 

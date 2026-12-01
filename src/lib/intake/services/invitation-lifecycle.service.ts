@@ -1,7 +1,7 @@
 import type { InvitationMutationCommandContext } from '@/lib/intake/mutations/command-context';
 import { recordInvitationMutationOutcome } from '@/lib/intake/services/mutation-operation.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 export type InvitationLifecycleAction = 'archive' | 'restore' | 'permanent_delete';
 

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 import { ApiError, isAuthRequestError } from '@/lib/rsvp/core/errors';
 import { requireSessionContext } from '@/lib/rsvp/auth/auth';
 import {

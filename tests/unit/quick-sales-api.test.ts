@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 jest.mock('@/lib/rsvp/security/admin-rate-limit', () => ({ requireAdminRateLimit: jest.fn() }));
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 	requireAdminStrongSession: jest.fn(),
 }));
@@ -17,10 +17,7 @@ jest.mock('@/lib/commercial/quick-sale/quick-sale.service', () => ({
 	updateQuickSale: jest.fn(),
 }));
 
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import {
 	addQuickSalePayment,
 	cancelQuickSale,

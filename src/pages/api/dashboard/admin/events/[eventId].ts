@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
-import { badRequest, errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { badRequest, errorResponse, jsonResponse } from '@/lib/server/http';
 import { updateEventAdmin } from '@/lib/rsvp/services/event-admin.service';
 import { UpdateEventSchema, UuidSchema } from '@/lib/schemas';
 

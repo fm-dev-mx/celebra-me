@@ -2,7 +2,7 @@ import {
 	requireDashboardSessionFromLocals,
 	requireAdminDashboardSessionFromLocals,
 	requireAdminStrongDashboardSessionFromLocals,
-} from '@/lib/rsvp/auth/authorization';
+} from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import type { SessionContext } from '@/lib/rsvp/auth/auth';
 

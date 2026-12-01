@@ -5,7 +5,7 @@ import {
 	isPrivateNoStorePath,
 	withPrivateNoStore,
 } from '@/lib/http/private-cache-path';
-import { jsonResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { jsonResponse, withPrivateCache } from '@/lib/server/http';
 
 describe('private cache contract', () => {
 	it('marks identity-dependent dashboard and auth paths', () => {

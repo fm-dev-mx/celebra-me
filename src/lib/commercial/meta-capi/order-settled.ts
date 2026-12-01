@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 // Sent once per order when it is fully paid (the deposit covers the total, or the last payment
 // settles the balance). The Purchase already carried the total at the deposit, so this custom

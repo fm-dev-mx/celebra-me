@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { jsonResponse } from '@/lib/rsvp/core/http';
+import { jsonResponse } from '@/lib/server/http';
 import { listPublishedClientEntriesWithAccess } from '@/lib/intake/repositories/published-invitation-content.repository';
 import { resolvePublishedClientEntry } from '@/lib/invitation/content-resolver';
 

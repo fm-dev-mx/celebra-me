@@ -8,7 +8,7 @@ import {
 	normalizeMetaQuality,
 	type MetaWeeklyReview,
 } from './weekly-review';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
 import { buildCommercialDashboardViewModel } from '@/lib/tracking/commercial-dashboard';
 import { commercialPeriod } from '@/lib/tracking/commercial-period';

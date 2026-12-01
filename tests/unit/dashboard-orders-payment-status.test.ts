@@ -1,6 +1,6 @@
 /** @jest-environment node */
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { listCommercialSalesOrders } from '@/lib/commercial/orders.repository';
 import { getOrderPaymentStatus } from '@/lib/commercial/order-payment-status';
 

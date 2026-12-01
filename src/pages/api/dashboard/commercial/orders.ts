@@ -7,11 +7,8 @@ import {
 	listCommercialSalesOrders,
 } from '@/lib/commercial/orders.repository';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { resolveAfterResponseContext } from '@/lib/server/platform-request';
 

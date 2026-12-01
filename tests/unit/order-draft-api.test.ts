@@ -1,10 +1,7 @@
 /** @jest-environment node */
-jest.mock('@/lib/rsvp/auth/authorization');
+jest.mock('@/lib/server/authorization');
 jest.mock('@/lib/invitation-data/draft-service');
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { createOrderDraft, getOrderDraftOptions } from '@/lib/invitation-data/draft-service';
 import { GET, POST } from '@/pages/api/dashboard/commercial/orders/[orderId]/draft';
 import { ApiError } from '@/lib/rsvp/core/errors';

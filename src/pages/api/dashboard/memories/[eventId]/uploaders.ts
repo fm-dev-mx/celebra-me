@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { requireDashboardSessionFromLocals } from '@/lib/rsvp/auth/authorization';
-import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { requireDashboardSessionFromLocals } from '@/lib/server/authorization';
+import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/server/http';
 import {
 	listOrganizerUploaders,
 	requireOrganizerMemorySpace,

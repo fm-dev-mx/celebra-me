@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
@@ -7,7 +7,7 @@ import {
 	META_RETENTION_BATCH,
 	runMetaConversionRetention,
 } from '@/lib/commercial/meta-capi/retention.service';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const request = supabaseRestRequest as jest.MockedFunction<typeof supabaseRestRequest>;
 const full = { meta_conversion_events: META_RETENTION_BATCH, visitor_consent_withdrawals: 0 };

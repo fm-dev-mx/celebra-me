@@ -7,7 +7,7 @@ import {
 	type MetaInsightsTable,
 	type MetaOrganicInsightRow,
 } from '@/lib/meta/insights-dashboard';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { commercialPeriod } from '@/lib/tracking/commercial-period';
 
 const ADS_ROW_LIMIT = 1000;

@@ -8,7 +8,7 @@ import {
 	clearTrustedDeviceCookie,
 } from '@/lib/rsvp/auth/cookies';
 import { assertSameOrigin } from '@/lib/rsvp/security/auth-security';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 import { resolveAccessTokenFromRequest } from '@/lib/rsvp/auth/auth';
 import { revokeAuthSessions } from '@/lib/rsvp/auth/auth-api';
 import { safeErr } from '@/lib/server/safe-error';

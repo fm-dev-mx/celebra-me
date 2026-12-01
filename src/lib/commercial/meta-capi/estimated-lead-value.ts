@@ -21,7 +21,7 @@
  *
  * Spec: .agent/tmp/reports/2026-10-25-client-loop-proposal.md (Section 8).
  */
-import { SupabaseHttpError, supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 import { safeErr } from '@/lib/server/safe-error';
 
 export const DEFAULT_FALLBACK_ESTIMATED_LEAD_VALUE_MXN = 150;

@@ -32,7 +32,7 @@ handler and consumers before choosing the implementation boundary.
 ## Contracts to load
 
 - [API contract](../../rules/api-contracts.md): response envelopes, CSRF, admin authorization, and
-  rate limiting. Use the existing helpers in src/lib/rsvp/core/http.ts and typed ApiError; do not
+  rate limiting. Use the existing helpers in src/lib/server/http.ts and typed ApiError; do not
   introduce a second response shape or expose raw upstream errors.
 - [Auth/session contract](../../rules/auth-session.md) when changing authentication transport,
   cookies, token refresh, or middleware.

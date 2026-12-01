@@ -1,24 +1,21 @@
 import { createMockRequest } from '../helpers/api-mocks';
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 	requireAdminStrongSession: jest.fn(),
 }));
 jest.mock('@/lib/rsvp/security/admin-rate-limit', () => ({
 	requireAdminRateLimit: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/rsvp/repositories/event.repository', () => ({
 	findEventByInvitationIdService: jest.fn(),
 }));
 jest.mock('@/lib/rsvp/services/user-admin.service', () => ({ findHostAccountAdmin: jest.fn() }));
 
 import { GET, PATCH } from '@/pages/api/dashboard/intake/[id]/access';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { findEventByInvitationIdService } from '@/lib/rsvp/repositories/event.repository';
 import { findHostAccountAdmin } from '@/lib/rsvp/services/user-admin.service';

@@ -2,7 +2,7 @@
 
 ## Standard Server Response Shape
 
-All API routes return one of two shapes (defined in `src/lib/rsvp/core/http.ts`):
+All API routes return one of two shapes (defined in `src/lib/server/http.ts`):
 
 **Success** (`ApiSuccess<T>`):
 
@@ -37,7 +37,7 @@ The client-side fetch layer (`src/lib/api-client-shared.ts`) uses a different sh
 `ApiError` (`src/lib/rsvp/core/errors.ts`) carries `status`, `code`, `message`, and optional
 `details`.
 
-`errorResponse()` in `src/lib/rsvp/core/http.ts`:
+`errorResponse()` in `src/lib/server/http.ts`:
 
 - **Auth transport failure** (`AuthRequestError`): retryable → 503 `service_unavailable` with
   `Retry-After: 5`; otherwise 502 `upstream_error`
@@ -60,14 +60,14 @@ reads:     requireAdminRateLimit(request, operation) → requireAdminStrongSessi
 mutations: requireAdminMutationAccess(request, cookies, operation) → handler
 ```
 
-`requireAdminMutationAccess` (`src/lib/rsvp/auth/authorization.ts`) runs, in order,
+`requireAdminMutationAccess` (`src/lib/server/authorization.ts`) runs, in order,
 `requireAdminRateLimit` → `requireAdminStrongSession` → CSRF validation (unless
 `shouldSkipCsrfValidation`) → `assertRuntimeMutationEnvironment`. Non-admin dashboard mutations use
 `requireDashboardMutationAccess` (session from `locals`, CSRF, runtime mutation environment).
 
 ### requireAdminStrongSession
 
-Defined in `src/lib/rsvp/auth/authorization.ts`. Guards, in order:
+Defined in `src/lib/server/authorization.ts`. Guards, in order:
 
 1. SuperAdmin role check (403 `forbidden` if not admin)
 2. MFA evidence on access token AMR claim

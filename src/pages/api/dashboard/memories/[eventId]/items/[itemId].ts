@@ -2,8 +2,8 @@ import type { APIRoute } from 'astro';
 import {
 	requireDashboardMutationAccess,
 	requireDashboardSessionFromLocals,
-} from '@/lib/rsvp/auth/authorization';
-import { errorResponse, jsonResponse, parseJsonBody, withPrivateCache } from '@/lib/rsvp/core/http';
+} from '@/lib/server/authorization';
+import { errorResponse, jsonResponse, parseJsonBody, withPrivateCache } from '@/lib/server/http';
 import { recordMemoriesAccess } from '@/lib/memories/server/audit';
 import { getMediaObjectForRetrieval } from '@/lib/memories/server/guest-media.service';
 import {

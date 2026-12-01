@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
-import { requireAuthenticatedMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { errorResponse, getIp, jsonResponse, forbidden } from '@/lib/rsvp/core/http';
+import { requireAuthenticatedMutationAccess } from '@/lib/server/authorization';
+import { errorResponse, getIp, jsonResponse, forbidden } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { isSupportedCountryCode } from '@/lib/phone/country-codes';
 import { formatPhoneError, normalizeOptionalNationalPhone } from '@/lib/rsvp/core/utils';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { findEventById, findEventByIdService } from '@/lib/rsvp/repositories/event.repository';
 import { ApiError, isApiError } from '@/lib/rsvp/core/errors';
 import { mapSupabaseErrorToApiError } from '@/lib/rsvp/repositories/supabase-errors';
