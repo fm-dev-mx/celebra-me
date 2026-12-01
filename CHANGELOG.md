@@ -10,6 +10,28 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-01
+
+Adds a cancelled status and audited corrections to the quick sales panel, music to two XV demos and
+a gold-on-night celestial pass. Requires database migration `20261201120000_sale_corrections`, which
+only adds objects; apply it before activating this Worker version.
+
+### Added
+
+- Dashboard: quick sales gain a cancelled status (also when registering a past sale), audited
+  lowering of a paid sale's price, courtesy sales at $0 and customer name edits (#1205).
+- Demos: approved instrumental music in the XV jewelry-box demo (#1206) and the approved original
+  waltz in the enchanted-rose demo (#1207).
+
+### Changed
+
+- Invitations: the celestial keepsake pass gets a gold-on-night stub (#1204).
+- Release: v0.81.0 back-merged from main into develop (#1203).
+
+### Fixed
+
+- Database: the Supabase CLI guard denies unrecognized writes to remote targets (#1200).
+
 ## [0.81.0] - 2026-11-30
 
 Adds the Joyero XV demo and three keepsake passes, shows dashboard commercial dates in one business
