@@ -1,33 +1,33 @@
 {
-    "referenceSha": "b221d3876be0f43473d99c713a002db17c4a8a8d",
-    "acceptedAt": "2026-12-01T00:21:12.423Z",
+    "referenceSha": "dfb4f110629ba73cd33aaa1e1ee43cb493b1e4ed",
+    "acceptedAt": "2026-12-01T00:59:55.963Z",
     "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
-    "candidateManifestSha256": "1b1680638e6a85ad8a04fa9bb4fd94fb74e8c598d61a238f693d6486da11f13d",
-    "acceptedManifestSha256": "122ea3c1e18f26ea77a2eb0ccd210453739220be058b41b91ec19843383fdae6",
+    "candidateManifestSha256": "11ba6021e6a1bae200eafd0185d095e6127584f2273eec7be77b1feca06c19df",
+    "acceptedManifestSha256": "3a825eb7737b440bbe29a9031e775fb00352bcd61672590edc7ceff063f9efac",
     "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
+        "pages/demo-xv-demo-xv-serenata-mobile.png",
+        "pages/demo-xv-demo-xv-serenata-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "status": "changed",
-            "sha256": "bcda515373671151399bf2f4e62eb32a2f0a1f926842c669df96740f179c4c41",
-            "previousSha256": "7f64066293a4367b662fab40648ebdb5cb116459c708fe3f830b031fab2363f3",
-            "differentPixels": 243754,
-            "pixelRatio": 0.0511130402690756,
-            "heightDelta": 32
+            "sha256": "0192b87ba9bd03dd84833743d0c1964ffc6b978bf4492f193b20c2fce6223298",
+            "previousSha256": "1e45cede56f81071734b9ede5c4fcb297455daa39e6afce48821bcddf0f09b11",
+            "differentPixels": 149888,
+            "pixelRatio": 0.03303207607462012,
+            "heightDelta": 65
         },
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "status": "changed",
-            "sha256": "98a4654a5fa181570dae1cff8e507a3e7b81daf12a0eacccf04a651025d7f1ef",
-            "previousSha256": "553d4b45990af3bc62fa64a3184f5b67d4855750cf188cc1ecfb398176ea8b6d",
-            "differentPixels": 494087,
-            "pixelRatio": 0.023858978667841056,
-            "heightDelta": 28
+            "sha256": "083f7d52f4d60ba3987e2627848aa0c40f47d2c461dd5ebb11ce2a4eca88210d",
+            "previousSha256": "968073ccd743f143bd498c9a42ae059cc67a36c4309ff5c9ba5937fe8e9b9a50",
+            "differentPixels": 234921,
+            "pixelRatio": 0.012397566937710566,
+            "heightDelta": 14
         }
     ],
-    "renderNoise": 145,
+    "renderNoise": 146,
     "removed": []
 }
