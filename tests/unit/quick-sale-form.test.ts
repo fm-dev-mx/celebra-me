@@ -1,6 +1,7 @@
 import {
 	balanceDue,
 	buildQuickSalePayload,
+	cancelledPastSale,
 	discountHint,
 	emptyQuickSaleForm,
 	parseMoney,
@@ -168,6 +169,44 @@ describe('buildQuickSalePayload', () => {
 	});
 });
 
+describe('a past sale registered as cancelled', () => {
+	const cancelled = (overrides: Partial<QuickSaleFormState> = {}) =>
+		form({ isRetroactive: true, isCancelled: true, cancelReason: 'Nunca pagó', ...overrides });
+
+	it('only counts when the sale is past', () => {
+		expect(cancelledPastSale(cancelled())).toBe(true);
+		expect(cancelledPastSale(cancelled({ isRetroactive: false }))).toBe(false);
+		expect(cancelledPastSale(form({ isRetroactive: true }))).toBe(false);
+	});
+
+	it('asks for the reason', () => {
+		expect(validateQuickSaleForm(cancelled({ cancelReason: ' x ' }), TODAY).cancelReason).toBe(
+			'Escriba el motivo de la cancelación.',
+		);
+		expect(validateQuickSaleForm(cancelled(), TODAY).cancelReason).toBeUndefined();
+	});
+
+	it('sends no payment and the trimmed reason', () => {
+		const payload = buildQuickSalePayload(
+			cancelled({ cancelReason: '  Se echó para atrás ', payment: 'full' }),
+			'key-1',
+		);
+		expect(payload).toMatchObject({
+			amountPaid: 0,
+			isRetroactive: true,
+			cancelReason: 'Se echó para atrás',
+		});
+	});
+
+	it('leaves the reason out of a normal sale', () => {
+		const payload = buildQuickSalePayload(
+			form({ isCancelled: true, cancelReason: 'Nunca pagó' }),
+			'key-1',
+		);
+		expect(payload).not.toHaveProperty('cancelReason');
+	});
+});
+
 describe('discountHint', () => {
 	it('shows the discount under the catalog price', () => {
 		expect(discountHint('signature', '1899')).toMatch(/^Descuento de \$400 sobre \$2,299$/);
@@ -187,6 +226,8 @@ describe('saleStatus and balanceDue', () => {
 	it.each([
 		[{ ...base, isTestQa: true, status: 'cancelled' }, 'test'],
 		[{ ...base, status: 'cancelled' }, 'cancelled'],
+		[{ ...base, status: 'cancelled', isCourtesy: true, totalAmount: 0 }, 'cancelled'],
+		[{ ...base, isCourtesy: true, totalAmount: 0, amountPaid: 0 }, 'courtesy'],
 		[{ ...base, totalAmount: 0, amountPaid: 0 }, 'unknown-price'],
 		[base, 'paid'],
 		[{ ...base, amountPaid: 500 }, 'partial'],

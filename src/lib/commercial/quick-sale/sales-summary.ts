@@ -20,6 +20,8 @@ export interface QuickSaleRecord {
 	refundedAmount: number;
 	saleSource: SaleSource | null;
 	isPastSale: boolean;
+	/** Given at no cost: it counts as a sale but adds nothing to revenue or the average ticket. */
+	isCourtesy?: boolean;
 	isTestQa: boolean;
 	soldAt: string | null;
 	confirmedAt: string | null;
@@ -88,7 +90,7 @@ function summarize(records: QuickSaleRecord[]): Omit<MonthSummary, 'month'> {
 		revenue += record.totalAmount;
 		collected += record.amountPaid;
 		discounts += record.discountAmount;
-		if (record.totalAmount > 0) {
+		if (record.totalAmount > 0 && !record.isCourtesy) {
 			pricedCount += 1;
 			pricedRevenue += record.totalAmount;
 		}
