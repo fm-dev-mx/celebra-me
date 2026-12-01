@@ -8,7 +8,6 @@
 import { SUPABASE_PROJECT_REFS } from '../../src/lib/intake/mutations/environment-identity.ts';
 import {
 	evaluateSupabaseInvocation,
-	isSupabaseExecutable,
 	SUPABASE_REMOTE_MUTATION_MESSAGE,
 	supabaseArgsFromSegment,
 	tokenizeShellSegments,
@@ -412,13 +411,11 @@ function inspectSpawn(
 	options?: { input?: string },
 ): SpawnInspection {
 	const base = command.replace(/\.(?:exe|cmd)$/i, '').toLowerCase();
-	if (base === 'npx' && args[0] && isSupabaseExecutable(args[0])) {
-		return inspectSpawn('supabase', args.slice(1), options);
-	}
-	if (isSupabaseExecutable(command)) {
+	const supabaseArgs = supabaseArgsFromSegment([command, ...args]);
+	if (supabaseArgs) {
 		return {
 			kind: 'supabase',
-			verdict: evaluateSupabaseInvocation(args, isReadOnlySql, options?.input),
+			verdict: evaluateSupabaseInvocation(supabaseArgs, isReadOnlySql, options?.input),
 		};
 	}
 	if (base === 'psql') {

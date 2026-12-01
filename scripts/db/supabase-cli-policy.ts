@@ -62,7 +62,6 @@ const SUPABASE_LOCAL_DEFAULT_GROUPS = new Set([
 	'db',
 	'migration',
 	'seed',
-	'storage',
 	'test',
 	'gen',
 	'inspect',
@@ -110,6 +109,12 @@ interface SupabaseInvocation {
 	linked: boolean;
 	projectRef?: string;
 	dryRun: boolean;
+	local: boolean;
+}
+
+/** Boolean flag value as the CLI parses it: bare, or `=true|1|t`. */
+function isTrueFlagValue(inlineValue: string | undefined): boolean {
+	return inlineValue === undefined || /^(?:true|1|t)$/i.test(inlineValue);
 }
 
 function parseSupabaseArgs(args: readonly string[]): SupabaseInvocation {
@@ -118,6 +123,7 @@ function parseSupabaseArgs(args: readonly string[]): SupabaseInvocation {
 		remoteFlag: false,
 		linked: false,
 		dryRun: false,
+		local: false,
 	};
 	for (let index = 0; index < args.length; index += 1) {
 		const arg = args[index] ?? '';
@@ -137,7 +143,8 @@ function parseSupabaseArgs(args: readonly string[]): SupabaseInvocation {
 			else if (flag === '--db-url') invocation.dbUrl = value;
 			else if (flag === '--project-ref') invocation.projectRef = value;
 			else if (flag === '--file' || flag === '-f') invocation.sqlFile = value;
-			else if (flag === '--dry-run') invocation.dryRun = true;
+			else if (flag === '--dry-run') invocation.dryRun = isTrueFlagValue(inlineValue);
+			else if (flag === '--local') invocation.local = isTrueFlagValue(inlineValue);
 			continue;
 		}
 		invocation.positionals.push(arg);
@@ -214,7 +221,10 @@ export function evaluateSupabaseInvocation(
 	if (kind === 'read') return { kind: 'allow' };
 	if (kind === 'other') {
 		if (supabaseHasRemoteTarget(invocation)) return { kind: 'remote' };
-		if (invocation.group && SUPABASE_LOCAL_DEFAULT_GROUPS.has(invocation.group)) {
+		if (
+			invocation.local ||
+			(invocation.group && SUPABASE_LOCAL_DEFAULT_GROUPS.has(invocation.group))
+		) {
 			return { kind: 'allow' };
 		}
 		return { kind: 'remote' };
@@ -295,14 +305,32 @@ export function tokenizeShellSegments(text: string): string[][] {
 	return segments;
 }
 
+/** Every top-level command the CLI knows, used to confirm an out-of-position `supabase` token. */
+const SUPABASE_KNOWN_GROUPS: ReadonlySet<string> = new Set([
+	...Object.keys(SUPABASE_GROUP_ALIASES),
+	...SUPABASE_LOCAL_ONLY_COMMANDS,
+	...SUPABASE_LOCAL_DEFAULT_GROUPS,
+	...Object.keys(SUPABASE_READ_ONLY_SUBCOMMANDS),
+	...Object.keys(SUPABASE_HISTORY_MUTATIONS),
+	'storage',
+]);
+
 /** Arguments after a `supabase` executable in command position, or null. */
-export function supabaseArgsFromSegment(tokens: readonly string[]): string[] | null {
+function supabaseArgsInCommandPosition(tokens: readonly string[]): string[] | null {
 	let index = 0;
 	while (index < tokens.length) {
 		const token = tokens[index] ?? '';
 		const lowered = token.toLowerCase().replace(/\.(?:exe|cmd)$/i, '');
-		if (isSupabaseExecutable(token)) return tokens.slice(index + 1);
-		if (/^[A-Za-z_][\w]*=/.test(token) || token.startsWith('-') || token === '$') {
+		// `npx -p supabase@x supabase db ...`: the package spec precedes the binary.
+		if (isSupabaseExecutable(token) && !isSupabaseExecutable(tokens[index + 1] ?? '')) {
+			return tokens.slice(index + 1);
+		}
+		if (
+			isSupabaseExecutable(token) ||
+			/^[A-Za-z_][\w]*=/.test(token) ||
+			token.startsWith('-') ||
+			token === '$'
+		) {
 			index += 1;
 			continue;
 		}
@@ -313,4 +341,27 @@ export function supabaseArgsFromSegment(tokens: readonly string[]): string[] | n
 		return null;
 	}
 	return null;
+}
+
+/**
+ * Fallback for launchers the wrapper list does not know (`cmd /c`, `powershell -Command`,
+ * `timeout 5`, `Start-Process supabase -ArgumentList "..."`): any `supabase` token
+ * followed by a known CLI command counts. Quoted argument strings are split on whitespace.
+ */
+function supabaseArgsAnywhere(tokens: readonly string[]): string[] | null {
+	for (let index = 0; index < tokens.length; index += 1) {
+		if (!isSupabaseExecutable(tokens[index] ?? '')) continue;
+		const rest = tokens
+			.slice(index + 1)
+			.flatMap((token) => token.split(/\s+/))
+			.filter((token) => token.length > 0);
+		const group = rest.find((token) => !token.startsWith('-'))?.toLowerCase();
+		if (group !== undefined && SUPABASE_KNOWN_GROUPS.has(group)) return rest;
+	}
+	return null;
+}
+
+/** Arguments of a Supabase CLI invocation in a command segment, or null. */
+export function supabaseArgsFromSegment(tokens: readonly string[]): string[] | null {
+	return supabaseArgsInCommandPosition(tokens) ?? supabaseArgsAnywhere(tokens);
 }

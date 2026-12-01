@@ -349,6 +349,64 @@ describe('Supabase CLI guard denies remote writes by default', () => {
 			'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED',
 		);
 	});
+
+	it.each([
+		['supabase db push --dry-run=false --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['supabase db push --dry-run=0 --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['cmd /c supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['powershell -Command supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			'pwsh -NoProfile -Command "supabase migration up --linked"',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		['timeout 5 supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['nohup supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['env -u FOO supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['echo y | xargs supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			'Start-Process supabase -ArgumentList "db push --linked"',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		['supabase storage rm ss:///bucket/a.png', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+	])('Shell denies wrapper and flag-value bypass %s', (command, code) => {
+		expect(shellCode(command)).toBe(code);
+	});
+
+	it.each([
+		'supabase db push --dry-run=true --linked',
+		'npx -p supabase@3.4.0 supabase migration list --linked',
+		'cmd /c echo supabase',
+	])('Shell still allows %s', (command) => {
+		expect(evaluateShellProductionMutation(command).permission).toBe('allow');
+	});
+
+	it.each([
+		['npx', ['-y', 'supabase', 'db', 'push', '--linked']],
+		['pnpm', ['exec', 'supabase', 'db', 'push', '--linked']],
+		['cmd.exe', ['/c', 'supabase', 'db', 'push', '--linked']],
+		['supabase', ['db', 'push', '--dry-run=false', '--linked']],
+	])('spawn denies %s %j', (command, args) => {
+		expect(evaluateSpawnProductionMutation(command, args).code).toBe(
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		);
+	});
+
+	it('spawn wrappers keep the Production permit path for --db-url pushes', () => {
+		expect(
+			evaluateSpawnProductionMutation('npx', ['supabase', 'db', 'push', '--db-url', PROD_URL])
+				.code,
+		).toBe('PRODUCTION_WRITE_PERMIT_REQUIRED');
+		expect(
+			evaluateSpawnProductionMutation('npx', [
+				'supabase',
+				'db',
+				'push',
+				'--db-url',
+				PREVIEW_URL,
+				'--yes',
+			]).code,
+		).toBeUndefined();
+	});
 });
 
 describe('production write permit', () => {
