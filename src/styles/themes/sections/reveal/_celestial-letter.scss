@@ -915,6 +915,27 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 		.celestial-fold__cover .celestial-fold__foil {
 			animation: cl-fold-sheen 2400ms ease-in-out 1800ms both;
 		}
+
+		// Once the sheet lies open (5.4s), a single gold gleam crosses the name. The ink is drawn
+		// through the text so the gleam stays inside the letters; the padding keeps the script's
+		// swashes inside the painted box.
+		.celestial-fold__first {
+			margin: calc(-6 * var(--u)) calc(-12 * var(--u)) calc(-6 * var(--u)) 0;
+			padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) 0;
+			background: linear-gradient(
+					105deg,
+					var(--cf-ink) 44%,
+					var(--cf-mark) 48%,
+					color-mix(in srgb, var(--cf-mark) 45%, white) 50%,
+					var(--cf-mark) 52%,
+					var(--cf-ink) 56%
+				)
+				100% 0 / 300% 100% no-repeat;
+			background-clip: text;
+			color: transparent;
+			text-shadow: none;
+			animation: cl-name-shine 1600ms ease-in-out 5300ms both;
+		}
 	}
 
 	&.is-preview-opened,
@@ -1083,9 +1104,20 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 	}
 }
 
+@keyframes cl-name-shine {
+	from {
+		background-position: 100% 0;
+	}
+
+	to {
+		background-position: 0 0;
+	}
+}
+
 @include mixins.reduced-motion {
 	.envelope-wrapper[data-variant='celestial-letter'] {
 		// The sheet is shown already open.
+		.celestial-fold__first,
 		.celestial-fold__fold,
 		.celestial-fold__face::after,
 		.celestial-fold__foil {
