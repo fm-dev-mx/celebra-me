@@ -1,11 +1,8 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { createOrderDraft, getOrderDraftOptions } from '@/lib/invitation-data/draft-service';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse, withPrivateCache } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 
 const InputSchema = z.object({ themeId: z.string().min(1).max(80) }).strict();

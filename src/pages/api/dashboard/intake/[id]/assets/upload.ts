@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireEditorMutationAccess, requireInvitationId } from '@/lib/intake/editor-api';
 import { uploadAsset } from '@/lib/intake/services/asset.service';
-import { errorResponse, jsonResponse, readBoundedRequestBytes } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, readBoundedRequestBytes } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { MAX_MULTIPART_BODY_BYTES } from '@/lib/intake/constants';
 

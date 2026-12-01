@@ -4,7 +4,7 @@ import { listAssets } from '@/lib/intake/services/asset.service';
 import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
 import { findPublishedByInvitationId } from '@/lib/intake/repositories/published-invitation-content.repository';
 import { resolveAssetSlug } from '@/lib/assets/asset-slug';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 
 export const GET: APIRoute = async ({ request, params }) => {
 	try {

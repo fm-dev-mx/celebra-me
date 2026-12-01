@@ -1,10 +1,10 @@
 import type { APIRoute } from 'astro';
-import { badRequest, errorResponse, jsonResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { badRequest, errorResponse, jsonResponse, parseJsonBody } from '@/lib/server/http';
 import { sanitize } from '@/lib/rsvp/core/utils';
 import {
 	requireDashboardMutationAccess,
 	requireDashboardSessionFromLocals,
-} from '@/lib/rsvp/auth/authorization';
+} from '@/lib/server/authorization';
 import {
 	requireDashboardRateLimit,
 	validateGuestPhoneInput,
