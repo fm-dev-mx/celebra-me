@@ -1,6 +1,6 @@
 ---
 // A folded sheet for the celestial-letter reveal: the lower half is folded up over the upper one,
-// so the letter leaves the envelope showing its silver-foiled cover and opens on the inside.
+// so the letter leaves the envelope showing its cover and opens on the inside.
 // Hidden unless a profile sets `--celestial-letter-fold-display`, so the shared variant keeps its
 // card by default.
 import type { RevealCardData } from '@/lib/invitation/reveal-card';
@@ -109,7 +109,6 @@ const invite = tagline
 			</div>
 		</div>
 		<div class="celestial-fold__face celestial-fold__cover">
-			<span class="celestial-fold__foil"></span>
 			<div class="celestial-fold__to">
 				{
 					guestLines.length > 0 ? (

@@ -451,7 +451,7 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 	}
 
 	// The folded sheet: its lower half is folded up over the upper one, so it leaves the envelope
-	// showing a foiled cover and opens once it has settled. Sized as the envelope's inner sheet;
+	// showing its cover and opens once it has settled. Sized as the envelope's inner sheet;
 	// `--u` is one pixel of the 304-wide design, so the whole sheet scales with the envelope.
 	.celestial-fold {
 		--u: calc(100cqi / 304);
@@ -507,29 +507,6 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 
 	.celestial-fold__ink {
 		text-shadow: 0 1px 0 rgb(255 255 255 / 70%);
-	}
-
-	.celestial-fold__foil {
-		position: absolute;
-		top: calc(16 * var(--u));
-		right: calc(20 * var(--u));
-		width: calc(46 * var(--u));
-		height: calc(46 * var(--u));
-		background: var(
-				--celestial-letter-fold-foil,
-				linear-gradient(
-					115deg,
-					color-mix(in srgb, var(--cf-accent) 85%, black) 0%,
-					color-mix(in srgb, var(--cf-accent) 45%, white) 26%,
-					color-mix(in srgb, var(--cf-accent) 90%, black) 44%,
-					color-mix(in srgb, var(--cf-accent) 15%, white) 56%,
-					var(--cf-accent) 72%,
-					color-mix(in srgb, var(--cf-accent) 55%, white) 100%
-				)
-			)
-			100% 0 / 260% 100%;
-		filter: drop-shadow(0 1px 0 rgb(255 255 255 / 80%));
-		mask: var(--celestial-letter-moon, #{$cl-moon}) center / contain no-repeat;
 	}
 
 	.celestial-fold__label {
@@ -804,28 +781,6 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 		&::after {
 			opacity: 0%;
 		}
-
-		.celestial-fold__foil {
-			top: calc(22 * var(--u));
-			right: auto;
-			left: 50%;
-			width: calc(76 * var(--u));
-			height: calc(76 * var(--u));
-			margin-left: calc(-38 * var(--u));
-			background-image: var(
-				--celestial-letter-fold-cover-foil,
-				linear-gradient(
-					115deg,
-					color-mix(in srgb, var(--cl-card) 60%, var(--cf-accent)) 0%,
-					var(--cl-card) 26%,
-					color-mix(in srgb, var(--cl-card) 70%, var(--cf-accent)) 44%,
-					white 56%,
-					color-mix(in srgb, var(--cl-card) 75%, var(--cf-accent)) 72%,
-					color-mix(in srgb, var(--cl-card) 88%, var(--cf-accent)) 100%
-				)
-			);
-			filter: none;
-		}
 	}
 
 	.celestial-fold__to {
@@ -912,10 +867,6 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 			animation: cl-fold-shade 1300ms $cl-fold-ease 4100ms both;
 		}
 
-		.celestial-fold__cover .celestial-fold__foil {
-			animation: cl-fold-sheen 2400ms ease-in-out 1800ms both;
-		}
-
 		// Once the sheet lies open (5.4s), a single gold gleam crosses the name. The ink is drawn
 		// through the text so the gleam stays inside the letters; the padding keeps the script's
 		// swashes inside the painted box.
@@ -924,17 +875,17 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 			padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) 0;
 			background: linear-gradient(
 					105deg,
-					var(--cf-ink) 44%,
-					var(--cf-mark) 48%,
-					color-mix(in srgb, var(--cf-mark) 45%, white) 50%,
-					var(--cf-mark) 52%,
-					var(--cf-ink) 56%
+					var(--cf-ink) 36%,
+					var(--cf-mark) 44%,
+					color-mix(in srgb, var(--cf-mark) 30%, white) 50%,
+					var(--cf-mark) 56%,
+					var(--cf-ink) 64%
 				)
 				100% 0 / 300% 100% no-repeat;
 			background-clip: text;
 			color: transparent;
 			text-shadow: none;
-			animation: cl-name-shine 1600ms ease-in-out 5300ms both;
+			animation: cl-name-shine 2200ms ease-in-out 5300ms both;
 		}
 	}
 
@@ -956,10 +907,6 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 
 		.celestial-fold__cover::after {
 			opacity: 55%;
-		}
-
-		.celestial-fold__foil {
-			background-position: 0 0;
 		}
 
 		.envelope-reveal-stage {
@@ -1094,33 +1041,31 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 	}
 }
 
-@keyframes cl-fold-sheen {
-	from {
-		background-position: 100% 0;
-	}
-
-	to {
-		background-position: 0 0;
-	}
-}
-
+// The gleam sweeps the name while a gold halo swells and fades with it.
 @keyframes cl-name-shine {
-	from {
+	0% {
 		background-position: 100% 0;
+		filter: drop-shadow(0 0 0 transparent);
 	}
 
-	to {
+	50% {
+		filter: drop-shadow(
+			0 0 calc(8 * var(--u)) color-mix(in srgb, var(--cf-mark) 70%, transparent)
+		);
+	}
+
+	100% {
 		background-position: 0 0;
+		filter: drop-shadow(0 0 0 transparent);
 	}
 }
 
 @include mixins.reduced-motion {
 	.envelope-wrapper[data-variant='celestial-letter'] {
 		// The sheet is shown already open.
-		.celestial-fold__first,
 		.celestial-fold__fold,
 		.celestial-fold__face::after,
-		.celestial-fold__foil {
+		.celestial-fold__first {
 			/* stylelint-disable-next-line declaration-no-important */
 			animation: none !important;
 		}

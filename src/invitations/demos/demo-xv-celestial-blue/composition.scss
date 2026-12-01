@@ -1,0 +1,54 @@
+@use '../../../styles/tools/motion';
+
+// Celestial Blue demo: the one-time gold gleam on the envelope name.
+
+// Once the emblem has drawn itself (about 5s), a single gold gleam crosses the name on the
+// envelope. The ink is drawn through the text so the gleam stays inside the letters; the
+// glow moves to a drop shadow because a text shadow would paint over the clipped ink.
+.event--demo-xv-celestial-blue.theme-preset--celestial-blue .envelope-wrapper .envelope-name {
+	width: fit-content;
+	padding-right: 0.5rem;
+	background: linear-gradient(
+			105deg,
+			var(--demo-celestial-name-ink) 36%,
+			var(--celestial-letter-fold-mark) 44%,
+			color-mix(in srgb, var(--celestial-letter-fold-mark) 30%, white) 50%,
+			var(--celestial-letter-fold-mark) 56%,
+			var(--demo-celestial-name-ink) 64%
+		)
+		100% 0 / 300% 100% no-repeat;
+	background-clip: text;
+	color: transparent;
+	text-shadow: none;
+	filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
+	animation: demo-celestial-name-gleam 2200ms ease-in-out 4800ms both;
+
+	--demo-celestial-name-ink: var(
+		--env-name-color,
+		color-mix(in srgb, var(--env-text-primary) 82%, var(--env-text-secondary))
+	);
+	--demo-celestial-name-glow: color-mix(in srgb, var(--cl-card-accent) 40%, transparent);
+
+	@include motion.reduced-motion {
+		animation: none;
+	}
+
+	// The gleam sweeps the envelope name once while a gold halo swells and fades with it.
+	@keyframes demo-celestial-name-gleam {
+		0% {
+			background-position: 100% 0;
+			filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
+		}
+
+		50% {
+			filter: drop-shadow(
+				0 0 0.6rem color-mix(in srgb, var(--celestial-letter-fold-mark) 75%, transparent)
+			);
+		}
+
+		100% {
+			background-position: 0 0;
+			filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
+		}
+	}
+}
