@@ -269,6 +269,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			variant: data.envelope.variant ?? normalizedPreset,
 			name: opening.envelope.name,
 			guestPlacement: data.envelope.guestPlacement,
+			reducedMotionLetter: data.envelope.reducedMotionLetter,
 			card: opening.card,
 			colors: {
 				background: data.envelope.closedPalette?.background
@@ -459,7 +460,23 @@ function toVenueEntry(v: VenueEntryInput, eventSlug: string, eventTitle: string)
 function resolveIndicationsReference(
 	eventSlug: string,
 	reference:
-		{ image: AssetSource | string; label: string; alt: string; note?: string } | undefined,
+		| {
+				image: AssetSource | string;
+				label: string;
+				alt: string;
+				note?: string;
+				heading?: string;
+				eyebrow?: string;
+				caption?: string;
+				gallery?: {
+					image: AssetSource | string;
+					alt: string;
+					eyebrow?: string;
+					caption?: string;
+				}[];
+				avoid?: { label: string; color: string; note?: string };
+		  }
+		| undefined,
 ) {
 	if (!reference) return undefined;
 	const asset = resolveAsset(eventSlug, reference.image, reference.alt);
@@ -468,6 +485,25 @@ function resolveIndicationsReference(
 		image: { ...asset, alt: reference.alt },
 		label: reference.label,
 		note: reference.note,
+		...(reference.heading && { heading: reference.heading }),
+		...(reference.eyebrow && { eyebrow: reference.eyebrow }),
+		...(reference.caption && { caption: reference.caption }),
+		...(reference.avoid && { avoid: reference.avoid }),
+		...(reference.gallery && {
+			gallery: reference.gallery.flatMap((entry) => {
+				const picture = resolveAsset(eventSlug, entry.image, entry.alt);
+				return picture
+					? [
+							{
+								...picture,
+								alt: entry.alt,
+								eyebrow: entry.eyebrow,
+								caption: entry.caption,
+							},
+						]
+					: [];
+			}),
+		}),
 	};
 }
 
@@ -603,6 +639,8 @@ function buildRsvpSectionData(context: AdaptationContext, entrySlug: string) {
 			checkInQr: resolvePersonalizedAccessCheckInQr(
 				data.rsvp.personalizedAccess.presentationOptions,
 			),
+			celebrantLeadWords:
+				data.rsvp.personalizedAccess.presentationOptions?.celebrantLeadWords,
 		},
 		eventSlug: entrySlug,
 		eventType: data.eventType,

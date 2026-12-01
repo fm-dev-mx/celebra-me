@@ -29,6 +29,13 @@ export const RegisterQuickSaleSchema = z.object({
 	saleSource: z.enum(SALE_SOURCES).optional(),
 	isRetroactive: z.boolean().default(false),
 	idempotencyKey: z.uuid(),
+	/** Registers a past sale that was cancelled: the client dropped out or never paid. */
+	cancelReason: z
+		.string()
+		.trim()
+		.min(3, 'Escriba el motivo de la cancelación.')
+		.max(500, 'El motivo es demasiado largo.')
+		.optional(),
 });
 
 export const GET: APIRoute = async ({ request, url }) => {

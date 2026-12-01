@@ -29,6 +29,13 @@ const KEY_LABELS: Record<string, string> = {
 	interlude04: 'Interludio 4',
 	thankYouPortrait: 'Retrato de agradecimiento',
 	dressCodeReference: 'Referencia de vestimenta',
+	dressCodeGallery01: 'Referencia de vestimenta 2',
+	dressCodeGallery02: 'Referencia de vestimenta 3',
+	dressCodeGallery03: 'Referencia de vestimenta 4',
+	dressCodeGallery04: 'Referencia de vestimenta 5',
+	dressCodeGallery05: 'Referencia de vestimenta 6',
+	dressCodeGallery06: 'Referencia de vestimenta 7',
+	dressCodeGallery07: 'Referencia de vestimenta 8',
 	ogShare: 'Vista previa al compartir',
 };
 

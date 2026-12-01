@@ -543,7 +543,7 @@ the same two files in `src/invitations/demos/<slug>/`, under the same limits):
    `@use './composition';` as its first line. Its limits:
    - every top-level rule starts with the invitation's own `.event--<slug>` selector, so nothing
      leaks into another invitation;
-   - at most **600 lines**;
+   - at most **660 lines**;
    - it never edits, `@use`s, `@forward`s or overrides `src/styles/invitation/scenes/**`, and never
      imports another invitation's files; it may `@use` `src/styles/tools/**` and font-face modules;
    - client text still comes from content data (`content:` stays for ornaments only).

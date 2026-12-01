@@ -37,6 +37,7 @@ interface Props {
 	card: RevealCardData;
 	previewState?: 'closed' | 'opened' | 'letter';
 	guestPlacement?: 'inside-envelope' | 'outside-envelope';
+	reducedMotionLetter?: boolean;
 }
 
 const {
@@ -61,6 +62,7 @@ const {
 	card,
 	previewState,
 	guestPlacement = 'inside-envelope',
+	reducedMotionLetter = false,
 } = Astro.props;
 
 const sealPresentation = resolveSealPresentation({
@@ -112,6 +114,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	data-preview-state={previewState}
 	data-open-chime={isStorybook ? 'true' : undefined}
 	data-arch-handoff={isNight ? 'true' : undefined}
+	data-reduced-motion-letter={reducedMotionLetter ? 'true' : undefined}
 >
 	{backdropImage && <img class="envelope-ambient" src={plainImgSrc(backdropImage.src)} alt="" width="960" height="1440" decoding="async" />}
 	{
@@ -288,6 +291,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 		holdPageAtTopWhileGated,
 	} from '@/lib/invitation/reveal-manager';
 	import { playEnvelopeOpenChime } from '@/lib/invitation/envelope-chime';
+	import { holdStillLetter } from '@/lib/invitation/still-letter-hold';
 	import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
 	import {
 		CARD_RISE_FALLBACK_FLOOR_MS,
@@ -743,7 +747,14 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				}
 
 				if (getMotionPreference()) {
-					completeReveal();
+					if (this.dataset.reducedMotionLetter !== 'true') {
+						completeReveal();
+						return;
+					}
+					// No opening movement: the card shows still, in its held frame, for a reading beat.
+					this.classList.add('is-letter-held');
+					showCardToAccessibility();
+					holdStillLetter(this, completeReveal);
 					return;
 				}
 

@@ -28,6 +28,7 @@ interface Props {
 	checkInQr?: boolean;
 	/** Keepsake passes: who is celebrated, the event lead, the date and the venues. */
 	celebrant?: string;
+	celebrantLeadWords?: number;
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
@@ -49,6 +50,7 @@ const {
 	passStyle = 'classic',
 	checkInQr = false,
 	celebrant,
+	celebrantLeadWords,
 	eventLabel,
 	eventDate,
 	venues = [],
@@ -145,6 +147,7 @@ if (showCheckInQr) {
 				ariaLabel={accessAriaLabel}
 				editionMark={editionMark}
 				celebrant={celebrant}
+				celebrantLeadWords={celebrantLeadWords}
 				eventLabel={eventLabel}
 				eventDate={eventDate}
 				venues={venues}
