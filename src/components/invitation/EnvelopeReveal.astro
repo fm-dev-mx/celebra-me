@@ -2,6 +2,8 @@
 import InvitationRevealCard from '@/components/invitation/InvitationRevealCard.astro';
 import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
 import SealIcon from '@/components/common/icons/invitation/SealIcon.astro';
+import type { ComponentProps } from 'astro/types';
+import CelestialFoldedLetter from './CelestialFoldedLetter.astro';
 import CeremonialFiligree from './CeremonialFiligree.astro';
 import SeasideLineArt from './SeasideLineArt.astro';
 import StorybookLanternsArt from './StorybookLanternsArt.astro';
@@ -37,6 +39,8 @@ interface Props {
 	card: RevealCardData;
 	previewState?: 'closed' | 'opened' | 'letter';
 	guestPlacement?: 'inside-envelope' | 'outside-envelope';
+	/** Date, guest and pass for the celestial folded letter; the shared card keeps its own. */
+	letter?: Omit<ComponentProps<typeof CelestialFoldedLetter>, 'card' | 'details'>;
 }
 
 const {
@@ -61,6 +65,7 @@ const {
 	card,
 	previewState,
 	guestPlacement = 'inside-envelope',
+	letter,
 } = Astro.props;
 
 const sealPresentation = resolveSealPresentation({
@@ -150,6 +155,11 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 							)
 						}
 					</InvitationRevealCard>
+					{
+						isCelestialLetter && (
+							<CelestialFoldedLetter card={card} details={teaserDetails} {...letter} />
+						)
+					}
 				</div>
 			)
 		}

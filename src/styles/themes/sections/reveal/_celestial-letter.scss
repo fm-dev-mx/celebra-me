@@ -18,9 +18,13 @@ $cl-pocket-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 $cl-pocket-folds: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-width='1' vector-effect='non-scaling-stroke'%3E%3Cpath d='M0 0C18 24 38 33 50 33S82 24 100 0' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 100C16 74 36 60 50 60S84 74 100 100' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
 $cl-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
 $cl-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M25 4A16 16 0 1 0 36 31 13 13 0 1 1 25 4Z' fill='%23fff'/%3E%3C/svg%3E");
+
+// Dark paper fibres for the folded sheet.
+$cl-fold-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .09 0 0 0 0 .13 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
 $cl-ease-turn: cubic-bezier(0.42, 0, 0.8, 0.6);
 $cl-ease-settle: cubic-bezier(0.2, 0.4, 0.4, 1);
 $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
+$cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 
 @function cl-star($at, $size, $color) {
 	@return radial-gradient($size $size at $at, $color, transparent 60%);
@@ -90,7 +94,8 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 	--env-letter-hold: var(--celestial-letter-hold, 1600ms);
 
 	background:
-		#{$cl-moon} 82% 9% / 2.4rem 2.4rem no-repeat,
+		var(--celestial-letter-moon, #{$cl-moon}) 82% 9% / var(--celestial-letter-moon-size, 2.4rem)
+			var(--celestial-letter-moon-size, 2.4rem) no-repeat,
 		radial-gradient(
 			6rem 6rem at calc(82% + 0.2rem) calc(9% + 1.2rem),
 			color-mix(in srgb, var(--cl-star) 14%, transparent),
@@ -203,6 +208,12 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 
 	&:not(.is-opening) .envelope-flap {
 		transform: translateZ(3px) rotateX(0deg);
+	}
+
+	// On wide envelopes the folded letter is taller than the pocket; keep it out of sight until
+	// the flap starts to open so its edge never peeks under the sealed envelope.
+	&:not(.is-opening, .is-letter-held, .is-preview-opened) .celestial-fold {
+		visibility: hidden;
 	}
 
 	// The inside of the flap: the liner's star chart, hidden until the flap passes edge-on.
@@ -358,6 +369,8 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 	// Pearl stationery with a little thickness, an engraved crescent over the names and a
 	// double silver rule.
 	.invitation-reveal-card {
+		// A profile can swap the card for the folded sheet (see `.celestial-fold`).
+		display: var(--celestial-letter-card-display, block);
 		height: 86%;
 		max-height: none;
 		background:
@@ -437,6 +450,414 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 		display: none;
 	}
 
+	// The folded sheet: its lower half is folded up over the upper one, so it leaves the envelope
+	// showing a foiled cover and opens once it has settled. Sized as the envelope's inner sheet;
+	// `--u` is one pixel of the 304-wide design, so the whole sheet scales with the envelope.
+	.celestial-fold {
+		--u: calc(100cqi / 304);
+		--cf-radius-top: calc(2 * var(--u)) calc(2 * var(--u)) 0 0;
+		--cf-radius-bottom: 0 0 calc(2 * var(--u)) calc(2 * var(--u));
+		--cf-label-size: calc(9.5 * var(--u));
+		--cf-ink: var(--cl-card-ink);
+		--cf-ink-soft: color-mix(in srgb, var(--cl-card-ink) 62%, transparent);
+		--cf-accent: var(--celestial-letter-fold-accent, var(--cl-card-accent));
+		--cf-paper: var(--celestial-letter-fold-paper, var(--cl-card));
+
+		// The quiet second accent of the inside: the margin rule, its stars and the small labels.
+		--cf-mark: var(--celestial-letter-fold-mark, var(--cf-accent));
+		--cf-script: var(--reveal-card-font-display, var(--font-display));
+		--cf-serif: var(--font-display);
+		--cf-label: var(--font-label, var(--font-body));
+
+		// The second column of the asymmetric layout: names hang left, details start here.
+		--cf-indent: calc(58 * var(--u));
+
+		// Anchored to the bottom: on wide envelopes the sheet is taller than the pocket, and a
+		// top anchor let its lower edge peek out under the envelope as the flap started to open.
+		position: absolute;
+		bottom: 5%;
+		left: 4%;
+		display: var(--celestial-letter-fold-display, none);
+		width: 92%;
+		aspect-ratio: 304 / 224;
+		container-type: inline-size;
+		perspective: 70rem;
+		transform-style: preserve-3d;
+		text-align: left;
+	}
+
+	.celestial-fold__sheet {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		background:
+			#{$cl-fold-grain},
+			repeating-linear-gradient(
+				0deg,
+				rgb(16 24 32 / 2.2%) 0 1px,
+				transparent 1px calc(5 * var(--u))
+			),
+			linear-gradient(
+				150deg,
+				color-mix(in srgb, var(--cf-paper) 70%, white) 0%,
+				var(--cf-paper) 45%,
+				color-mix(in srgb, var(--cf-paper) 92%, var(--cl-card-ink)) 100%
+			);
+	}
+
+	.celestial-fold__ink {
+		text-shadow: 0 1px 0 rgb(255 255 255 / 70%);
+	}
+
+	.celestial-fold__foil {
+		position: absolute;
+		top: calc(16 * var(--u));
+		right: calc(20 * var(--u));
+		width: calc(46 * var(--u));
+		height: calc(46 * var(--u));
+		background: var(
+				--celestial-letter-fold-foil,
+				linear-gradient(
+					115deg,
+					color-mix(in srgb, var(--cf-accent) 85%, black) 0%,
+					color-mix(in srgb, var(--cf-accent) 45%, white) 26%,
+					color-mix(in srgb, var(--cf-accent) 90%, black) 44%,
+					color-mix(in srgb, var(--cf-accent) 15%, white) 56%,
+					var(--cf-accent) 72%,
+					color-mix(in srgb, var(--cf-accent) 55%, white) 100%
+				)
+			)
+			100% 0 / 260% 100%;
+		filter: drop-shadow(0 1px 0 rgb(255 255 255 / 80%));
+		mask: var(--celestial-letter-moon, #{$cl-moon}) center / contain no-repeat;
+	}
+
+	.celestial-fold__label {
+		margin: 0;
+		font: 600 calc(8 * var(--u)) / 1 var(--cf-label);
+		letter-spacing: 0.38em;
+		text-transform: uppercase;
+		color: var(--cf-accent);
+	}
+
+	// Both inside halves hang their lines off a thin rule in the left margin; a small star on the
+	// rule marks each block (the label, the pass and the date row).
+	.celestial-fold__in {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: calc(22 * var(--u)) calc(26 * var(--u)) calc(22 * var(--u)) calc(46 * var(--u));
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: calc(22 * var(--u));
+			bottom: calc(22 * var(--u));
+			left: calc(27 * var(--u));
+			width: 1px;
+			background: linear-gradient(
+				180deg,
+				transparent,
+				var(--cf-mark) 18%,
+				var(--cf-mark) 82%,
+				transparent
+			);
+			opacity: 55%;
+		}
+	}
+
+	.celestial-fold__mark {
+		position: relative;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: var(--cf-mark-dy, calc(1 * var(--u)));
+			left: calc(-23 * var(--u));
+			width: calc(7 * var(--u));
+			height: calc(7 * var(--u));
+			background: var(--cf-mark);
+			clip-path: polygon(
+				50% 0,
+				62% 38%,
+				100% 50%,
+				62% 62%,
+				50% 100%,
+				38% 62%,
+				0 50%,
+				38% 38%
+			);
+		}
+	}
+
+	.celestial-fold__top {
+		border-radius: var(--cf-radius-top);
+		box-shadow: 0 0.9rem 1.6rem -0.6rem rgb(0 0 0 / 53%);
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 0;
+			height: calc(10 * var(--u));
+			background: linear-gradient(0deg, rgb(16 24 32 / 9%), transparent);
+		}
+
+		.celestial-fold__label {
+			font-size: var(--cf-label-size);
+			letter-spacing: 0.3em;
+			color: var(--cf-mark);
+		}
+	}
+
+	.celestial-fold__guest {
+		margin: 0;
+
+		small {
+			display: block;
+			margin: calc(14 * var(--u)) 0 calc(3 * var(--u));
+			font: italic 400 calc(13 * var(--u)) / 1.2 var(--cf-serif);
+			color: var(--cf-ink-soft);
+		}
+
+		strong {
+			display: block;
+			font: 500 calc(21 * var(--u)) / 1.08 var(--cf-serif);
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--cf-ink);
+		}
+	}
+
+	// The guest's places, the largest figure on the sheet after the name.
+	.celestial-fold__pass {
+		--cf-mark-dy: calc(14 * var(--u));
+
+		display: flex;
+		gap: calc(10 * var(--u));
+		align-items: center;
+		margin: calc(12 * var(--u)) 0 0;
+	}
+
+	.celestial-fold__pass-count {
+		font: 600 calc(40 * var(--u)) / 0.8 var(--cf-serif);
+		font-variant-numeric: lining-nums;
+		color: var(--cf-ink);
+	}
+
+	.celestial-fold__pass-text {
+		display: flex;
+		flex-direction: column;
+		gap: calc(4 * var(--u));
+
+		> span {
+			font: 600 calc(9.5 * var(--u)) / 1 var(--cf-label);
+			letter-spacing: 0.26em;
+			text-transform: uppercase;
+			color: var(--cf-ink);
+		}
+
+		small {
+			font: italic 400 calc(14 * var(--u)) / 1 var(--cf-serif);
+			color: color-mix(in srgb, var(--cf-mark) 82%, black);
+		}
+	}
+
+	.celestial-fold__invite {
+		max-width: calc(210 * var(--u));
+		margin: auto 0 0;
+		font: 400 calc(13 * var(--u)) / 1.4 var(--cf-serif);
+		color: var(--cf-ink-soft);
+	}
+
+	.celestial-fold__fold {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		transform: rotateX(179deg);
+		transform-origin: 50% 0;
+		transform-style: preserve-3d;
+	}
+
+	.celestial-fold__face {
+		position: absolute;
+		inset: 0;
+		backface-visibility: hidden;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(180deg, rgb(11 18 26), rgb(11 18 26 / 40%));
+			pointer-events: none;
+		}
+	}
+
+	.celestial-fold__front {
+		border-radius: var(--cf-radius-bottom);
+		box-shadow: 0 1.2rem 1.8rem -0.8rem rgb(0 0 0 / 60%);
+
+		&::after {
+			opacity: 50%;
+		}
+
+		// The crease, pressed into the paper where the sheet was folded.
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			height: calc(14 * var(--u));
+			background: linear-gradient(
+				180deg,
+				rgb(16 24 32 / 8%) 0,
+				rgb(255 255 255 / 60%) 1px,
+				rgb(16 24 32 / 4%) 3px,
+				transparent
+			);
+		}
+
+		.celestial-fold__in {
+			padding: calc(18 * var(--u)) calc(26 * var(--u)) calc(22 * var(--u)) calc(46 * var(--u));
+		}
+	}
+
+	.celestial-fold__first {
+		margin: 0 calc(-4 * var(--u)) 0 0;
+		font: 400 calc(52 * var(--u)) / 1 var(--cf-script);
+		text-align: right;
+		color: var(--cf-ink);
+	}
+
+	.celestial-fold__last {
+		margin: calc(2 * var(--u)) 0 0;
+		font: 500 calc(11 * var(--u)) / 1 var(--cf-label);
+		letter-spacing: 0.34em;
+		text-align: right;
+		text-transform: uppercase;
+		color: var(--cf-ink);
+	}
+
+	.celestial-fold__bottom {
+		--cf-mark-dy: 0;
+
+		display: flex;
+		gap: calc(12 * var(--u));
+		align-items: flex-end;
+		justify-content: space-between;
+		margin-top: auto;
+	}
+
+	.celestial-fold__date,
+	.celestial-fold__place {
+		margin: 0;
+		font: 500 calc(14.5 * var(--u)) / 1.2 var(--cf-serif);
+		color: var(--cf-ink);
+
+		span {
+			display: block;
+			margin-bottom: calc(6 * var(--u));
+			font: 600 calc(8.5 * var(--u)) / 1 var(--cf-label);
+			letter-spacing: 0.3em;
+			text-transform: uppercase;
+			color: var(--cf-mark);
+		}
+	}
+
+	// «12 de septiembre,» stays on one line; the venue wraps instead.
+	.celestial-fold__date {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.celestial-fold__place {
+		min-width: 0;
+		text-align: right;
+	}
+
+	.celestial-fold__cover {
+		overflow: hidden;
+		background: var(
+			--celestial-letter-fold-cover,
+			linear-gradient(
+				150deg,
+				color-mix(in srgb, var(--cl-paper) 80%, white) 0%,
+				var(--cl-paper) 55%,
+				color-mix(in srgb, var(--cl-paper) 85%, black) 100%
+			)
+		);
+		border-radius: calc(2 * var(--u));
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, var(--cl-card) 30%, transparent),
+			0 1rem 1.6rem -0.6rem rgb(0 0 0 / 67%);
+		transform: rotateX(180deg);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: #{$cl-grain};
+			opacity: 67%;
+		}
+
+		&::after {
+			opacity: 0%;
+		}
+
+		.celestial-fold__foil {
+			top: calc(22 * var(--u));
+			right: auto;
+			left: 50%;
+			width: calc(76 * var(--u));
+			height: calc(76 * var(--u));
+			margin-left: calc(-38 * var(--u));
+			background-image: var(
+				--celestial-letter-fold-cover-foil,
+				linear-gradient(
+					115deg,
+					color-mix(in srgb, var(--cl-card) 60%, var(--cf-accent)) 0%,
+					var(--cl-card) 26%,
+					color-mix(in srgb, var(--cl-card) 70%, var(--cf-accent)) 44%,
+					white 56%,
+					color-mix(in srgb, var(--cl-card) 75%, var(--cf-accent)) 72%,
+					color-mix(in srgb, var(--cl-card) 88%, var(--cf-accent)) 100%
+				)
+			);
+			filter: none;
+		}
+	}
+
+	.celestial-fold__to {
+		position: absolute;
+		right: 0;
+		bottom: calc(22 * var(--u));
+		left: 0;
+		text-align: center;
+
+		.celestial-fold__label {
+			margin-bottom: calc(10 * var(--u));
+			letter-spacing: 0.42em;
+			color: var(--cl-card);
+			opacity: 85%;
+		}
+
+		strong {
+			display: block;
+			font: 400 calc(40 * var(--u)) / 0.98 var(--cf-script);
+			color: transparent;
+			background: linear-gradient(
+				115deg,
+				color-mix(in srgb, var(--cl-card) 80%, var(--cf-accent)),
+				color-mix(in srgb, var(--cl-card) 20%, white) 40%,
+				color-mix(in srgb, var(--cl-card) 85%, var(--cf-accent)) 70%,
+				var(--cl-card)
+			);
+			background-clip: text;
+			filter: drop-shadow(0 1px 1px rgb(0 0 0 / 35%));
+		}
+	}
+
 	@include mixins.respond-below(sm) {
 		--env-container-width-fallback: min(88vw, 22rem);
 		--env-container-ratio-fallback: 1.3;
@@ -476,6 +897,24 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 		.envelope-reveal-stage {
 			animation: envCardRiseCelestial 2600ms linear 1500ms both;
 		}
+
+		// Once the letter has settled (the rise ends at 4.1s) the sheet unfolds. These names must
+		// not start with `envCardRise`: their animationend bubbles to the hand-over listener.
+		.celestial-fold__fold {
+			animation: cl-fold-unfold 1300ms $cl-fold-ease 4100ms both;
+		}
+
+		.celestial-fold__front::after {
+			animation: cl-fold-unshade 1300ms $cl-fold-ease 4100ms both;
+		}
+
+		.celestial-fold__cover::after {
+			animation: cl-fold-shade 1300ms $cl-fold-ease 4100ms both;
+		}
+
+		.celestial-fold__cover .celestial-fold__foil {
+			animation: cl-fold-sheen 2400ms ease-in-out 1800ms both;
+		}
 	}
 
 	&.is-preview-opened,
@@ -484,6 +923,22 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 		.envelope-container::after {
 			opacity: 0%;
 			pointer-events: none;
+		}
+
+		.celestial-fold__fold {
+			transform: rotateX(4deg);
+		}
+
+		.celestial-fold__front::after {
+			opacity: 3%;
+		}
+
+		.celestial-fold__cover::after {
+			opacity: 55%;
+		}
+
+		.celestial-fold__foil {
+			background-position: 0 0;
 		}
 
 		.envelope-reveal-stage {
@@ -584,8 +1039,72 @@ $cl-ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 	}
 }
 
+@keyframes cl-fold-unfold {
+	0% {
+		transform: rotateX(179deg);
+	}
+
+	80% {
+		transform: rotateX(-2deg);
+	}
+
+	100% {
+		transform: rotateX(4deg);
+	}
+}
+
+@keyframes cl-fold-unshade {
+	from {
+		opacity: 50%;
+	}
+
+	to {
+		opacity: 3%;
+	}
+}
+
+@keyframes cl-fold-shade {
+	from {
+		opacity: 0%;
+	}
+
+	to {
+		opacity: 55%;
+	}
+}
+
+@keyframes cl-fold-sheen {
+	from {
+		background-position: 100% 0;
+	}
+
+	to {
+		background-position: 0 0;
+	}
+}
+
 @include mixins.reduced-motion {
 	.envelope-wrapper[data-variant='celestial-letter'] {
+		// The sheet is shown already open.
+		.celestial-fold__fold,
+		.celestial-fold__face::after,
+		.celestial-fold__foil {
+			/* stylelint-disable-next-line declaration-no-important */
+			animation: none !important;
+		}
+
+		.celestial-fold__fold {
+			transform: rotateX(4deg);
+		}
+
+		.celestial-fold__front::after {
+			opacity: 3%;
+		}
+
+		.celestial-fold__cover::after {
+			opacity: 55%;
+		}
+
 		.envelope-seal-button__visual {
 			/* stylelint-disable-next-line declaration-no-important */
 			animation: none !important;

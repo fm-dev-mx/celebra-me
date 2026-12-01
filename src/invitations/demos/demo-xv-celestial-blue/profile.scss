@@ -22,7 +22,7 @@
 	--music-track-accent: var(--color-satin-blue);
 	--music-track-title-font: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
 	--music-track-title-size: 0.95rem;
-	--music-track-meta-size: 0.6rem;
+	--music-track-meta-size: 0.8125rem;
 
 	// The standard family layout owns the responsive portrait/name split.
 	--family-bg: color-mix(in srgb, var(--color-cool-ivory) 65%, var(--color-ice-blue));
@@ -87,7 +87,7 @@
 	--family-parents-margin-inline: auto;
 	--family-group-filter: none;
 	--family-group-title-font: var(--font-ui);
-	--family-group-title-size: 0.68rem;
+	--family-group-title-size: 0.8125rem;
 	--family-group-title-weight: 600;
 	--family-group-title-letter-spacing: 0.26em;
 	--family-group-title-text-transform: uppercase;
@@ -103,15 +103,36 @@
 	--family-godparent-name-size: clamp(1.25rem, 1.8vw, 1.45rem);
 	--family-name-color: var(--color-deep-blue-graphite);
 	--family-name-line-height: 1.15;
-	--family-name-max-width: 22ch;
+	--family-name-max-width: 26ch;
 	--family-name-text-shadow: none;
 	--family-meta-font: var(--font-ui);
-	--family-meta-size: 0.62rem;
+	--family-meta-size: 0.8125rem;
 	--family-meta-weight: 600;
 	--family-meta-letter-spacing: 0.22em;
 	--family-meta-text-transform: uppercase;
 	--family-meta-color: rgb(var(--color-soft-graphite-rgb) / 72%);
 	--family-meta-margin-top: 0.35rem;
+
+	// Programa: plain readable numbers and hours (13 px floor), no monogram behind the list, and
+	// titles with real line height so «Le recibimos» never touches «Recepción».
+	--itinerary-paper-monogram-display: none;
+	--itinerary-paper-num-size: 1rem;
+	--itinerary-paper-num-size-sm: 1rem;
+	--itinerary-paper-num-opacity: 100%;
+	--itinerary-paper-num-opacity-sm: 100%;
+	--itinerary-paper-time-size: 0.875rem;
+	--itinerary-paper-time-size-sm: 0.875rem;
+	--itinerary-paper-time-opacity: 100%;
+	--itinerary-paper-time-opacity-sm: 100%;
+	--itinerary-paper-title-line-height: 1.1;
+	--itinerary-paper-title-line-height-sm: 1.2;
+
+	// Cormorant draws old-style figures, so «01» shrank to x-height; the UI face keeps them legible.
+	--itinerary-paper-num-font: var(--font-ui);
+	--itinerary-paper-num-numeric: lining-nums tabular-nums;
+	--itinerary-paper-num-weight: 600;
+	--itinerary-paper-num-color: rgb(var(--itinerary-ink-dark-rgb));
+	--itinerary-paper-num-tracking: 0.12em;
 
 	// Quote defaults are component-scoped; override the public tokens on their owner.
 	.quote-section {
@@ -151,7 +172,7 @@
 		--gallery-title-size: clamp(2.5rem, 5vw, 3.5rem);
 		--gallery-title-color: var(--color-deep-blue-graphite);
 		--gallery-title-transform: none;
-		--gallery-title-letter-spacing: 0;
+		--gallery-title-letter-spacing: 0.02em;
 		--gallery-subtitle-font: var(--font-body);
 		--gallery-subtitle-size: clamp(1rem, 2vw, 1.125rem);
 		--gallery-subtitle-max-width: 40ch;
@@ -174,6 +195,19 @@
 		--gallery-overlay-opacity: 0;
 		--gallery-overlay-emphasis-opacity: 0;
 		--gallery-overlay-hover-opacity: 0;
+
+		// The eyebrow reads like the family's: tracked satin-blue capitals.
+		--gallery-eyebrow-font: var(--font-ui);
+		--gallery-eyebrow-size: 0.875rem;
+		--gallery-eyebrow-weight: 600;
+		--gallery-eyebrow-tracking: 0.26em;
+		--gallery-eyebrow-transform: uppercase;
+		--gallery-eyebrow-color: var(--family-accent);
+
+		// On phones the photos share one centred column instead of the staggered stack.
+		--gallery-stack-item-width-mobile: min(22rem, 92%);
+		--gallery-stack-item-max-width-mobile: none;
+		--gallery-stack-item-margin-inline-mobile: auto;
 	}
 
 	// Hero: Camila's portrait stays full-bleed. A night veil gathers at the foot of the photograph
@@ -261,12 +295,28 @@
 		--hero-details-rule: 1px solid rgb(var(--color-liquid-silver-rgb) / 48%);
 		--hero-details-align-mobile: flex-start;
 		--hero-details-text-align-mobile: left;
-		--hero-meta-font-size: clamp(0.68rem, 1.1vw, 0.9rem);
+		--hero-meta-font-size: clamp(0.8125rem, 1.1vw, 0.9rem);
 		--hero-date-font-size: clamp(0.85rem, 1.6vw, 1.2rem);
 		--hero-scroll-indicator-color: rgb(var(--color-diamond-white-rgb) / 72%);
 		--hero-scroll-left-mobile: auto;
 		--hero-scroll-right-mobile: 1rem;
 		--hero-scroll-bottom-mobile: 1.5rem;
+		--hero-scroll-text-size: 0.8125rem;
+
+		// On phones the cue leaves the date column: one centred horizontal line at the foot.
+		@media (width < 576px) {
+			--hero-scroll-left: 0;
+			--hero-scroll-right: 0;
+			--hero-scroll-bottom: 1.25rem;
+			--hero-scroll-left-mobile: 0;
+			--hero-scroll-right-mobile: 0;
+			--hero-scroll-bottom-mobile: 1.25rem;
+			--hero-scroll-width: auto;
+			--hero-scroll-justify: center;
+			--hero-scroll-text-writing-mode: horizontal-tb;
+			--hero-scroll-text-tracking: 0.24em;
+			--hero-scroll-constellation-display: none;
+		}
 
 		@media (width >= 992px) {
 			--hero-content-justify: start;
@@ -357,7 +407,7 @@
 			'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
 		--countdown-clock-value-size: clamp(2.4rem, 8vw, 3.4rem);
 		--countdown-clock-value-color: var(--color-diamond-white);
-		--countdown-clock-label-size: 0.6rem;
+		--countdown-clock-label-size: 0.8125rem;
 		--countdown-clock-label-color: var(--color-satin-blue);
 		--countdown-label-color: var(--color-satin-blue);
 		--countdown-clock-date-margin: 1.5rem;
@@ -380,8 +430,9 @@
 			var(--color-cool-ivory) 45%,
 			var(--color-liquid-silver)
 		);
-		--intersection-folio-shadow: -0.35rem 0.45rem 0.6rem rgb(0 0 0 / 30%);
-		--intersection-folio-lift: 38deg;
+		--intersection-folio-ink: rgb(var(--color-liquid-silver-rgb) / 70%);
+		--intersection-folio-shadow: -0.15rem 0.2rem 0.25rem rgb(0 0 0 / 22%);
+		--intersection-folio-lift: 0deg;
 		--intersection-z: 1;
 	}
 
@@ -395,9 +446,17 @@
 		);
 		--intersection-folio-back-shade: var(--color-deep-blue-graphite);
 		--intersection-folio-ink: rgb(var(--color-liquid-silver-rgb) / 55%);
-		--intersection-folio-shadow: 0.35rem 0.45rem 0.6rem rgb(0 0 0 / 28%);
-		--intersection-folio-lift: 38deg;
+		--intersection-folio-shadow: 0.15rem 0.2rem 0.25rem rgb(0 0 0 / 22%);
+		--intersection-folio-lift: 0deg;
 		--intersection-z: 1;
+	}
+
+	// The gifts folio stays sticky under the pass; later sections must paint over it, or its title
+	// shows through the RSVP.
+	.invitation-section-wrapper[data-section-kind='rsvp'],
+	.invitation-section-wrapper[data-section-kind='thankYou'] {
+		--section-wrapper-position: relative;
+		--section-wrapper-z: 1;
 	}
 
 	.invitation-section-wrapper[data-section-kind='personalized-access'][data-intersection='stack'] {
@@ -409,7 +468,7 @@
 				transparent 100%
 			),
 			var(--color-deep-blue-graphite);
-		--intersection-stack-radius: 2.25rem;
+		--intersection-stack-radius: 0;
 		--intersection-stack-edge: 0;
 		--intersection-stack-shadow:
 			inset 0 1px 0 rgb(var(--color-liquid-silver-rgb) / 42%),
@@ -442,6 +501,30 @@
 		);
 		--celestial-letter-ink: rgb(var(--color-liquid-silver-rgb) / 70%);
 		--celestial-letter-card: var(--color-pearl-gray);
+
+		// The sky emblem: XV drawn in stars under a pole star whose beam crosses them, with two orbits.
+		--celestial-letter-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3E%40media (prefers-reduced-motion:no-preference){.p{transform-box:view-box;transform-origin:50px 13px;animation:p 5s ease-in-out infinite}.g{transform-box:fill-box;transform-origin:center;animation:g 5s ease-in-out infinite}.s{opacity:0;transform-box:fill-box;transform-origin:center;animation:s 4.8s ease-in-out infinite}.s2{animation-delay:1.2s}.s3{animation-delay:2.4s}.s4{animation-delay:3.6s}.x{transform-box:fill-box;transform-origin:center;animation:x 2.6s ease-in-out 3.4s both}.x2{animation-delay:3.9s}.x3{animation-delay:4.4s}.b{transform-box:view-box;transform-origin:50px 13px;animation:b 1.8s cubic-bezier(.3,0,.2,1) .3s both}.o{stroke-dasharray:1 1;animation:o 2s cubic-bezier(.45,0,.2,1) .6s both}.o2{animation:f 1.4s ease-out 1.8s both}}%40keyframes b{0%{opacity:0;transform:scale(.05)}35%{opacity:.9}}%40keyframes o{0%{stroke-dashoffset:1;opacity:.4}}%40keyframes f{0%{opacity:0}}%40keyframes p{0%,100%{transform:scale(1) rotate(0)}12%{transform:scale(1.18) rotate(10deg)}30%{transform:scale(.94) rotate(4deg)}}%40keyframes g{0%,100%{opacity:.6;transform:scale(1)}12%{opacity:.9;transform:scale(1.15)}}%40keyframes s{0%,100%{opacity:0;transform:scale(.3) rotate(0)}10%{opacity:1;transform:scale(1) rotate(20deg)}24%{opacity:0;transform:scale(.4) rotate(40deg)}}%40keyframes x{40%{opacity:.85;transform:scale(1.7)}100%{opacity:.5;transform:scale(1.15)}}%3C/style%3E%3Cdefs%3E%3CradialGradient id='eh'%3E%3Cstop offset='0' stop-color='%23eef4ff'/%3E%3Cstop offset='.35' stop-color='%23dfe8f7' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23dfe8f7' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='eb' gradientUnits='userSpaceOnUse' x1='50' y1='13' x2='4' y2='26'%3E%3Cstop offset='0' stop-color='%23cfd9ea' stop-opacity='0.75'/%3E%3Cstop offset='1' stop-color='%23cfd9ea' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='eo' gradientUnits='userSpaceOnUse' x1='20' y1='0' x2='62' y2='0'%3E%3Cstop offset='0' stop-color='%23cfd9ea' stop-opacity='0'/%3E%3Cstop offset='0.6' stop-color='%23cfd9ea' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%23cfd9ea' stop-opacity='0.15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath class='b' d='M50 13 4 25.5 4 27Z' fill='url(%23eb)' opacity='.55'/%3E%3Cpath class='o' pathLength='1' d='M24 60C40 60 55 52 61 38' fill='none' stroke='url(%23eo)' stroke-width='.75'/%3E%3Cpath class='o2' d='M33 63C47 62 58 56 63 47' fill='none' stroke='url(%23eo)' stroke-width='.5' stroke-dasharray='.7 1.7'/%3E%3Ccircle cx='55' cy='51.5' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='55' cy='51.5' r='0.8' fill='%23fff'/%3E%3Cpolyline points='6,31 12,40 18,49' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='18,31 12,40 6,49' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='23,31 29.5,50 36,31' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle class='x' cx='6' cy='31' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='6' cy='31' r='1.05' fill='%23fff'/%3E%3Ccircle cx='18' cy='31' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='18' cy='31' r='0.8' fill='%23fff'/%3E%3Ccircle cx='6' cy='49' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='6' cy='49' r='0.8' fill='%23fff'/%3E%3Ccircle cx='18' cy='49' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='18' cy='49' r='1.05' fill='%23fff'/%3E%3Ccircle class='x x2' cx='12' cy='40' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='12' cy='40' r='1.05' fill='%23fff'/%3E%3Ccircle cx='23' cy='31' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='23' cy='31' r='0.8' fill='%23fff'/%3E%3Ccircle class='x x3' cx='36' cy='31' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='36' cy='31' r='1.05' fill='%23fff'/%3E%3Ccircle cx='29.5' cy='50' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='29.5' cy='50' r='1.05' fill='%23fff'/%3E%3Ccircle class='g' cx='50' cy='13' r='10.5' fill='url(%23eh)' opacity='0.6'/%3E%3Cg class='p'%3E%3Cpath fill='%23fff' d='M50 1L50.55 12.45L62 13L50.55 13.55L50 25L49.45 13.55L38 13L49.45 12.45Z'/%3E%3Cpath fill='%23fff' opacity='0.65' transform='rotate(45 50 13)' d='M50 7.6L50.35 12.65L55.4 13L50.35 13.35L50 18.4L49.65 13.35L44.6 13L49.65 12.65Z'/%3E%3C/g%3E%3Ccircle cx='50' cy='13' r='1.7' fill='%23fff'/%3E%3Ccircle cx='30' cy='6' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='61' cy='28' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='42' cy='42' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='15' cy='15' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Cpath class='s ' fill='%23fff' d='M30 3.4L30.3 5.7L32.6 6L30.3 6.3L30 8.6L29.7 6.3L27.4 6L29.7 5.7Z'/%3E%3Cpath class='s s2' fill='%23fff' d='M61 25.4L61.3 27.7L63.6 28L61.3 28.3L61 30.6L60.7 28.3L58.4 28L60.7 27.7Z'/%3E%3Cpath class='s s3' fill='%23fff' d='M15 12.4L15.3 14.7L17.6 15L15.3 15.3L15 17.6L14.7 15.3L12.4 15L14.7 14.7Z'/%3E%3Cpath class='s s4' fill='%23fff' d='M42 39.4L42.3 41.7L44.6 42L42.3 42.3L42 44.6L41.7 42.3L39.4 42L41.7 41.7Z'/%3E%3C/svg%3E");
+		--celestial-letter-moon-size: 4.2rem;
+
+		// The letter is a folded sheet: a cover a shade lighter than the envelope, foiled with the
+		// emblem and addressed to the guest, that opens once it has left the envelope.
+		--celestial-letter-card-display: none;
+		--celestial-letter-fold-display: block;
+		--celestial-letter-hold: 4000ms;
+		--celestial-letter-fold-accent: color-mix(
+			in srgb,
+			var(--color-deep-blue-graphite) 54%,
+			var(--color-satin-blue)
+		);
+
+		// A muted gold for the margin rule, its stars and the small labels inside the letter.
+		--celestial-letter-fold-mark: rgb(168 144 92);
+		--celestial-letter-fold-cover: linear-gradient(
+			150deg,
+			color-mix(in srgb, var(--color-deep-blue-graphite) 54%, var(--color-satin-blue)) 0%,
+			color-mix(in srgb, var(--color-deep-blue-graphite) 60%, var(--color-satin-blue)) 55%,
+			color-mix(in srgb, var(--color-deep-blue-graphite) 66%, var(--color-satin-blue)) 100%
+		);
 		--env-font-display: 'Pinyon Script', var(--font-calligraphy), cursive;
 		--reveal-card-font-display: 'Pinyon Script', var(--font-calligraphy), cursive;
 		--env-seal-accent: var(--color-liquid-silver);
@@ -523,7 +606,10 @@
 	);
 
 	.personalized-access {
-		--pa-section-bg: transparent;
+		--pa-section-bg: var(--color-deep-blue-graphite);
+
+		// The preset's ivory wash faded the navy sheet into gray; the stack surface paints the night.
+		--pa-section-background: transparent;
 		--pa-card-bg-image: linear-gradient(
 			165deg,
 			var(--color-diamond-white) 0%,
@@ -570,7 +656,7 @@
 	.rsvp-section {
 		--rsvp-shell-background: var(--color-surface-dark);
 		--rsvp-section-min-height: auto;
-		--rsvp-shell-padding-block: 1rem;
+		--rsvp-shell-padding-block: clamp(3rem, 7vw, 4.5rem);
 	}
 
 	.rsvp {
@@ -593,6 +679,11 @@
 		--rsvp-card-shadow: none;
 		--rsvp-title-color: var(--color-text-on-dark);
 		--rsvp-skin-title-color: var(--color-text-on-dark);
+
+		// Small print stays at the 13 px floor.
+		--rsvp-eyebrow-size: 0.8125rem;
+		--rsvp-legend-size: 0.8125rem;
+		--rsvp-demo-footer-size: 0.8125rem;
 	}
 
 	.thank-you-section {

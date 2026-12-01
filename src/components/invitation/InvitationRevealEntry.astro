@@ -6,6 +6,7 @@ import EnvelopeReveal from '@/components/invitation/EnvelopeReveal.astro';
 import { buildCoverContents } from '@/lib/invitation/cover-contents';
 import type { InvitationPageContext } from '@/lib/invitation/page-data';
 import { DEMO_GUEST_NAME } from '@/components/invitation/rsvp-logic';
+import { resolveGuestPass } from '@/lib/invitation/section-render-data';
 
 interface Props {
 	page: InvitationPageContext;
@@ -14,6 +15,9 @@ interface Props {
 
 const { page, previewState } = Astro.props;
 const { envelope, viewModel } = page;
+// Only a real guest or a demo has a pass to show on the letter.
+const letterPass =
+	page.guestContext || envelope?.isDemo ? resolveGuestPass(page, Boolean(envelope?.isDemo)) : undefined;
 ---
 
 {
@@ -49,6 +53,15 @@ const { envelope, viewModel } = page;
 			previewState={previewState}
 		/>
 	) : envelope ? (
-		<EnvelopeReveal {...envelope} previewState={previewState} />
+		<EnvelopeReveal
+			{...envelope}
+			previewState={previewState}
+			letter={{
+				date: viewModel.hero.date,
+				guestName: page.guestName ?? (envelope.isDemo ? DEMO_GUEST_NAME : undefined),
+				passes: letterPass?.maxAllowedAttendees,
+				passChildren: letterPass?.maxAllowedChildren,
+			}}
+		/>
 	) : null
 }
