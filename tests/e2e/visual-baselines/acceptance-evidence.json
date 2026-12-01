@@ -1,33 +1,11 @@
 {
-    "referenceSha": "b221d3876be0f43473d99c713a002db17c4a8a8d",
-    "acceptedAt": "2026-12-01T00:21:12.423Z",
-    "matrixHash": "c2cab436c0ce3900a072690dd6beaa3e65ace28e107bbe78910df7319c6c534d",
-    "candidateManifestSha256": "1b1680638e6a85ad8a04fa9bb4fd94fb74e8c598d61a238f693d6486da11f13d",
-    "acceptedManifestSha256": "122ea3c1e18f26ea77a2eb0ccd210453739220be058b41b91ec19843383fdae6",
-    "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
-    ],
-    "items": [
-        {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "status": "changed",
-            "sha256": "bcda515373671151399bf2f4e62eb32a2f0a1f926842c669df96740f179c4c41",
-            "previousSha256": "7f64066293a4367b662fab40648ebdb5cb116459c708fe3f830b031fab2363f3",
-            "differentPixels": 243754,
-            "pixelRatio": 0.0511130402690756,
-            "heightDelta": 32
-        },
-        {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-            "status": "changed",
-            "sha256": "98a4654a5fa181570dae1cff8e507a3e7b81daf12a0eacccf04a651025d7f1ef",
-            "previousSha256": "553d4b45990af3bc62fa64a3184f5b67d4855750cf188cc1ecfb398176ea8b6d",
-            "differentPixels": 494087,
-            "pixelRatio": 0.023858978667841056,
-            "heightDelta": 28
-        }
-    ],
-    "renderNoise": 145,
+    "referenceSha": "54d296dca7536db0531f6bbf4ba8721633784b70",
+    "acceptedAt": "2026-12-01T01:06:25.022Z",
+    "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
+    "candidateManifestSha256": "36a7fd967ec3aae4dafc5636b4a191288e4b8e05777538dd074f723c7002b72d",
+    "acceptedManifestSha256": "b82bcee22d57c0dc5e51a67ec643fa75ade2fb4d6f82ae74724e88ca872925dd",
+    "reviewedPaths": [],
+    "items": [],
+    "renderNoise": 151,
     "removed": []
 }

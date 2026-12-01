@@ -124,13 +124,20 @@ it('quotes each demo position with its own reference and a distinct tracked cta'
 });
 
 it('links every demo to the next one of its event, wrapping to the first, and back home', () => {
-	const xv = ['demo-xv-celestial-blue', 'demo-xv-enchanted-rose', 'demo-xv-editorial'].map(
-		(slug) => getDemoConversion(slug)!,
-	);
+	const xv = [
+		'demo-xv-celestial-blue',
+		'demo-xv-enchanted-rose',
+		'demo-xv-editorial',
+		'demo-xv-joyero',
+	].map((slug) => getDemoConversion(slug)!);
 	const hrefs = xv.map((demo) => demo.nextDemo?.href);
 	expect(new Set(hrefs).size).toBe(xv.length);
 	for (const demo of xv) expect(demo.homeHref).toBe('/#xv');
 	expect(getDemoConversion('demo-xv-editorial')?.nextDemo).toEqual({
+		href: '/joyero',
+		name: 'Joyero',
+	});
+	expect(getDemoConversion('demo-xv-joyero')?.nextDemo).toEqual({
 		href: '/serenata',
 		name: 'Serenata',
 	});

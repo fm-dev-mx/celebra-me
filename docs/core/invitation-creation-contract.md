@@ -531,7 +531,8 @@ New managed content must follow the canonical
 
 ### Profile in two levels
 
-An invitation's own styling has two levels, both in `src/invitations/clients/<slug>/`:
+An invitation's own styling has two levels, both in `src/invitations/clients/<slug>/` (a demo keeps
+the same two files in `src/invitations/demos/<slug>/`, under the same limits):
 
 1. **Tokens — `profile.scss`.** Custom-property declarations only: client palette remap and
    rhythm/intersection token overrides. Selectors and wrapping `@media`/`@supports`/`@container` may
