@@ -5,7 +5,7 @@ jest.mock('@/lib/rsvp/security/rate-limit-provider', () => ({
 	checkRateLimit: jest.fn().mockResolvedValue(true),
 }));
 
-jest.mock('@/lib/rsvp/auth/authorization', () => {
+jest.mock('@/lib/server/authorization', () => {
 	const { ApiError } = jest.requireActual(
 		'@/lib/rsvp/core/errors',
 	) as typeof import('@/lib/rsvp/core/errors');

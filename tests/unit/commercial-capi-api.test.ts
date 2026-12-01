@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 	requireAdminStrongSession: jest.fn(),
 }));
@@ -8,19 +8,16 @@ jest.mock('@/lib/commercial/meta-capi/service', () => ({
 	deliverMetaConversionEvent: jest.fn(),
 }));
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import {
 	processPendingMetaConversionEvents,
 	deliverMetaConversionEvent,
 } from '@/lib/commercial/meta-capi/service';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { POST, GET } from '@/pages/api/dashboard/commercial/meta-conversions/process';
 import { createApiContext } from '../helpers/api-mocks';
 

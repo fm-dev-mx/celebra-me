@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 	requireDashboardSessionFromLocals: jest.fn(),
 }));
@@ -30,7 +30,7 @@ import type { SessionContext } from '@/lib/rsvp/auth/auth';
 import {
 	requireAdminStrongSession,
 	requireDashboardSessionFromLocals,
-} from '@/lib/rsvp/auth/authorization';
+} from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import {

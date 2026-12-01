@@ -1,5 +1,5 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialRows } from '@/lib/tracking/commercial-pagination.server';
 const rest = jest.mocked(supabaseRestRequest);
 beforeEach(() => rest.mockReset());

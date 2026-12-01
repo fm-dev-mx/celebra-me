@@ -8,10 +8,10 @@ import { createMockRequest } from '../helpers/api-mocks';
 import {
 	requireAdminStrongDashboardSessionFromLocals,
 	requireDashboardMutationAccess,
-} from '@/lib/rsvp/auth/authorization';
+} from '@/lib/server/authorization';
 import { AuthRequestError } from '@/lib/rsvp/core/errors';
 import { resetRateLimitProviderForTests } from '@/lib/rsvp/security/rate-limit-provider';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 
 jest.mock('@/lib/rsvp/auth/auth-api', () => ({
 	getAuthUserByAccessToken: jest.fn(),

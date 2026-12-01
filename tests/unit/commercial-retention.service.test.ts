@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
@@ -7,7 +7,7 @@ import {
 	MAX_COMMERCIAL_PURGE_BATCHES,
 	runCommercialRetention,
 } from '@/lib/commercial/commercial-retention.service';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 const request = supabaseRestRequest as jest.MockedFunction<typeof supabaseRestRequest>;
 const full = { tracking_events: COMMERCIAL_PURGE_BATCH, visitor_sessions: 0 };

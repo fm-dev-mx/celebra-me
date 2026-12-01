@@ -1,9 +1,9 @@
 import { POST } from '@/pages/api/dashboard/guests/bulk';
-import { supabaseRestRequest, type SupabaseRequestOptions } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest, type SupabaseRequestOptions } from '@/lib/server/supabase';
 import { findEventById, findEventByIdService } from '@/lib/rsvp/repositories/event.repository';
 import { createMockRequest } from '../helpers/api-mocks';
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAuthenticatedMutationAccess: jest.fn().mockResolvedValue({
 		userId: 'host-1',
 		email: 'host@test.com',
@@ -13,7 +13,7 @@ jest.mock('@/lib/rsvp/auth/authorization', () => ({
 	}),
 }));
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
