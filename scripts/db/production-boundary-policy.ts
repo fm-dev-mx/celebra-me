@@ -451,7 +451,8 @@ function denySupabaseVerdict(
 
 /** Evaluate every Supabase CLI invocation in a Shell command, including nested `-c "..."` strings. */
 function evaluateShellSupabase(text: string, depth = 0): BoundaryDecision {
-	for (const tokens of tokenizeShellSegments(text)) {
+	// PowerShell array literals (`-ArgumentList @("db","push")`) must stay in one segment.
+	for (const tokens of tokenizeShellSegments(text.replace(/@\(/g, ' '))) {
 		const args = supabaseArgsFromSegment(tokens);
 		if (args) {
 			const verdict = evaluateSupabaseInvocation(args, isReadOnlySql);
@@ -492,6 +493,13 @@ export function evaluateSpawnProductionMutation(
 	args: readonly string[],
 	options?: { input?: string },
 ): BoundaryDecision {
+	// A launcher argument such as `bash -c "supabase db push --linked"` carries a whole command.
+	for (const arg of args) {
+		if (/\s/.test(arg) && /supabase/i.test(arg)) {
+			const nested = evaluateShellSupabase(arg);
+			if (nested.permission !== 'allow') return nested;
+		}
+	}
 	const inspection = inspectSpawn(command, args, options);
 	if (inspection.kind === 'none') return allow();
 

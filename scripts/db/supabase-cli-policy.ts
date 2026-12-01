@@ -127,6 +127,10 @@ function parseSupabaseArgs(args: readonly string[]): SupabaseInvocation {
 	};
 	for (let index = 0; index < args.length; index += 1) {
 		const arg = args[index] ?? '';
+		if (arg === '--') {
+			invocation.positionals.push(...args.slice(index + 1));
+			break;
+		}
 		if (arg.startsWith('-')) {
 			const [flag, inlineValue] = arg.includes('=')
 				? [arg.slice(0, arg.indexOf('=')), arg.slice(arg.indexOf('=') + 1)]
@@ -353,7 +357,7 @@ function supabaseArgsAnywhere(tokens: readonly string[]): string[] | null {
 		if (!isSupabaseExecutable(tokens[index] ?? '')) continue;
 		const rest = tokens
 			.slice(index + 1)
-			.flatMap((token) => token.split(/\s+/))
+			.flatMap((token) => token.split(/[\s,]+/))
 			.filter((token) => token.length > 0);
 		const group = rest.find((token) => !token.startsWith('-'))?.toLowerCase();
 		if (group !== undefined && SUPABASE_KNOWN_GROUPS.has(group)) return rest;

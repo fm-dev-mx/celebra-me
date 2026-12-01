@@ -391,6 +391,35 @@ describe('Supabase CLI guard denies remote writes by default', () => {
 		);
 	});
 
+	it.each([
+		'supabase db push --linked -- --dry-run',
+		'Start-Process supabase -ArgumentList "db","push","--linked"',
+		'Start-Process -FilePath supabase -ArgumentList @("db","push","--linked")',
+	])('Shell denies end-of-flags and argument-list bypass %s', (command) => {
+		expect(shellCode(command)).toBe('RAW_SUPABASE_LINKED_PUSH_BLOCKED');
+	});
+
+	it.each([
+		['bash', ['-c', 'supabase db push --linked']],
+		['powershell', ['-Command', 'supabase db push --linked']],
+		['cmd', ['/c', 'supabase db push --linked']],
+		['supabase', ['db', 'push', '--linked', '--', '--dry-run']],
+	])('spawn denies a nested command string %s %j', (command, args) => {
+		expect(evaluateSpawnProductionMutation(command, args).code).toBe(
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		);
+	});
+
+	it('spawn still allows psql SQL that mentions supabase schemas', () => {
+		expect(
+			evaluateSpawnProductionMutation('psql', [
+				PREVIEW_URL,
+				'-c',
+				'select version from supabase_migrations.schema_migrations',
+			]).permission,
+		).toBe('allow');
+	});
+
 	it('spawn wrappers keep the Production permit path for --db-url pushes', () => {
 		expect(
 			evaluateSpawnProductionMutation('npx', ['supabase', 'db', 'push', '--db-url', PROD_URL])
