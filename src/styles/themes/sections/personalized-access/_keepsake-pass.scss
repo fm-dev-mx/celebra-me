@@ -934,7 +934,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		margin: 0;
 		padding-left: u(16);
 		border-left: u(2) solid rgb(176 138 66);
-		color: rgb(176 96 112);
+		color: rgb(160 80 99);
 		font: 500 max(12px, #{u(20)}) / 1.2 $serif-display;
 		letter-spacing: 0.36em;
 		text-align: center;
@@ -945,7 +945,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 	.kp__celeb {
 		margin-top: u(70);
-		color: rgb(176 96 112);
+		color: rgb(160 80 99);
 		font-size: var(--kp-lead-size, #{u(24)});
 
 		b {
@@ -961,7 +961,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__lab {
-		color: rgb(176 96 112);
+		color: rgb(160 80 99);
 		font-size: var(--kp-lab-size, max(12px, #{u(22)}));
 	}
 
@@ -989,12 +989,17 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		background: linear-gradient(
 			165deg,
 			rgb(243 223 160) 0%,
-			rgb(168 132 62) 45%,
+			rgb(176 141 72) 45%,
 			rgb(230 201 131) 60%,
-			rgb(140 104 44) 100%
+			rgb(173 142 81) 100%
 		);
 		background-clip: text;
 		color: transparent;
+
+		@media (forced-colors: active) {
+			background: none;
+			color: CanvasText;
+		}
 	}
 
 	.kp__w {
@@ -1245,7 +1250,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-paper: rgb(248 244 234);
 	--kp-ink: rgb(62 61 48);
 	--kp-soft: rgb(107 106 85);
-	--kp-accent: rgb(158 124 62);
+	--kp-accent: rgb(131 101 43);
 	--kp-gold: rgb(176 142 78);
 	--kp-script-color: rgb(150 118 60);
 	--kp-perf: rgb(176 142 78 / 70%);
@@ -1323,7 +1328,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	.kp__celeb {
 		max-width: u(380);
 		margin-top: u(22);
-		color: rgb(120 116 92);
+		color: rgb(110 106 84);
 		font: italic 500 max(15px, #{u(28)}) / 1.3 $serif-text;
 
 		b {
@@ -1407,14 +1412,19 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	.kp__n {
 		background: linear-gradient(
 			165deg,
-			rgb(214 184 120) 0%,
-			rgb(160 124 58) 50%,
-			rgb(206 174 108) 70%,
-			rgb(140 106 46) 100%
+			rgb(146 112 52) 0%,
+			rgb(118 88 36) 50%,
+			rgb(142 108 50) 70%,
+			rgb(106 78 28) 100%
 		);
 		background-clip: text;
 		color: transparent;
 		font-size: var(--kp-number-size, #{u(150)});
+
+		@media (forced-colors: active) {
+			background: none;
+			color: CanvasText;
+		}
 	}
 
 	.kp__w {
@@ -1422,6 +1432,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	}
 
 	.kp__d {
+		color: rgb(94 93 74);
 		font: italic 500 max(14px, #{u(26)}) / 1.2 $serif-text;
 	}
 
