@@ -13,7 +13,7 @@ import { enqueueMetaCrmLeadSalesStageEvents } from '@/lib/commercial/meta-capi/l
 import { normalizeCommercialPhone } from '@/lib/commercial/phone';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { safeErr } from '@/lib/server/safe-error';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { createLeadCode } from '@/lib/tracking/lead-code';
 import { findLeadByCode, upsertLead } from '@/lib/tracking/lead.repository';
 

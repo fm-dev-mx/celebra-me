@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 
@@ -14,7 +14,7 @@ jest.mock('@/lib/memories/server/diagnostics.service', () => ({
 	buildMemorySpaceDiagnostics: jest.fn(),
 }));
 
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { requireMemorySpaceByEventId } from '@/lib/memories/server/space.service';

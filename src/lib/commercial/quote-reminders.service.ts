@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialRows } from '@/lib/tracking/commercial-pagination.server';
 import { resolvePublicSiteOrigin } from '@/lib/invitation/social-metadata';
 import { getUsableWhatsAppE164 } from './phone';

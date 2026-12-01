@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 /**
  * Daily commercial analytics retention. The 13-month rule lives in the database

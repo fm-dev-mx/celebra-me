@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { readBuildIdentity } from '@/lib/environment';
-import { jsonResponse } from '@/lib/rsvp/core/http';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { jsonResponse } from '@/lib/server/http';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { readHostedDeployEnvironment } from '@/lib/server/deploy-identity';
 
 const DATABASE_TIMEOUT_MS = 3_000;

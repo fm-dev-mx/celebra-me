@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { EventRecord } from '@/interfaces/rsvp/domain.interface';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { EVENT_COLUMNS, type EventRow, toEventRecord } from '@/lib/rsvp/repositories/shared/rows';

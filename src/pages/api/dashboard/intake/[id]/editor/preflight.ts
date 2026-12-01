@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireEditorReadAccess, requireInvitationId } from '@/lib/intake/editor-api';
 import { getPublicationPreflight } from '@/lib/intake/services/publishing.service';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 
 export const GET: APIRoute = async ({ request, params }) => {
 	try {

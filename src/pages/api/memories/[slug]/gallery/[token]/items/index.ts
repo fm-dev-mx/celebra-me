@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { badRequest, errorResponse, jsonResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { badRequest, errorResponse, jsonResponse, withPrivateCache } from '@/lib/server/http';
 import { requireMemoriesRateLimit } from '@/lib/memories/server/rate-limit';
 import {
 	listSharedGalleryItems,

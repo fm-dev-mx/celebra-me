@@ -8,6 +8,7 @@ import {
 	priceQuickSale,
 	type SaleSource,
 } from '@/lib/commercial/quick-sale/sale-sources';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
 
 export type PaymentChoice = 'full' | 'partial' | 'none';
@@ -46,8 +47,8 @@ export interface QuickSalePayload {
 
 export type QuickSaleFormErrors = Partial<Record<keyof QuickSaleFormState, string>>;
 
-export function todayInMexicoCity(now: Date = new Date()): string {
-	return now.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+export function todayInCommercialZone(now: Date = new Date()): string {
+	return now.toLocaleDateString('en-CA', { timeZone: COMMERCIAL_TIME_ZONE });
 }
 
 export function emptyQuickSaleForm(today: string): QuickSaleFormState {
@@ -199,19 +200,19 @@ export function monthLabel(month: string): string {
 	return MONTH_LABEL.format(new Date(Date.UTC(year, monthNumber - 1, 15)));
 }
 
-/** `2026-11-29T12:00:00Z` → `29/11/2026` in Mexico City. */
+/** `2026-11-29T12:00:00Z` → `29/11/2026` in business time. */
 export function saleDateLabel(iso: string | null): string {
 	if (!iso) return 'Sin fecha';
 	return new Date(iso).toLocaleDateString('es-MX', {
-		timeZone: 'America/Mexico_City',
+		timeZone: COMMERCIAL_TIME_ZONE,
 		day: '2-digit',
 		month: '2-digit',
 		year: 'numeric',
 	});
 }
 
-/** The `YYYY-MM-DD` of a stored sale date in Mexico City, for the edit form. */
+/** The `YYYY-MM-DD` of a stored sale date in business time, for the edit form. */
 export function saleDateInput(iso: string | null): string {
 	if (!iso) return '';
-	return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+	return new Date(iso).toLocaleDateString('en-CA', { timeZone: COMMERCIAL_TIME_ZONE });
 }

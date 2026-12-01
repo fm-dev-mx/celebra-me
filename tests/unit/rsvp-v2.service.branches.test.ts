@@ -15,7 +15,7 @@ import * as eventRepo from '@/lib/rsvp/repositories/event.repository';
 import * as guestRepo from '@/lib/rsvp/repositories/guest.repository';
 import * as membershipRepo from '@/lib/rsvp/repositories/role-membership.repository';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { logAdminAction } from '@/lib/rsvp/services/audit-logger.service';
 import * as engagementRepo from '@/lib/rsvp/repositories/engagement.repository';
 

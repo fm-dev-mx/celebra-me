@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { errorResponse, successResponse } from '@/lib/rsvp/core/http';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { errorResponse, successResponse } from '@/lib/server/http';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { loadCrmTimeline } from '@/lib/commercial/crm-timeline.service';
 import { loadQuoteReminderTimeline } from '@/lib/commercial/quote-reminders.service';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';

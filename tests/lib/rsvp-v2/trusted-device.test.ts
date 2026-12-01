@@ -3,9 +3,9 @@ import {
 	revokeTrustedDevices,
 	verifyTrustedDevice,
 } from '@/lib/rsvp/security/trusted-device';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 const restMock = supabaseRestRequest as jest.MockedFunction<typeof supabaseRestRequest>;
 const DEVICE_ID = '11111111-1111-4111-8111-111111111111';

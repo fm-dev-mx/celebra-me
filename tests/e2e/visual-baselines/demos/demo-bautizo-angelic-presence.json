@@ -10,7 +10,7 @@
             "preset": "angelic-presence",
             "viewport": "mobile",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "sha256": "00d7603086f37f0873bb38b28215ba2b796c5cd5165f16c4e0d836a8c285bf40",
+            "sha256": "5c3517827acba6320fb48cd1a85324b21fef1944346c0587d51dd417f6cf71bb",
             "contentHash": "552d4a69df957ebcd6955afe980b619965a7541462966489a73ecb75deaf786c",
             "assetHash": "88297a8b010637a56052ac50e93b63ffb7e0267ed30056a033b3348a002fa029",
             "comparisonResult": "ACCEPTED"
@@ -22,7 +22,7 @@
             "preset": "angelic-presence",
             "viewport": "desktop",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-            "sha256": "4ab873558a1bacd965f0ce6357c755f2835aeb2a9647cf4601d0f488265390d3",
+            "sha256": "40d155b79414cbf189a1b939e25cb162f1aedab0095a4ccbbd848dc739dd70e3",
             "contentHash": "552d4a69df957ebcd6955afe980b619965a7541462966489a73ecb75deaf786c",
             "assetHash": "88297a8b010637a56052ac50e93b63ffb7e0267ed30056a033b3348a002fa029",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "angelic-presence",
             "viewport": "mobile",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "sha256": "00d7603086f37f0873bb38b28215ba2b796c5cd5165f16c4e0d836a8c285bf40",
+            "sha256": "5c3517827acba6320fb48cd1a85324b21fef1944346c0587d51dd417f6cf71bb",
             "contentHash": "552d4a69df957ebcd6955afe980b619965a7541462966489a73ecb75deaf786c",
             "assetHash": "88297a8b010637a56052ac50e93b63ffb7e0267ed30056a033b3348a002fa029",
             "comparisonResult": "CANDIDATE"
@@ -48,7 +48,7 @@
             "preset": "angelic-presence",
             "viewport": "desktop",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-            "sha256": "4ab873558a1bacd965f0ce6357c755f2835aeb2a9647cf4601d0f488265390d3",
+            "sha256": "40d155b79414cbf189a1b939e25cb162f1aedab0095a4ccbbd848dc739dd70e3",
             "contentHash": "552d4a69df957ebcd6955afe980b619965a7541462966489a73ecb75deaf786c",
             "assetHash": "88297a8b010637a56052ac50e93b63ffb7e0267ed30056a033b3348a002fa029",
             "comparisonResult": "CANDIDATE"

@@ -1,7 +1,7 @@
 import type { AstroCookies } from 'astro';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { parseCookieHeader } from '@/lib/rsvp/core/utils';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import {
 	MEMORIES_RECOVERY_CODE_PATTERN,
 	sanitizeMemoriesDisplayName,

@@ -1,12 +1,9 @@
 import type { APIRoute } from 'astro';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { supabaseRestRequest } from '@/lib/server/supabase';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
 import { UpdateInvitationCommandSchema } from '@/lib/intake/schemas/invitation.schema';

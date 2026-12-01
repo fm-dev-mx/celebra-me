@@ -5,7 +5,7 @@ import {
 	updateAssetMetadata,
 	restoreAsset,
 } from '@/lib/intake/services/asset.service';
-import { errorResponse, jsonResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, parseJsonBody } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
 
 function guardAssetId(assetId: string | undefined): asserts assetId is string {

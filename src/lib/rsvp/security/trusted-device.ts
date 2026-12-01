@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { getEnv } from '@/lib/server/env';
 import { normalizeAppRole } from '@/lib/rsvp/auth/roles';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { AppUserRole } from '@/interfaces/auth/session.interface';
 
 /**

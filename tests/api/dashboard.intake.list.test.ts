@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest
 		.fn()
 		.mockResolvedValue({ userId: 'admin-1', isSuperAdmin: true }),

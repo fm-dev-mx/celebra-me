@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SalesOrder, SalesOrderListItem } from '@/lib/commercial/orders.repository';
 import { OrdersAgenda, OrdersStageBoard } from '@/components/dashboard/orders/OrdersFollowUp';
-import type { Customer, LeadCandidate } from '@/components/dashboard/commercial/LeadCandidatesList';
+import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 import InvitationDataPanel from '@/components/dashboard/commercial/InvitationDataPanel';
 import OrderDetailPanel from '@/components/dashboard/orders/OrderDetailPanel';
 import OrderCustomerDetail, {
@@ -32,6 +32,7 @@ import {
 } from '@/components/dashboard/commercial/ReferralFields';
 import { ORDER_STAGE_LABELS, getOrderPaymentStatus } from '@/lib/commercial/order-payment-status';
 import { formatMxn as money, todayInDashboardZone as today } from '@/lib/shared/dashboard-format';
+import { commercialNoon } from '@/lib/tracking/commercial-period';
 
 interface OrderPage {
 	items: SalesOrderListItem[];
@@ -264,7 +265,7 @@ export default function OrdersWorkspace() {
 		// Keep the exact request on an uncertain response so retrying cannot record a different payment.
 		paymentAttempt.current ||= {
 			amountPaid: Number(amount),
-			paidAt: new Date(`${date}T12:00:00-07:00`).toISOString(),
+			paidAt: commercialNoon(date),
 		};
 		const result = await postData<{ order: SalesOrder }>(
 			`${API}/orders/${order.id}/deposit-paid`,

@@ -13,9 +13,9 @@ import {
 } from '@/lib/rsvp/repositories/guest.repository';
 import type { AttendanceStatus, DeliveryFilter } from '@/interfaces/rsvp/domain.interface';
 import type { GuestFilters } from '@/lib/rsvp/repositories/shared/rows';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 

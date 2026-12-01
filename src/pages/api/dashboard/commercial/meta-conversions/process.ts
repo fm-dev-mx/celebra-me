@@ -1,11 +1,8 @@
 import type { APIRoute } from 'astro';
 import { processPendingMetaConversionEvents } from '@/lib/commercial/meta-capi/service';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
-import { errorResponse, successResponse } from '@/lib/rsvp/core/http';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { errorResponse, successResponse } from '@/lib/server/http';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { loadCommercialDashboardOutbox } from '@/lib/tracking/commercial-dashboard.server';
 

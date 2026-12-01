@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { InvitationContentDraft } from '@/lib/intake/types';
 
 export interface AtomicPublicationResult {

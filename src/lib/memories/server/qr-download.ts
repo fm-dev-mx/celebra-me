@@ -7,7 +7,7 @@
 import type { MemoriesSpaceRecord } from '@/lib/memories/contract/catalog';
 import { buildMemoriesPublicUrl } from '@/lib/memories/contract/private-request';
 import { buildMemoriesQrFileName, generateMemoriesQrSvg } from '@/lib/memories/qr';
-import { withPrivateCache } from '@/lib/rsvp/core/http';
+import { withPrivateCache } from '@/lib/server/http';
 import { resolveMemoriesPublicOrigin } from './public-origin';
 
 export async function buildMemoriesQrDownloadResponse(

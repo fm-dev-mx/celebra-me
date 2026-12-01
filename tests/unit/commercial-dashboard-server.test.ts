@@ -1,8 +1,8 @@
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
 
 const mockRest = supabaseRestRequest as jest.MockedFunction<typeof supabaseRestRequest>;

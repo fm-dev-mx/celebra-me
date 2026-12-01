@@ -1,11 +1,8 @@
 import type { APIRoute } from 'astro';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
-import { errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, successResponse } from '@/lib/server/http';
 import { QuoteReminderSchema } from '@/lib/commercial/quote-reminders';
 import { loadQuoteReminders, prepareQuoteReminder } from '@/lib/commercial/quote-reminders.service';
 

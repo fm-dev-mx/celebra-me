@@ -1,6 +1,6 @@
 import { mapSupabaseErrorToApiError } from '@/lib/rsvp/repositories/supabase-errors';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 
 describe('supabase errors mapping', () => {
 	it('preserves existing ApiError instances without rewrapping', () => {

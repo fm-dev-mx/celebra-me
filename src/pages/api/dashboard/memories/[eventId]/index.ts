@@ -2,14 +2,14 @@ import type { APIRoute } from 'astro';
 import {
 	requireDashboardMutationAccess,
 	requireDashboardSessionFromLocals,
-} from '@/lib/rsvp/auth/authorization';
+} from '@/lib/server/authorization';
 import {
 	badRequest,
 	errorResponse,
 	jsonResponse,
 	parseJsonBody,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import {
 	isMemoriesMediaStatus,
 	type MemoriesOrganizerListQuery,

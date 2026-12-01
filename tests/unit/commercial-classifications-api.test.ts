@@ -1,16 +1,16 @@
 /**
  * @jest-environment node
  */
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 	requireAdminStrongSession: jest.fn(),
 }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({
+jest.mock('@/lib/server/supabase', () => ({
 	supabaseRestRequest: jest.fn(),
 }));
 
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { POST } from '@/pages/api/dashboard/commercial/classifications';
 
 const mockAuth = requireAdminMutationAccess as jest.MockedFunction<

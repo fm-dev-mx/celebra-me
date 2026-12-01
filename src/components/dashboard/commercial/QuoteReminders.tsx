@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dashboardApi } from '@/lib/dashboard/api-client';
 import type { QuoteReminderItem } from '@/lib/commercial/quote-reminders';
 import type { CrmTimelineEntry } from '@/lib/commercial/crm-timeline.service';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export default function QuoteReminders({
 	onPrepared,
@@ -89,7 +90,9 @@ export default function QuoteReminders({
 								<strong>{item.name || 'Prospecto sin nombre'}</strong>
 								<p>
 									{item.leadCode} · Última actividad:{' '}
-									{new Date(item.lastActivityAt).toLocaleDateString('es-MX')}
+									{new Date(item.lastActivityAt).toLocaleDateString('es-MX', {
+										timeZone: COMMERCIAL_TIME_ZONE,
+									})}
 								</p>
 								{!item.canRemind && (
 									<p>

@@ -1,9 +1,9 @@
 /** @jest-environment node */
 import { buildMetaInsightsTable } from '@/lib/meta/insights-dashboard';
 import { loadMetaInsightsTable } from '@/lib/meta/insights-dashboard.server';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 const PERIOD = { startDate: '2026-09-25', endDate: '2026-10-24' };
 

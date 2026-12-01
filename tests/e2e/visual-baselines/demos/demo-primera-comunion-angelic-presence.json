@@ -10,7 +10,7 @@
             "preset": "eucharistic-grace",
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "sha256": "7f64066293a4367b662fab40648ebdb5cb116459c708fe3f830b031fab2363f3",
+            "sha256": "bcda515373671151399bf2f4e62eb32a2f0a1f926842c669df96740f179c4c41",
             "contentHash": "2343129abf8a9bdfad47768d95fb809886555c3d7fbbaaf791c0aca0352e94ec",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
@@ -22,7 +22,7 @@
             "preset": "eucharistic-grace",
             "viewport": "desktop",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-            "sha256": "553d4b45990af3bc62fa64a3184f5b67d4855750cf188cc1ecfb398176ea8b6d",
+            "sha256": "98a4654a5fa181570dae1cff8e507a3e7b81daf12a0eacccf04a651025d7f1ef",
             "contentHash": "2343129abf8a9bdfad47768d95fb809886555c3d7fbbaaf791c0aca0352e94ec",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "eucharistic-grace",
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "sha256": "7f64066293a4367b662fab40648ebdb5cb116459c708fe3f830b031fab2363f3",
+            "sha256": "bcda515373671151399bf2f4e62eb32a2f0a1f926842c669df96740f179c4c41",
             "contentHash": "2343129abf8a9bdfad47768d95fb809886555c3d7fbbaaf791c0aca0352e94ec",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"
@@ -48,7 +48,7 @@
             "preset": "eucharistic-grace",
             "viewport": "desktop",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-            "sha256": "553d4b45990af3bc62fa64a3184f5b67d4855750cf188cc1ecfb398176ea8b6d",
+            "sha256": "98a4654a5fa181570dae1cff8e507a3e7b81daf12a0eacccf04a651025d7f1ef",
             "contentHash": "2343129abf8a9bdfad47768d95fb809886555c3d7fbbaaf791c0aca0352e94ec",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"

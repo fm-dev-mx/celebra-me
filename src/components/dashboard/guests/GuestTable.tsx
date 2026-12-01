@@ -57,8 +57,6 @@ interface GuestTableProps {
 	onRequestBatch?: (kind: BatchFlowKind, guestIds: ReadonlySet<string>) => void;
 }
 
-export const GUEST_TABLE_COL_COUNT = 4;
-
 /** Group-wide next step: send the unsent, remind the reminder-eligible. */
 function getSectionBatch(
 	section: GuestStatusSection,

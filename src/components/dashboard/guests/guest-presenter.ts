@@ -13,6 +13,8 @@ import {
 
 export { parseGuestCommentHistory } from '@/lib/rsvp/core/guest-message';
 
+export const GUEST_TABLE_COL_COUNT = 4;
+
 export function resolveLabel(
 	timestampLabel: string | undefined,
 	fallbackIso: string | undefined,

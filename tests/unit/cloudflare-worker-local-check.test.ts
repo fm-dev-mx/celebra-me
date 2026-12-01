@@ -30,7 +30,7 @@ function fakeWorker(options: FakeWorkerOptions = {}) {
 				localSupabaseOrigin: url.pathname === '/' ? undefined : options.localSupabaseOrigin,
 			})
 				.filter(([name]) => name !== options.dropHeader)
-				.map(([name, value]) => [name, value]),
+				.map(([name, value]): [string, string] => [name, value]),
 		);
 		if (url.pathname === SCHEDULED_HANDLER_PATH) {
 			return new Response(options.scheduledBody ?? 'ok', { status: 200 });

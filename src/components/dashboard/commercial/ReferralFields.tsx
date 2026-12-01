@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Customer } from '@/components/dashboard/commercial/LeadCandidatesList';
+import type { Customer } from '@/lib/commercial/customer.types';
 import {
 	buildCustomerReferralLink,
 	buildPastClientReferralWhatsAppMessage,

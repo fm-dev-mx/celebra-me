@@ -9,11 +9,8 @@ import {
 import { SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { buildSalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { resolveAfterResponseContext } from '@/lib/server/platform-request';
 

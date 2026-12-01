@@ -1,6 +1,6 @@
 import { loadDemoInventory } from './demo-inventory.server';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { findLeadByCode, upsertLead } from '@/lib/tracking/lead.repository';
 import {
 	enqueueMetaCrmLeadStageEvent,

@@ -11,7 +11,6 @@
  * The platform usage cron (every 15 minutes) also sweeps the Meta conversion outbox and runs
  * the Meta conversion retention purge, so the Production Worker needs no extra cron trigger.
  */
-import { randomUUID } from 'node:crypto';
 import { runCommercialRetention } from '@/lib/commercial/commercial-retention.service';
 import { runMetaConversionRetention } from '@/lib/commercial/meta-capi/retention.service';
 import { runMetaEstimatedLeadValueRecalculation } from '@/lib/commercial/meta-capi/estimated-lead-value';
@@ -19,26 +18,17 @@ import {
 	isMetaCapiDeliveryEnabled,
 	processPendingMetaConversionEvents,
 } from '@/lib/commercial/meta-capi/service';
-import { readBuildIdentity } from '@/lib/environment';
+import { runMemoriesCleanupJob as executeMemoriesCleanupJob } from '@/lib/memories/server/cleanup-job';
 import { runMetaInsightsCollector } from '@/lib/meta/insights-collector';
 import { runMetaWeeklyReview } from '@/lib/meta/weekly-review.server';
-import {
-	MEMORIES_CLEANUP_EVENT_NAME,
-	createMemoriesCleanupCompletedEvidence,
-	createMemoriesCleanupFailedEvidence,
-	createMemoriesCleanupStartedEvidence,
-} from '@/lib/memories/server/cleanup-evidence';
-import { runMemoriesCleanup } from '@/lib/memories/server/cleanup.service';
-import { serializeOperationalEvidenceEvent } from '@/lib/operations/operational-evidence';
 import {
 	PLATFORM_USAGE_SUMMARY_EVENT,
 	formatQuotaAlerts,
 } from '@/lib/platform/server/collector/quota-alerts';
 import { runPlatformUsageCollector } from '@/lib/platform/server/collector/run-collector';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
-import { runEngagementMaintenance } from '@/lib/rsvp/engagement/engagement-maintenance.service';
+import { runEngagementMaintenanceJob as executeEngagementMaintenanceJob } from '@/lib/rsvp/engagement/engagement-maintenance-job';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
-import { safeErr } from '@/lib/server/safe-error';
 
 export type ScheduledJobName = 'memories_cleanup' | 'engagement_maintenance' | 'platform_usage';
 
@@ -62,67 +52,17 @@ function jobForCron(cron: string): ScheduledJobName | null {
 }
 
 async function runMemoriesCleanupJob(): Promise<ScheduledJobOutcome['status']> {
-	// Cleanup mutates data, so an unverified deploy identity never runs it.
-	const environment = readDeployEnvironment();
-	if (!environment) {
+	const outcome = await executeMemoriesCleanupJob();
+	if (outcome.kind === 'identity_missing') {
 		console.error('[scheduled][memories_cleanup] skipped: deploy identity is not declared.');
 		return 'skipped';
 	}
-	const context = {
-		environment,
-		runId: randomUUID(),
-		startedAt: new Date().toISOString(),
-		commitSha: readBuildIdentity().commitSha,
-	};
-	console.info(
-		serializeOperationalEvidenceEvent(
-			MEMORIES_CLEANUP_EVENT_NAME,
-			'started',
-			createMemoriesCleanupStartedEvidence({ ...context, completedAt: null }),
-		),
-	);
-	try {
-		const result = await runMemoriesCleanup();
-		const evidence = createMemoriesCleanupCompletedEvidence(
-			{ ...context, completedAt: new Date().toISOString() },
-			result,
-		);
-		const serialized = serializeOperationalEvidenceEvent(
-			MEMORIES_CLEANUP_EVENT_NAME,
-			'completed',
-			evidence,
-		);
-		if (evidence.status === 'FAILED') console.error(serialized);
-		else if (evidence.status === 'WARNING') console.warn(serialized);
-		else console.info(serialized);
-		return evidence.status === 'FAILED' ? 'failed' : 'completed';
-	} catch {
-		console.error(
-			serializeOperationalEvidenceEvent(
-				MEMORIES_CLEANUP_EVENT_NAME,
-				'completed',
-				createMemoriesCleanupFailedEvidence({
-					...context,
-					completedAt: new Date().toISOString(),
-				}),
-			),
-		);
-		return 'failed';
-	}
+	return outcome.kind === 'completed' ? 'completed' : 'failed';
 }
 
 async function runEngagementMaintenanceJob(): Promise<ScheduledJobOutcome['status']> {
-	try {
-		const result = await runEngagementMaintenance();
-		const log = result.snapshotsFailed > 0 ? console.warn : console.info;
-		log('[engagement][maintenance] completed', result);
-		return 'completed';
-	} catch (error) {
-		console.error('[engagement][maintenance] failed', {
-			error: safeErr(error),
-		});
-		return 'failed';
-	}
+	const outcome = await executeEngagementMaintenanceJob();
+	return outcome.kind === 'completed' ? 'completed' : 'failed';
 }
 
 async function runCommercialRetentionJob(): Promise<ScheduledJobOutcome['status']> {

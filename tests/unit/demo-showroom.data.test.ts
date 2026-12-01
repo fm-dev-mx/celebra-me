@@ -37,7 +37,7 @@ describe('demo showroom public metadata', () => {
 	it('renders only demos explicitly approved for public showroom exposure', () => {
 		const featuredItems = getFeaturedDemoShowroomItems();
 
-		expect(featuredItems).toHaveLength(8);
+		expect(featuredItems).toHaveLength(9);
 		expect(featuredItems.every((item) => item.visibility === 'featured')).toBe(true);
 		expect(featuredItems.every((item) => item.reviewStatus === 'approved')).toBe(true);
 		expect(getFeaturedDemoShowroomItems('primera-comunion').map((item) => item.href)).toEqual([
@@ -66,6 +66,7 @@ describe('demo showroom public metadata', () => {
 			'demo-xv-celestial-blue',
 			'demo-xv-enchanted-rose',
 			'demo-xv-editorial',
+			'demo-xv-joyero',
 		]);
 		expect(getFeaturedDemoShowroomItems('cumple').map((item) => item.href)).toEqual([
 			'/hacienda',
@@ -89,11 +90,12 @@ describe('showroom interaction model', () => {
 		expect(xvItems[0].slug).toBe('demo-xv-celestial-blue');
 	});
 
-	it('XV: featured list contains exactly 3 approved demos in canonical order', () => {
+	it('XV: featured list contains exactly 4 approved demos in canonical order', () => {
 		expect(xvItems.map((i) => i.slug)).toEqual([
 			'demo-xv-celestial-blue',
 			'demo-xv-enchanted-rose',
 			'demo-xv-editorial',
+			'demo-xv-joyero',
 		]);
 	});
 
@@ -103,8 +105,9 @@ describe('showroom interaction model', () => {
 		expect(selectorItems.map((i) => i.slug)).toEqual([
 			'demo-xv-enchanted-rose',
 			'demo-xv-editorial',
+			'demo-xv-joyero',
 		]);
-		expect(selectorItems).toHaveLength(2);
+		expect(selectorItems).toHaveLength(3);
 	});
 
 	it('XV: when a different demo is active, its entry is removed and the previous active returns', () => {
@@ -113,8 +116,9 @@ describe('showroom interaction model', () => {
 		expect(selectorItems.map((i) => i.slug)).toEqual([
 			'demo-xv-celestial-blue',
 			'demo-xv-editorial',
+			'demo-xv-joyero',
 		]);
-		expect(selectorItems).toHaveLength(2);
+		expect(selectorItems).toHaveLength(3);
 	});
 
 	it('XV: users can return to demo-xv-celestial-blue when another demo is active', () => {

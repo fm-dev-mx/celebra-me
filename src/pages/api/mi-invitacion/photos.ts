@@ -10,7 +10,7 @@ import {
 	parseJsonBody,
 	readBoundedRequestBytes,
 	successResponse,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 
 export const prerender = false;

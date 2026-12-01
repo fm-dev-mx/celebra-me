@@ -1,8 +1,8 @@
 /** @jest-environment node */
 jest.mock('@/lib/tracking/commercial-pagination.server', () => ({ loadCommercialRows: jest.fn() }));
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 import { loadCommercialRows } from '@/lib/tracking/commercial-pagination.server';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
 	buildQuoteReminderAuditId,
 	buildQuoteReminderIdempotencyKey,

@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { registerCommercialOrderPayment } from '@/lib/commercial/orders.service';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { resolveAfterResponseContext } from '@/lib/server/platform-request';
 

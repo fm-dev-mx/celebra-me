@@ -178,6 +178,19 @@ describe('production boundary policy', () => {
 		).toBe('allow');
 	});
 
+	it('fails closed on the Supabase CLI --remote flag until the guard reads it', () => {
+		for (const flag of [`--remote ${PROD_URL}`, `--remote=${PROD_URL}`, '--remote']) {
+			expect(evaluateShellProductionMutation(`supabase db push ${flag} --yes`).code).toBe(
+				'RAW_SUPABASE_PUSH_BLOCKED',
+			);
+		}
+		for (const flags of [['--remote', PROD_URL], [`--remote=${PROD_URL}`], ['--remote']]) {
+			expect(
+				evaluateSpawnProductionMutation('supabase', ['db', 'push', ...flags, '--yes']).code,
+			).toBe('RAW_SUPABASE_PUSH_BLOCKED');
+		}
+	});
+
 	it('denies canonical Production --apply from the agent shell evaluator', () => {
 		expect(
 			evaluateAgentShellProductionMutation('pnpm db:migrate -- --target production --apply')

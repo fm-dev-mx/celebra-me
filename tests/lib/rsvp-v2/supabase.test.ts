@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 
 describe('rsvp supabase rest client', () => {
 	const originalEnv = { ...process.env };

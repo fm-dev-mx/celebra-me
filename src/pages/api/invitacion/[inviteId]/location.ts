@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { resolveGatedLocationPayload } from '@/lib/invitation/gated-location';
-import { errorResponse, getIp, successResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, getIp, successResponse } from '@/lib/server/http';
 import { sanitize } from '@/lib/rsvp/core/utils';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import { ApiError } from '@/lib/rsvp/core/errors';

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireEditorMutationAccess, requireInvitationId } from '@/lib/intake/editor-api';
 import { importBundledAsset } from '@/lib/intake/services/asset.service';
-import { errorResponse, jsonResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, parseJsonBody } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
 
 export const POST: APIRoute = async ({ request, cookies, params }) => {

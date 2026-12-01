@@ -66,6 +66,22 @@ describe('CustomerOrdersBox', () => {
 		expect(screen.getByText('Totalmente pagado')).toBeInTheDocument();
 	});
 
+	it('shows payment and past-sale dates in business time', () => {
+		// 06:30 UTC on 1 December is 23:30 on 30 November at UTC-7.
+		const lateEvening = '2026-12-01T06:30:00.000Z';
+		const order: SalesOrder = {
+			...baseOrder,
+			status: 'paid',
+			amountPaid: 2500,
+			paidAt: lateEvening,
+			isPastSale: true,
+			soldAt: lateEvening,
+		};
+		render(<CustomerOrdersBox {...defaultProps} customerOrders={[order]} />);
+		expect(screen.getByText(/Venta anterior del 30\/11\/2026/)).toBeInTheDocument();
+		expect(screen.getByText(/Pagado el: 30\/11\/2026.*11:30/)).toBeInTheDocument();
+	});
+
 	it('renders quoted status badge', () => {
 		const quotedOrder: SalesOrder = { ...baseOrder, status: 'quoted' };
 		render(<CustomerOrdersBox {...defaultProps} customerOrders={[quotedOrder]} />);

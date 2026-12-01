@@ -4,7 +4,7 @@ import { runCommand } from '../../scripts/db/db-workflow-lib.ts';
 import { disposablePostgrestFetch } from '../helpers/disposable-postgrest-fetch.ts';
 import { isApiError } from '../../src/lib/rsvp/core/errors.ts';
 import { softDeleteGuestById } from '../../src/lib/rsvp/repositories/guest.repository.ts';
-import { supabaseRestRequest } from '../../src/lib/rsvp/repositories/supabase.ts';
+import { supabaseRestRequest } from '../../src/lib/server/supabase.ts';
 import { mapSupabaseErrorToApiError } from '../../src/lib/rsvp/repositories/supabase-errors.ts';
 import { deleteDashboardGuest } from '../../src/lib/rsvp/services/dashboard-guests.service.ts';
 

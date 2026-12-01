@@ -137,6 +137,17 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		focal: '50% 40%',
 		cover: 'portrait',
 	},
+	'demo-xv-joyero': {
+		name: 'Joyero',
+		ref: 'JOYERO',
+		tags: ['Elegante', 'Clásica'],
+		description: 'Marfil y oro champaña, sobre sellado con medallón de cera.',
+		kicker: 'XV años',
+		person: 'Ivanna',
+		date: '2027-10-16',
+		focal: '50% 35%',
+		cover: 'hero',
+	},
 	'demo-brisa': {
 		name: 'Brisa',
 		ref: 'BRISA',

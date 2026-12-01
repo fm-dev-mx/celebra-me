@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { InvitationContentDraft, InvitationContentDraftStatus } from '@/lib/intake/types';
 import { ACTIVE_FILTER } from '@/lib/intake/repositories/_constants';
 

@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadDemoInventory } from '@/lib/commercial/demo-inventory.server';
 import { loadCommercialRows } from './commercial-pagination.server';
 import {

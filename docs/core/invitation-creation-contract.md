@@ -531,7 +531,8 @@ New managed content must follow the canonical
 
 ### Profile in two levels
 
-An invitation's own styling has two levels, both in `src/invitations/clients/<slug>/`:
+An invitation's own styling has two levels, both in `src/invitations/clients/<slug>/` (a demo keeps
+the same two files in `src/invitations/demos/<slug>/`, under the same limits):
 
 1. **Tokens — `profile.scss`.** Custom-property declarations only: client palette remap and
    rhythm/intersection token overrides. Selectors and wrapping `@media`/`@supports`/`@container` may
@@ -795,9 +796,9 @@ in `src/lib` on purpose: they encode domain contracts next to the runtime code t
   test/QA data or revoking that mark: `GET` lists marks and `POST` classifies or revokes, both
   behind a strong administrator session, and `tests/unit/commercial-classifications-api.test.ts`
   covers it.
-- `src/lib/rsvp/rsvp-operation-contract.ts` declares the RSVP submit lookup and RPC budget owned by
-  `docs/domains/invitations/performance-metrics.md`. Only `tests/unit/rsvp-v2.service.test.ts`
-  imports it: it is the executable form of that budget, not dead code.
+- `tests/helpers/rsvp-operation-contract.ts` declares the RSVP submit lookup and RPC budget owned by
+  `docs/domains/invitations/performance-metrics.md`. `tests/unit/rsvp-v2.service.test.ts` imports it
+  as the executable form of that budget.
 
 ### `?debug=1` diagnostics
 

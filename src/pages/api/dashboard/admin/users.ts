@@ -1,11 +1,8 @@
 import type { APIRoute } from 'astro';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { validateBodyOrRespond, validateQueryOrRespond } from '@/lib/rsvp/core/validation';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { createAdminUser, listAdminUsers } from '@/lib/rsvp/services/user-admin.service';
 import { CreateUserSchema, PaginationSchema } from '@/lib/schemas';
 

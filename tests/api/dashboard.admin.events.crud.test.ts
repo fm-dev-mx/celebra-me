@@ -1,5 +1,5 @@
 import { GET as getEvents } from '@/pages/api/dashboard/admin/events';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { createMockRequest } from '../helpers/api-mocks';
 
@@ -7,7 +7,7 @@ jest.mock('@/lib/rsvp/repositories/event.repository', () => ({
 	listAllEventsService: jest.fn().mockResolvedValue([]),
 }));
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 

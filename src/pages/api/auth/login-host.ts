@@ -1,7 +1,7 @@
 import { normalizeAppRole } from '@/lib/rsvp/auth/roles';
 import type { APIRoute } from 'astro';
 import { ApiError, isAuthRequestError, isRejectedAuthCredential } from '@/lib/rsvp/core/errors';
-import { errorResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { errorResponse, parseJsonBody } from '@/lib/server/http';
 import { signInWithPassword } from '@/lib/rsvp/auth/auth-api';
 import {
 	buildIdleActivityCookie,

@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { DraftContent } from '@/lib/intake/schemas/invitation-content-draft.schema';
 
 export async function findOrderInvitationId(orderId: string): Promise<string | null> {

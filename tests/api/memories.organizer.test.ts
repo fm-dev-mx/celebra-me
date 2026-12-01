@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireDashboardMutationAccess: jest.fn(),
 	requireDashboardSessionFromLocals: jest.fn(),
 }));
@@ -32,7 +32,7 @@ import type { SessionContext } from '@/lib/rsvp/auth/auth';
 import {
 	requireDashboardMutationAccess,
 	requireDashboardSessionFromLocals,
-} from '@/lib/rsvp/auth/authorization';
+} from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { recordMemoriesAccess } from '@/lib/memories/server/audit';
 import { getMediaObjectForRetrieval } from '@/lib/memories/server/guest-media.service';

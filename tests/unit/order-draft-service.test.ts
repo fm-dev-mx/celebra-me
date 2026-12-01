@@ -17,7 +17,7 @@ import { findInvitationById } from '@/lib/intake/repositories/invitation.reposit
 import { findDraftByInvitationId } from '@/lib/intake/repositories/invitation-content-draft.repository';
 import { mapDraftToPublished } from '@/lib/intake/mappers/draft-to-published.mapper';
 import { mergePublishedWithDraft } from '@/lib/intake/services/merge-content.service';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 
 const orderId = 'b4000000-0000-4000-8000-000000000001';
 beforeEach(() => {

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { dashboardApi } from '@/lib/dashboard/api-client';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export interface InvitationDataInboxItem {
 	orderId: string;
@@ -61,6 +62,7 @@ const InvitationDataInbox: React.FC<InvitationDataInboxProps> = ({ items, onOpen
 								{item.celebrantNames || 'Sin nombre del festejado'}
 								{item.lastSavedAt
 									? ` · ${new Date(item.lastSavedAt).toLocaleString('es-MX', {
+											timeZone: COMMERCIAL_TIME_ZONE,
 											dateStyle: 'medium',
 											timeStyle: 'short',
 										})}`

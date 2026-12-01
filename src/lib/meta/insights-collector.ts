@@ -11,7 +11,7 @@ import {
 	META_METRIC_PERIOD,
 	META_PAGE_REACH_METRIC,
 } from '@/lib/meta/insights-dashboard';
-import { SupabaseHttpError, supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 import { commercialPeriod } from '@/lib/tracking/commercial-period';
 
 type MetaInsightsSource = 'ads' | 'page' | 'instagram';

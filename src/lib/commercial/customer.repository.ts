@@ -1,28 +1,7 @@
 import { emptyToUndefined } from '@/lib/shared/data-utils';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { normalizeReferralCode } from '@/lib/commercial/referrals';
-
-export interface CommercialLeadCandidate {
-	id: string;
-	leadCode: string;
-	channel: string;
-	status: string;
-	customerId?: string | null;
-	name?: string | null;
-	email?: string | null;
-	phone?: string | null;
-	phoneE164?: string | null;
-	eventType?: string | null;
-	packageInterest?: string | null;
-	utmSource?: string | null;
-	utmMedium?: string | null;
-	utmCampaign?: string | null;
-	createdAt?: string | null;
-	isPastSale?: boolean;
-	referredByCustomerId?: string | null;
-	referralCodeUsed?: string | null;
-	referrerExternalId?: string | null;
-}
+import type { CommercialCustomer, CommercialLeadCandidate } from '@/lib/commercial/customer.types';
 
 export interface CommercialCustomerInput {
 	displayName: string;
@@ -36,18 +15,6 @@ export interface CommercialCustomerInput {
 	country?: string;
 	isPastClient?: boolean;
 	referralCode?: string;
-}
-
-export interface CommercialCustomer {
-	id: string;
-	displayName: string;
-	email?: string | null;
-	phoneE164?: string | null;
-	referralCode: string;
-	city?: string | null;
-	country: string;
-	isPastClient: boolean;
-	referralCreditMxn: number;
 }
 
 export interface LinkCommercialLeadToCustomerInput {

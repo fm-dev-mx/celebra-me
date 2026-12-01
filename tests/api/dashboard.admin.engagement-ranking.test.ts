@@ -1,4 +1,4 @@
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 
@@ -12,14 +12,14 @@ jest.mock('@/lib/rsvp/repositories/engagement.repository', () => ({
 }));
 
 import type { SessionContext } from '@/lib/rsvp/auth/auth';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import {
 	listEngagementHistoricalEstimatesRpc,
 	listInvitationEngagementRankingV2Rpc,
 } from '@/lib/rsvp/repositories/engagement.repository';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { GET as getRanking } from '@/pages/api/dashboard/admin/engagement/ranking';
 import { createMockRequest } from '../helpers/api-mocks';
 

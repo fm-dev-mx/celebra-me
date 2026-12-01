@@ -81,7 +81,7 @@ Se contrastaron las dos opciones arquitectónicas frente a los artefactos existe
 2. **Costo Real de Construir Dentro de Celebra-me:**
    - **Riesgo crítico de seguridad en RLS:** En Celebra-me, los servicios de backend y rutas API
      utilizan de forma generalizada `useServiceRole: true` para operaciones internas
-     (`src/lib/rsvp/repositories/supabase.ts:133-140`, consumido por ejemplo en
+     (`src/lib/server/supabase.ts:133-140`, consumido por ejemplo en
      `src/lib/commercial/crm-timeline.service.ts:64` y
      `src/lib/commercial/meta-capi/lead-stage-events.ts:54,63`). El rol de servicio en Supabase pasa
      por alto todas las políticas de Row Level Security (RLS) a nivel base de datos. Si se alojan
@@ -145,9 +145,8 @@ Se contrastaron las dos opciones arquitectónicas frente a los artefactos existe
      (`service_role`). Dado que el rol de servicio ignora RLS, todas las consultas y mutaciones SQL
      ejecutadas por workers deben incluir explícitamente la cláusula `WHERE tenant_id = ?` en la
      sentencia para garantizar el aislamiento lógico (a diferencia del backend interno de
-     Celebra-me, donde `useServiceRole: true` definido en
-     `src/lib/rsvp/repositories/supabase.ts:133-140` ejecuta peticiones con credencial
-     `service_role` sin necesidad de aislamiento multi-inquilino).
+     Celebra-me, donde `useServiceRole: true` definido en `src/lib/server/supabase.ts:133-140`
+     ejecuta peticiones con credencial `service_role` sin necesidad de aislamiento multi-inquilino).
 
 3. **Idempotencia con `event_id` y Mecanismo Outbox:**
    - El patrón de idempotencia determinista formulado en la Regla 7 es idéntico al probado con éxito

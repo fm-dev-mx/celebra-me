@@ -10,6 +10,32 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-11-30
+
+Adds the Joyero XV demo and three keepsake passes, shows dashboard commercial dates in one business
+time zone and moves shared runtime code into clearer modules. No database migrations.
+
+### Added
+
+- Demos: the Joyero XV demo (#1190).
+- Invitations: serenata (#1193), comunión (#1191) and hacienda (#1187) keepsake passes.
+
+### Changed
+
+- Invitations: the angelical keepsake pass is refined (#1189).
+- Runtime: http, authorization and Supabase primitives move to `src/lib/server` (#1194); middleware
+  stages and invitation editor panels are split into modules (#1185); scheduled crons are delegated
+  and the guest table import cycle is broken (#1178).
+- Commercial: customer lead DTOs and intake asset input are shared (#1179).
+- Build: jest-dom, stylelint and the Supabase CLI move to new major versions (#1196).
+- Docs: Ivanna's eight approved demo photos and looks (#1182).
+- Release: v0.80.0 back-merged from main into develop (#1192).
+
+### Fixed
+
+- Dashboard: commercial dates show in one business time zone (#1195).
+- Invitations: rose and angelical keepsake pass text meets WCAG AA contrast (#1197).
+
 ## [0.80.0] - 2026-11-30
 
 Fixes the quick sales list at `/dashboard/ventas` and adds the keepsake pass styles. No database
@@ -21,16 +47,16 @@ migrations.
 
 ### Changed
 
-- Invitations: the celestial (#1173) and brisa (#1175) keepsake passes are refined, and the editorial
-  (#1176) and rose (#1177) passes are redesigned.
-- Docs: jewelry-box demo persona and photo prompts (#1169), and the Ivanna demo session restyled as a
-  classic XV gala (#1172).
+- Invitations: the celestial (#1173) and brisa (#1175) keepsake passes are refined, and the
+  editorial (#1176) and rose (#1177) passes are redesigned.
+- Docs: jewelry-box demo persona and photo prompts (#1169), and the Ivanna demo session restyled as
+  a classic XV gala (#1172).
 - Release: v0.79.0 back-merged from main into develop (#1174).
 
 ### Fixed
 
-- Dashboard: the quick sales list no longer fails with a server error, because the customer embed now
-  names its foreign key; the confirmed-sales customer list gets the same fix (#1180).
+- Dashboard: the quick sales list no longer fails with a server error, because the customer embed
+  now names its foreign key; the confirmed-sales customer list gets the same fix (#1180).
 - Landing: the showroom and legal page WhatsApp buttons are styled (#1170).
 
 ## [0.79.0] - 2026-11-30

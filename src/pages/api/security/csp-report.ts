@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
-import { getIp } from '@/lib/rsvp/core/http';
+import { getIp } from '@/lib/server/http';
 import { logSecurityEvent } from '@/lib/server/security-events';
-import { readBoundedRequestText } from '@/lib/rsvp/core/http';
+import { readBoundedRequestText } from '@/lib/server/http';
 
 const MAX_BODY_BYTES = 8 * 1024;
 

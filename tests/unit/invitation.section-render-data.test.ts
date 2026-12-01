@@ -556,7 +556,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 		});
 		// Adults-only event: its FAQ says «Evento solo para adultos».
 		expect(passOf('demo-cumple-luxury-hacienda')).toMatchObject({
-			maxAllowedAttendees: 8,
+			maxAllowedAttendees: 4,
 			maxAllowedChildren: 0,
 		});
 	});

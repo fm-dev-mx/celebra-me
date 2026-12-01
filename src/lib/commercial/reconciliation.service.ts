@@ -3,8 +3,8 @@ import {
 	findCommercialLeadsByEmail,
 	findCommercialLeadsByPhone,
 	findRecentCommercialLeads,
-	type CommercialLeadCandidate,
 } from '@/lib/commercial/customer.repository';
+import type { CommercialLeadCandidate } from '@/lib/commercial/customer.types';
 import {
 	normalizeCommercialEmail,
 	normalizeCommercialPhone,

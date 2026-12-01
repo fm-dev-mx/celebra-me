@@ -7,8 +7,8 @@ import {
 	updateQuickSale,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
 import { SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
-import { badRequest, errorResponse, successResponse } from '@/lib/rsvp/core/http';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
+import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { resolveAfterResponseContext } from '@/lib/server/platform-request';
 

@@ -6,12 +6,12 @@ import {
 	metaReviewNeedsAttention,
 } from '@/lib/meta/weekly-review';
 import { loadMetaWeeklyReview, runMetaWeeklyReview } from '@/lib/meta/weekly-review.server';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 import { getEnv } from '@/lib/server/env';
 import { loadMetaInsightsTable } from '@/lib/meta/insights-dashboard.server';
 
-jest.mock('@/lib/rsvp/repositories/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn() }));
 jest.mock('@/lib/server/deploy-identity', () => ({ readDeployEnvironment: jest.fn() }));
 jest.mock('@/lib/meta/insights-dashboard.server', () => ({ loadMetaInsightsTable: jest.fn() }));
@@ -86,7 +86,7 @@ describe('weekly Meta review', () => {
 		fetchMock = jest
 			.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
 			.mockImplementation(async (url) =>
-				String(url).includes('graph.facebook.com') ? json(quality) : json({}),
+				new URL(String(url)).hostname === 'graph.facebook.com' ? json(quality) : json({}),
 			);
 		jest.spyOn(console, 'info').mockImplementation(() => undefined);
 		jest.spyOn(console, 'error').mockImplementation(() => undefined);
