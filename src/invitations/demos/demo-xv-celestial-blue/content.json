@@ -301,11 +301,11 @@
         }
     },
     "music": {
-        "url": "https://media.celebra-me.com/shared/music/nuvole-bianche-24611cb040e2779c681d7b14bc9423d8e058d477f2c4368c216a1373cf2b3f59.mp3",
+        "url": "https://media.celebra-me.com/shared/music/celestial-99c9aeb6ad9d763dbf6ac1a0646640bdcad3483fcd08e1518e91454a8e599a97.mp3",
         "autoPlay": true,
-        "title": "Nuvole Bianche",
-        "artist": "Ludovico Einaudi",
-        "control": "track"
+        "title": "Música de fondo",
+        "control": "equalizer",
+        "fadeInSeconds": 2
     },
     "composition": {
         "intersections": {
