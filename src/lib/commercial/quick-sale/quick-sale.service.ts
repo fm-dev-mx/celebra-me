@@ -36,6 +36,11 @@ export interface RegisterQuickSaleInput {
 	saleSource?: SaleSource;
 	isRetroactive: boolean;
 	idempotencyKey: string;
+	/**
+	 * Records a past sale that was cancelled (the client dropped out or never paid). Only a past
+	 * sale with nothing paid can be registered this way.
+	 */
+	cancelReason?: string;
 }
 
 export interface QuickSaleContext {
@@ -102,6 +107,29 @@ async function assertInvitationAvailable(
 	);
 }
 
+/**
+ * A past sale may be registered as already cancelled (the client dropped out or never paid).
+ * Returns the trimmed reason, or undefined for an ordinary sale.
+ */
+function cancelledSaleReason(input: RegisterQuickSaleInput): string | undefined {
+	if (input.cancelReason === undefined) return undefined;
+	if (!input.isRetroactive) {
+		throw new ApiError(400, 'bad_request', 'Solo una venta pasada se registra como cancelada.');
+	}
+	if (input.amountPaid > 0) {
+		throw new ApiError(
+			400,
+			'bad_request',
+			'Una venta cancelada se registra sin pagos. Si hubo reembolso, regístrela pagada y luego cancélela.',
+		);
+	}
+	const reason = input.cancelReason.trim();
+	if (reason.length < 3) {
+		throw new ApiError(400, 'bad_request', 'Escriba el motivo de la cancelación.');
+	}
+	return reason;
+}
+
 export async function registerQuickSale(
 	input: RegisterQuickSaleInput,
 	context: QuickSaleContext,
@@ -121,6 +149,7 @@ export async function registerQuickSale(
 	if (!SALE_SOURCES.includes(saleSource)) {
 		throw new ApiError(400, 'bad_request', 'Elija el origen de la venta.');
 	}
+	const cancelReason = cancelledSaleReason(input);
 
 	if (input.invitationId) {
 		await assertInvitationAvailable(input.invitationId, {
@@ -182,6 +211,10 @@ export async function registerQuickSale(
 		);
 	}
 
+	if (cancelReason) {
+		await cancelQuickSale(order.id, { reason: cancelReason, refundedAmount: 0 }, context);
+	}
+
 	return { orderId: order.id, orderNumber: order.orderNumber };
 }
 
@@ -209,6 +242,7 @@ interface QuickSaleRow {
 	refunded_amount: number | string | null;
 	sale_source: SaleSource | null;
 	is_past_sale: boolean | null;
+	is_courtesy: boolean | null;
 	sold_at: string | null;
 	confirmed_at: string | null;
 	created_at: string;
@@ -233,6 +267,7 @@ const QUICK_SALE_SELECT = [
 	'refunded_amount',
 	'sale_source',
 	'is_past_sale',
+	'is_courtesy',
 	'sold_at',
 	'confirmed_at',
 	'created_at',
@@ -292,6 +327,7 @@ function toQuickSaleRecord(row: QuickSaleRow, testIds: TestQaIds): QuickSaleReco
 		refundedAmount: money(Number(row.refunded_amount ?? 0)),
 		saleSource: row.sale_source,
 		isPastSale: Boolean(row.is_past_sale),
+		isCourtesy: Boolean(row.is_courtesy),
 		isTestQa:
 			testIds.orders.has(row.id) ||
 			(row.customer_id !== null && testIds.customers.has(row.customer_id)),
@@ -393,6 +429,7 @@ export interface UpdateQuickSaleInput {
 	invitationId?: string | null;
 	packageId?: string;
 	chargedAmount?: number;
+	customerName?: string;
 }
 
 /** Columns for a package or price change. A paid sale keeps its price unless it is a past sale. */
@@ -409,7 +446,7 @@ function priceChangeColumns(
 		throw new ApiError(
 			409,
 			'conflict',
-			'Para cambiar el precio de una venta ya pagada, cancélela y regístrela de nuevo.',
+			'Para bajar el precio de una venta ya pagada, use «Corregir precio».',
 		);
 	}
 	if (charged < paid) {
@@ -441,11 +478,22 @@ function priceChangeColumns(
 	return columns;
 }
 
-export async function updateQuickSale(orderId: string, input: UpdateQuickSaleInput): Promise<void> {
+export async function updateQuickSale(
+	orderId: string,
+	input: UpdateQuickSaleInput,
+	context?: QuickSaleContext,
+): Promise<void> {
 	const order = await findEditableOrder(orderId);
-	if (order.status === 'cancelled') {
+	const { customerName: _customerName, ...changes } = input;
+	const onlyName = Object.values(changes).every((value) => value === undefined);
+	// The name says who the client is, so a cancelled sale can still have it fixed.
+	if (order.status === 'cancelled' && !onlyName) {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada ya no se puede editar.');
 	}
+	if (input.customerName !== undefined) {
+		await renameQuickSaleCustomer(orderId, input.customerName, context);
+	}
+	if (onlyName) return;
 	const body: Record<string, unknown> = {};
 	if (input.saleSource !== undefined) body.sale_source = input.saleSource;
 	if (input.soldAt !== undefined) body.sold_at = saleDateToTimestamp(input.soldAt);
@@ -520,6 +568,77 @@ export async function addQuickSalePayment(
 	);
 }
 
+/** Maps the errors a sales RPC raises to the API's answers. */
+function rpcError(error: unknown, fallback: string): unknown {
+	if (error instanceof SupabaseHttpError && error.code === '22023') {
+		return new ApiError(400, 'bad_request', databaseMessage(error) ?? fallback);
+	}
+	if (error instanceof SupabaseHttpError && error.code === 'P0002') {
+		return new ApiError(404, 'not_found', 'No se encontró la venta.');
+	}
+	return error;
+}
+
+/**
+ * Lowers the price of a sale (also one already paid) or makes it a courtesy at no cost. The
+ * database keeps the payment ledger in step and writes an audit row with the reason.
+ */
+export async function correctQuickSalePrice(
+	orderId: string,
+	input: { newTotal: number; reason: string; courtesy: boolean },
+	context: QuickSaleContext,
+): Promise<{ updatedEvents: number }> {
+	const order = await findEditableOrder(orderId);
+	if (order.status === 'cancelled') {
+		throw new ApiError(409, 'conflict', 'Una venta cancelada no se corrige.');
+	}
+	const newTotal = input.courtesy ? 0 : money(input.newTotal);
+	if (!input.courtesy && newTotal <= 0) {
+		throw new ApiError(400, 'bad_request', 'Escriba el precio correcto.');
+	}
+	const pricing = priceQuickSale(order.package_id ?? 'custom', newTotal);
+	try {
+		const result = await supabaseRestRequest<{ updatedEvents?: number }>({
+			pathWithQuery: 'rpc/correct_commercial_sales_order_price',
+			method: 'POST',
+			useServiceRole: true,
+			body: {
+				p_order_id: orderId,
+				p_actor_id: context.actorId,
+				p_new_total: newTotal,
+				p_new_discount: input.courtesy ? 0 : pricing.discountAmount,
+				p_reason: input.reason,
+				p_courtesy: input.courtesy,
+			},
+		});
+		return { updatedEvents: result?.updatedEvents ?? 0 };
+	} catch (error) {
+		throw rpcError(error, 'Revise el precio y el motivo.');
+	}
+}
+
+/** Fixes the client's name on a sale; the old name stays in the audit table. */
+export async function renameQuickSaleCustomer(
+	orderId: string,
+	displayName: string,
+	context?: QuickSaleContext,
+): Promise<void> {
+	try {
+		await supabaseRestRequest<unknown>({
+			pathWithQuery: 'rpc/rename_commercial_sales_order_customer',
+			method: 'POST',
+			useServiceRole: true,
+			body: {
+				p_order_id: orderId,
+				p_actor_id: context?.actorId ?? null,
+				p_display_name: displayName,
+			},
+		});
+	} catch (error) {
+		throw rpcError(error, 'Escriba el nombre del cliente.');
+	}
+}
+
 function databaseMessage(error: SupabaseHttpError): string | null {
 	try {
 		const parsed = JSON.parse(error.body) as { message?: unknown };
@@ -548,17 +667,7 @@ export async function cancelQuickSale(
 		});
 		return { skippedEvents: result?.skippedEvents ?? 0 };
 	} catch (error) {
-		if (error instanceof SupabaseHttpError && error.code === '22023') {
-			throw new ApiError(
-				400,
-				'bad_request',
-				databaseMessage(error) ?? 'Revise el motivo y el reembolso.',
-			);
-		}
-		if (error instanceof SupabaseHttpError && error.code === 'P0002') {
-			throw new ApiError(404, 'not_found', 'No se encontró la venta.');
-		}
-		throw error;
+		throw rpcError(error, 'Revise el motivo y el reembolso.');
 	}
 }
 

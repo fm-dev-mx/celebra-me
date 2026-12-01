@@ -1,9 +1,7 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/motion';
 
-// Joyero demo: ivory stationery with sand, champagne gold and espresso, in the manner of the ivory
-// jewelry-box invitations. The cover photograph carries an inset hairline; the envelope is paper
-// closed with a wax medallion.
+// Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, wax-medallion envelope.
 
 // The header floats over plain paper: no scrim, navigation in ink, the call to action edged in gold.
 .event--demo-xv-joyero.theme-preset--jewelry-box #event-header {
@@ -33,22 +31,18 @@
 		color: rgb(var(--vellum-rose-deep-rgb));
 	}
 
-	// The venue addresses are only the city for now, so there is nothing worth copying;
-	// the map plate is the one way to the venue.
+	// The addresses are only the city for now; the map plate is the way to the venue.
 	.event-location__card-content-copy-button {
 		display: none;
 	}
 
-	// Confirmation register, in the manner of the reference: a centered 40rem column on the
-	// espresso band, a champagne title and one quiet scene behind it (a foil-outlined «XV» that
-	// drifts with the scroll). Shell tokens live on the wrapper: the shells are ancestors of `.rsvp`.
+	// Confirmation register on the espresso band; shell tokens live on the wrapper (above `.rsvp`).
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		--formal-register-shell-padding: clamp(2.25rem, 5vw, 3.25rem) clamp(0.75rem, 2vw, 1.25rem);
 		--formal-register-shell-width: 40rem;
 	}
 
-	// The band rises into the previous section through the shared arch, in its own espresso
-	// (the default surface is the page ivory, which read as a white wave over the band).
+	// The band rises into the previous section through the shared arch, in its own espresso.
 	.invitation-section-wrapper[data-section-kind='rsvp'][data-intersection='arch'] {
 		--intersection-surface: var(--formal-chapter-band);
 		--intersection-arch-height: clamp(2.85rem, 5.5vw, 5.25rem);
@@ -77,18 +71,14 @@
 	}
 }
 
-// Editorial motion, tied to the scroll: each label, title word, lede, card and photograph plays its
-// editorial entrance as it crosses into the viewport and reverses on the way back up. Browsers
-// without view timelines keep the one-shot editorial entrance; reduced motion shows everything at
-// rest.
+// Reversible scroll-tied motion; plays once without view timelines, at rest under reduced motion.
 $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 .event--demo-xv-joyero.theme-preset--jewelry-box #invitation-sections-container {
 	@include motion.motion-safe {
 		@supports (animation-timeline: view()) {
 			#{$sections}.has-motion {
-				// `overflow: hidden` makes each section a scroll container, so `view()` would bind to
-				// it and never advance; `clip` cuts the same edge and lets the page scroll drive it.
+				// `clip`, not `hidden`: a scroll container would capture `view()` so it never advances.
 				> * {
 					overflow: clip;
 				}
@@ -110,7 +100,6 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 				[data-reveal-role='title'] .word {
 					animation: editorial-word linear both;
-					animation-delay: 0s;
 					animation-range: entry calc(10% + 8% * var(--i, 0)) entry
 						calc(70% + 8% * var(--i, 0));
 					animation-timeline: view();
@@ -118,27 +107,23 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 				[data-reveal-role='lede'] {
 					animation: editorial-rise linear both;
-					animation-delay: 0s;
 					animation-range: entry 20% entry 100%;
 					animation-timeline: view();
 				}
 
 				[data-reveal-role='media'] {
 					animation: editorial-media linear both;
-					animation-delay: 0s;
 					animation-range: entry 0% cover 40%;
 					animation-timeline: view();
 				}
 
-				// The media reveal ends on a clip-path that would cut the closing portrait's foil
-				// arch, halo and shadow, so that portrait rises and fades in instead.
+				// The media clip-path would cut the closing portrait's foil arch; it rises and fades instead.
 				.thank-you-editorial__media[data-reveal-role='media'] {
 					animation-name: vellum-closing-media;
 				}
 
 				:is([data-reveal-item], [data-reveal-role='item']) {
 					animation: editorial-rise linear both;
-					animation-delay: 0s;
 					animation-range: entry calc(10% + 6% * var(--editorial-order, 0)) entry
 						calc(80% + 6% * var(--editorial-order, 0));
 					animation-timeline: view();
@@ -147,7 +132,6 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 
 			#{$sections}.has-motion:not(:has([data-reveal-item], [data-reveal-role])) {
 				animation: editorial-rise linear both;
-				animation-delay: 0s;
 				animation-range: entry 0% entry 60%;
 				animation-timeline: view();
 			}
@@ -171,81 +155,108 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	}
 }
 
-// Guest pass: an admission ticket cut from the letter's cotton stock, so both read as one paper.
-// Ticket mode masks the notches and drops box-shadow, so the edge toning and the lit top bevel
-// ride on the glow layer instead.
-.event--demo-xv-joyero.theme-preset--jewelry-box .personalized-access {
-	--pa-card-bg-color: rgb(249 242 231);
-	--pa-card-bg-image:
-		linear-gradient(
-			112deg,
-			rgb(255 255 255 / 55%) 0%,
-			rgb(255 255 255 / 0%) 34%,
-			rgb(var(--vellum-berry-rgb) / 0%) 60%,
-			rgb(var(--vellum-berry-rgb) / 3.5%) 100%
-		),
-		var(--vellum-paper-fibre), var(--vellum-paper-grain),
-		linear-gradient(168deg, rgb(255 252 245) 0%, rgb(249 242 231) 100%);
-	--pa-card-bg-size: auto, 320px 320px, 240px 240px, auto;
-	--pa-card-bg-position: 0 0;
-	--pa-card-glow:
-		linear-gradient(180deg, rgb(255 255 255 / 80%) 0, rgb(255 255 255 / 0%) 2px),
-		radial-gradient(
-			ellipse 125% 115% at 46% 42%,
-			transparent 68%,
-			rgb(var(--vellum-blush-rgb) / 38%) 100%
+// Guest pass: the rose keepsake pass in espresso and deep champagne, closed like a jewel case.
+.event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
+	--kp-paper: rgb(251 246 237);
+	--kp-ink: rgb(48 34 25);
+	--kp-soft: rgb(124 94 52);
+	--kp-accent: rgb(74 52 38);
+	--kp-pase-color: rgb(74 52 38);
+	--kp-script-color: rgb(74 52 38);
+
+	// Depth: soft cast shadow plus a tight contact shadow, so the pass reads as a laid card.
+	--kp-edge: drop-shadow(0 1px 1px rgb(48 34 25 / 30%)) drop-shadow(0 6px 8px rgb(48 34 25 / 22%))
+		drop-shadow(0 24px 34px rgb(48 34 25 / 26%));
+	--kp-contact: rgb(48 34 25 / 42%);
+
+	// Laid slightly askew, the way a card lands on a table.
+	.kp__stage {
+		rotate: -1deg;
+	}
+
+	.kp__stage::after {
+		inset: auto 4% -1.25rem;
+		height: 2.25rem;
+	}
+
+	// Light falls from the top: the ivory warms and darkens towards the perforation.
+	.kp__main > .kp__paper {
+		background: radial-gradient(
+			ellipse 120% 90% at 45% 0%,
+			rgb(255 252 246),
+			rgb(250 243 231) 55%,
+			rgb(240 228 208)
 		);
-	--pa-card-shadow: none;
-	--pa-card-border-radius: 2px;
-
-	// A champagne-gold edge with a foil inner hairline; corner ornaments stay off so the notches
-	// read as the ticket's only cut-outs.
-	--pa-card-border: 1px solid rgb(var(--vellum-rose-rgb) / 55%);
-	--pa-card-inner-border: 1px solid rgb(var(--vellum-foil-mid-rgb) / 40%);
-	--pa-card-inset: 0.4rem;
-	--pa-card-inner-radius: 0.5rem;
-	--pa-corner-opacity: 0%;
-	--pa-footer-border-top: 1px solid rgb(var(--vellum-foil-mid-rgb) / 30%);
-
-	// The perforation and the monogram rule read from the chapter metal token.
-	--formal-chapter-metal: rgb(var(--vellum-foil-mid-rgb));
-	--formal-chapter-metal-rgb: var(--vellum-foil-mid-rgb);
-	--formal-chapter-body: var(--font-body);
-
-	// Extra trailing space so the next section does not land on the card.
-	--pa-section-padding: 2rem 3.5rem;
-	--pa-header-padding: 1.5rem 1.5rem 0.75rem;
-	--pa-seal-display: none;
-	--pa-count-size: 2.5rem;
-	--pa-title-tracking: 0.05em;
-	--pa-title-shadow: none;
-	--pa-count-shadow: none;
-
-	// Lining figures keep a single seat from reading as the letter "I".
-	.access-card__count {
-		font-variant-numeric: lining-nums;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 95%),
+			inset 0 0 0 1px rgb(190 158 102 / 35%),
+			inset 0 -16px 24px -14px rgb(74 52 38 / 42%),
+			inset 10px 0 18px -16px rgb(74 52 38 / 22%);
 	}
 
-	.access-card__signature,
-	.access-card__monogram {
-		color: rgb(var(--vellum-rose-deep-rgb));
+	.kp__pase,
+	.kp__lab,
+	.kp__celeb {
+		color: rgb(124 94 52);
 	}
 
-	// The welcome line follows the ticket's centred axis.
-	.access-card__welcome {
-		text-align: center;
+	.kp__celeb b {
+		color: rgb(74 52 38);
+		font-size: 3.75rem;
+		line-height: 1.05;
+
+		// Engraved into the card: a light lip below, a faint shade above.
+		text-shadow:
+			0 1px 0 rgb(255 255 255 / 95%),
+			0 2px 1px rgb(255 255 255 / 50%),
+			0 -1px 1px rgb(48 34 25 / 25%);
 	}
 
-	// Let the stub label wrap between words and sit beside the seat count.
-	.access-card__quota > .access-card__label {
-		max-width: none;
-		overflow-wrap: normal;
-		text-align: left;
+	.kp__guest {
+		color: rgb(48 34 25);
+	}
+
+	.kp__when {
+		color: rgb(98 78 60);
+	}
+
+	.kp__bud,
+	.kp__crown-gem {
+		fill: rgb(74 52 38);
+	}
+
+	.kp__bud-line {
+		stroke: rgb(190 158 102);
+	}
+
+	// Espresso velvet, the inside of the jewel case.
+	.kp__stub > .kp__paper {
+		background:
+			linear-gradient(115deg, transparent 30%, rgb(255 236 200 / 9%) 48%, transparent 62%),
+			radial-gradient(ellipse at 30% 25%, rgb(98 70 50), rgb(36 25 18));
+
+		// The lid's shadow falls on the velvet just below the perforation.
+		box-shadow:
+			inset 0 18px 22px -10px rgb(0 0 0 / 60%),
+			inset 0 -1px 0 rgb(255 236 200 / 18%),
+			inset 0 -12px 20px -14px rgb(0 0 0 / 45%);
+	}
+
+	// The wax seal sits on the velvet instead of being printed on it.
+	.kp__seal {
+		filter: drop-shadow(0 2px 2px rgb(0 0 0 / 50%)) drop-shadow(0 10px 14px rgb(0 0 0 / 40%));
+	}
+
+	.kp__n {
+		filter: drop-shadow(0 2px 2px rgb(0 0 0 / 45%));
+	}
+
+	.kp__seal-text {
+		fill: rgb(66 46 32 / 88%);
 	}
 }
 
-// Family: a letterhead on the page's own paper. No band, vignette, texture or filigree, so the
-// section does not seam against its neighbours; only the parents, on the centre axis.
+// Family: a plain letterhead on the page's paper, so it does not seam against its neighbours.
 .event--demo-xv-joyero.theme-preset--jewelry-box .family {
 	--family-filigree-display: none;
 	--family-bg: var(--color-surface-primary);
@@ -265,6 +276,55 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 		text-wrap: balance;
 	}
 
+	// Godparents carry their role on each line, so the demo drops their group heading.
+	.family__group-title:empty {
+		display: none;
+	}
+
+	// Asymmetric pair under a centred letterhead: parents left, godparents right.
+	.family__group--parents,
+	.family__group--godparents {
+		--family-parents-margin-inline: 0;
+
+		width: 100%;
+	}
+
+	.family__group--parents {
+		--family-group-text-align: left;
+		--family-item-align: flex-start;
+		--family-list-align-items: flex-start;
+
+		.family__name {
+			justify-content: flex-start;
+			text-align: left;
+		}
+	}
+
+	.family__group--godparents {
+		--family-group-text-align: right;
+		--family-item-align: flex-end;
+		--family-list-align-items: flex-end;
+
+		.family__name {
+			justify-content: flex-end;
+			text-align: right;
+		}
+	}
+
+	// Side by side from tablet up; the horizontal pivot rule becomes redundant there.
+	@media (width >= 768px) {
+		.family__content {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: clamp(2.5rem, 6vw, 4.5rem);
+			align-items: start;
+		}
+
+		.family__group + .family__group::before {
+			display: none;
+		}
+	}
+
 	.family__title {
 		font-size: clamp(2.5rem, 5vw, 3.5rem);
 		font-weight: 500;
@@ -272,11 +332,67 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 		line-height: 1.1;
 	}
 
-	.family__group-title {
+	// Each godparent's role reads as the same label as «Mis padres».
+	.family__group-title,
+	.family__group--godparents .family__member-role {
 		font-size: var(--vellum-eyebrow-size);
 		font-weight: 500;
 		letter-spacing: var(--vellum-eyebrow-spacing);
 		color: rgb(var(--vellum-rose-deep-rgb));
+	}
+
+	.family__group--godparents .family__member-role {
+		opacity: 90%;
+	}
+}
+
+// Reserve the breath after an interlude so the title does not sit on the photograph.
+.event--demo-xv-joyero.theme-preset--jewelry-box
+	.invitation-section-wrapper[data-after-interlude]
+	> .family
+	.family__container {
+	padding-top: clamp(3.5rem, 7vw, 5rem);
+}
+
+// Itinerary: a ledger on the same paper, foil spine and plain ink names leading each row.
+.event--demo-xv-joyero.theme-preset--jewelry-box .itinerary {
+	--itinerary-bg: var(--color-surface-primary);
+	--itinerary-line-color: rgb(var(--vellum-foil-mid-rgb));
+	--editorial-ledger-rule: rgb(var(--vellum-foil-mid-rgb) / 30%);
+	--editorial-ledger-spine: rgb(var(--vellum-foil-mid-rgb) / 30%);
+	--editorial-ledger-time-width: 8rem;
+	--editorial-ledger-row-space: 0.75rem;
+
+	// The bottom keeps its space: it reserves the arch rising from the RSVP band.
+	padding-top: clamp(3.5rem, 6vw, 5rem);
+
+	.itinerary__header,
+	.itinerary__items {
+		margin-inline: auto;
+	}
+
+	.itinerary__header {
+		text-align: center;
+	}
+
+	.itinerary__header-flourish .flourish-diamond {
+		background: var(--vellum-foil);
+		box-shadow: none;
+	}
+
+	.itinerary__item-time {
+		font-size: 0.78rem;
+		letter-spacing: 0.2em;
+		color: rgb(var(--vellum-foil-deep-rgb));
+	}
+
+	.itinerary__item-label {
+		background: none;
+		-webkit-text-fill-color: currentcolor;
+		text-shadow: none;
+		font-size: clamp(1.6rem, 4vw, 1.9rem);
+		font-weight: 500;
+		color: var(--color-text-primary);
 	}
 }
 
@@ -311,8 +427,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	--gallery-lightbox-image-radius: 2px;
 	--gallery-lightbox-footer-color: var(--color-text-primary);
 
-	// A print left alone in its row just before the feature band sits centred, at the width of
-	// one column.
+	// A print alone in its row before the feature band sits centred, one column wide.
 	.gallery-grid__item:nth-child(odd):has(+ .gallery-grid__item[data-layout-role='feature']) {
 		grid-column: 1 / -1;
 		justify-self: center;
@@ -368,9 +483,7 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 	}
 }
 
-// Interlude: a medium photo band with a pearl hairline set inside the print. The photograph
-// drifts and settles with the scroll (reversible); without scroll timelines or under reduced
-// motion it rests still.
+// Interlude: photo band with a pearl hairline; drifts with the scroll, still under reduced motion.
 .event--demo-xv-joyero.theme-preset--jewelry-box
 	#invitation-sections-container
 	.invitation-interlude {
@@ -405,5 +518,143 @@ $sections: "> .invitation-section-wrapper[data-reveal='editorial']";
 				animation-range: entry 20% cover 45%;
 			}
 		}
+	}
+}
+
+// Letter: longer beat, larger given name. Envelope: foil ribbon, name/date high, guest in the V.
+.event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper {
+	--env-letter-hold: 2.4s;
+
+	.invitation-reveal-card__name {
+		font-size: clamp(3.6rem, 19vw, 5.4rem);
+		line-height: 1;
+	}
+
+	.envelope-pocket::before {
+		--env-fold-stops:
+			transparent calc(50% - 1.5px), rgb(255 255 255 / 55%) calc(50% - 0.6px),
+			rgb(var(--vellum-berry-rgb) / 13%) 50%,
+			rgb(var(--vellum-berry-rgb) / 4%) calc(50% + 1px), transparent calc(50% + 16px);
+
+		background:
+			linear-gradient(
+					to bottom,
+					transparent 50%,
+					rgb(var(--vellum-foil-hi-rgb) / 90%) 50%,
+					rgb(var(--vellum-foil-mid-rgb) / 85%) calc(50% + 2px),
+					rgb(var(--vellum-foil-deep-rgb) / 35%) calc(50% + 3px),
+					rgb(var(--vellum-foil-mid-rgb) / 0%) calc(50% + 9px)
+				)
+				0 0 / 100% 100% no-repeat,
+			linear-gradient(to bottom right, var(--env-fold-stops)) left bottom / 50% 46% no-repeat,
+			linear-gradient(to bottom left, var(--env-fold-stops)) right bottom / 50% 46% no-repeat;
+	}
+
+	// Name and date ride the top flap; the guest sits low where the V is widest; no text on a fold.
+	.envelope-name,
+	.tease-details-group,
+	.guest-personalized {
+		position: absolute;
+		left: 50%;
+		width: 70%;
+		margin: 0;
+		transform: translateX(-50%);
+	}
+
+	.envelope-name {
+		top: 9%;
+		width: 80%;
+	}
+
+	.tease-details-group {
+		top: 17%;
+	}
+
+	.guest-personalized {
+		bottom: 4%;
+	}
+
+	.envelope-details {
+		font-size: 0.66rem;
+		letter-spacing: 0.012em;
+	}
+}
+
+// Dress code: no card. A foil tuxedo and gown, an eyebrow, «Formal» in display, ringed swatches and the button.
+.event--demo-xv-joyero.theme-preset--jewelry-box #codigo-vestimenta {
+	--location-enclosure-bg: transparent;
+	--location-enclosure-shadow: none;
+	--location-enclosure-outline: none;
+	--location-enclosure-padding: 0 1.25rem;
+	--location-enclosure-note-rule-width: 0;
+	--joyero-hairline: rgb(var(--vellum-foil-mid-rgb) / 70%);
+	--location-enclosure-ink: rgb(var(--vellum-ink-rgb) / 72%);
+	--location-enclosure-heading-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-lead-title-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-lead-title-size: var(--vellum-eyebrow-size);
+	--location-enclosure-lead-title-caps: normal;
+	--location-enclosure-lead-title-tracking: var(--vellum-eyebrow-spacing);
+	--location-enclosure-last-text-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-last-text-size: var(--vellum-eyebrow-size);
+	--location-enclosure-last-text-transform: uppercase;
+	--location-enclosure-last-text-tracking: var(--vellum-eyebrow-spacing);
+	--location-enclosure-palette-display: block;
+	--location-enclosure-palette-width: 11rem;
+	--location-enclosure-palette-height: 2.25rem;
+	--location-enclosure-palette: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 36'><circle cx='22' cy='18' r='16' fill='%23ecdcbe' stroke='%23c6a060' stroke-width='.8'/><circle cx='22' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='66' cy='18' r='16' fill='%23c6a060' stroke='%23c6a060' stroke-width='.8'/><circle cx='66' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='110' cy='18' r='16' fill='%23966c38' stroke='%23c6a060' stroke-width='.8'/><circle cx='110' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='154' cy='18' r='16' fill='%234a3426' stroke='%23c6a060' stroke-width='.8'/><circle cx='154' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/></svg>")
+		center / contain no-repeat;
+	--location-reference-trigger-border: rgb(var(--vellum-foil-mid-rgb) / 70%);
+	--location-reference-trigger-ink: rgb(var(--vellum-foil-deep-rgb));
+	--location-reference-trigger-bg: rgb(255 253 249 / 88%);
+	--location-reference-trigger-shadow: 0 0.75rem 1.5rem -1rem
+		rgb(var(--vellum-foil-deep-rgb) / 55%);
+	--location-reference-accent: rgb(var(--vellum-foil-deep-rgb));
+	--location-reference-rule: var(--joyero-hairline);
+	--location-reference-caption-accent: rgb(236 220 190);
+	--location-reference-arrow-ink: rgb(var(--vellum-ink-rgb));
+
+	.event-location__enclosure-note {
+		gap: 1.15rem;
+	}
+
+	.event-location__enclosure-note:first-of-type .event-location__enclosure-text {
+		font-size: 0.98rem;
+	}
+
+	.event-location__enclosure-note:first-of-type::before {
+		content: '';
+		order: -1;
+		width: 11rem;
+		height: 8.25rem;
+		background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'><defs><linearGradient id='f' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f4e4bd'/><stop offset='.45' stop-color='%23c6a060'/><stop offset='1' stop-color='%238c6830'/></linearGradient><linearGradient id='d' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a88246'/><stop offset='1' stop-color='%236e5022'/></linearGradient><radialGradient id='g' cx='.5' cy='.55' r='.5'><stop offset='0' stop-color='%23eedbb0' stop-opacity='.55'/><stop offset='1' stop-color='%23eedbb0' stop-opacity='0'/></radialGradient><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23c6a060' stop-opacity='0'/><stop offset='.5' stop-color='%23c6a060'/><stop offset='1' stop-color='%23c6a060' stop-opacity='0'/></linearGradient></defs><ellipse cx='80' cy='66' rx='78' ry='54' fill='url(%23g)'/><path d='M14 111.5H146' stroke='url(%23h)' stroke-width='.8'/><g transform='translate(-6 0)'><path d='M46 26 36 30Q31 32 31 38L33.5 70Q35.5 76 34 84L33 108H79L78 84Q76.5 76 78.5 70L81 38Q81 32 76 30L66 26Z' fill='url(%23f)'/><path d='M46 26 56 62 66 26Z' fill='%23fbf5e8'/><path d='M46 26 40 31 47 44 43 48 56 64ZM66 26 72 31 65 44 69 48 56 64Z' fill='url(%23d)'/><path d='M56 30.5 49 27V34ZM56 30.5 63 27V34Z' fill='%236e5022'/><circle cx='56' cy='30.5' r='1.5' fill='%236e5022'/><circle cx='56' cy='42' r='.9' fill='%238c6830'/><circle cx='56' cy='50' r='.9' fill='%238c6830'/><circle cx='56' cy='72' r='1.3' fill='%23fbf5e8'/><path d='M56 66V108' stroke='%236e5022' stroke-width='.5' opacity='.6'/><path d='M66 52H75L72.5 48.5Z' fill='%23fbf5e8'/><path d='M36 44 37.5 68M76 44 74.5 68' stroke='%23fbf5e8' stroke-width='.6' opacity='.45'/></g><g transform='translate(8 0)'><path d='M101.5 30 103.5 21M118.5 30 116.5 21' stroke='%23a88246' stroke-width='.8' fill='none'/><path d='M101 30Q105.5 27 110 31.5 114.5 27 119 30L117 52Q110 54.5 103 52Z' fill='url(%23f)'/><path d='M103 52Q110 54.5 117 52L117.4 55.5Q110 58 102.6 55.5Z' fill='url(%23d)'/><path d='M110 53.2 111.6 55 110 56.8 108.4 55Z' fill='%23fbf5e8'/><path d='M102.6 55.5Q96 82 82 108Q110 115 138 108Q124 82 117.4 55.5Q110 58 102.6 55.5Z' fill='url(%23f)'/><path d='M107 59Q102 84 94 110M113 59Q118 84 126 110M110 59V112' stroke='%23fbf5e8' stroke-width='.6' fill='none' opacity='.5'/><path d='M104 33Q110 36 116 33' stroke='%23fbf5e8' stroke-width='.5' fill='none' opacity='.6'/></g><g fill='%23c6a060'><path d='M18 22 19 26 23 27 19 28 18 32 17 28 13 27 17 26Z'/><path d='M144 18 144.8 21 148 22 144.8 23 144 26 143.2 23 140 22 143.2 21Z'/><path d='M82 6 82.6 8.4 85 9 82.6 9.6 82 12 81.4 9.6 79 9 81.4 8.4Z' opacity='.8'/><circle cx='150' cy='70' r='.9'/><circle cx='9' cy='62' r='.9'/><circle cx='134' cy='38' r='.6'/></g></svg>")
+			center / contain no-repeat;
+	}
+
+	.event-location__enclosure-title {
+		padding-inline: 2.6rem;
+		text-transform: uppercase;
+		background:
+			linear-gradient(var(--joyero-hairline) 0 0) left / 1.9rem 1px no-repeat,
+			linear-gradient(var(--joyero-hairline) 0 0) right / 1.9rem 1px no-repeat;
+	}
+
+	.event-location__enclosure-text strong {
+		display: block;
+		margin: 0.2rem 0 0.35rem;
+		font-family: var(--font-display);
+		font-size: clamp(2.6rem, 11vw, 3.2rem);
+		font-style: italic;
+		line-height: 1.05;
+		color: rgb(var(--vellum-foil-deep-rgb));
+	}
+
+	.event-location__reference-trigger::after {
+		content: '\00a0\00a0→';
+	}
+
+	.event-location__enclosure-note + .event-location__enclosure-note {
+		margin-top: 1.75rem;
+		background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'><path d='M0 5H50M70 5H120' stroke='%23c6a060' stroke-width='.6'/><path d='M60 1 64 5 60 9 56 5Z' fill='%23c6a060'/></svg>")
+			top center / 7.5rem 0.625rem no-repeat;
 	}
 }

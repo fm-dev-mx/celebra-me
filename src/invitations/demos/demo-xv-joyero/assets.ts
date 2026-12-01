@@ -7,6 +7,14 @@ import gallery05 from './assets/gallery-05.webp';
 import interlude01 from './assets/interlude-spotlight.webp';
 import thankYouPortrait from './assets/thank-you.webp';
 import ogShare from './assets/og-share.webp';
+import dressCodeReference from './assets/inspiracion-caballero.webp';
+import dressCodeGallery01 from './assets/inspiracion-dama-oro.webp';
+import dressCodeGallery02 from './assets/inspiracion-dama-chocolate.webp';
+import dressCodeGallery03 from './assets/inspiracion-pareja.webp';
+import dressCodeGallery04 from './assets/inspiracion-detalle.webp';
+import dressCodeGallery05 from './assets/inspiracion-joven-ella.webp';
+import dressCodeGallery06 from './assets/inspiracion-joven-el.webp';
+import dressCodeGallery07 from './assets/inspiracion-senora.webp';
 
 export const assets = {
 	hero,
@@ -18,4 +26,12 @@ export const assets = {
 	interlude01,
 	thankYouPortrait,
 	ogShare,
+	dressCodeReference,
+	dressCodeGallery01,
+	dressCodeGallery02,
+	dressCodeGallery03,
+	dressCodeGallery04,
+	dressCodeGallery05,
+	dressCodeGallery06,
+	dressCodeGallery07,
 };

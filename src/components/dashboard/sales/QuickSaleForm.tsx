@@ -15,6 +15,7 @@ import {
 import {
 	buildQuickSalePayload,
 	discountHint,
+	cancelledPastSale,
 	emptyQuickSaleForm,
 	formatMoney,
 	parseMoney,
@@ -55,6 +56,49 @@ function initialForm(
 ): QuickSaleFormState {
 	const invitation = invitations.find((item) => item.id === invitationId && !item.order);
 	return formFromInvitation(emptyQuickSaleForm(today), invitation);
+}
+
+/** A past sale can be registered as cancelled: the client dropped out or never paid. */
+function CancelledSaleFields({
+	form,
+	errors,
+	update,
+}: {
+	form: QuickSaleFormState;
+	errors: QuickSaleFormErrors;
+	update: <K extends keyof QuickSaleFormState>(key: K, value: QuickSaleFormState[K]) => void;
+}) {
+	if (!form.isRetroactive) return null;
+	return (
+		<>
+			<label className="quick-sale-form__check">
+				<input
+					type="checkbox"
+					checked={form.isCancelled}
+					onChange={(event) => update('isCancelled', event.target.checked)}
+				/>
+				<span>
+					La venta se canceló
+					<small>
+						El cliente se echó para atrás o nunca pagó. Se registra sin pagos y no
+						cuenta en el resumen.
+					</small>
+				</span>
+			</label>
+			{form.isCancelled ? (
+				<label className="quick-sale-form__field quick-sale-form__field--wide">
+					<span>Motivo de la cancelación</span>
+					<input
+						value={form.cancelReason}
+						onChange={(event) => update('cancelReason', event.target.value)}
+						aria-invalid={Boolean(errors.cancelReason)}
+						aria-describedby="quick-sale-cancel-error"
+					/>
+					<FieldError id="quick-sale-cancel-error" message={errors.cancelReason} />
+				</label>
+			) : null}
+		</>
+	);
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -111,6 +155,7 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 		setForm((current) => ({
 			...current,
 			isRetroactive,
+			isCancelled: isRetroactive ? current.isCancelled : false,
 			saleSource: isRetroactive && !current.saleSource ? 'unknown' : current.saleSource,
 		}));
 		idempotencyKey.current = null;
@@ -133,7 +178,12 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 			);
 			idempotencyKey.current = null;
 			setForm({ ...emptyQuickSaleForm(today), isRetroactive: form.isRetroactive });
-			setMessage({ tone: 'success', text: `Venta ${saved.orderNumber} registrada.` });
+			setMessage({
+				tone: 'success',
+				text: cancelledPastSale(form)
+					? `Venta ${saved.orderNumber} registrada como cancelada.`
+					: `Venta ${saved.orderNumber} registrada.`,
+			});
 			onSaved(saved.orderNumber);
 		} catch (error) {
 			// Network failures and server errors keep the same key, so a retry cannot duplicate the sale.
@@ -166,6 +216,8 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 					<small>El precio y el origen pueden quedar como desconocidos.</small>
 				</span>
 			</label>
+
+			<CancelledSaleFields form={form} errors={errors} update={update} />
 
 			{presetMissing ? (
 				<p className="quick-sale-form__notice" role="status">
@@ -307,19 +359,21 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 				</div>
 			) : null}
 
-			<label className="quick-sale-form__field">
-				<span>Pago</span>
-				<select
-					value={form.payment}
-					onChange={(event) => update('payment', event.target.value as PaymentChoice)}
-				>
-					<option value="full">Pagó completo</option>
-					<option value="partial">Pago parcial (anticipo)</option>
-					<option value="none">Todavía no paga</option>
-				</select>
-			</label>
+			{cancelledPastSale(form) ? null : (
+				<label className="quick-sale-form__field">
+					<span>Pago</span>
+					<select
+						value={form.payment}
+						onChange={(event) => update('payment', event.target.value as PaymentChoice)}
+					>
+						<option value="full">Pagó completo</option>
+						<option value="partial">Pago parcial (anticipo)</option>
+						<option value="none">Todavía no paga</option>
+					</select>
+				</label>
+			)}
 
-			{form.payment === 'partial' ? (
+			{form.payment === 'partial' && !cancelledPastSale(form) ? (
 				<label className="quick-sale-form__field">
 					<span>Monto pagado</span>
 					<input

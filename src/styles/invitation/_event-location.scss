@@ -1834,6 +1834,293 @@
 	}
 }
 
+// Gallery (`indicationsReference.gallery`): a story-like viewer. A heading and a close mark on
+// top, one progress bar per picture, full-bleed pictures with their caption on a scrim, and
+// translucent arrows over the picture edges. Only the gallery dialog takes these rules, so a
+// single reference picture keeps its own layout.
+// Tokens: --location-reference-{accent,rule,arrow-bg,arrow-ink,caption-accent}
+.event-location__reference-dialog--gallery {
+	gap: 0.7rem;
+	align-items: stretch;
+	width: min(100vw - 1.5rem, 26rem);
+	padding: 0.85rem 0.85rem 1rem;
+	border: 0;
+	border-radius: var(--radius-xl);
+	overflow-y: auto;
+	box-shadow: 0 2.5rem 4rem -2rem rgb(0 0 0 / 60%);
+
+	&::backdrop {
+		background: var(--location-reference-backdrop, rgb(24 16 10 / 62%));
+		backdrop-filter: blur(8px);
+	}
+
+	@include mixins.motion-safe {
+		&[open] {
+			animation: event-location-reference-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+	}
+
+	.event-location__reference-note {
+		font-size: 0.85em;
+		opacity: 80%;
+	}
+}
+
+@keyframes event-location-reference-rise {
+	from {
+		opacity: 0%;
+		transform: translateY(1.25rem) scale(0.98);
+	}
+}
+
+.event-location__reference-header {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline: 0.2rem;
+}
+
+.event-location__reference-heading {
+	margin: 0;
+	font-family: var(--font-display, var(--font-body));
+	font-size: 1.45em;
+	line-height: 1.1;
+}
+
+.event-location__reference-dismiss {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 1px solid var(--location-reference-rule, rgb(16 24 32 / 16%));
+	border-radius: 50%;
+	color: inherit;
+	cursor: pointer;
+	background: transparent;
+	transition: background-color 200ms ease;
+
+	svg {
+		width: 1.05rem;
+		height: 1.05rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-linecap: round;
+		stroke-width: 1.6;
+	}
+
+	&:hover {
+		background: rgb(0 0 0 / 5%);
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+.event-location__reference-progress {
+	display: flex;
+	gap: 0.3rem;
+}
+
+.event-location__reference-progress-bar {
+	flex: 1;
+	height: 2px;
+	border-radius: var(--radius-xs);
+	background: var(--location-reference-rule, rgb(16 24 32 / 16%));
+	transition: background-color 300ms ease;
+
+	&[data-active] {
+		background: var(--location-reference-accent, currentcolor);
+	}
+}
+
+.event-location__reference-stage {
+	position: relative;
+}
+
+.event-location__reference-track {
+	display: flex;
+	width: 100%;
+	min-height: 0;
+	border-radius: var(--radius-lg);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+.event-location__reference-slide {
+	position: relative;
+	flex: 0 0 100%;
+	margin: 0;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+
+	.event-location__reference-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-height: calc(100dvh - 15rem);
+		aspect-ratio: 4 / 5;
+		border-radius: 0;
+		object-fit: cover;
+		object-position: center 30%;
+	}
+}
+
+.event-location__reference-caption {
+	position: absolute;
+	inset: auto 0 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 3.5rem 1.15rem 1.1rem;
+	color: var(--color-text-on-dark);
+	background: linear-gradient(to top, rgb(20 12 6 / 78%), rgb(20 12 6 / 40%) 55%, transparent);
+}
+
+.event-location__reference-eyebrow {
+	font-family: var(--font-label, var(--font-body));
+	font-size: 0.68em;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--location-reference-caption-accent, rgb(255 253 249 / 82%));
+}
+
+.event-location__reference-caption-text {
+	font-family: var(--font-display, var(--font-body));
+	font-size: 1.2em;
+	font-style: italic;
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+.event-location__reference-step {
+	position: absolute;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: var(--location-reference-arrow-ink, currentcolor);
+	cursor: pointer;
+	background: var(--location-reference-arrow-bg, rgb(255 253 249 / 70%));
+	box-shadow: 0 0.4rem 1rem -0.4rem rgb(0 0 0 / 45%);
+	transform: translateY(-50%);
+	backdrop-filter: blur(6px);
+	transition:
+		background-color 200ms ease,
+		transform 200ms ease;
+
+	svg {
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.75;
+	}
+
+	&:hover {
+		background: rgb(255 253 249 / 92%);
+	}
+
+	&:active {
+		transform: translateY(-50%) scale(0.94);
+	}
+
+	&:focus-visible {
+		@include mixins.focus-ring(var(--color-text-on-dark));
+	}
+}
+
+.event-location__reference-step--prev {
+	left: 0.6rem;
+}
+
+.event-location__reference-step--next {
+	right: 0.6rem;
+}
+
+// Color to avoid (`indicationsReference.avoid`): a struck-through swatch and its name, no garment,
+// so the guests see the shade without a look to copy. Its own block keeps the pictures shorter.
+.event-location__reference-dialog:has(.event-location__reference-avoid)
+	.event-location__reference-slide
+	.event-location__reference-image {
+	max-height: calc(100dvh - 21rem);
+}
+
+.event-location__reference-avoid {
+	display: flex;
+	gap: 0.9rem;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	padding-top: 0.85rem;
+	border-top: 1px solid
+		var(--location-reference-avoid-rule, var(--location-reference-rule, rgb(16 24 32 / 14%)));
+}
+
+.event-location__reference-avoid-swatch {
+	flex: none;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 1.5px solid
+		var(--location-reference-avoid-ink, var(--location-reference-accent, currentcolor));
+	border-radius: 50%;
+
+	line {
+		stroke: var(--location-reference-avoid-ink, var(--location-reference-accent, currentcolor));
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+}
+
+.event-location__reference-avoid-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	margin: 0;
+	text-align: left;
+}
+
+.event-location__reference-avoid-eyebrow {
+	font-family: var(--font-label, var(--font-body));
+	font-size: 0.72em;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--location-reference-avoid-ink, var(--location-reference-accent, currentcolor));
+}
+
+.event-location__reference-avoid-label {
+	font-family: var(--font-display, var(--font-body));
+	font-size: 1.35em;
+	line-height: 1.15;
+}
+
+.event-location__reference-avoid-note {
+	font-size: 0.85em;
+	line-height: 1.35;
+	opacity: 80%;
+}
+
 html:has(.event-location__reference-dialog[open]) {
 	overflow: hidden;
 }

@@ -71,6 +71,8 @@ export const rsvpSchema = z
 						passStyle: z.enum(PERSONALIZED_ACCESS_PASS_STYLES).optional(),
 						/** Decorative QR check-in preview; renders on demo previews only. */
 						checkInQr: z.boolean().optional(),
+						/** Keepsake passes: show only the first N words of the celebrant's name. */
+						celebrantLeadWords: z.number().int().positive().optional(),
 					})
 					.strict()
 					.optional(),

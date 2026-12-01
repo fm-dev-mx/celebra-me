@@ -1,3 +1,4 @@
+import { DEMO_GUEST_NAME } from '@/components/invitation/rsvp-logic';
 import { adaptEvent } from '@/lib/adapters/event';
 import { resolveBrandingVisibility } from '@/lib/adapters/branding';
 import type { InvitationViewModel } from '@/lib/adapters/types';
@@ -96,7 +97,8 @@ function buildEnvelopeData(
 		isDemo,
 		card: {
 			...envelope.data.card,
-			guestName: guestName ?? envelope.data.card.guestName,
+			guestName:
+				guestName ?? envelope.data.card.guestName ?? (isDemo ? DEMO_GUEST_NAME : undefined),
 		},
 	};
 }

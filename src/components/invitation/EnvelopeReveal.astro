@@ -41,6 +41,7 @@ interface Props {
 	guestPlacement?: 'inside-envelope' | 'outside-envelope';
 	/** Date, guest and pass for the celestial folded letter; the shared card keeps its own. */
 	letter?: Omit<ComponentProps<typeof CelestialFoldedLetter>, 'card' | 'details'>;
+	reducedMotionLetter?: boolean;
 }
 
 const {
@@ -66,6 +67,7 @@ const {
 	previewState,
 	guestPlacement = 'inside-envelope',
 	letter,
+	reducedMotionLetter = false,
 } = Astro.props;
 
 const sealPresentation = resolveSealPresentation({
@@ -87,8 +89,7 @@ const isNight =
 const isCelestialLetter = revealVariant === 'celestial-letter';
 // The silver thread has no envelope: a monogram drawn in one stroke opens straight onto the cover.
 const isSilverThread = revealVariant === 'silver-thread';
-// Storybook, night, celestial and Enchanted Rose letters sit inside the envelope, behind the pocket
-// front, and rise out of it.
+// Storybook, night, celestial and Enchanted Rose letters rise out of the envelope's pocket.
 // Resolve from the effective variant, so an explicit `revealVariant` override wins over the preset.
 const dataVariant = resolveEnvelopeDataVariant(revealVariant, variant);
 const letterInPocket = isStorybook || isNight || isCelestialLetter || dataVariant === 'enchanted-rose';
@@ -117,6 +118,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	data-preview-state={previewState}
 	data-open-chime={isStorybook ? 'true' : undefined}
 	data-arch-handoff={isNight ? 'true' : undefined}
+	data-reduced-motion-letter={reducedMotionLetter ? 'true' : undefined}
 >
 	{backdropImage && <img class="envelope-ambient" src={plainImgSrc(backdropImage.src)} alt="" width="960" height="1440" decoding="async" />}
 	{
@@ -155,11 +157,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 							)
 						}
 					</InvitationRevealCard>
-					{
-						isCelestialLetter && (
-							<CelestialFoldedLetter card={card} details={teaserDetails} {...letter} />
-						)
-					}
+					{isCelestialLetter && <CelestialFoldedLetter card={card} details={teaserDetails} {...letter} />}
 				</div>
 			)
 		}
@@ -298,6 +296,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 		holdPageAtTopWhileGated,
 	} from '@/lib/invitation/reveal-manager';
 	import { playEnvelopeOpenChime } from '@/lib/invitation/envelope-chime';
+	import { holdStillLetter } from '@/lib/invitation/still-letter-hold';
 	import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
 	import {
 		CARD_RISE_FALLBACK_FLOOR_MS,
@@ -363,9 +362,8 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 			};
 			fillArchWindow();
 
-			// Opt-in send-off (`--storybook-send-off: lanterns` or `butterflies`, matching the sky's
-			// motif): once the envelope has opened, a few rise from the bottom center over the cover
-			// and are removed as each one leaves.
+			// Opt-in send-off (`--storybook-send-off: lanterns` or `butterflies`): once the envelope
+			// opens, a few rise from the bottom center over the cover and are removed as each leaves.
 			const releaseLanterns = () => {
 				if (envelopeSkipped || getMotionPreference() || isScreenshotCaptureMode()) return;
 				const sendOff = getComputedStyle(this).getPropertyValue('--storybook-send-off').trim();
@@ -439,9 +437,8 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				}
 			};
 
-			/** Hold the open letter on-screen for click-based screenshot fallbacks.
-			 * Do not add `is-preview-opened` — audit CSS hides that class with display:none.
-			 * Prefer `?reveal=letter` (previewState=letter / is-letter-held) for 03/04. */
+			/** Hold the open letter for click-based screenshot fallbacks (prefer `?reveal=letter`).
+			 * Do not add `is-preview-opened` — audit CSS hides that class with display:none. */
 			const holdLetterForScreenshotCapture = () => {
 				this.classList.add('is-letter-held');
 				showCardToAccessibility();
@@ -565,8 +562,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 					};
 
 					if (sceneFadeMs > 0) {
-						// Land on the hero while the scene still covers it, then once more after
-						// the fade in case the hand-off shifted the layout.
+						// Land on the hero under the scene, then again after the fade if the layout shifted.
 						settleScroll();
 						window.setTimeout(settleScroll, sceneFadeMs);
 					} else {
@@ -618,10 +614,9 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				};
 			}
 
-			// On framed and disco covers the letter becomes the cover: the cover's own arch, occasion and name start where the
-			// letter shows them and grow into place while the letter and the night fade, and the
-			// rest of the cover arrives as they land. Inverse FLIP on the real cover elements:
-			// laid out at their final place, so only the transform moves and nothing is doubled.
+			// On framed and disco covers the letter becomes the cover: its arch, occasion and name start
+			// where the letter shows them and grow into place as the letter and night fade; the rest
+			// arrives as they land. Inverse FLIP on the real cover elements, so nothing is doubled.
 			const handOverToArch = () => {
 				const from = archWindow?.getBoundingClientRect();
 				const to = coverArch?.getBoundingClientRect();
@@ -753,7 +748,14 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				}
 
 				if (getMotionPreference()) {
-					completeReveal();
+					if (this.dataset.reducedMotionLetter !== 'true') {
+						completeReveal();
+						return;
+					}
+					// No opening movement: the card shows still, in its held frame, for a reading beat.
+					this.classList.add('is-letter-held');
+					showCardToAccessibility();
+					holdStillLetter(this, completeReveal);
 					return;
 				}
 
@@ -762,9 +764,8 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 					playEnvelopeOpenChime();
 				}
 
-				// The opening uncovers the page behind it, so start it from the top: a page that
-				// drifted (accidental scroll, layout growth) would otherwise show mid-invitation
-				// through the opening and then jump to the hero at the end.
+				// Start the page from the top: a drifted page (stray scroll, layout growth) would
+				// show mid-invitation through the opening and then jump to the hero at the end.
 				window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 				this.classList.add('is-opening');
 				const openingVideo = this.querySelector<HTMLVideoElement>(

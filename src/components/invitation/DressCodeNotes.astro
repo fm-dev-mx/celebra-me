@@ -32,6 +32,25 @@ const referenceSize =
 	referenceImage && typeof referenceImage !== 'string'
 		? { width: referenceImage.width, height: referenceImage.height }
 		: {};
+// With a gallery the dialog swipes through the first picture and the gallery pictures.
+const referenceSlides = indicationsReference?.gallery?.length
+	? [
+			{
+				...indicationsReference.image,
+				eyebrow: indicationsReference.eyebrow,
+				caption: indicationsReference.caption,
+			},
+			...indicationsReference.gallery,
+		].map(({ eyebrow, caption, ...picture }) => ({
+			picture,
+			eyebrow,
+			caption,
+			size:
+				typeof picture.src === 'string'
+					? {}
+					: { width: picture.src.width, height: picture.src.height },
+		}))
+	: undefined;
 const isIndicationsBand = indicationsLayout === 'band';
 // Enclosure: the indications become a small details card of the suite, without icons.
 const isIndicationsEnclosure = indicationsLayout === 'enclosure';
@@ -147,25 +166,131 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 	{indicationsReference && isIndicationsEnclosure && !isStarRoute && (
 		<dialog
 			id="event-location-reference"
-			class="event-location__reference-dialog"
+			class:list={[
+				'event-location__reference-dialog',
+				{ 'event-location__reference-dialog--gallery': referenceSlides },
+			]}
 			aria-label={indicationsReference.label}
 		>
-			<figure class="event-location__reference-figure">
-				<img
-					class="event-location__reference-image"
-					src={plainImgSrc(indicationsReference.image.src)}
-					alt={indicationsReference.image.alt}
-					loading="lazy"
-					decoding="async"
-					{...referenceSize}
-				/>
-				{indicationsReference.note && (
-					<figcaption class="event-location__reference-note">{indicationsReference.note}</figcaption>
-				)}
-			</figure>
-			<button type="button" class="event-location__reference-close" data-location-reference-close>
-				Cerrar
-			</button>
+			{referenceSlides ? (
+				<>
+					<header class="event-location__reference-header">
+						<p class="event-location__reference-heading">
+							{indicationsReference.heading ?? indicationsReference.label}
+						</p>
+						<button
+							type="button"
+							class="event-location__reference-dismiss"
+							data-location-reference-close
+							aria-label="Cerrar"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+						</button>
+					</header>
+					<div class="event-location__reference-progress" aria-hidden="true">
+						{referenceSlides.map((_, index) => (
+							<span
+								class="event-location__reference-progress-bar"
+								data-location-reference-bar
+								data-active={index === 0 ? '' : undefined}
+							></span>
+						))}
+					</div>
+					<div class="event-location__reference-stage">
+						<div
+							class="event-location__reference-track"
+							data-location-reference-track
+							tabindex="0"
+							role="group"
+							aria-roledescription="carrusel"
+							aria-label={indicationsReference.heading ?? indicationsReference.label}
+						>
+							{referenceSlides.map(({ picture, size, eyebrow, caption }, index) => (
+								<figure
+									class="event-location__reference-slide"
+									aria-label={`${index + 1} de ${referenceSlides.length}`}
+								>
+									<img
+										class="event-location__reference-image"
+										src={plainImgSrc(picture.src)}
+										alt={picture.alt}
+										loading={index < 2 ? 'eager' : 'lazy'}
+										decoding="async"
+										{...size}
+									/>
+									{(eyebrow || caption) && (
+										<figcaption class="event-location__reference-caption">
+											{eyebrow && <span class="event-location__reference-eyebrow">{eyebrow}</span>}
+											{caption && <span class="event-location__reference-caption-text">{caption}</span>}
+										</figcaption>
+									)}
+								</figure>
+							))}
+						</div>
+						<button
+							type="button"
+							class="event-location__reference-step event-location__reference-step--prev"
+							data-location-reference-step="-1"
+							aria-label="Foto anterior"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+						</button>
+						<button
+							type="button"
+							class="event-location__reference-step event-location__reference-step--next"
+							data-location-reference-step="1"
+							aria-label="Foto siguiente"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+						</button>
+					</div>
+					<span class="sr-only" data-location-reference-count aria-live="polite">
+						Foto 1 de {referenceSlides.length}
+					</span>
+					{indicationsReference.note && (
+						<p class="event-location__reference-note">{indicationsReference.note}</p>
+					)}
+				</>
+			) : (
+				<figure class="event-location__reference-figure">
+					<img
+						class="event-location__reference-image"
+						src={plainImgSrc(indicationsReference.image.src)}
+						alt={indicationsReference.image.alt}
+						loading="lazy"
+						decoding="async"
+						{...referenceSize}
+					/>
+					{indicationsReference.note && (
+						<figcaption class="event-location__reference-note">{indicationsReference.note}</figcaption>
+					)}
+				</figure>
+			)}
+			{indicationsReference.avoid && (
+				<div class="event-location__reference-avoid">
+					<svg
+						class="event-location__reference-avoid-swatch"
+						viewBox="0 0 44 44"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<circle cx="22" cy="22" r="18.5" fill={indicationsReference.avoid.color}></circle>
+						<line x1="8" y1="36" x2="36" y2="8"></line>
+					</svg>
+					<p class="event-location__reference-avoid-copy">
+						<span class="event-location__reference-avoid-eyebrow">Evitar</span>
+						<span class="event-location__reference-avoid-label">{indicationsReference.avoid.label}</span>
+						{indicationsReference.avoid.note && (
+							<span class="event-location__reference-avoid-note">{indicationsReference.avoid.note}</span>
+						)}
+					</p>
+				</div>
+			)}
+			{!referenceSlides && (
+				<button type="button" class="event-location__reference-close" data-location-reference-close>
+					Cerrar
+				</button>
+			)}
 		</dialog>
 	)}
 
@@ -180,8 +305,8 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 	)}
 </section>
 <script>
-	// The reference picture opens in a native modal <dialog>: Escape closes it and focus returns
-	// to the button. A press on the backdrop or on the close button closes it too.
+	// The reference picture (or gallery) opens in a native modal <dialog>: Escape closes it and
+	// focus returns to the button. A press on the backdrop or on the close button closes it too.
 	document.querySelectorAll<HTMLElement>('[data-location-reference-open]').forEach((trigger) => {
 		const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
 		if (!(dialog instanceof HTMLDialogElement)) return;
@@ -190,6 +315,29 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 			const target = event.target;
 			if (!(target instanceof Element)) return;
 			if (target === dialog || target.closest('[data-location-reference-close]')) dialog.close();
+		});
+		// Gallery: the arrows step one picture (wrapping around); the bars and the spoken count follow
+		// the swipe.
+		const track = dialog.querySelector<HTMLElement>('[data-location-reference-track]');
+		const count = dialog.querySelector<HTMLElement>('[data-location-reference-count]');
+		if (!track || !count) return;
+		const bars = [...dialog.querySelectorAll<HTMLElement>('[data-location-reference-bar]')];
+		const total = track.children.length;
+		const current = () =>
+			Math.min(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)), total - 1);
+		let shown = 0;
+		track.addEventListener('scroll', () => {
+			const index = current();
+			if (index === shown) return;
+			shown = index;
+			count.textContent = `Foto ${index + 1} de ${total}`;
+			bars.forEach((bar, barIndex) => bar.toggleAttribute('data-active', barIndex <= index));
+		});
+		dialog.querySelectorAll<HTMLElement>('[data-location-reference-step]').forEach((step) => {
+			step.addEventListener('click', () => {
+				const next = (current() + Number(step.dataset.locationReferenceStep) + total) % total;
+				track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+			});
 		});
 	});
 </script>

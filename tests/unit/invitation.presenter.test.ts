@@ -3,6 +3,7 @@ import {
 	buildPageContextFromViewModel,
 	prepareInvitationPageContext,
 } from '@/lib/invitation/page-data';
+import { DEMO_GUEST_NAME } from '@/components/invitation/rsvp-logic';
 import { isEventAssetKey } from '@/lib/assets/asset-keys';
 import { loadFixture } from '../helpers/json-fixture';
 
@@ -82,7 +83,7 @@ describe('prepareInvitationPageContext', () => {
 			secondaryName: undefined,
 			date: '21 de noviembre de 2026',
 			guestLabel: 'Entrega especial para:',
-			guestName: undefined,
+			guestName: DEMO_GUEST_NAME,
 			tagline: undefined,
 		});
 

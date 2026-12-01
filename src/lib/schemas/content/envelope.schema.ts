@@ -72,6 +72,9 @@ export const envelopeSchema = z
 		stampYear: z.string().optional(),
 		tooltipText: z.string().optional(),
 		teaserDetails: z.string().trim().max(500).optional(),
+		// With reduced motion the opening is skipped; true still shows the card, still and held,
+		// before the page, so the guest never lands on the hero without seeing it.
+		reducedMotionLetter: z.boolean().optional(),
 		closedPalette: z
 			.object({
 				primary: ColorTokenSchema.optional(),

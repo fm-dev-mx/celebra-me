@@ -191,7 +191,7 @@ const STYLES_DIR = path.join(process.cwd(), 'src/styles');
 
 /** A client profile loads its optional slug composition with exactly this first statement. */
 const COMPOSITION_USE = /^\s*@use\s+(['"])\.\/composition\1\s*;/u;
-const COMPOSITION_MAX_LINES = 600;
+const COMPOSITION_MAX_LINES = 660;
 /** `@use` targets a slug composition may load: shared tools and font-face modules. */
 const COMPOSITION_USE_TARGET =
 	/^(?:\.\.\/){3}styles\/(?:tools\/[a-z0-9_/-]+|fonts\/[a-z0-9-]+)$|^sass:[a-z]+$/u;

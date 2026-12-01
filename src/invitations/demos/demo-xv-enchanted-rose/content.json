@@ -337,10 +337,9 @@
         "startsAtUtc": "2027-11-21T01:00:00.000Z"
     },
     "music": {
-        "url": "https://media.celebra-me.com/shared/music/nuvole-bianche-24611cb040e2779c681d7b14bc9423d8e058d477f2c4368c216a1373cf2b3f59.mp3",
+        "url": "https://media.celebra-me.com/shared/music/vals-rosa-6bfd2e90c3c4d9371b7fa3c41786757fa141025451231cead633ae8c5277593c.mp3",
         "autoPlay": true,
-        "title": "Nuvole Bianche",
-        "artist": "Ludovico Einaudi",
+        "title": "Música de fondo",
         "control": "equalizer",
         "fadeInSeconds": 2
     }

@@ -75,6 +75,7 @@ type PersonalizedAccessProps = {
 	checkInQr?: boolean;
 	/** Keepsake passes: who is celebrated, the occasion and when and where it happens. */
 	celebrant?: string;
+	celebrantLeadWords?: number;
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
@@ -270,6 +271,23 @@ export function resolveGuestPass(
 	};
 }
 
+type PersonalizedAccessContent = NonNullable<
+	NonNullable<InvitationPageContext['viewModel']['sections']['rsvp']>['personalizedAccess']
+>;
+
+/** Copy and presentation options the pass takes as-is from its content. */
+function pickPassPresentation(access: PersonalizedAccessContent | undefined) {
+	return {
+		title: access?.title,
+		subtitle: access?.subtitle,
+		footerText: access?.footerText,
+		noteText: access?.noteText,
+		passStyle: access?.passStyle,
+		checkInQr: access?.checkInQr,
+		celebrantLeadWords: access?.celebrantLeadWords,
+	};
+}
+
 function renderPersonalizedAccess(pageContext: InvitationPageContext): DescriptorData | null {
 	const config = resolvePersonalizedAccessConfig(pageContext);
 	if (!config) return null;
@@ -293,12 +311,7 @@ function renderPersonalizedAccess(pageContext: InvitationPageContext): Descripto
 			editionMark: pageContext.edition?.mark,
 			isDemoPreview,
 			variant,
-			title: access?.title,
-			subtitle: access?.subtitle,
-			footerText: access?.footerText,
-			noteText: access?.noteText,
-			passStyle: access?.passStyle,
-			checkInQr: access?.checkInQr,
+			...pickPassPresentation(access),
 			celebrant: [pageContext.viewModel.hero.name, pageContext.viewModel.hero.secondaryName]
 				.filter(Boolean)
 				.join(' & '),

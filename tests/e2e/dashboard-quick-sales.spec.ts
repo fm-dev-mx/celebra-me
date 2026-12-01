@@ -459,18 +459,18 @@ test.describe('dashboard quick sales', () => {
 		const item = saleItem(page, 'CMQ-0100');
 		await item.getByRole('button', { name: 'Cancelar o reembolsar' }).click();
 		const panel = page.getByRole('form', { name: 'Cancelar CMQ-0100' });
-		await panel.getByRole('button', { name: 'Cancelar venta' }).click();
+		await panel.getByRole('button', { name: 'Marcar como cancelada' }).click();
 		await expect(panel.getByRole('alert')).toContainText(
 			'Escriba el motivo (mínimo 3 letras).',
 		);
 		await panel.getByLabel('Motivo').fill('El cliente canceló el evento');
 		await panel.getByLabel('Monto reembolsado').fill('3000');
-		await panel.getByRole('button', { name: 'Cancelar venta' }).click();
+		await panel.getByRole('button', { name: 'Marcar como cancelada' }).click();
 		await expect(panel.getByRole('alert')).toContainText(
 			'El reembolso no puede pasar de lo pagado',
 		);
 		await panel.getByLabel('Monto reembolsado').fill('900');
-		await panel.getByRole('button', { name: 'Cancelar venta' }).click();
+		await panel.getByRole('button', { name: 'Marcar como cancelada' }).click();
 
 		await expect(item).toContainText('Cancelada');
 		await expect(item).toContainText('reembolsado $900');

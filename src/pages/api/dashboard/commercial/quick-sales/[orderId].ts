@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
 	addQuickSalePayment,
 	cancelQuickSale,
+	correctQuickSalePrice,
 	markQuickSaleAsTest,
 	updateQuickSale,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
@@ -22,6 +23,12 @@ export const UpdateQuickSaleSchema = z
 		invitationId: z.uuid().nullable().optional(),
 		packageId: z.string().trim().min(1).max(80).optional(),
 		chargedAmount: z.number().nonnegative().max(MAX_AMOUNT).optional(),
+		customerName: z
+			.string()
+			.trim()
+			.min(2, 'Escriba el nombre del cliente.')
+			.max(160)
+			.optional(),
 	})
 	.refine((value) => Object.values(value).some((field) => field !== undefined), {
 		message: 'No hay cambios que guardar.',
@@ -41,6 +48,12 @@ export const QuickSaleActionSchema = z.discriminatedUnion('action', [
 	}),
 	z.object({ action: z.literal('mark-test'), reason }),
 	z.object({
+		action: z.literal('correct-price'),
+		newTotal: z.number().nonnegative().max(MAX_AMOUNT),
+		reason,
+		courtesy: z.boolean().default(false),
+	}),
+	z.object({
 		action: z.literal('payment'),
 		amount: z.number().positive('Escriba un monto mayor a cero.').max(MAX_AMOUNT),
 		paidAt: z.iso.date('Fecha inválida.'),
@@ -53,22 +66,32 @@ function parseOrderId(raw: string | undefined): string | null {
 	return orderId && z.uuid().safeParse(orderId).success ? orderId : null;
 }
 
-/** Edits the sale date, origin, event type, linked invitation or price of a quick sale. */
+/**
+ * Edits the sale date, origin, event type, linked invitation, price or client name of a quick
+ * sale.
+ */
 export const PATCH: APIRoute = async ({ request, cookies, params }) => {
 	try {
-		await requireAdminMutationAccess(request, cookies, 'commercial:quick-sales:update');
+		const session = await requireAdminMutationAccess(
+			request,
+			cookies,
+			'commercial:quick-sales:update',
+		);
 		const orderId = parseOrderId(params.orderId);
 		if (!orderId) return badRequest('Venta inválida.');
 		const parsed = await validateBodyOrRespond(request, UpdateQuickSaleSchema);
 		if (parsed instanceof Response) return parsed;
-		await updateQuickSale(orderId, parsed);
+		await updateQuickSale(orderId, parsed, { actorId: session.userId });
 		return successResponse({ orderId });
 	} catch (error) {
 		return errorResponse(error);
 	}
 };
 
-/** Records a payment, cancels (with an optional refund) or marks a sale as a QA test. */
+/**
+ * Records a payment, cancels (with an optional refund), corrects the price (or makes the sale a
+ * courtesy) or marks a sale as a QA test.
+ */
 export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 	try {
 		const session = await requireAdminMutationAccess(
@@ -89,6 +112,14 @@ export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 			const result = await cancelQuickSale(
 				orderId,
 				{ reason: parsed.reason, refundedAmount: parsed.refundedAmount },
+				context,
+			);
+			return successResponse({ orderId, ...result });
+		}
+		if (parsed.action === 'correct-price') {
+			const result = await correctQuickSalePrice(
+				orderId,
+				{ newTotal: parsed.newTotal, reason: parsed.reason, courtesy: parsed.courtesy },
 				context,
 			);
 			return successResponse({ orderId, ...result });
