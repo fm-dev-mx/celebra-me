@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '../../server/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { DashboardEngagementSummary } from '@/interfaces/dashboard/guest.interface';
 import type { DeviceClass, ServerTrafficClass } from '@/lib/rsvp/engagement/taxonomy';
 
