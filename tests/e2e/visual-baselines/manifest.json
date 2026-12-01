@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-01T04:08:58.458Z",
+    "generatedAt": "2026-12-01T19:55:45.529Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,7 +12,7 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-        "cssSha256": "2d73a38090466f36ebc828fb131d016771b91ded238266b486b89c12aa2e8436",
+        "cssSha256": "0e88c7559e8b0c5e1fe0afe9b2c25ba350bc95d44a640ba2368d4df6acd18e07",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -257,7 +257,7 @@
             "cssOwner": "src/styles/themes/sections/hero/_editorial-cover.scss",
             "fixtureIdentity": "synthetic:hero.editorial-cover",
             "file": "jewelry-box-mobile-hero-editorial-cover.png",
-            "sha256": "f60d5a70c129a69f843e93acbe4823a534a7ef5b932a0c29fbd4e45c996d92b0",
+            "sha256": "8ea3b7a2831fbbb43c8e1f9739addb17c05a51bf392f5515b9db02b97473eaba",
             "contentHash": "f4a4f08ed4ca1180419e1a472c023cf8b104bc945a848ea274f26013d63ca523",
             "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
             "comparisonResult": "ACCEPTED"
@@ -3205,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d",
+    "referenceSha": "5e3aba0bbc75da2180aec85ff9ca423be200b5bb",
     "variantManifest": {
-        "generatedAt": "2026-12-01T04:08:58.458Z",
+        "generatedAt": "2026-12-01T19:55:45.529Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3220,7 +3220,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "2d73a38090466f36ebc828fb131d016771b91ded238266b486b89c12aa2e8436",
+            "cssSha256": "0e88c7559e8b0c5e1fe0afe9b2c25ba350bc95d44a640ba2368d4df6acd18e07",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -3465,7 +3465,7 @@
                 "cssOwner": "src/styles/themes/sections/hero/_editorial-cover.scss",
                 "fixtureIdentity": "synthetic:hero.editorial-cover",
                 "file": "jewelry-box-mobile-hero-editorial-cover.png",
-                "sha256": "f60d5a70c129a69f843e93acbe4823a534a7ef5b932a0c29fbd4e45c996d92b0",
+                "sha256": "8ea3b7a2831fbbb43c8e1f9739addb17c05a51bf392f5515b9db02b97473eaba",
                 "contentHash": "f4a4f08ed4ca1180419e1a472c023cf8b104bc945a848ea274f26013d63ca523",
                 "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
                 "comparisonResult": "CANDIDATE"
@@ -5837,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d"
+        "referenceSha": "5e3aba0bbc75da2180aec85ff9ca423be200b5bb"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-01T04:08:58.469Z",
+        "generatedAt": "2026-12-01T19:55:45.585Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5853,7 +5853,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "2d73a38090466f36ebc828fb131d016771b91ded238266b486b89c12aa2e8436",
+            "cssSha256": "0e88c7559e8b0c5e1fe0afe9b2c25ba350bc95d44a640ba2368d4df6acd18e07",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6441,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d"
+        "referenceSha": "5e3aba0bbc75da2180aec85ff9ca423be200b5bb"
     },
-    "candidateManifestSha256": "2efe6800d44fc97d42398717df6c13174a0877585ed8c93a663e6b3ddadcc9fa",
-    "acceptedFromCommit": "924f22e29206fc2a292b7a720acdd3147e467d3d",
-    "acceptedAt": "2026-12-01T04:09:47.121Z"
+    "candidateManifestSha256": "e4b8595209c8e88f9a9c5aba6fa9ce37912d82216564f4b68db25d4b15a1f2ef",
+    "acceptedFromCommit": "5e3aba0bbc75da2180aec85ff9ca423be200b5bb",
+    "acceptedAt": "2026-12-01T20:08:16.499Z"
 }

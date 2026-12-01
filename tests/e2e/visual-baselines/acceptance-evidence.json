@@ -1,11 +1,42 @@
 {
-    "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d",
-    "acceptedAt": "2026-12-01T04:09:47.121Z",
+    "referenceSha": "5e3aba0bbc75da2180aec85ff9ca423be200b5bb",
+    "acceptedAt": "2026-12-01T20:08:16.499Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "2efe6800d44fc97d42398717df6c13174a0877585ed8c93a663e6b3ddadcc9fa",
-    "acceptedManifestSha256": "58da013f8c2ad8ba725d8aaef4c7969b473e8c605995a46b055da587abc77d5f",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 151,
+    "candidateManifestSha256": "e4b8595209c8e88f9a9c5aba6fa9ce37912d82216564f4b68db25d4b15a1f2ef",
+    "acceptedManifestSha256": "53ce6e27245242a6caae6ec1fdd5d3aad050d3c0f1ade19f315737d97f6f0db3",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-joyero-desktop.png",
+        "pages/demo-xv-demo-xv-joyero-mobile.png",
+        "jewelry-box-mobile-hero-editorial-cover.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
+            "status": "changed",
+            "sha256": "f0e58f45af863b0cfd73d0cdd499db04c7c2291ff56fc7f0ed5ad0161e70999e",
+            "previousSha256": "058859cb2a8640b1c53d8d6bfffe6fd75f21b9465a533f9f9045940a67ab6742",
+            "differentPixels": 1919042,
+            "pixelRatio": 0.10616331200155783,
+            "heightDelta": 294
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
+            "status": "changed",
+            "sha256": "0cfe59938143e49f94ca1cd5e5622c695b5e9aa800ea236f6b1221e6989777f4",
+            "previousSha256": "7d7be1c0a03c41ee99d640752f9d034ac2743e06af00d8db6c0e3abee98d62ed",
+            "differentPixels": 186913,
+            "pixelRatio": 0.03329841607476569,
+            "heightDelta": 20
+        },
+        {
+            "file": "jewelry-box-mobile-hero-editorial-cover.png",
+            "status": "changed",
+            "sha256": "8ea3b7a2831fbbb43c8e1f9739addb17c05a51bf392f5515b9db02b97473eaba",
+            "previousSha256": "f60d5a70c129a69f843e93acbe4823a534a7ef5b932a0c29fbd4e45c996d92b0",
+            "differentPixels": 9193,
+            "pixelRatio": 0.027928666909709562
+        }
+    ],
+    "renderNoise": 149,
     "removed": []
 }
