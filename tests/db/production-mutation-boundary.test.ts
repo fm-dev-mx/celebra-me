@@ -246,6 +246,198 @@ describe('production boundary policy', () => {
 	});
 });
 
+describe('Supabase CLI guard denies remote writes by default', () => {
+	const REF = SUPABASE_PROJECT_REFS.preview;
+	const shellCode = (command: string) => evaluateShellProductionMutation(command).code;
+	const spawnCode = (args: string[], input?: string) =>
+		evaluateSpawnProductionMutation('supabase', args, input ? { input } : undefined).code;
+
+	it.each([
+		[`supabase migrations up --remote=${REF}`, 'RAW_SUPABASE_PUSH_BLOCKED'],
+		['supabase migration up --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[`supabase db query "delete from guests" --remote=${REF}`, 'RAW_SUPABASE_PUSH_BLOCKED'],
+		[
+			'supabase db query --linked "update events set slug = 1"',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		['supabase db query -f supabase/seed.sql --remote', 'RAW_SUPABASE_PUSH_BLOCKED'],
+		[`supabase migration down --remote=${REF}`, 'RAW_SUPABASE_PUSH_BLOCKED'],
+		['supabase migration down --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			'supabase migration repair 20260101000000 --status reverted --linked',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		[
+			`supabase migrations repair --status applied 1 --remote=${REF}`,
+			'RAW_SUPABASE_PUSH_BLOCKED',
+		],
+		['supabase migration squash --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[`supabase config push --project-ref ${REF}`, 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		['supabase config push', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		['supabase seed buckets --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[`supabase seed buckets --remote=${REF}`, 'RAW_SUPABASE_PUSH_BLOCKED'],
+		['supabase storage rm --linked ss:///bucket/a.png', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		['supabase functions deploy rsvp', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		['supabase secrets set KEY=value', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		['supabase some-future-command --linked', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		['pnpm exec supabase migration up --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['npx -y supabase@3.4.0 config push', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		[
+			'./node_modules/.bin/supabase migration repair 1 --status applied --linked',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		['bash -c "supabase migration down --linked"', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			'pnpm db:migrate -- --target production && supabase migration up --linked',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		[`supabase migration up --db-url ${PROD_URL}`, 'PRODUCTION_RAW_CLI_BLOCKED'],
+		[`supabase migration down --db-url ${PREVIEW_URL}`, 'RAW_SUPABASE_PUSH_BLOCKED'],
+	])('Shell denies %s', (command, code) => {
+		expect(shellCode(command)).toBe(code);
+	});
+
+	it.each([
+		'supabase migration list --linked',
+		`supabase migrations list --remote=${REF}`,
+		'supabase migration new add_table',
+		`supabase db query "select count(*) from guests" --remote=${REF}`,
+		'supabase db diff --linked',
+		'supabase db dump --linked -f out.sql',
+		'supabase config diff',
+		'supabase gen types typescript --linked',
+		'supabase inspect db bloat --linked',
+		'supabase projects list',
+		'supabase start',
+		'supabase status',
+		'supabase storage cp a.png ss:///bucket/a.png --local',
+		`supabase db push --db-url ${PROD_URL} --dry-run`,
+		'grep -rn "supabase" scripts',
+		'git log --grep supabase',
+	])('Shell allows %s', (command) => {
+		expect(evaluateShellProductionMutation(command).permission).toBe('allow');
+	});
+
+	it.each([
+		[['migrations', 'up', `--remote=${REF}`], 'RAW_SUPABASE_PUSH_BLOCKED'],
+		[['db', 'query', 'drop table guests', '--remote'], 'RAW_SUPABASE_PUSH_BLOCKED'],
+		[['migration', 'down', '--linked'], 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			['migration', 'repair', '1', '--status', 'reverted', '--linked'],
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		[['migration', 'squash', '--linked'], 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[['config', 'push'], 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+		[['seed', 'buckets', '--linked'], 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[['migration', 'up', '--db-url', PROD_URL], 'PRODUCTION_WRITE_PERMIT_REQUIRED'],
+	])('spawn denies %j', (args, code) => {
+		expect(spawnCode(args)).toBe(code);
+	});
+
+	it('spawn reads db query SQL from stdin', () => {
+		expect(spawnCode(['db', 'query', '--linked'], 'insert into guests values (1)')).toBe(
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		);
+		expect(spawnCode(['db', 'query', '--linked'], 'select 1')).toBeUndefined();
+	});
+
+	it('spawn keeps non-Production --db-url pushes and read-only commands allowed', () => {
+		expect(spawnCode(['db', 'push', '--db-url', PREVIEW_URL, '--yes'])).toBeUndefined();
+		expect(spawnCode(['migration', 'list', '--linked'])).toBeUndefined();
+		expect(spawnCode(['migration', 'new', 'x'])).toBeUndefined();
+		expect(evaluateSpawnProductionMutation('npx', ['supabase', 'config', 'push']).code).toBe(
+			'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED',
+		);
+	});
+
+	it.each([
+		['supabase db push --dry-run=false --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['supabase db push --dry-run=0 --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['cmd /c supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['powershell -Command supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			'pwsh -NoProfile -Command "supabase migration up --linked"',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		['timeout 5 supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['nohup supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['env -u FOO supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		['echo y | xargs supabase db push --linked', 'RAW_SUPABASE_LINKED_PUSH_BLOCKED'],
+		[
+			'Start-Process supabase -ArgumentList "db push --linked"',
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		],
+		['supabase storage rm ss:///bucket/a.png', 'RAW_SUPABASE_REMOTE_MUTATION_BLOCKED'],
+	])('Shell denies wrapper and flag-value bypass %s', (command, code) => {
+		expect(shellCode(command)).toBe(code);
+	});
+
+	it.each([
+		'supabase db push --dry-run=true --linked',
+		'npx -p supabase@3.4.0 supabase migration list --linked',
+		'cmd /c echo supabase',
+	])('Shell still allows %s', (command) => {
+		expect(evaluateShellProductionMutation(command).permission).toBe('allow');
+	});
+
+	it.each([
+		['npx', ['-y', 'supabase', 'db', 'push', '--linked']],
+		['pnpm', ['exec', 'supabase', 'db', 'push', '--linked']],
+		['cmd.exe', ['/c', 'supabase', 'db', 'push', '--linked']],
+		['supabase', ['db', 'push', '--dry-run=false', '--linked']],
+	])('spawn denies %s %j', (command, args) => {
+		expect(evaluateSpawnProductionMutation(command, args).code).toBe(
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		);
+	});
+
+	it.each([
+		'supabase db push --linked -- --dry-run',
+		'Start-Process supabase -ArgumentList "db","push","--linked"',
+		'Start-Process -FilePath supabase -ArgumentList @("db","push","--linked")',
+	])('Shell denies end-of-flags and argument-list bypass %s', (command) => {
+		expect(shellCode(command)).toBe('RAW_SUPABASE_LINKED_PUSH_BLOCKED');
+	});
+
+	it.each([
+		['bash', ['-c', 'supabase db push --linked']],
+		['powershell', ['-Command', 'supabase db push --linked']],
+		['cmd', ['/c', 'supabase db push --linked']],
+		['supabase', ['db', 'push', '--linked', '--', '--dry-run']],
+	])('spawn denies a nested command string %s %j', (command, args) => {
+		expect(evaluateSpawnProductionMutation(command, args).code).toBe(
+			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+		);
+	});
+
+	it('spawn still allows psql SQL that mentions supabase schemas', () => {
+		expect(
+			evaluateSpawnProductionMutation('psql', [
+				PREVIEW_URL,
+				'-c',
+				'select version from supabase_migrations.schema_migrations',
+			]).permission,
+		).toBe('allow');
+	});
+
+	it('spawn wrappers keep the Production permit path for --db-url pushes', () => {
+		expect(
+			evaluateSpawnProductionMutation('npx', ['supabase', 'db', 'push', '--db-url', PROD_URL])
+				.code,
+		).toBe('PRODUCTION_WRITE_PERMIT_REQUIRED');
+		expect(
+			evaluateSpawnProductionMutation('npx', [
+				'supabase',
+				'db',
+				'push',
+				'--db-url',
+				PREVIEW_URL,
+				'--yes',
+			]).code,
+		).toBeUndefined();
+	});
+});
+
 describe('production write permit', () => {
 	it('does not allow Production push without a permit', () => {
 		const decision = resolveSpawnProductionBoundary('supabase', [
