@@ -269,6 +269,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			variant: data.envelope.variant ?? normalizedPreset,
 			name: opening.envelope.name,
 			guestPlacement: data.envelope.guestPlacement,
+			reducedMotionLetter: data.envelope.reducedMotionLetter,
 			card: opening.card,
 			colors: {
 				background: data.envelope.closedPalette?.background
@@ -603,6 +604,8 @@ function buildRsvpSectionData(context: AdaptationContext, entrySlug: string) {
 			checkInQr: resolvePersonalizedAccessCheckInQr(
 				data.rsvp.personalizedAccess.presentationOptions,
 			),
+			celebrantLeadWords:
+				data.rsvp.personalizedAccess.presentationOptions?.celebrantLeadWords,
 		},
 		eventSlug: entrySlug,
 		eventType: data.eventType,

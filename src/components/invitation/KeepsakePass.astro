@@ -18,6 +18,8 @@ interface Props {
 	ariaLabel: string;
 	editionMark?: string;
 	celebrant?: string;
+	/** Shows only the first N words of the celebrant; the seal initials keep the full name. */
+	celebrantLeadWords?: number;
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
@@ -32,6 +34,7 @@ const {
 	ariaLabel,
 	editionMark = 'XV',
 	celebrant,
+	celebrantLeadWords,
 	eventLabel,
 	eventDate,
 	venues = [],
@@ -53,7 +56,11 @@ const guestDisplay =
 	guestWords.length >= 3 && guestWords.slice(-2).join(' ').length <= 18
 		? `${guestWords.slice(0, -2).join(' ')} ${guestWords.slice(-2).join(' ')}`
 		: guestRest;
-const isLongCelebrant = (celebrant ?? '').length > 18;
+const celebrantDisplay =
+	celebrant && celebrantLeadWords
+		? celebrant.split(/\s+/).slice(0, celebrantLeadWords).join(' ')
+		: celebrant;
+const isLongCelebrant = (celebrantDisplay ?? '').length > 18;
 
 const initials = (celebrant ?? '')
 	.split(/\s+|&/)
@@ -311,7 +318,7 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 						celebrant && (
 							<p class={isLongCelebrant ? 'kp__celeb kp__celeb--long' : 'kp__celeb'}>
 								{lead}
-								<b>{celebrant}</b>
+								<b>{celebrantDisplay}</b>
 							</p>
 						)
 					}

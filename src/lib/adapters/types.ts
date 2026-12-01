@@ -218,6 +218,8 @@ export interface EnvelopeViewModel {
 		name: string;
 		teaserDetails: string;
 		guestPlacement?: 'inside-envelope' | 'outside-envelope';
+		/** Reduced motion still shows the card, still and held, instead of skipping to the page. */
+		reducedMotionLetter?: boolean;
 		card: RevealCardData;
 		colors: {
 			background?: string;
@@ -440,6 +442,7 @@ export interface InvitationViewModel {
 				noteText?: string;
 				passStyle: PersonalizedAccessPassStyle;
 				checkInQr: boolean;
+				celebrantLeadWords?: number;
 			};
 		};
 		gifts?: {
