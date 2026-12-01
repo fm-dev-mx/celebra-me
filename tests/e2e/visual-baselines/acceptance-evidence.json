@@ -1,11 +1,11 @@
 {
-    "referenceSha": "750c46bf5f4aca9a53bcaf9a52fbc914034c7a24",
-    "acceptedAt": "2026-12-01T00:31:18.610Z",
+    "referenceSha": "54d296dca7536db0531f6bbf4ba8721633784b70",
+    "acceptedAt": "2026-12-01T01:06:25.022Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "b5cc35d6ca6a9a50c384695094dd41f956145eeb8b671db6c8ccaa87a70b911d",
-    "acceptedManifestSha256": "53493f29f5099d455a7fb60093280b7607927879e31a6e3868829ecd39f43f20",
+    "candidateManifestSha256": "36a7fd967ec3aae4dafc5636b4a191288e4b8e05777538dd074f723c7002b72d",
+    "acceptedManifestSha256": "b82bcee22d57c0dc5e51a67ec643fa75ade2fb4d6f82ae74724e88ca872925dd",
     "reviewedPaths": [],
     "items": [],
-    "renderNoise": 147,
+    "renderNoise": 151,
     "removed": []
 }
