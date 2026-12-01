@@ -1,11 +1,50 @@
 {
-    "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d",
-    "acceptedAt": "2026-12-01T04:09:47.121Z",
+    "referenceSha": "42ebfc83c4d02558585341a6192b3efae3ce95e3",
+    "acceptedAt": "2026-12-01T16:37:05.560Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "2efe6800d44fc97d42398717df6c13174a0877585ed8c93a663e6b3ddadcc9fa",
-    "acceptedManifestSha256": "58da013f8c2ad8ba725d8aaef4c7969b473e8c605995a46b055da587abc77d5f",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 151,
+    "candidateManifestSha256": "cae6abf6d5708e9f7c9f59200799cdfabb41214f2015e4a6e98b0be06a8068f2",
+    "acceptedManifestSha256": "debfd701ad00cbe2874ad16abe7f998e9366165b89dfb55050b1ce75b8268fe8",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+        "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
+        "jewelry-box-desktop-personalizedAccess-keepsake-pass.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "status": "changed",
+            "sha256": "1a80c2823a820a9c4c07f51f01c14493703f5b1e83a6b3a3f1a0341e3e04b342",
+            "previousSha256": "5f0c38311ef044f4b2186cdd922c53d50688b9159fbe21c32e6385e1401abda8",
+            "differentPixels": 45788,
+            "pixelRatio": 0.009066033066033066,
+            "heightDelta": 4
+        },
+        {
+            "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
+            "status": "changed",
+            "sha256": "b70ceaad815d277f691c64b40f4f97a566f263c90105219c0283795338cb280f",
+            "previousSha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
+            "differentPixels": 11238,
+            "pixelRatio": 0.03414145096609551
+        },
+        {
+            "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
+            "status": "changed",
+            "sha256": "d6a0aedc1902daeb52d8ad840b03de1395daf4ac656125d536c6ffa9c3918f23",
+            "previousSha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
+            "differentPixels": 26849,
+            "pixelRatio": 0.02071682098765432
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "status": "changed",
+            "sha256": "0e1c1f1fb2ca099c9f564c3300c705bc40ecc27056c622fcd1d089aea91414ca",
+            "previousSha256": "bdd254e0147963ed5158f0ae5a25d411d405fd5857519284a563c03e67e00274",
+            "differentPixels": 27248,
+            "pixelRatio": 0.00140675207956451
+        }
+    ],
+    "renderNoise": 150,
     "removed": []
 }

@@ -56,9 +56,12 @@ module.exports = {
 	},
 
 	// Match any node_modules segment so nested htmlparser2/node_modules/* is not ignored.
+	// The optional sanitize-html/node_modules/ prefix covers installs where the hoisted linker
+	// nests sanitize-html's parser graph under it (its domhandler/domutils majors differ from the
+	// top-level copies), which would otherwise be ignored at the sanitize-html segment.
 	// Remove this exception when Jest can execute this ESM graph directly in the repo pipeline.
 	transformIgnorePatterns: [
-		`[\\\\/]node_modules[\\\\/](?!${sanitizeHtmlEsmPackages}|${nobleHashesEsmPackage}|${ageEncryptionEsmPackages})`,
+		`[\\\\/]node_modules[\\\\/](?!(?:sanitize-html[\\\\/]node_modules[\\\\/])?(?:${sanitizeHtmlEsmPackages}|${nobleHashesEsmPackage}|${ageEncryptionEsmPackages}))`,
 	],
 
 	moduleNameMapper: {

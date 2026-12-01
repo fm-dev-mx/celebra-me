@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-01T04:08:58.458Z",
+    "generatedAt": "2026-12-01T16:35:48.866Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,7 +12,7 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-        "cssSha256": "2d73a38090466f36ebc828fb131d016771b91ded238266b486b89c12aa2e8436",
+        "cssSha256": "8adafa1d542cce3ea1ac6b7fd8eb21d51eb0540cd3d1df04b9255409f11e65e4",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -2217,7 +2217,7 @@
             "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
             "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
             "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
-            "sha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
+            "sha256": "b70ceaad815d277f691c64b40f4f97a566f263c90105219c0283795338cb280f",
             "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
             "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
             "comparisonResult": "ACCEPTED"
@@ -2231,7 +2231,7 @@
             "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
             "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
             "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
-            "sha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
+            "sha256": "d6a0aedc1902daeb52d8ad840b03de1395daf4ac656125d536c6ffa9c3918f23",
             "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
             "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
             "comparisonResult": "ACCEPTED"
@@ -3205,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d",
+    "referenceSha": "42ebfc83c4d02558585341a6192b3efae3ce95e3",
     "variantManifest": {
-        "generatedAt": "2026-12-01T04:08:58.458Z",
+        "generatedAt": "2026-12-01T16:35:48.866Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3220,7 +3220,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "2d73a38090466f36ebc828fb131d016771b91ded238266b486b89c12aa2e8436",
+            "cssSha256": "8adafa1d542cce3ea1ac6b7fd8eb21d51eb0540cd3d1df04b9255409f11e65e4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5425,7 +5425,7 @@
                 "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
                 "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
                 "file": "jewelry-box-mobile-personalizedAccess-keepsake-pass.png",
-                "sha256": "6c196a05059d426cd578517028dd08aaf2e39fb4d49b8c1a35aae6aaa424e1c2",
+                "sha256": "b70ceaad815d277f691c64b40f4f97a566f263c90105219c0283795338cb280f",
                 "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
                 "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
                 "comparisonResult": "CANDIDATE"
@@ -5439,7 +5439,7 @@
                 "cssOwner": "src/styles/themes/sections/personalized-access/_keepsake-pass.scss",
                 "fixtureIdentity": "synthetic:personalizedAccess.keepsake-pass",
                 "file": "jewelry-box-desktop-personalizedAccess-keepsake-pass.png",
-                "sha256": "4c195994b36d935a51eff711f8f21e8f75ac2bf84488b5d17bb85b29f1551b9c",
+                "sha256": "d6a0aedc1902daeb52d8ad840b03de1395daf4ac656125d536c6ffa9c3918f23",
                 "contentHash": "a71181262cb19c36a03efa18b289426168210bf9edb89aa3ffb4611c39e2f66c",
                 "assetHash": "039cd51783bd4bff3ea97e44a2d313d663d445f51238dc02277a2344c2918be9",
                 "comparisonResult": "CANDIDATE"
@@ -5837,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d"
+        "referenceSha": "42ebfc83c4d02558585341a6192b3efae3ce95e3"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-01T04:08:58.469Z",
+        "generatedAt": "2026-12-01T16:35:48.934Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5853,7 +5853,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "2d73a38090466f36ebc828fb131d016771b91ded238266b486b89c12aa2e8436",
+            "cssSha256": "8adafa1d542cce3ea1ac6b7fd8eb21d51eb0540cd3d1df04b9255409f11e65e4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6441,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "924f22e29206fc2a292b7a720acdd3147e467d3d"
+        "referenceSha": "42ebfc83c4d02558585341a6192b3efae3ce95e3"
     },
-    "candidateManifestSha256": "2efe6800d44fc97d42398717df6c13174a0877585ed8c93a663e6b3ddadcc9fa",
-    "acceptedFromCommit": "924f22e29206fc2a292b7a720acdd3147e467d3d",
-    "acceptedAt": "2026-12-01T04:09:47.121Z"
+    "candidateManifestSha256": "cae6abf6d5708e9f7c9f59200799cdfabb41214f2015e4a6e98b0be06a8068f2",
+    "acceptedFromCommit": "42ebfc83c4d02558585341a6192b3efae3ce95e3",
+    "acceptedAt": "2026-12-01T16:37:05.560Z"
 }

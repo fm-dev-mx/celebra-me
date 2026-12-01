@@ -10,7 +10,7 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "5f0c38311ef044f4b2186cdd922c53d50688b9159fbe21c32e6385e1401abda8",
+            "sha256": "1a80c2823a820a9c4c07f51f01c14493703f5b1e83a6b3a3f1a0341e3e04b342",
             "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
             "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
             "comparisonResult": "ACCEPTED"
@@ -22,7 +22,7 @@
             "preset": "celestial-blue",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-            "sha256": "bdd254e0147963ed5158f0ae5a25d411d405fd5857519284a563c03e67e00274",
+            "sha256": "0e1c1f1fb2ca099c9f564c3300c705bc40ecc27056c622fcd1d089aea91414ca",
             "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
             "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "5f0c38311ef044f4b2186cdd922c53d50688b9159fbe21c32e6385e1401abda8",
+            "sha256": "1a80c2823a820a9c4c07f51f01c14493703f5b1e83a6b3a3f1a0341e3e04b342",
             "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
             "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
             "comparisonResult": "CANDIDATE"
@@ -48,7 +48,7 @@
             "preset": "celestial-blue",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-            "sha256": "bdd254e0147963ed5158f0ae5a25d411d405fd5857519284a563c03e67e00274",
+            "sha256": "0e1c1f1fb2ca099c9f564c3300c705bc40ecc27056c622fcd1d089aea91414ca",
             "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
             "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
             "comparisonResult": "CANDIDATE"
