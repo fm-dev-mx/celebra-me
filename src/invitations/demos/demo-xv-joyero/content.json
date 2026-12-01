@@ -22,6 +22,7 @@
         "countdown",
         "location",
         "dressCode",
+        "itinerary",
         "rsvp",
         "gifts",
         "thankYou"
@@ -31,7 +32,7 @@
         "intersections": {
             "rsvp": {
                 "family": "arch",
-                "source": "location"
+                "source": "itinerary"
             },
             "thankYou": {
                 "family": "atmospheric-blend",
@@ -60,9 +61,11 @@
         "sealStyle": "wax",
         "sealIcon": "wax-medallion",
         "sealInitials": "IA",
+        "cardName": "Ivanna",
         "cardTagline": "Sábado 16 de octubre de 2027",
         "microcopy": "Toque para abrir la invitación",
-        "teaserDetails": "16 de octubre de 2027 · Morelia"
+        "teaserDetails": "16 de octubre de 2027 · Morelia",
+        "reducedMotionLetter": true
     },
     "family": {
         "variant": "ceremonial-family",
@@ -86,10 +89,10 @@
             "sectionTitle": "Mi familia",
             "sectionSubtitle": "",
             "parentsTitle": "Mis padres",
-            "godparentsTitle": "Mis padrinos",
+            "godparentsTitle": "",
             "fatherRole": "",
             "motherRole": "",
-            "sectionMessage": "Con la bendición de Dios y el cariño de mis padres y padrinos."
+            "sectionMessage": "Con la bendición de Dios y el amor de quienes me han acompañado desde el primer día, celebro esta noche que guardaré siempre en el corazón."
         }
     },
     "interludes": [
@@ -98,15 +101,16 @@
             "afterSection": "personalizedAccess",
             "alt": "Ivanna con vestido rosa pálido y ramo, en una galería de arcos.",
             "height": "tall",
-            "focalPoint": "50% 30%"
+            "focalPoint": "50% 14%",
+            "focalPointDesktop": "50% 5%"
         },
         {
             "image": "interlude01",
             "afterSection": "countdown",
             "alt": "Ivanna recostada sobre la falda de su vestido, con su ramo, vista desde arriba.",
-            "height": "medium",
-            "focalPoint": "40% 30%",
-            "focalPointDesktop": "50% 32%"
+            "height": "tall",
+            "focalPoint": "50% 38%",
+            "focalPointDesktop": "50% 22%"
         }
     ],
     "gallery": {
@@ -116,20 +120,33 @@
         "items": [
             {
                 "image": "gallery01",
+                "focalPoint": "45% 16%",
                 "alt": "Ivanna de perfil junto a una cava, con vestido café."
             },
             {
                 "image": "gallery03",
+                "focalPoint": "52% 18%",
                 "alt": "Ivanna sentada en una banca color crema, con vestido café."
             },
             {
-                "image": "gallery05",
-                "alt": "Ivanna en la barra, sentada en un banco de ratán con vestido blanco de lunares."
+                "image": "gallery02",
+                "layoutRole": "feature",
+                "focalPoint": "52% 4%",
+                "alt": "Ivanna con vestido rosa pálido y ramo, en una galería de arcos."
             },
             {
                 "image": "gallery04",
-                "layoutRole": "feature",
+                "focalPoint": "42% 20%",
                 "alt": "Ivanna en la cava, junto a una puerta de madera."
+            },
+            {
+                "image": "gallery05",
+                "focalPoint": "47% 14%",
+                "alt": "Ivanna en la barra, sentada en un banco de ratán con vestido blanco de lunares."
+            },
+            {
+                "image": "hero",
+                "alt": "Ivanna de espaldas con vestido rosa pálido, abriendo unas puertas de hierro."
             }
         ]
     },
@@ -145,17 +162,76 @@
         },
         "presentationOptions": {
             "showNavigationButtons": false,
-            "showFlourishes": false
+            "showFlourishes": false,
+            "indicationsLayout": "enclosure"
         },
         "introEyebrow": "Morelia, Michoacán",
         "introHeading": "Ceremonia y recepción",
         "mapStyle": "dark",
         "indicationsHeading": "Para tomar en cuenta",
+        "indicationsReference": {
+            "image": "dressCodeReference",
+            "label": "Ver inspiración",
+            "alt": "Caballero con traje chocolate y corbata champaña",
+            "heading": "Ideas para su look",
+            "eyebrow": "Una idea para él",
+            "caption": "Traje chocolate y corbata champaña: elegante sin esforzarse.",
+            "avoid": {
+                "label": "Rosa pálido",
+                "color": "#efd3d4",
+                "note": "Reservado para la quinceañera."
+            },
+            "gallery": [
+                {
+                    "image": "dressCodeGallery01",
+                    "alt": "Dama con vestido largo de satín champaña",
+                    "eyebrow": "Para ella",
+                    "caption": "¿Satín champaña? Brilla sin robarle cámara a la festejada."
+                },
+                {
+                    "image": "dressCodeGallery02",
+                    "alt": "Dama con vestido largo de crepé chocolate con manga larga",
+                    "eyebrow": "Para ella",
+                    "caption": "Crepé chocolate de manga larga, por si refresca la noche."
+                },
+                {
+                    "image": "dressCodeGallery03",
+                    "alt": "Pareja de etiqueta bajo arcos coloniales al anochecer",
+                    "eyebrow": "En pareja",
+                    "caption": "Combinen tonos, no outfits idénticos."
+                },
+                {
+                    "image": "dressCodeGallery04",
+                    "alt": "Accesorios: corbata champaña, aretes de perla y crepé chocolate",
+                    "eyebrow": "Los detalles",
+                    "caption": "Unas perlas y un toque dorado hacen todo el trabajo."
+                },
+                {
+                    "image": "dressCodeGallery05",
+                    "alt": "Joven con vestido largo de satín bronce",
+                    "eyebrow": "Para las jóvenes",
+                    "caption": "Satín bronce, por si piensan cerrar la pista."
+                },
+                {
+                    "image": "dressCodeGallery06",
+                    "alt": "Joven con traje chocolate entallado",
+                    "eyebrow": "Para los jóvenes",
+                    "caption": "Traje entallado: formal, pero listo para bailar."
+                },
+                {
+                    "image": "dressCodeGallery07",
+                    "alt": "Señora con blusa y pantalón palazzo de crepé chocolate",
+                    "eyebrow": "Otra idea",
+                    "caption": "Palazzo de crepé: cómodo, elegante y con permiso para bailar."
+                }
+            ]
+        },
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
-                "text": "Código de vestimenta: <strong>formal</strong> (le pido evitar el rosa pálido)."
+                "title": "Código de vestimenta",
+                "text": "<strong>Formal</strong>Le pido evitar el rosa pálido."
             },
             {
                 "iconName": "Forbidden",
@@ -196,6 +272,42 @@
             }
         ]
     },
+    "itinerary": {
+        "variant": "editorial-ledger",
+        "title": "Itinerario",
+        "items": [
+            {
+                "iconName": "Church",
+                "label": "Ceremonia religiosa",
+                "time": "19:00",
+                "description": "Capilla de las Arquerías"
+            },
+            {
+                "iconName": "Reception",
+                "label": "Recepción",
+                "time": "21:00",
+                "description": "Salón La Vitrina"
+            },
+            {
+                "iconName": "Waltz",
+                "label": "Vals",
+                "time": "22:00",
+                "description": "Mi primer baile de la noche."
+            },
+            {
+                "iconName": "Dinner",
+                "label": "Cena",
+                "time": "22:30",
+                "description": "Compartamos la mesa y la alegría de esta noche."
+            },
+            {
+                "iconName": "Party",
+                "label": "Cierre",
+                "time": "02:00",
+                "description": "Los últimos momentos de la celebración."
+            }
+        ]
+    },
     "rsvp": {
         "variant": "engraved-register",
         "title": "Confirme su asistencia",
@@ -205,14 +317,14 @@
         "accessMode": "personalized-only",
         "confirmationMode": "api",
         "personalizedAccess": {
-            "variant": "formal-pass",
-            "ticket": {
-                "signature": "Ivanna",
-                "monogram": "IA"
-            },
+            "variant": "keepsake-pass",
             "title": "Pase de acceso",
             "subtitle": "Con cariño le espero para celebrar mis XV años.",
-            "footerText": "Confirme su asistencia justo debajo de este pase."
+            "footerText": "Confirme su asistencia justo debajo de este pase.",
+            "presentationOptions": {
+                "passStyle": "rose",
+                "celebrantLeadWords": 1
+            }
         },
         "labels": {
             "name": "Su nombre",

@@ -218,6 +218,8 @@ export interface EnvelopeViewModel {
 		name: string;
 		teaserDetails: string;
 		guestPlacement?: 'inside-envelope' | 'outside-envelope';
+		/** Reduced motion still shows the card, still and held, instead of skipping to the page. */
+		reducedMotionLetter?: boolean;
 		card: RevealCardData;
 		colors: {
 			background?: string;
@@ -297,8 +299,17 @@ export interface LocationSection {
 	/** Decorative cutout after the intro. */
 	ornament?: ImageAsset;
 	indicationsHeading?: string;
-	/** Reference picture opened from the indications enclosure. */
-	indicationsReference?: { image: ImageAsset; label: string; note?: string };
+	/** Reference picture opened from the indications enclosure, with optional further pictures. */
+	indicationsReference?: {
+		image: ImageAsset;
+		label: string;
+		note?: string;
+		heading?: string;
+		eyebrow?: string;
+		caption?: string;
+		gallery?: (ImageAsset & { eyebrow?: string; caption?: string })[];
+		avoid?: { label: string; color: string; note?: string };
+	};
 	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
 	scene?: LocationScene;
@@ -440,6 +451,7 @@ export interface InvitationViewModel {
 				noteText?: string;
 				passStyle: PersonalizedAccessPassStyle;
 				checkInQr: boolean;
+				celebrantLeadWords?: number;
 			};
 		};
 		gifts?: {

@@ -96,7 +96,8 @@ const locationBaseSchema = z.object({
 	indicationsHeading: z.string().default(''),
 	/**
 	 * Reference picture for the indications (a dress-code moodboard): a button on the enclosure
-	 * card opens it full screen. Rendered only by `indicationsLayout: 'enclosure'`.
+	 * card opens it full screen. Rendered only by `indicationsLayout: 'enclosure'`. `gallery` adds
+	 * more pictures after the first one; the dialog then swipes through them.
 	 */
 	indicationsReference: z
 		.object({
@@ -104,6 +105,32 @@ const locationBaseSchema = z.object({
 			label: z.string().min(1),
 			alt: z.string().min(1),
 			note: z.string().optional(),
+			// Gallery dialog only: a heading, and a short eyebrow and caption for each picture.
+			heading: z.string().min(1).optional(),
+			eyebrow: z.string().min(1).optional(),
+			caption: z.string().min(1).optional(),
+			gallery: z
+				.array(
+					z
+						.object({
+							image: AssetSchema,
+							alt: z.string().min(1),
+							eyebrow: z.string().min(1).optional(),
+							caption: z.string().min(1).optional(),
+						})
+						.strict(),
+				)
+				.min(1)
+				.optional(),
+			// A color the guests should not wear, shown as a struck-through swatch, never a garment.
+			avoid: z
+				.object({
+					label: z.string().min(1),
+					color: z.string().regex(/^#[0-9a-f]{6}$/i),
+					note: z.string().min(1).optional(),
+				})
+				.strict()
+				.optional(),
 		})
 		.strict()
 		.optional(),

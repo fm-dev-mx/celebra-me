@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
             "sha256": "4e9de9b17c1e2d67ffb73ed7494c680e4d5834112b592529e302c45d196e8aee",
-            "contentHash": "c7352cb508a6670b205c6fdf88663ac87f2526d998959a8cc141f4ae46160135",
+            "contentHash": "61876f3262e671893867484aca59950142ff1f606bc33667fb07f79c6a47c542",
             "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
             "sha256": "c4d60dacc477b7294fc71125ae5315675e02aab74caf751bb445f43baac27ca1",
-            "contentHash": "c7352cb508a6670b205c6fdf88663ac87f2526d998959a8cc141f4ae46160135",
+            "contentHash": "61876f3262e671893867484aca59950142ff1f606bc33667fb07f79c6a47c542",
             "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
             "sha256": "4e9de9b17c1e2d67ffb73ed7494c680e4d5834112b592529e302c45d196e8aee",
-            "contentHash": "c7352cb508a6670b205c6fdf88663ac87f2526d998959a8cc141f4ae46160135",
+            "contentHash": "61876f3262e671893867484aca59950142ff1f606bc33667fb07f79c6a47c542",
             "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
             "sha256": "c4d60dacc477b7294fc71125ae5315675e02aab74caf751bb445f43baac27ca1",
-            "contentHash": "c7352cb508a6670b205c6fdf88663ac87f2526d998959a8cc141f4ae46160135",
+            "contentHash": "61876f3262e671893867484aca59950142ff1f606bc33667fb07f79c6a47c542",
             "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
             "comparisonResult": "CANDIDATE"
         }

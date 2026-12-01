@@ -39,6 +39,13 @@ export const EVENT_KEYS = [
 	'interlude04',
 	'thankYouPortrait',
 	'dressCodeReference',
+	'dressCodeGallery01',
+	'dressCodeGallery02',
+	'dressCodeGallery03',
+	'dressCodeGallery04',
+	'dressCodeGallery05',
+	'dressCodeGallery06',
+	'dressCodeGallery07',
 	'ogShare',
 ] as const;
 
