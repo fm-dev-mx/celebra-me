@@ -25,12 +25,15 @@ only adds objects; apply it before activating this Worker version.
 
 ### Changed
 
+- Demos: the XV jewelry-box demo gets a refined envelope and pass, and a dress-code section with an
+  inspiration gallery and a clear color to avoid (#1202).
 - Invitations: the celestial keepsake pass gets a gold-on-night stub (#1204).
 - Release: v0.81.0 back-merged from main into develop (#1203).
 
 ### Fixed
 
 - Database: the Supabase CLI guard denies unrecognized writes to remote targets (#1200).
+- Demos: envelope reveals show the demo guest name again (#1202).
 
 ## [0.81.0] - 2026-11-30
 
