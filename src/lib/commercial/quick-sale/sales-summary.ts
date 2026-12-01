@@ -3,8 +3,7 @@
  * Pure and client-safe, so the server and the tests compute the same numbers.
  */
 import { SALE_SOURCES, type SaleSource } from './sale-sources';
-
-const SALES_SUMMARY_TIME_ZONE = 'America/Mexico_City';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export interface QuickSaleRecord {
 	id: string;
@@ -38,7 +37,7 @@ interface SourceBreakdown {
 }
 
 interface MonthSummary {
-	/** `YYYY-MM` in Mexico City time. */
+	/** `YYYY-MM` in business time. */
 	month: string;
 	count: number;
 	revenue: number;
@@ -62,7 +61,7 @@ function saleDate(record: Pick<QuickSaleRecord, 'soldAt' | 'confirmedAt' | 'crea
 }
 
 const monthFormatter = new Intl.DateTimeFormat('en-CA', {
-	timeZone: SALES_SUMMARY_TIME_ZONE,
+	timeZone: COMMERCIAL_TIME_ZONE,
 	year: 'numeric',
 	month: '2-digit',
 });

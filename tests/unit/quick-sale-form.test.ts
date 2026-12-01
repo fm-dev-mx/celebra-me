@@ -5,7 +5,7 @@ import {
 	emptyQuickSaleForm,
 	parseMoney,
 	saleStatus,
-	todayInMexicoCity,
+	todayInCommercialZone,
 	validateQuickSaleForm,
 	type QuickSaleFormState,
 } from '@/components/dashboard/sales/quick-sale-form';
@@ -33,8 +33,9 @@ describe('quick sale form defaults', () => {
 		});
 	});
 
-	it('uses the Mexico City date, not the UTC one', () => {
-		expect(todayInMexicoCity(new Date('2026-11-30T03:00:00.000Z'))).toBe('2026-11-29');
+	it('uses the business date (UTC-7), not the UTC one', () => {
+		expect(todayInCommercialZone(new Date('2026-11-30T06:59:00.000Z'))).toBe('2026-11-29');
+		expect(todayInCommercialZone(new Date('2026-11-30T07:00:00.000Z'))).toBe('2026-11-30');
 	});
 });
 

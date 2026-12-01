@@ -301,12 +301,7 @@ export function formatCurrency(value: number, fractionDigits: number = 2): strin
 	}).format(value);
 }
 
-export function formatDateTime(value: string | null | undefined): string {
-	if (value == null) return 'Sin datos';
-	const _d = new Date(value);
-	if (isNaN(_d.getTime())) return 'Fecha inválida';
-	return new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(_d);
-}
+export { formatDateTime } from '@/lib/tracking/commercial-period';
 
 function latestDate(values: Array<string | null | undefined>): string | null {
 	const sorted = values

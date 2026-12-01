@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ConfirmModal from '@/components/dashboard/intake/ConfirmModal';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export interface ConversionEvent {
 	id: string;
@@ -137,7 +138,9 @@ const OutboxLogList: React.FC<OutboxLogListProps> = ({
 									</div>
 									<p className="outbox-item-meta">
 										{created
-											? new Date(created).toLocaleString('es-MX')
+											? new Date(created).toLocaleString('es-MX', {
+													timeZone: COMMERCIAL_TIME_ZONE,
+												})
 											: 'Sin fecha'}{' '}
 										· ${conv.value} {conv.currency}
 									</p>
@@ -152,13 +155,16 @@ const OutboxLogList: React.FC<OutboxLogListProps> = ({
 												Próximo intento:{' '}
 												{new Date(conv.next_attempt_at).toLocaleString(
 													'es-MX',
+													{ timeZone: COMMERCIAL_TIME_ZONE },
 												)}
 											</p>
 										)}
 										{conv.claimed_at && (
 											<p>
 												Reclamado:{' '}
-												{new Date(conv.claimed_at).toLocaleString('es-MX')}
+												{new Date(conv.claimed_at).toLocaleString('es-MX', {
+													timeZone: COMMERCIAL_TIME_ZONE,
+												})}
 											</p>
 										)}
 										{conv.claim_expires_at && (
@@ -166,13 +172,16 @@ const OutboxLogList: React.FC<OutboxLogListProps> = ({
 												Vence el reclamo:{' '}
 												{new Date(conv.claim_expires_at).toLocaleString(
 													'es-MX',
+													{ timeZone: COMMERCIAL_TIME_ZONE },
 												)}
 											</p>
 										)}
 										{conv.sent_at && (
 											<p>
 												Enviado:{' '}
-												{new Date(conv.sent_at).toLocaleString('es-MX')}
+												{new Date(conv.sent_at).toLocaleString('es-MX', {
+													timeZone: COMMERCIAL_TIME_ZONE,
+												})}
 											</p>
 										)}
 										{conv.last_error_code && (
@@ -198,7 +207,9 @@ const OutboxLogList: React.FC<OutboxLogListProps> = ({
 														{attempt.outcome || 'En curso'} ·{' '}
 														{new Date(
 															attempt.started_at,
-														).toLocaleString('es-MX')}
+														).toLocaleString('es-MX', {
+															timeZone: COMMERCIAL_TIME_ZONE,
+														})}
 													</p>
 												))}
 											</div>

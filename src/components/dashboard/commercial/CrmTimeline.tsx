@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { type CrmTimelineEntry } from '@/lib/commercial/crm-timeline.service';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 interface CrmTimelineProps {
 	entries: CrmTimelineEntry[];
 	loading: boolean;
@@ -42,6 +43,7 @@ const CrmTimeline: React.FC<CrmTimelineProps> = ({ entries, loading }) => {
 								<strong className="crm-timeline__label">{entry.label}</strong>
 								<span className="crm-timeline__time">
 									{new Date(entry.occurredAt).toLocaleString('es-MX', {
+										timeZone: COMMERCIAL_TIME_ZONE,
 										dateStyle: 'short',
 										timeStyle: 'short',
 									})}

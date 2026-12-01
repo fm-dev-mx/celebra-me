@@ -277,20 +277,31 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 					}
 					{
 						style === 'serenata' && (
-							<svg class="kp__motif" viewBox="0 0 128 100" aria-hidden="true">
-								<g class="kp__wreath">
-									<path class="kp__branch" d="M58 94 C 26 88, 12 60, 20 22" />
-									<path class="kp__branch" d="M70 94 C 102 88, 116 60, 108 22" />
-									<path d="M22 30c-8-4-10-12-7-17 6 3 9 10 7 17z" />
-									<path d="M19 48c-9-1-13-8-12-14 7 1 11 8 12 14z" />
-									<path d="M24 66c-9 2-15-3-16-9 7-1 13 3 16 9z" />
-									<path d="M36 82c-8 4-15 1-18-5 7-2 14 0 18 5z" />
-									<path d="M106 30c8-4 10-12 7-17-6 3-9 10-7 17z" />
-									<path d="M109 48c9-1 13-8 12-14-7 1-11 8-12 14z" />
-									<path d="M104 66c9 2 15-3 16-9-7-1-13 3-16 9z" />
-									<path d="M92 82c8 4 15 1 18-5-7-2-14 0-18 5z" />
+							<svg class="kp__motif" viewBox="0 0 120 100" aria-hidden="true">
+								<defs>
+									<linearGradient id={id('guitar')} x1="0" y1="0" x2="1" y2="1">
+										<stop offset="0" stop-color="rgb(206 172 98)" />
+										<stop offset=".5" stop-color="rgb(148 112 46)" />
+										<stop offset="1" stop-color="rgb(198 164 88)" />
+									</linearGradient>
+								</defs>
+								<g class="kp__guitar" stroke={ref('guitar')}>
+									<path d="M40 32 C31 32 26 37 26 44 C26 50 30 53 30 56 C30 59 20 63 20 74 C20 86 29 94 40 94 C51 94 60 86 60 74 C60 63 50 59 50 56 C50 53 54 50 54 44 C54 37 49 32 40 32 Z" />
+									<path d="M37 32 V9 M43 32 V9" />
+									<path d="M35 9 V2 H45 V9 Z" />
+									<circle cx="40" cy="60" r="6.5" />
+									<path d="M33 81 H47" />
+									<path class="kp__strings" d="M39 9 V81 M41 9 V81" />
 								</g>
-								{shortMark && <text class="kp__wreath-mark" x="64" y="66">{shortMark}</text>}
+								<g class="kp__olive">
+									<path class="kp__olive-stem" d="M66 96 C78 82 92 62 110 30" />
+									<path d="M76 84c-8 0-12-6-12-11 7 0 11 6 12 11z" />
+									<path d="M80 80c3-8 10-10 15-8-2 7-9 10-15 8z" />
+									<path d="M88 68c-8 0-12-6-12-11 7 0 11 6 12 11z" />
+									<path d="M92 64c3-8 10-10 15-8-2 7-9 10-15 8z" />
+									<path d="M100 50c-8 0-11-6-11-11 7 0 10 5 11 11z" />
+									<path d="M104 44c3-8 9-10 14-8-2 7-8 10-14 8z" />
+								</g>
 							</svg>
 						)
 					}

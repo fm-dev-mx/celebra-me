@@ -102,9 +102,10 @@ describe('quick sale catalog and pricing', () => {
 });
 
 describe('buildSalesSummary', () => {
-	it('groups by month in Mexico City time, newest first', () => {
-		// 2026-11-01 03:00 UTC is still 31 October in Mexico City.
-		expect(saleMonth('2026-11-01T03:00:00.000Z')).toBe('2026-10');
+	it('groups by month in business time (UTC-7), newest first', () => {
+		// 2026-11-01 06:30 UTC is still 31 October at UTC-7.
+		expect(saleMonth('2026-11-01T06:30:00.000Z')).toBe('2026-10');
+		expect(saleMonth('2026-11-01T07:00:00.000Z')).toBe('2026-11');
 		const summary = buildSalesSummary([
 			sale({ id: 'a', soldAt: '2026-10-05T18:00:00.000Z' }),
 			sale({ id: 'b', soldAt: '2026-11-01T03:00:00.000Z' }),
