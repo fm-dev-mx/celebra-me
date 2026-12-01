@@ -6,6 +6,7 @@ import {
 	type InvitationDataAnswers,
 	type InvitationDataStatus,
 } from '@/lib/invitation-data/form';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export interface InvitationDataSummary {
 	status: InvitationDataStatus;
@@ -35,7 +36,11 @@ interface InvitationDataPanelProps {
 }
 
 function formatDateTime(value: string): string {
-	return new Date(value).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+	return new Date(value).toLocaleString('es-MX', {
+		timeZone: COMMERCIAL_TIME_ZONE,
+		dateStyle: 'medium',
+		timeStyle: 'short',
+	});
 }
 
 function describeStatus(summary: InvitationDataSummary | null): string {

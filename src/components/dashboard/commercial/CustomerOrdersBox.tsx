@@ -1,6 +1,7 @@
 import React from 'react';
 import InvitationDataPanel from '@/components/dashboard/commercial/InvitationDataPanel';
 import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export interface SalesOrder {
 	id: string;
@@ -64,7 +65,9 @@ const OrderReferralNotes: React.FC<{ order: SalesOrder }> = ({ order }) => {
 	const discountAmount = order.discountAmount ?? 0;
 	const creditRedeemed = order.referrerCreditRedeemed ?? 0;
 	const creditAwarded = order.referrerCreditAwarded ?? 0;
-	const soldOn = order.soldAt ? ` del ${new Date(order.soldAt).toLocaleDateString('es-MX')}` : '';
+	const soldOn = order.soldAt
+		? ` del ${new Date(order.soldAt).toLocaleDateString('es-MX', { timeZone: COMMERCIAL_TIME_ZONE })}`
+		: '';
 	return (
 		<>
 			{order.isPastSale && (
@@ -203,12 +206,17 @@ const CustomerOrdersBox: React.FC<CustomerOrdersBoxProps> = ({
 						{ord.status === 'deposit_paid' && ord.depositPaidAt && (
 							<p className="order-meta">
 								Anticipo pagado el:{' '}
-								{new Date(ord.depositPaidAt).toLocaleString('es-MX')}
+								{new Date(ord.depositPaidAt).toLocaleString('es-MX', {
+									timeZone: COMMERCIAL_TIME_ZONE,
+								})}
 							</p>
 						)}
 						{ord.status === 'paid' && ord.paidAt && (
 							<p className="order-meta">
-								Pagado el: {new Date(ord.paidAt).toLocaleString('es-MX')}
+								Pagado el:{' '}
+								{new Date(ord.paidAt).toLocaleString('es-MX', {
+									timeZone: COMMERCIAL_TIME_ZONE,
+								})}
 							</p>
 						)}
 

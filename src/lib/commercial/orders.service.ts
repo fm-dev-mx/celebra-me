@@ -1,3 +1,5 @@
+import { formatInTimeZone } from 'date-fns-tz';
+import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
 	createSalesOrder,
 	findSalesOrderByIdempotencyKey,
@@ -118,7 +120,7 @@ function assertMxnCurrency(currency: string | undefined): void {
 
 function createOrderNumber(input: { now?: Date; randomSuffix?: string } = {}): string {
 	const now = input.now ?? new Date();
-	const stamp = now.toISOString().slice(0, 10).replace(/-/g, '');
+	const stamp = formatInTimeZone(now, COMMERCIAL_TIME_ZONE, 'yyyyMMdd');
 	const suffix =
 		input.randomSuffix?.trim().toUpperCase() ||
 		Math.random().toString(36).slice(2, 8).toUpperCase();
