@@ -6,6 +6,14 @@
  */
 
 import { SUPABASE_PROJECT_REFS } from '../../src/lib/intake/mutations/environment-identity.ts';
+import {
+	evaluateSupabaseInvocation,
+	isSupabaseExecutable,
+	SUPABASE_REMOTE_MUTATION_MESSAGE,
+	supabaseArgsFromSegment,
+	tokenizeShellSegments,
+	type SupabaseVerdict,
+} from './supabase-cli-policy.ts';
 
 export const PRODUCTION_PROJECT_REF = SUPABASE_PROJECT_REFS.production;
 const AGENT_CONTEXT_ENV = 'CELEBRA_AGENT_CONTEXT';
@@ -391,26 +399,11 @@ function extractPsqlSql(args: readonly string[], input?: string): string | undef
 	return undefined;
 }
 
-function isSupabaseMutatingPush(args: readonly string[]): boolean {
-	const joined = args.join(' ');
-	if (!/\bdb\s+push\b/.test(joined) && !(args.includes('db') && args.includes('push'))) {
-		return false;
-	}
-	return !args.includes('--dry-run');
-}
-
-function isSupabaseHistoryMutation(args: readonly string[]): boolean {
-	if (isSupabaseMutatingPush(args)) return true;
-	if (args.includes('migration') && args.includes('up')) return true;
-	if (args.includes('db') && args.includes('reset')) return true;
-	return false;
-}
-
 interface SpawnInspection {
-	kind: 'none' | 'supabase-mutation' | 'psql';
+	kind: 'none' | 'supabase' | 'psql';
+	verdict?: SupabaseVerdict;
 	dbUrl?: string;
 	sql?: string;
-	linked?: boolean;
 }
 
 function inspectSpawn(
@@ -418,16 +411,14 @@ function inspectSpawn(
 	args: readonly string[],
 	options?: { input?: string },
 ): SpawnInspection {
-	const base = command.replace(/\.exe$/i, '').toLowerCase();
-	if (base === 'npx' && args[0] === 'supabase') {
+	const base = command.replace(/\.(?:exe|cmd)$/i, '').toLowerCase();
+	if (base === 'npx' && args[0] && isSupabaseExecutable(args[0])) {
 		return inspectSpawn('supabase', args.slice(1), options);
 	}
-	if (base === 'supabase') {
-		if (!isSupabaseHistoryMutation(args)) return { kind: 'none' };
+	if (isSupabaseExecutable(command)) {
 		return {
-			kind: 'supabase-mutation',
-			dbUrl: extractFlagValue(args, '--db-url'),
-			linked: args.includes('--linked'),
+			kind: 'supabase',
+			verdict: evaluateSupabaseInvocation(args, isReadOnlySql, options?.input),
 		};
 	}
 	if (base === 'psql') {
@@ -438,6 +429,60 @@ function inspectSpawn(
 		};
 	}
 	return { kind: 'none' };
+}
+
+function denySupabaseVerdict(
+	verdict: Exclude<SupabaseVerdict, { kind: 'db-url' }>,
+): BoundaryDecision {
+	switch (verdict.kind) {
+		case 'allow':
+			return allow();
+		case 'linked':
+			return deny(
+				'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
+				'Raw Supabase history mutation with `--linked` is blocked. Use `pnpm db:migrate` for schema changes.',
+			);
+		case 'unscoped':
+			return deny(
+				'RAW_SUPABASE_PUSH_BLOCKED',
+				'Raw Supabase history mutation without an explicit `--db-url` is blocked because it may target a remote project. Use `pnpm db:migrate`.',
+			);
+		case 'remote':
+			return deny('RAW_SUPABASE_REMOTE_MUTATION_BLOCKED', SUPABASE_REMOTE_MUTATION_MESSAGE);
+	}
+}
+
+/** Evaluate every Supabase CLI invocation in a Shell command, including nested `-c "..."` strings. */
+function evaluateShellSupabase(text: string, depth = 0): BoundaryDecision {
+	for (const tokens of tokenizeShellSegments(text)) {
+		const args = supabaseArgsFromSegment(tokens);
+		if (args) {
+			const verdict = evaluateSupabaseInvocation(args, isReadOnlySql);
+			if (verdict.kind === 'db-url') {
+				if (looksLikeProductionTarget(verdict.dbUrl) || commandTargetsProduction(text)) {
+					return deny(
+						'PRODUCTION_RAW_CLI_BLOCKED',
+						'Raw Supabase CLI cannot mutate Production. Use `pnpm db:migrate -- --target production` with owner TTY authorization.',
+					);
+				}
+				return deny(
+					'RAW_SUPABASE_PUSH_BLOCKED',
+					'Raw Supabase schema mutation CLI is blocked outside `pnpm db:migrate`.',
+				);
+			}
+			const decision = denySupabaseVerdict(verdict);
+			if (decision.permission !== 'allow') return decision;
+		}
+		if (depth < 3) {
+			for (const token of tokens) {
+				if (/\s/.test(token) && /supabase/i.test(token)) {
+					const nested = evaluateShellSupabase(token, depth + 1);
+					if (nested.permission !== 'allow') return nested;
+				}
+			}
+		}
+	}
+	return allow();
 }
 
 function looksLikeProductionTarget(value: string | undefined): boolean {
@@ -453,20 +498,10 @@ export function evaluateSpawnProductionMutation(
 	const inspection = inspectSpawn(command, args, options);
 	if (inspection.kind === 'none') return allow();
 
-	if (inspection.kind === 'supabase-mutation') {
-		if (inspection.linked) {
-			return deny(
-				'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
-				'Raw `supabase db push --linked` is blocked. Use `pnpm db:migrate` for schema changes.',
-			);
-		}
-		if (!inspection.dbUrl) {
-			return deny(
-				'RAW_SUPABASE_PUSH_BLOCKED',
-				'Unscoped `supabase db push` is blocked because it may target a linked remote. Use `pnpm db:migrate`.',
-			);
-		}
-		if (!looksLikeProductionTarget(inspection.dbUrl)) return allow();
+	if (inspection.kind === 'supabase') {
+		const verdict = inspection.verdict ?? { kind: 'remote' };
+		if (verdict.kind !== 'db-url') return denySupabaseVerdict(verdict);
+		if (!looksLikeProductionTarget(verdict.dbUrl)) return allow();
 		return deny(
 			'PRODUCTION_WRITE_PERMIT_REQUIRED',
 			'Production schema push requires a canonical owner-authorized permit from `requireOwnerProductionApply`.',
@@ -507,46 +542,13 @@ export function evaluateAgentShellProductionMutation(command: string): BoundaryD
 export function evaluateShellProductionMutation(command: string): BoundaryDecision {
 	const text = command.trim();
 	if (!text) return allow();
+	// Supabase CLI segments first, so a canonical command chained with a raw one cannot hide it.
+	const supabaseDecision = evaluateShellSupabase(text);
+	if (supabaseDecision.permission !== 'allow') return supabaseDecision;
 	if (isCanonicalOwnerWorkflowCommand(text)) return allow();
 
-	const isPush = /\bsupabase\b[\s\S]*\bdb\b[\s\S]*\bpush\b/i.test(text);
-	const isMigrationUp = /\bsupabase\b[\s\S]*\bmigration\b[\s\S]*\bup\b/i.test(text);
-	const isReset = /\bsupabase\b[\s\S]*\bdb\b[\s\S]*\breset\b/i.test(text);
 	const isPsql = /(^|[\s;&|])psql\b/i.test(text);
-
-	if (isPush && /--dry-run/.test(text)) return allow();
-
-	if (isPush && /--linked/.test(text)) {
-		return deny(
-			'RAW_SUPABASE_LINKED_PUSH_BLOCKED',
-			'Raw `supabase db push --linked` is blocked. Use `pnpm db:migrate`.',
-		);
-	}
-
-	if (isPush && !/--db-url/.test(text) && !/--linked/.test(text)) {
-		return deny(
-			'RAW_SUPABASE_PUSH_BLOCKED',
-			'Unscoped `supabase db push` is blocked because it may target a linked remote. Use `pnpm db:migrate`.',
-		);
-	}
-
-	const targetsProduction = commandTargetsProduction(text);
-	if (!targetsProduction) {
-		if (isPush || isMigrationUp || isReset) {
-			return deny(
-				'RAW_SUPABASE_PUSH_BLOCKED',
-				'Raw Supabase schema mutation CLI is blocked outside `pnpm db:migrate`.',
-			);
-		}
-		return allow();
-	}
-
-	if (isPush || isMigrationUp || isReset) {
-		return deny(
-			'PRODUCTION_RAW_CLI_BLOCKED',
-			'Raw Supabase CLI cannot mutate Production. Use `pnpm db:migrate -- --target production` with owner TTY authorization.',
-		);
-	}
+	if (!commandTargetsProduction(text)) return allow();
 
 	if (isPsql) {
 		const sql = extractCommandSql(text);
