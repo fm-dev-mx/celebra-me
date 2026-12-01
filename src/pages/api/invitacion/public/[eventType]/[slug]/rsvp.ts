@@ -9,7 +9,7 @@ import {
 	getIp,
 	successResponse,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { isEventType, parsePublicGuestRsvpRequest } from '@/lib/rsvp/core/rsvp-request';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import { submitGuestRsvpByPublicEvent } from '@/lib/rsvp/services/rsvp-submission.service';

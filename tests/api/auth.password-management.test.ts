@@ -3,7 +3,7 @@ import { generateTemporaryPassword } from '@/lib/rsvp/services/user-admin.servic
 import { POST as resetPasswordAdmin } from '@/pages/api/dashboard/admin/users/reset-password';
 import { POST as changePassword } from '@/pages/api/auth/change-password';
 import * as authApi from '@/lib/rsvp/auth/auth-api';
-import * as authorization from '@/lib/rsvp/auth/authorization';
+import * as authorization from '@/lib/server/authorization';
 import * as auth from '@/lib/rsvp/auth/auth';
 import { ApiError, AuthRequestError } from '@/lib/rsvp/core/errors';
 import { resetRateLimitProviderForTests } from '@/lib/rsvp/security/rate-limit-provider';
@@ -42,7 +42,7 @@ jest.mock('@/lib/server/runtime-mutation-context', () => ({
 	createRuntimeMutationCommandContext: jest.fn(),
 }));
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminMutationAccess: jest.fn(),
 }));
 

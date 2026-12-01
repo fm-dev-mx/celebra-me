@@ -3,10 +3,7 @@ import { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { GET as getEvents } from '@/pages/api/dashboard/admin/events';
 import { PATCH as updateEvent } from '@/pages/api/dashboard/admin/events/[eventId]';
 import { GET as getUsers, POST as createUser } from '@/pages/api/dashboard/admin/users';
-import {
-	requireAdminMutationAccess,
-	requireAdminStrongSession,
-} from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import { listAdminUsers, createAdminUser } from '@/lib/rsvp/services/user-admin.service';
 import { updateEventAdmin } from '@/lib/rsvp/services/event-admin.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
@@ -24,7 +21,7 @@ jest.mock('@/lib/rsvp/security/csrf', () => ({
 	shouldSkipCsrfValidation: jest.fn().mockReturnValue(false),
 }));
 
-jest.mock('@/lib/rsvp/auth/authorization', () => ({
+jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 	requireAdminMutationAccess: jest.fn(),
 }));

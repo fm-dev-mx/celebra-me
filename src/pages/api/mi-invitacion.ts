@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { loadInvitationDataForm, saveInvitationDataForm } from '@/lib/invitation-data/service';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { errorResponse, getIp, parseJsonBody, successResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, getIp, parseJsonBody, successResponse } from '@/lib/server/http';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import { resolveAfterResponseContext } from '@/lib/server/platform-request';
 

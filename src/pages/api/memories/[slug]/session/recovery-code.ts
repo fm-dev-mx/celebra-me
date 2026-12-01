@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/server/http';
 import { rotateGuestRecoveryCode } from '@/lib/memories/server/guest-session.service';
 import { requireGuestContext } from '@/lib/memories/server/route-guards';
 

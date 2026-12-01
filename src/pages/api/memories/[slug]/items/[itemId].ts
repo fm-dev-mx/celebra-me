@@ -5,7 +5,7 @@ import {
 	jsonResponse,
 	parseJsonBody,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { recordMemoriesAccess } from '@/lib/memories/server/audit';
 import {
 	completeGuestMemoryItem,

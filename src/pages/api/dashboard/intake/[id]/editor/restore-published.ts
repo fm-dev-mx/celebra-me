@@ -5,7 +5,7 @@ import {
 	getInvitationEditorContext,
 	restoreInvitationEditorFromPublished,
 } from '@/lib/intake/services/invitation-editor.service';
-import { errorResponse, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse } from '@/lib/server/http';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { createRuntimeMutationCommandContext } from '@/lib/server/runtime-mutation-context';
 

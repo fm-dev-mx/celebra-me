@@ -6,7 +6,7 @@ import {
 	getIp,
 	successResponse,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { parseInviteGuestRsvpRequest } from '@/lib/rsvp/core/rsvp-request';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import { submitGuestRsvpByInviteId } from '@/lib/rsvp/services/rsvp-submission.service';

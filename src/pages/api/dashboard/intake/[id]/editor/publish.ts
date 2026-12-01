@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireEditorMutationAccess, requireInvitationId } from '@/lib/intake/editor-api';
 import { getInvitationEditorContext } from '@/lib/intake/services/invitation-editor.service';
 import { publishDraft } from '@/lib/intake/services/publishing.service';
-import { errorResponse, jsonResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, parseJsonBody } from '@/lib/server/http';
 import { createRuntimeMutationCommandContext } from '@/lib/server/runtime-mutation-context';
 
 const PublishPreflightSchema = z.object({
