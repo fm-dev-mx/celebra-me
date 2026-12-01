@@ -40,6 +40,9 @@ const showEnvelope = fullPage && Astro.url.searchParams.get('envelope') === '1';
 const showMusic = fullPage && Astro.url.searchParams.get('music') === '1';
 const fullPresentation = fullPage && (showEnvelope || Astro.url.searchParams.get('presentation') === '1');
 let fullPageContext: InvitationPageContext | undefined;
+// Font preloads only change request timing, not rendering, so captures keep the stylesheets.
+const isStylesheetLink = (link: { rel: string }): link is InvitationStylesheetHeadLink =>
+	link.rel === 'stylesheet';
 let fullPageHeadLinks: InvitationStylesheetHeadLink[] | undefined;
 let page: InvitationPageContext;
 let headLinks: InvitationStylesheetHeadLink[] = [];
@@ -126,7 +129,7 @@ if (fullPage) {
 		guestContext: syntheticGuestContext,
 	});
 	if (syntheticGuestContext) builtPage.isDemoPreview = true;
-	fullPageHeadLinks = buildInvitationHeadLinks({ page: builtPage, forceBlocking: true });
+	fullPageHeadLinks = buildInvitationHeadLinks({ page: builtPage, forceBlocking: true }).filter(isStylesheetLink);
 	page = builtPage;
 	fullPageContext = builtPage;
 } else {
@@ -148,7 +151,7 @@ const eventEntry = {
 page = prepareInvitationPageContext({
 	eventEntry,
 });
-headLinks = buildInvitationHeadLinks({ page, forceBlocking: true });
+headLinks = buildInvitationHeadLinks({ page, forceBlocking: true }).filter(isStylesheetLink);
 }
 ---
 <!DOCTYPE html>

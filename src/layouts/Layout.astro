@@ -45,9 +45,10 @@ interface Props {
 	headLinks?: Array<{
 		rel: 'preconnect' | 'preload' | 'stylesheet';
 		href: string;
-		as?: 'image' | 'style';
+		as?: 'image' | 'style' | 'font';
 		media?: string;
 		type?: string;
+		crossorigin?: 'anonymous';
 		fetchpriority?: 'high' | 'low' | 'auto';
 		imagesrcset?: string;
 		imagesizes?: string;
@@ -158,6 +159,7 @@ const estimatedLeadValue =
 					as={l.as}
 					media={l.media}
 					type={l.type}
+					crossorigin={l.crossorigin}
 					fetchpriority={l.fetchpriority}
 					imagesrcset={l.imagesrcset}
 					imagesizes={l.imagesizes}
