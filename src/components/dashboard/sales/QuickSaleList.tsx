@@ -22,20 +22,23 @@ interface Props {
 const PANEL_LABELS: Record<QuickSalePanel, string> = {
 	edit: 'Editar',
 	payment: 'Registrar pago',
+	'correct-price': 'Corregir precio o cortesía',
 	cancel: 'Cancelar o reembolsar',
 	'mark-test': 'Marcar como prueba (QA)',
 };
 
 function availablePanels(sale: QuickSaleRecord): QuickSalePanel[] {
 	if (sale.isTestQa) return [];
-	if (sale.status === 'cancelled') return ['mark-test'];
+	if (sale.status === 'cancelled') return ['edit', 'mark-test'];
 	const panels: QuickSalePanel[] = ['edit'];
 	if (balanceDue(sale) > 0) panels.push('payment');
+	if (sale.totalAmount > 0 && !sale.isCourtesy) panels.push('correct-price');
 	panels.push('cancel', 'mark-test');
 	return panels;
 }
 
 function SaleAmounts({ sale }: { sale: QuickSaleRecord }) {
+	if (sale.isCourtesy) return <span>Cortesía · sin costo</span>;
 	if (sale.totalAmount <= 0) return <span>Precio desconocido</span>;
 	return (
 		<span>

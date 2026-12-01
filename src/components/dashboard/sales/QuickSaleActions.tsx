@@ -19,7 +19,7 @@ import {
 	saleDateInput,
 } from '@/components/dashboard/sales/quick-sale-form';
 
-export type QuickSalePanel = 'edit' | 'payment' | 'cancel' | 'mark-test';
+export type QuickSalePanel = 'edit' | 'payment' | 'correct-price' | 'cancel' | 'mark-test';
 
 interface Props {
 	sale: QuickSaleRecord;
@@ -35,11 +35,23 @@ function errorText(error: unknown): string {
 	return 'No se pudo guardar por un problema de conexión. Intente de nuevo.';
 }
 
-function editChanges(
+export function editChanges(
 	sale: QuickSaleRecord,
-	values: { saleSource: SaleSource; soldAt: string; eventType: string; charged: string },
+	values: {
+		customerName: string;
+		saleSource: SaleSource;
+		soldAt: string;
+		eventType: string;
+		charged: string;
+	},
 ): QuickSaleEdit | string {
 	const changes: QuickSaleEdit = {};
+	const customerName = values.customerName.trim();
+	if (customerName.length < 2) return 'Escriba el nombre del cliente.';
+	if (customerName !== (sale.customerName ?? '')) changes.customerName = customerName;
+	// A cancelled sale only takes a new client name.
+	if (sale.status === 'cancelled')
+		return Object.keys(changes).length > 0 ? changes : 'No hay cambios que guardar.';
 	if (values.saleSource !== (sale.saleSource ?? 'unknown'))
 		changes.saleSource = values.saleSource;
 	if (values.soldAt !== saleDateInput(sale.soldAt)) changes.soldAt = values.soldAt;
@@ -51,6 +63,8 @@ function editChanges(
 }
 
 function EditPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
+	const nameOnly = sale.status === 'cancelled';
+	const [customerName, setCustomerName] = useState(sale.customerName ?? '');
 	const [saleSource, setSaleSource] = useState<SaleSource>(sale.saleSource ?? 'unknown');
 	const [soldAt, setSoldAt] = useState(saleDateInput(sale.soldAt));
 	const [eventType, setEventType] = useState(sale.eventType);
@@ -61,7 +75,7 @@ function EditPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 	async function submit(event: FormEvent) {
 		event.preventDefault();
 		if (soldAt > today) return setError('La fecha no puede ser futura.');
-		const changes = editChanges(sale, { saleSource, soldAt, eventType, charged });
+		const changes = editChanges(sale, { customerName, saleSource, soldAt, eventType, charged });
 		if (typeof changes === 'string') return setError(changes);
 		setBusy(true);
 		setError('');
@@ -81,11 +95,56 @@ function EditPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 			onSubmit={submit}
 			aria-label={`Editar ${sale.orderNumber}`}
 		>
+			<label className="quick-sale-form__field quick-sale-form__field--wide">
+				<span>Nombre del cliente</span>
+				<input
+					value={customerName}
+					maxLength={160}
+					onChange={(event) => setCustomerName(event.target.value)}
+				/>
+			</label>
+			{nameOnly ? null : (
+				<EditSaleFields
+					today={today}
+					saleSource={saleSource}
+					soldAt={soldAt}
+					eventType={eventType}
+					charged={charged}
+					onSaleSource={setSaleSource}
+					onSoldAt={setSoldAt}
+					onEventType={setEventType}
+					onCharged={setCharged}
+				/>
+			)}
+			<PanelFooter
+				busy={busy}
+				error={error}
+				submitLabel="Guardar cambios"
+				onClose={onClose}
+			/>
+		</form>
+	);
+}
+
+function EditSaleFields(props: {
+	today: string;
+	saleSource: SaleSource;
+	soldAt: string;
+	eventType: string;
+	charged: string;
+	onSaleSource: (value: SaleSource) => void;
+	onSoldAt: (value: string) => void;
+	onEventType: (value: string) => void;
+	onCharged: (value: string) => void;
+}) {
+	const { today, saleSource, soldAt, eventType, charged } = props;
+	return (
+		<>
 			<label className="quick-sale-form__field">
 				<span>Origen</span>
 				<select
 					value={saleSource}
-					onChange={(event) => setSaleSource(event.target.value as SaleSource)}
+					onChange={(event) => props.onSaleSource(event.target.value as SaleSource)}
 				>
 					{SALE_SOURCES.map((source) => (
 						<option key={source} value={source}>
@@ -100,12 +159,15 @@ function EditPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 					type="date"
 					value={soldAt}
 					max={today}
-					onChange={(event) => setSoldAt(event.target.value)}
+					onChange={(event) => props.onSoldAt(event.target.value)}
 				/>
 			</label>
 			<label className="quick-sale-form__field">
 				<span>Tipo de evento</span>
-				<select value={eventType} onChange={(event) => setEventType(event.target.value)}>
+				<select
+					value={eventType}
+					onChange={(event) => props.onEventType(event.target.value)}
+				>
 					{Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
 						<option key={value} value={value}>
 							{label}
@@ -118,16 +180,10 @@ function EditPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 				<input
 					inputMode="decimal"
 					value={charged}
-					onChange={(event) => setCharged(event.target.value)}
+					onChange={(event) => props.onCharged(event.target.value)}
 				/>
 			</label>
-			<PanelFooter
-				busy={busy}
-				error={error}
-				submitLabel="Guardar cambios"
-				onClose={onClose}
-			/>
-		</form>
+		</>
 	);
 }
 
@@ -194,6 +250,84 @@ function PaymentPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 	);
 }
 
+function CorrectPricePanel({ sale, onDone, onClose }: Omit<Props, 'panel' | 'today'>) {
+	const [courtesy, setCourtesy] = useState(false);
+	const [price, setPrice] = useState(sale.totalAmount > 0 ? String(sale.totalAmount) : '');
+	const [reason, setReason] = useState('');
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState('');
+
+	async function submit(event: FormEvent) {
+		event.preventDefault();
+		const newTotal = courtesy ? 0 : parseMoney(price);
+		if (newTotal === null || (!courtesy && newTotal <= 0))
+			return setError('Escriba el precio correcto con números, por ejemplo 899.');
+		if (newTotal > sale.totalAmount)
+			return setError('La corrección solo baja el precio. Para subirlo, use «Editar».');
+		if (reason.trim().length < 3) return setError('Escriba el motivo (mínimo 3 letras).');
+		setBusy(true);
+		setError('');
+		try {
+			await runQuickSaleAction(sale.id, {
+				action: 'correct-price',
+				newTotal,
+				reason: reason.trim(),
+				courtesy,
+			});
+			onDone(
+				courtesy
+					? `Venta ${sale.orderNumber} marcada como cortesía (sin costo).`
+					: `Precio de ${sale.orderNumber} corregido a ${formatMoney(newTotal)}.`,
+			);
+		} catch (caught) {
+			setError(errorText(caught));
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	return (
+		<form
+			className="quick-sale-panel"
+			onSubmit={submit}
+			aria-label={`Corregir precio de ${sale.orderNumber}`}
+		>
+			<p className="quick-sale-panel__note">
+				Para bajar el precio, aunque la venta ya esté pagada. Lo pagado de más se ajusta y
+				el cambio queda registrado con su motivo.
+			</p>
+			<label className="quick-sale-form__check">
+				<input
+					type="checkbox"
+					checked={courtesy}
+					onChange={(event) => setCourtesy(event.target.checked)}
+				/>
+				<span>Cortesía (sin costo)</span>
+			</label>
+			{courtesy ? null : (
+				<label className="quick-sale-form__field">
+					<span>Precio correcto</span>
+					<input
+						inputMode="decimal"
+						value={price}
+						onChange={(event) => setPrice(event.target.value)}
+					/>
+				</label>
+			)}
+			<label className="quick-sale-form__field quick-sale-form__field--wide">
+				<span>Motivo</span>
+				<input value={reason} onChange={(event) => setReason(event.target.value)} />
+			</label>
+			<PanelFooter
+				busy={busy}
+				error={error}
+				submitLabel={courtesy ? 'Marcar como cortesía' : 'Corregir precio'}
+				onClose={onClose}
+			/>
+		</form>
+	);
+}
+
 function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 	const isCancel = panel === 'cancel';
 	const [reason, setReason] = useState('');
@@ -220,7 +354,7 @@ function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 			);
 			onDone(
 				isCancel
-					? `Venta ${sale.orderNumber} cancelada.`
+					? `Venta ${sale.orderNumber} marcada como cancelada.`
 					: `Venta ${sale.orderNumber} marcada como prueba; ya no cuenta ni se envía a Meta.`,
 			);
 		} catch (caught) {
@@ -238,7 +372,7 @@ function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 		>
 			<p className="quick-sale-panel__note">
 				{isCancel
-					? 'La venta deja de contar en el resumen. Esto no se puede deshacer.'
+					? 'Para un cliente que se echó para atrás o nunca pagó. La venta deja de contar en el resumen. Esto no se puede deshacer.'
 					: 'Use esto solo para pedidos de prueba: se quitan del resumen y nunca se envían a Meta.'}
 			</p>
 			<label className="quick-sale-form__field quick-sale-form__field--wide">
@@ -258,7 +392,7 @@ function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 			<PanelFooter
 				busy={busy}
 				error={error}
-				submitLabel={isCancel ? 'Cancelar venta' : 'Marcar como prueba'}
+				submitLabel={isCancel ? 'Marcar como cancelada' : 'Marcar como prueba'}
 				onClose={onClose}
 				danger={isCancel}
 			/>
@@ -306,5 +440,6 @@ function PanelFooter({
 export default function QuickSaleActionPanel(props: Props) {
 	if (props.panel === 'edit') return <EditPanel {...props} />;
 	if (props.panel === 'payment') return <PaymentPanel {...props} />;
+	if (props.panel === 'correct-price') return <CorrectPricePanel {...props} />;
 	return <ReasonPanel {...props} />;
 }

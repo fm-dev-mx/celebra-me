@@ -248,7 +248,8 @@
 	font-size: 0.875em;
 	font-weight: 600;
 
-	&--paid {
+	&--paid,
+	&--courtesy {
 		border-color: var(--color-state-success-border);
 		color: var(--color-state-success-text);
 		background: var(--color-state-success-bg);

@@ -28,6 +28,9 @@ export interface QuickSaleFormState {
 	amountPaid: string;
 	soldAt: string;
 	saleSource: SaleSource | '';
+	/** Only for a past sale: the client dropped out or never paid. */
+	isCancelled: boolean;
+	cancelReason: string;
 }
 
 export interface QuickSalePayload {
@@ -43,6 +46,7 @@ export interface QuickSalePayload {
 	saleSource: SaleSource;
 	isRetroactive: boolean;
 	idempotencyKey: string;
+	cancelReason?: string;
 }
 
 export type QuickSaleFormErrors = Partial<Record<keyof QuickSaleFormState, string>>;
@@ -66,6 +70,8 @@ export function emptyQuickSaleForm(today: string): QuickSaleFormState {
 		amountPaid: '',
 		soldAt: today,
 		saleSource: '',
+		isCancelled: false,
+		cancelReason: '',
 	};
 }
 
@@ -77,7 +83,13 @@ export function parseMoney(text: string): number | null {
 	return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : null;
 }
 
+/** A past sale registered as cancelled: nothing was paid. */
+export function cancelledPastSale(form: QuickSaleFormState): boolean {
+	return form.isRetroactive && form.isCancelled;
+}
+
 function paidAmount(form: QuickSaleFormState, charged: number): number | null {
+	if (cancelledPastSale(form)) return 0;
 	if (form.payment === 'full') return charged;
 	if (form.payment === 'none') return 0;
 	return parseMoney(form.amountPaid);
@@ -116,6 +128,8 @@ export function validateQuickSaleForm(
 	else if (form.soldAt > today) errors.soldAt = 'La fecha no puede ser futura.';
 	if (!form.isRetroactive && !form.saleSource) errors.saleSource = 'Elija el origen de la venta.';
 	amountErrors(form, errors);
+	if (cancelledPastSale(form) && form.cancelReason.trim().length < 3)
+		errors.cancelReason = 'Escriba el motivo de la cancelación.';
 	return errors;
 }
 
@@ -139,6 +153,7 @@ export function buildQuickSalePayload(
 		saleSource,
 		isRetroactive: form.isRetroactive,
 		idempotencyKey,
+		...(cancelledPastSale(form) ? { cancelReason: form.cancelReason.trim() } : {}),
 	};
 }
 
@@ -162,11 +177,13 @@ export function formatMoney(value: number): string {
 	return moneyFormatter.format(value);
 }
 
-export type SaleStatusKey = 'test' | 'cancelled' | 'unknown-price' | 'paid' | 'partial' | 'unpaid';
+export type SaleStatusKey =
+	'test' | 'cancelled' | 'courtesy' | 'unknown-price' | 'paid' | 'partial' | 'unpaid';
 
 export const SALE_STATUS_LABELS: Record<SaleStatusKey, string> = {
 	test: 'Prueba (QA)',
 	cancelled: 'Cancelada',
+	courtesy: 'Cortesía',
 	'unknown-price': 'Precio desconocido',
 	paid: 'Pagada',
 	partial: 'Pago parcial',
@@ -174,10 +191,14 @@ export const SALE_STATUS_LABELS: Record<SaleStatusKey, string> = {
 };
 
 export function saleStatus(
-	sale: Pick<QuickSaleRecord, 'isTestQa' | 'status' | 'totalAmount' | 'amountPaid'>,
+	sale: Pick<
+		QuickSaleRecord,
+		'isTestQa' | 'status' | 'totalAmount' | 'amountPaid' | 'isCourtesy'
+	>,
 ): SaleStatusKey {
 	if (sale.isTestQa) return 'test';
 	if (sale.status === 'cancelled') return 'cancelled';
+	if (sale.isCourtesy) return 'courtesy';
 	if (sale.totalAmount <= 0) return 'unknown-price';
 	if (sale.amountPaid >= sale.totalAmount) return 'paid';
 	return sale.amountPaid > 0 ? 'partial' : 'unpaid';

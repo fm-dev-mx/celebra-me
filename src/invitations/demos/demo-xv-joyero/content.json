@@ -372,5 +372,12 @@
             "invitation": "Hola, {{invitado}}: con mucho cariño le comparto la invitación a mis XV años.\n\n{{enlace}}\n\nEn ella encontrará los detalles y podrá confirmar su asistencia.",
             "reminder": "Hola, {{invitado}}:\n\n{{hora_evento}}\n\n{{limite_confirmacion}}\n\n{{enlace}}"
         }
+    },
+    "music": {
+        "url": "https://media.celebra-me.com/shared/music/joyero-b931228f66288dcc43465338326a81daf2dbb973eb18c345b65aee4e66fe8b97.mp3",
+        "autoPlay": true,
+        "title": "Música de fondo",
+        "control": "equalizer",
+        "fadeInSeconds": 2
     }
 }
