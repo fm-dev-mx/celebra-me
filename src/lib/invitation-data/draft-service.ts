@@ -5,7 +5,7 @@ import { findInvitationById } from '@/lib/intake/repositories/invitation.reposit
 import { findDraftByInvitationId } from '@/lib/intake/repositories/invitation-content-draft.repository';
 import { isEventType, listThemePresetsForEventType } from '@/lib/theme/theme-contract';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 
 function conflict(message: string): never {
 	throw new ApiError(409, 'conflict', message);

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { ApiError, isAuthRequestError, isRejectedAuthCredential } from '@/lib/rsvp/core/errors';
-import { errorResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { errorResponse, parseJsonBody } from '@/lib/server/http';
 import {
 	adminSetUserMustChangePassword,
 	signInWithPassword,

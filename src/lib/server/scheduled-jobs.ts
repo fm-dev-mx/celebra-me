@@ -27,7 +27,7 @@ import {
 } from '@/lib/platform/server/collector/quota-alerts';
 import { runPlatformUsageCollector } from '@/lib/platform/server/collector/run-collector';
 import { runEngagementMaintenanceJob as executeEngagementMaintenanceJob } from '@/lib/rsvp/engagement/engagement-maintenance-job';
-import { SupabaseHttpError } from '@/lib/rsvp/repositories/supabase';
+import { SupabaseHttpError } from '@/lib/server/supabase';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 
 export type ScheduledJobName = 'memories_cleanup' | 'engagement_maintenance' | 'platform_usage';

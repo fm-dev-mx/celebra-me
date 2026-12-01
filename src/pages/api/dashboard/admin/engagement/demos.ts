@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/rsvp/core/http';
+import { errorResponse, jsonResponse, withPrivateCache } from '@/lib/server/http';
 import { getDemoEngagement } from '@/lib/tracking/demo-engagement.server';
 
 export const prerender = false;

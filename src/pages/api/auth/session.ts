@@ -9,7 +9,7 @@ import {
 	jsonResponse,
 	unauthorizedResponse,
 	withPrivateCache,
-} from '@/lib/rsvp/core/http';
+} from '@/lib/server/http';
 import { buildAuthSessionDto } from '@/lib/rsvp/services/auth-access.service';
 import { isLocalProcess } from '@/lib/server/deploy-identity';
 import { findEventBySlugService } from '@/lib/rsvp/repositories/event.repository';

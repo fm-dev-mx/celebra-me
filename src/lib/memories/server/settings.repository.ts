@@ -3,7 +3,7 @@
  * and columns; every read joins the parent event so callers get slug and title.
  */
 
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { MemoriesSpaceRecord } from '@/lib/memories/contract/catalog';
 import type { MemoriesEntitlement, MemoriesSpaceLimits } from '@/lib/memories/contract/limits';
 

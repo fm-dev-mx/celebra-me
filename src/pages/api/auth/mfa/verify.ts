@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { errorResponse, parseJsonBody } from '@/lib/rsvp/core/http';
+import { errorResponse, parseJsonBody } from '@/lib/server/http';
 import { ApiError, isAuthRequestError } from '@/lib/rsvp/core/errors';
 import { getSupabaseUserByAccessToken, requireSessionContext } from '@/lib/rsvp/auth/auth';
 import { challengeMfaFactor, verifyMfaFactor } from '@/lib/rsvp/auth/auth-api';

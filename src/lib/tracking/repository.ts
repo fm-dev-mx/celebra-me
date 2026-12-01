@@ -1,5 +1,5 @@
 import { emptyToUndefined } from '@/lib/shared/data-utils';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { ConsentSnapshot } from '@/lib/tracking/consent-policy';
 import type { TrackingEventName } from '@/lib/tracking/event-names';
 import type { MetaAttribution } from '@/lib/tracking/meta-attribution';

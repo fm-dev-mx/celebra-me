@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { requireAdminStrongSession } from '@/lib/rsvp/auth/authorization';
+import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
-import { errorResponse } from '@/lib/rsvp/core/http';
+import { errorResponse } from '@/lib/server/http';
 import { memoriesRequestOrigin } from '@/lib/memories/server/public-origin';
 import { buildMemoriesQrDownloadResponse } from '@/lib/memories/server/qr-download';
 import { requireEventIdParam } from '@/lib/memories/server/route-guards';

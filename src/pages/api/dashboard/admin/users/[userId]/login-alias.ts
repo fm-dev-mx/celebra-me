@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { requireAdminMutationAccess } from '@/lib/rsvp/auth/authorization';
+import { requireAdminMutationAccess } from '@/lib/server/authorization';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
-import { errorResponse, forbidden, jsonResponse } from '@/lib/rsvp/core/http';
+import { errorResponse, forbidden, jsonResponse } from '@/lib/server/http';
 import { updateUserLoginAliasAdmin } from '@/lib/rsvp/services/user-admin.service';
 import { UpdateUserLoginAliasSchema, UuidSchema } from '@/lib/schemas';
 import { createRuntimeMutationCommandContext } from '@/lib/server/runtime-mutation-context';
@@ -36,7 +36,14 @@ export const PATCH: APIRoute = async ({ request, params, cookies }) => {
 			),
 		});
 
-		return jsonResponse(result, result.outcome.status === 'not_applied' ? 424 : result.outcome.status === 'partial' ? 207 : 200);
+		return jsonResponse(
+			result,
+			result.outcome.status === 'not_applied'
+				? 424
+				: result.outcome.status === 'partial'
+					? 207
+					: 200,
+		);
 	} catch (error) {
 		return errorResponse(error);
 	}

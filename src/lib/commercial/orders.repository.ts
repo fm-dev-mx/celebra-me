@@ -1,5 +1,5 @@
 import { emptyToUndefined } from '@/lib/shared/data-utils';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { getOrderPaymentStatus } from './order-payment-status';
 import {
 	deriveOrderStages,

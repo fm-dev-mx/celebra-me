@@ -1,5 +1,5 @@
 import { emptyToUndefined } from '@/lib/shared/data-utils';
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { normalizeReferralCode } from '@/lib/commercial/referrals';
 import type { CommercialCustomer, CommercialLeadCandidate } from '@/lib/commercial/customer.types';
 

@@ -1,4 +1,4 @@
-import { supabaseRestRequest } from '@/lib/rsvp/repositories/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import type { TrackingEventName } from '@/lib/tracking/event-names';
 import { safeErr } from '@/lib/server/safe-error';
 
