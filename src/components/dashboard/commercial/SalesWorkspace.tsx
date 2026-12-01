@@ -14,9 +14,8 @@ import CustomerOrdersBox, {
 import {
 	LeadCandidatesList,
 	buildSyntheticCustomer,
-	type Customer,
-	type LeadCandidate,
 } from '@/components/dashboard/commercial/LeadCandidatesList';
+import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 import type { ConversionEvent } from '@/components/dashboard/commercial/OutboxLogList';
 import {
 	CustomerCommercialSummary,

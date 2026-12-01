@@ -72,6 +72,11 @@ export interface InvitationAsset {
 	deletedAt?: string;
 }
 
+export type CreateInvitationAssetInput = Omit<
+	InvitationAsset,
+	'id' | 'createdAt' | 'updatedAt' | 'deletedAt'
+>;
+
 export interface InvitationContentDraft {
 	id: string;
 	invitationId: string;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SalesOrder } from '@/lib/commercial/orders.repository';
-import type { Customer } from '@/components/dashboard/commercial/LeadCandidatesList';
+import type { Customer } from '@/lib/commercial/customer.types';
 import CustomerOrdersBox from '@/components/dashboard/commercial/CustomerOrdersBox';
 import { CustomerReferralPanel } from '@/components/dashboard/commercial/ReferralFields';
 import {

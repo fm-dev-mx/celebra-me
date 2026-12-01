@@ -1,34 +1,5 @@
 import React from 'react';
-
-export interface LeadCandidate {
-	id: string;
-	leadCode: string;
-	channel: string;
-	status: string;
-	customerId?: string | null;
-	name?: string | null;
-	email?: string | null;
-	phone?: string | null;
-	phoneE164?: string | null;
-	eventType?: string | null;
-	packageInterest?: string | null;
-	utmSource?: string | null;
-	utmMedium?: string | null;
-	utmCampaign?: string | null;
-	createdAt?: string | null;
-}
-
-export interface Customer {
-	id: string;
-	displayName: string;
-	email?: string | null;
-	phoneE164?: string | null;
-	referralCode?: string;
-	city?: string | null;
-	country?: string | null;
-	isPastClient?: boolean;
-	referralCreditMxn?: number;
-}
+import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 
 interface LeadCandidatesListProps {
 	candidates: {
