@@ -1,6 +1,6 @@
 // Pure helper (no Vite imports) so unit tests can load it.
 const FONT_USE = /@use\s+['"](@fontsource[^'"]+\.css)['"]/g;
-const LOCAL_FONT_USE = /@use\s+['"]\.\.\/fonts\/([a-z0-9-]+)['"]/g;
+const LOCAL_FONT_USE = /@use\s+['"](?:\.\.\/)+(?:styles\/)?fonts\/([a-z0-9-]+)['"]/g;
 
 /** Registry keys of the upright faces a stylesheet source loads, in source order. */
 export function collectFontKeys(scssSource: string): string[] {

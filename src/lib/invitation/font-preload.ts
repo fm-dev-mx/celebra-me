@@ -35,6 +35,7 @@ export const FONT_PRELOAD_REGISTRY: Readonly<Record<string, readonly string[]>> 
 	'local:cinzel': [cinzel],
 	'local:montserrat-latin': [montserrat],
 	'local:parisienne': [parisienne],
+	'local:cormorant-garamond': [cormorantGaramond],
 };
 
 /** Italic sheets and unknown keys resolve to nothing; duplicates collapse. */
@@ -50,6 +51,8 @@ const stylesheetSources = import.meta.glob(
 		'/src/styles/invitation-profiles/*.scss',
 		'/src/invitations/demos/*/profile.scss',
 		'/src/invitations/clients/*/profile.scss',
+		'/src/invitations/demos/*/composition.scss',
+		'/src/invitations/clients/*/composition.scss',
 	],
 	{ query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;
@@ -59,10 +62,13 @@ for (const [path, source] of Object.entries(stylesheetSources)) {
 	const segments = path.replace(/\.scss$/, '').split('/');
 	// Per-invitation profiles are `<id>/profile.scss`; shared ones are `invitation-profiles/<id>`.
 	const name =
-		segments.at(-1) === 'profile'
+		segments.at(-1) === 'profile' || segments.at(-1) === 'composition'
 			? `invitation-profiles/${segments.at(-2)}`
 			: segments.slice(-2).join('/');
-	fontKeysByStylesheet.set(name, collectFontKeys(source));
+	fontKeysByStylesheet.set(name, [
+		...(fontKeysByStylesheet.get(name) ?? []),
+		...collectFontKeys(source),
+	]);
 }
 
 export interface InvitationFontPreloadLink {
