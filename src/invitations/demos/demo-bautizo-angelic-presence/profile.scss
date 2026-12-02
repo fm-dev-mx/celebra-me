@@ -1,36 +1,13 @@
-@use '../../../styles/global/mixins' as mixins;
-
-// A small Latin cross in the gold token, for the medallion under the window.
-$bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' fill='none' stroke='%23B09452' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M7 1v16M2 6h10'/%3E%3C/svg%3E");
+@use './composition';
 
 // Angelic Presence bautismo: a sacred linen-and-ivory page. The arched portrait opens the story,
 // the verse reads as quiet prose, and the family sits on the page without a boxed panel. Gold is a
-// hairline, never a fill. Tokens only; layout stays with the variants.
+// hairline, never a fill. Tokens only; the window, the path of light, the album and the dawn
+// envelope live in the composition.
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
 	// Linen paper under the arch and the family.
 	--bautizo-linen: rgb(246 241 232);
 	--bautizo-linen-deep: rgb(236 228 214);
-
-	// Monogram: the initials sit inside a double gold ring so they read as a seal, not a caption.
-	.event-header__title {
-		display: grid;
-		place-items: center;
-		width: 3.25rem;
-		height: 3.25rem;
-		border: 1px solid rgb(var(--color-sacred-gold-rgb) / 62%);
-		border-radius: 50%;
-		background: rgb(var(--color-pure-ivory-rgb, 253 248 236) / 72%);
-		box-shadow:
-			inset 0 0 0 3px rgb(var(--color-pure-ivory-rgb, 253 248 236) / 90%),
-			inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 28%);
-	}
-
-	.event-header__title-initials {
-		font-size: 1.15rem;
-		font-weight: 500;
-		letter-spacing: 0.04em;
-		color: var(--color-eternal-ink);
-	}
 
 	// Hero: the portrait arch keeps a thin gold outline and the name stays ink.
 	.invitation-hero[data-variant='framed-portrait'] {
@@ -38,11 +15,9 @@ $bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 		--hero-portrait-outline: 1px solid rgb(var(--color-sacred-gold-rgb) / 72%);
 		--hero-portrait-outline-offset: 7px;
 
-		// Mobile: a chapel window. The photograph runs edge to edge and dissolves into the paper, a
-		// double ivory-and-gold arch frames it like stained glass, warm window light breathes across it,
-		// and a gold cross medallion hinges photograph and letter. The name reads María large and
-		// Santos in italic beneath; the date sits between gold rules.
-		@include mixins.respond-below(lg) {
+		// Mobile: a chapel window. The photograph runs edge to edge; the name reads María large
+		// and Santos in italic beneath; the date sits between gold rules.
+		@media (width < 992px) {
 			--hero-arc-opacity: 0;
 			--hero-section-padding: 0 0 1.25rem;
 			--hero-portrait-outline: none;
@@ -75,252 +50,48 @@ $bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 			--hero-scroll-cue-margin: 0;
 			--hero-scroll-cue-overflow: hidden;
 			--hero-scroll-cue-bg: linear-gradient(var(--color-sacred-gold), transparent);
-
-			background: var(--color-pure-ivory);
-			row-gap: 0.5rem;
-			align-items: start;
-
-			.framed-portrait-hero__layout {
-				position: relative;
-				gap: 0;
-			}
-
-			.framed-portrait-hero__photograph {
-				width: 100%;
-				mask-image: linear-gradient(black 60%, transparent 98%);
-
-				img {
-					object-fit: cover;
-					object-position: 52% 34%;
-				}
-
-				// Warm window light from the upper right, breathing slowly.
-				&::before {
-					content: '';
-					position: absolute;
-					z-index: 1;
-					inset: 0;
-					background:
-						radial-gradient(
-							120% 60% at 88% 0%,
-							rgb(255 250 235 / 75%),
-							transparent 60%
-						),
-						linear-gradient(
-							115deg,
-							transparent 52%,
-							rgb(255 252 240 / 34%) 60%,
-							transparent 70%
-						);
-					mix-blend-mode: screen;
-					opacity: 80%;
-					pointer-events: none;
-				}
-
-				// The inner, gold line of the stained-glass arch.
-				&::after {
-					content: '';
-					position: absolute;
-					z-index: 1;
-					inset: 1.75rem 1.75rem 0;
-					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 85%);
-					border-bottom: 0;
-					border-radius: 999px 999px 0 0;
-					pointer-events: none;
-				}
-			}
-
-			// The outer, ivory line of the arch, drawn over the photograph from the layout.
-			.framed-portrait-hero__layout::before {
-				content: '';
-				position: absolute;
-				z-index: 1;
-				top: 1.1rem;
-				inset-inline: 1.1rem;
-				height: calc(var(--hero-portrait-height-mobile) - 1.1rem);
-				border: 1.5px solid rgb(var(--color-pure-ivory-rgb) / 85%);
-				box-shadow: 0 0 0 0.5px rgb(var(--color-sacred-gold-rgb) / 30%);
-				border-bottom: 0;
-				border-radius: 999px 999px 0 0;
-				mask-image: linear-gradient(black 55%, transparent 90%);
-				pointer-events: none;
-			}
-
-			.framed-portrait-hero__letter {
-				position: relative;
-				margin-top: -3.4rem;
-
-				// Gold cross medallion straddling the fade between photograph and letter.
-				&::before {
-					content: '';
-					display: block;
-					width: 3.4rem;
-					height: 3.4rem;
-					margin: 0 auto 0.9rem;
-					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 70%);
-					border-radius: 50%;
-					background:
-						$bautizo-cross center / 1.1rem no-repeat,
-						var(--color-pure-ivory);
-					box-shadow:
-						inset 0 0 0 3px var(--color-pure-ivory),
-						inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 35%),
-						0 6px 18px -8px rgb(80 60 20 / 45%);
-				}
-			}
-
-			.framed-portrait-hero__occasion {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				gap: 0.8rem;
-				margin: 0 0 0.55rem;
-
-				&::before,
-				&::after {
-					content: '';
-					width: 2.4rem;
-					height: 1px;
-					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
-				}
-
-				&::after {
-					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
-				}
-			}
-
-			.framed-portrait-hero__name-rest {
-				display: block;
-				font-size: 0.66em;
-				font-style: italic;
-				font-weight: 400;
-				letter-spacing: 0;
-				color: rgb(var(--color-eternal-ink-rgb) / 88%);
-			}
-
-			// The date between gold rules, closed by a diamond on each side.
-			.framed-portrait-hero__details {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				gap: 0.75rem;
-				margin-top: 1.1rem;
-
-				p {
-					margin: 0;
-				}
-
-				&::before,
-				&::after {
-					content: '';
-					flex: 0 0 2rem;
-					height: 1px;
-					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
-				}
-
-				&::after {
-					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
-				}
-			}
-
-			.framed-portrait-hero__invitation {
-				display: grid;
-				justify-items: center;
-				gap: 0.5rem;
-			}
-
-			@include mixins.motion-safe {
-				.framed-portrait-hero__photograph::before {
-					animation: bautizo-window-light 7s ease-in-out infinite;
-				}
-			}
 		}
 	}
 
-	// Location: each venue opens with a roman numeral and its name as a label, then the place in
-	// display serif, the date in gold capitals, the hour in italic serif and the address in body
-	// text. The map link is a gold hairline pill with a pin, not a filled bar.
+	// Location, «Camino de luz»: venues without cards; the composition draws the path.
 	.event-location {
-		--location-padding-inline: 1.25rem;
-		--location-title-font-family: var(--font-display);
-		--location-title-font-size: 1.55rem;
-		--location-title-font-weight: 500;
-		--location-title-letter-spacing: 0.08em;
-		--location-title-color: var(--color-eternal-ink);
-		--location-title-margin-bottom: 0.15rem;
-		--location-flourish-color: var(--color-sacred-gold);
-		--location-place-font-size: 1.9rem;
-		--location-place-font-size-sm: 1.9rem;
+		--location-bg: linear-gradient(
+			180deg,
+			var(--color-pure-ivory),
+			rgb(var(--color-angelic-blue-rgb) / 14%) 55%,
+			var(--color-pure-ivory)
+		);
+		--location-padding-inline: 0;
+		--location-shared-date-display: block;
+		--location-gap: 0;
+		--location-container-gap-sm: 0;
+		--location-card-max-width: 100%;
+		--location-card-bg: transparent;
+		--location-card-border: none;
+		--location-card-shadow: none;
+		--location-card-padding: 0;
+		--location-card-radius: 0;
+		--location-card-overflow: visible;
+		--location-image-aspect-ratio: auto;
+		--location-image-aspect-ratio-sm: auto;
+		--location-image-aspect-ratio-xs: auto;
+		--location-content-padding: 0;
+		--location-card-text-align: left;
+		--location-date-display: none;
+		--location-place-font-size: 1.75rem;
+		--location-place-font-size-sm: 1.75rem;
 		--location-place-font-weight: 500;
 		--location-place-color: var(--color-eternal-ink);
-		--location-place-line-height: 1.05;
-		--location-date-color: var(--color-sacred-gold-readable);
-		--location-date-font-size: 0.74rem;
-		--location-date-letter-spacing: 0.26em;
-		--location-hour-font-family: var(--font-display);
-		--location-hour-font-size: 1.3rem;
-		--location-hour-font-weight: 400;
-		--location-hour-letter-spacing: 0.02em;
-		--location-hour-color: var(--color-eternal-ink);
-		--location-address-font-size: 0.88rem;
-		--location-address-color: rgb(var(--color-eternal-ink-rgb) / 78%);
-		--location-address-border-top: 1px solid rgb(var(--color-sacred-gold-rgb) / 30%);
-		--location-nav-bg: transparent;
-		--location-nav-color: var(--color-eternal-ink);
-		--location-nav-border: 1px solid rgb(var(--color-sacred-gold-rgb) / 70%);
-		--location-nav-font-size: 0.7rem;
-		--location-nav-letter-spacing: 0.24em;
-		--location-nav-padding: 0.8rem 1.6rem;
-		--location-nav-padding-inline-xs: 1.75rem;
-		--location-nav-hover-bg: var(--color-sacred-gold-readable);
-		--location-nav-hover-color: var(--color-pure-ivory);
-		--location-nav-hover-border-color: var(--color-sacred-gold-readable);
-		--location-nav-after-display: none;
-		--location-nav-maps-bg: transparent;
-		--location-nav-maps-color: var(--color-eternal-ink);
-		--location-nav-maps-border: rgb(var(--color-sacred-gold-rgb) / 70%);
-		--location-nav-maps-hover-bg: var(--color-sacred-gold-readable);
-		--location-nav-maps-hover-border-color: var(--color-sacred-gold-readable);
-
-		counter-reset: bautizo-venue;
-	}
-
-	.event-location__card-title {
-		counter-increment: bautizo-venue;
-		text-transform: none;
-
-		&::before {
-			content: counter(bautizo-venue, upper-roman);
-			display: block;
-			margin-bottom: 0.35rem;
-			font: 600 0.68rem / 1 var(--font-body);
-			letter-spacing: 0.32em;
-			color: var(--color-sacred-gold-readable);
-		}
-	}
-
-	.event-location__card-content-hour {
-		font-style: italic;
-	}
-
-	.event-location__card-navigation-buttons {
-		align-items: center;
-		justify-content: center;
-	}
-
-	.event-location__nav-button--maps {
-		flex: 0 0 auto;
-		backdrop-filter: none;
-
-		// Map pin drawn in the button's own ink.
-		&::before {
-			content: '';
-			width: 0.7rem;
-			height: 0.9rem;
-			background: currentcolor;
-			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M7 17s-5.6-6-5.6-10A5.6 5.6 0 0 1 12.6 7C12.6 11 7 17 7 17Z'/%3E%3Ccircle cx='7' cy='7' r='2'/%3E%3C/svg%3E")
-				center / contain no-repeat;
-		}
+		--location-place-line-height: 1.04;
+		--location-address-font-size: 0.84rem;
+		--location-address-color: rgb(var(--color-eternal-ink-rgb) / 75%);
+		--location-address-border-top: none;
+		--location-address-justify: flex-start;
+		--location-address-align-items: flex-start;
+		--location-address-text-align: left;
+		--location-address-text-max-width: 100%;
+		--location-address-text-max-width-xs: 100%;
+		--location-nav-after-display: block;
 	}
 
 	// The verse is read slowly as upright serif prose instead of script.
@@ -340,40 +111,56 @@ $bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 		--gifts-title-color: var(--color-eternal-ink);
 	}
 
-	// The envelope is a letter from heaven: a dusk sky where the preset's ink meets a whisper of
-	// angelic blue, ink-and-gold paper with a sacred-gold hairline and stars, and the card inside on
-	// pure ivory with eternal ink.
+	// The envelope is a letter at first light: a dawn sky of pure ivory and angelic blue under a
+	// soft sacred-gold halo, ivory paper with a gold hairline, a pale-blue liner, and eternal ink
+	// for every word so the caption reads on the light field.
 	.envelope-wrapper[data-variant='celestial-letter'] {
 		--celestial-letter-field: color-mix(
 			in srgb,
-			rgb(var(--color-angelic-blue-rgb)) 18%,
-			var(--color-eternal-ink)
+			rgb(var(--color-angelic-blue-rgb)) 16%,
+			var(--color-pure-ivory)
 		);
 		--celestial-letter-paper: color-mix(
 			in srgb,
-			var(--color-eternal-ink) 78%,
+			var(--color-pure-ivory) 94%,
 			var(--color-sacred-gold)
 		);
 		--celestial-letter-liner: color-mix(
 			in srgb,
-			var(--color-eternal-ink) 90%,
-			var(--color-sacred-gold)
+			rgb(var(--color-angelic-blue-rgb)) 38%,
+			var(--color-pure-ivory)
 		);
 		--celestial-letter-ink: var(--color-sacred-gold);
-		--celestial-letter-star: var(--color-pure-ivory);
+		--celestial-letter-star: var(--color-eternal-ink);
 		--celestial-letter-card: var(--color-pure-ivory);
 		--celestial-letter-card-ink: var(--color-eternal-ink);
 		--celestial-letter-card-accent: var(--color-sacred-gold-readable);
-	}
-}
+		--env-shadow-container-fallback:
+			0 1px 2px rgb(var(--color-eternal-ink-rgb) / 10%),
+			0 2rem 3.5rem -1.5rem rgb(var(--color-eternal-ink-rgb) / 28%);
 
-@keyframes bautizo-window-light {
-	0%,
-	100% {
-		opacity: 60%;
-	}
-
-	50% {
-		opacity: 100%;
+		// Gold wax instead of the default rose, pressed in eternal ink like the hero's gilding.
+		--wax-seal-highlight: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 30%,
+			var(--color-pure-ivory)
+		);
+		--wax-seal-mid: color-mix(in srgb, var(--color-sacred-gold) 78%, var(--color-pure-ivory));
+		--wax-seal-deep: var(--color-sacred-gold);
+		--wax-seal-shadow: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 40%,
+			var(--color-eternal-ink)
+		);
+		--wax-seal-emboss-shadow: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 35%,
+			var(--color-eternal-ink)
+		);
+		--wax-seal-letter: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 30%,
+			var(--color-eternal-ink)
+		);
 	}
 }
