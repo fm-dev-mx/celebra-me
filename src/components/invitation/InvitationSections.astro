@@ -106,7 +106,7 @@ const expectedSectionIds = [
 						<Gallery {...props}>
 							<DemoConversion slot="after-gallery" placement="gallery" demo={standaloneGalleryConversion.demo} galleryItem={standaloneGalleryConversion.image} />
 						</Gallery>
-					) : demoConversion && props.items?.length ? (
+					) : demoConversion?.showGalleryConversion && props.items?.length ? (
 						<Gallery {...props}>
 							<DemoConversion slot="last-item" placement="gallery" demo={demoConversion} galleryItem={props.items[props.items.length - 1]} />
 						</Gallery>

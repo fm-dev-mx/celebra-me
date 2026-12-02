@@ -267,6 +267,7 @@ test.describe('shared envelope reveal interaction', () => {
 		page,
 	}) => {
 		// The demo's track has autoPlay true: opening the envelope is the gesture that starts it.
+		// `autoplay=1` turns that back on under the dev server, which keeps songs silent by default.
 		// Headless Chromium may lack the codec, so the media element reports its calls and fires
 		// the events a real playback would.
 		await page.route('**/*.mp3', (route) => route.fulfill({ status: 204, body: '' }));
@@ -300,7 +301,7 @@ test.describe('shared envelope reveal interaction', () => {
 						.musicCalls,
 			);
 
-		await page.goto('/xv/demo-xv-enchanted-rose?forceEnvelope=true', {
+		await page.goto('/xv/demo-xv-enchanted-rose?forceEnvelope=true&autoplay=1', {
 			waitUntil: 'domcontentloaded',
 		});
 		expect(await musicCalls()).toEqual({ play: 0, pause: 0 });

@@ -1,6 +1,9 @@
+@use './composition';
+
 // Angelic Presence bautismo: a sacred linen-and-ivory page. The arched portrait opens the story,
 // the verse reads as quiet prose, and the family sits on the page without a boxed panel. Gold is a
-// hairline, never a fill. Tokens only; layout stays with the variants.
+// hairline, never a fill. Tokens only; the window, the path of light, the album and the dawn
+// envelope live in the composition.
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
 	// Linen paper under the arch and the family.
 	--bautizo-linen: rgb(246 241 232);
@@ -9,6 +12,86 @@
 	// Hero: the portrait arch keeps a thin gold outline and the name stays ink.
 	.invitation-hero[data-variant='framed-portrait'] {
 		--hero-arc-opacity: 0.55;
+		--hero-portrait-outline: 1px solid rgb(var(--color-sacred-gold-rgb) / 72%);
+		--hero-portrait-outline-offset: 7px;
+
+		// Mobile: a chapel window. The photograph runs edge to edge; the name reads María large
+		// and Santos in italic beneath; the date sits between gold rules.
+		@media (width < 992px) {
+			--hero-arc-opacity: 0;
+			--hero-section-padding: 0 0 1.25rem;
+			--hero-portrait-outline: none;
+			--hero-portrait-margin: 0;
+			--hero-portrait-radius: 0;
+			--hero-portrait-max-width: none;
+			--hero-portrait-width-mobile: 100%;
+			--hero-portrait-height-mobile: clamp(22rem, 62svh, 36rem);
+			--hero-letter-align: center;
+			--hero-title-max-width: none;
+			--hero-title-size: 4.1rem;
+			--hero-name-margin: 0;
+			--hero-name-line-height: 0.9;
+			--hero-name-letter-spacing: -0.02em;
+			--hero-occasion-font: 600 0.72rem / 1.4 var(--font-body);
+			--hero-occasion-letter-spacing: 0.38em;
+			--hero-occasion-text-transform: uppercase;
+			--hero-occasion-color: var(--color-sacred-gold-readable);
+			--hero-details-font: 600 0.7rem / 1.4 var(--font-body);
+			--hero-details-letter-spacing: 0.26em;
+			--hero-details-text-transform: uppercase;
+			--hero-details-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+			--hero-scroll-align: center;
+			--hero-scroll-font: 500 0.66rem / 1.5 var(--font-body);
+			--hero-scroll-letter-spacing: 0.34em;
+			--hero-scroll-text-transform: uppercase;
+			--hero-scroll-cue-font-size: 0;
+			--hero-scroll-cue-width: 1px;
+			--hero-scroll-cue-height: 1.6rem;
+			--hero-scroll-cue-margin: 0;
+			--hero-scroll-cue-overflow: hidden;
+			--hero-scroll-cue-bg: linear-gradient(var(--color-sacred-gold), transparent);
+		}
+	}
+
+	// Location, «Camino de luz»: venues without cards; the composition draws the path.
+	.event-location {
+		--location-bg: linear-gradient(
+			180deg,
+			var(--color-pure-ivory),
+			rgb(var(--color-angelic-blue-rgb) / 14%) 55%,
+			var(--color-pure-ivory)
+		);
+		--location-padding-inline: 0;
+		--location-shared-date-display: block;
+		--location-gap: 0;
+		--location-container-gap-sm: 0;
+		--location-card-max-width: 100%;
+		--location-card-bg: transparent;
+		--location-card-border: none;
+		--location-card-shadow: none;
+		--location-card-padding: 0;
+		--location-card-radius: 0;
+		--location-card-overflow: visible;
+		--location-image-aspect-ratio: auto;
+		--location-image-aspect-ratio-sm: auto;
+		--location-image-aspect-ratio-xs: auto;
+		--location-content-padding: 0;
+		--location-card-text-align: left;
+		--location-date-display: none;
+		--location-place-font-size: 1.75rem;
+		--location-place-font-size-sm: 1.75rem;
+		--location-place-font-weight: 500;
+		--location-place-color: var(--color-eternal-ink);
+		--location-place-line-height: 1.04;
+		--location-address-font-size: 0.84rem;
+		--location-address-color: rgb(var(--color-eternal-ink-rgb) / 75%);
+		--location-address-border-top: none;
+		--location-address-justify: flex-start;
+		--location-address-align-items: flex-start;
+		--location-address-text-align: left;
+		--location-address-text-max-width: 100%;
+		--location-address-text-max-width-xs: 100%;
+		--location-nav-after-display: block;
 	}
 
 	// The verse is read slowly as upright serif prose instead of script.
@@ -28,29 +111,56 @@
 		--gifts-title-color: var(--color-eternal-ink);
 	}
 
-	// The envelope is a letter from heaven: a dusk sky where the preset's ink meets a whisper of
-	// angelic blue, ink-and-gold paper with a sacred-gold hairline and stars, and the card inside on
-	// pure ivory with eternal ink.
+	// The envelope is a letter at first light: a dawn sky of pure ivory and angelic blue under a
+	// soft sacred-gold halo, ivory paper with a gold hairline, a pale-blue liner, and eternal ink
+	// for every word so the caption reads on the light field.
 	.envelope-wrapper[data-variant='celestial-letter'] {
 		--celestial-letter-field: color-mix(
 			in srgb,
-			rgb(var(--color-angelic-blue-rgb)) 18%,
-			var(--color-eternal-ink)
+			rgb(var(--color-angelic-blue-rgb)) 16%,
+			var(--color-pure-ivory)
 		);
 		--celestial-letter-paper: color-mix(
 			in srgb,
-			var(--color-eternal-ink) 78%,
+			var(--color-pure-ivory) 94%,
 			var(--color-sacred-gold)
 		);
 		--celestial-letter-liner: color-mix(
 			in srgb,
-			var(--color-eternal-ink) 90%,
-			var(--color-sacred-gold)
+			rgb(var(--color-angelic-blue-rgb)) 38%,
+			var(--color-pure-ivory)
 		);
 		--celestial-letter-ink: var(--color-sacred-gold);
-		--celestial-letter-star: var(--color-pure-ivory);
+		--celestial-letter-star: var(--color-eternal-ink);
 		--celestial-letter-card: var(--color-pure-ivory);
 		--celestial-letter-card-ink: var(--color-eternal-ink);
 		--celestial-letter-card-accent: var(--color-sacred-gold-readable);
+		--env-shadow-container-fallback:
+			0 1px 2px rgb(var(--color-eternal-ink-rgb) / 10%),
+			0 2rem 3.5rem -1.5rem rgb(var(--color-eternal-ink-rgb) / 28%);
+
+		// Gold wax instead of the default rose, pressed in eternal ink like the hero's gilding.
+		--wax-seal-highlight: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 30%,
+			var(--color-pure-ivory)
+		);
+		--wax-seal-mid: color-mix(in srgb, var(--color-sacred-gold) 78%, var(--color-pure-ivory));
+		--wax-seal-deep: var(--color-sacred-gold);
+		--wax-seal-shadow: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 40%,
+			var(--color-eternal-ink)
+		);
+		--wax-seal-emboss-shadow: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 35%,
+			var(--color-eternal-ink)
+		);
+		--wax-seal-letter: color-mix(
+			in srgb,
+			var(--color-sacred-gold) 30%,
+			var(--color-eternal-ink)
+		);
 	}
 }

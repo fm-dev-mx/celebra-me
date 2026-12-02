@@ -7,6 +7,16 @@
 	--gallery-item-aspect-ratio: 4 / 5;
 	--gallery-item-aspect-ratio-feature: 3 / 4;
 
+	// The eyebrow keeps the section's inherited type unless a profile sets these tokens.
+	.gallery-section__eyebrow {
+		font-family: var(--gallery-eyebrow-font, inherit);
+		font-size: var(--gallery-eyebrow-size, inherit);
+		font-weight: var(--gallery-eyebrow-weight, inherit);
+		letter-spacing: var(--gallery-eyebrow-tracking, inherit);
+		text-transform: var(--gallery-eyebrow-transform, inherit);
+		color: var(--gallery-eyebrow-color, inherit);
+	}
+
 	.gallery-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -54,20 +64,28 @@
 			}
 		}
 
+		// Phones stagger the first three photos. A profile may set the three
+		// --gallery-stack-item-*-mobile tokens to give every photo one shared column instead.
 		@media (width <= 767px) {
+			.gallery-grid__item[data-gallery-index] {
+				width: var(--gallery-stack-item-width-mobile, auto);
+				max-width: var(--gallery-stack-item-max-width-mobile, none);
+				margin-inline: var(--gallery-stack-item-margin-inline-mobile, 0);
+			}
+
 			.gallery-grid__item[data-gallery-index='0'] {
-				max-width: min(22rem, 92%);
-				margin-inline: auto;
+				max-width: var(--gallery-stack-item-max-width-mobile, min(22rem, 92%));
+				margin-inline: var(--gallery-stack-item-margin-inline-mobile, auto);
 			}
 
 			.gallery-grid__item[data-gallery-index='1'] {
-				max-width: min(18rem, 84%);
-				margin-inline: 0 auto;
+				max-width: var(--gallery-stack-item-max-width-mobile, min(18rem, 84%));
+				margin-inline: var(--gallery-stack-item-margin-inline-mobile, 0 auto);
 			}
 
 			.gallery-grid__item[data-gallery-index='2'] {
-				max-width: min(20rem, 88%);
-				margin-inline: auto 0;
+				max-width: var(--gallery-stack-item-max-width-mobile, min(20rem, 88%));
+				margin-inline: var(--gallery-stack-item-margin-inline-mobile, auto 0);
 			}
 		}
 

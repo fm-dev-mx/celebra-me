@@ -12,13 +12,18 @@ const root = process.cwd();
 const requireConfig = createRequire(path.join(root, 'package.json'));
 
 type JestConfigShape = {
-	testPathIgnorePatterns?: string[];
+	projects: Array<{ displayName: string; testPathIgnorePatterns?: string[] }>;
+};
+
+const loadNodeProjectIgnores = (): string[] | undefined => {
+	const jestConfig = requireConfig(path.join(root, 'jest.config.cjs')) as JestConfigShape;
+	return jestConfig.projects.find((project) => project.displayName === 'node')
+		?.testPathIgnorePatterns;
 };
 
 describe('CI hermetic vs disposable test tier classification', () => {
 	it('excludes managed rekey disposable suite from hermetic Jest config', () => {
-		const jestConfig = requireConfig(path.join(root, 'jest.config.cjs')) as JestConfigShape;
-		expect(jestConfig.testPathIgnorePatterns).toEqual(
+		expect(loadNodeProjectIgnores()).toEqual(
 			expect.arrayContaining([
 				'/tests/provision/identity-rekey-disposable-integration\\.test\\.ts$',
 			]),
@@ -26,8 +31,7 @@ describe('CI hermetic vs disposable test tier classification', () => {
 	});
 
 	it('excludes RSVP DB contract suites from hermetic Jest config', () => {
-		const jestConfig = requireConfig(path.join(root, 'jest.config.cjs')) as JestConfigShape;
-		expect(jestConfig.testPathIgnorePatterns).toEqual(
+		expect(loadNodeProjectIgnores()).toEqual(
 			expect.arrayContaining([
 				'/tests/db/public-guest-rsvp-db-boundary\\.test\\.ts$',
 				'/tests/db/public-rsvp-http-wiring-db\\.test\\.ts$',

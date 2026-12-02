@@ -40,6 +40,13 @@
 	background: var(--section-band-paper, none);
 }
 
+// Zero specificity: any intersection or theme rule still wins. A profile sets these tokens on a
+// wrapper that must paint over a sticky neighbour (for example a stacked folio).
+:where(.invitation-section-wrapper) {
+	position: var(--section-wrapper-position, static);
+	z-index: var(--section-wrapper-z, auto);
+}
+
 .invitation-section-wrapper[data-intersection='overlap'] {
 	position: relative;
 	z-index: 2;
