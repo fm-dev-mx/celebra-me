@@ -146,17 +146,17 @@ None. Ceremony and reception map URLs confirmed and resolved.
 
 Resolved in this preparation task (do not re-ask):
 
-| id  | category              | issue                        | evidence                              | options                                              | recommendation                                          | status       |
-| --- | --------------------- | ---------------------------- | ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------- | ------------ |
-| OD1 | demo-design-decisions | Base demo / theme preset     | WA positive reaction; catalog         | `demo-boda-jewelry-box-wedding`                      | Accept owner selection                                  | **accepted** |
-| OD2 | demo-design-decisions | Section scope + 2 interludes | Owner session                         | Full wedding functional set; 2 interlude photo roles | sectionOrder + interlude count/roles (not afterSection) | **accepted** |
-| OD3 | missing-client-facts  | RSVP / access                | Product mechanisms                    | `api` + `hybrid` + personalized access               | Use canonical product path                              | **accepted** |
-| OD4 | missing-client-facts  | Gifts                        | Owner session                         | Lluvia de sobres only                                | Include; no demo registries                             | **accepted** |
-| OD5 | missing-client-facts  | Quote                        | Owner session                         | Eclesiastés 4:9–12                                   | Include; not Rut 1:16                                   | **accepted** |
-| OD6 | photograph-acceptance | Authoritative photo source   | Owner session                         | `source:hr-photos` folder                            | Inventory + role map from that source                   | **accepted** |
-| OD7 | photograph-acceptance | Family section photo         | Owner session                         | none                                                 | Text-only family                                        | **accepted** |
-| OD8 | demo-design-decisions | Event date year              | WA day/month + owner                  | 2026-10-30                                           | Freeze                                                  | **accepted** |
-| OD9 | demo-design-decisions | Guest memories section       | Owner 2026-10-08; QR add-on purchased | `memories.card` after `rsvp`, before `thankYou`      | Slug `victoria-y-roberto`; copy names the couple        | **accepted** |
+| id  | category              | issue                        | evidence                              | options                                              | recommendation                                          | status                                            |
+| --- | --------------------- | ---------------------------- | ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- |
+| OD1 | demo-design-decisions | Base demo / theme preset     | WA positive reaction; catalog         | `demo-boda-jewelry-box-wedding`                      | Accept owner selection                                  | **accepted**                                      |
+| OD2 | demo-design-decisions | Section scope + 2 interludes | Owner session                         | Full wedding functional set; 2 interlude photo roles | sectionOrder + interlude count/roles (not afterSection) | **accepted**                                      |
+| OD3 | missing-client-facts  | RSVP / access                | Product mechanisms                    | `api` + `hybrid` + personalized access               | Use canonical product path                              | **accepted**                                      |
+| OD4 | missing-client-facts  | Gifts                        | Owner session                         | Lluvia de sobres only                                | Include; no demo registries                             | **accepted**                                      |
+| OD5 | missing-client-facts  | Quote                        | Owner session                         | Eclesiastés 4:9–12                                   | Include; not Rut 1:16                                   | **accepted**                                      |
+| OD6 | photograph-acceptance | Authoritative photo source   | Owner session                         | `source:hr-photos` folder                            | Inventory + role map from that source                   | **accepted**                                      |
+| OD7 | photograph-acceptance | Family section photo         | Owner session                         | none                                                 | Text-only family                                        | **accepted**                                      |
+| OD8 | demo-design-decisions | Event date year              | WA day/month + owner                  | 2026-10-30                                           | Freeze                                                  | **accepted**                                      |
+| OD9 | demo-design-decisions | Guest memories section       | Owner 2026-10-08; QR add-on purchased | `memories.card` after `rsvp`, before `thankYou`      | Slug `victoria-y-roberto`; copy names the couple        | **accepted**; removed after retention end (T1665) |
 
 ### Unresolved owner pack
 
@@ -183,12 +183,12 @@ Keep strictly separate from Fact Register and Owner Decisions.
 
 ## Sections
 
-| bucket                | section keys                                                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| requested (accepted)  | hero, quote, countdown, location, itinerary, family, gallery, gifts, personalizedAccess, rsvp, memories, thankYou |
-| interludes (accepted) | count: 2; photograph roles `interlude01` + `interlude02` (exact `afterSection` → art direction)                   |
-| omitted               | music; multi-image gallery fill; demo-only content (Sofía/Alejandro, Puebla, adults-only, Liverpool, demo RSVP)   |
-| unresolved            | —                                                                                                                 |
+| bucket                | section keys                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| requested (accepted)  | hero, quote, countdown, location, itinerary, family, gallery, gifts, personalizedAccess, rsvp, thankYou         |
+| interludes (accepted) | count: 2; photograph roles `interlude01` + `interlude02` (exact `afterSection` → art direction)                 |
+| omitted               | music; multi-image gallery fill; demo-only content (Sofía/Alejandro, Puebla, adults-only, Liverpool, demo RSVP) |
+| unresolved            | —                                                                                                               |
 
 ### Canonical `sectionOrder`
 
