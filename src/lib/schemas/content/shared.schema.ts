@@ -153,6 +153,8 @@ export const thankYouSchema = z
 		closingPhrase: z.string().optional(),
 		date: z.string().optional(),
 		image: AssetSchema.optional(),
+		/** `portrait` requests a sharp 2:3 photo for frames taller than wide; omitted keeps the 400px request. */
+		imageAspect: z.enum(['portrait']).optional(),
 		/** Decorative cutout (transparent image) printed below the signature; contained, never cropped. */
 		ornament: AssetSchema.optional(),
 		/** A muted loop layered over the closing portrait while it is on screen. */

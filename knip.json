@@ -17,7 +17,6 @@
         "scripts/db/system-concurrency-test.ts",
         "scripts/db/order-draft-concurrency-test.ts",
         "src/assets/images/events/*/index.ts",
-        "jest.*.config.cjs",
         ".cursor/hooks/*.{ts,mjs}",
         "playwright*.config.ts",
         "tests/e2e/**/*.{spec,test}.ts",

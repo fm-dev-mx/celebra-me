@@ -49,12 +49,14 @@
             {
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
-                "text": "Código de vestimenta <strong>formal</strong>. El color <strong>azul cielo</strong> está reservado para la quinceañera."
+                "title": "Vestimenta formal",
+                "text": "<strong>Azul cielo</strong> Solo la quinceañera lo llevará esa noche."
             },
             {
                 "iconName": "Calendar",
                 "styleVariant": "default",
-                "text": "Confirme su asistencia <strong>antes del 29 de agosto de 2027</strong>."
+                "title": "Confirmación",
+                "text": "Le agradeceré su respuesta <strong>antes del 29 de agosto de 2027</strong>."
             }
         ],
         "variant": "star-route",
@@ -87,8 +89,64 @@
             }
         ],
         "mapStyle": "dark",
-        "introLede": "Ubicación ilustrativa de la demo",
-        "indicationsHeading": "Antes de llegar"
+        "indicationsHeading": "Antes de llegar",
+        "indicationsReference": {
+            "image": "dressCodeReference",
+            "label": "Ver inspiración",
+            "alt": "Caballero con traje azul medianoche y corbata plateada en un patio de hacienda iluminado con faroles.",
+            "heading": "Ideas para su look",
+            "eyebrow": "Una idea para él",
+            "caption": "Azul medianoche y un toque de plata: elegante sin esfuerzo.",
+            "avoid": {
+                "label": "Azul cielo",
+                "color": "#90abcc",
+                "note": "Reservado para la quinceañera."
+            },
+            "gallery": [
+                {
+                    "image": "dressCodeGallery01",
+                    "alt": "Dama con vestido largo de satín plateado en un patio iluminado con faroles.",
+                    "eyebrow": "Para ella",
+                    "caption": "La plata brilla como la luna sin robar la noche."
+                },
+                {
+                    "image": "dressCodeGallery02",
+                    "alt": "Dama con vestido largo azul marino de manga larga.",
+                    "eyebrow": "Para ella",
+                    "caption": "Un azul profundo siempre es buena idea."
+                },
+                {
+                    "image": "dressCodeGallery03",
+                    "alt": "Pareja de gala: él con traje grafito, ella con vestido de satín champaña.",
+                    "eyebrow": "En pareja",
+                    "caption": "Combinen tonos, no atuendos idénticos."
+                },
+                {
+                    "image": "dressCodeGallery04",
+                    "alt": "Corbata plateada, mancuernillas, aretes de perla y bolso champaña sobre terciopelo azul.",
+                    "eyebrow": "Los detalles",
+                    "caption": "Perlas, plata y champaña completan cualquier look."
+                },
+                {
+                    "image": "dressCodeGallery05",
+                    "alt": "Joven con vestido de cóctel azul marino a la rodilla.",
+                    "eyebrow": "Para las jóvenes",
+                    "caption": "Corto y elegante también es de gala."
+                },
+                {
+                    "image": "dressCodeGallery06",
+                    "alt": "Joven con traje grafito entallado y corbata azul marino.",
+                    "eyebrow": "Para los jóvenes",
+                    "caption": "Un traje entallado y listos para bailar."
+                },
+                {
+                    "image": "dressCodeGallery07",
+                    "alt": "Señora con vestido largo de gasa azul marino y collar de perlas.",
+                    "eyebrow": "Otra idea",
+                    "caption": "La gasa en tonos de noche nunca falla."
+                }
+            ]
+        }
     },
     "family": {
         "featuredImage": {
@@ -108,8 +166,8 @@
         "labels": {
             "sectionTitle": "Mi familia",
             "sectionSubtitle": "Con amor y gratitud",
-            "parentsTitle": "Con la bendición de mis padres",
-            "godparentsTitle": "Y el cariño de mis padrinos",
+            "parentsTitle": "Quienes me dieron la vida, me enseñaron a soñar y hoy caminan a mi lado",
+            "godparentsTitle": "Quienes eligieron acompañarme en la fe y guiar cada uno de mis pasos",
             "sectionMessage": "Gracias a ellos llego a esta noche con el corazón lleno."
         },
         "godparents": [
@@ -125,29 +183,44 @@
         "variant": "standard"
     },
     "gallery": {
-        "variant": "feature-stack",
+        "variant": "paired-feature-band",
         "title": "Antes de la celebración",
         "subtitle": "Retratos que guardan la ilusión de mis quince años.",
         "items": [
             {
-                "image": "gallery04",
-                "alt": "Camila con vestido azul entre los arcos de un corredor.",
-                "caption": "Azul entre los arcos"
+                "image": "gallery05",
+                "alt": "Camila en una terraza de piedra al anochecer, con vestido azul de tul.",
+                "caption": "La noche en la terraza",
+                "aspectRatio": "4 / 5",
+                "layoutRole": "feature"
             },
             {
                 "image": "gallery01",
                 "alt": "Retrato cercano de Camila con tiara.",
-                "caption": "La ilusión en una mirada"
+                "aspectRatio": "3 / 4"
             },
             {
                 "image": "gallery02",
                 "alt": "Camila de perfil en un balcón, con vestido azul y tiara.",
-                "caption": "Un instante en el balcón"
+                "aspectRatio": "3 / 4"
             },
             {
-                "image": "gallery06",
-                "alt": "Camila sentada en un banco de madera con vestido azul.",
-                "caption": "Los detalles que me acompañan"
+                "image": "gallery07",
+                "alt": "Las manos de Camila recogen el tul de su vestido azul bordado.",
+                "caption": "El vestido",
+                "aspectRatio": "3 / 4"
+            },
+            {
+                "image": "gallery08",
+                "alt": "La tiara de Camila sobre su peinado recogido.",
+                "caption": "La tiara",
+                "aspectRatio": "3 / 4"
+            },
+            {
+                "image": "gallery04",
+                "alt": "Camila con vestido azul entre los arcos de un corredor.",
+                "caption": "Los arcos",
+                "aspectRatio": "3 / 4"
             }
         ]
     },
@@ -157,7 +230,7 @@
         "items": [
             {
                 "type": "cash",
-                "title": "Lluvia de sobres",
+                "title": "Buzón en la recepción",
                 "text": "Si desea tener un detalle conmigo, habrá un buzón durante la recepción."
             }
         ],
@@ -206,6 +279,7 @@
         "message": "Gracias por compartir esta noche conmigo. Su amor y compañía hacen de mis XV años un recuerdo que atesoraré para siempre.",
         "closingName": "Camila Torres Rivas",
         "image": "thankYouPortrait",
+        "imageAspect": "portrait",
         "focalPoint": "50% 30%",
         "variant": "portrait-keepsake",
         "closingNameLeadWords": 1
@@ -312,6 +386,22 @@
             "family": {
                 "family": "folio",
                 "source": "countdown"
+            },
+            "interlude-after-family": {
+                "family": "atmospheric-blend",
+                "source": "family"
+            },
+            "location": {
+                "family": "arch",
+                "source": "interlude-after-family"
+            },
+            "itinerary": {
+                "family": "atmospheric-blend",
+                "source": "dress-code"
+            },
+            "gallery": {
+                "family": "arch",
+                "source": "itinerary"
             },
             "gifts": {
                 "family": "folio",

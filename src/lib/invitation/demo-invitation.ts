@@ -32,6 +32,8 @@ export interface DemoInvitationDocument {
 		gallery: DemoInvitationThumbnail;
 		closing: DemoInvitationThumbnail;
 	};
+	/** `false` keeps the gallery photos intact; the commercial card then lives only at the close. */
+	galleryConversion?: false;
 	showroom: DemoShowroomCard;
 }
 

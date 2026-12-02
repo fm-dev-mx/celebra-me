@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-02T01:15:56.477Z",
+    "generatedAt": "2026-12-02T13:46:06.323Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,7 +12,7 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-        "cssSha256": "31572d2d238842cf27f7d2b53c9a32b0e0af8586afad493689a854474b12cd5e",
+        "cssSha256": "14fefc5c126cafd95fe79bff1ff61502e9506f14fc3d8e3b6f60059c5f317af5",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -2779,8 +2779,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-            "sha256": "2b961e9b1d940a49e0988b8ea3cc51825ff171997f4ae98cd5e659c67e97563a",
-            "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
+            "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
+            "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
             "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
             "comparisonResult": "ACCEPTED"
         },
@@ -2791,8 +2791,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-            "sha256": "ac1e13b9f00ba1d33dc4cbe81e8f57caf825aa2d5d1f43002dffe7415b608271",
-            "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
+            "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
+            "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
             "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
             "comparisonResult": "ACCEPTED"
         },
@@ -3205,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "7aa04bae23121b52bd8c0b4a9c6af0525de3a720",
+    "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
     "variantManifest": {
-        "generatedAt": "2026-12-02T01:15:56.477Z",
+        "generatedAt": "2026-12-02T13:46:06.323Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3220,7 +3220,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "31572d2d238842cf27f7d2b53c9a32b0e0af8586afad493689a854474b12cd5e",
+            "cssSha256": "14fefc5c126cafd95fe79bff1ff61502e9506f14fc3d8e3b6f60059c5f317af5",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5837,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "7aa04bae23121b52bd8c0b4a9c6af0525de3a720"
+        "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-02T01:15:56.517Z",
+        "generatedAt": "2026-12-02T13:46:06.328Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5853,7 +5853,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "31572d2d238842cf27f7d2b53c9a32b0e0af8586afad493689a854474b12cd5e",
+            "cssSha256": "14fefc5c126cafd95fe79bff1ff61502e9506f14fc3d8e3b6f60059c5f317af5",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6015,8 +6015,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-                "sha256": "2b961e9b1d940a49e0988b8ea3cc51825ff171997f4ae98cd5e659c67e97563a",
-                "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
+                "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
+                "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
                 "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6027,8 +6027,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-                "sha256": "ac1e13b9f00ba1d33dc4cbe81e8f57caf825aa2d5d1f43002dffe7415b608271",
-                "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
+                "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
+                "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
                 "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6441,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "7aa04bae23121b52bd8c0b4a9c6af0525de3a720"
+        "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b"
     },
-    "candidateManifestSha256": "9e8f75c8e8c1f466ecbaa82a24115922e8d22c5910d836e833198613607e5e3b",
-    "acceptedFromCommit": "7aa04bae23121b52bd8c0b4a9c6af0525de3a720",
-    "acceptedAt": "2026-12-02T01:17:02.074Z"
+    "candidateManifestSha256": "eeb065dafea390ee0d673e5c740d44ce4db031873ca74c56c1847b3c1bc87780",
+    "acceptedFromCommit": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
+    "acceptedAt": "2026-12-02T13:47:06.485Z"
 }
