@@ -6,6 +6,18 @@ import {
 	POSTGREST_IMAGE,
 } from '../../scripts/db/disposable-test-env.ts';
 import {
+	buildCloneFromTemplateSql,
+	buildCreateTemplateSql,
+	buildPgTapBatchScript,
+	computeDisposableTemplateDigest,
+	formatTemplateComment,
+	hasTapAssertionFailure,
+	MIGRATED_TEMPLATE_DB,
+	parsePgTapBatchOutput,
+	parseTemplateComment,
+	type PgTapFileOutput,
+} from '../../scripts/db/disposable-template-pgtap.ts';
+import {
 	classifyImagePullFailure,
 	computeImagePullRetryDelayMs,
 	IMAGE_RETRY_COUNT,
@@ -526,5 +538,155 @@ describe('ensureDisposableDbAvailable', () => {
 			'utf8',
 		);
 		expect(source).toContain('requireDisposableDbAvailable()');
+	});
+});
+
+// ---------------------------------------------------------------------------
+// 7. Template database caching & invalidation
+// ---------------------------------------------------------------------------
+describe('disposable template database caching', () => {
+	const baseInput = {
+		migrationSetDigest: 'a'.repeat(64),
+		storageSchemaSql: 'create schema storage;\n',
+		authSchemaSql: 'create schema auth;\n',
+		seedDataSql: 'insert into public.events values (1);\n',
+	};
+
+	it('uses celebra_migrated_template as the template database name', () => {
+		expect(MIGRATED_TEMPLATE_DB).toBe('celebra_migrated_template');
+	});
+
+	it('produces a deterministic SHA-256 digest and normalizes CRLF line endings', () => {
+		const lf = computeDisposableTemplateDigest(baseInput);
+		const crlf = computeDisposableTemplateDigest({
+			...baseInput,
+			storageSchemaSql: 'create schema storage;\r\n',
+			seedDataSql: 'insert into public.events values (1);\r\n',
+		});
+		expect(lf).toMatch(/^[0-9a-f]{64}$/);
+		expect(crlf).toBe(lf);
+	});
+
+	it('invalidates the template digest when migrations, schemas, or seeds change', () => {
+		const baseline = computeDisposableTemplateDigest(baseInput);
+		expect(
+			computeDisposableTemplateDigest({
+				...baseInput,
+				migrationSetDigest: 'b'.repeat(64),
+			}),
+		).not.toBe(baseline);
+		expect(
+			computeDisposableTemplateDigest({
+				...baseInput,
+				storageSchemaSql: null,
+			}),
+		).not.toBe(baseline);
+		expect(
+			computeDisposableTemplateDigest({
+				...baseInput,
+				authSchemaSql: 'create schema auth; -- updated\n',
+			}),
+		).not.toBe(baseline);
+		expect(
+			computeDisposableTemplateDigest({
+				...baseInput,
+				seedDataSql: 'insert into public.events values (2);\n',
+			}),
+		).not.toBe(baseline);
+	});
+
+	it('round-trips valid template digest comments and rejects malformed values', () => {
+		const digest = computeDisposableTemplateDigest(baseInput);
+		const comment = formatTemplateComment(digest);
+		expect(parseTemplateComment(comment)).toBe(digest);
+		expect(parseTemplateComment(`  ${comment}\n`)).toBe(digest);
+		expect(parseTemplateComment('')).toBeNull();
+		expect(parseTemplateComment(null)).toBeNull();
+		expect(parseTemplateComment('unrelated comment')).toBeNull();
+		expect(parseTemplateComment('celebra_template_digest:not-a-sha')).toBeNull();
+	});
+
+	it('builds clone SQL that stages before swapping postgres', () => {
+		const sql = buildCloneFromTemplateSql();
+		expect(sql).toContain(
+			'create database postgres_staging owner postgres template celebra_migrated_template;',
+		);
+		expect(sql).toContain('drop database if exists postgres with (force);');
+		expect(sql).toContain('alter database postgres_staging rename to postgres;');
+	});
+
+	it('builds template creation SQL that replaces stale templates and records the digest', () => {
+		const digest = computeDisposableTemplateDigest(baseInput);
+		const sql = buildCreateTemplateSql(digest);
+		expect(sql).toContain('\\gset');
+		expect(sql).toContain('alter database celebra_migrated_template with is_template = false;');
+		expect(sql).toContain('create database celebra_migrated_template template postgres;');
+		expect(sql).toContain('alter database celebra_migrated_template with is_template = true;');
+		expect(sql).toContain(
+			`comment on database celebra_migrated_template is '${formatTemplateComment(digest)}';`,
+		);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// 8. Batched pgTAP execution in a single psql session
+// ---------------------------------------------------------------------------
+describe('batched pgTAP runner', () => {
+	it('normalizes Windows backslashes and isolates each file with RESET ROLE + DISCARD ALL', () => {
+		const script = buildPgTapBatchScript([
+			'D:\\repo\\supabase\\tests\\alpha.test.sql',
+			'D:\\repo with spaces\\supabase\\tests\\beta.test.sql',
+		]);
+		expect(script).toContain('CREATE EXTENSION IF NOT EXISTS pgtap;');
+		expect(script).toContain('create or replace function public.gen_random_bytes(integer)');
+		expect(script).toContain(
+			'\\echo __CELEBRA_PGTAP_FILE_START__:D:/repo/supabase/tests/alpha.test.sql',
+		);
+		expect(script).toContain('\\i D:/repo/supabase/tests/alpha.test.sql');
+		expect(script).toContain("\\i 'D:/repo with spaces/supabase/tests/beta.test.sql'");
+		expect(script).not.toContain('\\repo');
+		expect(script.match(/RESET ROLE;\nDISCARD ALL;/g)).toHaveLength(2);
+	});
+
+	it('detects TAP assertion failures without false positives on passing output', () => {
+		expect(hasTapAssertionFailure('1..2\nok 1 - passes\nok 2 - passes\n')).toBe(false);
+		expect(hasTapAssertionFailure('1..2\nok 1 - passes\nnot ok 2 - fails\n')).toBe(true);
+		expect(hasTapAssertionFailure('Looks like you failed 1 test of 3.')).toBe(true);
+	});
+
+	it('parses per-file batch output and pinpoints TAP failures or mid-batch aborts', () => {
+		const stdout = [
+			'CREATE EXTENSION',
+			'__CELEBRA_PGTAP_FILE_START__:supabase/tests/a.test.sql',
+			'BEGIN',
+			'ok 1 - passes',
+			'ROLLBACK',
+			'__CELEBRA_PGTAP_FILE_END__:supabase/tests/a.test.sql',
+			'__CELEBRA_PGTAP_FILE_START__:supabase/tests/b.test.sql',
+			'BEGIN',
+			'not ok 1 - broken invariant',
+			'ROLLBACK',
+			'__CELEBRA_PGTAP_FILE_END__:supabase/tests/b.test.sql',
+			'__CELEBRA_PGTAP_FILE_START__:supabase/tests/c.test.sql',
+			'BEGIN',
+		].join('\n');
+
+		const parsed: PgTapFileOutput[] = parsePgTapBatchOutput(stdout);
+		expect(parsed).toHaveLength(3);
+		expect(parsed[0]).toMatchObject({
+			file: 'supabase/tests/a.test.sql',
+			completed: true,
+			tapFailed: false,
+		});
+		expect(parsed[1]).toMatchObject({
+			file: 'supabase/tests/b.test.sql',
+			completed: true,
+			tapFailed: true,
+		});
+		expect(parsed[2]).toMatchObject({
+			file: 'supabase/tests/c.test.sql',
+			completed: false,
+			tapFailed: false,
+		});
 	});
 });

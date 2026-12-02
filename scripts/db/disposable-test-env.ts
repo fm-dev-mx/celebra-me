@@ -27,6 +27,12 @@ import { resolve } from 'node:path';
 import { BASELINE_CUTOFF_VERSION, fail, runCommand } from './db-workflow-lib.ts';
 import { invalidateDisposableMigrationProof } from './disposable-migration-proof.ts';
 import { DISPOSABLE_DB_URL, DISPOSABLE_TEST, redactCredentials } from './db-target-config.ts';
+import {
+	createMigratedTemplateSnapshot,
+	getCurrentTemplateState,
+	runPgTapFilesInSingleSession,
+	tryCloneFromMigratedTemplate,
+} from './disposable-template-pgtap.ts';
 import { IMAGE_RETRY_COUNT, pullImageWithRetry } from './image-pull-retry.ts';
 
 // ---------------------------------------------------------------------------
@@ -337,6 +343,13 @@ export function cmdStart(): void {
 			'-p',
 			`${DISPOSABLE_PORTS.db}:5432`,
 			POSTGRES_IMAGE,
+			'postgres',
+			'-D',
+			'/etc/postgresql',
+			'-c',
+			'pg_net.database_name=template1',
+			'-c',
+			'cron.database_name=template1',
 		],
 		{ throwOnError: false },
 	);
@@ -388,18 +401,29 @@ function applyDisposableMigrations(options: { isBaseline: boolean; maxVersion?: 
 	console.info('Migrations applied successfully via shared disposable migrate policy.');
 }
 
-function cmdReset(): void {
-	console.info('=== Disposable Test Environment: Reset ===\n');
-
-	if (!isDisposableDbReady()) {
-		cmdStart();
+function parseResetMigrationOptions(): { isBaseline: boolean; maxVersion?: string } {
+	const isBaseline = process.argv.includes('--baseline');
+	const maxVersionArgument = process.argv.find((argument) =>
+		argument.startsWith('--max-version='),
+	);
+	const maxVersion = maxVersionArgument?.slice('--max-version='.length);
+	if (isBaseline && maxVersion) {
+		fail('Use either --baseline or --max-version, not both.');
 	}
+	if (maxVersion && !/^\d{14}$/.test(maxVersion)) {
+		fail('Disposable reset --max-version must be a 14-digit migration version.');
+	}
+	return { isBaseline, maxVersion };
+}
 
+function applyDisposableSchemasAndSeed(options: {
+	isBaseline: boolean;
+	maxVersion?: string;
+}): void {
 	console.info('Resetting disposable database (drop & recreate public schema)...');
 	const result = runCommand('psql', ['--set', 'ON_ERROR_STOP=1', '--dbname', DISPOSABLE_DB_URL], {
 		input: 'drop schema if exists public cascade; drop schema if exists storage cascade; drop schema if exists auth cascade; drop schema if exists supabase_migrations cascade; create schema public; grant all on schema public to postgres; grant all on schema public to public;',
 	});
-
 	if (result.status !== 0) {
 		console.error(result.stderr);
 		fail(`Disposable DB reset failed (exit ${result.status}).`);
@@ -456,18 +480,7 @@ function cmdReset(): void {
 		}
 	}
 
-	const isBaseline = process.argv.includes('--baseline');
-	const maxVersionArgument = process.argv.find((argument) =>
-		argument.startsWith('--max-version='),
-	);
-	const maxVersion = maxVersionArgument?.slice('--max-version='.length);
-	if (isBaseline && maxVersion) {
-		fail('Use either --baseline or --max-version, not both.');
-	}
-	if (maxVersion && !/^\d{14}$/.test(maxVersion)) {
-		fail('Disposable reset --max-version must be a 14-digit migration version.');
-	}
-	applyDisposableMigrations({ isBaseline, maxVersion });
+	applyDisposableMigrations(options);
 
 	if (existsSync(SYNTHETIC_DATA_SQL)) {
 		console.info('Applying synthetic seed data...');
@@ -481,14 +494,46 @@ function cmdReset(): void {
 		]);
 		if (seedResult.status !== 0) {
 			fail(`Synthetic seed failure: ${seedResult.stderr}`);
-		} else {
-			console.info('Seed data applied.');
 		}
+		console.info('Seed data applied.');
 	}
 
 	// Public RSVP RPCs use unqualified gen_random_bytes() with search_path=public.
 	// Supabase installs pgcrypto in `extensions`; expose a public wrapper for disposable parity.
 	ensurePgcryptoWrapper();
+}
+
+function cmdReset(): void {
+	console.info('=== Disposable Test Environment: Reset ===\n');
+
+	if (!isDisposableDbReady()) {
+		cmdStart();
+	}
+
+	const migrationOptions = parseResetMigrationOptions();
+	const canUseTemplate = !migrationOptions.isBaseline && !migrationOptions.maxVersion;
+	const templateState = canUseTemplate
+		? getCurrentTemplateState(DISPOSABLE_DIR, SYNTHETIC_DATA_SQL)
+		: null;
+
+	if (
+		templateState &&
+		tryCloneFromMigratedTemplate({
+			state: templateState,
+			postgrestContainer: POSTGREST_CONTAINER,
+			waitForContainerReady,
+			isDisposableDbReady,
+			sleep,
+		})
+	) {
+		return;
+	}
+
+	applyDisposableSchemasAndSeed(migrationOptions);
+
+	if (templateState) {
+		createMigratedTemplateSnapshot(templateState, POSTGREST_CONTAINER);
+	}
 }
 
 function ensurePgcryptoWrapper(): void {
@@ -553,42 +598,7 @@ function cmdRunTests(): void {
 }
 
 function runPgTapFiles(testFiles: string[]): void {
-	const testPaths = testFiles.map((file) => resolve(PROJECT_ROOT, 'supabase', 'tests', file));
-	if (!testPaths.some((testPath) => existsSync(testPath))) {
-		console.info('No pgTAP test files found.');
-		return;
-	}
-
-	console.info('Ensuring pgTAP extension is created...');
-	runCommand('psql', ['--set', 'ON_ERROR_STOP=1', '--dbname', DISPOSABLE_DB_URL], {
-		input: 'CREATE EXTENSION IF NOT EXISTS pgtap;',
-	});
-
-	ensurePgcryptoWrapper();
-
-	console.info('Running pgTAP tests...');
-	for (const testPath of testPaths) {
-		if (!existsSync(testPath)) continue;
-		console.info(`  file: ${testPath}`);
-		const result = runCommand('psql', [
-			'--set',
-			'ON_ERROR_STOP=1',
-			'--dbname',
-			DISPOSABLE_DB_URL,
-			'--file',
-			testPath,
-		]);
-		console.info(result.stdout || '');
-		const tapFailed =
-			/(^|\n)not ok\b/m.test(result.stdout) || /Looks like you/i.test(result.stdout);
-		if (result.status !== 0 || tapFailed) {
-			console.error(
-				`    ${result.status !== 0 ? 'Harness failure' : 'Failed TAP assertion'}: ${result.stderr || 'see TAP output above'}`,
-			);
-			process.exit(1);
-		}
-	}
-	console.info('Disposable tests completed.');
+	runPgTapFilesInSingleSession(PROJECT_ROOT, testFiles);
 }
 
 /**
