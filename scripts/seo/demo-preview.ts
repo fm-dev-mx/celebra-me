@@ -7,17 +7,27 @@ interface DemoPreviewComposition {
 	sourceKey?: string;
 	/** Position within the available crop travel, from top (0) to bottom (1). */
 	verticalPosition: number;
+	/** Subject centre as a fraction of the source width; defaults to the centre. */
+	focusX?: number;
+	/** Magnification (>= 1) applied before cropping, to bring an off-centre subject into the middle. */
+	zoom?: number;
 }
 
 // Social crops are independent of the hero's viewport and never change client invitations.
 const compositions: Record<string, DemoPreviewComposition> = {
-	'demo-graduacion-siguiente-capitulo': { verticalPosition: 0.32 },
+	'demo-graduacion-siguiente-capitulo': { verticalPosition: 0.32, focusX: 0.8, zoom: 1.8 },
 	'demo-bautizo-angelic-presence': { verticalPosition: 0.4 },
 	'demo-brisa': { sourceKey: 'interlude02', verticalPosition: 0.5 },
 	'demo-cumple-luxury-hacienda': { verticalPosition: 0.2 },
 	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.6 },
-	'demo-xv-celestial-blue': { sourceKey: 'heroDesktop', verticalPosition: 0.5 },
+	'demo-xv-celestial-blue': {
+		sourceKey: 'heroDesktop',
+		verticalPosition: 0.55,
+		focusX: 0.72,
+		zoom: 1.3,
+	},
 	'demo-xv-editorial': { verticalPosition: 0.45 },
+	'demo-xv-joyero': { sourceKey: 'gallery02', verticalPosition: 0.15 },
 	'demo-xv-enchanted-rose': { sourceKey: 'heroDesktop', verticalPosition: 0.5 },
 };
 
@@ -50,18 +60,32 @@ export async function resolveDemoPreviewSource(slug: string): Promise<string> {
 /** Fill the social card with a reviewed crop, including when the source needs enlargement. */
 export async function renderDemoPreview(
 	source: string | Buffer,
-	{ verticalPosition = 0.5 }: Partial<DemoPreviewComposition> = {},
+	{ verticalPosition = 0.5, focusX = 0.5, zoom = 1 }: Partial<DemoPreviewComposition> = {},
 ): Promise<Buffer> {
 	if (!Number.isFinite(verticalPosition) || verticalPosition < 0 || verticalPosition > 1) {
 		throw new Error('Demo preview vertical position must be between 0 and 1');
 	}
+	if (!Number.isFinite(focusX) || focusX < 0 || focusX > 1) {
+		throw new Error('Demo preview focus must be between 0 and 1');
+	}
+	if (!Number.isFinite(zoom) || zoom < 1) {
+		throw new Error('Demo preview zoom must be at least 1');
+	}
 	const { data, info } = await sharp(source).rotate().raw().toBuffer({ resolveWithObject: true });
 	const ratio = DEMO_PREVIEW_WIDTH / DEMO_PREVIEW_HEIGHT;
-	const width = Math.min(info.width, Math.round(info.height * ratio));
-	const height = Math.min(info.height, Math.round(info.width / ratio));
+	const fullWidth = Math.min(info.width, Math.round(info.height * ratio));
+	const width = Math.max(1, Math.round(fullWidth / zoom));
+	const height = Math.max(
+		1,
+		Math.round(Math.min(info.height, Math.round(info.width / ratio)) / zoom),
+	);
+	const left = Math.min(
+		info.width - width,
+		Math.max(0, Math.round(info.width * focusX - width / 2)),
+	);
 	return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
 		.extract({
-			left: Math.round((info.width - width) / 2),
+			left,
 			top: Math.round((info.height - height) * verticalPosition),
 			width,
 			height,
