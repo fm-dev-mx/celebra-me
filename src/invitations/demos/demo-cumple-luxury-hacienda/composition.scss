@@ -1,7 +1,7 @@
 @use 'sass:list';
 @use '../../../styles/tools/motion';
 
-// Hacienda composition: scroll-linked section motion, the hero seal, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen.
+// Hacienda composition: scroll-linked section motion, the hero seal, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen. The garden photograph drifts slowly against the scroll.
 $sections: '#invitation-sections-container > .invitation-section-wrapper[data-reveal]';
 $quote-ranges: (
 	quote-divider-top: entry 10% entry 60%,
@@ -17,14 +17,16 @@ $quote-ranges: (
 	@mixin press($transitions...) {
 		transition: list.append($transitions, scale 120ms cubic-bezier(0.4, 0, 0.2, 1), comma);
 
-		&:active {
-			scale: 0.96;
+		@include motion.motion-safe {
+			&:active {
+				scale: 0.96;
+			}
 		}
 	}
 
 	// Widens the tappable area to at least 44×44 without changing the drawn control; drawer links sit 64 px apart, so a 44 px band never reaches the next one; a transparent ring keeps the 0.75–0.85-scaled music button's target at 44 px or more.
 	$anchored: '.copy-icon-button, .event-location__card-content-copy-button, .gift-card__button';
-	$tappable: '#{$anchored}, .event-location__nav-button--maps, .event-header__action-btn, .mobile-nav-links__link';
+	$tappable: '#{$anchored}, .event-header__action-btn, .mobile-nav-links__link';
 
 	:is(#{$anchored}) {
 		position: relative;
@@ -433,7 +435,7 @@ $quote-ranges: (
 		}
 	}
 
-	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up with rounded shoulders. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot).
+	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up with rounded shoulders. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot). The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height.
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		@media (width < 768px) {
 			position: relative;
@@ -445,7 +447,6 @@ $quote-ranges: (
 		}
 	}
 
-	// The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height: the whole ticket stays in view on a tablet and a laptop.
 	.personalized-access.personalized-access {
 		padding-block: 3.5rem;
 
@@ -500,7 +501,6 @@ $quote-ranges: (
 		background: var(--color-surface-dark);
 	}
 
-	// The garden photograph drifts slowly against the scroll, as if seen from a walking pace.
 	.invitation-interlude {
 		view-timeline: --hacienda-interlude block;
 	}
