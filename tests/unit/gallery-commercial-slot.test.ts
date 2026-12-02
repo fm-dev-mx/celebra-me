@@ -28,6 +28,9 @@ it('preserves all Brisa gallery photos and supplies independent commercial image
 		metadata?.conversionPhotos?.closing.key,
 	);
 	expect(getDemoConversion('demo-xv-celestial-blue')?.galleryImage).toBeUndefined();
+	// Celestial keeps all its photos; its commercial card lives only at the close.
+	expect(getDemoConversion('demo-xv-celestial-blue')?.showGalleryConversion).toBe(false);
+	expect(getDemoConversion('demo-xv-enchanted-rose')?.showGalleryConversion).toBe(true);
 	expect(read('src/components/invitation/Gallery.astro')).toContain(
 		'<slot name="after-gallery" />',
 	);

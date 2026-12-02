@@ -230,17 +230,24 @@
 .invitation-hero[data-variant] .invitation-hero__scroll-indicator[data-scroll-cue='constellation'] {
 	right: var(--hero-scroll-right, clamp(1.25rem, 4vw, 3rem));
 	bottom: var(--hero-scroll-bottom, clamp(1.5rem, 5svh, 3rem));
-	left: auto;
+	left: var(--hero-scroll-left, auto);
+	width: var(--hero-scroll-width, max-content);
 	flex-direction: row;
 	align-items: flex-end;
+	justify-content: var(--hero-scroll-justify, normal);
 	gap: 0.6rem;
 	margin-inline: 0;
 
 	.invitation-hero__scroll-text {
 		margin: 0;
 		font-size: var(--hero-scroll-text-size, 0.68rem);
-		letter-spacing: 0.32em;
-		writing-mode: vertical-rl;
+		letter-spacing: var(--hero-scroll-text-tracking, 0.32em);
+		writing-mode: var(--hero-scroll-text-writing-mode, vertical-rl);
+	}
+
+	// A profile may drop the sparkles and keep only the label (e.g. a horizontal cue on phones).
+	.invitation-hero__scroll-constellation {
+		display: var(--hero-scroll-constellation-display, inline);
 	}
 
 	// The label drifts down with the thread and brightens as it lands, then settles back.

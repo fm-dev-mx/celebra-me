@@ -4,6 +4,7 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-celestial-blue',
 	eventType: 'xv',
 	routeSlug: 'celestial',
+	galleryConversion: false,
 	showroom: {
 		title: 'XV Celestial Blue',
 		description: 'Luminosa, elegante y ceremonial.',

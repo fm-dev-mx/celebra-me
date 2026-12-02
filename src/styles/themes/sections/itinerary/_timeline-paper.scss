@@ -326,12 +326,13 @@
 				var(--itinerary-paper-nth-num-mask, var(--itinerary-paper-num-mask, none))
 			)
 			center / contain no-repeat;
-		font-family: var(--font-display);
+		font-family: var(--itinerary-paper-num-font, var(--font-display));
 		font-size: var(--itinerary-paper-num-size, 0.85rem);
-		font-weight: 400;
-		color: rgb(var(--itinerary-ink-dark-rgb) / 68%);
+		font-variant-numeric: var(--itinerary-paper-num-numeric, normal);
+		font-weight: var(--itinerary-paper-num-weight, 400);
+		color: var(--itinerary-paper-num-color, rgb(var(--itinerary-ink-dark-rgb) / 68%));
 		opacity: var(--itinerary-paper-num-opacity, 50%);
-		letter-spacing: 0.05em;
+		letter-spacing: var(--itinerary-paper-num-tracking, 0.05em);
 	}
 
 	// Ink Time

@@ -247,6 +247,30 @@ function resolvePassVenues(location: Sections['location']): PassVenue[] {
 	}));
 }
 
+/**
+ * Places on the guest's pass: the guest's own cap, else the RSVP cap (or the demo default) with
+ * the demo's children, so every surface that shows the pass agrees on the count.
+ */
+export function resolveGuestPass(
+	pageContext: InvitationPageContext,
+	isDemoPreview: boolean,
+): { maxAllowedAttendees: number; maxAllowedChildren: number } {
+	const guestContext = pageContext.guestContext;
+	const rsvpSection = pageContext.viewModel.sections.rsvp;
+	return {
+		maxAllowedAttendees:
+			guestContext?.guest.maxAllowedAttendees ??
+			rsvpSection?.guestCap ??
+			DEFAULT_DEMO_GUEST_CAP,
+		maxAllowedChildren: resolvePassChildren(
+			guestContext?.guest.maxAllowedChildren,
+			Boolean(guestContext),
+			isDemoPreview,
+			rsvpSection?.demoMaxChildren,
+		),
+	};
+}
+
 type PersonalizedAccessContent = NonNullable<
 	NonNullable<InvitationPageContext['viewModel']['sections']['rsvp']>['personalizedAccess']
 >;
@@ -282,16 +306,7 @@ function renderPersonalizedAccess(pageContext: InvitationPageContext): Descripto
 		props: {
 			ticket: access?.ticket,
 			guestName: guestContext?.guest.fullName ?? DEMO_GUEST_NAME,
-			maxAllowedAttendees:
-				guestContext?.guest.maxAllowedAttendees ??
-				rsvpSection?.guestCap ??
-				DEFAULT_DEMO_GUEST_CAP,
-			maxAllowedChildren: resolvePassChildren(
-				guestContext?.guest.maxAllowedChildren,
-				Boolean(guestContext),
-				isDemoPreview,
-				rsvpSection?.demoMaxChildren,
-			),
+			...resolveGuestPass(pageContext, isDemoPreview),
 			eventYear,
 			editionMark: pageContext.edition?.mark,
 			isDemoPreview,
