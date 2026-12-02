@@ -1,10 +1,26 @@
 @use '../../../styles/tools/motion';
 
-// Celestial Blue demo: the one-time gold gleam on the envelope name.
+// Celestial Blue demo: gold gleam on the envelope name and the night-glass music button.
 
-// Once the emblem has drawn itself (about 5s), a single gold gleam crosses the name on the
-// envelope. The ink is drawn through the text so the gleam stays inside the letters; the
-// glow moves to a drop shadow because a text shadow would paint over the clipped ink.
+// The music button frosts the photo behind it and slims its bars so the medallion reads light.
+.event--demo-xv-celestial-blue .music-player__button--play {
+	backdrop-filter: blur(10px) saturate(140%);
+
+	.music-player__bars {
+		gap: 2.5px;
+		height: 15px;
+
+		span {
+			width: 2px;
+		}
+	}
+}
+
+.event--demo-xv-celestial-blue .countdown-section .countdown-texture {
+	mask-image: linear-gradient(180deg, transparent, rgb(0 0 0) 30%, rgb(0 0 0) 70%, transparent);
+}
+
+// After the emblem draws, one gold gleam crosses the name; drop shadow, as text shadow hides it.
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue .envelope-wrapper .envelope-name {
 	width: fit-content;
 	padding-right: 0.5rem;
@@ -23,23 +39,11 @@
 	filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
 	animation: demo-celestial-name-gleam 2200ms ease-in-out 4800ms both;
 
-	--demo-celestial-name-ink: var(
-		--env-name-color,
-		color-mix(in srgb, var(--env-text-primary) 82%, var(--env-text-secondary))
-	);
-	--demo-celestial-name-glow: color-mix(in srgb, var(--cl-card-accent) 40%, transparent);
-
 	@include motion.reduced-motion {
 		animation: none;
 	}
 
-	// The gleam sweeps the envelope name once while a gold halo swells and fades with it.
 	@keyframes demo-celestial-name-gleam {
-		0% {
-			background-position: 100% 0;
-			filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
-		}
-
 		50% {
 			filter: drop-shadow(
 				0 0 0.6rem color-mix(in srgb, var(--celestial-letter-fold-mark) 75%, transparent)
@@ -48,7 +52,609 @@
 
 		100% {
 			background-position: 0 0;
-			filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
 		}
+	}
+}
+
+// Family as a constellation: header left, arched portrait right, people on a gold thread.
+.event--demo-xv-celestial-blue .family {
+	.family__header {
+		margin-inline: 0;
+		text-align: left;
+	}
+
+	.family__header-inner {
+		align-items: flex-start;
+	}
+
+	.family__eyebrow::before {
+		content: '\2726';
+		margin-right: 0.6em;
+		color: var(--demo-celestial-gold);
+	}
+
+	.family__groups {
+		display: flex;
+		flex-direction: column;
+		gap: var(--demo-celestial-group-gap);
+		padding-left: var(--demo-celestial-line-indent);
+	}
+
+	.family__group + .family__group::before {
+		display: none;
+	}
+
+	.family__group-title {
+		position: relative;
+		max-width: 17rem;
+		font-style: italic;
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	.family__item:not(:last-child)::before,
+	.family__group--godparents .family__group-title::before,
+	.family__group--parents:has(+ .family__group--godparents) .family__item:last-child::before {
+		content: '';
+		position: absolute;
+		top: var(--demo-celestial-dot-y);
+		bottom: calc(-1 * var(--family-list-gap) - var(--demo-celestial-dot-y));
+		left: var(--demo-celestial-thread-left);
+		width: 1px;
+		margin: 0;
+		background: var(--demo-celestial-thread);
+	}
+
+	.family__group--godparents .family__group-title::before {
+		top: calc(-1 * var(--demo-celestial-group-gap));
+	}
+
+	.family__group--parents:has(+ .family__group--godparents) .family__item:last-child::before {
+		bottom: 0;
+	}
+
+	.family__item {
+		position: relative;
+		flex-direction: column-reverse;
+		gap: 0.25rem;
+
+		&::after {
+			content: '';
+			position: absolute;
+			z-index: 1;
+			top: calc(var(--demo-celestial-dot-y) - 2.5px);
+			left: calc(var(--demo-celestial-thread-left) - 2px);
+			width: 5px;
+			height: 5px;
+			margin: 0;
+			border-radius: 50%;
+			background: var(--demo-celestial-gold);
+			box-shadow: 0 0 0 3px var(--family-bg);
+		}
+	}
+
+	.family__meta {
+		line-height: 1.4;
+	}
+
+	.family__name {
+		justify-content: flex-start;
+	}
+
+	@media (width < 992px) {
+		.family__media {
+			margin-right: calc(50% - 50vw);
+			margin-left: 2.5rem;
+		}
+	}
+}
+
+// Location follows the family page: a gold thread with stars, photos under alternating arches.
+.event--demo-xv-celestial-blue .event-location {
+	.event-location__eyebrow {
+		color: var(--demo-celestial-gold-ink);
+
+		&::before {
+			content: '\2726';
+			margin-right: 0.6em;
+			color: var(--demo-celestial-gold);
+		}
+	}
+
+	.event-location__star-mark svg {
+		width: 58%;
+		height: 58%;
+	}
+
+	.event-location__star-photo {
+		--demo-celestial-frame-radius: calc(7rem - 0.55rem) 0 0 0;
+
+		position: relative;
+		box-shadow: 0 1.5rem 2.5rem -1.75rem rgb(var(--color-deep-blue-graphite-rgb) / 55%);
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0.55rem;
+			border: 1px solid rgb(var(--color-diamond-white-rgb) / 42%);
+			border-radius: var(--demo-celestial-frame-radius);
+			pointer-events: none;
+		}
+	}
+
+	.event-location__star-row:nth-child(even) .event-location__star-photo {
+		--location-star-photo-radius: 0 7rem 0 0;
+		--demo-celestial-frame-radius: 0 calc(7rem - 0.55rem) 0 0;
+	}
+
+	.event-location__star-meridiem {
+		color: var(--demo-celestial-gold-ink);
+	}
+
+	.event-location__star-title {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		margin-top: 1.1rem;
+	}
+
+	.event-location__star-event {
+		font-family: var(--font-ui);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: var(--demo-celestial-gold-ink);
+	}
+
+	.event-location__star-separator {
+		display: none;
+	}
+
+	.event-location__star-place {
+		font-size: 1.75rem;
+		font-style: normal;
+		line-height: 1.1;
+	}
+
+	.event-location__star-address {
+		max-width: 19rem;
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+
+	.event-location__star-directions {
+		width: auto;
+		min-height: 2.75rem;
+		margin-top: 1.5rem;
+		padding-inline: 1.6rem;
+	}
+
+	.event-location__star-links {
+		margin-top: 1rem;
+	}
+
+	&:not(.event-location--dress-code) .event-location__star-route {
+		padding-bottom: 4.5rem;
+	}
+}
+
+.event--demo-xv-celestial-blue .event-location--dress-code {
+	display: flex;
+	flex-direction: column;
+	min-height: 100svh;
+	padding-bottom: 1.5rem;
+	background-image:
+		linear-gradient(90deg, transparent, var(--demo-celestial-gold) 50%, transparent),
+		radial-gradient(120% 50% at 50% 0%, rgb(var(--color-satin-blue-rgb) / 30%), transparent);
+	background-repeat: no-repeat;
+	background-size:
+		100% 1px,
+		100% 100%;
+
+	.event-location__star-notes {
+		width: 100%;
+		max-width: 26rem;
+		margin: auto;
+		padding-top: clamp(3rem, 7svh, 4.5rem);
+		border-top: 0;
+	}
+
+	.event-location__star-notes-heading {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		margin-bottom: 1rem;
+		font-family: var(--font-ui);
+		font-size: 0.625rem;
+		letter-spacing: 0.3em;
+		color: var(--demo-celestial-gold-ink);
+
+		&::after {
+			content: '';
+			flex: 1;
+			height: 1px;
+			background: linear-gradient(90deg, var(--demo-celestial-gold), transparent);
+		}
+	}
+
+	.event-location__star-notes-list {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+
+	.event-location__star-note-title {
+		font-family: var(--font-display);
+		font-weight: 500;
+		color: var(--color-deep-blue-graphite);
+	}
+
+	.event-location__star-note-text {
+		display: block;
+		font-size: 0.875rem;
+		line-height: 1.55;
+	}
+
+	.event-location__star-note--reserved {
+		grid-template-columns: 6.25rem minmax(0, 1fr);
+		grid-template-areas:
+			'title title'
+			'swatch info'
+			'ask ask'
+			'action action';
+		column-gap: 0;
+		color: var(--location-star-muted);
+
+		.event-location__star-note-copy {
+			display: contents;
+		}
+
+		&::before {
+			content: '';
+			grid-area: swatch-start / swatch-start / info-end / info-end;
+			align-self: stretch;
+			border-radius: 0.875rem;
+			background: linear-gradient(
+				160deg,
+				rgb(var(--color-diamond-white-rgb)) 0%,
+				color-mix(in srgb, var(--color-satin-blue) 9%, white) 100%
+			);
+			box-shadow:
+				0 0 0 1px color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent),
+				inset 0 1px 0 rgb(var(--color-diamond-white-rgb)),
+				0 0.25rem 0.5rem -0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 12%),
+				0 1.25rem 2rem -1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%);
+		}
+
+		&::after {
+			content: 'Le pedimos elegir cualquier otro tono.';
+			grid-area: ask;
+			margin-top: 1.25rem;
+			font-size: 0.875rem;
+			line-height: 1.55;
+			color: var(--color-deep-blue-graphite);
+		}
+
+		.event-location__star-note-title {
+			grid-area: title;
+			margin-bottom: 1.25rem;
+			font-size: 1.75rem;
+			line-height: 1.1;
+
+			&::after {
+				content: 'Una noche de gala: vestido largo o de cóctel, traje oscuro.';
+				display: block;
+				max-width: 19rem;
+				margin-top: 0.4rem;
+				font-family: var(--font-body);
+				font-size: 0.875rem;
+				font-weight: 400;
+				line-height: 1.6;
+				color: var(--location-star-muted);
+			}
+		}
+
+		.event-location__star-note-mark {
+			position: relative;
+			grid-area: swatch;
+			justify-self: stretch;
+			width: auto;
+			height: auto;
+			min-height: 8.5rem;
+			margin: 0.5rem 0 0.5rem 0.5rem;
+			border-radius: 999px 999px 0.5rem 0.5rem;
+			background: var(--demo-celestial-satin);
+			box-shadow: var(--demo-celestial-satin-shadow);
+
+			&::before {
+				content: '';
+				position: absolute;
+				top: 54%;
+				left: 50%;
+				width: 3.75rem;
+				height: 5.625rem;
+				background: var(--demo-celestial-gown) center / contain no-repeat;
+				filter: drop-shadow(
+					0 0.125rem 0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%)
+				);
+				transform: translate(-50%, -50%);
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 0.3rem;
+				border: 1px solid rgb(var(--color-diamond-white-rgb) / 45%);
+				border-radius: inherit;
+			}
+		}
+
+		.event-location__star-note-text {
+			display: flex;
+			flex-direction: column;
+			grid-area: info;
+			padding: 0.875rem 0.875rem 0.75rem 1rem;
+			font-size: 0.75rem;
+			line-height: 1.45;
+			text-wrap: pretty;
+
+			&::after {
+				content: 'Celestial · XV';
+				margin-top: auto;
+				padding-top: 0.6rem;
+				border-top: 1px solid
+					color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent);
+				font-family: var(--font-ui);
+				font-size: 0.5625rem;
+				font-weight: 500;
+				line-height: 1;
+				letter-spacing: 0.2em;
+				text-transform: uppercase;
+				color: rgb(var(--color-deep-blue-graphite-rgb) / 55%);
+			}
+		}
+
+		.event-location__star-note-text strong {
+			display: block;
+			margin-bottom: 0.4rem;
+			font-family: var(--font-display);
+			font-size: 1.5rem;
+			font-style: italic;
+			font-weight: 400;
+			line-height: 1;
+			color: color-mix(in srgb, var(--color-satin-blue) 58%, var(--color-deep-blue-graphite));
+
+			&::before {
+				content: 'Color reservado';
+				display: block;
+				width: fit-content;
+				margin-bottom: 0.6rem;
+				font-family: var(--font-ui);
+				font-size: 0.5rem;
+				font-style: normal;
+				font-weight: 600;
+				line-height: 1;
+				letter-spacing: 0.24em;
+				text-transform: uppercase;
+				color: var(--demo-celestial-gold-ink);
+			}
+		}
+
+		.event-location__reference-trigger {
+			grid-area: action;
+			justify-self: start;
+		}
+	}
+
+	.event-location__star-note:not(.event-location__star-note--reserved) {
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 1rem;
+		margin-top: 2.25rem;
+		padding-top: 1.75rem;
+		border-top: 1px solid color-mix(in srgb, var(--demo-celestial-gold) 35%, transparent);
+
+		.event-location__star-note-mark {
+			width: auto;
+			height: auto;
+			margin: 0;
+			border-radius: 0;
+			background: none;
+
+			&::before {
+				content: 'ii';
+				font-family: var(--font-display);
+				font-size: 1.5rem;
+				font-style: italic;
+				line-height: 1;
+				color: var(--demo-celestial-gold);
+			}
+		}
+
+		.event-location__star-note-title {
+			margin-bottom: 0.2rem;
+			font-size: 1.125rem;
+			line-height: 1.2;
+		}
+
+		.event-location__star-note-text {
+			color: var(--location-star-muted);
+		}
+	}
+
+	.event-location__reference-step:hover {
+		background: rgb(var(--color-deep-blue-graphite-rgb) / 92%);
+	}
+
+	.event-location__reference-trigger {
+		display: inline-flex;
+		gap: 0.6rem;
+		align-items: center;
+		min-height: 2.75rem;
+		margin-top: 0.75rem;
+		padding: 0.25rem 1.1rem;
+		border: 1px solid color-mix(in srgb, var(--demo-celestial-gold) 65%, transparent);
+		border-radius: 999px;
+		font-family: var(--font-ui);
+		font-size: 0.625rem;
+		font-weight: 600;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--demo-celestial-gold-ink);
+		cursor: pointer;
+		background: rgb(var(--color-diamond-white-rgb) / 70%);
+
+		&::after {
+			content: '';
+			width: 0.875rem;
+			height: 0.875rem;
+			background: currentcolor;
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
+				center / contain no-repeat;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--demo-celestial-gold);
+			outline-offset: 3px;
+		}
+	}
+
+	.nav-button-container {
+		margin-top: 2rem;
+	}
+
+	.section-nav-button--event-location {
+		--section-nav-animation: none;
+
+		gap: 0.55rem;
+
+		.section-nav-button__text {
+			font-family: var(--font-ui);
+			font-size: 0.625rem;
+			font-weight: 600;
+			letter-spacing: 0.32em;
+			color: var(--demo-celestial-gold-ink);
+			opacity: 100%;
+		}
+
+		.section-nav-button__icon {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			color: var(--demo-celestial-gold-ink);
+			animation: none;
+
+			&::before {
+				content: '';
+				width: 1px;
+				height: 2.75rem;
+				margin-bottom: -0.4rem;
+				background:
+					linear-gradient(var(--demo-celestial-gold-ink), var(--demo-celestial-gold-ink))
+						0 -1.1rem / 100% 1.1rem no-repeat,
+					linear-gradient(transparent, var(--demo-celestial-gold));
+				animation: demo-celestial-cue-fall 2400ms ease-in-out infinite;
+
+				@include motion.reduced-motion {
+					animation: none;
+				}
+			}
+
+			svg {
+				width: 1rem;
+				height: 1rem;
+				stroke-width: 1.25;
+			}
+		}
+
+		@keyframes demo-celestial-cue-fall {
+			to {
+				background-position:
+					0 2.75rem,
+					0 0;
+			}
+		}
+	}
+}
+
+// Gallery as album pages: a full-bleed night portrait, a framed pair over its foot, three details.
+.event--demo-xv-celestial-blue .gallery-section[data-variant='paired-feature-band'] {
+	.gallery-grid {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		align-items: start;
+		max-width: 34rem;
+	}
+
+	.gallery-grid__item {
+		grid-column: span 2;
+	}
+
+	.gallery-grid__item[data-gallery-index='0'] {
+		grid-column: 1 / -1;
+		margin-inline: max(calc(50% - 50vw), -1.5rem);
+	}
+
+	.gallery-grid__item:is([data-gallery-index='1'], [data-gallery-index='2']) {
+		grid-column: span 3;
+		margin-top: -2.25rem;
+		border: 0.4rem solid var(--color-cool-ivory);
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--demo-celestial-gold) 60%, transparent),
+			0 1rem 2rem -1rem rgb(var(--color-deep-blue-graphite-rgb) / 45%);
+	}
+}
+
+// The reply button wears the pass's gold inked in navy; the satin sheen stays the hover cue.
+.event--demo-xv-celestial-blue.theme-preset--celestial-blue .rsvp-section .rsvp {
+	.rsvp__button:not(:disabled) {
+		background: var(--demo-celestial-reply-gold);
+		border-color: transparent;
+		color: var(--color-deep-blue-graphite);
+	}
+}
+
+// The pass's silver rules turn champagne, the one gold the pass and the reply share.
+.event--demo-xv-celestial-blue .kp[data-keepsake-style='celestial'] {
+	.kp__rule-line {
+		stroke: var(--demo-celestial-champagne);
+	}
+
+	.kp__rule-star {
+		fill: var(--demo-celestial-champagne);
+	}
+}
+
+// The reply rises over the pass: the pass pins whole and dims while the reply's edge climbs.
+.event--demo-xv-celestial-blue.theme-preset--celestial-blue #invitation-sections-container {
+	@supports (animation-timeline: view()) {
+		timeline-scope: --intersection-stack, --demo-celestial-reply;
+
+		> [data-section-kind='personalized-access'] {
+			position: sticky;
+			top: 0;
+
+			> * {
+				animation: intersection-stack-recede ease-in both;
+				animation-timeline: --demo-celestial-reply;
+				animation-range: entry 0% exit-crossing 0%;
+			}
+		}
+
+		> [data-section-kind='rsvp'] {
+			border-top: 1px solid rgb(var(--demo-celestial-champagne-rgb) / 40%);
+			box-shadow: 0 -2rem 3.5rem -0.75rem rgb(0 0 0 / 60%);
+			view-timeline: --demo-celestial-reply block;
+		}
+	}
+}
+
+.event--demo-xv-celestial-blue #invitation-sections-container .thank-you-section {
+	.thank-you-editorial__image-shell {
+		aspect-ratio: 2 / 3;
+		height: auto;
+	}
+
+	.thank-you-editorial__media.photo-frame[data-reveal-role='media'].is-visible {
+		animation-name: editorial-rise;
 	}
 }
