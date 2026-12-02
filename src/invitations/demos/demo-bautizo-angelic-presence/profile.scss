@@ -1,7 +1,7 @@
 @use '../../../styles/global/mixins' as mixins;
 
-// Line-art scallop shell, the sign of baptism. Drawn as a mask so it takes the gold token.
-$bautizo-shell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 35C17 30 6 23 4.5 16 3 8 12 2.5 24 2.5S45 8 43.5 16C42 23 31 30 24 35Z'/%3E%3Cpath d='M24 35 8.5 13M24 35 13.5 6.8M24 35 18.6 3.8M24 35V3M24 35l5.4-31.2M24 35l10.5-28.2M24 35l15.5-22M19.5 35.5h9l-1.6 2.6h-5.8z'/%3E%3C/svg%3E");
+// A small Latin cross in the gold token, for the medallion under the window.
+$bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' fill='none' stroke='%23B09452' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M7 1v16M2 6h10'/%3E%3C/svg%3E");
 
 // Angelic Presence bautismo: a sacred linen-and-ivory page. The arched portrait opens the story,
 // the verse reads as quiet prose, and the family sits on the page without a boxed panel. Gold is a
@@ -38,42 +38,134 @@ $bautizo-shell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 		--hero-portrait-outline: 1px solid rgb(var(--color-sacred-gold-rgb) / 72%);
 		--hero-portrait-outline-offset: 7px;
 
-		// Mobile: the arch stands on the page's axis, crowned by the shell, with the letter centred
-		// beneath it: occasion as a gold eyebrow, the name as the headline, the date set small.
+		// Mobile: a chapel window. The photograph runs edge to edge and dissolves into the paper, a
+		// double ivory-and-gold arch frames it like stained glass, warm window light breathes across it,
+		// and a gold cross medallion hinges photograph and letter. The name reads María large and
+		// Santos in italic beneath; the date sits between gold rules.
 		@include mixins.respond-below(lg) {
-			--hero-portrait-margin: 0 auto;
+			--hero-arc-opacity: 0;
+			--hero-section-padding: 0 0 1.25rem;
+			--hero-portrait-outline: none;
+			--hero-portrait-margin: 0;
+			--hero-portrait-radius: 0;
+			--hero-portrait-max-width: none;
+			--hero-portrait-width-mobile: 100%;
+			--hero-portrait-height-mobile: clamp(22rem, 62svh, 36rem);
 			--hero-letter-align: center;
-			--hero-name-margin: 0 auto;
-			--hero-name-line-height: 0.95;
-			--hero-occasion-font: 600 0.75rem / 1.4 var(--font-body);
-			--hero-occasion-letter-spacing: 0.36em;
+			--hero-title-max-width: none;
+			--hero-title-size: 4.1rem;
+			--hero-name-margin: 0;
+			--hero-name-line-height: 0.9;
+			--hero-name-letter-spacing: -0.02em;
+			--hero-occasion-font: 600 0.72rem / 1.4 var(--font-body);
+			--hero-occasion-letter-spacing: 0.38em;
 			--hero-occasion-text-transform: uppercase;
 			--hero-occasion-color: var(--color-sacred-gold-readable);
-			--hero-details-font: 500 0.8rem / 1.5 var(--font-body);
-			--hero-details-letter-spacing: 0.24em;
+			--hero-details-font: 600 0.7rem / 1.4 var(--font-body);
+			--hero-details-letter-spacing: 0.26em;
 			--hero-details-text-transform: uppercase;
 			--hero-details-color: rgb(var(--color-eternal-ink-rgb) / 82%);
 			--hero-scroll-align: center;
-			--hero-scroll-font: 500 0.7rem / 1.5 var(--font-body);
-			--hero-scroll-letter-spacing: 0.3em;
+			--hero-scroll-font: 500 0.66rem / 1.5 var(--font-body);
+			--hero-scroll-letter-spacing: 0.34em;
 			--hero-scroll-text-transform: uppercase;
+			--hero-scroll-cue-font-size: 0;
+			--hero-scroll-cue-width: 1px;
+			--hero-scroll-cue-height: 1.6rem;
+			--hero-scroll-cue-margin: 0;
+			--hero-scroll-cue-overflow: hidden;
+			--hero-scroll-cue-bg: linear-gradient(var(--color-sacred-gold), transparent);
+
+			background: var(--color-pure-ivory);
+			row-gap: 0.5rem;
+			align-items: start;
 
 			.framed-portrait-hero__layout {
 				position: relative;
-				padding-top: 1.75rem;
+				gap: 0;
+			}
 
-				// The shell crowns the arch, resting on the gold line at its apex.
+			.framed-portrait-hero__photograph {
+				width: 100%;
+				mask-image: linear-gradient(black 60%, transparent 98%);
+
+				img {
+					object-fit: cover;
+					object-position: 52% 34%;
+				}
+
+				// Warm window light from the upper right, breathing slowly.
+				&::before {
+					content: '';
+					position: absolute;
+					z-index: 1;
+					inset: 0;
+					background:
+						radial-gradient(
+							120% 60% at 88% 0%,
+							rgb(255 250 235 / 75%),
+							transparent 60%
+						),
+						linear-gradient(
+							115deg,
+							transparent 52%,
+							rgb(255 252 240 / 34%) 60%,
+							transparent 70%
+						);
+					mix-blend-mode: screen;
+					opacity: 80%;
+					pointer-events: none;
+				}
+
+				// The inner, gold line of the stained-glass arch.
 				&::after {
 					content: '';
 					position: absolute;
-					top: calc(1.75rem - 7px - 2.1rem);
-					left: 50%;
-					width: 2.6rem;
-					height: 2.15rem;
-					transform: translateX(-50%);
-					background: var(--color-sacred-gold);
-					mask: $bautizo-shell center bottom / contain no-repeat;
+					z-index: 1;
+					inset: 1.75rem 1.75rem 0;
+					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 85%);
+					border-bottom: 0;
+					border-radius: 999px 999px 0 0;
 					pointer-events: none;
+				}
+			}
+
+			// The outer, ivory line of the arch, drawn over the photograph from the layout.
+			.framed-portrait-hero__layout::before {
+				content: '';
+				position: absolute;
+				z-index: 1;
+				top: 1.1rem;
+				inset-inline: 1.1rem;
+				height: calc(var(--hero-portrait-height-mobile) - 1.1rem);
+				border: 1.5px solid rgb(var(--color-pure-ivory-rgb) / 85%);
+				box-shadow: 0 0 0 0.5px rgb(var(--color-sacred-gold-rgb) / 30%);
+				border-bottom: 0;
+				border-radius: 999px 999px 0 0;
+				mask-image: linear-gradient(black 55%, transparent 90%);
+				pointer-events: none;
+			}
+
+			.framed-portrait-hero__letter {
+				position: relative;
+				margin-top: -3.4rem;
+
+				// Gold cross medallion straddling the fade between photograph and letter.
+				&::before {
+					content: '';
+					display: block;
+					width: 3.4rem;
+					height: 3.4rem;
+					margin: 0 auto 0.9rem;
+					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 70%);
+					border-radius: 50%;
+					background:
+						$bautizo-cross center / 1.1rem no-repeat,
+						var(--color-pure-ivory);
+					box-shadow:
+						inset 0 0 0 3px var(--color-pure-ivory),
+						inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 35%),
+						0 6px 18px -8px rgb(80 60 20 / 45%);
 				}
 			}
 
@@ -81,13 +173,13 @@ $bautizo-shell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				gap: 0.85rem;
-				margin: 1.1rem 0 0.6rem;
+				gap: 0.8rem;
+				margin: 0 0 0.55rem;
 
 				&::before,
 				&::after {
 					content: '';
-					width: 2.25rem;
+					width: 2.4rem;
 					height: 1px;
 					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
 				}
@@ -97,17 +189,49 @@ $bautizo-shell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 				}
 			}
 
-			.framed-portrait-hero__details {
-				margin-top: 0.9rem;
+			.framed-portrait-hero__name-rest {
+				display: block;
+				font-size: 0.66em;
+				font-style: italic;
+				font-weight: 400;
+				letter-spacing: 0;
+				color: rgb(var(--color-eternal-ink-rgb) / 88%);
+			}
 
-				&::before {
+			// The date between gold rules, closed by a diamond on each side.
+			.framed-portrait-hero__details {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.75rem;
+				margin-top: 1.1rem;
+
+				p {
+					margin: 0;
+				}
+
+				&::before,
+				&::after {
 					content: '';
-					display: block;
-					width: 5px;
-					height: 5px;
-					margin: 0 auto 0.7rem;
-					background: var(--color-sacred-gold);
-					transform: rotate(45deg);
+					flex: 0 0 2rem;
+					height: 1px;
+					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
+				}
+
+				&::after {
+					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
+				}
+			}
+
+			.framed-portrait-hero__invitation {
+				display: grid;
+				justify-items: center;
+				gap: 0.5rem;
+			}
+
+			@include mixins.motion-safe {
+				.framed-portrait-hero__photograph::before {
+					animation: bautizo-window-light 7s ease-in-out infinite;
 				}
 			}
 		}
@@ -240,5 +364,16 @@ $bautizo-shell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 		--celestial-letter-card: var(--color-pure-ivory);
 		--celestial-letter-card-ink: var(--color-eternal-ink);
 		--celestial-letter-card-accent: var(--color-sacred-gold-readable);
+	}
+}
+
+@keyframes bautizo-window-light {
+	0%,
+	100% {
+		opacity: 60%;
+	}
+
+	50% {
+		opacity: 100%;
 	}
 }
