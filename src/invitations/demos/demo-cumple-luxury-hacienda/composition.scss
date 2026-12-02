@@ -1,0 +1,660 @@
+@use 'sass:list';
+@use '../../../styles/tools/motion';
+
+// Hacienda composition: scroll-linked section motion, the hero seal, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen.
+$sections: '#invitation-sections-container > .invitation-section-wrapper[data-reveal]';
+$quote-ranges: (
+	quote-divider-top: entry 10% entry 60%,
+	quote-content: entry 25% entry 85%,
+	quote-author-container: entry 45% cover 40%,
+	quote-divider-bottom: entry 55% cover 45%,
+);
+
+.event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda {
+	$std: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	$out: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+	@mixin press($transitions...) {
+		transition: list.append($transitions, scale 120ms cubic-bezier(0.4, 0, 0.2, 1), comma);
+
+		&:active {
+			scale: 0.96;
+		}
+	}
+
+	// Widens the tappable area to at least 44×44 without changing the drawn control; drawer links sit 64 px apart, so a 44 px band never reaches the next one; a transparent ring keeps the 0.75–0.85-scaled music button's target at 44 px or more.
+	$anchored: '.copy-icon-button, .event-location__card-content-copy-button, .gift-card__button';
+	$tappable: '#{$anchored}, .event-location__nav-button--maps, .event-header__action-btn, .mobile-nav-links__link';
+
+	:is(#{$anchored}) {
+		position: relative;
+	}
+
+	:is(#{$tappable})::before {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		content: '';
+		inline-size: max(100%, 44px);
+		block-size: max(100%, 44px);
+		translate: -50% -50%;
+	}
+
+	.countdown__value {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.copy-icon-button {
+		@include press(opacity $std, transform $std, color $std, background-color $std);
+	}
+
+	.event-location__card-content-copy-button {
+		@include press(background-color $std, color $std, border-color $std);
+	}
+
+	.event-location__nav-button--maps {
+		@include press(
+			background-color $out,
+			border-color $out,
+			color $out,
+			transform $out,
+			box-shadow $out
+		);
+	}
+
+	.gift-card__button {
+		@include press(background-color $std, color $std, border-color $std, transform $std);
+	}
+
+	.event-header__action-btn {
+		@include press(
+			color $out,
+			opacity 0.2s,
+			background-color 0.2s,
+			border-color 0.2s,
+			box-shadow 0.2s,
+			transform $out
+		);
+	}
+
+	.music-player__button {
+		@include press(opacity $std, transform $std, border-color $std, box-shadow $std);
+
+		&::before {
+			position: absolute;
+			inset: -8px;
+			content: '';
+			border-radius: 50%;
+		}
+	}
+
+	// The hero letter starts at the top on phones; short phones drop the scroll cue. «60 años» is a gold wax seal pressed on the arch's lower shoulder.
+	.invitation-hero[data-variant='night-arch'] {
+		@media (width < 62rem) {
+			justify-content: flex-start;
+			padding-block: 0;
+		}
+
+		@media (width < 62rem) and (height < 46rem) {
+			.invitation-hero__scroll-indicator {
+				display: none;
+			}
+		}
+
+		.invitation-hero__label--age-lockup {
+			position: absolute;
+			z-index: 2;
+			top: var(--hero-seal-top);
+			right: auto;
+			left: var(--hero-seal-left);
+			display: grid;
+			place-content: center;
+			place-items: center;
+			gap: 0.1rem;
+			width: var(--hero-seal-size);
+			height: var(--hero-seal-size);
+			margin: 0;
+			color: var(--hacienda-night);
+			background: var(--hero-seal-ground);
+			border-radius: 50%;
+			box-shadow: var(--hero-seal-rim);
+			rotate: -8deg;
+		}
+
+		.invitation-hero__label-age {
+			font-family: var(--font-display, serif);
+			font-size: var(--hero-seal-age-size);
+			line-height: 0.9;
+			letter-spacing: 0;
+		}
+
+		.invitation-hero__label-unit {
+			margin-inline-start: 0.3em;
+			font-size: 0.65rem;
+			line-height: 1;
+			letter-spacing: 0.3em;
+		}
+	}
+
+	// Family fits one phone screen: a landscape crop of the portrait, children in two columns and tighter group rhythm. On short phones the letterhead and the names read as two scenes of one screen each. From a tablet up the portrait and the names share one row; wide screens run the title on two lines and split the names into two columns, partner and parents beside the children.
+	.family {
+		@media (width < 768px) {
+			padding-block: 2.25rem;
+
+			.family__header {
+				margin-bottom: 1rem;
+			}
+
+			.family__title {
+				line-height: 1.05;
+			}
+
+			.family__message {
+				margin-top: 0.75rem;
+			}
+
+			.family__panel {
+				row-gap: 1rem;
+				padding-block: 0.75rem;
+			}
+
+			.family__media-frame {
+				aspect-ratio: 16 / 9;
+				padding: 0.4rem;
+			}
+
+			.family__media img {
+				object-position: 50% 30%;
+			}
+
+			.family__groups {
+				row-gap: 0.4rem;
+			}
+
+			.family__group--parents {
+				width: 100%;
+			}
+
+			:is(.family__group--children, .family__group--parents) :is(ul, ol) {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0.35rem 0.75rem;
+			}
+		}
+
+		@media (width >= 768px) {
+			padding-block: clamp(3rem, 6vh, 4.5rem);
+
+			.family__panel {
+				grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+				column-gap: clamp(1.75rem, 4vw, 3.5rem);
+				align-items: center;
+			}
+
+			.family__media-frame {
+				max-height: 62vh;
+			}
+
+			.family__groups {
+				row-gap: 0.5rem;
+			}
+		}
+
+		@media (width >= 1024px) {
+			.family__header {
+				max-inline-size: 60rem;
+				margin-bottom: 1.5rem;
+			}
+
+			.family__title {
+				max-inline-size: none;
+			}
+
+			.family__media-frame {
+				max-height: 46vh;
+			}
+
+			.family__groups {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				column-gap: 1.5rem;
+				align-items: start;
+			}
+
+			.family__group--children {
+				grid-row: span 2;
+				grid-column: 2;
+			}
+
+			.family__group + .family__group::before {
+				display: none;
+			}
+		}
+	}
+
+	// The dress code reads as the foot of the location letter: one continuous ground, no second glow, and it hands over to the programme's tone without a seam.
+	.event-location:not(.event-location--dress-code) {
+		background: var(--hacienda-location-ground);
+	}
+
+	.event-location--dress-code {
+		background: linear-gradient(180deg, var(--color-surface-primary) 0%, rgb(248 242 228) 100%);
+	}
+
+	// The programme is a compact book of hours: time and name on one line, the note beneath.
+	.itinerary.itinerary {
+		padding-block: clamp(3rem, 7vh, 4.5rem);
+
+		.itinerary__item-time {
+			color: var(--color-action-accent);
+			font-size: 0.78rem;
+			letter-spacing: 0.18em;
+		}
+
+		.itinerary__item-label {
+			background: none;
+			-webkit-text-fill-color: currentcolor;
+			font-size: clamp(1.3rem, 4vw, 1.7rem);
+		}
+
+		@media (width < 768px) {
+			.itinerary__item-content {
+				display: grid;
+				grid-template-columns: 4.75rem minmax(0, 1fr);
+				column-gap: 0.75rem;
+				align-items: baseline;
+				padding-block: 0.9rem;
+			}
+
+			.itinerary__item-time {
+				grid-row: 1 / span 2;
+				letter-spacing: 0.12em;
+			}
+
+			.itinerary__item-label {
+				margin: 0 0 0.2rem;
+			}
+
+			:is(.itinerary__item-label, .itinerary__item-description) {
+				grid-column: 2;
+			}
+		}
+
+		@media (width >= 768px) {
+			.itinerary__item-content {
+				padding-block: clamp(0.9rem, 2vh, 1.25rem);
+			}
+		}
+	}
+
+	// The gallery is a contact sheet: square prints at their own proportion, two per row on a phone, the caption set beneath each print on the card instead of over the photograph. Tablets set three over two, the second row centred; desktops set the five prints in one row.
+	.gallery-section.gallery-section {
+		.gallery-section__header {
+			margin-block-end: clamp(1.5rem, 4vh, 2.5rem);
+		}
+
+		.gallery-grid {
+			grid-auto-flow: row;
+			grid-auto-rows: auto;
+			align-items: start;
+		}
+
+		.gallery-grid__item {
+			display: flex;
+			flex-direction: column;
+			grid-row: auto;
+			aspect-ratio: auto;
+
+			&::after {
+				content: none;
+			}
+
+			img {
+				aspect-ratio: 1;
+				height: auto;
+				outline: 1px solid rgb(255 255 255 / 14%);
+				outline-offset: -1px;
+			}
+		}
+
+		.gallery-grid__overlay {
+			position: static;
+			padding: 0.5rem 0.35rem 0.6rem;
+			background: none;
+			opacity: 100%;
+		}
+
+		.gallery-grid__caption {
+			padding: 0;
+			background: none;
+			color: rgb(246 232 201);
+			font-size: clamp(0.8rem, 2.2vw, 0.9rem);
+			line-height: 1.35;
+		}
+
+		@media (width < 768px) {
+			.gallery-grid__item:last-child:nth-child(odd) {
+				grid-column: 1 / -1;
+				justify-self: center;
+				width: calc(50% - 0.375rem);
+			}
+		}
+
+		@media (width >= 768px) and (width < 1024px) {
+			.gallery-grid {
+				grid-template-columns: repeat(6, minmax(0, 1fr));
+			}
+
+			.gallery-grid__item {
+				grid-column: span 2;
+			}
+
+			.gallery-grid__item:nth-child(4) {
+				grid-column: 2 / span 2;
+			}
+		}
+
+		@media (width >= 1024px) {
+			.gallery-grid {
+				grid-template-columns: repeat(5, minmax(0, 1fr));
+				max-width: 68rem;
+				margin-inline: auto;
+			}
+
+			.gallery-grid__item.gallery-grid__item {
+				grid-column: auto;
+				grid-row: auto;
+			}
+		}
+	}
+
+	// Gifts read as three compact slips: medallion beside the title, tighter padding, and from a tablet up the three cards stand in one row so the pass below can rise over their foot.
+	.gifts-section.gifts-section {
+		padding-block: clamp(3.5rem, 8vh, 5.5rem) clamp(4.5rem, 12vh, 7rem);
+
+		.gifts-section__separator {
+			margin-block-end: clamp(1.25rem, 3vh, 2rem);
+		}
+
+		.gifts-grid {
+			gap: 1rem;
+		}
+
+		.gift-card {
+			padding: 1.25rem 1.1rem;
+		}
+
+		.gift-card__content-head {
+			flex-direction: row;
+			gap: 0.85rem;
+			align-items: center;
+			text-align: start;
+		}
+
+		.gift-card__icon-medallion {
+			flex: none;
+			width: 2.5rem;
+			height: 2.5rem;
+			margin: 0;
+		}
+
+		.gift-card__title {
+			margin: 0;
+			font-size: clamp(1.05rem, 3.6vw, 1.2rem);
+		}
+
+		.bank-details {
+			margin-block-start: 0.9rem;
+			padding: 0.9rem 1rem;
+		}
+
+		.bank-details__item {
+			margin-block: 0.35rem;
+		}
+
+		.bank-details__clabe-wrapper {
+			margin-block-start: 0.6rem;
+		}
+
+		@media (width >= 768px) {
+			.gifts-section__container {
+				max-width: 72rem;
+			}
+
+			.gifts-grid {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				align-items: stretch;
+			}
+
+			.gift-card__content-head {
+				flex-direction: column;
+				align-items: flex-start;
+			}
+		}
+	}
+
+	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up with rounded shoulders. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot).
+	.invitation-section-wrapper[data-intersection-anchor='stack'] {
+		@media (width < 768px) {
+			position: relative;
+			box-shadow: none;
+
+			> * {
+				animation: none;
+			}
+		}
+	}
+
+	// The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height: the whole ticket stays in view on a tablet and a laptop.
+	.personalized-access.personalized-access {
+		padding-block: 3.5rem;
+
+		.personalized-access__container {
+			max-width: min(40rem, calc((100svh - 7.5rem) / 1.51));
+			margin-inline: auto;
+		}
+	}
+
+	// The RSVP card no longer stands alone on a full screen: the shell hugs the card, keeping room below it for the music player and the demo pill. The inner shell (RSVP nests .rsvp-section) adds no second band.
+	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		.rsvp-section {
+			padding-block: clamp(2.5rem, 7vh, 4.5rem) clamp(4.5rem, 11vh, 6.5rem);
+		}
+
+		.rsvp-section .rsvp-section {
+			padding: 0;
+		}
+	}
+
+	// The farewell reads as one scene on any screen: portrait, letter and signature scale with the screen height instead of the width, and the bottom keeps room for the music player.
+	.thank-you-section.thank-you-section {
+		padding-block: clamp(2.5rem, 7svh, 4.5rem) clamp(4rem, 10svh, 5.5rem);
+
+		.thank-you-content {
+			gap: clamp(1rem, 3svh, 2rem);
+		}
+
+		.photo-frame {
+			width: clamp(140px, 24svh, 260px);
+			height: clamp(140px, 24svh, 260px);
+		}
+
+		.thank-you-message {
+			margin-bottom: 0;
+			padding: clamp(1.25rem, 3.5svh, 2.2rem) clamp(1.1rem, 4vw, 2.2rem);
+			font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+			line-height: 1.6;
+		}
+
+		.closing-name {
+			font-size: clamp(2.2rem, 6vw, 3.6rem);
+			line-height: 1.1;
+		}
+	}
+
+	// The «Celebra-me» label sits where the photo still shows through the veil, so it gets its own solid dark plate (≈4.7:1) to stay legible over any part of the picture.
+	.demo-conversion .demo-conversion__eyebrow {
+		display: inline-block;
+		padding: 0.2em 0.7em;
+		border-radius: 999px;
+		background: var(--color-surface-dark);
+	}
+
+	// The garden photograph drifts slowly against the scroll, as if seen from a walking pace.
+	.invitation-interlude {
+		view-timeline: --hacienda-interlude block;
+	}
+
+	.invitation-interlude__media {
+		overflow: clip;
+	}
+
+	@include motion.motion-safe {
+		@supports (animation-timeline: view()) {
+			.invitation-interlude__image.invitation-interlude__image {
+				animation: hacienda-interlude-drift linear both;
+				animation-timeline: --hacienda-interlude;
+				animation-range: cover 0% cover 100%;
+			}
+
+			// Scroll timelines replace the one-shot reveal: nothing waits hidden for the observer.
+			#{$sections}.has-motion,
+			#{$sections}.has-motion [data-reveal-item],
+			#{$sections}.has-motion .invitation-interlude__media {
+				opacity: 100%;
+				translate: none;
+				scale: none;
+			}
+
+			#{$sections}.has-motion:is([data-reveal='fade'], [data-reveal='fade-up']) {
+				animation:
+					hacienda-enter linear both,
+					hacienda-recede linear forwards;
+				animation-timeline: view(), view();
+				animation-range:
+					entry 0% entry 70%,
+					exit 55% exit 100%;
+			}
+
+			#{$sections}.has-motion:is([data-reveal='stagger-group'], [data-reveal='media-scale']) {
+				animation: hacienda-recede linear forwards;
+				animation-timeline: view();
+				animation-range: exit 55% exit 100%;
+			}
+
+			#{$sections}.has-motion[data-reveal='stagger-group'] [data-reveal-item] {
+				animation: hacienda-enter linear both;
+				animation-timeline: view();
+				animation-range: entry 5% entry 85%;
+			}
+
+			// The quote reads in order: the gold rule opens from its centre, the words rise, the author follows, the lower rule closes the frame. One section timeline sets the pace.
+			#{$sections}.has-motion[data-section-kind='quote'] {
+				view-timeline: --hacienda-quote block;
+				animation: hacienda-recede linear forwards;
+				animation-timeline: view();
+				animation-range: exit 55% exit 100%;
+
+				.quote-divider-top,
+				.quote-divider-bottom {
+					animation: hacienda-rule linear both;
+					animation-timeline: --hacienda-quote;
+				}
+
+				.quote-content,
+				.quote-author-container {
+					animation: hacienda-enter linear both;
+					animation-timeline: --hacienda-quote;
+				}
+
+				@each $part, $range in $quote-ranges {
+					.#{$part} {
+						animation-range: $range;
+					}
+				}
+			}
+
+			// The four figures arrive left to right on the band's own timeline, so they land as one row instead of all at once.
+			#{$sections}.has-motion[data-section-kind='countdown'] {
+				view-timeline: --hacienda-countdown block;
+
+				[data-reveal-item].countdown__segment {
+					animation-timeline: --hacienda-countdown;
+				}
+
+				@for $i from 1 through 4 {
+					[data-reveal-item].countdown__segment:nth-child(#{$i}) {
+						animation-range: entry #{20% + ($i - 1) * 8%} cover #{28% + ($i - 1) * 4%};
+					}
+				}
+			}
+
+			#{$sections}.has-motion[data-reveal='media-scale'] .invitation-interlude__media {
+				animation: hacienda-media linear both;
+				animation-timeline: view();
+				animation-range: entry 0% cover 40%;
+			}
+		}
+	}
+
+	@include motion.reduced-motion {
+		#{$sections} {
+			&,
+			[data-reveal-item],
+			.invitation-interlude__media,
+			.invitation-interlude__image,
+			:is(
+				.quote-divider-top,
+				.quote-content,
+				.quote-author-container,
+				.quote-divider-bottom
+			) {
+				/* stylelint-disable-next-line declaration-no-important */
+				animation: none !important;
+				opacity: 100%;
+				translate: none;
+				scale: none;
+			}
+		}
+	}
+
+	@keyframes hacienda-enter {
+		from {
+			opacity: 0%;
+			translate: 0 10px;
+		}
+	}
+
+	@keyframes hacienda-recede {
+		to {
+			opacity: 85%;
+			translate: 0 -4px;
+		}
+	}
+
+	@keyframes hacienda-rule {
+		from {
+			opacity: 0%;
+			scale: 0.4 1;
+		}
+	}
+
+	@keyframes hacienda-media {
+		from {
+			clip-path: inset(6%);
+			scale: 1.04;
+		}
+	}
+
+	@keyframes hacienda-interlude-drift {
+		from {
+			scale: 1.14;
+			translate: 0 -3%;
+		}
+
+		to {
+			scale: 1.04;
+			translate: 0 3%;
+		}
+	}
+}

@@ -1,3 +1,5 @@
+@use './composition';
+
 // Luxury Hacienda cumpleaños demo — a hacienda portal at night. The cover sets the honoree inside
 // an arched window ringed in gold on a coffee night; inside, the dark bands (countdown, closing)
 // rise as single portal arches and the ivory cantera answers as a row of arcade arches, so every
@@ -22,6 +24,15 @@
 			transparent 42%
 		),
 		linear-gradient(180deg, var(--hacienda-night) 0%, var(--hacienda-night-deep) 100%);
+
+	// Phones: the countdown is one screen at most. The portal arch above it already gives the
+	// band its air, so the inner padding, the figure cells and the footer step in.
+	@media (width < 48rem) {
+		--countdown-section-padding: 4.5rem 1rem;
+		--countdown-heading-gap: 1.25rem;
+		--countdown-segment-inset: 0.95rem 0.75rem;
+		--countdown-footer-gap: 2rem;
+	}
 
 	// The cover: his photograph in an arched window on a coffee night, ringed in gold.
 	.invitation-hero[data-variant='night-arch'] {
@@ -49,10 +60,60 @@
 		--hero-heading-paint: none;
 		--hero-heading-fill: currentcolor;
 		--hero-divider-fill: var(--hacienda-gold);
+		--hero-arch-top: calc(var(--header-height-scrolled, 64px) + 1.25rem);
 
-		// «Valenzuela» is a long single word: a phone sets it a step smaller so it keeps its margins.
+		// «60 años» is a gold wax seal on the arch's lower shoulder (drawn in the composition).
+		--hero-seal-size: 5.25rem;
+		--hero-seal-age-size: 2rem;
+		--hero-seal-ground: radial-gradient(
+			circle at 35% 30%,
+			color-mix(in srgb, var(--hacienda-gold) 55%, var(--hacienda-cream)) 0%,
+			var(--hacienda-gold) 55%,
+			color-mix(in srgb, var(--hacienda-gold) 55%, var(--hacienda-night-deep)) 100%
+		);
+		--hero-seal-rim:
+			inset 0 0 0 0.3rem
+				color-mix(in srgb, var(--hacienda-gold) 70%, var(--hacienda-night-deep)),
+			inset 0 0 0 0.36rem color-mix(in srgb, var(--hacienda-cream) 60%, transparent),
+			0 8px 18px -6px rgb(0 0 0 / 70%);
+		--hero-seal-top: calc(
+			var(--hero-arch-top) + var(--hero-arch-height) - var(--hero-seal-size) * 0.85
+		);
+		--hero-seal-left: calc(50% + var(--hero-arch-width) / 2 - var(--hero-seal-size) * 0.6);
+
+		// Phones: the name rests below the arch's foot, never on the photograph. The letter under the
+		// arch keeps a fixed room and the window takes what is left of the screen, so a short phone
+		// draws a smaller arch instead of pushing the name onto it. «Valenzuela» is a long single
+		// word, so the name is set a step smaller to keep its margins.
 		@media (width < 62rem) {
-			--hero-arch-heading-size: clamp(3rem, 13.5vw, 4.75rem);
+			--hero-letter-room: 24.5rem;
+			--hero-arch-heading-size: clamp(2.6rem, 12vw, 4.25rem);
+			--hero-arch-height: clamp(
+				11rem,
+				calc(100svh - var(--hero-arch-top) - var(--hero-letter-room)),
+				min(47svh, 30rem)
+			);
+			--hero-arch-width: min(74vw, 22rem, calc(var(--hero-arch-height) * 0.9));
+			--hero-arch-content-margin: calc(
+					var(--hero-arch-top) + var(--hero-arch-height) + 0.75rem
+				)
+				auto 0;
+		}
+
+		// Short phones: the letter already runs to the screen's foot, which says «there is more»,
+		// so the scroll cue gives its room back to the arch instead of landing on the details.
+		@media (width < 62rem) and (height < 46rem) {
+			--hero-letter-room: 19.5rem;
+		}
+
+		// Desktop: the window stands centred in the right column; the seal sits on its lower-left
+		// shoulder, toward the name.
+		@media (width >= 62rem) {
+			--hero-arch-top: 50%;
+			--hero-seal-size: 6rem;
+			--hero-seal-age-size: 2.4rem;
+			--hero-seal-top: calc(50% + var(--hero-arch-height) / 2 - var(--hero-seal-size) * 0.85);
+			--hero-seal-left: calc(68% - var(--hero-arch-width) / 2 - var(--hero-seal-size) * 0.4);
 		}
 	}
 
@@ -114,5 +175,53 @@
 		);
 		--night-envelope-card-bg: var(--hacienda-cream);
 		--night-envelope-card-ink: var(--hacienda-night);
+	}
+
+	// Scroll scenes drawn by the composition: the pass stacked on the gifts, the RSVP shell that
+	// hugs its card and the contact-sheet gallery.
+	.invitation-section-wrapper[data-intersection-anchor='stack'] {
+		--intersection-stack-recede-scale: 0.96;
+		--intersection-stack-recede-dim: 0.7;
+		--intersection-stack-recede-fade: 0%;
+		--intersection-stack-floor: rgb(249 245 236);
+	}
+
+	.invitation-section-wrapper[data-intersection='stack'] {
+		--intersection-stack-radius: 1.75rem;
+		--intersection-stack-shadow: 0 -1rem 2.5rem rgb(36 29 23 / 28%);
+	}
+
+	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		--rsvp-section-min-height: 0;
+	}
+
+	.gallery-section.gallery-section {
+		--gallery-section-padding-block: clamp(3.5rem, 8vh, 5.5rem);
+		--gallery-grid-columns-mobile: 2;
+		--gallery-grid-column-gap: 0.75rem;
+		--gallery-grid-row-gap: 0.9rem;
+		--gallery-item-aspect-ratio: auto;
+		--gallery-item-padding: 4px 4px 0;
+	}
+
+	.itinerary.itinerary {
+		--editorial-ledger-time-width: 6.5rem;
+	}
+
+	.family {
+		@media (width < 768px) {
+			--family-group-padding: 0.6rem 0.9rem;
+			--family-name-size: 1.3rem;
+		}
+	}
+
+	.event-location {
+		--hacienda-location-ground:
+			radial-gradient(
+				ellipse at 50% 0%,
+				rgb(var(--color-action-accent-rgb) / 10%),
+				transparent 46%
+			),
+			var(--color-surface-primary);
 	}
 }

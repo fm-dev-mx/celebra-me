@@ -14,6 +14,9 @@ export const assets = {
 	hero,
 	portrait,
 	jardin,
+	// The closing demo banner picks `interlude02` before `portrait`; pointing it at the garden
+	// keeps the farewell portrait from showing twice in a row.
+	interlude02: jardin,
 	signature,
 	family,
 	gallery: [gallery01, gallery02, gallery03, gallery04, gallery05, gallery06],

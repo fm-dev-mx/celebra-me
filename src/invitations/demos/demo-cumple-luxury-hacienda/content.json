@@ -41,7 +41,7 @@
                 "source": "family"
             },
             "personalized-access": {
-                "family": "arch",
+                "family": "stack",
                 "source": "gifts"
             },
             "thankYou": {
@@ -185,7 +185,7 @@
     "family": {
         "spouse": "María Elena Ruiz",
         "labels": {
-            "sectionTitle": "Quienes dan sentido a mi historia",
+            "sectionTitle": "Quiénes dan sentido a mi historia",
             "sectionSubtitle": "Legado y raíces",
             "sectionMessage": "Gracias por acompañarme en esta celebración y por ser parte de mi historia."
         },
@@ -251,7 +251,7 @@
                 "description": "Bajo las estrellas de la Hacienda, hasta el último brindis."
             }
         ],
-        "variant": "standard"
+        "variant": "editorial-ledger"
     },
     "gifts": {
         "title": "Gesto de Cariño",
@@ -312,12 +312,6 @@
             "image": "jardin",
             "afterSection": "family",
             "alt": "Legado de vida Alberto Valenzuela",
-            "height": "screen"
-        },
-        {
-            "image": "gallery02",
-            "afterSection": "itinerary",
-            "alt": "Celebración en la Hacienda",
             "height": "screen"
         }
     ]
