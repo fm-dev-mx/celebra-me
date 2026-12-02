@@ -43,6 +43,9 @@
 	--music-player-ring-color: rgb(var(--color-liquid-silver-rgb) / 55%);
 	--music-player-idle-opacity: 78%;
 
+	// The closing photo rises out of the thank-you navy instead of starting on a straight edge.
+	--demo-conversion-photo-mask: linear-gradient(to bottom, transparent 0%, black 32%);
+
 	// The pass and the reply share one night: navy, a champagne dawn at the top, ivory ink.
 	--demo-celestial-champagne-rgb: 232 210 156;
 	--demo-celestial-champagne: rgb(var(--demo-celestial-champagne-rgb));
@@ -936,10 +939,33 @@
 	.thank-you-section {
 		--thank-you-section-background: var(--color-surface-dark);
 		--thank-you-section-color: var(--color-text-on-dark);
-		--thank-you-message-color: var(--color-text-on-dark);
-		--thank-you-drop-cap-color: var(--color-text-on-dark);
-		--thank-you-drop-cap-shadow: none;
+		--thank-you-message-color: rgb(var(--color-diamond-white-rgb) / 86%);
 		--thank-you-closing-color: var(--color-text-on-dark);
+
+		// Champagne is the one accent: the drop cap and the tail of the signature catch it softly.
+		--thank-you-drop-cap-color: rgb(var(--demo-celestial-champagne-rgb) / 92%);
+		--thank-you-drop-cap-shadow: 0 0 1.75rem rgb(var(--demo-celestial-champagne-rgb) / 22%);
+
+		// The oval is a metal-rimmed keepsake: a champagne-to-silver ring with weight below it, a
+		// cool halo around it and a soft inner shade that sets the photo back behind the rim.
+		--thank-you-print-border: 6px;
+		--thank-you-print-bg: linear-gradient(
+			160deg,
+			rgb(var(--demo-celestial-champagne-rgb) / 95%) 0%,
+			rgb(var(--color-liquid-silver-rgb) / 55%) 38%,
+			rgb(var(--demo-celestial-champagne-rgb) / 70%) 64%,
+			rgb(var(--color-liquid-silver-rgb) / 40%) 100%
+		);
+		--thank-you-print-shadow:
+			0 2.25rem 3.5rem -1.5rem rgb(0 0 0 / 72%),
+			0 0 2.75rem -0.5rem rgb(var(--color-satin-blue-rgb) / 38%),
+			0 0 0 1px rgb(var(--demo-celestial-champagne-rgb) / 28%);
+		--thank-you-print-inner-rule-inset: 6px;
+		--thank-you-print-inner-rule-border: 0 solid transparent;
+		--thank-you-print-inner-rule-shadow:
+			inset 0 0 0 1px rgb(var(--demo-celestial-champagne-rgb) / 45%),
+			inset 0 0.9rem 1.6rem -0.6rem rgb(0 0 0 / 42%),
+			inset 0 -0.6rem 1.2rem -0.6rem rgb(var(--color-diamond-white-rgb) / 14%);
 
 		// The window light is a wide, soft shaft that dissolves on every side instead of stopping at
 		// the layer's edges.
@@ -964,8 +990,10 @@
 			transparent 100%
 		);
 		--thank-you-closing-gradient: linear-gradient(
-			var(--color-text-on-dark),
-			var(--color-text-on-dark)
+			100deg,
+			var(--color-text-on-dark) 0%,
+			var(--color-text-on-dark) 24%,
+			rgb(var(--demo-celestial-champagne-rgb) / 94%) 64%
 		);
 
 		// The closing repeats the hero hierarchy (`closingNameLeadWords: 1`): the first name signs

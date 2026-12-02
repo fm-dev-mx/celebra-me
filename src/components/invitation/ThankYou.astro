@@ -15,6 +15,8 @@ interface Props {
 	closingNameLeadWords?: number;
 	date?: string;
 	image?: string | ImageAsset;
+	/** `portrait` requests a sharp 2:3 photo for frames taller than wide. */
+	imageAspect?: 'portrait';
 	/** Decorative cutout printed below the signature. */
 	ornament?: ImageAsset;
 	/** Muted loop layered over the editorial portrait; shown only while it plays. */
@@ -36,6 +38,7 @@ const {
 	closingNameLeadWords,
 	date,
 	image,
+	imageAspect,
 	ornament,
 	ambientVideo,
 	variant,
@@ -66,11 +69,24 @@ const IMAGE_CONFIGS = {
 		height: 400,
 		class: 'photo-image',
 	},
+	portrait: {
+		width: 960,
+		height: 1440,
+		widths: [480, 720, 960],
+		sizes: '(width < 768px) 70vw, 360px',
+		format: 'webp' as const,
+		quality: 85,
+		class: 'photo-image',
+	},
 } as const;
 
 const needsLargePhoto =
 	hasSubjectAwareOverlay || variant === 'full-bleed-photo' || variant === 'veiled-photo';
-const configKey: keyof typeof IMAGE_CONFIGS = needsLargePhoto ? 'subject-aware' : 'standard';
+const configKey: keyof typeof IMAGE_CONFIGS = needsLargePhoto
+	? 'subject-aware'
+	: imageAspect === 'portrait'
+		? 'portrait'
+		: 'standard';
 const imageConfig = IMAGE_CONFIGS[configKey];
 
 ---
