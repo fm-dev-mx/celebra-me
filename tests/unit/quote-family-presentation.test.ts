@@ -101,14 +101,17 @@ describe('Quote and family presentation controls', () => {
 		expect(quoteSurfaceRule!.style.getPropertyValue('background')).toBe(
 			'var(--quote-bg, var(--quote-bg-fallback))',
 		);
+		// The blend seams belong to the interlude and the itinerary, never to the quote.
 		expect(
-			profileRules.some((candidate) =>
-				candidate.selectorText.includes('[data-intersection=atmospheric-blend]'),
+			profileRules.some(
+				(candidate) =>
+					candidate.selectorText.includes('[data-intersection=atmospheric-blend]') &&
+					candidate.selectorText.includes('quote'),
 			),
 		).toBe(false);
 	});
 
-	it('scopes the editorial quote and centered family overrides to Celestial Blue without a blur or compositing workaround', () => {
+	it('scopes the editorial quote and the gold-thread family overrides to Celestial Blue without a blur or compositing workaround', () => {
 		const quote = profileRules.find(
 			(rule) => rule.selectorText === `${profileSelector} .quote-section`,
 		)!;
@@ -121,9 +124,9 @@ describe('Quote and family presentation controls', () => {
 		expect(quote.style.getPropertyValue('--quote-content-shadow')).toBe('none');
 		expect(quote.style.getPropertyValue('--quote-continuation-indent')).toBe('1.5em');
 		expect(quote.style.getPropertyValue('--quote-line-margin-start')).toBe('0');
-		expect(family.style.getPropertyValue('--family-item-align')).toBe('center');
-		expect(family.style.getPropertyValue('--family-group-text-align')).toBe('center');
-		expect(family.style.getPropertyValue('--family-divider')).toBe('transparent');
+		expect(family.style.getPropertyValue('--family-item-align')).toBe('flex-start');
+		expect(family.style.getPropertyValue('--family-group-text-align')).toBe('left');
+		expect(family.style.getPropertyValue('--family-divider')).toContain('linear-gradient');
 		for (const property of [
 			'filter',
 			'backdrop-filter',

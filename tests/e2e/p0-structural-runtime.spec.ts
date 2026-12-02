@@ -36,7 +36,7 @@ test.describe('P0 structural variants render through the live invitation route',
 			const stylesheets = (await stylesheetHrefs(page)).join('\n');
 			expect(stylesheets).toMatch(/celestial-blue/);
 			expect(stylesheets).toMatch(/timeline-paper/);
-			expect(stylesheets).toMatch(/feature-stack/);
+			expect(stylesheets).toMatch(/paired-feature-band/);
 			expect(stylesheets).not.toMatch(/editorial-ledger|editorial-program|split-cover/);
 		});
 	}

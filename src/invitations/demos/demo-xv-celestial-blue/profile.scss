@@ -1,3 +1,5 @@
+@use './composition';
+
 // Celestial Blue demo — midnight conservatory: a directional ink-blue veil, silver constellation
 // and long editorial name stack create a cinematic first impression without competing with Camila's
 // portrait. The composition remains a full-bleed photograph, never a floating hero card.
@@ -22,9 +24,46 @@
 	--music-track-accent: var(--color-satin-blue);
 	--music-track-title-font: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
 	--music-track-title-size: 0.95rem;
-	--music-track-meta-size: 0.6rem;
+	--music-track-meta-size: 0.8125rem;
 
-	// The standard family layout owns the responsive portrait/name split.
+	// The equalizer button is a small night-glass medallion: midnight blur, a silver hairline and
+	// a faint satin-blue halo, so it reads as part of the sky instead of a dark disc over the photo.
+	--music-player-button-bg: radial-gradient(
+		circle at 32% 28%,
+		rgb(var(--color-satin-blue-rgb) / 34%) 0%,
+		rgb(var(--color-deep-blue-graphite-rgb) / 72%) 62%,
+		rgb(var(--color-deep-blue-graphite-rgb) / 82%) 100%
+	);
+	--music-player-button-color: var(--color-diamond-white);
+	--music-player-button-border: 1px solid rgb(var(--color-liquid-silver-rgb) / 45%);
+	--music-player-button-shadow:
+		0 0 1.25rem rgb(var(--color-satin-blue-rgb) / 28%),
+		0 0.5rem 1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 35%),
+		inset 0 1px 0 rgb(var(--color-diamond-white-rgb) / 22%);
+	--music-player-ring-color: rgb(var(--color-liquid-silver-rgb) / 55%);
+	--music-player-idle-opacity: 78%;
+
+	// The pass and the reply share one night: navy, a champagne dawn at the top, ivory ink.
+	--demo-celestial-champagne-rgb: 232 210 156;
+	--demo-celestial-champagne: rgb(var(--demo-celestial-champagne-rgb));
+	--demo-celestial-night-scene:
+		radial-gradient(
+			ellipse 80% 14rem at 50% 0%,
+			rgb(var(--demo-celestial-champagne-rgb) / 6%),
+			transparent
+		),
+		radial-gradient(ellipse 120% 60% at 50% 100%, rgb(34 55 94 / 50%), transparent),
+		rgb(8 14 28);
+
+	// The standard family layout owns the responsive portrait/name split. Family reads as a
+	// constellation: a left-hand header, the portrait run off the right edge under a half arch,
+	// and the names strung on a fine gold line with a star at each person.
+	--demo-celestial-gold: rgb(168 144 92);
+	--demo-celestial-gold-ink: color-mix(
+		in srgb,
+		var(--demo-celestial-gold) 78%,
+		var(--color-deep-blue-graphite)
+	);
 	--family-bg: color-mix(in srgb, var(--color-cool-ivory) 65%, var(--color-ice-blue));
 	--family-accent: color-mix(
 		in srgb,
@@ -33,7 +72,27 @@
 	);
 	--family-padding-block: clamp(4rem, 6vw, 6rem) clamp(6rem, 7vw, 6.5rem);
 	--family-texture-opacity: 0;
-	--family-vignette-bg: none;
+
+	// The family thread's geometry: the line, its indent, each star's drop and the group gap.
+	--demo-celestial-line-x: 0.4rem;
+	--demo-celestial-line-indent: 2rem;
+	--demo-celestial-dot-y: 0.48rem;
+	--demo-celestial-group-gap: 3rem;
+	--demo-celestial-thread: color-mix(in srgb, var(--demo-celestial-gold) 38%, transparent);
+	--demo-celestial-thread-left: calc(
+		var(--demo-celestial-line-x) - var(--demo-celestial-line-indent)
+	);
+	--family-vignette-bg:
+		radial-gradient(
+			ellipse 90% 45% at 50% 30%,
+			color-mix(in srgb, var(--color-ice-blue) 70%, transparent),
+			transparent 70%
+		),
+		radial-gradient(
+			ellipse 80% 35% at 50% 88%,
+			color-mix(in srgb, var(--color-ice-blue) 55%, transparent),
+			transparent 70%
+		);
 	--family-header-filter: none;
 	--family-name-font: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
 	--family-title-font: var(--family-name-font);
@@ -41,15 +100,18 @@
 	--family-title-line-height: 1.15;
 	--family-title-text-shadow: none;
 	--family-eyebrow-size: 0.875rem;
-	--family-eyebrow-color: var(--family-accent);
+	--family-title-margin: 0;
+	--family-eyebrow-color: var(--demo-celestial-gold-ink);
 	--family-eyebrow-opacity: 100%;
-	--family-divider: transparent;
-	--family-divider-height: 0;
-	--family-divider-margin: 0;
+	--family-divider: linear-gradient(90deg, var(--demo-celestial-gold), transparent);
+	--family-divider-width: 3.5rem;
+	--family-divider-height: 1px;
+	--family-divider-opacity: 100%;
+	--family-divider-margin: 1.25rem 0 0;
 	--family-message-font: var(--font-body);
 	--family-message-size: clamp(1rem, 2vw, 1.125rem);
 	--family-message-color: var(--color-soft-graphite);
-	--family-message-margin: 1.25rem auto 0;
+	--family-message-margin: 1rem 0 0;
 	--family-panel-spacing: 0;
 	--family-panel-width: 100%;
 	--family-panel-max-width: none;
@@ -66,56 +128,105 @@
 	--family-panel-watermark-opacity: 0;
 	--family-panel-edge-border: none;
 	--family-panel-edge-shadow: none;
-	--family-media-aspect-ratio: auto;
-	--family-media-image-height: auto;
-	--family-media-image-fit: contain;
+
+	// The portrait is a tall print with a single rounded top-left corner, lifted off the page by
+	// a soft night shadow.
+	--family-media-aspect-ratio: 4 / 5;
+	--family-media-image-height: 100%;
+	--family-media-image-fit: cover;
+	--family-media-padding: 0;
 	--family-media-border: 0;
+	--family-media-radius: 11rem 0 0 0;
+	--family-media-image-radius: 11rem 0 0 0;
+	--family-media-accent-inset: 0.45rem;
 	--family-media-inner-border: 0;
 	--family-media-filter: none;
-	--family-media-radius: 0;
-	--family-media-image-radius: 0;
-	--family-media-bg: transparent;
-	--family-media-shadow: none;
+	--family-media-bg: var(--color-cool-ivory);
+	--family-media-shadow:
+		0 1.5rem 3rem -1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 38%),
+		0 0.25rem 0.75rem rgb(var(--color-deep-blue-graphite-rgb) / 10%);
 
-	// Hierarchy: the parents lead in large graphite serif, the two godparents follow side by side
-	// a size smaller, roles and group titles are tracked satin-blue capitals, all centred.
-	--family-content-gap: clamp(2rem, 4vw, 2.75rem);
-	--family-group-text-align: center;
-	--family-item-align: center;
+	// Hierarchy on the constellation: the parents lead in large night-blue serif, the godparents
+	// follow a size smaller, group titles are quiet italic dedications and roles gold.
+	--family-content-gap: clamp(2.75rem, 5vw, 3.5rem);
+	--family-group-text-align: left;
+	--family-item-align: flex-start;
 	--family-group-padding: 0;
 	--family-parents-padding: 0;
-	--family-parents-margin-inline: auto;
+	--family-parents-margin-inline: 0;
 	--family-group-filter: none;
-	--family-group-title-font: var(--font-ui);
-	--family-group-title-size: 0.68rem;
-	--family-group-title-weight: 600;
-	--family-group-title-letter-spacing: 0.26em;
-	--family-group-title-text-transform: uppercase;
+	--family-group-title-font: var(--family-name-font);
+	--family-group-title-size: 1.125rem;
+	--family-group-title-weight: 400;
+	--family-group-title-letter-spacing: 0;
+	--family-group-title-text-transform: none;
 	--family-group-title-color: var(--family-accent);
 	--family-group-title-opacity: 100%;
-	--family-group-title-margin: 0 0 1.35rem;
-	--family-group-divider-width: 2.75rem;
+	--family-group-title-margin: 0 0 1.5rem;
+	--family-group-divider-width: 3rem;
 	--family-group-divider-height: 1px;
-	--family-group-divider-opacity: 55%;
-	--family-list-gap: 1.1rem;
-	--family-godparents-list-columns: repeat(2, minmax(0, 1fr));
-	--family-name-size: clamp(1.85rem, 2.6vw, 2.15rem);
-	--family-godparent-name-size: clamp(1.25rem, 1.8vw, 1.45rem);
+	--family-group-divider-opacity: 100%;
+	--family-list-gap: 1.5rem;
+	--family-godparents-list-columns: 1fr;
+	--family-name-size: clamp(1.6rem, 2.6vw, 2.15rem);
+	--family-godparent-name-size: clamp(1.4rem, 1.8vw, 1.6rem);
 	--family-name-color: var(--color-deep-blue-graphite);
 	--family-name-line-height: 1.15;
-	--family-name-max-width: 22ch;
+	--family-name-max-width: 26ch;
 	--family-name-text-shadow: none;
 	--family-meta-font: var(--font-ui);
-	--family-meta-size: 0.62rem;
+	--family-meta-size: 0.6875rem;
 	--family-meta-weight: 600;
-	--family-meta-letter-spacing: 0.22em;
+	--family-meta-letter-spacing: 0.24em;
 	--family-meta-text-transform: uppercase;
-	--family-meta-color: rgb(var(--color-soft-graphite-rgb) / 72%);
-	--family-meta-margin-top: 0.35rem;
+	--family-meta-color: var(--demo-celestial-gold-ink);
+	--family-meta-margin-top: 0;
+
+	// Programa: plain readable numbers and hours (13 px floor), no monogram behind the list, and
+	// titles with real line height so «Le recibimos» never touches «Recepción».
+	--itinerary-paper-monogram-display: none;
+	--itinerary-paper-num-size: 0.8125rem;
+	--itinerary-paper-num-size-sm: 0.8125rem;
+	--itinerary-paper-num-opacity: 100%;
+	--itinerary-paper-num-opacity-sm: 100%;
+	--itinerary-paper-time-size: 0.875rem;
+	--itinerary-paper-time-size-sm: 0.875rem;
+	--itinerary-paper-time-opacity: 100%;
+	--itinerary-paper-time-opacity-sm: 100%;
+	--itinerary-paper-title-line-height: 1.1;
+	--itinerary-paper-title-line-height-sm: 1.2;
+
+	// Hierarchy: the script title leads in deep ink, the hour follows in strong small capitals,
+	// the gold ordinal only marks the step, and the note recedes; each title sits under its hour.
+	--itinerary-paper-title-margin-top: 0.5rem;
+	--itinerary-paper-title-size-sm: 2.25rem;
+	--itinerary-paper-row-padding-sm: 1.75rem;
+	--itinerary-paper-row-rule: color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent);
+	--itinerary-paper-ink-filter: none;
+	--itinerary-paper-letterpress: none;
+	--itinerary-paper-time-tracking: 0.12em;
+	--itinerary-paper-desc-color: rgb(var(--color-deep-blue-graphite-rgb) / 72%);
+	--itinerary-paper-desc-color-sm: rgb(var(--color-deep-blue-graphite-rgb) / 72%);
+	--itinerary-ink-dark-rgb: var(--color-deep-blue-graphite-rgb);
+
+	// Cormorant draws old-style figures, so «01» shrank to x-height; the UI face keeps them legible.
+	--itinerary-paper-num-font: var(--font-ui);
+	--itinerary-paper-num-numeric: lining-nums tabular-nums;
+	--itinerary-paper-num-weight: 600;
+	--itinerary-paper-num-color: var(--demo-celestial-gold-ink);
+	--itinerary-paper-num-tracking: 0.2em;
+	--itinerary-paper-time-weight: 500;
+	--itinerary-paper-desc-size: 1.125rem;
+	--itinerary-paper-desc-size-sm: 1.0625rem;
+
+	// The sans has no true italic; the note reads as a whispered aside in the serif italic instead.
+	.itinerary__program-row-desc {
+		--font-body: var(--font-display);
+	}
 
 	// Quote defaults are component-scoped; override the public tokens on their owner.
 	.quote-section {
-		--quote-min-height: 0;
+		--quote-min-height: 100svh;
 		--quote-text-align: start;
 		--quote-container-max-width: 35rem;
 		--quote-continuation-indent: 1.5em;
@@ -124,8 +235,8 @@
 		--quote-author-justify: flex-start;
 		--quote-content-font: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
 		--quote-content-weight: 500;
-		--quote-content-size: clamp(2rem, 5vw, 2.75rem);
-		--quote-content-line-height: 1.3;
+		--quote-content-size: clamp(1.5rem, 4.2vw, 2rem);
+		--quote-content-line-height: 1.4;
 		--quote-content-style: italic;
 		--quote-content-shadow: none;
 		--quote-content-max-width: 32rem;
@@ -151,7 +262,7 @@
 		--gallery-title-size: clamp(2.5rem, 5vw, 3.5rem);
 		--gallery-title-color: var(--color-deep-blue-graphite);
 		--gallery-title-transform: none;
-		--gallery-title-letter-spacing: 0;
+		--gallery-title-letter-spacing: 0.02em;
 		--gallery-subtitle-font: var(--font-body);
 		--gallery-subtitle-size: clamp(1rem, 2vw, 1.125rem);
 		--gallery-subtitle-max-width: 40ch;
@@ -171,9 +282,39 @@
 		--gallery-item-emphasis-shadow: none;
 		--gallery-item-hover-shadow: none;
 		--gallery-item-focus-outline: 2px solid var(--gallery-subtitle-color);
-		--gallery-overlay-opacity: 0;
-		--gallery-overlay-emphasis-opacity: 0;
-		--gallery-overlay-hover-opacity: 0;
+
+		// Captions sit on the photo over a graphite fade, in ivory italic serif.
+		--gallery-grid-gap: 0.85rem;
+		--gallery-overlay-opacity: 1;
+		--gallery-overlay-emphasis-opacity: 1;
+		--gallery-overlay-hover-opacity: 1;
+		--gallery-overlay-padding: 0.6rem 0.75rem;
+		--gallery-overlay-bg: linear-gradient(
+			transparent 55%,
+			rgb(var(--color-deep-blue-graphite-rgb) / 60%)
+		);
+		--gallery-caption-font: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
+		--gallery-caption-size: 1rem;
+		--gallery-caption-style: italic;
+		--gallery-caption-letter-spacing: 0.01em;
+		--gallery-caption-bg: transparent;
+		--gallery-caption-padding: 0;
+		--gallery-caption-radius: 0;
+		--gallery-caption-color: rgb(var(--color-diamond-white-rgb));
+
+		// The eyebrow reads like the family's: tracked satin-blue capitals.
+		--gallery-eyebrow-font: var(--font-ui);
+		--gallery-eyebrow-size: 0.875rem;
+		--gallery-eyebrow-weight: 600;
+		--gallery-eyebrow-tracking: 0.26em;
+		--gallery-eyebrow-transform: uppercase;
+		--gallery-eyebrow-color: var(--family-accent);
+
+		// The opening night portrait carries the larger caption, raised above the framed pair.
+		.gallery-grid__item[data-gallery-index='0'] {
+			--gallery-overlay-padding: 1.5rem 1.5rem 3.75rem;
+			--gallery-caption-size: 1.375rem;
+		}
 	}
 
 	// Hero: Camila's portrait stays full-bleed. A night veil gathers at the foot of the photograph
@@ -214,21 +355,15 @@
 				rgb(var(--color-liquid-silver-rgb) / 55%) 0 0.8px,
 				transparent 1.6px
 			);
-		--hero-veil:
-			linear-gradient(
-				180deg,
-				rgb(var(--color-deep-blue-graphite-rgb) / 30%) 0%,
-				transparent 22%,
-				transparent 40%,
-				rgb(var(--color-deep-blue-graphite-rgb) / 55%) 62%,
-				rgb(var(--color-deep-blue-graphite-rgb) / 92%) 86%,
-				var(--color-deep-blue-graphite) 100%
-			),
-			radial-gradient(
-				ellipse 90% 40% at 50% 100%,
-				rgb(var(--color-satin-blue-rgb) / 14%) 0%,
-				transparent 70%
-			);
+		--hero-veil: linear-gradient(
+			180deg,
+			rgb(var(--color-deep-blue-graphite-rgb) / 30%) 0%,
+			transparent 22%,
+			transparent 40%,
+			rgb(var(--color-deep-blue-graphite-rgb) / 55%) 62%,
+			rgb(var(--color-deep-blue-graphite-rgb) / 92%) 86%,
+			var(--color-deep-blue-graphite) 100%
+		);
 		--hero-section-background: var(--color-deep-blue-graphite);
 
 		// One reading edge at every width: the identity block hangs from the left, the
@@ -261,12 +396,28 @@
 		--hero-details-rule: 1px solid rgb(var(--color-liquid-silver-rgb) / 48%);
 		--hero-details-align-mobile: flex-start;
 		--hero-details-text-align-mobile: left;
-		--hero-meta-font-size: clamp(0.68rem, 1.1vw, 0.9rem);
+		--hero-meta-font-size: clamp(0.8125rem, 1.1vw, 0.9rem);
 		--hero-date-font-size: clamp(0.85rem, 1.6vw, 1.2rem);
 		--hero-scroll-indicator-color: rgb(var(--color-diamond-white-rgb) / 72%);
 		--hero-scroll-left-mobile: auto;
 		--hero-scroll-right-mobile: 1rem;
 		--hero-scroll-bottom-mobile: 1.5rem;
+		--hero-scroll-text-size: 0.8125rem;
+
+		// On phones the cue leaves the date column: one centred horizontal line at the foot.
+		@media (width < 576px) {
+			--hero-scroll-left: 0;
+			--hero-scroll-right: 0;
+			--hero-scroll-bottom: 1.25rem;
+			--hero-scroll-left-mobile: 0;
+			--hero-scroll-right-mobile: 0;
+			--hero-scroll-bottom-mobile: 1.25rem;
+			--hero-scroll-width: auto;
+			--hero-scroll-justify: center;
+			--hero-scroll-text-writing-mode: horizontal-tb;
+			--hero-scroll-text-tracking: 0.24em;
+			--hero-scroll-constellation-display: none;
+		}
 
 		@media (width >= 992px) {
 			--hero-content-justify: start;
@@ -357,17 +508,18 @@
 			'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
 		--countdown-clock-value-size: clamp(2.4rem, 8vw, 3.4rem);
 		--countdown-clock-value-color: var(--color-diamond-white);
-		--countdown-clock-label-size: 0.6rem;
+		--countdown-clock-label-size: 0.8125rem;
 		--countdown-clock-label-color: var(--color-satin-blue);
 		--countdown-label-color: var(--color-satin-blue);
 		--countdown-clock-date-margin: 1.5rem;
 		--countdown-clock-footer-color: rgb(var(--color-liquid-silver-rgb) / 82%);
 	}
 
-	// Cadence: countdown -> family (bridge: the ivory page of the family turns down over the night);
-	// gallery -> gifts (bridge: the night page rises back over the gallery, folded on the other
-	// side); gifts -> pass (climax: the pass rises over the gifts like a ticket laid on the table).
-	// Every other boundary is a clean cut.
+	// Cadence: hero -> quote -> countdown run as one night with no seam. countdown -> family
+	// (bridge: a small, flat fold of the ivory page over the night); family -> interlude and
+	// dress code -> itinerary blend softly; interlude -> location and itinerary -> gallery open
+	// with a shallow arch; gallery -> gifts (the night page rises back, folded on the other side);
+	// gifts -> pass (climax: the pass rises over the gifts like a ticket laid on the table).
 	.invitation-section-wrapper[data-section-kind='family'][data-intersection='folio'] {
 		--intersection-surface-fill: var(--family-bg);
 		--intersection-folio-back: color-mix(
@@ -380,8 +532,11 @@
 			var(--color-cool-ivory) 45%,
 			var(--color-liquid-silver)
 		);
-		--intersection-folio-shadow: -0.35rem 0.45rem 0.6rem rgb(0 0 0 / 30%);
-		--intersection-folio-lift: 38deg;
+		--intersection-folio-ink: rgb(var(--color-liquid-silver-rgb) / 45%);
+		--intersection-folio-shadow: -0.1rem 0.12rem 0.2rem rgb(0 0 0 / 14%);
+		--intersection-folio-lift: 0deg;
+		--intersection-folio-rise: clamp(1.25rem, 4vw, 2.25rem);
+		--intersection-folio-fold: clamp(1.25rem, 4vw, 2rem);
 		--intersection-z: 1;
 	}
 
@@ -395,25 +550,76 @@
 		);
 		--intersection-folio-back-shade: var(--color-deep-blue-graphite);
 		--intersection-folio-ink: rgb(var(--color-liquid-silver-rgb) / 55%);
-		--intersection-folio-shadow: 0.35rem 0.45rem 0.6rem rgb(0 0 0 / 28%);
-		--intersection-folio-lift: 38deg;
+		--intersection-folio-shadow: 0.15rem 0.2rem 0.25rem rgb(0 0 0 / 22%);
+		--intersection-folio-lift: 0deg;
 		--intersection-z: 1;
 	}
 
+	// The night pause: the family page melts into the top of the photograph, and the location
+	// rises out of it under a silver-rimmed dome.
+	.invitation-section-wrapper[data-section-kind='interlude'][data-intersection='atmospheric-blend'] {
+		--intersection-depth: clamp(5rem, 22vw, 9rem);
+		--intersection-blend-layer: 2;
+		--intersection-blend: linear-gradient(
+			180deg,
+			var(--family-bg) 0%,
+			color-mix(in srgb, var(--family-bg) 55%, transparent) 38%,
+			transparent 100%
+		);
+	}
+
+	.invitation-section-wrapper[data-section-kind='location'][data-intersection='arch'],
+	.invitation-section-wrapper[data-section-kind='gallery'][data-intersection='arch'] {
+		--intersection-arch-height: clamp(2rem, 9vw, 3.25rem);
+		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V21C20 21 34 11 50 11C66 11 80 21 100 21V24Z'/%3E%3C/svg%3E");
+		--intersection-arch-ink: rgb(var(--color-liquid-silver-rgb) / 85%);
+		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.5' vector-effect='non-scaling-stroke' d='M0 21C20 21 34 11 50 11C66 11 80 21 100 21'/%3E%3C/svg%3E");
+		--intersection-z: 2;
+	}
+
+	.invitation-section-wrapper[data-section-kind='location'][data-intersection='arch'] {
+		--intersection-surface: var(--color-pearl-gray);
+	}
+
+	.invitation-section-wrapper[data-section-kind='gallery'][data-intersection='arch'] {
+		--intersection-surface: var(--color-cool-ivory);
+	}
+
+	// The dress notes fade into the program paper instead of ending on a seam.
+	.invitation-section-wrapper[data-section-kind='itinerary'][data-intersection='atmospheric-blend'] {
+		--intersection-depth: clamp(4rem, 16vw, 6rem);
+		--intersection-blend-layer: 2;
+		--intersection-blend: linear-gradient(
+			180deg,
+			rgb(var(--color-pearl-gray-rgb) / 90%) 0%,
+			transparent 100%
+		);
+	}
+
+	// The gifts folio stays sticky under the pass; later sections must paint over it, or its title
+	// shows through the RSVP.
+	// The reply climbs over the pinned pass and the thank-you over both, each on its own layer.
+	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		--section-wrapper-position: relative;
+		--section-wrapper-z: 2;
+	}
+
+	.invitation-section-wrapper[data-section-kind='thankYou'] {
+		--section-wrapper-position: relative;
+		--section-wrapper-z: 3;
+	}
+
 	.invitation-section-wrapper[data-section-kind='personalized-access'][data-intersection='stack'] {
-		// A moonlit sheet: lit from its top edge, fading into the night, with a silver rim.
-		--intersection-stack-surface:
-			radial-gradient(
-				ellipse 70% 12rem at 50% 0%,
-				rgb(var(--color-satin-blue-rgb) / 18%) 0%,
-				transparent 100%
-			),
-			var(--color-deep-blue-graphite);
-		--intersection-stack-radius: 2.25rem;
+		// The pass's night under a champagne hairline; it dims, unscaled, as the reply covers it.
+		--intersection-stack-surface: var(--demo-celestial-night-scene);
+		--intersection-stack-radius: 0;
 		--intersection-stack-edge: 0;
 		--intersection-stack-shadow:
-			inset 0 1px 0 rgb(var(--color-liquid-silver-rgb) / 42%),
+			inset 0 1px 0 rgb(var(--demo-celestial-champagne-rgb) / 40%),
 			0 -2rem 3.5rem -0.75rem rgb(0 0 0 / 60%);
+		--intersection-stack-recede-scale: 1;
+		--intersection-stack-recede-dim: 0.5;
+		--intersection-stack-recede-fade: 70%;
 		--pa-section-padding: clamp(2.5rem, 6vw, 3.75rem) clamp(1.25rem, 4vw, 2.5rem);
 	}
 
@@ -442,6 +648,30 @@
 		);
 		--celestial-letter-ink: rgb(var(--color-liquid-silver-rgb) / 70%);
 		--celestial-letter-card: var(--color-pearl-gray);
+
+		// The sky emblem: XV drawn in stars under a pole star whose beam crosses them, with two orbits.
+		--celestial-letter-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3E%40media (prefers-reduced-motion:no-preference){.p{transform-box:view-box;transform-origin:50px 13px;animation:p 5s ease-in-out infinite}.g{transform-box:fill-box;transform-origin:center;animation:g 5s ease-in-out infinite}.s{opacity:0;transform-box:fill-box;transform-origin:center;animation:s 4.8s ease-in-out infinite}.s2{animation-delay:1.2s}.s3{animation-delay:2.4s}.s4{animation-delay:3.6s}.x{transform-box:fill-box;transform-origin:center;animation:x 2.6s ease-in-out 3.4s both}.x2{animation-delay:3.9s}.x3{animation-delay:4.4s}.b{transform-box:view-box;transform-origin:50px 13px;animation:b 1.8s cubic-bezier(.3,0,.2,1) .3s both}.o{stroke-dasharray:1 1;animation:o 2s cubic-bezier(.45,0,.2,1) .6s both}.o2{animation:f 1.4s ease-out 1.8s both}}%40keyframes b{0%{opacity:0;transform:scale(.05)}35%{opacity:.9}}%40keyframes o{0%{stroke-dashoffset:1;opacity:.4}}%40keyframes f{0%{opacity:0}}%40keyframes p{0%,100%{transform:scale(1) rotate(0)}12%{transform:scale(1.18) rotate(10deg)}30%{transform:scale(.94) rotate(4deg)}}%40keyframes g{0%,100%{opacity:.6;transform:scale(1)}12%{opacity:.9;transform:scale(1.15)}}%40keyframes s{0%,100%{opacity:0;transform:scale(.3) rotate(0)}10%{opacity:1;transform:scale(1) rotate(20deg)}24%{opacity:0;transform:scale(.4) rotate(40deg)}}%40keyframes x{40%{opacity:.85;transform:scale(1.7)}100%{opacity:.5;transform:scale(1.15)}}%3C/style%3E%3Cdefs%3E%3CradialGradient id='eh'%3E%3Cstop offset='0' stop-color='%23eef4ff'/%3E%3Cstop offset='.35' stop-color='%23dfe8f7' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23dfe8f7' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='eb' gradientUnits='userSpaceOnUse' x1='50' y1='13' x2='4' y2='26'%3E%3Cstop offset='0' stop-color='%23cfd9ea' stop-opacity='0.75'/%3E%3Cstop offset='1' stop-color='%23cfd9ea' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='eo' gradientUnits='userSpaceOnUse' x1='20' y1='0' x2='62' y2='0'%3E%3Cstop offset='0' stop-color='%23cfd9ea' stop-opacity='0'/%3E%3Cstop offset='0.6' stop-color='%23cfd9ea' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%23cfd9ea' stop-opacity='0.15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath class='b' d='M50 13 4 25.5 4 27Z' fill='url(%23eb)' opacity='.55'/%3E%3Cpath class='o' pathLength='1' d='M24 60C40 60 55 52 61 38' fill='none' stroke='url(%23eo)' stroke-width='.75'/%3E%3Cpath class='o2' d='M33 63C47 62 58 56 63 47' fill='none' stroke='url(%23eo)' stroke-width='.5' stroke-dasharray='.7 1.7'/%3E%3Ccircle cx='55' cy='51.5' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='55' cy='51.5' r='0.8' fill='%23fff'/%3E%3Cpolyline points='6,31 12,40 18,49' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='18,31 12,40 6,49' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='23,31 29.5,50 36,31' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle class='x' cx='6' cy='31' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='6' cy='31' r='1.05' fill='%23fff'/%3E%3Ccircle cx='18' cy='31' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='18' cy='31' r='0.8' fill='%23fff'/%3E%3Ccircle cx='6' cy='49' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='6' cy='49' r='0.8' fill='%23fff'/%3E%3Ccircle cx='18' cy='49' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='18' cy='49' r='1.05' fill='%23fff'/%3E%3Ccircle class='x x2' cx='12' cy='40' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='12' cy='40' r='1.05' fill='%23fff'/%3E%3Ccircle cx='23' cy='31' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='23' cy='31' r='0.8' fill='%23fff'/%3E%3Ccircle class='x x3' cx='36' cy='31' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='36' cy='31' r='1.05' fill='%23fff'/%3E%3Ccircle cx='29.5' cy='50' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='29.5' cy='50' r='1.05' fill='%23fff'/%3E%3Ccircle class='g' cx='50' cy='13' r='10.5' fill='url(%23eh)' opacity='0.6'/%3E%3Cg class='p'%3E%3Cpath fill='%23fff' d='M50 1L50.55 12.45L62 13L50.55 13.55L50 25L49.45 13.55L38 13L49.45 12.45Z'/%3E%3Cpath fill='%23fff' opacity='0.65' transform='rotate(45 50 13)' d='M50 7.6L50.35 12.65L55.4 13L50.35 13.35L50 18.4L49.65 13.35L44.6 13L49.65 12.65Z'/%3E%3C/g%3E%3Ccircle cx='50' cy='13' r='1.7' fill='%23fff'/%3E%3Ccircle cx='30' cy='6' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='61' cy='28' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='42' cy='42' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='15' cy='15' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Cpath class='s ' fill='%23fff' d='M30 3.4L30.3 5.7L32.6 6L30.3 6.3L30 8.6L29.7 6.3L27.4 6L29.7 5.7Z'/%3E%3Cpath class='s s2' fill='%23fff' d='M61 25.4L61.3 27.7L63.6 28L61.3 28.3L61 30.6L60.7 28.3L58.4 28L60.7 27.7Z'/%3E%3Cpath class='s s3' fill='%23fff' d='M15 12.4L15.3 14.7L17.6 15L15.3 15.3L15 17.6L14.7 15.3L12.4 15L14.7 14.7Z'/%3E%3Cpath class='s s4' fill='%23fff' d='M42 39.4L42.3 41.7L44.6 42L42.3 42.3L42 44.6L41.7 42.3L39.4 42L41.7 41.7Z'/%3E%3C/svg%3E");
+		--celestial-letter-moon-size: 4.2rem;
+
+		// The letter is a folded sheet: a cover a shade lighter than the envelope, addressed to the
+		// guest, that opens once it has left the envelope. The emblem stays on the envelope.
+		--celestial-letter-card-display: none;
+		--celestial-letter-fold-display: block;
+		--celestial-letter-hold: 4000ms;
+		--celestial-letter-fold-accent: color-mix(
+			in srgb,
+			var(--color-deep-blue-graphite) 54%,
+			var(--color-satin-blue)
+		);
+
+		// A muted gold for the margin rule, its stars and the small labels inside the letter.
+		--celestial-letter-fold-mark: rgb(168 144 92);
+		--celestial-letter-fold-cover: linear-gradient(
+			150deg,
+			color-mix(in srgb, var(--color-deep-blue-graphite) 54%, var(--color-satin-blue)) 0%,
+			color-mix(in srgb, var(--color-deep-blue-graphite) 60%, var(--color-satin-blue)) 55%,
+			color-mix(in srgb, var(--color-deep-blue-graphite) 66%, var(--color-satin-blue)) 100%
+		);
 		--env-font-display: 'Pinyon Script', var(--font-calligraphy), cursive;
 		--reveal-card-font-display: 'Pinyon Script', var(--font-calligraphy), cursive;
 		--env-seal-accent: var(--color-liquid-silver);
@@ -457,27 +687,77 @@
 		--env-shadow-seal:
 			0 0 0 1px rgb(var(--color-diamond-white-rgb) / 35%),
 			0 0 1.5rem rgb(var(--color-diamond-white-rgb) / 35%), 0 0.5rem 1rem rgb(0 0 0 / 45%);
+
+		// The name's resting ink and glow, which the gold gleam returns to.
+		.envelope-name {
+			--demo-celestial-name-ink: var(
+				--env-name-color,
+				color-mix(in srgb, var(--env-text-primary) 82%, var(--env-text-secondary))
+			);
+			--demo-celestial-name-glow: color-mix(in srgb, var(--cl-card-accent) 40%, transparent);
+		}
 	}
 
-	// Location: a route of the night, the two venues joined by one silver line with a star each,
+	// Location: a route of the night, the two venues joined by one gold thread with a star each,
 	// the hour set large in serif and the guest notes as light notes with a sky-blue swatch.
 	.event-location {
 		--location-star-ink: var(--color-deep-blue-graphite);
 		--location-star-muted: var(--color-soft-graphite);
-		--location-star-line: rgb(var(--color-liquid-silver-rgb) / 85%);
-		--location-star-mark: var(--color-deep-blue-graphite);
+		--location-star-line: color-mix(in srgb, var(--demo-celestial-gold) 38%, transparent);
+		--location-star-mark: var(--demo-celestial-gold);
 		--location-star-glow: rgb(var(--color-satin-blue-rgb) / 90%);
 		--location-star-display-font:
 			'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
-		--location-star-photo-radius: 1.25rem;
-		--location-star-button-bg: var(--color-deep-blue-graphite);
-		--location-star-button-color: var(--color-diamond-white);
+		--location-star-photo-radius: 7rem 0 0 0;
+		--location-star-button-bg: transparent;
+		--location-star-button-color: var(--color-deep-blue-graphite);
+		--location-star-button-border: 1px solid rgb(var(--color-deep-blue-graphite-rgb) / 70%);
 		--location-star-swatch: var(--color-satin-blue);
+
+		// The reserved swatch: satin under a diagonal sheen, lit from the top of its arch, holding a
+		// gown sketch in layered pearl (veiled skirt, fuller bodice, sash, folds and two sparkles).
+		--demo-celestial-satin:
+			linear-gradient(
+				115deg,
+				transparent 30%,
+				rgb(var(--color-diamond-white-rgb) / 34%) 46%,
+				transparent 62%
+			),
+			radial-gradient(
+				90% 60% at 50% 0%,
+				color-mix(in srgb, var(--color-satin-blue) 72%, white),
+				transparent 70%
+			),
+			linear-gradient(
+				175deg,
+				var(--color-satin-blue) 0%,
+				color-mix(in srgb, var(--color-satin-blue) 62%, var(--color-deep-blue-graphite))
+					100%
+			);
+		--demo-celestial-satin-shadow:
+			inset 0 -0.75rem 1.25rem -0.75rem rgb(var(--color-deep-blue-graphite-rgb) / 45%),
+			0 0.5rem 1rem -0.5rem rgb(var(--color-deep-blue-graphite-rgb) / 35%);
+		--demo-celestial-gown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60' fill='white' stroke='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.4 20C13 30 7 44 3 56Q20 59.5 37 56C33 44 27 30 23.6 20Q20 21.4 16.4 20Z' fill-opacity='.24' stroke-width='.75'/%3E%3Cpath d='M15 9Q17.5 7.4 20 9.6Q22.5 7.4 25 9L23.6 20Q20 21.4 16.4 20Z' fill-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M16.4 20Q20 22.6 23.6 20' fill='none' stroke-width='1.1'/%3E%3Cpath d='M19 22C18 33 15.5 45 12 57.4M21 22C22.5 33 25.5 45 28.6 57.4M17.2 21.6C13.8 33 9.8 45 7.6 56.6M22.8 21.6C26.2 33 30.2 45 32.4 56.6' fill='none' stroke-width='.35' stroke-opacity='.6'/%3E%3Ccircle cx='14' cy='38' r='.45'/%3E%3Ccircle cx='24.5' cy='33' r='.4'/%3E%3Ccircle cx='20' cy='46' r='.45'/%3E%3Ccircle cx='28' cy='48' r='.35'/%3E%3Ccircle cx='10.5' cy='50' r='.35'/%3E%3Cpath d='M33 4L33.7 6.3L36 7L33.7 7.7L33 10L32.3 7.7L30 7L32.3 6.3Z' stroke='none'/%3E%3Cpath d='M7 14L7.4 15.1L8.5 15.5L7.4 15.9L7 17L6.6 15.9L5.5 15.5L6.6 15.1Z' stroke='none' fill-opacity='.7'/%3E%3C/svg%3E");
 
 		// The dress notes close the location chapter in their own section, so their ground holds
 		// the end tone of the preset gradient instead of restarting it and its corner glow.
 		&.event-location--dress-code {
 			--location-bg: rgb(var(--color-pearl-gray-rgb) / 54%);
+
+			// The inspiration dialog opens like the night itself: deep blue, pearl ink and gold accents.
+			--location-reference-bg: rgb(var(--color-deep-blue-graphite-rgb));
+			--location-reference-ink: rgb(var(--color-diamond-white-rgb));
+			--location-reference-border: rgb(var(--color-diamond-white-rgb) / 14%);
+			--location-reference-backdrop: rgb(var(--color-deep-blue-graphite-rgb) / 82%);
+			--location-reference-accent: var(--demo-celestial-gold);
+			--location-reference-rule: rgb(var(--color-diamond-white-rgb) / 16%);
+			--location-reference-arrow-bg: rgb(var(--color-deep-blue-graphite-rgb) / 70%);
+			--location-reference-arrow-ink: rgb(var(--color-diamond-white-rgb));
+			--location-reference-caption-accent: color-mix(
+				in srgb,
+				var(--demo-celestial-gold) 60%,
+				rgb(var(--color-diamond-white-rgb))
+			);
 		}
 	}
 
@@ -523,7 +803,19 @@
 	);
 
 	.personalized-access {
-		--pa-section-bg: transparent;
+		--pa-section-bg: rgb(8 14 28);
+
+		// The pass trades its silver frame and perforation for the reply's champagne hairline.
+		.kp[data-keepsake-style='celestial'] {
+			--kp-frame-line: calc(1.5 * var(--kp-u)) solid
+				rgb(var(--demo-celestial-champagne-rgb) / 34%);
+			--kp-perf: rgb(var(--demo-celestial-champagne-rgb) / 42%);
+			--kp-accent: var(--demo-celestial-champagne);
+			--kp-pase-color: rgb(var(--demo-celestial-champagne-rgb) / 92%);
+		}
+
+		// The preset's ivory wash faded the navy sheet into gray; the stack surface paints the night.
+		--pa-section-background: transparent;
 		--pa-card-bg-image: linear-gradient(
 			165deg,
 			var(--color-diamond-white) 0%,
@@ -568,31 +860,77 @@
 	}
 
 	.rsvp-section {
-		--rsvp-shell-background: var(--color-surface-dark);
+		// The reply card sits on the pass's own night so the two read as one keepsake.
+		--rsvp-shell-background: var(--demo-celestial-night-scene);
 		--rsvp-section-min-height: auto;
-		--rsvp-shell-padding-block: 1rem;
+		--rsvp-shell-padding-block: clamp(3rem, 7vw, 4.5rem);
 	}
 
 	.rsvp {
-		--rsvp-subcopy-color: var(--color-text-on-dark);
-		--rsvp-demo-footer-color: var(--color-text-on-dark);
-		--rsvp-radio-selected-bg: var(--color-satin-blue);
-		--rsvp-section-background: var(--color-surface-dark);
+		// Reply card: the pass's night paper, champagne frame, Cinzel small caps and gold action.
+		--color-text-primary: var(--color-text-on-dark);
+		--color-text-secondary: rgb(var(--color-diamond-white-rgb) / 72%);
+		--font-label: 'Cinzel Variable', cinzel, georgia, serif;
+		--demo-celestial-reply-gold: linear-gradient(
+			165deg,
+			rgb(246 226 168),
+			rgb(196 156 78) 45%,
+			rgb(240 214 148) 70%,
+			rgb(150 114 48)
+		);
+		--rsvp-subcopy-color: rgb(var(--color-diamond-white-rgb) / 80%);
+		--rsvp-demo-footer-color: rgb(var(--color-diamond-white-rgb) / 72%);
+		--rsvp-radio-selected-bg: rgb(var(--demo-celestial-champagne-rgb) / 12%);
+		--rsvp-section-background: radial-gradient(
+			ellipse at 50% 14%,
+			rgb(34 55 94),
+			rgb(11 20 38) 60%,
+			rgb(7 13 25)
+		);
 		--rsvp-section-color: var(--color-text-on-dark);
-		--rsvp-section-border: 0;
-		--rsvp-label-color: var(--color-text-on-dark);
-		--rsvp-placeholder-color: var(--color-text-primary);
+		--rsvp-section-border: 1px solid rgb(var(--demo-celestial-champagne-rgb) / 34%);
+		--rsvp-label-color: rgb(var(--color-liquid-silver-rgb) / 95%);
+		--rsvp-placeholder-color: rgb(var(--color-liquid-silver-rgb) / 60%);
+		--rsvp-field-bg: rgb(var(--color-diamond-white-rgb) / 4%);
+		--rsvp-field-bg-focus: rgb(var(--color-diamond-white-rgb) / 8%);
+		--rsvp-field-border: rgb(var(--color-liquid-silver-rgb) / 40%);
 
-		// Attendance choices read as silver-ruled rows on the night; the chosen one fills satin blue.
+		// Attendance choices read as champagne-ruled rows on the night; the chosen one takes the gold.
 		--rsvp-radio-bg: rgb(var(--color-diamond-white-rgb) / 5%);
 		--rsvp-radio-bg-hover: rgb(var(--color-satin-blue-rgb) / 12%);
-		--rsvp-radio-border: rgb(var(--color-liquid-silver-rgb) / 45%);
-		--rsvp-radio-selected-border: var(--color-satin-blue);
+		--rsvp-radio-border: rgb(var(--demo-celestial-champagne-rgb) / 32%);
+		--rsvp-radio-selected-border: var(--demo-celestial-champagne);
 		--rsvp-radio-label-color: var(--color-text-on-dark);
 		--rsvp-radio-label-color-selected: var(--color-text-primary);
 		--rsvp-card-shadow: none;
 		--rsvp-title-color: var(--color-text-on-dark);
 		--rsvp-skin-title-color: var(--color-text-on-dark);
+
+		// Small print stays at the 13 px floor.
+		--rsvp-eyebrow-size: 0.8125rem;
+		--rsvp-legend-size: 0.8125rem;
+		--rsvp-demo-footer-size: 0.8125rem;
+
+		// Headings take the pass's Cinzel; the answer options keep the legible UI face.
+		:is(label):not(.rsvp__radio-card),
+		legend,
+		.rsvp__locked-eyebrow {
+			--font-body: var(--font-label);
+		}
+
+		.rsvp__eyebrow {
+			--color-action-accent: var(--demo-celestial-champagne);
+		}
+
+		.rsvp__subcopy {
+			--font-body: var(--font-display);
+		}
+
+		// The preset's white top-light reads as a glare on night fields; it becomes a navy sink.
+		input,
+		textarea {
+			--color-diamond-white-rgb: var(--color-deep-blue-graphite-rgb);
+		}
 	}
 
 	.thank-you-section {

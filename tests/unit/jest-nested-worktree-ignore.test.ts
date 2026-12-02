@@ -17,7 +17,14 @@ type JestConfigShape = {
 	watchPathIgnorePatterns?: string[];
 };
 
-const jestConfig = requireConfig(path.join(root, 'jest.config.cjs')) as JestConfigShape;
+const rootConfig = requireConfig(path.join(root, 'jest.config.cjs')) as JestConfigShape & {
+	projects: Array<JestConfigShape & { displayName: string }>;
+};
+// Collection and module ignores live in each project; every project shares the same lists.
+const jestConfig: JestConfigShape = {
+	...rootConfig,
+	...rootConfig.projects.find((project) => project.displayName === 'node'),
+};
 
 const integrationRoot = '/repo/celebra-me';
 const nestedCopies = [

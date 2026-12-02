@@ -96,6 +96,9 @@
 	}
 
 	.invitation-hero__title {
+		// The title paints with `currentcolor` (`--hero-heading-fill`). A profile whose page heading ink
+		// is dark sets `--hero-arch-title-color` so the name stays legible on the night sky.
+		color: var(--hero-arch-title-color, inherit);
 		font-size: var(--hero-arch-heading-size);
 		font-style: normal;
 		line-height: 0.92;

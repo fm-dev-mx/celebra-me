@@ -212,7 +212,7 @@
 
 	&__eyebrow {
 		font-family: var(--font-label);
-		font-size: 0.7rem;
+		font-size: var(--rsvp-eyebrow-size, 0.7rem);
 		font-weight: 500;
 		letter-spacing: var(--rsvp-eyebrow-tracking, 0.3em);
 		text-transform: uppercase;
@@ -965,7 +965,7 @@
 		margin-top: 1rem;
 		text-align: center;
 		font-family: var(--font-body, serif);
-		font-size: 0.72rem;
+		font-size: var(--rsvp-demo-footer-size, 0.72rem);
 		letter-spacing: 0.1em;
 		color: var(--rsvp-demo-footer-color, rgb(var(--color-text-on-dark-rgb) / 40%));
 	}
