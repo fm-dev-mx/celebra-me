@@ -714,8 +714,6 @@ async function cmdRunRsvpDbContracts(): Promise<void> {
 			'exec',
 			'jest',
 			'--runInBand',
-			'--config',
-			'jest.rsvp-db-contracts.config.cjs',
 			'tests/db/public-guest-rsvp-db-boundary.test.ts',
 			'tests/db/public-rsvp-http-wiring-db.test.ts',
 			'tests/db/dashboard-guest-soft-delete-db.test.ts',
@@ -725,6 +723,7 @@ async function cmdRunRsvpDbContracts(): Promise<void> {
 			throwOnError: false,
 			env: {
 				...process.env,
+				CELEBRA_DB_CONTRACT_SUITE: 'rsvp',
 				CELEBRA_RSVP_DB_CONTRACTS: '1',
 				SUPABASE_URL: disposableApi,
 				PUBLIC_SUPABASE_URL: disposableApi,
@@ -764,8 +763,6 @@ function cmdRunManagedDbContracts(): void {
 			'exec',
 			'jest',
 			'--runInBand',
-			'--config',
-			'jest.managed-db-contracts.config.cjs',
 			'tests/provision/identity-rekey-disposable-integration.test.ts',
 			'tests/provision/superseded-republish-disposable-integration.test.ts',
 		],
@@ -773,6 +770,7 @@ function cmdRunManagedDbContracts(): void {
 			throwOnError: false,
 			env: {
 				...process.env,
+				CELEBRA_DB_CONTRACT_SUITE: 'managed',
 				CELEBRA_MANAGED_DB_CONTRACTS: '1',
 			},
 		},
