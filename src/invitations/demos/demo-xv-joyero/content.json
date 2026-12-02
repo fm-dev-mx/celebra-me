@@ -263,11 +263,12 @@
             {
                 "type": "custom",
                 "venueEvent": "Hospedaje sugerido",
-                "venueName": "Hotel Casona de Cantera",
+                "venueName": "Hotel Casa del Relicario",
                 "address": "Centro Histórico, Morelia",
+                "image": "venueHotel",
                 "date": "16 de octubre de 2027",
                 "time": "",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel+Casona+de+Cantera%2C+Morelia%2C+Michoac%C3%A1n",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Hist%C3%B3rico%2C+Morelia%2C+Michoac%C3%A1n",
                 "isVisible": true
             }
         ]

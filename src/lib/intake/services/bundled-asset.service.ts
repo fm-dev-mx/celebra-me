@@ -36,6 +36,7 @@ const KEY_LABELS: Record<string, string> = {
 	dressCodeGallery05: 'Referencia de vestimenta 6',
 	dressCodeGallery06: 'Referencia de vestimenta 7',
 	dressCodeGallery07: 'Referencia de vestimenta 8',
+	venueHotel: 'Hospedaje sugerido',
 	ogShare: 'Vista previa al compartir',
 };
 

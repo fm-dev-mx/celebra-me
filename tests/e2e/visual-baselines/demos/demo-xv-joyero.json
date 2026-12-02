@@ -11,8 +11,8 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
             "sha256": "d6a00c0500769a2ee4222e321afd00839a2173316087dd7b6be6f4a77d61dd07",
-            "contentHash": "cabd519a62e0e887717f7da5eff5efebd70744705f6d09a0763e06078445a091",
-            "assetHash": "e99be09bf82204c23c7d999443146d32056cb218bdbfe766421c539813ec7a8a",
+            "contentHash": "ce72cb26bbbf19d9fcc8e4236b70be4e4d293090d86533a76f1ff6af6e00ff96",
+            "assetHash": "36e5c345164455425b4700e035e573212d448f3755df1dea879c520e249841e0",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "jewelry-box",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
-            "sha256": "409d79f8bc112e1a79fb4c99b86ae2ad78a5b304421fd1f9a17fe5133bc79ce7",
-            "contentHash": "cabd519a62e0e887717f7da5eff5efebd70744705f6d09a0763e06078445a091",
-            "assetHash": "e99be09bf82204c23c7d999443146d32056cb218bdbfe766421c539813ec7a8a",
+            "sha256": "e53c5d95f9c477155c9b5aec6e23be9f471cf788986bc014d2e4a62dbfc61ea4",
+            "contentHash": "ce72cb26bbbf19d9fcc8e4236b70be4e4d293090d86533a76f1ff6af6e00ff96",
+            "assetHash": "36e5c345164455425b4700e035e573212d448f3755df1dea879c520e249841e0",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -37,8 +37,8 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
             "sha256": "d6a00c0500769a2ee4222e321afd00839a2173316087dd7b6be6f4a77d61dd07",
-            "contentHash": "cabd519a62e0e887717f7da5eff5efebd70744705f6d09a0763e06078445a091",
-            "assetHash": "e99be09bf82204c23c7d999443146d32056cb218bdbfe766421c539813ec7a8a",
+            "contentHash": "ce72cb26bbbf19d9fcc8e4236b70be4e4d293090d86533a76f1ff6af6e00ff96",
+            "assetHash": "36e5c345164455425b4700e035e573212d448f3755df1dea879c520e249841e0",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "jewelry-box",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
-            "sha256": "409d79f8bc112e1a79fb4c99b86ae2ad78a5b304421fd1f9a17fe5133bc79ce7",
-            "contentHash": "cabd519a62e0e887717f7da5eff5efebd70744705f6d09a0763e06078445a091",
-            "assetHash": "e99be09bf82204c23c7d999443146d32056cb218bdbfe766421c539813ec7a8a",
+            "sha256": "e53c5d95f9c477155c9b5aec6e23be9f471cf788986bc014d2e4a62dbfc61ea4",
+            "contentHash": "ce72cb26bbbf19d9fcc8e4236b70be4e4d293090d86533a76f1ff6af6e00ff96",
+            "assetHash": "36e5c345164455425b4700e035e573212d448f3755df1dea879c520e249841e0",
             "comparisonResult": "CANDIDATE"
         }
     ]
