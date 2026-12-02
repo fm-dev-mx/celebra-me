@@ -19,18 +19,90 @@ const nestedRepositoryCopyPatterns = [
 // CI runners are dedicated, so they keep Jest's default. `--maxWorkers` on the CLI still wins.
 const localMaxWorkers = process.env.CI ? {} : { maxWorkers: '50%' };
 
-module.exports = {
-	...localMaxWorkers,
+// Disposable DB contract suites are excluded from the hermetic run. The DB harness
+// (scripts/db/disposable-test-env.ts) selects one group with CELEBRA_DB_CONTRACT_SUITE=rsvp|managed,
+// which lifts that group's ignore entries.
+const dbContractSuites = {
+	rsvp: [
+		'/tests/db/public-guest-rsvp-db-boundary\\.test\\.ts$',
+		'/tests/db/public-rsvp-http-wiring-db\\.test\\.ts$',
+		'/tests/db/dashboard-guest-soft-delete-db\\.test\\.ts$',
+		'/tests/db/invitation-event-date-db\\.test\\.ts$',
+	],
+	managed: [
+		'/tests/provision/identity-rekey-disposable-integration\\.test\\.ts$',
+		'/tests/provision/superseded-republish-disposable-integration\\.test\\.ts$',
+	],
+};
+const activeDbContractSuite = process.env.CELEBRA_DB_CONTRACT_SUITE;
+if (activeDbContractSuite && !(activeDbContractSuite in dbContractSuites)) {
+	throw new Error(
+		`Unknown CELEBRA_DB_CONTRACT_SUITE "${activeDbContractSuite}" (expected: ${Object.keys(dbContractSuites).join(', ')})`,
+	);
+}
+const dbContractIgnorePatterns = Object.entries(dbContractSuites)
+	.filter(([suite]) => suite !== activeDbContractSuite)
+	.flatMap(([, patterns]) => patterns);
 
+// `.test.ts` suites that need a DOM; every `.test.tsx`, tests/components and tests/hooks suite is
+// also jsdom. All other suites run in the lighter `node` project.
+// Paths are relative to `tests/`, without the `.test.ts` suffix. Some entries are not DOM-driven
+// but depend on jsdom's Response/fetch behavior (dashboard.guests.export, draft-update.service,
+// verify-published-images).
+const jsdomTestTsSuites = [
+	'api/dashboard.guests.export',
+	'lib/client/auth/change-password-bridge',
+	'lib/client/auth/password-visibility',
+	'lib/client/logout-client',
+	'lib/dom/header-scroll',
+	'lib/dom/viewport',
+	'lib/rsvp-v2/mfa-setup',
+	'lib/tracking/meta-pixel',
+	'provision/verify-published-images',
+	'unit/animations',
+	'unit/api-client',
+	'unit/calendar/download-calendar-file',
+	'unit/countdown-timer-clock',
+	'unit/draft-update.service',
+	'unit/engagement/invitation-analytics',
+	'unit/footer-reveal',
+	'unit/ga4-forwarder',
+	'unit/ga4-integration',
+	'unit/gallery-commercial-slot',
+	'unit/gallery-microinteractions',
+	'unit/gallery-track-focus',
+	'unit/guest-presenter',
+	'unit/indication-html',
+	'unit/invitation-deferred-css-promotion',
+	'unit/memories/client-api',
+	'unit/memories/media-prep',
+	'unit/memories/upload-queue',
+	'unit/meta-phone-match-key',
+	'unit/motion-coordinator',
+	'unit/music-preload',
+	'unit/music-session',
+	'unit/quote-family-presentation',
+	'unit/reveal-scroll-hold',
+	'unit/scroll-scene',
+	'unit/section-visual-diff',
+	'unit/smooth-scroll',
+	'unit/tracking-client',
+	'unit/tracking-demo-conversion',
+	'unit/use-gated-location',
+];
+const jsdomTestMatch = [
+	'**/tests/**/*.test.tsx',
+	'**/tests/components/**/*.test.ts',
+	'**/tests/hooks/**/*.test.ts',
+	...jsdomTestTsSuites.map((suite) => `**/tests/${suite}.test.ts`),
+];
+
+const sharedProjectConfig = {
 	// ESM + TypeScript preset
 	preset: 'ts-jest/presets/default-esm',
-	testEnvironment: 'jsdom',
 
 	// Treat TS/TSX as ESM under Jest
 	extensionsToTreatAsEsm: ['.ts', '.tsx'],
-
-	// RTL + custom mocks
-	setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
 
 	transform: {
 		// Agent TypeScript consumers share this ESM helper with native Node guard CLIs.
@@ -88,8 +160,44 @@ module.exports = {
 		'^astro/loaders$': '<rootDir>/tests/mocks/astro-loaders.ts',
 	},
 
-	// Correct glob patterns (no regex syntax here)
-	testMatch: ['**/tests/**/*.test.ts', '**/tests/**/*.test.tsx'],
+	modulePathIgnorePatterns: nestedRepositoryCopyPatterns,
+
+	testPathIgnorePatterns: [
+		'/node_modules/',
+		'/dist/',
+		...nestedRepositoryCopyPatterns,
+		'/tests/e2e/',
+		...dbContractIgnorePatterns,
+	],
+};
+
+module.exports = {
+	...localMaxWorkers,
+
+	projects: [
+		{
+			...sharedProjectConfig,
+			displayName: 'node',
+			testEnvironment: 'node',
+			setupFilesAfterEnv: ['<rootDir>/tests/setup-node.ts'],
+			testMatch: ['**/tests/**/*.test.ts'],
+			// Everything the jsdom project owns is ignored here.
+			testPathIgnorePatterns: [
+				...sharedProjectConfig.testPathIgnorePatterns,
+				'/tests/components/',
+				'/tests/hooks/',
+				...jsdomTestTsSuites.map((suite) => `/tests/${suite}\\.test\\.ts$`),
+			],
+		},
+		{
+			...sharedProjectConfig,
+			displayName: 'jsdom',
+			testEnvironment: 'jsdom',
+			// RTL + browser mocks on top of the shared setup
+			setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
+			testMatch: jsdomTestMatch,
+		},
+	],
 
 	// Coverage is opt-in through `pnpm test --coverage`.
 	collectCoverageFrom: [
@@ -101,7 +209,6 @@ module.exports = {
 
 	coverageDirectory: '<rootDir>/coverage',
 	coverageReporters: ['text', 'lcov'],
-	modulePathIgnorePatterns: nestedRepositoryCopyPatterns,
 	watchPathIgnorePatterns: nestedRepositoryCopyPatterns,
 
 	...(strictRsvpCoverage
@@ -126,19 +233,4 @@ module.exports = {
 				},
 			}
 		: {}),
-
-	testPathIgnorePatterns: [
-		'/node_modules/',
-		'/dist/',
-		...nestedRepositoryCopyPatterns,
-		'/tests/e2e/',
-		// Disposable PostgreSQL/PostgREST contracts — run via `pnpm test:db:rsvp-contracts`.
-		'/tests/db/public-guest-rsvp-db-boundary\\.test\\.ts$',
-		'/tests/db/public-rsvp-http-wiring-db\\.test\\.ts$',
-		'/tests/db/dashboard-guest-soft-delete-db\\.test\\.ts$',
-		'/tests/db/invitation-event-date-db\\.test\\.ts$',
-		// Disposable managed rekey contracts — run via `pnpm test:db:managed-contracts`.
-		'/tests/provision/identity-rekey-disposable-integration\\.test\\.ts$',
-		'/tests/provision/superseded-republish-disposable-integration\\.test\\.ts$',
-	],
 };
