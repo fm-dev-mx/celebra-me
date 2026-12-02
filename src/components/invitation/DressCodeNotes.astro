@@ -72,7 +72,7 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 		<div class="event-location__star-notes" data-reveal-item>
 			{indicationsHeading && <h2 class="event-location__star-notes-heading">{indicationsHeading}</h2>}
 			<ul class="event-location__star-notes-list">
-				{indications.map((indication) => {
+				{indications.map((indication, index) => {
 					const isReserved = indication.styleVariant === 'reserved';
 					return (
 						<li class:list={['event-location__star-note', { 'event-location__star-note--reserved': isReserved }]}>
@@ -80,6 +80,17 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 							<span class="event-location__star-note-copy">
 								{indication.title && <span class="event-location__star-note-title">{indication.title}</span>}
 								<span class="event-location__star-note-text" set:html={sanitizeIndicationHtml(indication.text)} />
+								{index === 0 && indicationsReference && (
+									<button
+										type="button"
+										class="event-location__reference-trigger"
+										aria-haspopup="dialog"
+										aria-controls="event-location-reference"
+										data-location-reference-open
+									>
+										{indicationsReference.label}
+									</button>
+								)}
 							</span>
 						</li>
 					);
@@ -163,7 +174,7 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 		</div>
 	)}
 
-	{indicationsReference && isIndicationsEnclosure && !isStarRoute && (
+	{indicationsReference && (isIndicationsEnclosure || isStarRoute) && (
 		<dialog
 			id="event-location-reference"
 			class:list={[

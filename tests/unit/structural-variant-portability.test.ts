@@ -360,7 +360,7 @@ describe('registry-driven canonical variant portability', () => {
 				),
 			),
 		);
-		expect(celestial.sections.gallery?.variant).toBe('feature-stack');
+		expect(celestial.sections.gallery?.variant).toBe('paired-feature-band');
 
 		const indexEvent = buildPortableJewelryBoxEvent({ galleryVariant: 'index-choreography' });
 		const index = adaptEvent(contentDocumentFromEntry(indexEvent));

@@ -178,12 +178,32 @@ describe('buildInvitationRenderPlan', () => {
 		const plan = buildInvitationRenderPlan(adaptEvent(contentDocumentFromEntry(event)));
 		const nonNeutral = plan.filter((item) => item.intersection.family !== 'neutral');
 
-		expect(nonNeutral).toHaveLength(3);
+		expect(nonNeutral).toHaveLength(7);
 		expect(nonNeutral).toEqual([
 			expect.objectContaining({
 				type: 'section',
 				section: 'family',
 				intersection: { family: 'folio', source: 'countdown' },
+			}),
+			expect.objectContaining({
+				type: 'interlude',
+				afterSection: 'family',
+				intersection: { family: 'atmospheric-blend', source: 'family' },
+			}),
+			expect.objectContaining({
+				type: 'section',
+				section: 'location',
+				intersection: { family: 'arch', source: 'interlude-after-family' },
+			}),
+			expect.objectContaining({
+				type: 'section',
+				section: 'itinerary',
+				intersection: { family: 'atmospheric-blend', source: 'dress-code' },
+			}),
+			expect.objectContaining({
+				type: 'section',
+				section: 'gallery',
+				intersection: { family: 'arch', source: 'itinerary' },
 			}),
 			expect.objectContaining({
 				type: 'section',

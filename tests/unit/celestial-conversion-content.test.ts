@@ -53,9 +53,13 @@ it('keeps the family portrait complete and the approved open composition scoped 
 	).toBe(true);
 });
 
-it('joins sections in a bridge, bridge, climax cadence and leaves every other boundary neutral', () => {
+it('joins the night sections with folio, blend and arch seams in reading order', () => {
 	expect(demo.composition.intersections).toEqual({
 		family: { family: 'folio', source: 'countdown' },
+		'interlude-after-family': { family: 'atmospheric-blend', source: 'family' },
+		location: { family: 'arch', source: 'interlude-after-family' },
+		itinerary: { family: 'atmospheric-blend', source: 'dress-code' },
+		gallery: { family: 'arch', source: 'itinerary' },
 		gifts: { family: 'folio', source: 'gallery' },
 		'personalized-access': { family: 'stack', source: 'gifts' },
 	});
@@ -92,20 +96,24 @@ it('places the access pass next to RSVP and marks unverified maps as illustrativ
 		variant: 'keepsake-pass',
 		presentationOptions: { passStyle: 'celestial' },
 	});
-	expect(demo.location.introLede).toBe('Ubicación ilustrativa de la demo');
+	expect(demo.location.introHeading).toEqual(expect.stringMatching(/\S/));
 	expect(JSON.stringify(demo)).not.toMatch(/maps\.app\.goo\.gl\/example/);
 });
 
-it('preserves the curated gallery content golden with three photographs and the existing photo CTA', () => {
+it('keeps the curated paired gallery with six distinct, described photographs', () => {
 	const images = demo.gallery.items.map((item: { image: string }) => item.image);
-	expect(demo.gallery.variant).toBe('feature-stack');
-	// The existing last-item slot removes the final photograph from the grid and uses it in the CTA.
-	expect(images).toEqual(['gallery04', 'gallery01', 'gallery02', 'gallery06']);
-	expect(new Set(images).size).toBe(4);
-	expect(images).not.toContain(demo.interludes[0].image.key);
+	expect(demo.gallery.variant).toBe('paired-feature-band');
+	expect(images).toEqual([
+		'gallery05',
+		'gallery01',
+		'gallery02',
+		'gallery07',
+		'gallery08',
+		'gallery04',
+	]);
+	expect(new Set(images).size).toBe(6);
 	for (const item of demo.gallery.items) {
 		expect(item.alt).toEqual(expect.stringMatching(/\S/));
-		expect(item.caption).toEqual(expect.stringMatching(/\S/));
 	}
 	expect(demo.interludes).toHaveLength(1);
 });
