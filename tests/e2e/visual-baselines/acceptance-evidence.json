@@ -1,33 +1,31 @@
 {
-    "referenceSha": "d42e3c9ff46c837409d0e1237aba848fb79617e4",
-    "acceptedAt": "2026-12-02T13:30:45.608Z",
+    "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
+    "acceptedAt": "2026-12-02T13:47:06.485Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "c02232ceb1d38bffa299215ebc3d6c9013907adf0853f5f5e72b6622a07f86ec",
-    "acceptedManifestSha256": "d3c0b6a28796883c7c2cfa45d25d13126e764385955e73986daf94369f002521",
+    "candidateManifestSha256": "eeb065dafea390ee0d673e5c740d44ce4db031873ca74c56c1847b3c1bc87780",
+    "acceptedManifestSha256": "961324fa48d9cc1a41d059e383f0ac94802b1498413b80c737c398abc9c18274",
     "reviewedPaths": [
         "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
         "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
             "status": "changed",
-            "sha256": "db70a59c0e99ad74768b2995db1c4e591aab78132b83914ac755c9f416846e81",
-            "previousSha256": "5c3517827acba6320fb48cd1a85324b21fef1944346c0587d51dd417f6cf71bb",
-            "differentPixels": 1429562,
-            "pixelRatio": 0.26283834717794274,
-            "heightDelta": -1448
+            "sha256": "f46f10d0c122bc0e371e487dc91c6b1c4380be7f9faf37c014cadd5a297bc792",
+            "previousSha256": "90523dfef7cfe011e37c24a65063e623ed46ebe44b3522de6250901d689be1f5",
+            "differentPixels": 6531,
+            "pixelRatio": 0.0013057429899535162
         },
         {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "status": "changed",
-            "sha256": "9d5ee908e208cff0da441e726008b1ed9dba91edb922e77143b6f3ca9259ce32",
-            "previousSha256": "40d155b79414cbf189a1b939e25cb162f1aedab0095a4ccbbd848dc739dd70e3",
-            "differentPixels": 2523854,
-            "pixelRatio": 0.13005909683057948,
-            "heightDelta": 149
+            "sha256": "2c6cb194775a98942a0cb0a9c3b38396a09843514daca0f6fe6cacf1ce276634",
+            "previousSha256": "c51ef0a6fadd082ffdc1e8581bfb2131d0f05a91a6a2ea65ffa329854ae8a500",
+            "differentPixels": 23753,
+            "pixelRatio": 0.0011813463359513635
         }
     ],
-    "renderNoise": 147,
+    "renderNoise": 150,
     "removed": []
 }

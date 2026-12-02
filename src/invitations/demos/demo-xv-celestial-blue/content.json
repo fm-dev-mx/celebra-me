@@ -279,6 +279,7 @@
         "message": "Gracias por compartir esta noche conmigo. Su amor y compañía hacen de mis XV años un recuerdo que atesoraré para siempre.",
         "closingName": "Camila Torres Rivas",
         "image": "thankYouPortrait",
+        "imageAspect": "portrait",
         "focalPoint": "50% 30%",
         "variant": "portrait-keepsake",
         "closingNameLeadWords": 1

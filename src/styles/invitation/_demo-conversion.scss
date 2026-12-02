@@ -19,6 +19,9 @@
 		height: 100%;
 		object-fit: cover;
 		object-position: var(--demo-conversion-photo-position, 50% 0%);
+
+		// Optional top fade so the photo rises out of the section above instead of starting on a line.
+		mask-image: var(--demo-conversion-photo-mask, none);
 	}
 
 	&::before {
