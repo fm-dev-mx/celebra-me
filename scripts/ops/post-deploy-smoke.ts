@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { resolveInvitationValidityWindow } from '../../src/lib/invitation/access/invitation-validity-window.ts';
 import {
 	OPERATIONAL_EVIDENCE_SCHEMA_VERSION,
 	assertOperationalEvidenceSafe,
@@ -9,8 +10,7 @@ import {
 	type OperationalAggregatePayloadValue,
 	type OperationalEvidenceV1,
 } from '../../src/lib/operations/operational-evidence.ts';
-import { listPublishedInvitationDefinitions } from '../provision/invitations/registry.ts';
-import { discoverDemoCases, visualPageRoute } from '../screenshot/visual-coverage-contract.ts';
+import { DEMO_INVITATIONS_DIR, listDemoInvitationFiles } from '../shared/demo-invitation-files.ts';
 
 export type PostDeployEnvironment = 'preview' | 'production';
 
@@ -104,6 +104,95 @@ export function isPreviewArchivedInvitation(eventType: string, slug?: string): b
 	return slug ? PREVIEW_ARCHIVED_INVITATIONS.has(`${eventType}:${slug}`) : false;
 }
 
+function stripSourceComments(source: string): string {
+	return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+}
+
+function readStringProperty(source: string, property: string): string | undefined {
+	const direct = source.match(new RegExp(`^\\s*${property}:\\s*'([^']+)'`, 'm'))?.[1];
+	if (direct) return direct;
+	const identifier = source.match(
+		new RegExp(`^\\s*${property}:\\s*([A-Z][A-Z0-9_]*)\\b`, 'm'),
+	)?.[1];
+	if (identifier) {
+		return source.match(new RegExp(`\\bconst\\s+${identifier}\\s*=\\s*'([^']+)'`))?.[1];
+	}
+	return undefined;
+}
+
+function listImportedPaths(filePath: string): string[] {
+	const source = readFileSync(filePath, 'utf8');
+	return [...source.matchAll(/import\s+[\s\S]*?\s+from\s+'([^']+)'/g)].map((match) =>
+		resolve(dirname(filePath), match[1]),
+	);
+}
+
+/**
+ * Reads published, non-expired invitation routes directly from the registry files without
+ * importing Zod-backed invitation schemas, so this script runs in native Node 24 with no
+ * `node_modules`.
+ */
+function listPublishedInvitationRoutes(now: Date): SmokePageRoute[] {
+	const registryPath = resolve(process.cwd(), 'scripts/provision/invitations/registry.ts');
+	const clientRegistryPath = resolve(
+		process.cwd(),
+		'scripts/provision/invitations/client-registry.generated.ts',
+	);
+	const definitionFiles = [
+		...listImportedPaths(registryPath).filter(
+			(filePath) =>
+				!filePath.endsWith('invitation-definition.ts') &&
+				!filePath.endsWith('client-registry.generated.ts'),
+		),
+		...listImportedPaths(clientRegistryPath).filter(
+			(filePath) => !filePath.endsWith('invitation-definition.ts'),
+		),
+	];
+
+	const routes: SmokePageRoute[] = [];
+	for (const filePath of definitionFiles) {
+		const source = stripSourceComments(readFileSync(filePath, 'utf8'));
+		const slug = readStringProperty(source, 'slug');
+		const eventType = readStringProperty(source, 'eventType');
+		const lifecycle = readStringProperty(source, 'lifecycle');
+		const localDateTime = readStringProperty(source, 'localDateTime');
+		const timeZone = readStringProperty(source, 'timeZone');
+		if (!slug || !eventType || !lifecycle) {
+			throw new Error(`Unable to read invitation metadata from ${filePath}.`);
+		}
+		if (lifecycle !== 'published') continue;
+		const eventDate = typeof localDateTime === 'string' ? localDateTime.slice(0, 10) : null;
+		if (resolveInvitationValidityWindow(eventDate, timeZone ?? '', now).expired) continue;
+		routes.push({ kind: 'invitation', eventType, slug });
+	}
+	return routes;
+}
+
+const demoRouteSlugCache = new Map<string, string | null>();
+
+function getDemoRouteSlugFromDisk(slug: string): string | undefined {
+	if (demoRouteSlugCache.has(slug)) {
+		return demoRouteSlugCache.get(slug) ?? undefined;
+	}
+	const invitationPath = resolve(
+		process.cwd(),
+		join(DEMO_INVITATIONS_DIR, slug, 'invitation.ts'),
+	);
+	if (!existsSync(invitationPath)) {
+		demoRouteSlugCache.set(slug, null);
+		return undefined;
+	}
+	const source = stripSourceComments(readFileSync(invitationPath, 'utf8'));
+	const routeSlug = readStringProperty(source, 'routeSlug') ?? null;
+	demoRouteSlugCache.set(slug, routeSlug);
+	return routeSlug ?? undefined;
+}
+
+function smokePageRoute(entry: SmokePageRoute): string {
+	const routeSlug = entry.kind === 'demo' ? getDemoRouteSlugFromDisk(entry.slug) : undefined;
+	return routeSlug ? `/${routeSlug}` : `/${entry.eventType}/${entry.slug}`;
+}
+
 /**
  * Pages come from the repository catalog: published, non-expired invitation definitions and
  * every demo under `src/invitations/demos`, excluding explicitly retired Preview copies only.
@@ -113,18 +202,12 @@ export function listSmokePageRoutes(
 	environment: PostDeployEnvironment = 'production',
 ): SmokePageRoute[] {
 	return [
-		...listPublishedInvitationDefinitions(now)
-			.filter(
-				(definition) =>
-					environment !== 'preview' ||
-					!isPreviewArchivedInvitation(definition.eventType, definition.slug),
-			)
-			.map((definition) => ({
-				kind: 'invitation' as const,
-				eventType: definition.eventType,
-				slug: definition.slug,
-			})),
-		...discoverDemoCases().map((demo) => ({
+		...listPublishedInvitationRoutes(now).filter(
+			(route) =>
+				environment !== 'preview' ||
+				!isPreviewArchivedInvitation(route.eventType, route.slug),
+		),
+		...listDemoInvitationFiles().map((demo) => ({
 			kind: 'demo' as const,
 			eventType: demo.eventType,
 			slug: demo.slug,
@@ -440,7 +523,7 @@ export async function runDeploymentSmoke(
 		await probe(`${route.kind}_failed:${target}`, route.kind, target, async () => {
 			const { response, retryCount } = await fetchWithOneRetry(
 				request,
-				`${baseUrl}${visualPageRoute(route)}`,
+				`${baseUrl}${smokePageRoute(route)}`,
 			);
 			const html = await response.text();
 			const outcome = classifyPageResponse(
@@ -670,13 +753,19 @@ async function checkCommand(args: readonly string[]): Promise<void> {
 	}
 }
 
+const USAGE = 'Usage: post-deploy-smoke.ts check [--base-url=<origin>]';
+
 async function main(): Promise<void> {
 	const args = process.argv.slice(2);
 	if (args[0] === '--') args.shift();
+	if (args[0] === '--help' || args[0] === '-h') {
+		console.info(USAGE);
+		return;
+	}
 	if (args[0] === 'check' && args.slice(1).every((arg) => arg.startsWith('--base-url='))) {
 		return checkCommand(args.slice(1));
 	}
-	throw new Error('Usage: post-deploy-smoke.ts check [--base-url=<origin>]');
+	throw new Error(USAGE);
 }
 
 if (process.argv[1] && /^post-deploy-smoke\.(?:ts|js)$/.test(basename(process.argv[1]))) {
