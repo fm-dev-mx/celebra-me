@@ -7,6 +7,8 @@ import gallery05 from './assets/gallery-05.webp';
 import interlude01 from './assets/interlude-spotlight.webp';
 import thankYouPortrait from './assets/thank-you.webp';
 import ogShare from './assets/og-share.webp';
+import ceremony from './assets/ceremonia.webp';
+import reception from './assets/recepcion.webp';
 import venueHotel from './assets/hospedaje-sugerido.webp';
 import dressCodeReference from './assets/inspiracion-caballero.webp';
 import dressCodeGallery01 from './assets/inspiracion-dama-oro.webp';
@@ -27,6 +29,8 @@ export const assets = {
 	interlude01,
 	thankYouPortrait,
 	ogShare,
+	ceremony,
+	reception,
 	venueHotel,
 	dressCodeReference,
 	dressCodeGallery01,

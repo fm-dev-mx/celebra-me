@@ -1,20 +1,31 @@
 {
-    "referenceSha": "28e51a3b800e6d5f9e6c42a65e33232452e47895",
-    "acceptedAt": "2026-12-02T00:18:26.916Z",
+    "referenceSha": "7aa04bae23121b52bd8c0b4a9c6af0525de3a720",
+    "acceptedAt": "2026-12-02T01:17:02.074Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "b50fea0407afff97a638420993588ed79178817072942ce2159f1647405ddda5",
-    "acceptedManifestSha256": "42fa68a53aff6ef850d569397d84e50c4dab332f2d201c8122e5de879f1eb632",
-    "reviewedPaths": ["pages/demo-xv-demo-xv-joyero-desktop.png"],
+    "candidateManifestSha256": "9e8f75c8e8c1f466ecbaa82a24115922e8d22c5910d836e833198613607e5e3b",
+    "acceptedManifestSha256": "c4228d98a17ab80a38f4cb457546865567aac9a9e1caf031cbdb23a3196fee9d",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-joyero-desktop.png",
+        "pages/demo-xv-demo-xv-joyero-mobile.png"
+    ],
     "items": [
+        {
+            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
+            "status": "changed",
+            "sha256": "a22cda4ab15954f3af9b749bf538b0b3e9486d05ca2e66f66d701e139d47d45c",
+            "previousSha256": "d6a00c0500769a2ee4222e321afd00839a2173316087dd7b6be6f4a77d61dd07",
+            "differentPixels": 36714,
+            "pixelRatio": 0.0065314966723417425
+        },
         {
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "status": "changed",
-            "sha256": "e53c5d95f9c477155c9b5aec6e23be9f471cf788986bc014d2e4a62dbfc61ea4",
-            "previousSha256": "409d79f8bc112e1a79fb4c99b86ae2ad78a5b304421fd1f9a17fe5133bc79ce7",
-            "differentPixels": 29242,
-            "pixelRatio": 0.0015806759900711797
+            "sha256": "ced676bb13f19d7182d34f9dfd439229f95a4dfe8ab645b8883eefdd0fd482a5",
+            "previousSha256": "e53c5d95f9c477155c9b5aec6e23be9f471cf788986bc014d2e4a62dbfc61ea4",
+            "differentPixels": 73653,
+            "pixelRatio": 0.0039813121091824295
         }
     ],
-    "renderNoise": 149,
+    "renderNoise": 150,
     "removed": []
 }
