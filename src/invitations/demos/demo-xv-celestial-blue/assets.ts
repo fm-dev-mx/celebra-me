@@ -1,4 +1,12 @@
 import ceremony from './assets/ceremony.webp';
+import dressCodeReference from './assets/inspiracion-referencia.webp';
+import dressCodeGallery01 from './assets/inspiracion-01.webp';
+import dressCodeGallery02 from './assets/inspiracion-02.webp';
+import dressCodeGallery03 from './assets/inspiracion-03.webp';
+import dressCodeGallery04 from './assets/inspiracion-04.webp';
+import dressCodeGallery05 from './assets/inspiracion-05.webp';
+import dressCodeGallery06 from './assets/inspiracion-06.webp';
+import dressCodeGallery07 from './assets/inspiracion-07.webp';
 import family from './assets/family-group.webp';
 import gallery01 from './assets/gallery-01.webp';
 import gallery02 from './assets/gallery-02.webp';
@@ -25,6 +33,14 @@ export { default as previousFamilyPortrait } from './assets/family.webp';
 
 export const assets = {
 	ceremony,
+	dressCodeReference,
+	dressCodeGallery01,
+	dressCodeGallery02,
+	dressCodeGallery03,
+	dressCodeGallery04,
+	dressCodeGallery05,
+	dressCodeGallery06,
+	dressCodeGallery07,
 	family,
 	gallery01,
 	gallery02,

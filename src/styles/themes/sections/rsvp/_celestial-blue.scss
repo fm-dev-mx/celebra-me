@@ -64,6 +64,10 @@
 		color: var(--rsvp-label-color);
 	}
 
+	legend {
+		font-size: var(--rsvp-legend-size, 0.72rem);
+	}
+
 	input[type='text'],
 	input[type='number'],
 	textarea {

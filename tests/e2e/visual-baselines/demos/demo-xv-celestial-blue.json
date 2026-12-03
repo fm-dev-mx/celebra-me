@@ -10,9 +10,9 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "1a80c2823a820a9c4c07f51f01c14493703f5b1e83a6b3a3f1a0341e3e04b342",
-            "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
-            "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
+            "sha256": "f46f10d0c122bc0e371e487dc91c6b1c4380be7f9faf37c014cadd5a297bc792",
+            "contentHash": "52e326565774277ebc53c9188c2a3d915d48ea6c6d6d4717b922aba9f2fe9a23",
+            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "celestial-blue",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-            "sha256": "0e1c1f1fb2ca099c9f564c3300c705bc40ecc27056c622fcd1d089aea91414ca",
-            "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
-            "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
+            "sha256": "2c6cb194775a98942a0cb0a9c3b38396a09843514daca0f6fe6cacf1ce276634",
+            "contentHash": "52e326565774277ebc53c9188c2a3d915d48ea6c6d6d4717b922aba9f2fe9a23",
+            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -36,9 +36,9 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "1a80c2823a820a9c4c07f51f01c14493703f5b1e83a6b3a3f1a0341e3e04b342",
-            "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
-            "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
+            "sha256": "f46f10d0c122bc0e371e487dc91c6b1c4380be7f9faf37c014cadd5a297bc792",
+            "contentHash": "52e326565774277ebc53c9188c2a3d915d48ea6c6d6d4717b922aba9f2fe9a23",
+            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "celestial-blue",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-            "sha256": "0e1c1f1fb2ca099c9f564c3300c705bc40ecc27056c622fcd1d089aea91414ca",
-            "contentHash": "f121d81dc2dd741db8eec1194e29f534d6bed769df4d9cc2536b33e5f9521f3a",
-            "assetHash": "94a34e5cad2fbf4e00c405824755f3dd008ad086f33d1d4a8fd1b8d40ac5db24",
+            "sha256": "2c6cb194775a98942a0cb0a9c3b38396a09843514daca0f6fe6cacf1ce276634",
+            "contentHash": "52e326565774277ebc53c9188c2a3d915d48ea6c6d6d4717b922aba9f2fe9a23",
+            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "CANDIDATE"
         }
     ]

@@ -24,7 +24,8 @@ tests/
 ├── mocks/        # Shared mocks
 ├── unit/         # Pure unit tests
 ├── utils/        # Utility helper tests
-└── setup.ts      # Global Jest setup
+├── setup-node.ts # Shared Jest setup (node and jsdom projects)
+└── setup.ts      # jsdom-only Jest setup (jest-dom matchers, browser mocks)
 ```
 
 ## Active Test Layers

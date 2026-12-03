@@ -125,11 +125,17 @@
 			display: var(--thank-you-print-inner-rule-display, block);
 			content: '';
 			position: absolute;
-			inset: 5px;
+			inset: var(--thank-you-print-inner-rule-inset, 5px);
 			z-index: 3;
-			border: 1px solid rgb(var(--color-diamond-white-rgb) / 70%);
+			border: var(
+				--thank-you-print-inner-rule-border,
+				1px solid rgb(var(--color-diamond-white-rgb) / 70%)
+			);
 			border-radius: inherit;
-			box-shadow: 0 0 0 1px rgb(var(--color-cool-ivory-rgb) / 40%);
+			box-shadow: var(
+				--thank-you-print-inner-rule-shadow,
+				0 0 0 1px rgb(var(--color-cool-ivory-rgb) / 40%)
+			);
 			pointer-events: none;
 		}
 

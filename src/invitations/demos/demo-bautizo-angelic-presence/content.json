@@ -22,6 +22,13 @@
         "rsvp",
         "thankYou"
     ],
+    "music": {
+        "url": "https://media.celebra-me.com/shared/music/celestial-99c9aeb6ad9d763dbf6ac1a0646640bdcad3483fcd08e1518e91454a8e599a97.mp3",
+        "autoPlay": true,
+        "title": "Música de fondo",
+        "control": "equalizer",
+        "fadeInSeconds": 2
+    },
     "composition": {
         "intersections": {
             "interlude-after-quote": {
@@ -165,12 +172,12 @@
         "variant": "uniform-grid"
     },
     "gifts": {
-        "title": "Detalles para Celebrar",
+        "title": "Detalles para celebrar",
         "subtitle": "Gracias por acompañarnos en este momento tan especial.",
         "items": [
             {
                 "type": "cash",
-                "title": "Lluvia de Sobres",
+                "title": "Lluvia de sobres",
                 "text": "Agradecemos su generosidad en el área de recepción."
             }
         ],

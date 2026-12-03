@@ -77,6 +77,9 @@ const hasGenericMap = isNavigableVenueMapUrl(venue.mapUrl);
 // buttons: linked when a navigable URL exists, pure illustration while the
 // venue URL is still pending.
 const MapPreviewContainer = useMapPreviewLink ? 'a' : 'div';
+// A venue photo replaces the plate artwork when the plate is a map link, so the
+// photo and the «Ver mapa» action share one surface.
+const platePhoto = mediaMode === 'image' && useMapPreviewLink ? venue.image : undefined;
 const revealAttrs = reveal ? { 'data-reveal-item': '' } : {};
 const directionsUrl = [venue.googleMapsUrl, venue.mapUrl, venue.appleMapsUrl, venue.wazeUrl].find(
 	(url) => isNavigableVenueMapUrl(url),
@@ -126,18 +129,26 @@ const directionsUrl = [venue.googleMapsUrl, venue.mapUrl, venue.appleMapsUrl, ve
 		)}
 		{/* Artwork plate for presentations that disable navigation buttons.
 		    Linked when a navigable map URL exists; pure illustration while it is pending. */}
-		{!compact && mediaMode === 'none' && showNavigationButtons === false && (
+		{!compact && (mediaMode === 'none' || platePhoto) && showNavigationButtons === false && (
 			<MapPreviewContainer
 				href={useMapPreviewLink ? mapPreviewUrl : undefined}
 				class={`event-location__card-map-preview${useMapPreviewLink ? ' event-location__card-map-preview--link' : ''}`}
 				data-map-preview={useMapPreviewLink ? 'link' : 'illustration'}
+				data-map-preview-media={platePhoto ? 'photo' : undefined}
 				target={useMapPreviewLink ? '_blank' : undefined}
 				rel={useMapPreviewLink ? 'noopener noreferrer' : undefined}
 				aria-label={useMapPreviewLink ? `Abrir mapa de ${venue.venueName}` : undefined}
 			>
 				<span class="event-location__card-map-preview-art" aria-hidden="true">
 					<span class="event-location__card-map-preview-grid"></span>
-					{type === 'ceremony' && (
+					{platePhoto && (
+						<OptimizedImage
+							imagePath={platePhoto}
+							alt=""
+							class="event-location__card-map-preview-photo"
+						/>
+					)}
+					{!platePhoto && type === 'ceremony' && (
 						<svg
 							class="event-location__card-map-preview-artwork"
 							data-venue-artwork="church"
@@ -155,7 +166,7 @@ const directionsUrl = [venue.googleMapsUrl, venue.mapUrl, venue.appleMapsUrl, ve
 							<path class="event-location__card-map-preview-artwork-detail" d="M73 68h12v12H73zM155 68h12v12h-12z" />
 						</svg>
 					)}
-					{type === 'reception' && (
+					{!platePhoto && type === 'reception' && (
 						<svg
 							class="event-location__card-map-preview-artwork"
 							data-venue-artwork="event-hall"

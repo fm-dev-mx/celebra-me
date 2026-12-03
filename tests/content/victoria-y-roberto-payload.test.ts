@@ -114,15 +114,9 @@ describe('Boda Victoria y Roberto provision contract', () => {
 			'gifts',
 			'personalizedAccess',
 			'rsvp',
-			'memories',
 			'thankYou',
 		]);
-		expect(content.memories).toEqual({
-			variant: 'card',
-			publicSlug: 'victoria-y-roberto',
-			description:
-				'Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los novios y usted podrán verlos.',
-		});
+		expect(content).not.toHaveProperty('memories');
 		expect(content).toHaveProperty('itinerary');
 		expect(content.music).toEqual({
 			url: 'https://media.celebra-me.com/invitations/boda/victoria-y-roberto/music-59c4fc7945c68213cb4921f7866d0bd612e74dc3add4aafa7ef90829bd81c7d0.mp3',
@@ -327,15 +321,12 @@ describe('Boda Victoria y Roberto provision contract', () => {
 			'interlude',
 			'personalized-access',
 			'rsvp',
-			'memories',
 			'thankYou',
 		]);
-		for (const section of ['memories', 'thankYou'] as const) {
-			expect(
-				renderPlan.find((item) => item.type === 'section' && item.section === section)
-					?.intersection,
-			).toEqual({ family: 'neutral', source: section });
-		}
+		expect(
+			renderPlan.find((item) => item.type === 'section' && item.section === 'thankYou')
+				?.intersection,
+		).toEqual({ family: 'neutral', source: 'thankYou' });
 
 		const serialized = JSON.stringify(content);
 		expect(serialized).not.toMatch(/OneDrive|Clientes\\/i);
