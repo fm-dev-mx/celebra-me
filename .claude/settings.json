@@ -1,6 +1,10 @@
 {
   "permissions": {
     "deny": [
+      "mcp__claude_ai_Vercel",
+      "mcp__98cdaf0c-2363-49de-b760-a0093635159a",
+      "mcp__claude_ai_Cloudinary",
+      "mcp__8a542cca-55be-4e7f-97be-4a5c34e2ee90",
       "mcp__claude_ai_Supabase",
       "mcp__efeecb09-6d0e-4c53-9d14-2fda21674e94"
     ]
