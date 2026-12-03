@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import type { MemoriesWindowState } from '@/lib/memories/contract/catalog';
 import {
 	buildMemoriesPageCopy,
@@ -84,5 +85,19 @@ describe('expired space promo', () => {
 		expect(memoriesExpiredPromoCopy.packagesHref).toBe('/#pricing');
 		expect(memoriesExpiredPromoCopy.whatsappHref).toMatch(/^\/api\/whatsapp\?text=/);
 		expect(memoriesExpiredPromoCopy.whatsappHref).not.toMatch(/\d{10}/);
+	});
+});
+
+describe('expired space promo placement', () => {
+	it('renders only for an expired space', () => {
+		const page = readFileSync('src/pages/r/[slug].astro', 'utf8');
+		expect(page).toContain("summary.windowState === 'expired' ? <MemoriesExpiredPromo />");
+		expect(page.split('<MemoriesExpiredPromo')).toHaveLength(2);
+	});
+
+	it('ships every example thumbnail', () => {
+		for (const example of memoriesExpiredPromoCopy.examples) {
+			expect(existsSync(`public${example.src}`)).toBe(true);
+		}
 	});
 });
