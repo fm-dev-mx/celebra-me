@@ -507,8 +507,9 @@ describe('scheduled monitors workflow', () => {
 		'utf8',
 	);
 
-	it('runs every monitor daily after the cleanup cron and the backup', () => {
+	it('runs every monitor daily in a single job with independent GitHub issue alerts', () => {
 		expect(workflow).toContain("- cron: '40 16 * * *'");
+		expect(workflow).not.toMatch(/\bmatrix:/u);
 		for (const monitor of [
 			'cleanup-heartbeat',
 			'backup-freshness',
@@ -517,10 +518,13 @@ describe('scheduled monitors workflow', () => {
 			'platform-quotas',
 			'security-events',
 		]) {
-			expect(workflow).toContain(`monitor: ${monitor}`);
+			expect(workflow).toContain(`run_monitor ${monitor} '`);
 		}
-		expect(workflow).toContain('pnpm ops:monitor ${{ matrix.monitor }}');
+		expect(workflow).toContain('pnpm ops:monitor "$monitor"');
 		expect(workflow).toContain('gh issue create');
+		expect(workflow).toContain('gh issue comment');
+		expect(workflow).toContain('gh issue close');
+		expect(workflow).toContain('exit "$failed"');
 	});
 
 	it('stays read-only: no write credentials, environments or apply commands', () => {
