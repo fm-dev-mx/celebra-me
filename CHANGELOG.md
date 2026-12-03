@@ -10,6 +10,35 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-03
+
+Finishes the angelic presence baptism demo, applies review fixes to the Celestial demo and preloads
+invitation fonts so the cover no longer swaps typefaces. No database migrations.
+
+### Added
+
+- Demos: venue photos in the joyero ceremony and reception cards (#1216) and a photo for the
+  fictional hotel in its lodging card (#1213).
+- Demos: approved instrumental music in the celestial-blue XV demo (#1211).
+
+### Changed
+
+- Demos: the angelic presence baptism demo is finalized (#1222).
+- Invitations: latin fonts and local profile font sheets are preloaded (#1212, #1214).
+- Tests: Jest is split into node and jsdom projects (#1220).
+- Release: v0.82.0 back-merged from main into develop (#1215).
+
+### Removed
+
+- Invitations: the expired memories section is removed from the victoria-y-roberto definition
+  (#1219). It is not applied to Production in this release.
+
+### Fixed
+
+- Demos: Celestial review fixes (#1218) and a sharper, refined thank-you portrait (#1223).
+- Hero: the hacienda night-arch name is painted in gold (#1217).
+- SEO: demo preview subjects are centered in the WhatsApp square crop (#1225).
+
 ## [0.82.0] - 2026-12-01
 
 Adds a cancelled status and audited corrections to the quick sales panel, music to two XV demos and
