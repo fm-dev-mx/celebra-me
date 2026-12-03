@@ -149,6 +149,26 @@ export function buildMemoriesWindowCopy(input: {
 	}
 }
 
+/** Shown only once a space has expired: the printed QR keeps being scanned after the event. */
+export const memoriesExpiredPromoCopy = {
+	title: 'Su celebración también merece contarse así',
+	body: 'Invitación digital, confirmación de asistencia y un lugar para las fotos de sus invitados.',
+	demosLabel: 'Ver invitaciones de ejemplo',
+	demosHref: '/demos/',
+	whatsappLabel: 'Preguntar por WhatsApp',
+	whatsappHref: `/api/whatsapp?text=${encodeURIComponent('Hola, vi los recuerdos de un evento y quiero información para el mío.')}`,
+	packagesLabel: 'Conocer los paquetes',
+	packagesHref: '/#pricing',
+	qrTitle: '¿Alguien más está organizando?',
+	qrBody: 'Muéstrele este código para ver los ejemplos.',
+	qrAlt: 'Código QR hacia las invitaciones de ejemplo',
+	examples: [
+		{ src: '/images/demo-previews/joyero.jpg', alt: 'Ejemplo de invitación de XV años' },
+		{ src: '/images/demo-previews/brisa.jpg', alt: 'Ejemplo de invitación de boda' },
+		{ src: '/images/demo-previews/angelical.jpg', alt: 'Ejemplo de invitación de bautizo' },
+	],
+} as const;
+
 export const memoriesCaptureCopy = {
 	chooseFile: 'Elegir fotos y videos',
 	chooseFileTitle: 'Comparta sus recuerdos',

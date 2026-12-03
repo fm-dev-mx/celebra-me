@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from '@/layouts/Layout.astro';
 import MemoriesCapture from '@/components/memories/MemoriesCapture';
 import MemoriesEventHeader from '@/components/memories/MemoriesEventHeader.astro';
+import MemoriesExpiredPromo from '@/components/memories/MemoriesExpiredPromo.astro';
 import { buildMemoriesPageCopy, buildMemoriesWindowCopy } from '@/lib/memories/copy';
 import {
 	MEMORIES_ORGANIZER_LOGIN_PATH,
@@ -65,6 +66,8 @@ const windowCopy = buildMemoriesWindowCopy(summary);
 				{windowCopy && summary.windowState !== 'before' ? (
 					<p class="status-page__status" role="status">{windowCopy}</p>
 				) : null}
+
+				{summary.windowState === 'expired' ? <MemoriesExpiredPromo /> : null}
 
 				{interactive ? (
 					<>

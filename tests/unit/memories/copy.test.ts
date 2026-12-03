@@ -3,6 +3,7 @@ import {
 	buildMemoriesPageCopy,
 	buildMemoriesUploadLimitsCopy,
 	buildMemoriesWindowCopy,
+	memoriesExpiredPromoCopy,
 } from '@/lib/memories/copy';
 import { buildSpace } from './fixtures';
 
@@ -74,5 +75,14 @@ describe('buildMemoriesUploadLimitsCopy', () => {
 
 	it('reflects a different per-session quota', () => {
 		expect(buildMemoriesUploadLimitsCopy(10)).toContain('10 videos');
+	});
+});
+
+describe('expired space promo', () => {
+	it('points to demos, packages and the WhatsApp redirect without a phone number', () => {
+		expect(memoriesExpiredPromoCopy.demosHref).toBe('/demos/');
+		expect(memoriesExpiredPromoCopy.packagesHref).toBe('/#pricing');
+		expect(memoriesExpiredPromoCopy.whatsappHref).toMatch(/^\/api\/whatsapp\?text=/);
+		expect(memoriesExpiredPromoCopy.whatsappHref).not.toMatch(/\d{10}/);
 	});
 });
