@@ -288,6 +288,11 @@ ownership:
           - 'Ad-hoc .env overrides'
 
 provider_adapters:
+    - path: '.claude/settings.json'
+      provider: 'claude'
+      purpose: 'Claude Code connector deny list'
+      shared_owners:
+          - '.agent/rules/database.md'
     - path: '.cursor/hooks.json'
       provider: 'cursor'
       purpose: 'Cursor hook registration'
