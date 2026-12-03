@@ -611,8 +611,14 @@ describe('disposable template database caching', () => {
 		expect(sql).toContain(
 			'create database postgres_staging owner postgres template celebra_migrated_template;',
 		);
-		expect(sql).toContain('drop database if exists postgres with (force);');
-		expect(sql).toContain('alter database postgres_staging rename to postgres;');
+		expect(sql).not.toContain('drop database if exists postgres with (force);');
+		expect(sql.split('\n').slice(-5)).toEqual([
+			'begin;',
+			'alter database postgres rename to postgres_previous;',
+			'alter database postgres_staging rename to postgres;',
+			'commit;',
+			'drop database postgres_previous with (force);',
+		]);
 	});
 
 	it('builds template creation SQL that replaces stale templates and records the digest', () => {

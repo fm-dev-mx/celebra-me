@@ -77,12 +77,18 @@ export function parseTemplateComment(comment: string | null | undefined): string
 
 export function buildCloneFromTemplateSql(templateDb = MIGRATED_TEMPLATE_DB): string {
 	const stagingDb = 'postgres_staging';
+	const previousDb = 'postgres_previous';
 	return [
 		`drop database if exists ${stagingDb} with (force);`,
 		`create database ${stagingDb} owner postgres template ${templateDb};`,
 		`select pg_terminate_backend(pid) from pg_stat_activity where datname = 'postgres' and pid <> pg_backend_pid();`,
-		'drop database if exists postgres with (force);',
+		`drop database if exists ${previousDb} with (force);`,
+		// One transaction: a failed rename leaves the current database in place.
+		'begin;',
+		`alter database postgres rename to ${previousDb};`,
 		`alter database ${stagingDb} rename to postgres;`,
+		'commit;',
+		`drop database ${previousDb} with (force);`,
 	].join('\n');
 }
 
@@ -248,7 +254,12 @@ export function tryCloneFromMigratedTemplate(options: {
 export function createMigratedTemplateSnapshot(
 	state: DisposableTemplateState,
 	postgrestContainer: string,
+	waitForContainerReady: () => boolean,
 ): void {
+	// Workers connected to postgres on an older container would block the snapshot.
+	if (probeMigratedTemplate().backgroundWorkersUsePostgres) {
+		ensureBackgroundWorkersOffTargetDb(waitForContainerReady);
+	}
 	console.info(
 		`Creating template database ${MIGRATED_TEMPLATE_DB} (digest=${state.templateDigest.slice(0, 12)}…)…`,
 	);

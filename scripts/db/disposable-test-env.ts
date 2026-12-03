@@ -532,7 +532,7 @@ function cmdReset(): void {
 	applyDisposableSchemasAndSeed(migrationOptions);
 
 	if (templateState) {
-		createMigratedTemplateSnapshot(templateState, POSTGREST_CONTAINER);
+		createMigratedTemplateSnapshot(templateState, POSTGREST_CONTAINER, waitForContainerReady);
 	}
 }
 
