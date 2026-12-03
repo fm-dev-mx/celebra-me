@@ -1,5 +1,4 @@
 import { formatParty, maxConfirmableAdults } from '@/lib/rsvp/guest-cap';
-import { m } from 'framer-motion';
 import { useRef, type RefObject } from 'react';
 import { useRsvpContext } from '@/components/invitation/rsvp-context';
 import { getDefaultGuestHint, type RsvpAttendanceChoice } from '@/components/invitation/rsvp-logic';
@@ -40,7 +39,6 @@ function FloatingField({
 	placeholder,
 	error,
 	touched,
-	prefersReducedMotion,
 	fieldRef,
 	onChange,
 	onBlur,
@@ -50,18 +48,13 @@ function FloatingField({
 }: FloatingFieldProps) {
 	const hasError = touched && error;
 	return (
-		<m.div
-			className={`rsvp__field ${hasError ? 'rsvp__field--error' : ''} ${
+		<div
+			className={`rsvp__field rsvp__field--enter ${hasError ? 'rsvp__field--error' : ''} ${
 				value ? 'rsvp__field--has-value' : ''
 			}`}
-			initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-			whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-			viewport={prefersReducedMotion ? undefined : { once: true }}
-			transition={
-				prefersReducedMotion
-					? undefined
-					: { delay: FIELD_ANIMATION_BASE_DELAY + delayIndex * FIELD_ANIMATION_STEP }
-			}
+			style={{
+				['--rsvp-enter-delay' as string]: `${FIELD_ANIMATION_BASE_DELAY + delayIndex * FIELD_ANIMATION_STEP}s`,
+			}}
 		>
 			<label htmlFor={id} className="rsvp__label">
 				{label}
@@ -89,7 +82,7 @@ function FloatingField({
 					{error}
 				</p>
 			)}
-		</m.div>
+		</div>
 	);
 }
 
@@ -156,7 +149,6 @@ export function PhoneField(props: {
 		phone,
 		countryCode,
 		phoneRef,
-		prefersReducedMotion,
 		onPhoneChange,
 		onCountryCodeChange,
 		onBlur,
@@ -164,14 +156,10 @@ export function PhoneField(props: {
 	if (!showPhoneField) return null;
 
 	return (
-		<m.div
-			className={`rsvp__field rsvp__field--phone ${
+		<div
+			className={`rsvp__field rsvp__field--enter rsvp__field--phone ${
 				touched.phone && errors.phone ? 'rsvp__field--error' : ''
 			}`}
-			initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-			whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-			viewport={prefersReducedMotion ? undefined : { once: true }}
-			transition={prefersReducedMotion ? undefined : { delay: 0.1 }}
 		>
 			<label htmlFor="phone" className="rsvp__label">
 				{phoneLabel} *
@@ -213,7 +201,7 @@ export function PhoneField(props: {
 					{errors.phone}
 				</p>
 			)}
-		</m.div>
+		</div>
 	);
 }
 
@@ -237,7 +225,6 @@ export function AttendanceField(props: {
 		attendanceLabel,
 		attendanceStatus,
 		attendanceRef,
-		prefersReducedMotion,
 		onAttendanceChange,
 		onAttendanceReselect,
 		onBlur,
@@ -246,14 +233,10 @@ export function AttendanceField(props: {
 	} = props;
 
 	return (
-		<m.fieldset
-			className={`rsvp__field rsvp__fieldset ${
+		<fieldset
+			className={`rsvp__field rsvp__field--enter rsvp__fieldset ${
 				touched.attendance && errors.attendance ? 'rsvp__field--error' : ''
 			}`}
-			initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-			whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-			viewport={prefersReducedMotion ? undefined : { once: true }}
-			transition={prefersReducedMotion ? undefined : { delay: 0.1 }}
 		>
 			<legend className="rsvp__legend">{attendanceLabel}</legend>
 			<div className="rsvp__radio-group" ref={attendanceRef}>
@@ -297,7 +280,7 @@ export function AttendanceField(props: {
 					{errors.attendance}
 				</p>
 			)}
-		</m.fieldset>
+		</fieldset>
 	);
 }
 

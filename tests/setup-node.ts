@@ -210,68 +210,6 @@ jest.mock('@/lib/assets/discovery', () => {
 	return { discoverEventModules: jest.fn(() => modules) };
 });
 
-// Mock framer-motion to avoid issues in JSDOM and suppress motion prop leakage warnings
-jest.mock('framer-motion', () => {
-	const filterMotionProps = (props: Record<string, unknown>) => {
-		const validProps = { ...props };
-		const blockedProps = [
-			'initial',
-			'animate',
-			'exit',
-			'variants',
-			'transition',
-			'whileHover',
-			'whileTap',
-			'whileInView',
-			'whileFocus',
-			'whileDrag',
-			'viewport',
-			'onAnimationStart',
-			'onAnimationComplete',
-			'onUpdate',
-			'layout',
-			'custom',
-			'inherit',
-		] as const;
-
-		for (const propName of blockedProps) delete validProps[propName];
-		return validProps;
-	};
-
-	const createMotionComponent = (Tag: string) => {
-		return ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) =>
-			React.createElement(Tag, filterMotionProps(props), children);
-	};
-
-	const motionComponents = new Map<string, ReturnType<typeof createMotionComponent>>();
-	const motion = new Proxy(
-		{},
-		{
-			get: (_, tag: string) => {
-				if (!motionComponents.has(tag)) {
-					motionComponents.set(tag, createMotionComponent(tag));
-				}
-				return motionComponents.get(tag);
-			},
-		},
-	);
-
-	return {
-		motion,
-		// `m` renders like `motion`; LazyMotion only supplies features, so it passes children through.
-		m: motion,
-		LazyMotion: ({ children }: { children: React.ReactNode }) =>
-			React.createElement(React.Fragment, null, children),
-		domAnimation: {},
-		AnimatePresence: ({ children }: { children: React.ReactNode }) =>
-			React.createElement(React.Fragment, null, children),
-		useReducedMotion: () => false,
-		MotionGlobalConfig: {
-			skipAnimations: false,
-		},
-	};
-});
-
 // Mock @/utils/whatsapp to prevent import.meta syntax errors in Jest CJS runtime
 jest.mock('@/utils/whatsapp', () => ({
 	getContactPhone: jest.fn(() => '521000000000'),

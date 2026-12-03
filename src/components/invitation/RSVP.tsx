@@ -1,11 +1,3 @@
-import {
-	useReducedMotion,
-	AnimatePresence,
-	LazyMotion,
-	domAnimation,
-	m,
-	MotionGlobalConfig,
-} from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRsvpSubmission } from '@/hooks/use-rsvp-submission';
 import { useGatedLocation } from '@/hooks/use-gated-location';
@@ -34,9 +26,19 @@ import { RsvpStepsFormView } from '@/components/invitation/RSVPSteps';
 import type { RsvpFlow } from '@/lib/invitation/rsvp-flow';
 import type { RsvpVariant } from '@/lib/invitation/section-variants';
 
-// Reference captures need entrance motion settled; skipping it completes animations instantly
-// without changing server-rendered markup, so hydration stays identical.
-if (isVisualCaptureMode()) MotionGlobalConfig.skipAnimations = true;
+/** Tracks the reduced-motion preference after mount, so the first render matches the server. */
+function usePrefersReducedMotion(): boolean {
+	const [reduced, setReduced] = useState(false);
+	useEffect(() => {
+		if (typeof window.matchMedia !== 'function') return;
+		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const sync = () => setReduced(query.matches);
+		sync();
+		query.addEventListener('change', sync);
+		return () => query.removeEventListener('change', sync);
+	}, []);
+	return reduced;
+}
 
 interface RSVPProps {
 	eventType: EventRecord['eventType'];
@@ -173,7 +175,7 @@ const RSVP: React.FC<RSVPProps> = ({
 	calendarTitle,
 	calendarDescription,
 }) => {
-	const prefersReducedMotion = useReducedMotion();
+	const prefersReducedMotion = usePrefersReducedMotion();
 	const successRef = useRef<HTMLDivElement>(null);
 	const sectionRef = useRef<HTMLElement>(null);
 	const [isEditingResponse, setIsEditingResponse] = useState(false);
@@ -343,8 +345,27 @@ const RSVP: React.FC<RSVPProps> = ({
 	// Steps keep the same fields and submission; only the presentation changes.
 	const FormView = flow === 'steps' ? RsvpStepsFormView : RsvpFormView;
 
+	// Reference captures need entrance motion settled. Marking the section after hydration keeps
+	// the server-rendered markup identical.
+	const rootRef = useRef<HTMLElement>(null);
+	useEffect(() => {
+		if (isVisualCaptureMode()) rootRef.current?.setAttribute('data-motion', 'off');
+	}, []);
+
+	// The first render never animates; only later closed/success/form changes do.
+	const stateKey = rsvpClosed && !submitted ? 'closed' : submitted ? 'success' : 'form';
+	const initialStateKey = useRef(stateKey);
+	const stateChanged = useRef(false);
+	if (stateKey !== initialStateKey.current) stateChanged.current = true;
+	const stateEnterClass = stateChanged.current ? ' rsvp-state--enter' : '';
+
 	return (
-		<section data-screenshot-section="rsvp" className="rsvp-section" data-rsvp-flow={flow}>
+		<section
+			ref={rootRef}
+			data-screenshot-section="rsvp"
+			className="rsvp-section"
+			data-rsvp-flow={flow}
+		>
 			<RsvpContext.Provider
 				value={{
 					eventType,
@@ -366,23 +387,13 @@ const RSVP: React.FC<RSVPProps> = ({
 					},
 				}}
 			>
-				{/* Keep the first server/client render visible regardless of motion preference. */}
-				<LazyMotion features={domAnimation} strict>
-					<AnimatePresence initial={false} mode="wait">
-						{rsvpClosed && !submitted ? (
-							<m.div key="rsvp-closed">
-								<RsvpClosedState title={title} variant={variant} />
-							</m.div>
-						) : submitted ? (
-							<m.div
-								key="rsvp-success"
-								initial={prefersReducedMotion ? undefined : { opacity: 0, y: 15 }}
-								animate={{ opacity: 1, y: 0 }}
-								exit={
-									prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }
-								}
-								transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-							>
+				{/* Only state changes animate (keyed remount), so the first render stays visible. */}
+				{rsvpClosed && !submitted ? (
+					<div key="rsvp-closed">
+						<RsvpClosedState title={title} variant={variant} />
+					</div>
+				) : submitted ? (
+					<div key="rsvp-success" className={`rsvp-state rsvp-state--success${stateEnterClass}`}>
 								<SubmittedState
 									ref={successRef}
 									title={title}
@@ -412,15 +423,9 @@ const RSVP: React.FC<RSVPProps> = ({
 									calendarTitle={calendarTitle}
 									calendarDescription={calendarDescription}
 								/>
-							</m.div>
+							</div>
 						) : (
-							<m.div
-								key="rsvp-form"
-								initial={prefersReducedMotion ? undefined : { opacity: 0 }}
-								animate={{ opacity: 1 }}
-								exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-								transition={{ duration: 0.2 }}
-							>
+							<div key="rsvp-form" className={`rsvp-state rsvp-state--form${stateEnterClass}`}>
 								<FormView
 									ref={sectionRef}
 									onValidate={validate}
@@ -482,10 +487,8 @@ const RSVP: React.FC<RSVPProps> = ({
 									onNotesChange={setNotes}
 									onBlur={handleBlur}
 								/>
-							</m.div>
+							</div>
 						)}
-					</AnimatePresence>
-				</LazyMotion>
 			</RsvpContext.Provider>
 		</section>
 	);

@@ -28,6 +28,11 @@
 	backdrop-filter: blur(6px);
 	border: 1px solid color-mix(in srgb, var(--dashboard-toast-border) 70%, transparent);
 	box-shadow: 0 6px 20px color-mix(in srgb, var(--dashboard-toast-accent) 15%, rgb(0 0 0 / 20%));
+	animation: dashboard-toast-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
 
 	&--success {
 		--dashboard-toast-accent: var(--color-state-success-border);
@@ -102,5 +107,17 @@
 		right: 1rem;
 		left: 1rem;
 		max-width: none;
+	}
+}
+
+@keyframes dashboard-toast-enter {
+	from {
+		opacity: 0;
+		transform: translateY(18px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
 	}
 }
