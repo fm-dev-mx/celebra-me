@@ -51,26 +51,33 @@ jobs:
               run: |
                   failed=0
 
-                  run_monitor() {
-                      local monitor="$1"
+                  # Returns non-zero when GitHub fails; a failed lookup never creates a duplicate.
+                  update_alert() {
+                      local status="$1"
                       local alert_title="$2"
-                      if pnpm ops:monitor "$monitor"; then
-                          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-                              --search "\"$alert_title\" in:title" --json number --jq '.[0].number // empty')
+                      local open
+                      open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open                           --search "\"$alert_title\" in:title" --json number --jq '.[0].number // empty') || return 1
+                      if [ "$status" -eq 0 ]; then
                           if [ -n "$open" ]; then
                               gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "Recuperado: $RUN_URL"
                           fi
+                      elif [ -n "$open" ]; then
+                          gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Sigue fallando: $RUN_URL"
                       else
-                          failed=1
-                          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-                              --search "\"$alert_title\" in:title" --json number --jq '.[0].number // empty')
-                          if [ -n "$open" ]; then
-                              gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Sigue fallando: $RUN_URL"
-                          else
-                              gh issue create --repo "$GITHUB_REPOSITORY" --title "$alert_title" --body \
-                                  "El monitor diario falló. Revise el Job Summary: $RUN_URL"
-                          fi
+                          gh issue create --repo "$GITHUB_REPOSITORY" --title "$alert_title" --body                               "El monitor diario falló. Revise el Job Summary: $RUN_URL"
                       fi
+                  }
+
+                  # Each monitor has its own time limit, so a hung one still alerts and the rest run.
+                  run_monitor() {
+                      local monitor="$1"
+                      local alert_title="$2"
+                      local status=0
+                      timeout 80s pnpm ops:monitor "$monitor" || status=$?
+                      if [ "$status" -ne 0 ]; then
+                          failed=1
+                      fi
+                      update_alert "$status" "$alert_title" || failed=1
                   }
 
                   run_monitor cleanup-heartbeat 'Monitor de Producción: la limpieza de recuerdos no cerró'
