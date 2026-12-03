@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__claude_ai_Supabase",
+      "mcp__efeecb09-6d0e-4c53-9d14-2fda21674e94"
+    ]
+  }
+}
