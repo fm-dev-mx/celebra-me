@@ -72,21 +72,25 @@
         "accessPolicy": {
             "visibility": "public"
         },
+        "indicationsHeading": "Para tomar en cuenta",
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
-                "text": "Código de vestimenta: Gala Hacienda"
+                "title": "Código de vestimenta",
+                "text": "<strong>Gala Hacienda</strong>Traje oscuro o guayabera de lino; vestido largo en tierra, vino o dorado."
             },
             {
                 "iconName": "Forbidden",
-                "styleVariant": "reserved",
-                "text": "Evento solo para adultos"
+                "styleVariant": "default",
+                "text": "Celebración solo para adultos."
             }
         ],
         "variant": "standard",
         "presentationOptions": {
-            "showFlourishes": true
+            "showFlourishes": true,
+            "indicationsLayout": "enclosure",
+            "showCalendarLinks": true
         },
         "venues": [
             {
@@ -97,15 +101,14 @@
                 "date": "20 de febrero de 2027",
                 "time": "8:00 p. m.",
                 "googleMapsUrl": "https://maps.app.goo.gl/example",
-                "coordinates": {
-                    "lat": 20.8167,
-                    "lng": -102.7667
-                },
                 "type": "reception",
                 "isVisible": true
             }
         ],
-        "mapStyle": "dark"
+        "mapStyle": "dark",
+        "introHeading": "Dónde celebraremos",
+        "introEyebrow": "Tepatitlán, Jalisco",
+        "presentation": "simple"
     },
     "gallery": {
         "eyebrow": "Galería",
@@ -251,7 +254,7 @@
                 "description": "Bajo las estrellas de la Hacienda, hasta el último brindis."
             }
         ],
-        "variant": "editorial-ledger"
+        "variant": "stacked-cards"
     },
     "gifts": {
         "title": "Gesto de Cariño",
@@ -312,7 +315,9 @@
             "image": "jardin",
             "afterSection": "family",
             "alt": "Legado de vida Alberto Valenzuela",
-            "height": "screen"
+            "height": "screen",
+            "focalPoint": "50% 62%",
+            "focalPointDesktop": "50% 62%"
         }
     ]
 }

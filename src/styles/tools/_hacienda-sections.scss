@@ -1,0 +1,901 @@
+// ==========================================================================
+// HACIENDA SECTIONS — experimental section variants for a night, leather and wrought-iron
+// hacienda invitation. Mixins only: nothing here emits CSS until a composition includes it.
+// Artwork comes in as url() arguments, so each file resolves next to the invitation that owns it.
+// ==========================================================================
+
+// The hero letter starts at the top on phones; short phones drop the scroll cue. «60 años» is a gold wax seal pressed on the arch's lower shoulder.
+@mixin hero-letter-room {
+	@media (width < 62rem) {
+		justify-content: flex-start;
+		padding-block: 0;
+	}
+
+	@media (width < 62rem) and (height < 46rem) {
+		.invitation-hero__scroll-indicator {
+			display: none;
+		}
+	}
+
+	.invitation-hero__label--age-lockup {
+		position: absolute;
+		z-index: 2;
+		top: var(--hero-seal-top);
+		right: auto;
+		left: var(--hero-seal-left);
+		display: grid;
+		place-content: center;
+		place-items: center;
+		gap: 0.1rem;
+		width: var(--hero-seal-size);
+		height: var(--hero-seal-size);
+		margin: 0;
+		color: var(--hacienda-night);
+		background: var(--hero-seal-ground);
+		border-radius: 50%;
+		box-shadow: var(--hero-seal-rim);
+		rotate: -8deg;
+	}
+
+	.invitation-hero__label-age {
+		font-family: var(--font-display, serif);
+		font-size: var(--hero-seal-age-size);
+		line-height: 0.9;
+		letter-spacing: 0;
+	}
+
+	.invitation-hero__label-unit {
+		margin-inline-start: 0.3em;
+		font-size: 0.65rem;
+		line-height: 1;
+		letter-spacing: 0.3em;
+	}
+}
+
+// The countdown is one bronze plaque: the four figures share a single dark panel with a double
+// gold rule, split by hairlines, in one row at every width. The date reads in gold on the
+// night, the closing line drops its stray quotation mark, and desktop keeps less empty night
+// above and below.
+@mixin bronze-plaque-countdown {
+	padding-block: clamp(4.5rem, 7vw, 6.5rem);
+
+	.countdown-title {
+		margin-top: 0;
+	}
+
+	.countdown__timer {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0;
+		max-width: 46rem;
+		margin-inline: auto;
+		padding-block: clamp(1rem, 3vw, 1.75rem);
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--hacienda-gold) 12%, var(--hacienda-night)),
+			var(--hacienda-night-deep)
+		);
+		border: 1px solid color-mix(in srgb, var(--hacienda-gold) 50%, transparent);
+		outline: 1px solid color-mix(in srgb, var(--hacienda-gold) 22%, transparent);
+		outline-offset: 5px;
+		box-shadow: 0 24px 50px -30px rgb(0 0 0 / 70%);
+
+		@media (width < 600px) {
+			max-width: 100%;
+			outline: 0;
+		}
+	}
+
+	.countdown__segment {
+		background: none;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+
+		& + .countdown__segment {
+			border-left: 1px solid color-mix(in srgb, var(--hacienda-gold) 30%, transparent);
+		}
+	}
+
+	.countdown__label {
+		@media (width < 600px) {
+			font-size: 0.62rem;
+			letter-spacing: 0.12em;
+		}
+	}
+
+	.event-date {
+		color: var(--hacienda-gold);
+	}
+
+	.subtitle-line {
+		background: color-mix(in srgb, var(--hacienda-gold) 55%, transparent);
+	}
+
+	.countdown-invitation-text::before {
+		content: none;
+	}
+}
+
+// Family. Every name stays whole on one line, and the panel ends before the garden photograph
+// lays over it. Phones and tablets open the panel: the portrait bleeds edge to edge without a
+// mat or frame and the names rest on the cantera; phones read the names in one centred column,
+// tablets set a panoramic band above three columns of names. Desktop keeps its three columns:
+// portrait, partner and parents, children.
+@mixin bleed-family {
+	.family__member-name {
+		white-space: nowrap;
+	}
+
+	.family__panel {
+		margin-bottom: clamp(2.5rem, 6vw, 5rem);
+	}
+
+	@media (width < 1024px) {
+		.family__panel {
+			padding-inline: 0;
+			background: none;
+			border: 0;
+			box-shadow: none;
+		}
+
+		.family__content-overlay {
+			display: none;
+		}
+
+		.family__media {
+			width: 100vw;
+			max-width: none;
+			margin-inline: calc(50% - 50vw);
+		}
+
+		.family__media-frame {
+			padding: 0;
+			background: none;
+			border: 0;
+			box-shadow: none;
+
+			&::before,
+			&::after {
+				display: none;
+			}
+		}
+
+		.family__member-name {
+			font-size: 1.2rem;
+		}
+	}
+
+	@media (width < 768px) {
+		padding-block: 2.25rem;
+
+		.family__header {
+			margin-bottom: 1rem;
+		}
+
+		.family__title {
+			line-height: 1.05;
+		}
+
+		.family__message {
+			margin-top: 0.75rem;
+		}
+
+		.family__panel {
+			row-gap: 1rem;
+			padding-block: 0.75rem;
+		}
+
+		.family__media-frame {
+			aspect-ratio: 4 / 3;
+		}
+
+		.family__media img {
+			object-position: 50% 30%;
+		}
+
+		.family__groups {
+			row-gap: 0.4rem;
+		}
+
+		.family__group--parents {
+			width: 100%;
+		}
+
+		.family__group :is(ul, ol) {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.15rem;
+		}
+	}
+
+	@media (width >= 768px) {
+		padding-block: clamp(3rem, 6vh, 4.5rem);
+
+		.family__panel {
+			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+			column-gap: clamp(1.75rem, 4vw, 3.5rem);
+			align-items: center;
+		}
+
+		.family__media-frame {
+			max-height: 62vh;
+		}
+
+		.family__groups {
+			row-gap: 0.5rem;
+		}
+	}
+
+	@media (768px <= width < 1024px) {
+		.family__panel {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.family__media-frame {
+			aspect-ratio: 21 / 9;
+		}
+
+		.family__groups {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			column-gap: 1rem;
+			align-items: start;
+		}
+
+		.family__group {
+			width: 100%;
+		}
+
+		.family__group :is(ul, ol) {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (width >= 1024px) {
+		.family__header {
+			max-inline-size: 60rem;
+			margin-bottom: 1.5rem;
+		}
+
+		.family__title {
+			max-inline-size: none;
+		}
+
+		.family__media-frame {
+			max-height: 46vh;
+		}
+
+		.family__member-name {
+			font-size: clamp(1.2rem, 2vw, 1.6rem);
+		}
+
+		.family__groups {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 1.5rem;
+			align-items: start;
+		}
+
+		.family__group--children {
+			grid-row: span 2;
+			grid-column: 2;
+		}
+
+		.family__group + .family__group::before {
+			display: none;
+		}
+	}
+}
+
+// Location: a night arch with the hacienda gate drawn in depth (sky, wings, the gable with its
+// sign, the open door onto the lit patio) replaces the generic map preview. Below it the hour
+// reads large, the venue in italics, and the actions are outline pills. The scene's stars,
+// lanterns and patio light breathe slowly inside the SVG; reduced motion holds them still.
+@mixin night-arch-location($venue-gate-night) {
+	padding-block: clamp(3.5rem, 6vw, 5rem) clamp(3rem, 6vw, 4.5rem);
+	overflow: visible;
+	background: var(--hacienda-location-ground);
+
+	.event-location__intro {
+		margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+		text-align: center;
+	}
+
+	.event-location__eyebrow {
+		margin: 0 0 0.6rem;
+		color: var(--color-action-accent);
+		font-family: var(--font-label);
+		font-size: 0.72rem;
+		letter-spacing: 0.32em;
+		text-transform: uppercase;
+	}
+
+	.event-location__heading {
+		color: var(--color-text-primary);
+		font-family: var(--font-display);
+		font-size: clamp(1.9rem, 4vw, 2.8rem);
+		font-style: normal;
+		font-weight: 400;
+		line-height: 1.1;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+
+		&::after {
+			content: '';
+			display: block;
+			width: 3.5rem;
+			height: 1px;
+			margin: 1.1rem auto 0;
+			background: var(--hacienda-gold);
+		}
+	}
+
+	.event-location__card-flourish {
+		display: none;
+	}
+
+	.event-location__card-wrapper {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		max-width: 30rem;
+		margin-inline: auto;
+	}
+
+	.event-location__card-title {
+		order: 2;
+		margin: 1.6rem 0 0;
+		color: var(--color-action-accent);
+		font-family: var(--font-label);
+		font-size: 0.72rem;
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
+	}
+
+	.event-location__card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		order: 3;
+		width: 100%;
+		margin-top: 0;
+		overflow: visible;
+		background: none;
+		border: 0;
+		outline: 0;
+		box-shadow: none;
+	}
+
+	.event-location__card-map-preview {
+		display: block;
+		position: relative;
+		order: -1;
+		width: clamp(12rem, 44vw, 15rem);
+		height: auto;
+		min-height: 0;
+		aspect-ratio: 240 / 288;
+		margin: 0 auto;
+		padding: 0;
+		overflow: hidden;
+		background: $venue-gate-night center / cover no-repeat;
+		border: 1px solid var(--hacienda-gold);
+		border-radius: 999px 999px 0 0;
+		outline: 1px solid color-mix(in srgb, var(--hacienda-gold) 35%, transparent);
+		outline-offset: 6px;
+		box-shadow: 0 1.25rem 2.5rem rgb(40 26 12 / 28%);
+
+		> * {
+			display: none;
+		}
+	}
+
+	.event-location__card-content {
+		width: 100%;
+		padding: 0;
+		background: none;
+		text-align: center;
+	}
+
+	.event-location__card-content-list {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0.4rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.event-location__card-content-hour {
+		order: -1;
+		margin: 0;
+		color: var(--color-text-primary);
+		font-family: var(--font-display);
+		font-size: clamp(3rem, 7vw, 4.25rem);
+		line-height: 1;
+		letter-spacing: 0.01em;
+	}
+
+	.event-location__card-content-place {
+		margin: 0.2rem 0 0;
+		color: var(--color-text-primary);
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 3vw, 1.85rem);
+		font-style: italic;
+	}
+
+	.event-location__card-content-date {
+		color: var(--color-action-accent);
+		font-family: var(--font-label);
+		font-size: 0.7rem;
+		letter-spacing: 0.26em;
+		text-transform: uppercase;
+	}
+
+	.event-location__card-content-address {
+		justify-content: center;
+		gap: 0.5rem;
+		margin: 0.2rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.event-location__card-content-address-text {
+		max-width: 24rem;
+		color: color-mix(in srgb, var(--color-text-primary) 72%, transparent);
+		font-family: var(--font-display);
+		font-size: 1.05rem;
+		text-align: inherit;
+	}
+
+	.event-location__card-content-copy-button {
+		background: none;
+		border: 1px solid color-mix(in srgb, var(--hacienda-gold) 55%, transparent);
+		border-radius: 999px;
+	}
+
+	.event-location__calendar {
+		margin-top: 0.75rem;
+	}
+
+	.event-location__calendar-trigger {
+		background: none;
+		border: 1px solid color-mix(in srgb, var(--hacienda-gold) 45%, transparent);
+		border-radius: 999px;
+	}
+
+	.event-location__card-navigation-buttons {
+		display: flex;
+		justify-content: center;
+		width: auto;
+		margin-top: 1.1rem;
+	}
+
+	.event-location__nav-button--maps {
+		flex: 0 0 auto;
+		width: fit-content;
+		min-width: 0;
+		max-width: none;
+		margin-inline: auto;
+		padding: 0.7rem 1.6rem;
+		color: var(--color-text-primary);
+		background: none;
+		border: 1px solid color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
+		border-radius: 999px;
+		box-shadow: none;
+		font-size: 0.68rem;
+		letter-spacing: 0.24em;
+	}
+}
+
+// Dress code: its own section, a night tag hung from a gold thread (tilted slightly from the
+// thread). Inside: the attire drawing (dark suit, wine gown, a bougainvillea sprig), the style
+// in large italics, one explanatory line, the hacienda palette (earth, wine, gold, night), and
+// «solo adultos» as a small note under a rule.
+@mixin hanging-tag-dress-code($dress-code-attire) {
+	--location-enclosure-lead-title-color: var(--hacienda-gold);
+	--location-enclosure-lead-title-caps: normal;
+	--location-enclosure-lead-title-size: 0.7rem;
+	--location-enclosure-lead-title-tracking: 0.3em;
+	--hacienda-dress-palette: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 36'><circle cx='22' cy='18' r='15' fill='%238a5a3a' stroke='%23c9a05a' stroke-width='.9'/><circle cx='22' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/><circle cx='66' cy='18' r='15' fill='%236e2236' stroke='%23c9a05a' stroke-width='.9'/><circle cx='66' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/><circle cx='110' cy='18' r='15' fill='%23c9a05a' stroke='%23c9a05a' stroke-width='.9'/><circle cx='110' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/><circle cx='154' cy='18' r='15' fill='%232a1d12' stroke='%23c9a05a' stroke-width='.9'/><circle cx='154' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/></svg>");
+
+	padding: clamp(3rem, 6vw, 4.5rem) 1.5rem;
+	background: linear-gradient(180deg, var(--color-surface-primary) 0%, rgb(248 242 228) 100%);
+
+	.event-location__indications-container {
+		max-width: none;
+		padding: 3.25rem 0 0;
+		overflow: visible;
+	}
+
+	.event-location__enclosure {
+		position: relative;
+		max-width: min(23rem, 100%);
+		margin-inline: auto;
+		padding: 3rem 1.75rem 2.25rem;
+		overflow: visible;
+		background: radial-gradient(ellipse at 50% 18%, rgb(74 50 32), var(--hacienda-night) 70%);
+		border: 1px solid var(--hacienda-gold);
+		border-radius: 0.6rem;
+		outline: 1px solid color-mix(in srgb, var(--hacienda-gold) 35%, transparent);
+		outline-offset: 6px;
+		box-shadow: 0 1.5rem 3rem rgb(40 26 12 / 28%);
+		text-align: center;
+		rotate: -1.2deg;
+		transform-origin: 50% -3rem;
+
+		// The thread, then the eyelet it passes through.
+		&::before {
+			content: '';
+			display: block;
+			position: absolute;
+			top: -3.25rem;
+			left: 50%;
+			z-index: 2;
+			width: 1px;
+			height: 3.6rem;
+			background: linear-gradient(
+				var(--hacienda-gold),
+				color-mix(in srgb, var(--hacienda-gold) 60%, transparent)
+			);
+		}
+
+		&::after {
+			content: '';
+			display: block;
+			position: absolute;
+			top: 0.9rem;
+			left: 50%;
+			z-index: 1;
+			width: 0.85rem;
+			height: 0.85rem;
+			margin-left: -0.425rem;
+			background: var(--color-surface-primary);
+			border: 1px solid var(--hacienda-gold);
+			border-radius: 50%;
+		}
+	}
+
+	.event-location__indications-heading {
+		margin: 0 0 1.25rem;
+		color: var(--hacienda-gold);
+		font-family: var(--font-label);
+		font-size: 0.72rem;
+		font-style: normal;
+		font-weight: 400;
+		letter-spacing: 0.32em;
+		text-transform: uppercase;
+	}
+
+	.event-location__enclosure-note {
+		margin: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+
+		&:first-of-type::before {
+			content: '';
+			display: block;
+			width: min(15rem, 68vw);
+			aspect-ratio: 160 / 120;
+			margin: 0 auto 0.5rem;
+			background: $dress-code-attire center / contain no-repeat;
+		}
+
+		&:first-of-type::after {
+			content: '';
+			display: block;
+			width: 9.5rem;
+			height: 1.95rem;
+			margin: 1.1rem auto 0;
+			background: var(--hacienda-dress-palette) center / contain no-repeat;
+		}
+
+		& + .event-location__enclosure-note {
+			max-width: 18rem;
+			margin: 1.4rem auto 0;
+			padding-top: 1.1rem;
+			border-top: 1px solid color-mix(in srgb, var(--hacienda-gold) 40%, transparent);
+		}
+	}
+
+	.event-location__enclosure-note
+		+ .event-location__enclosure-note
+		.event-location__enclosure-text {
+		color: var(--hacienda-gold);
+		font-family: var(--font-label);
+		font-size: 0.68rem;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+	}
+
+	.event-location__enclosure-title {
+		margin: 0;
+		color: var(--hacienda-gold);
+		font-family: var(--font-label);
+		font-size: 0.7rem;
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
+	}
+
+	.event-location__enclosure-text {
+		max-width: 24rem;
+		margin: 0.35rem auto 0;
+		color: rgb(243 231 207);
+		font-family: var(--font-display);
+		font-size: 1.12rem;
+		line-height: 1.45;
+		text-wrap: balance;
+
+		strong {
+			display: block;
+			margin: 0.15rem 0 0.4rem;
+			color: rgb(243 231 207);
+			font-family: var(--font-display);
+			font-size: clamp(2.5rem, 6vw, 3.3rem);
+			font-style: italic;
+			font-weight: 400;
+			line-height: 1.05;
+		}
+	}
+}
+
+// Programme: stacked cards shaped like the hacienda gate, with the stepped gable crest on top,
+// square shoulders and forged iron brackets in the lower corners. They are night and saddle
+// leather, with no cream. Each moment has its own gold motif: glasses meeting for the toast,
+// the place setting for dinner, the charro hat for the mariachi, and boots with spurs for the
+// dance.
+@mixin gate-crest-programme(
+	$programme-crest,
+	$programme-crest-rim,
+	$programme-bracket,
+	$programme-bracket-right,
+	$programme-toast,
+	$programme-dinner,
+	$programme-mariachi,
+	$programme-dance
+) {
+	padding-block: clamp(3.5rem, 6vw, 5rem);
+
+	.itinerary__header {
+		width: 100%;
+		margin: 0 auto clamp(2rem, 4vw, 3rem);
+		text-align: center;
+
+		&::after {
+			content: '';
+			display: block;
+			width: 3.5rem;
+			height: 1px;
+			margin: 1.1rem auto 0;
+			background: var(--hacienda-gold);
+		}
+	}
+
+	.itinerary__title {
+		color: var(--color-text-primary);
+		font-family: var(--font-display);
+		font-size: clamp(1.9rem, 4vw, 2.8rem);
+		font-style: normal;
+		font-weight: 400;
+		line-height: 1.1;
+		letter-spacing: 0.08em;
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	:is(.itinerary__header-flourish, .itinerary__line-start, .itinerary__line-end) {
+		display: none;
+	}
+
+	.stacked-cards {
+		max-width: 23rem;
+		margin-inline: auto;
+		padding: 0;
+	}
+
+	.stacked-card__surface {
+		position: relative;
+		min-height: 16rem;
+		padding: 4.4rem 1.75rem 2.4rem;
+		background: radial-gradient(ellipse at 50% 22%, rgb(78 54 34), rgb(36 26 18) 72%);
+		border: 1px solid var(--hacienda-gold);
+		border-top: 0;
+		border-radius: 0;
+		box-shadow:
+			0 -0.75rem 2rem rgb(20 12 6 / 35%),
+			inset 0 0 0 5px rgb(36 26 18),
+			inset 0 0 0 6px rgb(226 190 122 / 35%);
+		text-align: center;
+		mask:
+			$programme-crest top / 100% 3rem no-repeat,
+			linear-gradient(rgb(0 0 0), rgb(0 0 0)) 0 calc(3rem - 1px) / 100%
+				calc(100% - 3rem + 1px) no-repeat;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			height: 3rem;
+			background: $programme-crest-rim top / 100% 100% no-repeat;
+			pointer-events: none;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: auto 7px 7px;
+			height: 1.5rem;
+			background:
+				$programme-bracket left bottom / 1.5rem no-repeat,
+				$programme-bracket-right right bottom / 1.5rem no-repeat;
+			pointer-events: none;
+		}
+	}
+
+	.stacked-card:nth-child(even) .stacked-card__surface {
+		background: radial-gradient(ellipse at 50% 22%, rgb(92 52 30), rgb(44 26 16) 74%);
+	}
+
+	.stacked-card__lantern {
+		display: none;
+	}
+
+	.stacked-card__time {
+		margin: 0;
+		color: rgb(243 231 207);
+		font-family: var(--font-display);
+		font-size: clamp(2.4rem, 6vw, 2.9rem);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.01em;
+
+		&::before {
+			content: '';
+			display: block;
+			width: 4.75rem;
+			height: 3.6rem;
+			margin: 0 auto 0.85rem;
+			background: var(--hacienda-programme-motif, none) center / contain no-repeat;
+		}
+	}
+
+	.stacked-card:nth-child(1) {
+		--hacienda-programme-motif: #{$programme-toast};
+	}
+
+	.stacked-card:nth-child(2) {
+		--hacienda-programme-motif: #{$programme-dinner};
+	}
+
+	.stacked-card:nth-child(3) {
+		--hacienda-programme-motif: #{$programme-mariachi};
+	}
+
+	.stacked-card:nth-child(4) {
+		--hacienda-programme-motif: #{$programme-dance};
+	}
+
+	.stacked-card__label {
+		margin: 0.75rem 0 0;
+		color: var(--hacienda-gold);
+		font-family: var(--font-label);
+		font-size: 0.82rem;
+		font-weight: 600;
+		letter-spacing: 0.26em;
+		text-transform: uppercase;
+	}
+
+	.stacked-card__description {
+		max-width: 17rem;
+		margin: 0.5rem auto 0;
+		color: rgb(243 231 207 / 80%);
+		font-family: var(--font-display);
+		font-size: 1.08rem;
+		line-height: 1.45;
+	}
+}
+
+// Gifts read as three compact slips: medallion beside the title, tighter padding, and from a tablet up the three cards stand in one row so the pass below can rise over their foot.
+@mixin slip-gifts {
+	padding-block: clamp(3.5rem, 8vh, 5.5rem) clamp(4.5rem, 12vh, 7rem);
+
+	.gifts-section__separator {
+		margin-block-end: clamp(1.25rem, 3vh, 2rem);
+	}
+
+	.gifts-grid {
+		gap: 1rem;
+	}
+
+	.gift-card {
+		padding: 1.25rem 1.1rem;
+	}
+
+	.gift-card__content-head {
+		flex-flow: row wrap;
+		gap: 0.85rem;
+		align-items: center;
+		text-align: start;
+	}
+
+	// The store note takes its own line, so it never squeezes the title into a narrow column.
+	.gift-card__store-label {
+		flex-basis: 100%;
+		margin: 0;
+	}
+
+	.gift-card__icon-medallion {
+		flex: none;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin: 0;
+	}
+
+	.gift-card__title {
+		flex: 1;
+		margin: 0;
+		font-size: clamp(1.05rem, 3.6vw, 1.2rem);
+	}
+
+	.bank-details {
+		margin-block-start: 0.9rem;
+		padding: 0.9rem 1rem;
+	}
+
+	.bank-details__item {
+		margin-block: 0.35rem;
+	}
+
+	.bank-details__clabe-wrapper {
+		margin-block-start: 0.6rem;
+	}
+
+	@media (width >= 768px) {
+		.gifts-section__container {
+			max-width: 72rem;
+		}
+
+		.gifts-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			align-items: stretch;
+		}
+
+		.gift-card__content-head {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+}
+
+// Gate interlude: a double gold rule inside the photograph (the same filete as the countdown
+// plaque) and a soft edge shade, so the full-bleed pause reads as a framed view of the gate.
+@mixin framed-interlude-media {
+	overflow: clip;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(25 17 10 / 45%));
+		pointer-events: none;
+	}
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: clamp(0.9rem, 2.2vw, 1.75rem);
+		z-index: 2;
+		border: 1px solid color-mix(in srgb, var(--hacienda-gold) 85%, transparent);
+		outline: 1px solid color-mix(in srgb, var(--hacienda-gold) 45%, transparent);
+		outline-offset: -7px;
+		pointer-events: none;
+	}
+}

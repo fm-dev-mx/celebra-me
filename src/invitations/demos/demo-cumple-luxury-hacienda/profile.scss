@@ -101,9 +101,10 @@
 		}
 
 		// Short phones: the letter already runs to the screen's foot, which says «there is more»,
-		// so the scroll cue gives its room back to the arch instead of landing on the details.
+		// so the scroll cue gives its room back to the arch instead of landing on the details. The
+		// letter keeps enough room for the venue to end above the music prompt.
 		@media (width < 62rem) and (height < 46rem) {
-			--hero-letter-room: 19.5rem;
+			--hero-letter-room: 21.5rem;
 		}
 
 		// Desktop: the window stands centred in the right column; the seal sits on its lower-left
@@ -117,8 +118,17 @@
 		}
 	}
 
-	// Portal arches: the dark bands open as one doorway with a gold moulding.
-	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='quote'],
+	// Bell gable: after the quote the night rises as the stepped silhouette of a hacienda chapel's
+	// espadaña, traced by a gold moulding.
+	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='quote'] {
+		--intersection-surface: var(--hacienda-night);
+		--intersection-arch-height: clamp(3rem, 7vw, 6rem);
+		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 22H33V18.5H37.5C37.5 15 40 12.5 43.5 12.5V8.5C43.5 5.2 46.5 3 50 3C53.5 3 56.5 5.2 56.5 8.5V12.5C60 12.5 62.5 15 62.5 18.5H67V22H100V24H0Z'/%3E%3C/svg%3E");
+		--intersection-arch-ink: color-mix(in srgb, var(--hacienda-gold) 85%, transparent);
+		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H33V18.5H37.5C37.5 15 40 12.5 43.5 12.5V8.5C43.5 5.2 46.5 3 50 3C53.5 3 56.5 5.2 56.5 8.5V12.5C60 12.5 62.5 15 62.5 18.5H67V22H100'/%3E%3C/svg%3E");
+	}
+
+	// Portal arch: the closing night opens as one doorway with a gold moulding.
 	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='rsvp'] {
 		--intersection-surface: var(--hacienda-night);
 		--intersection-arch-height: clamp(4.5rem, 11vw, 9rem);
@@ -127,8 +137,16 @@
 		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H38C38 9.5 43.4 2 50 2C56.6 2 62 9.5 62 22H100'/%3E%3C/svg%3E");
 	}
 
-	// Arcade arches: the ivory cantera answers each dark band, the light breath of the palette.
-	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='countdown'],
+	// After the countdown's bronze plaque the cantera meets the night on a straight gold rule.
+	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='countdown'] {
+		--intersection-surface: var(--hacienda-cantera);
+		--intersection-arch-height: 1.25rem;
+		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V20H100V24Z'/%3E%3C/svg%3E");
+		--intersection-arch-ink: var(--hacienda-gold);
+		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 20H100'/%3E%3C/svg%3E");
+	}
+
+	// Arcade arches: the ivory cantera answers the gifts' dark band, the light breath of the palette.
 	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='gifts'] {
 		--intersection-surface: var(--hacienda-cantera);
 		--intersection-arch-height: clamp(2.5rem, 6vw, 5.5rem);
@@ -202,10 +220,6 @@
 		--gallery-grid-row-gap: 0.9rem;
 		--gallery-item-aspect-ratio: auto;
 		--gallery-item-padding: 4px 4px 0;
-	}
-
-	.itinerary.itinerary {
-		--editorial-ledger-time-width: 6.5rem;
 	}
 
 	.family {

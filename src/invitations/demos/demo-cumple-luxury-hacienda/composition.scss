@@ -1,5 +1,7 @@
 @use 'sass:list';
 @use '../../../styles/tools/motion';
+@use '../../../styles/tools/hacienda-scenes' as scenes;
+@use '../../../styles/tools/hacienda-sections' as sections;
 
 // Hacienda composition: scroll-linked section motion, the hero seal, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen. The garden photograph drifts slowly against the scroll.
 $sections: '#invitation-sections-container > .invitation-section-wrapper[data-reveal]';
@@ -46,6 +48,11 @@ $quote-ranges: (
 		font-variant-numeric: tabular-nums;
 	}
 
+	// Titles share their words evenly between lines where the browser supports it.
+	h2 {
+		text-wrap: balance;
+	}
+
 	.copy-icon-button {
 		@include press(opacity $std, transform $std, color $std, background-color $std);
 	}
@@ -55,6 +62,8 @@ $quote-ranges: (
 	}
 
 	.event-location__nav-button--maps {
+		min-block-size: 44px;
+
 		@include press(
 			background-color $out,
 			border-color $out,
@@ -79,6 +88,71 @@ $quote-ranges: (
 		);
 	}
 
+	// The music player in the house's night and gold: the prompt is a dark lacquer label with a gold
+	// hairline and one serif line, tied to the gold-rimmed medallion it names. While the prompt
+	// shows, the cover's «Descubra más» steps back so the two never meet; a filter fades it because
+	// its opacity belongs to the scroll-linked leave animation.
+	.music-player {
+		--music-player-prompt-bg: color-mix(in srgb, var(--hacienda-night-deep) 88%, transparent);
+		--music-player-prompt-color: var(--hacienda-cream);
+		--music-player-prompt-accent: var(--hacienda-gold);
+		--music-player-prompt-border: 1px solid
+			color-mix(in srgb, var(--hacienda-gold) 55%, transparent);
+		--music-player-prompt-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+		--music-player-button-bg: radial-gradient(
+			circle at 32% 28%,
+			color-mix(in srgb, var(--hacienda-gold) 22%, var(--hacienda-night)) 0%,
+			var(--hacienda-night-deep) 100%
+		);
+		--music-player-button-color: var(--hacienda-gold);
+		--music-player-button-border: 1px solid
+			color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
+		--music-player-button-shadow:
+			0 8px 22px rgb(0 0 0 / 40%),
+			inset 0 1px 0 color-mix(in srgb, var(--hacienda-gold) 30%, transparent);
+		--music-player-ring-color: color-mix(in srgb, var(--hacienda-gold) 60%, transparent);
+	}
+
+	.music-player__prompt {
+		max-width: none;
+		padding: 0.4rem 1rem 0.45rem;
+		font-family: var(--font-display, serif);
+		font-size: 1.05rem;
+		font-style: italic;
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: 0.01em;
+		text-align: start;
+		text-transform: none;
+		white-space: nowrap;
+
+		&::before {
+			font-style: normal;
+		}
+	}
+
+	.invitation-hero__scroll-indicator {
+		transition: filter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	&:has(.music-player__prompt:not([hidden])) .invitation-hero__scroll-indicator {
+		filter: opacity(0);
+	}
+
+	// The theme shrinks the button and turns it into a faint ring on phones; here it stays a whole
+	// 44 px medallion at full strength, so the prompt points at something solid.
+	.music-player .music-player__button {
+		&,
+		&:hover,
+		&:focus-visible {
+			transform: none;
+			opacity: 100%;
+			background: var(--music-player-button-bg);
+			border: var(--music-player-button-border);
+			box-shadow: var(--music-player-button-shadow);
+		}
+	}
+
 	.music-player__button {
 		@include press(opacity $std, transform $std, border-color $std, box-shadow $std);
 
@@ -90,203 +164,58 @@ $quote-ranges: (
 		}
 	}
 
-	// The hero letter starts at the top on phones; short phones drop the scroll cue. «60 años» is a gold wax seal pressed on the arch's lower shoulder.
 	.invitation-hero[data-variant='night-arch'] {
-		@media (width < 62rem) {
-			justify-content: flex-start;
-			padding-block: 0;
+		@include sections.hero-letter-room;
+	}
+
+	// The quote ends on its signature: the bell gable that rises from the next band crowns it, so
+	// the lower rule steps aside and the letter keeps room for the gable below the author. The
+	// lines share their words evenly, so no word is left alone on the last line.
+	.quote-section {
+		.quote-content {
+			text-wrap: balance;
 		}
 
-		@media (width < 62rem) and (height < 46rem) {
-			.invitation-hero__scroll-indicator {
-				display: none;
-			}
+		.quote-divider-bottom {
+			display: none;
 		}
 
-		.invitation-hero__label--age-lockup {
-			position: absolute;
-			z-index: 2;
-			top: var(--hero-seal-top);
-			right: auto;
-			left: var(--hero-seal-left);
-			display: grid;
-			place-content: center;
-			place-items: center;
-			gap: 0.1rem;
-			width: var(--hero-seal-size);
-			height: var(--hero-seal-size);
-			margin: 0;
-			color: var(--hacienda-night);
-			background: var(--hero-seal-ground);
-			border-radius: 50%;
-			box-shadow: var(--hero-seal-rim);
-			rotate: -8deg;
-		}
-
-		.invitation-hero__label-age {
-			font-family: var(--font-display, serif);
-			font-size: var(--hero-seal-age-size);
-			line-height: 0.9;
-			letter-spacing: 0;
-		}
-
-		.invitation-hero__label-unit {
-			margin-inline-start: 0.3em;
-			font-size: 0.65rem;
-			line-height: 1;
-			letter-spacing: 0.3em;
+		.quote-container {
+			margin-bottom: calc(clamp(3rem, 7vw, 6rem) * 0.8);
 		}
 	}
 
-	// Family fits one phone screen: a landscape crop of the portrait, children in two columns and tighter group rhythm. On short phones the letterhead and the names read as two scenes of one screen each. From a tablet up the portrait and the names share one row; wide screens run the title on two lines and split the names into two columns, partner and parents beside the children.
+	.countdown-section {
+		@include sections.bronze-plaque-countdown;
+	}
+
 	.family {
-		@media (width < 768px) {
-			padding-block: 2.25rem;
-
-			.family__header {
-				margin-bottom: 1rem;
-			}
-
-			.family__title {
-				line-height: 1.05;
-			}
-
-			.family__message {
-				margin-top: 0.75rem;
-			}
-
-			.family__panel {
-				row-gap: 1rem;
-				padding-block: 0.75rem;
-			}
-
-			.family__media-frame {
-				aspect-ratio: 16 / 9;
-				padding: 0.4rem;
-			}
-
-			.family__media img {
-				object-position: 50% 30%;
-			}
-
-			.family__groups {
-				row-gap: 0.4rem;
-			}
-
-			.family__group--parents {
-				width: 100%;
-			}
-
-			:is(.family__group--children, .family__group--parents) :is(ul, ol) {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 0.35rem 0.75rem;
-			}
-		}
-
-		@media (width >= 768px) {
-			padding-block: clamp(3rem, 6vh, 4.5rem);
-
-			.family__panel {
-				grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-				column-gap: clamp(1.75rem, 4vw, 3.5rem);
-				align-items: center;
-			}
-
-			.family__media-frame {
-				max-height: 62vh;
-			}
-
-			.family__groups {
-				row-gap: 0.5rem;
-			}
-		}
-
-		@media (width >= 1024px) {
-			.family__header {
-				max-inline-size: 60rem;
-				margin-bottom: 1.5rem;
-			}
-
-			.family__title {
-				max-inline-size: none;
-			}
-
-			.family__media-frame {
-				max-height: 46vh;
-			}
-
-			.family__groups {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				column-gap: 1.5rem;
-				align-items: start;
-			}
-
-			.family__group--children {
-				grid-row: span 2;
-				grid-column: 2;
-			}
-
-			.family__group + .family__group::before {
-				display: none;
-			}
-		}
+		@include sections.bleed-family;
 	}
 
-	// The dress code reads as the foot of the location letter: one continuous ground, no second glow, and it hands over to the programme's tone without a seam.
 	.event-location:not(.event-location--dress-code) {
-		background: var(--hacienda-location-ground);
+		@include sections.night-arch-location(
+			$venue-gate-night: url('./assets/decor/venue-gate-night.svg')
+		);
 	}
 
 	.event-location--dress-code {
-		background: linear-gradient(180deg, var(--color-surface-primary) 0%, rgb(248 242 228) 100%);
+		@include sections.hanging-tag-dress-code(
+			$dress-code-attire: url('./assets/decor/dress-code-attire.svg')
+		);
 	}
 
-	// The programme is a compact book of hours: time and name on one line, the note beneath.
 	.itinerary.itinerary {
-		padding-block: clamp(3rem, 7vh, 4.5rem);
-
-		.itinerary__item-time {
-			color: var(--color-action-accent);
-			font-size: 0.78rem;
-			letter-spacing: 0.18em;
-		}
-
-		.itinerary__item-label {
-			background: none;
-			-webkit-text-fill-color: currentcolor;
-			font-size: clamp(1.3rem, 4vw, 1.7rem);
-		}
-
-		@media (width < 768px) {
-			.itinerary__item-content {
-				display: grid;
-				grid-template-columns: 4.75rem minmax(0, 1fr);
-				column-gap: 0.75rem;
-				align-items: baseline;
-				padding-block: 0.9rem;
-			}
-
-			.itinerary__item-time {
-				grid-row: 1 / span 2;
-				letter-spacing: 0.12em;
-			}
-
-			.itinerary__item-label {
-				margin: 0 0 0.2rem;
-			}
-
-			:is(.itinerary__item-label, .itinerary__item-description) {
-				grid-column: 2;
-			}
-		}
-
-		@media (width >= 768px) {
-			.itinerary__item-content {
-				padding-block: clamp(0.9rem, 2vh, 1.25rem);
-			}
-		}
+		@include sections.gate-crest-programme(
+			$programme-crest: url('./assets/decor/programme-crest.svg'),
+			$programme-crest-rim: url('./assets/decor/programme-crest-rim.svg'),
+			$programme-bracket: url('./assets/decor/programme-bracket.svg'),
+			$programme-bracket-right: url('./assets/decor/programme-bracket-right.svg'),
+			$programme-toast: url('./assets/decor/programme-toast.svg'),
+			$programme-dinner: url('./assets/decor/programme-dinner.svg'),
+			$programme-mariachi: url('./assets/decor/programme-mariachi.svg'),
+			$programme-dance: url('./assets/decor/programme-dance.svg')
+		);
 	}
 
 	// The gallery is a contact sheet: square prints at their own proportion, two per row on a phone, the caption set beneath each print on the card instead of over the photograph. Tablets set three over two, the second row centred; desktops set the five prints in one row.
@@ -370,69 +299,8 @@ $quote-ranges: (
 		}
 	}
 
-	// Gifts read as three compact slips: medallion beside the title, tighter padding, and from a tablet up the three cards stand in one row so the pass below can rise over their foot.
 	.gifts-section.gifts-section {
-		padding-block: clamp(3.5rem, 8vh, 5.5rem) clamp(4.5rem, 12vh, 7rem);
-
-		.gifts-section__separator {
-			margin-block-end: clamp(1.25rem, 3vh, 2rem);
-		}
-
-		.gifts-grid {
-			gap: 1rem;
-		}
-
-		.gift-card {
-			padding: 1.25rem 1.1rem;
-		}
-
-		.gift-card__content-head {
-			flex-direction: row;
-			gap: 0.85rem;
-			align-items: center;
-			text-align: start;
-		}
-
-		.gift-card__icon-medallion {
-			flex: none;
-			width: 2.5rem;
-			height: 2.5rem;
-			margin: 0;
-		}
-
-		.gift-card__title {
-			margin: 0;
-			font-size: clamp(1.05rem, 3.6vw, 1.2rem);
-		}
-
-		.bank-details {
-			margin-block-start: 0.9rem;
-			padding: 0.9rem 1rem;
-		}
-
-		.bank-details__item {
-			margin-block: 0.35rem;
-		}
-
-		.bank-details__clabe-wrapper {
-			margin-block-start: 0.6rem;
-		}
-
-		@media (width >= 768px) {
-			.gifts-section__container {
-				max-width: 72rem;
-			}
-
-			.gifts-grid {
-				grid-template-columns: repeat(3, minmax(0, 1fr));
-				align-items: stretch;
-			}
-
-			.gift-card__content-head {
-				flex-direction: column;
-				align-items: flex-start;
-			}
-		}
+		@include sections.slip-gifts;
 	}
 
 	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up with rounded shoulders. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot). The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height.
@@ -506,7 +374,7 @@ $quote-ranges: (
 	}
 
 	.invitation-interlude__media {
-		overflow: clip;
+		@include sections.framed-interlude-media;
 	}
 
 	@include motion.motion-safe {
@@ -657,4 +525,13 @@ $quote-ranges: (
 			translate: 0 3%;
 		}
 	}
+}
+
+.event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda
+	.envelope-wrapper[data-variant='night-envelope'] {
+	@include scenes.night-envelope-letter;
+}
+
+.event--demo-cumple-luxury-hacienda.event-theme-wrapper.theme-preset--luxury-hacienda {
+	@include scenes.arch-cover-arrival;
 }
