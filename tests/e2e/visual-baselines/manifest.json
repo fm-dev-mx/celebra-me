@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-02T13:46:06.323Z",
+    "generatedAt": "2026-12-03T17:02:31.775Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -2779,8 +2779,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-            "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-            "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+            "sha256": "2e96c4045f9df68a326f2824c81ccc3ce3c25b8514b05853cc0961f8d2acfa61",
+            "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
             "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
             "comparisonResult": "ACCEPTED"
         },
@@ -2791,8 +2791,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-            "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-            "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+            "sha256": "634c636a980fe4681c26cf6b68344bb453094514ed921920d3bc37ea8a24f351",
+            "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
             "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
             "comparisonResult": "ACCEPTED"
         },
@@ -3205,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
+    "referenceSha": "107ce694e530fc61f6f9eff2253b40338c09bad0",
     "variantManifest": {
-        "generatedAt": "2026-12-02T13:46:06.323Z",
+        "generatedAt": "2026-12-03T17:02:31.775Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5837,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b"
+        "referenceSha": "107ce694e530fc61f6f9eff2253b40338c09bad0"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-02T13:46:06.328Z",
+        "generatedAt": "2026-12-03T17:02:31.781Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -6015,8 +6015,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-                "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-                "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+                "sha256": "2e96c4045f9df68a326f2824c81ccc3ce3c25b8514b05853cc0961f8d2acfa61",
+                "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
                 "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6027,8 +6027,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-                "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-                "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+                "sha256": "634c636a980fe4681c26cf6b68344bb453094514ed921920d3bc37ea8a24f351",
+                "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
                 "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6441,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b"
+        "referenceSha": "107ce694e530fc61f6f9eff2253b40338c09bad0"
     },
-    "candidateManifestSha256": "eeb065dafea390ee0d673e5c740d44ce4db031873ca74c56c1847b3c1bc87780",
-    "acceptedFromCommit": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
-    "acceptedAt": "2026-12-02T13:47:06.485Z"
+    "candidateManifestSha256": "53970beeba158948d74c1522f91a9e72cc327792afe7b3d689f615c9c10999c7",
+    "acceptedFromCommit": "107ce694e530fc61f6f9eff2253b40338c09bad0",
+    "acceptedAt": "2026-12-03T17:03:34.541Z"
 }
