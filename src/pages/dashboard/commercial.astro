@@ -36,44 +36,67 @@ if (!Astro.locals.session?.isSuperAdmin) {
 	return Astro.redirect('/dashboard/invitados');
 }
 
-const demoLinks = await loadDemoLinks();
-const weeklyReview = await loadMetaWeeklyReview().catch(() => null);
-let dashboardData: CommercialDashboardSummary | null = null;
-let demoReport: Awaited<ReturnType<typeof loadDemoConversionReport>> | null = null;
-try { demoReport = await loadDemoConversionReport(Astro.url.searchParams.get('days') === '60' ? 60 : 30); } catch {
-	// Unavailable reads are displayed as unknown, never partial totals.
-}
-let metaInsights: MetaInsightsTable | null = null;
-try {
-	metaInsights = await (await import('@/lib/meta/insights-dashboard.server')).loadMetaInsightsTable();
-} catch (error) {
-	console.error('[commercial-dashboard] Unable to load Meta insights.', safeErr(error));
-}
 const folioQuery = (Astro.url.searchParams.get('folio') ?? '').trim().slice(0, 40);
-let leadOrigin: LeadOriginResult | null = null;
-let leadOriginFailed = false;
-if (folioQuery) {
-	try {
-		leadOrigin = await (await import('@/lib/tracking/lead-origin.server')).loadLeadOrigin(folioQuery);
-	} catch (error) {
-		console.error('[commercial-dashboard] Unable to load lead origin.', safeErr(error));
-		leadOriginFailed = true;
-	}
-}
-let loadError = false;
-let initialConversions: ConversionEvent[] = [];
+const demoReportDays = Astro.url.searchParams.get('days') === '60' ? 60 : 30;
 const dashboardServer = await import('@/lib/tracking/commercial-dashboard.server');
 
-try {
-	dashboardData = await dashboardServer.loadCommercialDashboardData();
-} catch (error) {
-	console.error('[commercial-dashboard] Unable to load commercial analytics.', safeErr(error));
+// Independent reads run in one round; each one keeps its own failure handling.
+const [
+	demoLinksRead,
+	weeklyReviewRead,
+	demoReportRead,
+	metaInsightsRead,
+	leadOriginRead,
+	dashboardRead,
+	outboxRead,
+] = await Promise.allSettled([
+	loadDemoLinks(),
+	loadMetaWeeklyReview(),
+	loadDemoConversionReport(demoReportDays),
+	import('@/lib/meta/insights-dashboard.server').then((m) => m.loadMetaInsightsTable()),
+	folioQuery
+		? import('@/lib/tracking/lead-origin.server').then((m) => m.loadLeadOrigin(folioQuery))
+		: Promise.resolve(null),
+	dashboardServer.loadCommercialDashboardData(),
+	dashboardServer.loadCommercialDashboardOutbox(),
+]);
+
+if (demoLinksRead.status === 'rejected') throw demoLinksRead.reason;
+const demoLinks = demoLinksRead.value;
+const weeklyReview = weeklyReviewRead.status === 'fulfilled' ? weeklyReviewRead.value : null;
+// Unavailable reads are displayed as unknown, never partial totals.
+const demoReport = demoReportRead.status === 'fulfilled' ? demoReportRead.value : null;
+
+let metaInsights: MetaInsightsTable | null = null;
+if (metaInsightsRead.status === 'fulfilled') {
+	metaInsights = metaInsightsRead.value;
+} else {
+	console.error('[commercial-dashboard] Unable to load Meta insights.', safeErr(metaInsightsRead.reason));
+}
+
+let leadOrigin: LeadOriginResult | null = null;
+let leadOriginFailed = false;
+if (leadOriginRead.status === 'fulfilled') {
+	leadOrigin = leadOriginRead.value;
+} else {
+	console.error('[commercial-dashboard] Unable to load lead origin.', safeErr(leadOriginRead.reason));
+	leadOriginFailed = true;
+}
+
+let dashboardData: CommercialDashboardSummary | null = null;
+let loadError = false;
+if (dashboardRead.status === 'fulfilled') {
+	dashboardData = dashboardRead.value;
+} else {
+	console.error('[commercial-dashboard] Unable to load commercial analytics.', safeErr(dashboardRead.reason));
 	loadError = true;
 }
-try {
-	initialConversions = await dashboardServer.loadCommercialDashboardOutbox();
-} catch (error) {
-	console.error('[commercial-dashboard] Error loading outbox data (non-critical):', safeErr(error));
+
+let initialConversions: ConversionEvent[] = [];
+if (outboxRead.status === 'fulfilled') {
+	initialConversions = outboxRead.value;
+} else {
+	console.error('[commercial-dashboard] Error loading outbox data (non-critical):', safeErr(outboxRead.reason));
 }
 
 const viewModel = dashboardData
