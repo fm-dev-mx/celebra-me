@@ -137,6 +137,40 @@ describe('demo preview composition', () => {
 		},
 	);
 
+	it('moves an off-centre subject into the central square when focus and zoom are set', async () => {
+		const source = await sharp({
+			create: { width: 1600, height: 1000, channels: 3, background: '#ffffff' },
+		})
+			.composite([
+				{
+					input: await sharp({
+						create: { width: 160, height: 160, channels: 3, background: '#e02020' },
+					})
+						.png()
+						.toBuffer(),
+					left: 1200,
+					top: 400,
+				},
+			])
+			.png()
+			.toBuffer();
+		const jpeg = await renderDemoPreview(source, {
+			focusX: 0.8,
+			zoom: 2,
+			verticalPosition: 0.5,
+		});
+		const square = await sharp(jpeg)
+			.extract({ left: 285, top: 0, width: 630, height: 630 })
+			.raw()
+			.toBuffer({ resolveWithObject: true });
+		let red = 0;
+		for (let index = 0; index < square.data.length; index += square.info.channels) {
+			if (square.data[index] > 180 && square.data[index + 1] < 80) red += 1;
+		}
+		expect(red).toBeGreaterThan(20_000);
+		await expect(renderDemoPreview(source, { zoom: 0.5 })).rejects.toThrow('zoom');
+	});
+
 	it('ships textured edges on all four sides instead of flat padding', async () => {
 		for (const file of fs.readdirSync('public/images/demo-previews')) {
 			const source = fs.readFileSync(path.join('public/images/demo-previews', file));

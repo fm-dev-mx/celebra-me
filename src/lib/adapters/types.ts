@@ -473,6 +473,8 @@ export interface InvitationViewModel {
 			closingPhrase?: string;
 			date?: string;
 			image?: ImageAsset;
+			/** `portrait` requests a sharp 2:3 photo. */
+			imageAspect?: 'portrait';
 			/** Decorative cutout below the signature. */
 			ornament?: ImageAsset;
 			ambientVideo?: { webm: string; mp4?: string; poster: string };

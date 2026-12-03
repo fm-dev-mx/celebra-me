@@ -54,13 +54,17 @@ const fadeInMs =
 // A media fragment starts the first play at the offset; looping back is handled in the script.
 const audioSrc = hasAudio && startSeconds > 0 ? `${url}#t=${startSeconds}` : url;
 const promptText = 'Reproducir música';
+// The dev server keeps songs silent until asked, so working locally stays quiet; `?autoplay=1`
+// restores the published behaviour for checks that need it.
+const allowAutoPlay =
+	autoPlay && (!import.meta.env.DEV || Astro.url.searchParams.get('autoplay') === '1');
 const isVisualCapture =
 	Astro.url.searchParams.has('screenshot') || Astro.url.searchParams.has('skipEnvelope');
 // The song never downloads during page load: music that starts with the envelope tap is buffered
 // after paint by the script below, other tracks load on demand.
 const bufferAfterPaint = shouldBufferMusicAfterPaint({
 	hasAudio,
-	autoPlay,
+	autoPlay: allowAutoPlay,
 	revealMode,
 	isVisualCapture,
 });
@@ -69,7 +73,7 @@ const bufferAfterPaint = shouldBufferMusicAfterPaint({
 <div
 	class="music-player"
 	data-music-player
-	data-auto-play={hasAudio && autoPlay ? 'true' : 'false'}
+	data-auto-play={hasAudio && allowAutoPlay ? 'true' : 'false'}
 	data-reveal-mode={revealMode}
 	data-variant={variant}
 	data-control={control}

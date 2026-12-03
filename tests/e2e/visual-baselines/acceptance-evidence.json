@@ -1,33 +1,31 @@
 {
-    "referenceSha": "8a46fec5aa61c60d00257df93b5a1bf84cd1b720",
-    "acceptedAt": "2026-12-02T05:48:12.808Z",
+    "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
+    "acceptedAt": "2026-12-02T13:47:06.485Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "1aafdad7f5282787682667fcf3c3cc321966f31b40032bbc7936c732669f7855",
-    "acceptedManifestSha256": "7e8f70703cdc6c55f9ba3fd1a5586b1e0e4c33db142252e23edc304b338ac13d",
+    "candidateManifestSha256": "eeb065dafea390ee0d673e5c740d44ce4db031873ca74c56c1847b3c1bc87780",
+    "acceptedManifestSha256": "961324fa48d9cc1a41d059e383f0ac94802b1498413b80c737c398abc9c18274",
     "reviewedPaths": [
-        "pages/invitation-boda-victoria-y-roberto-desktop.png",
-        "pages/invitation-boda-victoria-y-roberto-mobile.png"
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
             "status": "changed",
-            "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-            "previousSha256": "ac1e13b9f00ba1d33dc4cbe81e8f57caf825aa2d5d1f43002dffe7415b608271",
-            "differentPixels": 132773,
-            "pixelRatio": 0.008472247746230104,
-            "heightDelta": -899
+            "sha256": "f46f10d0c122bc0e371e487dc91c6b1c4380be7f9faf37c014cadd5a297bc792",
+            "previousSha256": "90523dfef7cfe011e37c24a65063e623ed46ebe44b3522de6250901d689be1f5",
+            "differentPixels": 6531,
+            "pixelRatio": 0.0013057429899535162
         },
         {
-            "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "status": "changed",
-            "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-            "previousSha256": "2b961e9b1d940a49e0988b8ea3cc51825ff171997f4ae98cd5e659c67e97563a",
-            "differentPixels": 78989,
-            "pixelRatio": 0.018685847166334296,
-            "heightDelta": -742
+            "sha256": "2c6cb194775a98942a0cb0a9c3b38396a09843514daca0f6fe6cacf1ce276634",
+            "previousSha256": "c51ef0a6fadd082ffdc1e8581bfb2131d0f05a91a6a2ea65ffa329854ae8a500",
+            "differentPixels": 23753,
+            "pixelRatio": 0.0011813463359513635
         }
     ],
-    "renderNoise": 148,
+    "renderNoise": 150,
     "removed": []
 }

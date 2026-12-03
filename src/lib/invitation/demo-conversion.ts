@@ -55,6 +55,8 @@ export interface DemoConversionContext {
 	closingImage?: ImageMetadata;
 	closingImageAlt?: string;
 	galleryImage?: { image: ImageMetadata; alt: string };
+	/** `false` when the demo keeps its commercial card out of the gallery. */
+	showGalleryConversion: boolean;
 }
 
 function findDemoItem(slug: string): DemoShowroomItem | undefined {
@@ -92,7 +94,8 @@ export function getDemoConversion(slug: string): DemoConversionContext | undefin
 	const item = findDemoItem(slug);
 	if (!item) return undefined;
 	const closingKey = CLOSING_IMAGE_KEYS.find((key) => getEventAsset(slug, key));
-	const photos = DEMO_INVITATIONS.find((demo) => demo.slug === slug)?.conversionPhotos;
+	const document = DEMO_INVITATIONS.find((demo) => demo.slug === slug);
+	const photos = document?.conversionPhotos;
 	const galleryImage = photos ? getEventAsset(slug, photos.gallery.key) : undefined;
 	return {
 		slug,
@@ -110,5 +113,6 @@ export function getDemoConversion(slug: string): DemoConversionContext | undefin
 		closingImageAlt: photos?.closing.alt,
 		galleryImage:
 			galleryImage && photos ? { image: galleryImage, alt: photos.gallery.alt } : undefined,
+		showGalleryConversion: document?.galleryConversion !== false,
 	};
 }

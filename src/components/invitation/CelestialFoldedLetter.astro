@@ -1,0 +1,134 @@
+---
+// A folded sheet for the celestial-letter reveal: the lower half is folded up over the upper one,
+// so the letter leaves the envelope showing its cover and opens on the inside.
+// Hidden unless a profile sets `--celestial-letter-fold-display`, so the shared variant keeps its
+// card by default.
+import type { RevealCardData } from '@/lib/invitation/reveal-card';
+import { formatPassBreakdown } from '@/lib/rsvp/guest-cap';
+
+interface Props {
+	card: RevealCardData;
+	/** Raw event date (ISO), for the weekday and the long date on the inside. */
+	date?: string;
+	/** «Venue · City», as the envelope teaser carries it. */
+	details?: string;
+	guestName?: string;
+	/** Places on the guest's pass; the pass line is left out without it. */
+	passes?: number;
+	/** Children among those places. */
+	passChildren?: number;
+}
+
+const { card, date, details, guestName, passes, passChildren } = Astro.props;
+
+const fullName = card.primaryName.trim();
+const firstSpace = fullName.indexOf(' ');
+const firstName = firstSpace > 0 ? fullName.slice(0, firstSpace) : fullName;
+const surnames = firstSpace > 0 ? fullName.slice(firstSpace + 1) : '';
+
+const guest = guestName?.trim() || undefined;
+const guestLastSpace = guest ? guest.lastIndexOf(' ') : -1;
+const guestLines = guest && guestLastSpace > 0 ? [guest.slice(0, guestLastSpace), guest.slice(guestLastSpace + 1)] : guest ? [guest] : [];
+
+const eventDate = date ? new Date(date) : undefined;
+const hasDate = eventDate !== undefined && !Number.isNaN(eventDate.getTime());
+const capitalize = (value: string) => value.charAt(0).toLocaleUpperCase('es-MX') + value.slice(1);
+const weekday = hasDate
+	? capitalize(new Intl.DateTimeFormat('es-MX', { weekday: 'long', timeZone: 'UTC' }).format(eventDate))
+	: undefined;
+const longDate = hasDate
+	? `${new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(eventDate)}, ${eventDate.getUTCFullYear()}`
+	: card.date;
+// «12 de septiembre» over «2027», so the date row keeps two short lines.
+const dateComma = longDate ? longDate.lastIndexOf(', ') : -1;
+const dateDay = dateComma > 0 ? longDate?.slice(0, dateComma) : longDate;
+const dateYear = dateComma > 0 ? longDate?.slice(dateComma + 2) : undefined;
+
+const hasPasses = typeof passes === 'number' && passes > 0;
+const passBreakdown = hasPasses ? formatPassBreakdown(passes, passChildren) : undefined;
+
+const [venue, city] = details ? details.split(' · ').map((part) => part.trim()) : [];
+
+const tagline = card.tagline?.trim();
+const invite = tagline
+	? `Tenemos el gusto de invitarle a ${tagline.charAt(0).toLocaleLowerCase('es-MX')}${tagline.slice(1).replace(/\.$/, '')}.`
+	: undefined;
+---
+
+<div class="celestial-fold">
+	<div class="celestial-fold__sheet celestial-fold__top">
+		<div class="celestial-fold__in">
+			<p class="celestial-fold__label celestial-fold__mark">{card.label}</p>
+			{
+				guest && (
+					<p class="celestial-fold__guest">
+						<small>Con todo cariño, para</small>
+						<strong class="celestial-fold__ink">{guest}</strong>
+					</p>
+				)
+			}
+			{
+				hasPasses && (
+					<p class="celestial-fold__pass celestial-fold__mark">
+						<span class="celestial-fold__pass-count">{passes}</span>
+						<span class="celestial-fold__pass-text">
+							<span>{passes === 1 ? 'pase' : 'pases'} para usted</span>
+							{passBreakdown && <small>{passBreakdown}</small>}
+						</span>
+					</p>
+				)
+			}
+			{invite && <p class="celestial-fold__invite">{invite}</p>}
+		</div>
+	</div>
+	<div class="celestial-fold__fold">
+		<div class="celestial-fold__face celestial-fold__sheet celestial-fold__front">
+			<div class="celestial-fold__in">
+				<p class="celestial-fold__first celestial-fold__ink">{firstName}</p>
+				{surnames && <p class="celestial-fold__last">{surnames}</p>}
+				<div class="celestial-fold__bottom celestial-fold__mark">
+					<p class="celestial-fold__date celestial-fold__ink">
+						{weekday && <span>{weekday}</span>}
+						{dateDay}
+						{dateYear && (
+							<>
+								,<br />
+								{dateYear}
+							</>
+						)}
+					</p>
+					{
+						venue && (
+							<p class="celestial-fold__place celestial-fold__ink">
+								{city && <span>{city}</span>}
+								{venue}
+							</p>
+						)
+					}
+				</div>
+			</div>
+		</div>
+		<div class="celestial-fold__face celestial-fold__cover">
+			<div class="celestial-fold__to">
+				{
+					guestLines.length > 0 ? (
+						<>
+							<p class="celestial-fold__label">Para</p>
+							<strong>
+								{guestLines[0]}
+								{guestLines[1] && (
+									<>
+										<br />
+										{guestLines[1]}
+									</>
+								)}
+							</strong>
+						</>
+					) : (
+						<strong>{card.label}</strong>
+					)
+				}
+			</div>
+		</div>
+	</div>
+</div>

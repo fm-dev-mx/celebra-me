@@ -1,0 +1,602 @@
+@use '../../../styles/tools/motion';
+
+// Angelic Presence bautismo: the chapel-window hero, the «Camino de luz» venues, the paired album,
+// ink titles and the dawn envelope. Tokens live in the profile.
+
+// A small Latin cross in the gold token, for the medallion under the window.
+$bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' fill='none' stroke='%23B09452' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M7 1v16M2 6h10'/%3E%3C/svg%3E");
+
+.event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
+	// Monogram: the initials sit inside a double gold ring so they read as a seal, not a caption.
+	.event-header__title {
+		display: grid;
+		place-items: center;
+		width: 3.25rem;
+		height: 3.25rem;
+		border: 1px solid rgb(var(--color-sacred-gold-rgb) / 62%);
+		border-radius: 50%;
+		background: rgb(var(--color-pure-ivory-rgb, 253 248 236) / 72%);
+		box-shadow:
+			inset 0 0 0 3px rgb(var(--color-pure-ivory-rgb, 253 248 236) / 90%),
+			inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 28%);
+	}
+
+	.event-header__title-initials {
+		font-size: 1.15rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		color: var(--color-eternal-ink);
+	}
+
+	// Mobile: a chapel window. The photograph dissolves into the paper, a double ivory-and-gold arch
+	// frames it like stained glass, warm window light breathes across it, and a gold cross medallion
+	// hinges photograph and letter.
+	@media (width < 992px) {
+		.invitation-hero[data-variant='framed-portrait'] {
+			background: var(--color-pure-ivory);
+			row-gap: 0.5rem;
+			align-items: start;
+
+			.framed-portrait-hero__layout {
+				position: relative;
+				gap: 0;
+			}
+
+			.framed-portrait-hero__photograph {
+				width: 100%;
+				mask-image: linear-gradient(black 60%, transparent 98%);
+
+				img {
+					object-fit: cover;
+					object-position: 52% 34%;
+				}
+
+				// Warm window light from the upper right, breathing slowly.
+				&::before {
+					content: '';
+					position: absolute;
+					z-index: 1;
+					inset: 0;
+					background:
+						radial-gradient(
+							120% 60% at 88% 0%,
+							rgb(255 250 235 / 75%),
+							transparent 60%
+						),
+						linear-gradient(
+							115deg,
+							transparent 52%,
+							rgb(255 252 240 / 34%) 60%,
+							transparent 70%
+						);
+					mix-blend-mode: screen;
+					opacity: 80%;
+					pointer-events: none;
+				}
+
+				// The inner, gold line of the stained-glass arch.
+				&::after {
+					content: '';
+					position: absolute;
+					z-index: 1;
+					inset: 1.75rem 1.75rem 0;
+					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 85%);
+					border-bottom: 0;
+					border-radius: 999px 999px 0 0;
+					pointer-events: none;
+				}
+			}
+
+			// The outer, ivory line of the arch, drawn over the photograph from the layout.
+			.framed-portrait-hero__layout::before {
+				content: '';
+				position: absolute;
+				z-index: 1;
+				top: 1.1rem;
+				inset-inline: 1.1rem;
+				height: calc(var(--hero-portrait-height-mobile) - 1.1rem);
+				border: 1.5px solid rgb(var(--color-pure-ivory-rgb) / 85%);
+				box-shadow: 0 0 0 0.5px rgb(var(--color-sacred-gold-rgb) / 30%);
+				border-bottom: 0;
+				border-radius: 999px 999px 0 0;
+				mask-image: linear-gradient(black 55%, transparent 90%);
+				pointer-events: none;
+			}
+
+			.framed-portrait-hero__letter {
+				position: relative;
+				margin-top: -3.4rem;
+
+				// Gold cross medallion straddling the fade between photograph and letter.
+				&::before {
+					content: '';
+					display: block;
+					width: 3.4rem;
+					height: 3.4rem;
+					margin: 0 auto 0.9rem;
+					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 70%);
+					border-radius: 50%;
+					background:
+						$bautizo-cross center / 1.1rem no-repeat,
+						var(--color-pure-ivory);
+					box-shadow:
+						inset 0 0 0 3px var(--color-pure-ivory),
+						inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 35%),
+						0 6px 18px -8px rgb(80 60 20 / 45%);
+				}
+			}
+
+			.framed-portrait-hero__occasion {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.8rem;
+				margin: 0 0 0.55rem;
+
+				&::before,
+				&::after {
+					content: '';
+					width: 2.4rem;
+					height: 1px;
+					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
+				}
+
+				&::after {
+					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
+				}
+			}
+
+			.framed-portrait-hero__name-rest {
+				display: block;
+				font-size: 0.66em;
+				font-style: italic;
+				font-weight: 400;
+				letter-spacing: 0;
+				color: rgb(var(--color-eternal-ink-rgb) / 88%);
+			}
+
+			// The date between gold rules, closed by a diamond on each side.
+			.framed-portrait-hero__details {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.75rem;
+				margin-top: 1.1rem;
+
+				p {
+					margin: 0;
+				}
+
+				&::before,
+				&::after {
+					content: '';
+					flex: 0 0 2rem;
+					height: 1px;
+					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
+				}
+
+				&::after {
+					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
+				}
+			}
+
+			.framed-portrait-hero__invitation {
+				display: grid;
+				justify-items: center;
+				gap: 0.5rem;
+			}
+
+			@include motion.motion-safe {
+				.framed-portrait-hero__photograph::before {
+					animation: bautizo-window-light 7s ease-in-out infinite;
+				}
+			}
+		}
+	}
+
+	@keyframes bautizo-window-light {
+		0%,
+		100% {
+			opacity: 60%;
+		}
+
+		50% {
+			opacity: 100%;
+		}
+	}
+
+	// Location, «Camino de luz»: the day is read as one path. The shared date is said once on top,
+	// each venue is a photo band that fades into blue mist, an ivory glass tile rises over it with
+	// the hour as a gold marker on the left, and «después» links the two venues.
+	.event-location {
+		counter-reset: bautizo-venue;
+	}
+
+	.event-location__shared-date {
+		margin: 0 auto 2.2rem;
+		padding-inline: 1.25rem;
+		font: italic 400 2.1rem / 1 var(--font-display);
+		color: var(--color-eternal-ink);
+
+		// 22 October 2028 is a Sunday.
+		&::before {
+			content: 'Domingo';
+			display: block;
+			margin-bottom: 0.5rem;
+			font: normal 600 0.68rem / 1 var(--font-body);
+			letter-spacing: 0.36em;
+			text-transform: uppercase;
+			color: var(--color-sacred-gold-readable);
+		}
+	}
+
+	.event-location__card-wrapper {
+		position: relative;
+		counter-increment: bautizo-venue;
+	}
+
+	// «después» between the two venues, hung on gold hairlines.
+	.event-location__card-wrapper:not(:last-child)::after {
+		content: 'después';
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 1.4rem 0 0.6rem;
+		font: italic 400 1.1rem / 1 var(--font-display);
+		color: rgb(var(--color-eternal-ink-rgb) / 60%);
+		background:
+			linear-gradient(transparent, var(--color-sacred-gold)) top / 1px 1.6rem no-repeat,
+			linear-gradient(var(--color-sacred-gold), transparent) bottom / 1px 1.6rem no-repeat;
+		padding-block: 1.95rem;
+
+		// Side by side from md, the order reads on its own.
+		@media (width >= 768px) {
+			display: none;
+		}
+	}
+
+	// The venue name becomes the label of the tile: «I · Ceremonia».
+	.event-location__card-title {
+		position: absolute;
+		z-index: 2;
+		top: 11.45rem;
+		left: 5.85rem;
+		right: 2.6rem;
+		margin: 0;
+		text-align: left;
+		font: 600 0.64rem / 1 var(--font-body);
+		letter-spacing: 0.34em;
+		text-transform: uppercase;
+		color: var(--color-sacred-gold-readable);
+
+		&::before {
+			content: counter(bautizo-venue, upper-roman) ' · ';
+		}
+	}
+
+	.event-location__card-flourish {
+		display: none;
+	}
+
+	.event-location__card {
+		width: 100%;
+	}
+
+	// Full-bleed photo band that fades into the mist.
+	.event-location__card-image-outer-frame,
+	.event-location__card-image-inner-frame {
+		width: 100%;
+	}
+
+	.event-location__card-image-outer-frame {
+		border-bottom: none;
+	}
+
+	.event-location__card-content-place {
+		margin: 0;
+	}
+
+	.event-location__card-content-address {
+		padding-top: 0.7rem;
+	}
+
+	.event-location__card-image-container {
+		height: 16.5rem;
+		mask-image: linear-gradient(black 55%, transparent);
+	}
+
+	// The ivory glass tile.
+	.event-location__card-content {
+		position: relative;
+		z-index: 1;
+		margin: -6.5rem 1.25rem 0;
+		padding: 2.75rem 1.4rem 1.4rem 4.6rem;
+		background: rgb(var(--color-pure-ivory-rgb) / 88%);
+		backdrop-filter: blur(8px);
+		border: 1px solid rgb(255 255 255 / 80%);
+		box-shadow:
+			0 0 0 1px rgb(var(--color-sacred-gold-rgb) / 22%),
+			0 26px 40px -30px rgb(var(--color-eternal-ink-rgb) / 55%);
+		text-align: left;
+	}
+
+	// The hour as a gold marker: the first line is the time, the second the period.
+	.event-location__card-content-hour {
+		position: absolute;
+		left: 1.1rem;
+		top: 1.45rem;
+		width: 3rem;
+		margin: 0;
+		display: block;
+		text-align: center;
+		font: 600 0.56rem / 1.5 var(--font-body);
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: rgb(var(--color-eternal-ink-rgb) / 55%);
+
+		&::first-line {
+			font: 500 1.45rem / 1.1 var(--font-display);
+			letter-spacing: 0;
+			color: var(--color-sacred-gold-readable);
+		}
+
+		&::after {
+			content: '';
+			display: block;
+			width: 1px;
+			height: 3.2rem;
+			margin: 0.7rem auto 0;
+			background: linear-gradient(var(--color-sacred-gold), transparent);
+		}
+	}
+
+	.event-location__card-navigation-buttons {
+		justify-content: flex-start;
+		margin-top: 1rem;
+		padding-top: 0.9rem;
+		border-top: 1px solid rgb(var(--color-sacred-gold-rgb) / 30%);
+	}
+
+	// «Cómo llegar» as a gold text link with a pin; the accessible name stays the venue's map.
+	.event-location__nav-button--maps {
+		flex: 0 0 auto;
+		gap: 0.5rem;
+		padding: 0;
+		border: none;
+		background: transparent;
+		backdrop-filter: none;
+		font-size: 0;
+		color: var(--color-sacred-gold-readable);
+
+		&::before {
+			content: '';
+			width: 0.7rem;
+			height: 0.9rem;
+			background: currentcolor;
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' fill='none' stroke='black' stroke-width='1.4'%3E%3Cpath d='M7 17s-5.6-6-5.6-10A5.6 5.6 0 0 1 12.6 7C12.6 11 7 17 7 17Z'/%3E%3Ccircle cx='7' cy='7' r='2'/%3E%3C/svg%3E")
+				center / contain no-repeat;
+		}
+
+		&::after {
+			content: 'Cómo llegar';
+			position: static;
+			width: auto;
+			height: auto;
+			background: none;
+			font: 600 0.7rem / 1 var(--font-body);
+			letter-spacing: 0.24em;
+			text-transform: uppercase;
+		}
+
+		&:hover {
+			background: transparent;
+			color: var(--color-eternal-ink);
+		}
+	}
+
+	// Gallery label matches the family eyebrow: small gold capitals, not a body-size word.
+	.gallery-section__eyebrow {
+		display: block;
+		margin-bottom: 0.7rem;
+		color: rgb(var(--color-sacred-gold-rgb));
+		font-family: var(--font-label);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+	}
+
+	@media (width < 768px) {
+		// Phones: the first photo opens full width, the rest pair up in two columns so the album
+		// reads as one page instead of four screens of single photos.
+		.gallery-section[data-variant='uniform-grid'] .gallery-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
+		}
+
+		.gallery-section[data-variant='uniform-grid'] .gallery-grid__item {
+			aspect-ratio: 4 / 5;
+		}
+
+		.gallery-section[data-variant='uniform-grid'] .gallery-grid__item:first-child {
+			grid-column: 1 / -1;
+		}
+
+		// The RSVP card no longer floats in a full-screen band of empty ivory.
+		.rsvp-section {
+			min-height: 0;
+			padding-block: 5rem;
+		}
+	}
+
+	// The skin's light-gold gradient washes «Confirme» out on ivory; a solid ink title reads like
+	// every other section heading.
+	.rsvp__title {
+		background: none;
+		color: var(--color-eternal-ink);
+		-webkit-text-fill-color: currentcolor;
+	}
+
+	// The demo note inherits a near-white tone meant for dark cards; on the ivory card it vanished
+	// and left a blank band under the options.
+	.rsvp__demo-footer {
+		color: rgb(var(--color-eternal-ink-rgb) / 62%);
+	}
+
+	// The skin floats the drop cap, which in a centered paragraph leaves «G» stranded at the left
+	// edge with a gap after it; inline it reads as the opening letter of the line.
+	.thank-you-message .drop-cap {
+		display: inline;
+		float: none;
+		margin: 0;
+		padding: 0;
+		letter-spacing: 0;
+		font-size: 1.6em;
+		line-height: 1;
+	}
+
+	// On hand-over the card rises into the light and dissolves before the sky fades, so its words
+	// never sit over the portrait.
+	&[data-reveal-state='revealed']
+		.envelope-wrapper[data-variant='celestial-letter']
+		.invitation-reveal-card {
+		opacity: 0%;
+		filter: blur(6px);
+		transform: translateY(-1.75rem) scale(1.03);
+		transition:
+			opacity 700ms ease-out,
+			filter 700ms ease-out,
+			transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	// Dawn instead of night: a gold halo above the envelope, faint rays and a blue-to-ivory sky,
+	// without the moon and the stars.
+	.envelope-wrapper[data-variant='celestial-letter'] {
+		background:
+			radial-gradient(
+				60% 34% at 50% 18%,
+				rgb(var(--color-pure-ivory-rgb) / 95%),
+				transparent 72%
+			),
+			radial-gradient(
+				90% 55% at 50% 16%,
+				rgb(var(--color-sacred-gold-rgb) / 22%),
+				transparent 70%
+			),
+			linear-gradient(180deg, transparent 30%, var(--color-pure-ivory) 78%),
+			repeating-conic-gradient(
+				from 0deg at 50% 16%,
+				rgb(var(--color-pure-ivory-rgb) / 42%) 0deg 5deg,
+				transparent 5deg 15deg
+			),
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, rgb(var(--color-angelic-blue-rgb)) 28%, var(--color-pure-ivory))
+					0%,
+				var(--color-pure-ivory) 58%,
+				color-mix(in srgb, var(--color-pure-ivory) 92%, var(--color-sacred-gold)) 100%
+			);
+
+		// The guest line follows the caption's left edge instead of centring under it.
+		.guest-personalized {
+			align-items: flex-start;
+			margin-top: 1.25rem;
+			text-align: left;
+		}
+
+		.personalized-name {
+			letter-spacing: 0.04em;
+		}
+
+		// The skin shades the paper toward black; on ivory that greys it, so shade toward gold.
+		.envelope-flap {
+			background:
+				radial-gradient(
+					80% 60% at 50% 0%,
+					rgb(var(--color-pure-ivory-rgb) / 70%),
+					transparent 70%
+				),
+				linear-gradient(
+					180deg,
+					var(--color-pure-ivory),
+					color-mix(in srgb, var(--color-pure-ivory) 88%, var(--color-sacred-gold)) 60%
+				);
+			filter: drop-shadow(0 0.5rem 0.7rem rgb(var(--color-eternal-ink-rgb) / 16%));
+		}
+
+		// Side flaps shaded with a breath of gold instead of grey.
+		.envelope-pocket {
+			background:
+				url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C16 30 34 50 50 56L0 100Z' fill='rgb(176,148,82)' fill-opacity='.12'/%3E%3Cpath d='M100 0C84 30 66 50 50 56L100 100Z' fill='rgb(176,148,82)' fill-opacity='.12'/%3E%3C/svg%3E")
+					center / 100% 100%,
+				linear-gradient(
+					172deg,
+					var(--color-pure-ivory),
+					color-mix(in srgb, var(--color-pure-ivory) 86%, var(--color-sacred-gold))
+				);
+		}
+
+		// The inside, seen once the flap lifts: a clear morning blue.
+		.envelope-base {
+			background: linear-gradient(
+				180deg,
+				color-mix(in srgb, rgb(var(--color-angelic-blue-rgb)) 60%, var(--color-pure-ivory)),
+				var(--celestial-letter-liner) 45%
+			);
+		}
+
+		.envelope-flap-shadow {
+			background: linear-gradient(
+				0deg,
+				var(--celestial-letter-liner),
+				color-mix(in srgb, rgb(var(--color-angelic-blue-rgb)) 60%, var(--color-pure-ivory))
+					60%
+			);
+		}
+
+		// The card carries the hero's gold cross instead of the night moon.
+		.invitation-reveal-card {
+			background:
+				url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M9 2h2v5h5v2h-5v9H9V9H4V7h5Z' fill='rgb(176,148,82)'/%3E%3C/svg%3E")
+					50% 1.05rem / 1.3rem 1.3rem no-repeat,
+				radial-gradient(
+					3.5rem 2.6rem at 50% 1.7rem,
+					rgb(var(--color-sacred-gold-rgb) / 16%),
+					transparent 70%
+				),
+				radial-gradient(
+					90% 70% at 50% 100%,
+					rgb(var(--color-angelic-blue-rgb) / 12%),
+					transparent 70%
+				),
+				var(--color-pure-ivory);
+			box-shadow:
+				0 1px 0 rgb(var(--color-sacred-gold-rgb) / 22%),
+				0 1.5rem 2.5rem -1.25rem rgb(var(--color-sacred-gold-rgb) / 38%),
+				0 0 3rem rgb(var(--color-pure-ivory-rgb) / 70%);
+		}
+
+		.invitation-reveal-card__inner {
+			padding-top: 2.9rem;
+		}
+
+		// A quiet gold rule hands the card from the event to the guest.
+		.invitation-reveal-card__guest-label {
+			margin-top: 0.85rem;
+			padding-top: 0.85rem;
+			background: linear-gradient(
+					rgb(var(--color-sacred-gold-rgb) / 55%),
+					rgb(var(--color-sacred-gold-rgb) / 55%)
+				)
+				50% 0 / 2.5rem 1px no-repeat;
+		}
+
+		.invitation-reveal-card__guest-name {
+			font-size: 1.55rem;
+			letter-spacing: 0.01em;
+			line-height: 1.15;
+			text-wrap: balance;
+		}
+	}
+}
