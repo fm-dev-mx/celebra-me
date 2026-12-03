@@ -25,13 +25,14 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "composition": {
         "intersections": {
             "thankYou": {
                 "family": "arch",
-                "source": "rsvp"
+                "source": "memories"
             },
             "quote": {
                 "family": "atmospheric-blend",
@@ -288,6 +289,14 @@
                 "subtitle": "Gracias por avisarme."
             }
         }
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-xv-serenata",
+        "title": "Comparta sus fotos de mi noche",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo mi familia y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "variant": "portrait-keepsake",
