@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-04T07:03:55.634Z",
+    "generatedAt": "2026-12-04T07:01:15.583Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,15 +12,15 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "4d22cdca7cc915891e710a0c51a4c96367799fac15e43058d06f8c7c03da70ac",
-        "cssSha256": "c9b985f6dec95d25a8fe35b5656361838e59d01731e92c0afa2d1808b245c847",
+        "cssSha256": "fe3fb7fc5e412926d84abd041cd94c4a48c9764656601e1e6675c3ff75809082",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
     "status": "ACCEPTED",
     "mode": "accepted",
-    "totalCaptures": 256,
-    "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
+    "totalCaptures": 254,
+    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
     "baselinePreset": "jewelry-box",
     "crossPreset": "celestial-blue",
     "captures": [
@@ -3110,30 +3110,6 @@
         },
         {
             "kind": "invitation",
-            "slug": "maripau-charles",
-            "eventType": "xv",
-            "preset": "jewelry-box",
-            "viewport": "mobile",
-            "file": "pages/invitation-xv-maripau-charles-mobile.png",
-            "sha256": "717cac5cad76424912b9ccb4fd2748d342c71223c6752e19cbfd0db6c87f3671",
-            "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-            "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-            "comparisonResult": "ACCEPTED"
-        },
-        {
-            "kind": "invitation",
-            "slug": "maripau-charles",
-            "eventType": "xv",
-            "preset": "jewelry-box",
-            "viewport": "desktop",
-            "file": "pages/invitation-xv-maripau-charles-desktop.png",
-            "sha256": "2eeba3a3a468a2ddd03baa0e2f3aad45bf6a4ec80098612b345b80853501c060",
-            "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-            "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-            "comparisonResult": "ACCEPTED"
-        },
-        {
-            "kind": "invitation",
             "slug": "naomi-huerta",
             "eventType": "xv",
             "preset": "storybook-blush",
@@ -3205,9 +3181,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "445026a8f550427d38b9a2d85b241e93783ea774",
+    "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a",
     "variantManifest": {
-        "generatedAt": "2026-12-04T07:03:55.634Z",
+        "generatedAt": "2026-12-04T07:01:15.583Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3220,7 +3196,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "4d22cdca7cc915891e710a0c51a4c96367799fac15e43058d06f8c7c03da70ac",
-            "cssSha256": "c9b985f6dec95d25a8fe35b5656361838e59d01731e92c0afa2d1808b245c847",
+            "cssSha256": "fe3fb7fc5e412926d84abd041cd94c4a48c9764656601e1e6675c3ff75809082",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5837,10 +5813,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "445026a8f550427d38b9a2d85b241e93783ea774"
+        "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-04T07:03:55.643Z",
+        "generatedAt": "2026-12-04T07:01:15.590Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5853,16 +5829,16 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "4d22cdca7cc915891e710a0c51a4c96367799fac15e43058d06f8c7c03da70ac",
-            "cssSha256": "c9b985f6dec95d25a8fe35b5656361838e59d01731e92c0afa2d1808b245c847",
+            "cssSha256": "fe3fb7fc5e412926d84abd041cd94c4a48c9764656601e1e6675c3ff75809082",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
         "status": "CANDIDATE",
         "mode": "candidate",
-        "totalCaptures": 70,
-        "matrixHash": "bc0831063817c0905105b3679e8483747d777adc1d03a14e86e34235b6d2decb",
-        "cases": 35,
+        "totalCaptures": 68,
+        "matrixHash": "5422d3f88bfdbb281e6e68b83866e7e60e649cdc25bb6682f0526374ed5bbf41",
+        "cases": 34,
         "captures": [
             {
                 "kind": "invitation",
@@ -6346,30 +6322,6 @@
             },
             {
                 "kind": "invitation",
-                "slug": "maripau-charles",
-                "eventType": "xv",
-                "preset": "jewelry-box",
-                "viewport": "mobile",
-                "file": "pages/invitation-xv-maripau-charles-mobile.png",
-                "sha256": "717cac5cad76424912b9ccb4fd2748d342c71223c6752e19cbfd0db6c87f3671",
-                "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-                "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-                "comparisonResult": "CANDIDATE"
-            },
-            {
-                "kind": "invitation",
-                "slug": "maripau-charles",
-                "eventType": "xv",
-                "preset": "jewelry-box",
-                "viewport": "desktop",
-                "file": "pages/invitation-xv-maripau-charles-desktop.png",
-                "sha256": "2eeba3a3a468a2ddd03baa0e2f3aad45bf6a4ec80098612b345b80853501c060",
-                "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-                "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-                "comparisonResult": "CANDIDATE"
-            },
-            {
-                "kind": "invitation",
                 "slug": "naomi-huerta",
                 "eventType": "xv",
                 "preset": "storybook-blush",
@@ -6441,9 +6393,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "445026a8f550427d38b9a2d85b241e93783ea774"
+        "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a"
     },
-    "candidateManifestSha256": "9232e79018cbd32e8a5be37dc15bd480e40d33d97c4dd6a0fb1c92861cd74ea4",
-    "acceptedFromCommit": "445026a8f550427d38b9a2d85b241e93783ea774",
-    "acceptedAt": "2026-12-04T07:07:09.702Z"
+    "candidateManifestSha256": "bac3d14d06bd6e27a64ae52d3a2ae3ed58b7a424e9143bb80906203f920a48c2",
+    "acceptedFromCommit": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a",
+    "acceptedAt": "2026-12-04T07:02:14.133Z"
 }
