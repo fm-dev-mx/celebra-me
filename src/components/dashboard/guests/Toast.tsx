@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { m, AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'framer-motion';
 
 interface ToastProps {
 	message: string;
@@ -57,8 +56,6 @@ const InfoIcon = () => (
 );
 
 const Toast: React.FC<ToastProps> = ({ message, type = 'info', onClose }) => {
-	const prefersReducedMotion = useReducedMotion();
-
 	useEffect(() => {
 		const timer = setTimeout(onClose, 5000);
 		return () => clearTimeout(timer);
@@ -67,47 +64,31 @@ const Toast: React.FC<ToastProps> = ({ message, type = 'info', onClose }) => {
 	const Icon = type === 'success' ? CheckIcon : type === 'warning' ? AlertIcon : InfoIcon;
 
 	return (
-		<LazyMotion features={domAnimation} strict>
-			<AnimatePresence>
-				<m.div
-					initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-					animate={{ opacity: 1, y: 0 }}
-					exit={
-						prefersReducedMotion
-							? { opacity: 0 }
-							: { opacity: 0, y: 10, transition: { duration: 0.18 } }
-					}
-					transition={
-						prefersReducedMotion
-							? { duration: 0 }
-							: { type: 'spring', stiffness: 420, damping: 38, mass: 0.72 }
-					}
-					className={`dashboard-toast dashboard-toast--${type}`}
-					role="status"
-					aria-live="polite"
-				>
-					{/* Icon & Content */}
-					<div className="dashboard-toast__body">
-						<div className="dashboard-toast__icon">
-							<Icon />
-						</div>
-						<div className="dashboard-toast__content">
-							<p>{message}</p>
-						</div>
-					</div>
+		<div
+			className={`dashboard-toast dashboard-toast--${type}`}
+			role="status"
+			aria-live="polite"
+		>
+			{/* Icon & Content */}
+			<div className="dashboard-toast__body">
+				<div className="dashboard-toast__icon">
+					<Icon />
+				</div>
+				<div className="dashboard-toast__content">
+					<p>{message}</p>
+				</div>
+			</div>
 
-					{/* Close */}
-					<button
-						type="button"
-						className="dashboard-toast__close"
-						onClick={onClose}
-						aria-label="Cerrar notificación"
-					>
-						<span>×</span>
-					</button>
-				</m.div>
-			</AnimatePresence>
-		</LazyMotion>
+			{/* Close */}
+			<button
+				type="button"
+				className="dashboard-toast__close"
+				onClick={onClose}
+				aria-label="Cerrar notificación"
+			>
+				<span>×</span>
+			</button>
+		</div>
 	);
 };
 
