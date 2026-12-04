@@ -265,6 +265,30 @@ $filter-notice-size: 1rem;
 	gap: 0.5rem;
 }
 
+.guest-door-access__qr {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0.5rem 0 0;
+
+	svg {
+		flex: none;
+		width: 8.5rem;
+		height: 8.5rem;
+		border-radius: var(--radius-md);
+		background: rgb(255 255 255);
+		color: rgb(0 0 0);
+	}
+
+	figcaption {
+		font-size: 0.875rem;
+	}
+
+	@include mixins.respond-below(sm) {
+		display: none;
+	}
+}
+
 /* --- Batch confirmation: a bottom sheet on phones --- */
 .guest-batch-confirm {
 	@include mixins.respond-below(sm) {
