@@ -9,6 +9,7 @@ import {
 	searchDoorGuestRows,
 	setEventDoorAccessHash,
 	type DoorGuestRow,
+	type DoorStatsRow,
 } from '@/lib/door/door.repository';
 import { generateDoorToken, hashDoorToken, isWellFormedDoorToken } from '@/lib/door/door-token';
 import type {
@@ -106,12 +107,23 @@ export async function searchDoorGuests(eventId: string, query: string): Promise<
 	return rows.map(toDoorGuest);
 }
 
+/**
+ * People a pass is expected to bring: who confirmed, the whole pass while the guest has not
+ * answered, nobody after a decline. Never below who already came in, so the door counter cannot
+ * read «5 de 4».
+ */
+function expectedForRow(row: DoorStatsRow): number {
+	if (row.attendance_status === 'confirmed') return row.attendee_count;
+	if (row.attendance_status === 'declined') return 0;
+	return row.max_allowed_attendees;
+}
+
 export async function getDoorStats(eventId: string): Promise<DoorStats> {
 	const rows = await listDoorStatsRows(eventId);
 	let expectedPeople = 0;
 	let checkedInPeople = 0;
 	for (const row of rows) {
-		if (row.attendance_status === 'confirmed') expectedPeople += row.attendee_count;
+		expectedPeople += Math.max(expectedForRow(row), row.checked_in_count);
 		checkedInPeople += row.checked_in_count;
 	}
 	return { expectedPeople, checkedInPeople, guests: rows.length };
