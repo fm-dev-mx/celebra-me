@@ -223,12 +223,18 @@ interface GuestListProps {
 	onRetry: () => void;
 }
 
-function listStatus(guests: DoorGuest[] | null, shown: number, offline: boolean): string {
+function listStatus(
+	guests: DoorGuest[] | null,
+	shown: number,
+	offline: boolean,
+	searching: boolean,
+): string {
 	if (offline) return 'Sin conexión. Use la lista impresa o intente de nuevo.';
 	if (!guests) return 'Cargando la lista…';
 	if (guests.length === 0) return 'Todavía no hay invitados en la lista.';
-	if (shown === 0)
+	if (shown === 0 && searching)
 		return 'Nadie con ese nombre en este filtro. Revise «Todos» o la lista impresa.';
+	if (shown === 0) return 'Ningún invitado en este filtro.';
 	return plural(shown, 'invitado', 'invitados');
 }
 
@@ -287,7 +293,7 @@ function GuestList({
 				))}
 			</div>
 			<p className="door-list__status" role="status">
-				{listStatus(guests, shown.length, offline)}
+				{listStatus(guests, shown.length, offline, query.trim() !== '')}
 			</p>
 			{offline && (
 				<button type="button" className="door-list__retry" onClick={onRetry}>
