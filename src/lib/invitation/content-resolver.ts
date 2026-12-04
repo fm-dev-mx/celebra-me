@@ -214,7 +214,8 @@ export async function resolvePublicInvitation(
 ): Promise<PublicInvitationResolution | null> {
 	// A bundled demo has no client row to consult (the DB read below ignores demo rows), so it
 	// skips that read. Its only query is the archive check: an archived invitation that shares
-	// the slug must still answer 404.
+	// the slug must still answer 404. A bundled demo wins over a client row with the same slug and
+	// event type; every bundled demo slug starts with `demo-`, so a client slug must not.
 	const staticDemo = toStaticDemo(await getRoutableEventEntry(slug, eventType));
 	if (staticDemo) return (await isArchivedSlug(slug)) ? null : staticDemo;
 

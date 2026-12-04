@@ -110,6 +110,24 @@ describe('resolveInvitationContent', () => {
 		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
 	});
 
+	it('serves the bundled demo when a client row shares its slug and event type', async () => {
+		const entry = { id: 'event-demos/xv/demo-xv', data: { isDemo: true } };
+		mockGetRoutable.mockResolvedValue(entry as any);
+		mockIsInvitationArchivedBySlug.mockResolvedValue(false);
+		mockFindPublishedWithAccess.mockResolvedValue({
+			id: 'pub-1',
+			slug: 'demo-xv',
+			eventType: 'xv',
+			isDemo: false,
+			content: validPublishedContent,
+		} as any);
+
+		const result = await resolveInvitationContent('demo-xv', 'xv');
+
+		expect(result?.source).toBe('static');
+		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
+	});
+
 	it('serves a bundled demo with only the archive lookup and returns its entry', async () => {
 		const entry = { id: 'event-demos/xv/demo-xv', data: { isDemo: true } };
 		mockGetRoutable.mockResolvedValue(entry as any);
