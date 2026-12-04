@@ -15,6 +15,11 @@ import type {
 	ReminderSettings,
 } from '@/lib/rsvp/services/shared/share-message-defaults';
 
+interface NotificationPayload {
+	message: string;
+	type: 'info' | 'success' | 'warning';
+}
+
 type ModalMode = 'create' | 'edit' | 'send-pending';
 
 /** `memories` is the post-event ask to upload photos; it walks guests like a reminder. */
@@ -45,6 +50,30 @@ function findNextPendingGuest(
 	return items.find((item) => isGuestToSend(item) && item.guestId !== currentGuestId);
 }
 
+const NO_EVENT_NOTIFICATION: NotificationPayload = {
+	message: 'Error: No se ha seleccionado un evento válido.',
+	type: 'warning',
+};
+
+/** Message shown when the one-by-one send flow runs out of guests; only the invitation copy varies. */
+function queueEndedMessage(batchFlowKind: BatchFlowKind, invitationMessage: string): string {
+	if (batchFlowKind === 'memories')
+		return 'Ya no hay más invitados pendientes por pedirles fotos.';
+	if (batchFlowKind === 'reminder') return 'Ya no hay más invitados pendientes por recordar.';
+	return invitationMessage;
+}
+
+/** Replaces one guest in the list with the server copy, leaving the rest untouched. */
+function mergeGuest(
+	setItems: React.Dispatch<React.SetStateAction<DashboardGuestItem[]>>,
+	guestId: string,
+	updated: Partial<DashboardGuestItem>,
+): void {
+	setItems((prev) =>
+		prev.map((entry) => (entry.guestId === guestId ? { ...entry, ...updated } : entry)),
+	);
+}
+
 export interface GuestFormPayload {
 	fullName: string;
 	phone?: string | null;
@@ -56,11 +85,6 @@ export interface GuestFormPayload {
 	childrenCount?: number;
 	tags?: string[];
 	isTest?: boolean;
-}
-
-interface NotificationPayload {
-	message: string;
-	type: 'info' | 'success' | 'warning';
 }
 
 interface UseGuestDashboardActionsOptions {
@@ -222,11 +246,7 @@ export const useGuestDashboardActions = ({
 			});
 			try {
 				const updatedItem = await apiCall();
-				setItems((prev) =>
-					prev.map((entry) =>
-						entry.guestId === item.guestId ? { ...entry, ...updatedItem } : entry,
-					),
-				);
+				mergeGuest(setItems, item.guestId, updatedItem);
 				setNotification(successNotification);
 			} catch {
 				if (previousItems.length) setItems(previousItems);
@@ -273,12 +293,10 @@ export const useGuestDashboardActions = ({
 				setModalOpen(false);
 				setIsNextActionActive(false);
 				setNotification({
-					message:
-						batchFlowKind === 'memories'
-							? 'Ya no hay más invitados pendientes por pedirles fotos.'
-							: batchFlowKind === 'reminder'
-								? 'Ya no hay más invitados pendientes por recordar.'
-								: 'No hay más invitaciones pendientes.',
+					message: queueEndedMessage(
+						batchFlowKind,
+						'No hay más invitaciones pendientes.',
+					),
 					type: 'info',
 				});
 			}
@@ -316,9 +334,7 @@ export const useGuestDashboardActions = ({
 				countryCode:
 					typeof phone === 'string' ? payload.countryCode || undefined : undefined,
 			});
-			setItems((prev) =>
-				prev.map((entry) => (entry.guestId === guestId ? { ...entry, ...updated } : entry)),
-			);
+			mergeGuest(setItems, guestId, updated);
 			return updated;
 		},
 		[setItems],
@@ -359,12 +375,10 @@ export const useGuestDashboardActions = ({
 				setModalOpen(false);
 				setIsNextActionActive(false);
 				setNotification({
-					message:
-						batchFlowKind === 'memories'
-							? 'Ya no hay más invitados pendientes por pedirles fotos.'
-							: batchFlowKind === 'reminder'
-								? 'Ya no hay más invitados pendientes por recordar.'
-								: 'No hay más invitados pendientes en la cola.',
+					message: queueEndedMessage(
+						batchFlowKind,
+						'No hay más invitados pendientes en la cola.',
+					),
 					type: 'info',
 				});
 			}
@@ -376,10 +390,7 @@ export const useGuestDashboardActions = ({
 		async (payload: GuestFormPayload, stayOpen?: boolean) => {
 			if (!eventId && modalMode === 'create') {
 				console.error('[GuestDashboard] Cannot create guest: eventId is missing.');
-				setNotification({
-					message: 'Error: No se ha seleccionado un evento válido.',
-					type: 'warning',
-				});
+				setNotification(NO_EVENT_NOTIFICATION);
 				return;
 			}
 
@@ -408,13 +419,7 @@ export const useGuestDashboardActions = ({
 					}
 					const sharedItem = await guestsApi.markShared(savedItem.guestId);
 
-					setItems((prev) =>
-						prev.map((entry) =>
-							entry.guestId === sharedItem.guestId
-								? { ...entry, ...sharedItem }
-								: entry,
-						),
-					);
+					mergeGuest(setItems, sharedItem.guestId, sharedItem);
 
 					if (nextGuest) {
 						setEditingGuest(nextGuest);
@@ -464,10 +469,7 @@ export const useGuestDashboardActions = ({
 	const handleImport = useCallback(
 		async (guests: Partial<DashboardGuestItem>[]) => {
 			if (!eventId) {
-				setNotification({
-					message: 'Error: No se ha seleccionado un evento válido.',
-					type: 'warning',
-				});
+				setNotification(NO_EVENT_NOTIFICATION);
 				return { created: 0, updated: 0, status: 'skipped' };
 			}
 			const result = await guestsApi.bulkImport({
@@ -499,10 +501,7 @@ export const useGuestDashboardActions = ({
 
 	const handleExport = useCallback(async () => {
 		if (!eventId) {
-			setNotification({
-				message: 'Error: No se ha seleccionado un evento válido.',
-				type: 'warning',
-			});
+			setNotification(NO_EVENT_NOTIFICATION);
 			return;
 		}
 		try {
@@ -523,11 +522,7 @@ export const useGuestDashboardActions = ({
 					guestId,
 					hideCelebraMeBranding,
 				);
-				setItems((prev) =>
-					prev.map((entry) =>
-						entry.guestId === guestId ? { ...entry, ...updated } : entry,
-					),
-				);
+				mergeGuest(setItems, guestId, updated);
 				setNotification({
 					message: hideCelebraMeBranding
 						? 'Creador oculto para este invitado.'
@@ -552,11 +547,7 @@ export const useGuestDashboardActions = ({
 				const updated = await guestsApi.update(guestId, {
 					tags: [...systemTags, ...groups],
 				});
-				setItems((prev) =>
-					prev.map((entry) =>
-						entry.guestId === guestId ? { ...entry, ...updated } : entry,
-					),
-				);
+				mergeGuest(setItems, guestId, updated);
 			} catch (error) {
 				const message =
 					error instanceof Error ? error.message : 'No se pudo cambiar el grupo.';

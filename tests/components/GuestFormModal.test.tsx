@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import GuestFormModal from '@/components/dashboard/guests/GuestFormModal';
 import { makeGuest } from '@tests/helpers/guest-factory';
-import { MAX_CUSTOM_ATTENDEES } from '@/components/dashboard/guests/guest-form-constants';
+import { RSVP_GUEST_CAP_TECHNICAL_MAX as MAX_CUSTOM_ATTENDEES } from '@/lib/rsvp/guest-cap';
 
 jest.mock('@/components/dashboard/ModalShell', () => {
 	return {

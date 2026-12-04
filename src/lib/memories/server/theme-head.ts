@@ -4,7 +4,7 @@
  * status-page styles read. An unknown preset keeps the default look.
  */
 
-import { resolvePresetCssUrl } from '@/lib/invitation/preset-css-resolver';
+import { resolvePresetCssUrl } from '@/lib/invitation/invitation-head-links';
 import type { ThemePreset } from '@/lib/theme/theme-contract';
 
 export function resolveMemoriesThemeHead(preset: ThemePreset): {
