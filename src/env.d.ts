@@ -1,7 +1,6 @@
 // src/env.d.ts
 
 /// <reference types="astro/client" />
-/// <reference types="framer-motion" />
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- Astro generates this project type reference.
 /// <reference path="../.astro/types.d.ts" />
 /// <reference types="astro/content" />

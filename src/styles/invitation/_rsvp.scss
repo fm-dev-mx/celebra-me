@@ -1,5 +1,6 @@
 /* src/styles/invitation/_rsvp.scss — Unified RSVP Premium Style System */
 @use '../global/mixins' as mixins;
+@use '../global/a11y' as a11y;
 
 // ------------------------------------------------------------------
 // RSVP Viewport Section
@@ -1052,5 +1053,71 @@
 		&:active {
 			transform: translateY(1px);
 		}
+	}
+}
+
+// Entrance motion (native CSS). Reduced motion and visual capture settle everything instantly.
+@keyframes rsvp-rise {
+	from {
+		opacity: 0%;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 100%;
+		transform: translateY(0);
+	}
+}
+
+@keyframes rsvp-fade {
+	from {
+		opacity: 0%;
+	}
+
+	to {
+		opacity: 100%;
+	}
+}
+
+.rsvp__field--enter {
+	animation: rsvp-rise 0.4s ease-out both;
+	animation-delay: var(--rsvp-enter-delay, 0.1s);
+}
+
+.rsvp__field--enter-first {
+	--rsvp-enter-delay: 0.05s;
+}
+
+.rsvp__actions--enter {
+	animation: rsvp-rise 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rsvp__button--enter {
+	animation: rsvp-fade 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rsvp-state--enter {
+	animation: rsvp-fade 0.2s ease-out both;
+
+	&.rsvp-state--success {
+		animation-name: rsvp-rise;
+	}
+}
+
+@include a11y.reduced-motion {
+	.rsvp__field--enter,
+	.rsvp__actions--enter,
+	.rsvp__button--enter,
+	.rsvp-state--enter {
+		animation: none;
+	}
+}
+
+[data-motion='off'] {
+	.rsvp__field--enter,
+	.rsvp__actions--enter,
+	.rsvp__button--enter,
+	.rsvp-state--enter {
+		animation: none;
 	}
 }

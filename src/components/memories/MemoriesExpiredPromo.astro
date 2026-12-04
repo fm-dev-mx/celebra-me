@@ -1,0 +1,47 @@
+---
+import Logo from '@/components/ui/Logo.astro';
+import { MEMORIES_CANONICAL_APP_ORIGIN } from '@/lib/memories/contract/private-request';
+import { memoriesExpiredPromoCopy as copy } from '@/lib/memories/copy';
+import { generateMemoriesQrSvg } from '@/lib/memories/qr';
+
+const qrSvg = await generateMemoriesQrSvg(
+	new URL(copy.demosHref, MEMORIES_CANONICAL_APP_ORIGIN).href,
+);
+const qrSrc = `data:image/svg+xml,${encodeURIComponent(qrSvg)}`;
+---
+
+<aside class="memories-promo" aria-labelledby="memories-promo-heading">
+	<p class="memories-promo__rule" aria-hidden="true">✦</p>
+	<h2 id="memories-promo-heading">{copy.title}</h2>
+	<p>{copy.body}</p>
+
+	<div class="memories-promo__fan">
+		{
+			copy.examples.map((example) => (
+				<img
+					src={example.src}
+					alt={example.alt}
+					width="104"
+					height="146"
+					loading="lazy"
+					decoding="async"
+				/>
+			))
+		}
+	</div>
+
+	<a class="memories-promo__button memories-promo__button--primary" href={copy.demosHref}>
+		{copy.demosLabel}
+	</a>
+	<a class="memories-promo__button" href={copy.whatsappHref} rel="nofollow">
+		{copy.whatsappLabel}
+	</a>
+	<a class="memories-promo__link" href={copy.packagesHref}>{copy.packagesLabel}</a>
+
+	<div class="memories-promo__qr">
+		<img src={qrSrc} alt={copy.qrAlt} width="92" height="92" />
+		<p><strong>{copy.qrTitle}</strong> {copy.qrBody}</p>
+	</div>
+
+	<Logo version="compacto" tone="claro" width={132} class="memories-promo__logo" loading="lazy" />
+</aside>
