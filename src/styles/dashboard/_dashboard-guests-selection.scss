@@ -280,10 +280,6 @@ $filter-notice-size: 1rem;
 		color: rgb(0 0 0);
 	}
 
-	figcaption {
-		font-size: 0.875rem;
-	}
-
 	@include mixins.respond-below(sm) {
 		display: none;
 	}
