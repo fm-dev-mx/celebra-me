@@ -13,7 +13,7 @@ pnpm prod:apply                                 # read-only Production plan
 pnpm prod:apply -- --schema --apply             # owner TTY schema apply
 pnpm prod:apply -- --schema --expected … --apply
 pnpm prod:apply -- --slug <slug> --apply        # owner TTY invitation apply
-pnpm prod:apply -- --all-ready --apply          # owner TTY READY schema + invitations
+pnpm prod:apply -- --schema --slugs <a>,<b> --apply  # owner TTY schema + chosen invitations (never --all-ready)
 pnpm prod:apply -- --patch <file> --apply
 pnpm db:migrate                                 # TTY target picker (Cancelar default)
 pnpm db:migrate -- --target <t>                 # read-only preflight (default)

@@ -7,7 +7,7 @@ export default defineDemoInvitation({
 	galleryConversion: false,
 	showroom: {
 		title: 'XV Celestial Blue',
-		description: 'Luminosa, elegante y ceremonial.',
+		description: 'Una noche bajo las estrellas, en tonos azules y acentos dorados.',
 		styleTags: ['Elegante', 'Luminosa'],
 		views: 40,
 		visibility: 'featured',

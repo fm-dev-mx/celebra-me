@@ -410,21 +410,23 @@ confirmation and before any write, schema included; read-only plans still work w
    pnpm prod:apply -- --slug <slug> --apply
    pnpm prod:apply -- --slug <slug> --acknowledge-discard-unpublished-draft
    pnpm prod:apply -- --slug <slug> --acknowledge-discard-unpublished-draft --apply
-   pnpm prod:apply -- --all-ready --apply
+   pnpm prod:apply -- --schema --slugs <slug-a>,<slug-b> --apply
    ```
 
-   No arguments prints a read-only Production plan and does not write. `--all-ready` includes only
-   evidence-backed READY schema and invitations; it never includes draft discards. Expired
-   definitions (event date + 1 year, end of day in the event time zone) and definitions still in
-   authoring (`lifecycle: 'in_progress'`) are left out of no-argument and `--all-ready` plans and
-   counted apart in the summary; `--slug <slug>` still inspects an expired one, while an authoring
-   one is `BLOCKED` with `LIFECYCLE_NOT_PUBLISHED` until its definition is published. The read-only
-   Production dry-run runs before the approval is enforced: a package identical to Production is
-   `IN_SYNC` without an approval, and a package that would write is `MISSING_PREVIEW_APPROVAL` with
-   the reason (never approved, approval of another hash, pending, or expired after 7 days without a
-   live recheck). A divergent unpublished draft (`UNPUBLISHED_DRAFT_DIVERGENCE`; `pnpm dbs` prints
-   the exact discard command) can be replaced only for explicitly selected `--slug`/`--slugs` when
-   the plan includes `--acknowledge-discard-unpublished-draft`; manual/editor managed-baseline drift
+   The release path names its slugs (`--slug`/`--slugs`); `--all-ready --apply` is not used there
+   (see `docs/core/release-execution.md`). No arguments prints a read-only Production plan and does
+   not write. `--all-ready` (plan only) includes only evidence-backed READY schema and invitations;
+   it never includes draft discards. Expired definitions (event date + 1 year, end of day in the
+   event time zone) and definitions still in authoring (`lifecycle: 'in_progress'`) are left out of
+   no-argument and `--all-ready` plans and counted apart in the summary; `--slug <slug>` still
+   inspects an expired one, while an authoring one is `BLOCKED` with `LIFECYCLE_NOT_PUBLISHED` until
+   its definition is published. The read-only Production dry-run runs before the approval is
+   enforced: a package identical to Production is `IN_SYNC` without an approval, and a package that
+   would write is `MISSING_PREVIEW_APPROVAL` with the reason (never approved, approval of another
+   hash, pending, or expired after 7 days without a live recheck). A divergent unpublished draft
+   (`UNPUBLISHED_DRAFT_DIVERGENCE`; `pnpm dbs` prints the exact discard command) can be replaced
+   only for explicitly selected `--slug`/`--slugs` when the plan includes
+   `--acknowledge-discard-unpublished-draft`; manual/editor managed-baseline drift
    (`MANAGED_DIVERGENCE`) remains BLOCKED. The hosted apply writes the draft, resets it and
    publishes in one database transaction, so an interrupted apply never leaves such a draft behind.
    Review the plan and its owner-confirmation summary before applying. Domain dry-run remains

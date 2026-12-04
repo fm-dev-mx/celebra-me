@@ -1,0 +1,470 @@
+@use 'motion';
+
+// ==========================================================================
+// HACIENDA SCENES — the night envelope reveal and the arch cover arrival that follows it.
+// Mixins only: nothing here emits CSS until a composition includes them on its own scope.
+// ==========================================================================
+
+// Envelope and letter. The envelope is portrait at every size and a little larger than the 5:7
+// letter it holds, so the letter can only leave through the open top: it slides up behind the
+// front while the envelope is drawn down, and comes forward only once it is clear of the pocket.
+// The names sit inside a single flap each (the name on the top flap, the guest low on the bottom
+// flap), so no text crosses a fold.
+@mixin night-envelope-letter {
+	// Envelope height; the width follows the 0.74 portrait ratio.
+	--hx-env-h: min(74svh, 119vw, 40rem);
+	--hx-env-w: calc(var(--hx-env-h) * 0.74);
+
+	// How far the envelope sits above the screen's centre (the line under it takes the rest).
+	--hx-lift: 2.875rem;
+
+	// Letter: 86% of the envelope's width, so 89% of its height; it rests on the bottom fold.
+	--night-envelope-card-width: calc(var(--hx-env-w) * 0.86);
+	--hx-card-start: calc(var(--hx-env-h) * 0.04);
+
+	// Where the letter is fully out (its top near the top of the screen), and where the envelope
+	// has to be by then so its open top is just under the letter.
+	--hx-card-out: calc(var(--hx-env-h) * 0.446 - 47svh + var(--hx-lift));
+	--hx-env-drop: calc(var(--hx-env-h) * 1.431 - 47svh + var(--hx-lift));
+	--hx-card-rest: var(--hx-lift);
+	--hx-gold-ink: color-mix(in srgb, var(--hacienda-gold) 45%, var(--hacienda-night));
+
+	// A distant viewpoint: at its edge-on instant the flap tip points at the guest, and a near
+	// camera blew it up to 1.3× the envelope's width; from here it stays within a few pixels.
+	--night-envelope-perspective: 4800px;
+	--env-container-width-fallback: var(--hx-env-w);
+	--env-container-ratio-fallback: 0.74;
+	--env-container-max-height-fallback: none;
+	--env-grid: 38% 22% 40%;
+
+	.envelope-zone--identity {
+		position: static;
+	}
+
+	// The inside of the envelope wears the same starry liner as the inside of the flap, so the V
+	// left by the letter reads as the open pocket, never as a flap closing again.
+	.envelope-base {
+		background:
+			radial-gradient(
+				90% 55% at 50% 0%,
+				color-mix(in srgb, black 38%, transparent),
+				transparent 70%
+			),
+			radial-gradient(circle at 28% 34%, var(--night-star) 0 0.6px, transparent 1.2px),
+			radial-gradient(circle at 64% 22%, var(--night-ink) 0 0.9px, transparent 1.6px),
+			radial-gradient(circle at 46% 52%, var(--night-star) 0 0.6px, transparent 1.2px),
+			radial-gradient(circle at 76% 44%, var(--night-star) 0 0.6px, transparent 1.2px),
+			radial-gradient(circle at 36% 14%, var(--night-ink) 0 0.9px, transparent 1.6px),
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, var(--night-liner) 80%, black),
+				var(--night-liner) 40%,
+				color-mix(in srgb, var(--night-liner) 88%, var(--night-star))
+			);
+	}
+
+	// Name on the top flap, stacked in two lines, well inside the flap's edges.
+	.envelope-name {
+		position: absolute;
+		inset-inline: 0;
+		top: 7%;
+		inline-size: 6.2em;
+		margin: 0 auto;
+		font-size: clamp(1.75rem, 10cqw, 2.5rem);
+		line-height: 1.04;
+		letter-spacing: 0.01em;
+		text-transform: none;
+		text-wrap: balance;
+	}
+
+	// Guest low on the bottom flap, where it is widest.
+	.guest-personalized {
+		position: absolute;
+		left: 50%;
+		bottom: 3.5%;
+		inline-size: max-content;
+		translate: -50% 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.3rem;
+		margin: 0;
+	}
+
+	.personalized-label {
+		margin: 0;
+		font-size: clamp(0.58rem, 2.9cqw, 0.72rem);
+		letter-spacing: 0.14em;
+		opacity: 100%;
+	}
+
+	.personalized-name {
+		font-size: clamp(1.1rem, 6cqw, 1.5rem);
+		line-height: 1.1;
+	}
+
+	// Letter: cotton stock with a fine grain, a soft edge and a double gold rule.
+	.invitation-reveal-card {
+		border-radius: 0.2rem;
+		background:
+			radial-gradient(
+				130% 95% at 50% 42%,
+				transparent 62%,
+				color-mix(in srgb, var(--hacienda-night) 10%, transparent)
+			),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.17 0 0 0 0 0.1 0 0 0 0.1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+			linear-gradient(
+				165deg,
+				color-mix(in srgb, white 40%, var(--hacienda-cream)) 0%,
+				var(--hacienda-cream) 48%,
+				color-mix(in srgb, var(--hacienda-gold) 16%, var(--hacienda-cream)) 100%
+			);
+		box-shadow:
+			inset 0 1px 0 color-mix(in srgb, white 60%, transparent),
+			0 0 0 1px color-mix(in srgb, var(--hacienda-gold) 30%, transparent),
+			0 4px 10px color-mix(in srgb, black 25%, transparent),
+			0 28px 56px -20px color-mix(in srgb, black 60%, transparent);
+	}
+
+	.invitation-reveal-card__inner {
+		gap: 0;
+		padding: 12% 10% 9%;
+		text-align: center;
+
+		&::before {
+			inset: 0.55rem;
+			border-color: color-mix(in srgb, var(--hx-gold-ink) 70%, transparent);
+			border-radius: 0.1rem;
+			outline: 1px solid color-mix(in srgb, var(--hacienda-gold) 45%, transparent);
+			outline-offset: -5px;
+		}
+	}
+
+	.night-envelope-window {
+		width: 50%;
+		margin-bottom: 7%;
+		box-shadow:
+			0 0 0 3px var(--hacienda-cream),
+			0 0 0 4px var(--hx-gold-ink),
+			0 8px 16px -8px color-mix(in srgb, black 45%, transparent);
+	}
+
+	.invitation-reveal-card__label {
+		margin: 0 0 3%;
+		font-size: calc(var(--night-envelope-card-width) * 0.037);
+		font-weight: 500;
+		letter-spacing: 0.28em;
+		color: var(--hx-gold-ink);
+	}
+
+	.invitation-reveal-card__name {
+		font-size: calc(var(--night-envelope-card-width) * 0.098);
+		font-weight: 500;
+		line-height: 1.02;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-wrap: balance;
+		color: var(--hacienda-night);
+	}
+
+	.invitation-reveal-card__date {
+		margin: 0;
+		font-size: calc(var(--night-envelope-card-width) * 0.039);
+		font-weight: 500;
+		letter-spacing: 0.22em;
+		color: var(--hx-gold-ink);
+
+		&::before {
+			width: 2.2rem;
+			margin: 5% auto 4%;
+			border-top-color: var(--hacienda-gold);
+		}
+	}
+
+	.invitation-reveal-card__guest {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.15rem;
+		color: color-mix(in srgb, var(--hacienda-night) 72%, transparent);
+
+		&::before {
+			content: '';
+			width: 1.6rem;
+			margin-bottom: 0.45rem;
+			border-top: 1px solid color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
+		}
+	}
+
+	.invitation-reveal-card__guest-label {
+		font-size: calc(var(--night-envelope-card-width) * 0.05);
+	}
+
+	.invitation-reveal-card__guest-name {
+		font-size: calc(var(--night-envelope-card-width) * 0.066);
+		font-weight: 500;
+		color: var(--hacienda-night);
+	}
+
+	.envelope-reveal-stage {
+		transform: translate3d(0, var(--hx-card-start), 1px);
+	}
+
+	&.is-preview-opened,
+	&.is-letter-held {
+		.envelope-reveal-stage {
+			transform: translate3d(0, var(--hx-card-rest), 40px);
+		}
+	}
+
+	@include motion.motion-safe {
+		// 0–420ms the seal gives and the names fade, before anything moves; 450–2050ms the flap
+		// turns over its fold and settles; 1550–2870ms the letter is drawn up behind the front, with
+		// the slight lean of a hand pulling it, while the envelope is drawn down; 2870–3950ms the
+		// letter, now clear, comes forward to the centre and settles while the envelope drops away.
+		&.is-opening {
+			.envelope-tease,
+			.envelope-external-instruction {
+				transition: opacity 420ms cubic-bezier(0.4, 0, 1, 1);
+			}
+
+			.envelope-flap,
+			.envelope-base,
+			.envelope-pocket,
+			.envelope-reveal-stage {
+				will-change: transform, translate, opacity;
+			}
+
+			.envelope-flap {
+				animation:
+					hacienda-flap-turn 1600ms linear 450ms both,
+					hacienda-envelope-drop 2400ms linear 1550ms forwards;
+			}
+
+			.envelope-flap-shadow {
+				animation-delay: 450ms;
+			}
+
+			.envelope-flap::after {
+				animation-delay: 450ms;
+			}
+
+			.envelope-base,
+			.envelope-pocket,
+			.envelope-container::after {
+				animation: hacienda-envelope-drop 2400ms linear 1550ms forwards;
+			}
+
+			// Keeps the `envCardRise` prefix: EnvelopeReveal hands over on that animationend.
+			.envelope-reveal-stage {
+				animation: envCardRiseHacienda 2400ms linear 1550ms both;
+			}
+		}
+
+		// Hand-over: no photograph flies. The letter keeps its window, draws a touch closer and
+		// dissolves with the night while the cover's arch opens underneath.
+		&.is-opening.is-handing-off {
+			.envelope-reveal-stage {
+				animation:
+					envCardRiseHacienda 2400ms linear 1550ms both,
+					hacienda-letter-dissolve 850ms cubic-bezier(0.45, 0, 0.3, 1) 250ms both;
+			}
+
+			.invitation-reveal-card {
+				opacity: 100%;
+			}
+
+			.night-envelope-window {
+				/* stylelint-disable-next-line declaration-no-important -- EnvelopeReveal hides it inline for the flight, which this cover does not use. */
+				visibility: visible !important;
+			}
+		}
+
+		.night-envelope-flight {
+			visibility: hidden;
+		}
+	}
+
+	@keyframes hacienda-letter-dissolve {
+		to {
+			opacity: 0%;
+			scale: 1.05;
+		}
+	}
+
+	// The flap accelerates off the seal, passes edge-on behind the letter and eases onto its fold
+	// with no overshoot. `both` keeps it closed and in front through the delay.
+	@keyframes hacienda-flap-turn {
+		0% {
+			transform: translateZ(3px) rotateX(0deg);
+			animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.45);
+		}
+
+		45% {
+			transform: translateZ(3px) rotateX(90deg);
+			animation-timing-function: step-end;
+		}
+
+		// Past edge-on the flap sits 60px back, so its tip (lifted toward the guest by sin θ) stays
+		// behind the letter from 167° on, before the letter reaches the fold; it lands flat at 180°.
+		45.5% {
+			transform: translateZ(-60px) rotateX(91deg);
+			animation-timing-function: cubic-bezier(0.2, 0.55, 0.3, 1);
+		}
+
+		100% {
+			transform: translateZ(-60px) rotateX(180deg);
+		}
+	}
+
+	// Transform carries the path; rotate and scale carry the hand's lean and the landing, each on
+	// its own keyframes.
+	@keyframes envCardRiseHacienda {
+		0% {
+			opacity: 100%;
+			transform: translate3d(0, var(--hx-card-start), 1px);
+			rotate: 0deg;
+			scale: 1;
+			animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+		}
+
+		24% {
+			rotate: -1.6deg;
+			animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+		}
+
+		55% {
+			transform: translate3d(0, var(--hx-card-out), 1px);
+			rotate: 0.4deg;
+			animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+		}
+
+		90% {
+			scale: 1.015;
+			rotate: 0deg;
+			animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+		}
+
+		100% {
+			opacity: 100%;
+			transform: translate3d(0, var(--hx-card-rest), 40px);
+			rotate: 0deg;
+			scale: 1;
+		}
+	}
+
+	@keyframes hacienda-envelope-drop {
+		0% {
+			translate: 0 0;
+			animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+		}
+
+		55% {
+			opacity: 100%;
+			translate: 0 var(--hx-env-drop);
+			animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+		}
+
+		100% {
+			opacity: 0%;
+			translate: 0 calc(var(--hx-env-drop) + var(--hx-env-h) * 0.3);
+		}
+	}
+}
+
+// Cover arrival after the letter: the arch stays closed under the envelope, opens from its centre
+// as the letter dissolves, the photograph settles from a slow zoom, then the seal, the name, the
+// rule and the details arrive one after another. Without the envelope the cover simply shows.
+@mixin arch-cover-arrival {
+	$arch: '.invitation-hero[data-variant="night-arch"]';
+	$ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+	// The arch and its outer gold line open together; the clip ends past the edges, so the arch's
+	// rings and shadow stay whole once it is open.
+	@include motion.motion-safe {
+		&[data-reveal-state='sealed'] #{$arch} {
+			&::before,
+			.invitation-hero__background {
+				clip-path: inset(0 50%);
+			}
+		}
+
+		&:has(.envelope-wrapper.is-handing-off) #{$arch} {
+			&::before,
+			.invitation-hero__background {
+				animation: hacienda-arch-open 1500ms $ease 650ms both;
+			}
+
+			.invitation-hero__background picture {
+				animation: hacienda-arch-photo 3000ms cubic-bezier(0.2, 0.6, 0.2, 1) 650ms both;
+			}
+		}
+
+		&[data-reveal-state='revealed']:has(.envelope-wrapper.is-handing-off) #{$arch} {
+			:is(
+				.invitation-hero__label--age-lockup,
+				.invitation-hero__title-wrapper,
+				.invitation-hero__nickname-badge,
+				.invitation-hero__divider,
+				.invitation-hero__details
+			) {
+				animation: hacienda-cover-arrive 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 900ms both;
+			}
+
+			// The cover is revealed 1.3s into the hand-over; the arch is open by 2.15s.
+			.invitation-hero__title-wrapper {
+				animation-delay: 750ms;
+			}
+
+			.invitation-hero__nickname-badge {
+				animation-delay: 920ms;
+			}
+
+			.invitation-hero__divider {
+				animation-delay: 1050ms;
+			}
+
+			.invitation-hero__details {
+				animation-delay: 1200ms;
+			}
+		}
+	}
+
+	@keyframes hacienda-arch-open {
+		0% {
+			opacity: 0%;
+			clip-path: inset(0 50%);
+		}
+
+		30% {
+			opacity: 100%;
+		}
+
+		100% {
+			clip-path: inset(-3rem);
+		}
+	}
+
+	@keyframes hacienda-arch-photo {
+		from {
+			scale: 1.1;
+		}
+
+		to {
+			scale: 1;
+		}
+	}
+
+	// Both ends are explicit: the shared reveal leaves these parts at zero opacity underneath.
+	@keyframes hacienda-cover-arrive {
+		from {
+			opacity: 0%;
+			translate: 0 0.9rem;
+		}
+
+		to {
+			opacity: 100%;
+			translate: 0 0;
+		}
+	}
+}

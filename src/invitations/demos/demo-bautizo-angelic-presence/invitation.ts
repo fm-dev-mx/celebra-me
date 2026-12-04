@@ -6,7 +6,7 @@ export default defineDemoInvitation({
 	routeSlug: 'angelical',
 	showroom: {
 		title: 'Bautizo estilo Angelical',
-		description: 'Delicada, familiar y luminosa.',
+		description: 'Delicada y luminosa, con padrinos y programa del día.',
 		styleTags: ['delicada', 'familiar'],
 		views: 4,
 		visibility: 'featured',
