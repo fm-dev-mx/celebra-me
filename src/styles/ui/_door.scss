@@ -479,3 +479,72 @@ $door-dark: rgb(17 17 17);
 .door-handoff__warn {
 	font-weight: 700;
 }
+
+// Tablets and wide phones in landscape: a roomier camera and cards, still one column.
+@media (width >= 48rem) {
+	.door-app,
+	.door-handoff {
+		max-width: 36rem;
+	}
+}
+
+// Short landscape phones: the camera box must not push the search button off screen.
+@media (height <= 30rem) {
+	.door-scan {
+		min-height: 12rem;
+	}
+}
+
+// A computer: no camera by default, the name search is home and the box to move the door to a
+// phone sits beside it once the window is wide enough for two columns.
+@media (hover: hover) and (pointer: fine) {
+	.door-app {
+		min-height: auto;
+	}
+
+	.door-search--desk .door-search__input {
+		min-height: 4rem;
+		font-size: 1.35rem;
+	}
+
+	.door-search__results button:hover {
+		background: rgb(36 39 43);
+	}
+
+	.door-scan {
+		flex: none;
+		aspect-ratio: 4 / 3;
+		min-height: 0;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (width >= 60rem) {
+	.door-shell {
+		display: grid;
+		grid-template-columns: minmax(16rem, 22rem) minmax(0, 40rem);
+		justify-content: center;
+		align-items: start;
+		gap: 2.5rem;
+		padding-block: 1.5rem;
+	}
+
+	.door-shell .door-app {
+		max-width: none;
+		margin: 0;
+	}
+
+	.door-handoff {
+		position: sticky;
+		top: 1.5rem;
+		flex-direction: column;
+		align-items: stretch;
+		margin: 0;
+		padding: 1.5rem;
+	}
+
+	.door-handoff__qr {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+	}
+}

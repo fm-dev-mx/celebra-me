@@ -48,6 +48,13 @@ const SAME_CODE_ABSENT_MS = 1000;
 /** Decoding every frame at full size heats low-end phones: a few reads a second is plenty. */
 const SCAN_INTERVAL_MS = 120;
 const SCAN_MAX_WIDTH = 640;
+/**
+ * A mouse and no touch screen means a computer: its webcam faces the person at the keyboard, not
+ * the pass, so the door starts on the name search and the camera opens only when asked.
+ */
+const DESK_QUERY = '(hover: hover) and (pointer: fine)';
+
+type Device = 'unknown' | 'phone' | 'desk';
 
 async function getJson<T>(
 	url: string,
@@ -126,7 +133,15 @@ const OFFLINE: Outcome = {
 	detail: 'Palomee el nombre y anote cuántos entraron.',
 };
 
-function OutcomeScreen({ outcome, onNext }: { outcome: Outcome; onNext: () => void }) {
+function OutcomeScreen({
+	outcome,
+	onNext,
+	backLabel,
+}: {
+	outcome: Outcome;
+	onNext: () => void;
+	backLabel: string;
+}) {
 	const { places } = outcome;
 	return (
 		<section className={`door-outcome door-outcome--${outcome.tone}`} role="alert">
@@ -143,9 +158,79 @@ function OutcomeScreen({ outcome, onNext }: { outcome: Outcome; onNext: () => vo
 			)}
 			{outcome.note && <p className="door-outcome__note">{outcome.note}</p>}
 			<button type="button" className="door-outcome__next" onClick={onNext}>
-				{outcome.tone === 'go' ? 'Siguiente invitado' : 'Volver a la cámara'}
+				{outcome.tone === 'go' ? 'Siguiente invitado' : backLabel}
 			</button>
 		</section>
+	);
+}
+
+interface SearchPanelProps {
+	desk: boolean;
+	query: string;
+	results: DoorGuest[];
+	onQuery: (value: string) => void;
+	onPick: (inviteId: string) => void;
+	onCamera: () => void;
+}
+
+/** Name search: the fallback on a phone and the home screen on a computer. */
+function SearchPanel({ desk, query, results, onQuery, onPick, onCamera }: SearchPanelProps) {
+	return (
+		<form
+			className={`door-search${desk ? ' door-search--desk' : ''}`}
+			role="search"
+			onSubmit={(event) => {
+				event.preventDefault();
+				// Enter on a keyboard opens the first match, like picking it.
+				if (results[0]) onPick(results[0].inviteId);
+			}}
+		>
+			<div className="door-search__head">
+				<label className="door-search__label" htmlFor="door-search-input">
+					Buscar por nombre
+				</label>
+				<button type="button" className="door-search__close" onClick={onCamera}>
+					{desk ? 'Usar la cámara' : 'Cámara'}
+				</button>
+			</div>
+			<input
+				id="door-search-input"
+				className="door-search__input"
+				type="text"
+				inputMode="search"
+				autoComplete="off"
+				autoFocus
+				value={query}
+				onChange={(event) => onQuery(event.target.value)}
+				placeholder="Ej. Hernández"
+			/>
+			{query.trim().length < 2 && (
+				<p className="door-search__empty">
+					{desk
+						? 'Escriba dos letras o más del nombre o del apellido. Enter abre el primero de la lista.'
+						: 'Escriba dos letras o más del nombre o del apellido.'}
+				</p>
+			)}
+			<ul className="door-search__results">
+				{results.map((item) => {
+					const left = remainingPlaces(item);
+					const state = left === 0 ? 'full' : item.checkedInCount > 0 ? 'part' : 'none';
+					return (
+						<li key={item.inviteId}>
+							<button type="button" onClick={() => onPick(item.inviteId)}>
+								<span className="door-search__name">{item.fullName}</span>
+								<span className={`door-search__chip door-search__chip--${state}`}>
+									{item.checkedInCount} de {item.maxAllowedAttendees}
+								</span>
+							</button>
+						</li>
+					);
+				})}
+			</ul>
+			{query.trim().length >= 2 && results.length === 0 && (
+				<p className="door-search__empty">Sin resultados. Revise la lista impresa.</p>
+			)}
+		</form>
 	);
 }
 
@@ -161,6 +246,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const [results, setResults] = useState<DoorGuest[]>([]);
 	const [cameraError, setCameraError] = useState(false);
 	const [cameraTry, setCameraTry] = useState(0);
+	/** Read after mount: the server cannot know, and guessing would open a webcam by mistake. */
+	const [device, setDevice] = useState<Device>('unknown');
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const streamRef = useRef<MediaStream | null>(null);
 	const frameRef = useRef<number>(0);
@@ -179,13 +266,22 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		setView('outcome');
 	}, []);
 
-	const backToCamera = useCallback(() => {
+	const desk = device === 'desk';
+	const home: View = desk ? 'search' : 'scan';
+
+	const goHome = useCallback(() => {
 		setGuest(null);
 		setOutcome(null);
 		setGuestNotice('');
-		setView('scan');
+		setView(home);
 		void loadStats();
-	}, [loadStats]);
+	}, [home, loadStats]);
+
+	useEffect(() => {
+		const isDesk = window.matchMedia(DESK_QUERY).matches;
+		setDevice(isDesk ? 'desk' : 'phone');
+		if (isDesk) setView((current) => (current === 'scan' ? 'search' : current));
+	}, []);
 
 	const openGuest = useCallback(
 		async (inviteId: string) => {
@@ -233,7 +329,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 
 	// The camera runs only while the scan view is up; it opens on its own.
 	useEffect(() => {
-		if (view !== 'scan') return;
+		if (view !== 'scan' || device === 'unknown') return;
 		let cancelled = false;
 		setCameraError(false);
 		(async () => {
@@ -293,7 +389,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			cancelled = true;
 			stopCamera();
 		};
-	}, [view, cameraTry, onCode, stopCamera]);
+	}, [view, device, cameraTry, onCode, stopCamera]);
 
 	useEffect(() => {
 		void loadStats();
@@ -302,9 +398,9 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 
 	useEffect(() => {
 		if (view !== 'outcome' || outcome?.tone !== 'go') return;
-		const handle = window.setTimeout(backToCamera, AUTO_NEXT_MS);
+		const handle = window.setTimeout(goHome, AUTO_NEXT_MS);
 		return () => window.clearTimeout(handle);
-	}, [view, outcome, backToCamera]);
+	}, [view, outcome, goHome]);
 
 	useEffect(() => {
 		if (view !== 'search' || query.trim().length < 2) {
@@ -384,7 +480,11 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	if (view === 'outcome' && outcome) {
 		return (
 			<div className="door-app">
-				<OutcomeScreen outcome={outcome} onNext={backToCamera} />
+				<OutcomeScreen
+					outcome={outcome}
+					onNext={goHome}
+					backLabel={desk ? 'Volver a buscar' : 'Volver a la cámara'}
+				/>
 			</div>
 		);
 	}
@@ -445,7 +545,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					<button
 						type="button"
 						className="door-ask__cancel"
-						onClick={backToCamera}
+						onClick={goHome}
 						disabled={busy}
 					>
 						Cancelar
@@ -459,54 +559,14 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		return (
 			<div className="door-app">
 				{topBar}
-				<section className="door-search">
-					<div className="door-search__head">
-						<label className="door-search__label" htmlFor="door-search-input">
-							Buscar por nombre
-						</label>
-						<button type="button" className="door-search__close" onClick={backToCamera}>
-							Cámara
-						</button>
-					</div>
-					<input
-						id="door-search-input"
-						className="door-search__input"
-						type="text"
-						inputMode="search"
-						autoComplete="off"
-						autoFocus
-						value={query}
-						onChange={(event) => setQuery(event.target.value)}
-						placeholder="Ej. Hernández"
-					/>
-					<ul className="door-search__results">
-						{results.map((item) => {
-							const left = remainingPlaces(item);
-							const state =
-								left === 0 ? 'full' : item.checkedInCount > 0 ? 'part' : 'none';
-							return (
-								<li key={item.inviteId}>
-									<button
-										type="button"
-										onClick={() => void openGuest(item.inviteId)}
-									>
-										<span className="door-search__name">{item.fullName}</span>
-										<span
-											className={`door-search__chip door-search__chip--${state}`}
-										>
-											{item.checkedInCount} de {item.maxAllowedAttendees}
-										</span>
-									</button>
-								</li>
-							);
-						})}
-					</ul>
-					{query.trim().length >= 2 && results.length === 0 && (
-						<p className="door-search__empty">
-							Sin resultados. Revise la lista impresa.
-						</p>
-					)}
-				</section>
+				<SearchPanel
+					desk={desk}
+					query={query}
+					results={results}
+					onQuery={setQuery}
+					onPick={(inviteId) => void openGuest(inviteId)}
+					onCamera={() => setView('scan')}
+				/>
 			</div>
 		);
 	}
@@ -515,8 +575,10 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		<div className="door-app">
 			{topBar}
 			<section className="door-scan" aria-label="Escanear pase">
-				{view === 'loading' ? (
-					<p className="door-scan__status">Buscando el pase…</p>
+				{view === 'loading' || device === 'unknown' ? (
+					<p className="door-scan__status">
+						{view === 'loading' ? 'Buscando el pase…' : 'Preparando…'}
+					</p>
 				) : cameraError ? (
 					<div className="door-scan__error">
 						<p>No se pudo abrir la cámara.</p>
@@ -529,7 +591,9 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					<>
 						<video ref={videoRef} className="door-scan__video" playsInline muted />
 						<span className="door-scan__frame" aria-hidden="true" />
-						<p className="door-scan__hint">Apunte al QR del pase</p>
+						<p className="door-scan__hint">
+							{desk ? 'Muestre el QR del pase a la cámara' : 'Apunte al QR del pase'}
+						</p>
 					</>
 				)}
 			</section>
