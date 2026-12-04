@@ -10,8 +10,8 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-            "sha256": "d2893bd7dcf55ac06134c26b74bfe01c3f598e6803835c0185c30c70c408e614",
-            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
+            "sha256": "7d71a4fe895bf8fe783542f98f95665700bbec38104ca159692d72d9f8ad5f7f",
+            "contentHash": "af2af280e3004c85bd5e29d00ee456ecf63ed77133101df6a40d24f37d375808",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
-            "sha256": "5101ab42ebc020c548e866705e35ccbe00d5d3d26c7e7d17738f2a209f78466d",
-            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
+            "sha256": "c068ae6112752f9ab55911e9580cf678ce0bafff7fe402d19f85163426571062",
+            "contentHash": "af2af280e3004c85bd5e29d00ee456ecf63ed77133101df6a40d24f37d375808",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-            "sha256": "d2893bd7dcf55ac06134c26b74bfe01c3f598e6803835c0185c30c70c408e614",
-            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
+            "sha256": "7d71a4fe895bf8fe783542f98f95665700bbec38104ca159692d72d9f8ad5f7f",
+            "contentHash": "af2af280e3004c85bd5e29d00ee456ecf63ed77133101df6a40d24f37d375808",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
-            "sha256": "5101ab42ebc020c548e866705e35ccbe00d5d3d26c7e7d17738f2a209f78466d",
-            "contentHash": "c4c42cfd07733fe1a056d53599729073c81bec86c1239192cd742ffed59546ef",
+            "sha256": "c068ae6112752f9ab55911e9580cf678ce0bafff7fe402d19f85163426571062",
+            "contentHash": "af2af280e3004c85bd5e29d00ee456ecf63ed77133101df6a40d24f37d375808",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "CANDIDATE"
         }

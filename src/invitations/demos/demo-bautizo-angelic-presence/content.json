@@ -20,6 +20,7 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "music": {
@@ -41,7 +42,7 @@
             },
             "thankYou": {
                 "family": "arch",
-                "source": "rsvp"
+                "source": "memories"
             }
         }
     },
@@ -255,6 +256,14 @@
                 "subtitle": "Gracias por avisarnos."
             }
         }
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-bautizo-angelic-presence",
+        "title": "Comparta sus fotos de este día",
+        "description": "Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los anfitriones y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "message": "Gracias por compartir con nosotros este momento sagrado. Su presencia y sus bendiciones quedarán guardadas con mucho cariño.",

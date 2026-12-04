@@ -22,6 +22,7 @@
         "gallery",
         "gifts",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "composition": {
@@ -32,7 +33,7 @@
             },
             "thankYou": {
                 "family": "atmospheric-blend",
-                "source": "rsvp"
+                "source": "memories"
             }
         }
     },
@@ -214,6 +215,14 @@
                 "subtitle": "Gracias por avisarnos. Le tendremos presente en nuestras oraciones."
             }
         }
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-primera-comunion-angelic-presence",
+        "title": "Comparta sus fotos de este día",
+        "description": "Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los anfitriones y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "message": "Gracias por acompañar a Camila Aurora en este paso de fe. Su presencia, sus oraciones y su cariño quedarán guardados con gratitud en nuestro corazón.",
