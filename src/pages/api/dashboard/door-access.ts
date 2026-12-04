@@ -8,6 +8,7 @@ import {
 import { requireDashboardRateLimit } from '@/lib/rsvp/core/dashboard-guests-lib';
 import { disableDoorAccess, enableDoorAccess, getDoorAccessStatus } from '@/lib/door/door.service';
 import { isDoorCheckInAvailable } from '@/lib/door/door-availability';
+import { buildDoorPassQrPath } from '@/lib/door/door-pass-qr';
 
 export const GET: APIRoute = async ({ url, locals }) => {
 	try {
@@ -36,7 +37,11 @@ export const POST: APIRoute = async ({ request, url, locals, cookies }) => {
 			eventId,
 			hostAccessToken: session.accessToken,
 		});
-		return withPrivateCache(jsonResponse({ url: `${url.origin}/puerta/${token}`, createdAt }));
+		const link = `${url.origin}/puerta/${token}`;
+		// The QR lets the host pass the link from a computer to the door phone with one scan.
+		return withPrivateCache(
+			jsonResponse({ url: link, qr: buildDoorPassQrPath(link), createdAt }),
+		);
 	} catch (error) {
 		return errorResponse(error);
 	}

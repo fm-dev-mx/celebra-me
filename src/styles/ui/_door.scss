@@ -21,6 +21,11 @@
 	}
 }
 
+// The page body keeps its site colour otherwise; a strip of it shows beside the dark door page.
+body:has(.door-page) {
+	background: rgb(18 20 26);
+}
+
 .door-page__card {
 	max-width: 30rem;
 	margin-inline: auto;
@@ -428,4 +433,49 @@ $door-dark: rgb(17 17 17);
 	margin-top: auto;
 	background: rgb(255 255 255);
 	color: $door-dark;
+}
+
+// Opened on a computer: a QR of the door link to move it to the phone. Hidden on touch phones.
+.door-handoff {
+	display: none;
+	max-width: 30rem;
+	margin: 0 auto 1rem;
+	padding: 1rem;
+	border-radius: 1.25rem;
+	background: $door-panel;
+	gap: 1rem;
+	align-items: center;
+
+	@media (hover: hover) and (pointer: fine) {
+		display: flex;
+	}
+}
+
+.door-handoff__qr {
+	flex: none;
+	width: 9rem;
+	height: 9rem;
+	border-radius: 0.75rem;
+	background: rgb(255 255 255);
+	color: rgb(0 0 0);
+}
+
+.door-handoff__copy {
+	display: grid;
+	gap: 0.4rem;
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	p {
+		margin: 0;
+		color: $door-mute;
+		line-height: 1.4;
+	}
+}
+
+.door-handoff__warn {
+	font-weight: 700;
 }

@@ -18,6 +18,11 @@ export function setDoorCookie(cookies: AstroCookies, token: string): void {
 	});
 }
 
+/** Raw door token from the cookie; only to rebuild the door link for its own holder. */
+export function readDoorToken(cookies: AstroCookies): string | null {
+	return cookies.get(DOOR_COOKIE_NAME)?.value || null;
+}
+
 /** The event the door cookie grants access to, or null when absent, rotated or disabled. */
 export async function readDoorSession(cookies: AstroCookies): Promise<DoorEvent | null> {
 	const token = cookies.get(DOOR_COOKIE_NAME)?.value;
