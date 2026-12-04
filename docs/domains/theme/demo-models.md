@@ -93,15 +93,15 @@ above apply to any reuse.
 - Father: Gustavo Arizmendi Lara. Mother: Fabiola Solórzano Ibarra.
 - Godparents: Claudia Solórzano Ibarra and Hernán Becerril Ochoa (text only).
 - Visual anchors (approved session, 2026-11-30): one face in every shot and one low antique-gold
-  filigree tiara with tiny pearls, about two fingers tall. Three looks: a pale blush peach-pink
-  ball gown with a rose-gold sequin lace bodice, short beaded cap sleeves and one broad embroidered
-  panel down the center front of a glitter-tulle skirt, with a bouquet of deep pink, blush and cream
+  filigree tiara with tiny pearls, about two fingers tall. Three looks: a pale blush peach-pink ball
+  gown with a rose-gold sequin lace bodice, short beaded cap sleeves and one broad embroidered panel
+  down the center front of a glitter-tulle skirt, with a bouquet of deep pink, blush and cream
   roses; a chocolate-brown matte crepe midi dress with a high round neckline and short sleeves; and
   a fitted white crepe dress with tiny black pin dots, a mock-neck collar, cap sleeves and a skirt
   to mid-calf. Sets: an arched gallery, a restaurant wine cellar with black wine racks, a cream
   leather banquette, a white hacienda stairwell with a black handrail, a restaurant bar with rattan
-  stools, and a floor covered by the gown's skirt. Warm, film-like light. Never disco balls, neon
-  or brand logos.
+  stools, and a floor covered by the gown's skirt. Warm, film-like light. Never disco balls, neon or
+  brand logos.
 - Voice: confident, joyful and grateful; Spanish guest-facing copy uses “usted.”
 - Purpose: showroom demo of the `jewelry-box` design (ivory, sand, champagne-gold foil, espresso)
   first built for a client invitation. The demo reuses the design only: the client's photos, face,
@@ -117,8 +117,8 @@ above apply to any reuse.
 
 ### Approved session (2026-11-30)
 
-Folder: `creative-ops/brands/celebrame/sessions/demo/xv-joyero/`, with `prompt.md` (exact
-prompts and seeds) and `revision.md` (chosen version per shot). Images stay out of Git.
+Folder: `creative-ops/brands/celebrame/sessions/demo/xv-joyero/`, with `prompt.md` (exact prompts
+and seeds) and `revision.md` (chosen version per shot). Images stay out of Git.
 
 | File                            | Composition it follows        | Native size |
 | ------------------------------- | ----------------------------- | ----------- |
@@ -168,8 +168,8 @@ Append this block to each prompt:
 > brand marks, no disco ball, no neon, no extra people.
 
 Use the same face reference (the first approved shot) for every later shot so that all nine show the
-same person. Never use a client photo as a reference for the face or as an input image; the compositions follow the
-client session only by the owner's decision of 2026-11-30.
+same person. Never use a client photo as a reference for the face or as an input image; the
+compositions follow the client session only by the owner's decision of 2026-11-30.
 
 ### Prompts
 
@@ -223,3 +223,31 @@ and shoulders in the upper middle so the arch frame of the thank-you letter does
 2. An agent then builds the demo (`demo-xv-joyero`) from the `jewelry-box` design with this persona,
    fictional venues and the shared demo guest, converts the shots to the delivery sizes above and
    records the source bindings here, in the same table format as the personas above.
+
+## Synthetic session «Hacienda» (dress-code inspiration)
+
+Six wardrobe references for the «Ver inspiración» gallery of the dress-code section in
+`demo-cumple-luxury-hacienda`. They are not a persona: each shot shows a different invented guest.
+
+- Source: synthetic session «Hacienda», generated locally by Claude (ComfyUI, FLUX.2 Klein base 4B,
+  no external service, no new account and no payment) on 2026-12-04 for T1721. No client photo or
+  real face was used as input; faces and identity are new. Public guest-attire guides for Mexican
+  ranch and hacienda weddings were read for wardrobe wording only; no image was downloaded or used
+  as input.
+- Look: a Bajío hacienda at night (ivory lime walls, pink cantera, mesquite door, warm lamps);
+  formal ranch style in earth tones: guayabera, chocolate three-piece suit, long chocolate and
+  antique-gold dresses, palazzo, leather cowboy boots, suede ankle boots and felt or palm hats. No
+  gala gowns, sequins or costume elements.
+- Approval: the owner approved the six shots on 2026-12-04, in the white-balance-corrected version.
+- Session folder: `creative-ops/brands/celebrame/sessions/demo/cumple-hacienda/`, with `prompt.md`
+  (exact prompts, seeds and settings) and `revision.md` (rounds and chosen version per shot). Images
+  stay out of Git.
+
+| Demo file (1080 x 1350 webp)      | Session file                     | Seed |
+| --------------------------------- | -------------------------------- | ---- |
+| `inspiracion-pareja.webp`         | `hacienda-01-pareja.png`         | 9001 |
+| `inspiracion-caballero.webp`      | `hacienda-02-caballero.png`      | 9001 |
+| `inspiracion-dama-chocolate.webp` | `hacienda-03-dama-chocolate.png` | 7310 |
+| `inspiracion-dama-oro.webp`       | `hacienda-04-dama-oro.png`       | 7310 |
+| `inspiracion-senora.webp`         | `hacienda-05-senora.png`         | 7310 |
+| `inspiracion-detalle.webp`        | `hacienda-06-detalle.png`        | 9001 |
