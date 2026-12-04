@@ -35,18 +35,12 @@ The public route reads the invitation's access state (`invitation_access_control
 single published-content read, on every request; there is no cache to invalidate when the
 administrator changes it.
 
-| Invitation state                   | Status | Body                     | `Cache-Control`                                                 | `X-Robots-Tag`                               |
-| ---------------------------------- | ------ | ------------------------ | --------------------------------------------------------------- | -------------------------------------------- |
-| Client invitation (paid or unpaid) | 200    | Invitation               | `public, max-age=0, s-maxage=0, must-revalidate`                | `noindex, nofollow, noarchive, noimageindex` |
-| Disabled by the administrator      | 403    | Neutral unavailable page | `no-store, private`                                             | `noindex, nofollow, noarchive`               |
-| Archived or nonexistent            | 404    | Same neutral page        | `no-store, private`                                             | `noindex, nofollow, noarchive`               |
-| Static demo                        | 200    | Demo                     | `public, max-age=60, s-maxage=300, stale-while-revalidate=3600` | none (indexable)                             |
-
-Static demos are the only documents the edge may cache: they hold no client data and the resolver
-serves them from the bundle without a database read. The longer lifetime applies only when the
-response is a static demo and the request has no `invite` query parameter; with `?invite=` the
-response stays `no-store, private`. Client invitations never receive a positive shared TTL, so
-access changes, disabling and the validity window apply on the next request.
+| Invitation state                   | Status | Body                     | `Cache-Control`                                  | `X-Robots-Tag`                               |
+| ---------------------------------- | ------ | ------------------------ | ------------------------------------------------ | -------------------------------------------- |
+| Client invitation (paid or unpaid) | 200    | Invitation               | `public, max-age=0, s-maxage=0, must-revalidate` | `noindex, nofollow, noarchive, noimageindex` |
+| Disabled by the administrator      | 403    | Neutral unavailable page | `no-store, private`                              | `noindex, nofollow, noarchive`               |
+| Archived or nonexistent            | 404    | Same neutral page        | `no-store, private`                              | `noindex, nofollow, noarchive`               |
+| Static demo                        | 200    | Demo                     | `public, max-age=0, s-maxage=0, must-revalidate` | none (indexable)                             |
 
 The neutral page carries no event data and no canonical or social URL (the path usually contains
 names). Short links of a disabled invitation answer crawlers with an empty `403` (no metadata) and

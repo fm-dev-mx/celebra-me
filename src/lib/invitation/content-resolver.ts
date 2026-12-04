@@ -212,10 +212,11 @@ export async function resolvePublicInvitation(
 	slug: string,
 	eventType?: string,
 ): Promise<PublicInvitationResolution | null> {
-	// A bundled demo has no client row to consult (the DB read below ignores demo rows), so it is
-	// served straight from the bundle without any Supabase query.
+	// A bundled demo has no client row to consult (the DB read below ignores demo rows), so it
+	// skips that read. Its only query is the archive check: an archived invitation that shares
+	// the slug must still answer 404.
 	const staticDemo = toStaticDemo(await getRoutableEventEntry(slug, eventType));
-	if (staticDemo) return staticDemo;
+	if (staticDemo) return (await isArchivedSlug(slug)) ? null : staticDemo;
 
 	// DB-published content first — this is the source of truth for real invitations.
 	// If Supabase credentials are not configured (CI, local without .env), skip DB
@@ -231,11 +232,15 @@ export async function resolvePublicInvitation(
 		}
 	}
 
+	return null;
+}
+
+/** Archive lookup for a static demo; a missing database or table means nothing is archived. */
+async function isArchivedSlug(slug: string): Promise<boolean> {
 	try {
-		if (await isInvitationArchivedBySlug(slug)) return null;
+		return await isInvitationArchivedBySlug(slug);
 	} catch (error) {
 		if (!staticFallbackReason(error) && !isMissingInvitationsTableError(error)) throw error;
+		return false;
 	}
-
-	return null;
 }

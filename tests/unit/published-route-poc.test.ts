@@ -233,7 +233,7 @@ describe('published route POC', () => {
 		expect(result).toBeNull();
 	});
 
-	it('skips the archive lookup for a catalog demo: demos retire by leaving the bundle', async () => {
+	it('does not serve the static demo fallback for an archived invitation', async () => {
 		mockGetRoutable.mockResolvedValue({
 			id: 'event-demos/xv/demo-xv',
 			data: { isDemo: true },
@@ -242,9 +242,8 @@ describe('published route POC', () => {
 
 		const result = await resolveInvitationContent('demo-xv', 'xv');
 
-		expect(result?.source).toBe('static');
+		expect(result).toBeNull();
 		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
-		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
 	});
 
 	it('keeps static demos routable during the app-before-migration rollout window', async () => {

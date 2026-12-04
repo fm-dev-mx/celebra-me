@@ -188,14 +188,10 @@ try {
 		error instanceof Error ? error.message : 'Error desconocido al cargar la invitación.';
 }
 
-// Bundled demos hold no client data and no per-request state, so the edge may keep them briefly.
-// Client invitations keep origin revalidation: their access state must apply on the next request.
 const cacheControl =
-	hasInviteParam || renderError || !page || !viewModel
-		? 'no-store, private'
-		: contentSource === 'static'
-			? 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
-			: 'public, max-age=0, s-maxage=0, must-revalidate';
+	!hasInviteParam && !renderError && page && viewModel
+		? 'public, max-age=0, s-maxage=0, must-revalidate'
+		: 'no-store, private';
 Astro.response.headers.set('Cache-Control', cacheControl);
 
 // Client invitations carry private event data: never indexed. The neutral page

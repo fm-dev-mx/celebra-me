@@ -110,15 +110,16 @@ describe('resolveInvitationContent', () => {
 		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
 	});
 
-	it('serves a bundled demo without any Supabase query and returns its entry', async () => {
+	it('serves a bundled demo with only the archive lookup and returns its entry', async () => {
 		const entry = { id: 'event-demos/xv/demo-xv', data: { isDemo: true } };
 		mockGetRoutable.mockResolvedValue(entry as any);
+		mockIsInvitationArchivedBySlug.mockResolvedValue(false);
 
 		const result = await resolveInvitationContent('demo-xv', 'xv');
 
 		expect(result).toMatchObject({ source: 'static', eventEntry: entry });
 		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
-		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
+		expect(mockIsInvitationArchivedBySlug).toHaveBeenCalledTimes(1);
 	});
 
 	it('resolves static demo when Supabase credentials are missing', async () => {

@@ -58,19 +58,14 @@ describe('private cache contract', () => {
 });
 
 describe('anonymous invitation HTML cache contract', () => {
-	it('keeps origin-revalidate headers for client invitations and a positive shared TTL only for static demos', () => {
+	it('keeps origin-revalidate headers and does not add a positive shared TTL', () => {
 		const source = readFileSync(
 			join(process.cwd(), 'src/pages/[eventType]/[slug].astro'),
 			'utf8',
 		);
 		expect(source).toContain("'public, max-age=0, s-maxage=0, must-revalidate'");
-		const demoHeader = "'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'";
-		expect(source.split(demoHeader)).toHaveLength(2);
-		expect(source).toMatch(
-			new RegExp(
-				`contentSource === 'static'\\s*\\?\\s*${demoHeader.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-			),
-		);
+		expect(source).not.toContain('stale-while-revalidate');
+		expect(source).not.toMatch(/s-maxage=[1-9]/);
 	});
 
 	it('forces private no-store when an invite query is present', () => {
@@ -79,6 +74,6 @@ describe('anonymous invitation HTML cache contract', () => {
 			'utf8',
 		);
 		expect(source).toContain('hasInviteParam');
-		expect(source).toMatch(/hasInviteParam[\s\S]{0,80}\?\s*'no-store, private'/);
+		expect(source).toMatch(/!hasInviteParam[\s\S]{0,200}'no-store, private'/);
 	});
 });
