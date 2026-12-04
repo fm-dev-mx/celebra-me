@@ -13,7 +13,7 @@ export default defineDemoInvitation({
 	},
 	showroom: {
 		title: 'Brisa',
-		description: 'Una boda frente al mar, entre papel marfil, lino y detalles costeros.',
+		description: 'Boda frente al mar, en marfil y lino, con código de vestimenta.',
 		styleTags: ['clásica', 'elegante', 'editorial'],
 		views: 11,
 		visibility: 'featured',
