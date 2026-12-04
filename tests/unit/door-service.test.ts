@@ -88,17 +88,52 @@ describe('searchDoorGuests', () => {
 });
 
 describe('getDoorStats', () => {
-	it('sums confirmed attendees and every checked-in person', async () => {
+	it('expects confirmed attendees, whole passes still unanswered and nobody after a decline', async () => {
 		repoMock.listDoorStatsRows.mockResolvedValue([
-			{ attendance_status: 'confirmed', attendee_count: 3, checked_in_count: 2 },
-			{ attendance_status: 'pending', attendee_count: 0, checked_in_count: 1 },
-			{ attendance_status: 'declined', attendee_count: 4, checked_in_count: 0 },
+			{
+				attendance_status: 'confirmed',
+				attendee_count: 3,
+				checked_in_count: 2,
+				max_allowed_attendees: 4,
+			},
+			{
+				attendance_status: 'pending',
+				attendee_count: 0,
+				checked_in_count: 1,
+				max_allowed_attendees: 2,
+			},
+			{
+				attendance_status: 'declined',
+				attendee_count: 0,
+				checked_in_count: 0,
+				max_allowed_attendees: 4,
+			},
 		]);
 		expect(await getDoorStats('e1')).toEqual({
-			expectedPeople: 3,
+			expectedPeople: 5,
 			checkedInPeople: 3,
 			guests: 3,
 		});
+	});
+
+	it('never expects fewer people than already came in', async () => {
+		repoMock.listDoorStatsRows.mockResolvedValue([
+			{
+				attendance_status: 'confirmed',
+				attendee_count: 1,
+				checked_in_count: 3,
+				max_allowed_attendees: 3,
+			},
+			{
+				attendance_status: 'declined',
+				attendee_count: 0,
+				checked_in_count: 2,
+				max_allowed_attendees: 2,
+			},
+		]);
+		const stats = await getDoorStats('e1');
+		expect(stats.checkedInPeople).toBe(5);
+		expect(stats.expectedPeople).toBe(5);
 	});
 });
 

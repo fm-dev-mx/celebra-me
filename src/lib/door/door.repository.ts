@@ -25,6 +25,7 @@ export interface DoorStatsRow {
 	attendance_status: string;
 	attendee_count: number;
 	checked_in_count: number;
+	max_allowed_attendees: number;
 }
 
 const GUEST_COLUMNS =
@@ -96,7 +97,7 @@ export async function listDoorStatsRows(eventId: string): Promise<DoorStatsRow[]
 	const all: DoorStatsRow[] = [];
 	for (let offset = 0; ; offset += PAGE_SIZE) {
 		const page = await supabaseRestRequest<DoorStatsRow[]>({
-			pathWithQuery: `guest_invitations?select=attendance_status,attendee_count,checked_in_count&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+			pathWithQuery: `guest_invitations?select=attendance_status,attendee_count,checked_in_count,max_allowed_attendees&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
 			useServiceRole: true,
 		});
 		all.push(...page);
