@@ -1,5 +1,5 @@
 /** Door access tokens: 32 random bytes as base64url; only the sha256 hex is stored. Worker-safe. */
-export const DOOR_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+const DOOR_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 function toBase64Url(bytes: Uint8Array): string {
 	let binary = '';

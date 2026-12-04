@@ -19,8 +19,8 @@ import type {
 	DoorStats,
 } from '@/lib/door/door.types';
 
-export const DOOR_SEARCH_LIMIT = 20;
-export const DOOR_MAX_PEOPLE = 20;
+const DOOR_SEARCH_LIMIT = 20;
+const DOOR_MAX_PEOPLE = 20;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

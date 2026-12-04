@@ -3,7 +3,7 @@
  * Pure helpers live here so they can be unit tested without a DOM.
  */
 
-export type DoorAttendanceStatus = 'pending' | 'confirmed' | 'declined';
+type DoorAttendanceStatus = 'pending' | 'confirmed' | 'declined';
 
 export interface DoorGuest {
 	inviteId: string;

@@ -52,6 +52,9 @@ const allowedHydratedComponents = new Set([
 	// Read-only shared gallery: fetches its own token-scoped API; imports only contract,
 	// copy and pure client helpers — no server modules.
 	'MemoriesSharedGallery',
+	// Door check-in app: talks only to the cookie-scoped /api/puerta routes with fetch and
+	// decodes the camera frames with jsQR; imports pure helpers and types — no server modules.
+	'DoorApp',
 	// «Datos de su invitación» form: loads and autosaves through its token-scoped API with
 	// fetch; imports only the pure field definitions in @/lib/invitation-data/form — no zod
 	// schema, repository or server modules.

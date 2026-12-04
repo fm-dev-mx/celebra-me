@@ -13,7 +13,7 @@ export interface DoorPassQr {
 }
 
 /** Path of the door page a pass QR opens: `/puerta/p/<inviteId>`. */
-export function buildDoorPassPath(inviteId: string): string {
+function buildDoorPassPath(inviteId: string): string {
 	return `/puerta/p/${encodeURIComponent(inviteId)}`;
 }
 

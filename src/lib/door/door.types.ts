@@ -1,4 +1,4 @@
-export type DoorCheckInStatus = 'ok' | 'full' | 'over_capacity' | 'not_found';
+type DoorCheckInStatus = 'ok' | 'full' | 'over_capacity' | 'not_found';
 
 export interface DoorEvent {
 	eventId: string;

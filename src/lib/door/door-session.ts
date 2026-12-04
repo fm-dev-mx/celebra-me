@@ -5,7 +5,7 @@ import { isLocalProcess } from '@/lib/server/deploy-identity';
 import { resolveDoorEvent } from '@/lib/door/door.service';
 import type { DoorEvent } from '@/lib/door/door.types';
 
-export const DOOR_COOKIE_NAME = 'cm_door';
+const DOOR_COOKIE_NAME = 'cm_door';
 const DOOR_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 3;
 
 export function setDoorCookie(cookies: AstroCookies, token: string): void {
@@ -16,10 +16,6 @@ export function setDoorCookie(cookies: AstroCookies, token: string): void {
 		path: '/',
 		maxAge: DOOR_COOKIE_MAX_AGE_SECONDS,
 	});
-}
-
-export function clearDoorCookie(cookies: AstroCookies): void {
-	cookies.delete(DOOR_COOKIE_NAME, { path: '/' });
 }
 
 /** The event the door cookie grants access to, or null when absent, rotated or disabled. */

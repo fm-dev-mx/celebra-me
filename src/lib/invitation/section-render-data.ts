@@ -314,6 +314,11 @@ function renderPersonalizedAccess(pageContext: InvitationPageContext): Descripto
 			isDemoPreview,
 			variant,
 			...pickPassPresentation(access),
+			// A client invitation shows the QR only on a guest's own pass: its previews and
+			// captures stay as published. Demos keep the decorative code.
+			checkInQr:
+				Boolean(access?.checkInQr) &&
+				(Boolean(pageContext.viewModel.isDemo) || Boolean(guestContext)),
 			checkInInviteId: isDemoPreview ? undefined : guestContext?.inviteId,
 			celebrant: [pageContext.viewModel.hero.name, pageContext.viewModel.hero.secondaryName]
 				.filter(Boolean)

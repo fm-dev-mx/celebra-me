@@ -95,11 +95,10 @@ export const INVITATION_PREVIEW_SECURITY_HEADERS: readonly HeaderEntry[] = [
 ];
 
 /** The door app scans pass QR codes with the phone camera, so `/puerta` allows its own camera. */
-export const DOOR_SECURITY_HEADERS: readonly HeaderEntry[] = SECURITY_HEADERS.map(
-	([name, value]) =>
-		name === 'Permissions-Policy'
-			? [name, 'camera=(self), microphone=(), geolocation=()']
-			: [name, value],
+const DOOR_SECURITY_HEADERS: readonly HeaderEntry[] = SECURITY_HEADERS.map(([name, value]) =>
+	name === 'Permissions-Policy'
+		? [name, 'camera=(self), microphone=(), geolocation=()']
+		: [name, value],
 );
 
 const DOOR_PATH = /^\/puerta(?:\/.*)?$/;
