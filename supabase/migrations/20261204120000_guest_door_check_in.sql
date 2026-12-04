@@ -16,7 +16,7 @@ create unique index if not exists events_door_access_token_hash_key
 
 alter table public.guest_invitations
   add column if not exists checked_in_count integer not null default 0
-    constraint guest_invitations_checked_in_count_range check (checked_in_count between 0 and 20),
+    constraint guest_invitations_checked_in_count_nonnegative check (checked_in_count >= 0),
   add column if not exists first_checked_in_at timestamptz null,
   add column if not exists last_checked_in_at timestamptz null;
 

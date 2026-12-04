@@ -8,21 +8,13 @@ import {
 	withPrivateCache,
 } from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
-import { requireDoorSession } from '@/lib/door/door-session';
+import { requireDoorRateLimit, requireDoorSession } from '@/lib/door/door-session';
 import { checkInGuest, isDoorInviteId } from '@/lib/door/door.service';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
 	try {
 		const door = await requireDoorSession(cookies);
-		const allowed = await checkRateLimit({
-			namespace: 'dashboard',
-			entityId: `door-check-in:${door.eventId}`,
-			ip: getIp(request),
-			maxHits: 60,
-			windowSec: 60,
-		});
-		if (!allowed) throw new ApiError(429, 'rate_limited', 'Too many requests.');
+		await requireDoorRateLimit(door, 'check-in', getIp(request));
 
 		const body = await parseJsonBody(request);
 		if (body instanceof Response) return body;

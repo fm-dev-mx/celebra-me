@@ -1,12 +1,19 @@
 import type { APIRoute } from 'astro';
-import { badRequest, errorResponse, jsonResponse, withPrivateCache } from '@/lib/server/http';
+import {
+	badRequest,
+	errorResponse,
+	getIp,
+	jsonResponse,
+	withPrivateCache,
+} from '@/lib/server/http';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { requireDoorSession } from '@/lib/door/door-session';
+import { requireDoorRateLimit, requireDoorSession } from '@/lib/door/door-session';
 import { isDoorInviteId, lookupDoorGuest } from '@/lib/door/door.service';
 
-export const GET: APIRoute = async ({ url, cookies }) => {
+export const GET: APIRoute = async ({ url, cookies, request }) => {
 	try {
 		const door = await requireDoorSession(cookies);
+		await requireDoorRateLimit(door, 'lookup', getIp(request));
 		const inviteId = url.searchParams.get('inviteId')?.trim() ?? '';
 		if (!isDoorInviteId(inviteId)) return badRequest('inviteId is invalid.');
 		const guest = await lookupDoorGuest(door.eventId, inviteId);

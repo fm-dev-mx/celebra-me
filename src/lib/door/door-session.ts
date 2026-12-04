@@ -1,5 +1,6 @@
 import type { AstroCookies } from 'astro';
 import { ApiError } from '@/lib/rsvp/core/errors';
+import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import { isLocalProcess } from '@/lib/server/deploy-identity';
 import { resolveDoorEvent } from '@/lib/door/door.service';
 import type { DoorEvent } from '@/lib/door/door.types';
@@ -34,4 +35,20 @@ export async function requireDoorSession(cookies: AstroCookies): Promise<DoorEve
 		throw new ApiError(401, 'unauthorized', 'El acceso a la entrada no es válido o expiró.');
 	}
 	return event;
+}
+
+/** Per event and IP: a door phone scans fast, but never enumerates the list at machine speed. */
+export async function requireDoorRateLimit(
+	door: DoorEvent,
+	action: 'check-in' | 'lookup',
+	ip: string,
+): Promise<void> {
+	const allowed = await checkRateLimit({
+		namespace: 'dashboard',
+		entityId: `door-${action}:${door.eventId}`,
+		ip,
+		maxHits: action === 'check-in' ? 60 : 120,
+		windowSec: 60,
+	});
+	if (!allowed) throw new ApiError(429, 'rate_limited', 'Too many requests.');
 }

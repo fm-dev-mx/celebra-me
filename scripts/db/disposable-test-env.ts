@@ -579,6 +579,7 @@ const PGTAP_FILES = [
 	'platform_usage_snapshots.test.sql',
 	'platform_database_size.test.sql',
 	'guest_invitation_guest_code.test.sql',
+	'guest_door_check_in.test.sql',
 	'commercial_analytics_retention.test.sql',
 	'meta_conversion_retention.test.sql',
 	'meta_conversion_view_events.test.sql',
