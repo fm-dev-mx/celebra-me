@@ -1118,10 +1118,22 @@
 		margin-top: 0.35rem;
 	}
 
-	// A tagged challenge is not done yet: it is ticked once the upload saves.
-	.memories-challenges__item input:checked ~ span:last-child {
-		color: inherit;
-		text-decoration: none;
+	// A tagged challenge is not done yet: an outlined mark, no strike-through, until the upload saves.
+	.memories-challenges__list--tags .memories-challenges__item {
+		input:checked ~ span:last-child {
+			color: inherit;
+			text-decoration: none;
+		}
+
+		input:checked ~ .memories-challenges__check {
+			border-style: dashed;
+			background: transparent;
+			animation: none;
+
+			&::after {
+				border-color: var(--color-action-primary);
+			}
+		}
 	}
 }
 

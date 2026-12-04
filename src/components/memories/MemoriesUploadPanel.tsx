@@ -37,6 +37,8 @@ type UploadPanelProps = {
 	/** The event's challenge list; empty hides the challenge card. */
 	challenges?: readonly MemoriesChallenge[];
 	challengeDoneIds?: readonly string[];
+	/** False when this browser will not keep the progress after the page closes. */
+	challengeProgressKept?: boolean;
 	onToggleChallenge?: (id: string) => void;
 	/** Pending challenges the guest says these picked files meet. */
 	taggedChallengeIds?: readonly string[];
@@ -158,6 +160,7 @@ export default function MemoriesUploadPanel({
 	onCancel,
 	challenges = NO_CHALLENGES,
 	challengeDoneIds = NO_IDS,
+	challengeProgressKept = true,
 	onToggleChallenge = () => undefined,
 	taggedChallengeIds = NO_IDS,
 	onTagChallenges = () => undefined,
@@ -186,6 +189,7 @@ export default function MemoriesUploadPanel({
 				<MemoriesChallenges
 					challenges={challenges}
 					doneIds={challengeDoneIds}
+					progressKept={challengeProgressKept}
 					onToggle={onToggleChallenge}
 				/>
 				<MemoriesPhotoTips />

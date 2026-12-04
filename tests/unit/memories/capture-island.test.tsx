@@ -985,6 +985,7 @@ describe('MemoriesCapture island', () => {
 			expect(screen.getByText(challengesCopy.toNext(0, 2, 'Bronce'))).toBeInTheDocument();
 			expect(screen.getByLabelText('Una foto con Naomi Alina')).not.toBeChecked();
 			expect(screen.getByText(challengesCopy.tipsTitle)).toBeInTheDocument();
+			expect(screen.getByText(challengesCopy.intro)).toBeInTheDocument();
 		});
 
 		it('keeps progress saved on this phone and restores it on the next visit', async () => {
@@ -1034,7 +1035,9 @@ describe('MemoriesCapture island', () => {
 			});
 			renderCapture('open', { challenges });
 
-			// Ticking still works for this visit, kept in memory only.
+			// The card says the progress will not survive, and ticking still works for this visit.
+			expect(await screen.findByText(challengesCopy.introNotKept)).toBeInTheDocument();
+			expect(screen.queryByText(challengesCopy.intro)).not.toBeInTheDocument();
 			await user.click(await screen.findByLabelText(first.text));
 			expect(screen.getByLabelText(first.text)).toBeChecked();
 

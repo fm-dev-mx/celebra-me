@@ -173,6 +173,8 @@ export const memoriesExpiredPromoCopy = {
 export const memoriesChallengesCopy = {
 	title: 'Retos de la fiesta',
 	intro: 'Palomee cada reto que logre y gane medallas. Su avance se guarda solo en este teléfono.',
+	introNotKept:
+		'Palomee cada reto que logre y gane medallas. Este navegador no guarda su avance: se pierde al cerrar la página.',
 	listLabel: 'Retos',
 	toNext: (done: number, goal: number, medal: string) =>
 		`${done} de ${goal} para su medalla de ${medal}`,

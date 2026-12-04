@@ -6,6 +6,7 @@ import {
 } from '@/lib/memories/challenges';
 import { EVENT_TYPES } from '@/lib/theme/theme-contract';
 import {
+	canKeepMemoriesChallengeProgress,
 	loadMemoriesChallengeProgress,
 	memoriesChallengeStorageKey,
 	saveMemoriesChallengeProgress,
@@ -84,6 +85,7 @@ describe('memories challenge store', () => {
 		return {
 			getItem: (key: string) => data.get(key) ?? null,
 			setItem: (key: string, value: string) => void data.set(key, value),
+			removeItem: (key: string) => void data.delete(key),
 		};
 	}
 
@@ -112,10 +114,14 @@ describe('memories challenge store', () => {
 			setItem: () => {
 				throw new DOMException('quota', 'QuotaExceededError');
 			},
+			removeItem: () => undefined,
 		};
 		expect(loadMemoriesChallengeProgress('s', ids, null)).toEqual([]);
 		expect(saveMemoriesChallengeProgress('s', ['a'], null)).toBe(false);
 		expect(loadMemoriesChallengeProgress('s', ids, blocked)).toEqual([]);
 		expect(saveMemoriesChallengeProgress('s', ['a'], blocked)).toBe(false);
+		expect(canKeepMemoriesChallengeProgress(null)).toBe(false);
+		expect(canKeepMemoriesChallengeProgress(blocked)).toBe(false);
+		expect(canKeepMemoriesChallengeProgress(memoryStorage())).toBe(true);
 	});
 });
