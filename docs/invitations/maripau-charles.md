@@ -128,6 +128,10 @@ No unresolved blocking owner decisions.
 - 2026-11-23 (D15): the owner authorized Production today with the watermarked photos and the
   provisional maps (D8); `lifecycle` moves to `published` and the D9 hold ends. Swapping photos or
   maps needs another release.
+- 2026-12-02 (D16): the owner decided to unpublish `/xv/maripau-charles`. `lifecycle` returns to
+  `in_progress`, so no hosted release targets it. The page itself is taken down by archiving the
+  invitation in each environment's dashboard (restorable; guest data and assets are kept). D15 no
+  longer applies.
 
 ## Agent Recommendations
 
