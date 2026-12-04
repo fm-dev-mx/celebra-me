@@ -5,9 +5,6 @@ import { getDefaultGuestHint, type RsvpAttendanceChoice } from '@/components/inv
 import { COUNTRY_OPTIONS } from '@/lib/phone/country-codes';
 import { MAX_GUEST_COMMENT_LEN } from '@/lib/rsvp/core/guest-message';
 
-const FIELD_ANIMATION_BASE_DELAY = 0.05;
-const FIELD_ANIMATION_STEP = 0.05;
-
 interface FloatingFieldProps {
 	id: string;
 	type: 'text' | 'tel' | 'number';
@@ -23,7 +20,6 @@ interface FloatingFieldProps {
 	fieldRef: RefObject<HTMLInputElement | null>;
 	onChange: (value: string) => void;
 	onBlur: (field: string) => void;
-	delayIndex?: number;
 	min?: number;
 	max?: number;
 }
@@ -42,19 +38,15 @@ function FloatingField({
 	fieldRef,
 	onChange,
 	onBlur,
-	delayIndex = 0,
 	min,
 	max,
 }: FloatingFieldProps) {
 	const hasError = touched && error;
 	return (
 		<div
-			className={`rsvp__field rsvp__field--enter ${hasError ? 'rsvp__field--error' : ''} ${
-				value ? 'rsvp__field--has-value' : ''
-			}`}
-			style={{
-				['--rsvp-enter-delay' as string]: `${FIELD_ANIMATION_BASE_DELAY + delayIndex * FIELD_ANIMATION_STEP}s`,
-			}}
+			className={`rsvp__field rsvp__field--enter rsvp__field--enter-first ${
+				hasError ? 'rsvp__field--error' : ''
+			} ${value ? 'rsvp__field--has-value' : ''}`}
 		>
 			<label htmlFor={id} className="rsvp__label">
 				{label}
@@ -123,7 +115,6 @@ export function NameField(props: {
 			fieldRef={nameRef}
 			onChange={onNameChange}
 			onBlur={onBlur}
-			delayIndex={0}
 		/>
 	);
 }

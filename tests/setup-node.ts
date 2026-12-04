@@ -2,8 +2,6 @@
 // Shared Jest setup: polyfills, global mocks and console policy. The `node` project loads only
 // this file; the `jsdom` project adds tests/setup.ts (jest-dom matchers and browser mocks).
 
-import React from 'react';
-
 // jest-worker injects FORCE_COLOR=1 when the host terminal supports color. Operator CLI
 // presenters honor it, so pin NO_COLOR for deterministic plain-text assertions; tests that
 // verify colored output pass an explicit env object to the formatter instead. Drop FORCE_COLOR
