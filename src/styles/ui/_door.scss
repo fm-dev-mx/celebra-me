@@ -147,19 +147,25 @@ $door-dark: rgb(17 17 17);
 	box-shadow: 0 0 0 100vmax rgb(0 0 0 / 30%);
 }
 
-.door-scan__hint,
-.door-scan__status {
+.door-scan__hint {
 	position: absolute;
-	inset-inline: 1rem;
 	bottom: 1rem;
+	left: 50%;
 	margin: 0;
-	text-align: center;
+	padding: 0.4rem 0.9rem;
+	border-radius: 1rem;
+	background: rgb(0 0 0 / 60%);
+	color: $door-ink;
+	white-space: nowrap;
+	transform: translateX(-50%);
 }
 
 .door-scan__status {
-	inset-block: 0;
+	position: absolute;
+	inset: 0;
 	display: grid;
 	place-items: center;
+	margin: 0;
 }
 
 .door-scan__error {

@@ -43,6 +43,11 @@ type View = 'loading' | 'scan' | 'search' | 'guest' | 'outcome';
 /** A green screen goes back to the camera on its own so the queue keeps moving. */
 const AUTO_NEXT_MS = 4000;
 const MAX_DOTS = 12;
+/** The pass just handled is read again only after it left the frame this long. */
+const SAME_CODE_ABSENT_MS = 1000;
+/** Decoding every frame at full size heats low-end phones: a few reads a second is plenty. */
+const SCAN_INTERVAL_MS = 120;
+const SCAN_MAX_WIDTH = 640;
 
 async function getJson<T>(
 	url: string,
@@ -106,6 +111,14 @@ const NOT_ON_LIST: Outcome = {
 	detail: 'Busque a la persona por nombre o hable con la familia.',
 };
 
+/** The server answered but could not tell; never a red «no» for a guest who may be valid. */
+const SERVER_ERROR: Outcome = {
+	tone: 'warn',
+	verb: 'No se pudo confirmar',
+	title: 'Intente de nuevo',
+	detail: 'Escanee el pase otra vez en un momento o busque el nombre en la lista impresa.',
+};
+
 const OFFLINE: Outcome = {
 	tone: 'warn',
 	verb: 'Sin conexión',
@@ -151,6 +164,10 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const streamRef = useRef<MediaStream | null>(null);
 	const frameRef = useRef<number>(0);
+	/** Synchronous guard: a double tap must not send two check-ins. */
+	const inFlightRef = useRef(false);
+	/** Last code handled; ignored while it stays in front of the lens. */
+	const lastCodeRef = useRef<{ data: string; absentSince: number | null } | null>(null);
 
 	const loadStats = useCallback(async () => {
 		const { status, body } = await getJson<unknown>('/api/puerta/stats');
@@ -167,7 +184,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		setOutcome(null);
 		setGuestNotice('');
 		setView('scan');
-	}, []);
+		void loadStats();
+	}, [loadStats]);
 
 	const openGuest = useCallback(
 		async (inviteId: string) => {
@@ -177,8 +195,9 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			);
 			if (status === 401) return show(EXPIRED_LINK);
 			if (status === 0) return show(OFFLINE);
-			const found =
-				status === 200 ? (unwrap<{ guest: DoorGuest }>(body)?.guest ?? null) : null;
+			if (status === 404) return show(NOT_ON_LIST);
+			if (status !== 200) return show(SERVER_ERROR);
+			const found = unwrap<{ guest: DoorGuest }>(body)?.guest ?? null;
 			if (!found) return show(NOT_ON_LIST);
 			if (remainingPlaces(found) === 0) return show(fullPassOutcome(found));
 			setGuest(found);
@@ -198,6 +217,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const onCode = useCallback(
 		(data: string) => {
 			stopCamera();
+			lastCodeRef.current = { data, absentSince: null };
 			const inviteId = parseDoorQrPayload(data);
 			if (inviteId) void openGuest(inviteId);
 			else
@@ -232,17 +252,35 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				await video.play();
 				const canvas = document.createElement('canvas');
 				const context = canvas.getContext('2d', { willReadFrequently: true });
-				const tick = () => {
+				// A fresh camera must first see the last pass leave the frame before reading it again.
+				if (lastCodeRef.current) lastCodeRef.current.absentSince = null;
+				let lastRead = 0;
+				const tick = (now: number) => {
 					if (!streamRef.current || !context) return;
-					if (video.readyState === video.HAVE_ENOUGH_DATA) {
-						canvas.width = video.videoWidth;
-						canvas.height = video.videoHeight;
+					if (
+						now - lastRead >= SCAN_INTERVAL_MS &&
+						video.readyState === video.HAVE_ENOUGH_DATA
+					) {
+						lastRead = now;
+						const scale = Math.min(1, SCAN_MAX_WIDTH / video.videoWidth);
+						canvas.width = Math.round(video.videoWidth * scale);
+						canvas.height = Math.round(video.videoHeight * scale);
 						context.drawImage(video, 0, 0, canvas.width, canvas.height);
 						const image = context.getImageData(0, 0, canvas.width, canvas.height);
-						const code = jsQR(image.data, image.width, image.height, {
-							inversionAttempts: 'dontInvert',
-						});
-						if (code?.data) return onCode(code.data);
+						const data =
+							jsQR(image.data, image.width, image.height, {
+								inversionAttempts: 'dontInvert',
+							})?.data ?? '';
+						const last = lastCodeRef.current;
+						if (last && data === last.data) {
+							last.absentSince = null;
+						} else if (data) {
+							return onCode(data);
+						} else if (last) {
+							last.absentSince ??= now;
+							if (now - last.absentSince >= SAME_CODE_ABSENT_MS)
+								lastCodeRef.current = null;
+						}
 					}
 					frameRef.current = requestAnimationFrame(tick);
 				};
@@ -283,18 +321,21 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	}, [view, query]);
 
 	const checkIn = async () => {
-		if (!guest || people < 1) return;
+		if (!guest || people < 1 || inFlightRef.current) return;
+		inFlightRef.current = true;
 		setBusy(true);
 		const { status, body } = await getJson<unknown>('/api/puerta/check-in', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ inviteId: guest.inviteId, people }),
 		});
+		inFlightRef.current = false;
 		setBusy(false);
 		if (status === 401) return show(EXPIRED_LINK);
 		if (status === 404) return show(NOT_ON_LIST);
+		if (status === 0) return show(OFFLINE);
 		const result = unwrap<{ status: DoorCheckInStatus } & Partial<DoorGuest>>(body);
-		if (status !== 200 || !result) return show(OFFLINE);
+		if (status !== 200 || !result) return show(SERVER_ERROR);
 		const updated = { ...guest, ...result } as DoorGuest;
 		if (result.status === 'ok') {
 			void loadStats();
@@ -401,7 +442,12 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 							? 'Registrando…'
 							: `Registrar ${plural(people, 'persona', 'personas')}`}
 					</button>
-					<button type="button" className="door-ask__cancel" onClick={backToCamera}>
+					<button
+						type="button"
+						className="door-ask__cancel"
+						onClick={backToCamera}
+						disabled={busy}
+					>
 						Cancelar
 					</button>
 				</section>
