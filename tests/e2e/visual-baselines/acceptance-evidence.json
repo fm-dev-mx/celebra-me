@@ -1,33 +1,17 @@
 {
-    "referenceSha": "107ce694e530fc61f6f9eff2253b40338c09bad0",
-    "acceptedAt": "2026-12-03T17:03:34.541Z",
-    "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "53970beeba158948d74c1522f91a9e72cc327792afe7b3d689f615c9c10999c7",
-    "acceptedManifestSha256": "839adc5fc982c76b446483ba7dc12be687c92b5fcc503f9e6f52d3dc13d1ca77",
+    "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a",
+    "acceptedAt": "2026-12-04T07:02:14.133Z",
+    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
+    "candidateManifestSha256": "bac3d14d06bd6e27a64ae52d3a2ae3ed58b7a424e9143bb80906203f920a48c2",
+    "acceptedManifestSha256": "1b20fbdbf8f32045d36be009cd2c51340f5aa6e6aab6e04addd3d84ec77bb422",
     "reviewedPaths": [
-        "pages/invitation-boda-victoria-y-roberto-desktop.png",
-        "pages/invitation-boda-victoria-y-roberto-mobile.png"
+        "pages/invitation-xv-maripau-charles-mobile.png",
+        "pages/invitation-xv-maripau-charles-desktop.png"
     ],
-    "items": [
-        {
-            "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-            "status": "changed",
-            "sha256": "634c636a980fe4681c26cf6b68344bb453094514ed921920d3bc37ea8a24f351",
-            "previousSha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-            "differentPixels": 127644,
-            "pixelRatio": 0.008878372061965812,
-            "heightDelta": 899
-        },
-        {
-            "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-            "status": "changed",
-            "sha256": "2e96c4045f9df68a326f2824c81ccc3ce3c25b8514b05853cc0961f8d2acfa61",
-            "previousSha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-            "differentPixels": 77356,
-            "pixelRatio": 0.019644321872706542,
-            "heightDelta": 742
-        }
-    ],
-    "renderNoise": 146,
-    "removed": []
+    "items": [],
+    "renderNoise": 145,
+    "removed": [
+        "pages/invitation-xv-maripau-charles-mobile.png",
+        "pages/invitation-xv-maripau-charles-desktop.png"
+    ]
 }

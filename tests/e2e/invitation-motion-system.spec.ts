@@ -418,9 +418,7 @@ test('renders locked Abril RSVP without an island or RSVP client requests', asyn
 	await expect(
 		page.locator('.invitation-section-wrapper[data-section-kind="rsvp"] astro-island'),
 	).toHaveCount(0);
-	expect(requested.filter((url) => /RSVP\.|framer-motion|use-reduced-motion/.test(url))).toEqual(
-		[],
-	);
+	expect(requested.filter((url) => /RSVP\.|use-reduced-motion/.test(url))).toEqual([]);
 });
 
 test('keeps Celestial RSVP as a lazy interactive island', async ({ page }) => {

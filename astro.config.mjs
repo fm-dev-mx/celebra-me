@@ -264,9 +264,6 @@ export default defineConfig({
 				String(allowsPromoDatePreview),
 			),
 		},
-		optimizeDeps: {
-			include: ['framer-motion'],
-		},
 		resolve: {
 			alias: {
 				// Base Src Alias

@@ -63,6 +63,10 @@ choreography (never flat e-cards or static template catalogs):
   milestone sequence on scroll → `editorial` scroll scenes (`ScrollScene.astro`)
 - [Wildwood — Wedding Invitation & RSVP](https://wildwoodwedding.framer.website/) — Stacked
   milestone cards on scroll (tarjetas apiladas) → `itinerary.stacked-cards`
+- [The Photo Reveal — Sergio & Gabriela](https://thephoto.framer.website/) — Tactile Polaroid reveal
+  and sticky masked photo/text chapters → `editorial` (`ScrollScene.astro` + `SplitWords.astro`)
+- [Wedding Book — Amelia & James](https://weddingbook.framer.website/) — Chapter-by-chapter book
+  cadence with page-turn depth → `editorial` (`folio` + `stack` intersections)
 
 ### Promoting a radar reference
 

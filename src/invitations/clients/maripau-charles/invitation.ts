@@ -3,7 +3,7 @@ import { createShareMessages } from '../../../lib/rsvp/services/shared/share-mes
 import type { CanonicalEventContentInput } from '../../../lib/schemas/content/base-event.schema.ts';
 
 /**
- * Owner-authorized local draft. Photographs come from messaging-app sources and stay
+ * Unpublished by owner decision on 2026-12-02: keep lifecycle in_progress. Photographs come from messaging-app sources and stay
  * provisional until the client sends the originals. Music is pending a hosted track.
  */
 const TIMING = {
@@ -243,7 +243,7 @@ export default defineCanonicalInvitation({
 	content,
 	managedIdentityId: 'b8645313-9ca2-410f-9dca-5224e6f2f554',
 	managedIdentityProvenance: 'persisted',
-	lifecycle: 'published',
+	lifecycle: 'in_progress',
 	hostLoginAlias: 'maripau_charles',
 	assetDir: 'src/invitations/clients/maripau-charles/assets',
 	assetFiles: {
