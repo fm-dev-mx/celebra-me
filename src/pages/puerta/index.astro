@@ -1,0 +1,28 @@
+---
+// Door check-in app for whoever receives the guests; access comes from the host's door link.
+export const prerender = false;
+
+import Layout from '@/layouts/Layout.astro';
+import DoorApp from '@/components/door/DoorApp';
+import { readDoorSession } from '@/lib/door/door-session';
+
+Astro.response.headers.set('Cache-Control', 'no-store, private');
+const event = await readDoorSession(Astro.cookies);
+if (!event) Astro.response.status = 401;
+---
+
+<Layout title="Entrada" description="Registro de entrada del evento." hideHeader={true}>
+	<meta name="robots" content="noindex, nofollow" slot="head" />
+	<main class="door-page">
+		{
+			event ? (
+				<DoorApp client:load eventTitle={event.title} />
+			) : (
+				<div class="door-page__card">
+					<h1>Entrada</h1>
+					<p>Para registrar invitados, abra el enlace de la entrada que le envió la familia anfitriona.</p>
+				</div>
+			)
+		}
+	</main>
+</Layout>
