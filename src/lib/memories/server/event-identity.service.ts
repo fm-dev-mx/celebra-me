@@ -19,9 +19,21 @@ export interface MemoriesEventIdentity {
 	eventDate: string | null;
 	preset: ThemePreset;
 	coverImage: string | null;
+	/** CSS `object-position` of the cover, from the hero's focal point (e.g. «40% 70%»). */
+	coverFocalPoint: string | null;
 }
 
 const DEFAULT_PRESET: ThemePreset = 'jewelry-box';
+// Two percentages only: the value lands in a style attribute.
+const FOCAL_POINT = /^\d{1,3}(?:\.\d+)?% \d{1,3}(?:\.\d+)?%$/;
+
+function readFocalPoint(...candidates: Array<string | undefined>): string | null {
+	for (const candidate of candidates) {
+		const value = candidate?.trim();
+		if (value && FOCAL_POINT.test(value)) return value;
+	}
+	return null;
+}
 
 function isThemePreset(value: unknown): value is ThemePreset {
 	return typeof value === 'string' && (THEME_PRESETS as readonly string[]).includes(value);
@@ -35,6 +47,7 @@ function fallbackMemoriesEventIdentity(
 		eventDate: null,
 		preset: DEFAULT_PRESET,
 		coverImage: null,
+		coverFocalPoint: null,
 	};
 }
 
@@ -60,6 +73,9 @@ export async function resolveMemoriesEventIdentity(
 			eventDate: resolveInvitationSchedule('client', rawContent, now).eventDate ?? null,
 			preset: isThemePreset(preset) ? preset : DEFAULT_PRESET,
 			coverImage,
+			coverFocalPoint: coverImage
+				? readFocalPoint(viewModel.hero.focalPointMobile, viewModel.hero.focalPoint)
+				: null,
 		};
 	} catch (error) {
 		console.error(

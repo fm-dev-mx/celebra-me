@@ -10,6 +10,8 @@ interface Props {
 }
 
 const { identity, eyebrow, headingId, description = null } = Astro.props;
+// The invitation's own framing of its hero photograph; the shared default otherwise.
+const coverFocalPoint = identity.coverFocalPoint ?? 'center 30%';
 ---
 
 <header class="status-page__header memories-event-header">
@@ -36,3 +38,9 @@ const { identity, eyebrow, headingId, description = null } = Astro.props;
 	}
 	{description ? <p class="status-page__description">{description}</p> : null}
 </header>
+
+<style define:vars={{ coverFocalPoint }}>
+	.memories-event-header__cover img {
+		object-position: var(--coverFocalPoint);
+	}
+</style>

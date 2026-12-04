@@ -59,7 +59,7 @@ export function buildMemoriesPageCopy(input: { eventTitle: string }) {
 		description: `Espacio temporal para subir fotos y videos de ${input.eventTitle}.`,
 		subtitle: 'Recuerdos de la celebración',
 		heading: 'Comparta sus fotos y videos',
-		body: 'Comparta las fotos y videos que tomó hoy. Solo los anfitriones podrán verlos.',
+		body: 'Comparta las fotos y videos que tomó en la celebración; llegarán directo a los anfitriones.',
 		recoveryCtaLabel: 'Recuperar mis recuerdos',
 		organizerCtaLabel: 'Acceso del organizador',
 		footer: 'Celebra-me • Recuerdos digitales',
@@ -173,6 +173,11 @@ export const memoriesCaptureCopy = {
 	chooseFile: 'Elegir fotos y videos',
 	chooseFileTitle: 'Comparta sus recuerdos',
 	chooseFileBody: 'Puede elegir varias fotos y videos a la vez.',
+	chooseFileHint: 'De su galería o de la cámara',
+	stepsLabel: 'Pasos para compartir',
+	stepNames: ['Su nombre', 'Sus fotos', 'Listo'] as const,
+	stepCurrent: (step: number, total: number, name: string) =>
+		`Paso ${step} de ${total} · ${name}`,
 	addMore: 'Agregar más',
 	reviewTitle: (count: number) =>
 		count === 1 ? 'Revise su recuerdo' : `Revise sus ${count} recuerdos`,
@@ -197,6 +202,7 @@ export const memoriesCaptureCopy = {
 	quotaVideosRemaining: (remaining: number) =>
 		remaining === 1 ? '1 video disponible' : `${remaining} videos disponibles`,
 	progressTitle: (done: number, total: number) => `Subiendo ${done} de ${total}`,
+	progressPercent: (percent: number) => `${percent} %`,
 	keepOpen: 'Mantenga esta página abierta hasta que terminen.',
 	offline: 'Sin conexión. Las subidas seguirán solas cuando vuelva la señal.',
 	statusWaiting: 'En espera',
@@ -239,6 +245,8 @@ export const memoriesCaptureCopy = {
 	chooseOtherFiles: 'Elegir otros archivos',
 	viewMemories: 'Ver mis recuerdos',
 	retry: 'Intentar de nuevo',
+	retryAll: (count: number) =>
+		count === 1 ? 'Intentar de nuevo' : `Intentar de nuevo los ${count}`,
 	completionRejected: 'No pudimos validar este archivo y no se guardó. Intente con otro archivo.',
 	unsupportedType: 'Este tipo de archivo no está permitido.',
 	fileTooLarge: 'El archivo supera el tamaño permitido. Intente con otro archivo.',
@@ -280,6 +288,8 @@ export const memoriesCaptureCopy = {
 	leaveSessionConfirm:
 		'Guarde su código antes de salir; sin él no podrá ver sus recuerdos. ¿Desea salir?',
 	showRecoveryCode: 'Ver mi código',
+	showRecoveryCodeHint:
+		'¿Cambiará de teléfono o de navegador? Con su código podrá volver a ver sus recuerdos.',
 	showRecoveryCodeConfirm:
 		'Le daremos un código nuevo y el anterior dejará de funcionar. ¿Desea continuar?',
 	showRecoveryCodeFailed: 'No pudimos crear su código. Intente de nuevo.',

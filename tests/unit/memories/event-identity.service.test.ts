@@ -51,6 +51,7 @@ describe('resolveMemoriesEventIdentity', () => {
 			eventDate: '2026-11-28',
 			preset: 'jewelry-box-wedding',
 			coverImage: '/cover.jpg',
+			coverFocalPoint: null,
 		});
 		expect(mockContent).toHaveBeenCalledWith('daniela-y-martin', 'boda');
 	});
@@ -70,6 +71,45 @@ describe('resolveMemoriesEventIdentity', () => {
 
 		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
 			names: 'Boda de Daniela y Martín',
+		});
+	});
+
+	it("frames the cover on the hero's mobile focal point, then its general one", async () => {
+		mockContent.mockResolvedValue(
+			published({
+				name: 'Naomi',
+				backgroundImage: { src: '/xv.jpg' },
+				focalPoint: '50% 20%',
+				focalPointMobile: '40% 70%',
+			}),
+		);
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			coverFocalPoint: '40% 70%',
+		});
+
+		mockContent.mockResolvedValue(
+			published({
+				name: 'Naomi',
+				backgroundImage: { src: '/xv.jpg' },
+				focalPoint: '50% 20%',
+			}),
+		);
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			coverFocalPoint: '50% 20%',
+		});
+	});
+
+	it('drops a focal point that is not two percentages', async () => {
+		mockContent.mockResolvedValue(
+			published({
+				name: 'Naomi',
+				backgroundImage: { src: '/xv.jpg' },
+				focalPointMobile: 'center; background: red',
+			}),
+		);
+
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			coverFocalPoint: null,
 		});
 	});
 

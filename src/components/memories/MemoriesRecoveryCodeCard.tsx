@@ -23,8 +23,14 @@ export default function MemoriesRecoveryCodeCard({
 		<aside className="status-page__recovery-code" aria-labelledby={titleId}>
 			<strong id={titleId}>{copy.recoveryCodeTitle}</strong>
 			<span>{copy.recoveryCodeHint}</span>
-			<code tabIndex={0}>{recoveryCode}</code>
-			<button type="button" onClick={() => void copyCode()}>
+			<code tabIndex={0} translate="no">
+				{recoveryCode}
+			</code>
+			<button
+				type="button"
+				className="status-page__btn status-page__btn--outline"
+				onClick={() => void copyCode()}
+			>
 				{copied ? copy.recoveryCodeCopied : copy.copyRecoveryCode}
 			</button>
 			<small>{copy.recoveryCodeManualHint}</small>
