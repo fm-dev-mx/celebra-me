@@ -206,3 +206,9 @@ whether the planned write is clear. When no user action is required yet, say so 
 - Do not copy prohibited Production data into Preview.
 - Do not embed this procedure inside `branch-lane` beyond orchestration/routing.
 - Never accept applied-migration content mutation as an exception.
+
+## Optional page
+
+Offer the `/html-didactico` page (profile `analisis`) built from the Report above. The Report stays
+the source and its format is unchanged. The page must pass the secrets validator before it is
+delivered.
