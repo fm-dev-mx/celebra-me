@@ -14,6 +14,14 @@ import {
 import { memoriesIssueCopy } from '@/lib/memories/client/media-prep';
 import type { MemoriesQueueEntry } from '@/lib/memories/client/upload-queue';
 import { usePreviewUrls } from '@/components/memories/use-preview-urls';
+import MemoriesChallenges, {
+	MemoriesChallengeTagger,
+	MemoriesPhotoTips,
+} from '@/components/memories/MemoriesChallenges';
+import type { MemoriesChallenge } from '@/lib/memories/challenges';
+
+const NO_CHALLENGES: readonly MemoriesChallenge[] = [];
+const NO_IDS: readonly string[] = [];
 
 type UploadPanelProps = {
 	inputId: string;
@@ -26,6 +34,13 @@ type UploadPanelProps = {
 	onRemove: (id: string) => void;
 	onStart: (caption: string) => void;
 	onCancel: () => void;
+	/** The event's challenge list; empty hides the challenge card. */
+	challenges?: readonly MemoriesChallenge[];
+	challengeDoneIds?: readonly string[];
+	onToggleChallenge?: (id: string) => void;
+	/** Pending challenges the guest says these picked files meet. */
+	taggedChallengeIds?: readonly string[];
+	onTagChallenges?: (ids: string[]) => void;
 };
 
 function isVideoFile(file: File): boolean {
@@ -141,6 +156,11 @@ export default function MemoriesUploadPanel({
 	onRemove,
 	onStart,
 	onCancel,
+	challenges = NO_CHALLENGES,
+	challengeDoneIds = NO_IDS,
+	onToggleChallenge = () => undefined,
+	taggedChallengeIds = NO_IDS,
+	onTagChallenges = () => undefined,
 }: UploadPanelProps) {
 	const [caption, setCaption] = useState('');
 	const urls = usePreviewUrls(entries);
@@ -163,6 +183,12 @@ export default function MemoriesUploadPanel({
 					onFilesSelected={onFilesSelected}
 					variant="zone"
 				/>
+				<MemoriesChallenges
+					challenges={challenges}
+					doneIds={challengeDoneIds}
+					onToggle={onToggleChallenge}
+				/>
+				<MemoriesPhotoTips />
 				{quota && quota.files.used > 0 ? (
 					<QuotaMeter quota={quota} adding={0} addingVideos={0} />
 				) : null}
@@ -251,6 +277,12 @@ export default function MemoriesUploadPanel({
 					</ul>
 				</div>
 			) : null}
+			<MemoriesChallengeTagger
+				challenges={challenges}
+				doneIds={challengeDoneIds}
+				taggedIds={taggedChallengeIds}
+				onChange={onTagChallenges}
+			/>
 			<details className="status-page__details">
 				<summary>{copy.captionToggle}</summary>
 				<label htmlFor={`${inputId}-caption`}>{copy.captionLabelAll}</label>

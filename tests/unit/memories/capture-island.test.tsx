@@ -24,6 +24,9 @@ import {
 	memoriesGalleryCopy as galleryCopy,
 } from '@/lib/memories/copy';
 import { fetchPutTransport } from '@/lib/memories/client/upload-pipeline';
+import { buildMemoriesChallenges } from '@/lib/memories/challenges';
+import { memoriesChallengesCopy as challengesCopy } from '@/lib/memories/copy';
+import { memoriesChallengeStorageKey } from '@/lib/memories/client/challenge-store';
 
 jest.mock('@/lib/memories/client/api', () => {
 	const actual = jest.requireActual<typeof import('@/lib/memories/client/api')>(
@@ -956,5 +959,93 @@ describe('MemoriesCapture island', () => {
 		expect(await screen.findByRole('alert')).toHaveTextContent(copy.videoTooLarge);
 		expect(screen.getByRole('button', { name: copy.confirmUploadCount(0) })).toBeDisabled();
 		expect(guestApi.reserve).not.toHaveBeenCalled();
+	});
+
+	describe('photo challenges', () => {
+		const challenges = buildMemoriesChallenges({ eventType: 'xv', honoree: 'Naomi Alina' });
+		const [first, second, third] = challenges;
+
+		beforeEach(() => {
+			window.localStorage.clear();
+			guestApi.getSession.mockResolvedValue(PROFILE);
+			guestApi.reserve.mockResolvedValue(buildReservation());
+			guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+			jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+		});
+
+		afterEach(() => {
+			jest.restoreAllMocks();
+		});
+
+		it('shows the challenges and folded tips under the picker of a signed-in guest', async () => {
+			renderCapture('open', { challenges });
+
+			expect(await screen.findByLabelText(copy.chooseFile)).toBeEnabled();
+			expect(screen.getByRole('heading', { name: challengesCopy.title })).toBeInTheDocument();
+			expect(screen.getByText(challengesCopy.toNext(0, 2, 'Bronce'))).toBeInTheDocument();
+			expect(screen.getByLabelText('Una foto con Naomi Alina')).not.toBeChecked();
+			expect(screen.getByText(challengesCopy.tipsTitle)).toBeInTheDocument();
+		});
+
+		it('keeps progress saved on this phone and restores it on the next visit', async () => {
+			const user = userEvent.setup();
+			const { unmount } = renderCapture('open', { challenges });
+
+			await user.click(await screen.findByLabelText(first.text));
+			await user.click(screen.getByLabelText(second.text));
+
+			expect(screen.getByText(challengesCopy.toNext(2, 5, 'Plata'))).toBeInTheDocument();
+			expect(
+				JSON.parse(
+					window.localStorage.getItem(memoriesChallengeStorageKey(PUBLIC_SLUG)) ?? '[]',
+				),
+			).toEqual([first.id, second.id]);
+
+			unmount();
+			renderCapture('open', { challenges });
+			expect(await screen.findByLabelText(second.text)).toBeChecked();
+		});
+
+		it('ticks a tagged challenge only once the batch saves, and celebrates the new medal', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+
+			await user.click(await screen.findByLabelText(first.text));
+			await pickFiles(user, pngFile());
+			await user.click(screen.getByText(challengesCopy.tagTitle));
+			await user.click(screen.getByLabelText(third.text));
+			await uploadPicked(user);
+
+			expect(await screen.findByText(challengesCopy.celebrate('Bronce'))).toBeInTheDocument();
+			expect(
+				JSON.parse(
+					window.localStorage.getItem(memoriesChallengeStorageKey(PUBLIC_SLUG)) ?? '[]',
+				),
+			).toEqual([first.id, third.id]);
+		});
+
+		it('uploads exactly as before when the phone blocks storage', async () => {
+			const user = userEvent.setup();
+			jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+				throw new DOMException('blocked', 'SecurityError');
+			});
+			jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+				throw new DOMException('blocked', 'SecurityError');
+			});
+			renderCapture('open', { challenges });
+
+			// Ticking still works for this visit, kept in memory only.
+			await user.click(await screen.findByLabelText(first.text));
+			expect(screen.getByLabelText(first.text)).toBeChecked();
+
+			await pickFiles(user, pngFile());
+			await uploadPicked(user);
+
+			expect(
+				await screen.findByRole('heading', { name: copy.thanks(PROFILE.displayName) }),
+			).toBeInTheDocument();
+			expect(guestApi.reserve).toHaveBeenCalledTimes(1);
+			expect(guestApi.complete).toHaveBeenCalledTimes(1);
+		});
 	});
 });

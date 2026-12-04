@@ -52,6 +52,8 @@ describe('resolveMemoriesEventIdentity', () => {
 			preset: 'jewelry-box-wedding',
 			coverImage: '/cover.jpg',
 			coverFocalPoint: null,
+			eventType: 'boda',
+			honoree: 'Daniela & Martín',
 		});
 		expect(mockContent).toHaveBeenCalledWith('daniela-y-martin', 'boda');
 	});
@@ -63,6 +65,9 @@ describe('resolveMemoriesEventIdentity', () => {
 			names: 'Boda de Daniela y Martín',
 			preset: 'jewelry-box',
 			coverImage: null,
+			// The event type still picks the challenge list; no name is invented.
+			eventType: 'boda',
+			honoree: null,
 		});
 	});
 
@@ -71,6 +76,8 @@ describe('resolveMemoriesEventIdentity', () => {
 
 		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
 			names: 'Boda de Daniela y Martín',
+			eventType: null,
+			honoree: null,
 		});
 	});
 
