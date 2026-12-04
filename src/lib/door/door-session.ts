@@ -38,7 +38,10 @@ export async function requireDoorSession(cookies: AstroCookies): Promise<DoorEve
 	return event;
 }
 
-/** Per event and IP: a door phone scans fast, but never enumerates the list at machine speed. */
+/**
+ * Per event and IP: a door phone works fast, but never at machine speed. The door link itself is
+ * the guest-list secret: its holder may read the whole list (`/api/puerta/guests`).
+ */
 export async function requireDoorRateLimit(
 	door: DoorEvent,
 	action: 'check-in' | 'lookup',
