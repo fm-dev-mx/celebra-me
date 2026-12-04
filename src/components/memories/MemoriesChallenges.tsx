@@ -51,10 +51,13 @@ export function memoriesChallengeProgressLine(done: number, total: number): stri
 export default function MemoriesChallenges({
 	challenges,
 	doneIds,
+	progressKept = true,
 	onToggle,
 }: {
 	challenges: readonly MemoriesChallenge[];
 	doneIds: readonly string[];
+	/** False when the browser blocks storage: the intro must not promise to keep it. */
+	progressKept?: boolean;
 	onToggle: (id: string) => void;
 }) {
 	const baseId = useId();
@@ -83,7 +86,9 @@ export default function MemoriesChallenges({
 					})}
 				</ol>
 			</div>
-			<p className="memories-challenges__intro">{copy.intro}</p>
+			<p className="memories-challenges__intro">
+				{progressKept ? copy.intro : copy.introNotKept}
+			</p>
 			<div className="memories-challenges__progress">
 				<p aria-live="polite">
 					{memoriesChallengeProgressLine(progress.done, challenges.length)}
@@ -164,7 +169,7 @@ export function MemoriesChallengeTagger({
 		<details className="status-page__details memories-challenges-tagger">
 			<summary>{copy.tagTitle}</summary>
 			<p className="status-page__hint">{copy.tagHint}</p>
-			<ul className="memories-challenges__list">
+			<ul className="memories-challenges__list memories-challenges__list--tags">
 				{pending.map((challenge) => (
 					<li key={challenge.id}>
 						<label className="memories-challenges__item">

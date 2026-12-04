@@ -6,7 +6,7 @@
 
 const KEY_PREFIX = 'celebra-me:memories-challenges:';
 
-type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 function defaultStorage(): StorageLike | null {
 	try {
@@ -36,6 +36,22 @@ export function loadMemoriesChallengeProgress(
 		return knownIds.filter((id) => saved.has(id));
 	} catch {
 		return [];
+	}
+}
+
+const PROBE_KEY = `${KEY_PREFIX}probe`;
+
+/** Whether this browser will keep progress after the page closes (storage present and writable). */
+export function canKeepMemoriesChallengeProgress(
+	storage: StorageLike | null = defaultStorage(),
+): boolean {
+	if (!storage) return false;
+	try {
+		storage.setItem(PROBE_KEY, '1');
+		storage.removeItem(PROBE_KEY);
+		return true;
+	} catch {
+		return false;
 	}
 }
 

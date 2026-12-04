@@ -49,6 +49,7 @@ import {
 } from '@/lib/memories/challenges';
 import { memoriesChallengesCopy as challengesCopy } from '@/lib/memories/copy';
 import {
+	canKeepMemoriesChallengeProgress,
 	loadMemoriesChallengeProgress,
 	saveMemoriesChallengeProgress,
 } from '@/lib/memories/client/challenge-store';
@@ -523,19 +524,25 @@ export default function MemoriesCapture({
 	const [challengeDoneIds, setChallengeDoneIds] = useState<string[]>([]);
 	const [taggedChallengeIds, setTaggedChallengeIds] = useState<string[]>([]);
 	const [challengeNote, setChallengeNote] = useState<ChallengeNote | null>(null);
+	const [challengeProgressKept, setChallengeProgressKept] = useState(true);
 	const batchTags = useRef<string[]>([]);
+	/** True once the finished batch has been counted; cleared when a new upload runs. */
+	const batchCounted = useRef(false);
 	const challengeIds = useMemo(() => challenges.map((challenge) => challenge.id), [challenges]);
 
 	// Read after hydration: the server render knows nothing of this phone.
 	useEffect(() => {
 		setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
+		setChallengeProgressKept(canKeepMemoriesChallengeProgress());
 	}, [space.publicSlug, challengeIds]);
 
 	const saveChallenges = useCallback(
 		(ids: readonly string[]) => {
 			const ordered = challengeIds.filter((id) => ids.includes(id));
 			setChallengeDoneIds(ordered);
-			saveMemoriesChallengeProgress(space.publicSlug, ordered);
+			if (!saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
+				setChallengeProgressKept(false);
+			}
 			return ordered;
 		},
 		[challengeIds, space.publicSlug],
@@ -675,7 +682,12 @@ export default function MemoriesCapture({
 	);
 	// The files the guest tagged count only once the batch kept at least one of them.
 	useEffect(() => {
-		if (batchRunning || !batchSaved || challenges.length === 0) return;
+		if (batchRunning) {
+			batchCounted.current = false;
+			return;
+		}
+		if (!batchSaved || batchCounted.current || challenges.length === 0) return;
+		batchCounted.current = true;
 		const tags = batchTags.current;
 		batchTags.current = [];
 		const before = describeMemoriesChallengeProgress(
@@ -693,8 +705,7 @@ export default function MemoriesCapture({
 			total: progress.total,
 			earned: earned ?? previous?.earned ?? null,
 		}));
-		// Runs once per finished batch; the progress it reads is the one at that moment.
-	}, [batchRunning, batchSaved]);
+	}, [batchRunning, batchSaved, challenges.length, challengeDoneIds, saveChallenges]);
 
 	if (space.windowState === 'before') return <BeforeOpen space={space} />;
 
@@ -754,6 +765,7 @@ export default function MemoriesCapture({
 					}}
 					challenges={challenges}
 					challengeDoneIds={challengeDoneIds}
+					challengeProgressKept={challengeProgressKept}
 					onToggleChallenge={toggleChallenge}
 					taggedChallengeIds={taggedChallengeIds}
 					onTagChallenges={setTaggedChallengeIds}
