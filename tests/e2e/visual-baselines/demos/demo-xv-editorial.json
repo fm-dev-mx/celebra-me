@@ -10,8 +10,8 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "sha256": "7d363c057ba6a30589196c73289ee1051b62a8669bd6862d20f355a78bd8f40a",
-            "contentHash": "7a1a2e2a1e2f2ede0cb2eec91138e6484009556930773ce34028239795942472",
+            "sha256": "63c97cd91ddfa00eae6b71a12d92252ef7e3d9f8fa50b0f30501e154081001e7",
+            "contentHash": "17831026061cba006f0dd4e6f1e3b8d6af06c44b22a39d9f5a7b02e16a0c3f8d",
             "assetHash": "de80c433d8a8c7e8c84b8d0753d4921ab90684576c03ed45c0c5a560fa3eb08c",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
-            "sha256": "1c4a18c0893f723ee68348429f58220846b45b288ce82deedc2d97d908eb607a",
-            "contentHash": "7a1a2e2a1e2f2ede0cb2eec91138e6484009556930773ce34028239795942472",
+            "sha256": "2a47b87b217af3ecf7b4258052bb25881f5d2999a70245f6c136481178dd983d",
+            "contentHash": "17831026061cba006f0dd4e6f1e3b8d6af06c44b22a39d9f5a7b02e16a0c3f8d",
             "assetHash": "de80c433d8a8c7e8c84b8d0753d4921ab90684576c03ed45c0c5a560fa3eb08c",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "sha256": "7d363c057ba6a30589196c73289ee1051b62a8669bd6862d20f355a78bd8f40a",
-            "contentHash": "7a1a2e2a1e2f2ede0cb2eec91138e6484009556930773ce34028239795942472",
+            "sha256": "63c97cd91ddfa00eae6b71a12d92252ef7e3d9f8fa50b0f30501e154081001e7",
+            "contentHash": "17831026061cba006f0dd4e6f1e3b8d6af06c44b22a39d9f5a7b02e16a0c3f8d",
             "assetHash": "de80c433d8a8c7e8c84b8d0753d4921ab90684576c03ed45c0c5a560fa3eb08c",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
-            "sha256": "1c4a18c0893f723ee68348429f58220846b45b288ce82deedc2d97d908eb607a",
-            "contentHash": "7a1a2e2a1e2f2ede0cb2eec91138e6484009556930773ce34028239795942472",
+            "sha256": "2a47b87b217af3ecf7b4258052bb25881f5d2999a70245f6c136481178dd983d",
+            "contentHash": "17831026061cba006f0dd4e6f1e3b8d6af06c44b22a39d9f5a7b02e16a0c3f8d",
             "assetHash": "de80c433d8a8c7e8c84b8d0753d4921ab90684576c03ed45c0c5a560fa3eb08c",
             "comparisonResult": "CANDIDATE"
         }
