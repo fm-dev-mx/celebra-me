@@ -1,33 +1,33 @@
 {
-    "referenceSha": "107ce694e530fc61f6f9eff2253b40338c09bad0",
-    "acceptedAt": "2026-12-03T17:03:34.541Z",
+    "referenceSha": "f68825da97638ad6faa8183c4cf824356de043de",
+    "acceptedAt": "2026-12-04T00:36:08.782Z",
     "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "53970beeba158948d74c1522f91a9e72cc327792afe7b3d689f615c9c10999c7",
-    "acceptedManifestSha256": "839adc5fc982c76b446483ba7dc12be687c92b5fcc503f9e6f52d3dc13d1ca77",
+    "candidateManifestSha256": "10f26dfdca95c9dba7be0398714f510545f403efa991856de9b487df880f48cc",
+    "acceptedManifestSha256": "432f2c4d0fe920f745566a3e907734f44647b6635f86f0296d63a99bd9cf16d3",
     "reviewedPaths": [
-        "pages/invitation-boda-victoria-y-roberto-desktop.png",
-        "pages/invitation-boda-victoria-y-roberto-mobile.png"
+        "pages/demo-xv-demo-xv-serenata-desktop.png",
+        "pages/demo-xv-demo-xv-serenata-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
+            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "status": "changed",
-            "sha256": "634c636a980fe4681c26cf6b68344bb453094514ed921920d3bc37ea8a24f351",
-            "previousSha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-            "differentPixels": 127644,
-            "pixelRatio": 0.008878372061965812,
-            "heightDelta": 899
+            "sha256": "7eabd51d5b8d048e8320ccf978a9781e3db24d583ad77be65e95723342b1ae23",
+            "previousSha256": "083f7d52f4d60ba3987e2627848aa0c40f47d2c461dd5ebb11ce2a4eca88210d",
+            "differentPixels": 2618078,
+            "pixelRatio": 0.13801789434617948,
+            "heightDelta": 947
         },
         {
-            "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
+            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "status": "changed",
-            "sha256": "2e96c4045f9df68a326f2824c81ccc3ce3c25b8514b05853cc0961f8d2acfa61",
-            "previousSha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-            "differentPixels": 77356,
-            "pixelRatio": 0.019644321872706542,
-            "heightDelta": 742
+            "sha256": "95be1ee6f91fd242da9e6e5344123ccb136550271420673dc2c8609c40a60064",
+            "previousSha256": "0192b87ba9bd03dd84833743d0c1964ffc6b978bf4492f193b20c2fce6223298",
+            "differentPixels": 600560,
+            "pixelRatio": 0.1316151654613193,
+            "heightDelta": 776
         }
     ],
-    "renderNoise": 146,
+    "renderNoise": 148,
     "removed": []
 }
