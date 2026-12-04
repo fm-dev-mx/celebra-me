@@ -275,6 +275,24 @@ describe('MemoriesCapture island', () => {
 		expect(document.body).toHaveFocus();
 	});
 
+	it('offers a single retry when part of the batch was saved', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(PROFILE);
+		guestApi.reserve
+			.mockResolvedValueOnce(buildReservation())
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'));
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await screen.findByText(PROFILE.displayName);
+		await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+		await uploadPicked(user);
+
+		expect(await screen.findByText(copy.failedCount(1))).toBeInTheDocument();
+		expect(screen.getAllByRole('button', { name: copy.retryAll(1) })).toHaveLength(1);
+	});
+
 	it('retries every failed file of the batch from one button', async () => {
 		const user = userEvent.setup();
 		guestApi.getSession.mockResolvedValue(PROFILE);

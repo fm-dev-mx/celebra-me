@@ -123,11 +123,13 @@ function Steps({
 	const ref = useRef<HTMLParagraphElement>(null);
 	const shown = useRef<GuestStep>(step);
 	useEffect(() => {
-		if (shown.current === step) return;
+		const previous = shown.current;
+		if (previous === step) return;
 		shown.current = step;
 		if (skipNextFocus.current) skipNextFocus.current = false;
-		// Step 3 focuses its own heading.
-		else if (step !== 3) ref.current?.focus();
+		// Only a step forward takes the focus; step 3 focuses its own heading, and a retry that
+		// goes back to step 2 leaves the focus on the summary until it returns.
+		else if (step > previous && step !== 3) ref.current?.focus();
 	}, [step, skipNextFocus]);
 	const names = copy.stepNames;
 	return (

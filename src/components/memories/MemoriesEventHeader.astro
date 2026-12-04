@@ -1,4 +1,5 @@
 ---
+/* eslint-disable no-restricted-syntax -- the hero focal point must override the default cover crop */
 import type { MemoriesEventIdentity } from '@/lib/memories/server/event-identity.service';
 import { formatMemoriesEventDate } from '@/lib/memories/dashboard-copy';
 
@@ -10,8 +11,10 @@ interface Props {
 }
 
 const { identity, eyebrow, headingId, description = null } = Astro.props;
-// The invitation's own framing of its hero photograph; the shared default otherwise.
-const coverFocalPoint = identity.coverFocalPoint ?? 'center 30%';
+// The invitation's own framing of its hero photograph; the stylesheet default otherwise.
+const coverStyle = identity.coverFocalPoint
+	? `--memories-cover-focal:${identity.coverFocalPoint}`
+	: undefined;
 ---
 
 <header class="status-page__header memories-event-header">
@@ -23,6 +26,7 @@ const coverFocalPoint = identity.coverFocalPoint ?? 'center 30%';
 					alt=""
 					loading="eager"
 					decoding="async"
+					style={coverStyle}
 				/>
 			</div>
 		) : null
@@ -38,9 +42,3 @@ const coverFocalPoint = identity.coverFocalPoint ?? 'center 30%';
 	}
 	{description ? <p class="status-page__description">{description}</p> : null}
 </header>
-
-<style define:vars={{ coverFocalPoint }}>
-	.memories-event-header__cover img {
-		object-position: var(--coverFocalPoint);
-	}
-</style>
