@@ -253,3 +253,15 @@ For large inventories, group phases with `.agent/rules/agent-routing.md`. Otherw
 - No Preview/Production mutation, staging, or commits from this skill without explicit
   authorization.
 - Visible copy stays Spanish; identifiers/comments English.
+
+## Optional page
+
+Offer the `/html-didactico` page (profile `analisis`) built from the `docs/invitations/<slug>.md`
+file and the helper output. The `.md` and the helper stay the source; `prepReadiness` is still
+computed only by `evaluatePreparationReadiness`.
+
+## Related skills
+
+- `/revisar-invitacion` (dotfiles) audits a published invitation or demo section by section with the
+  owner. Use it after publication or for a design review; use this skill for client preparation and
+  implementation readiness.
