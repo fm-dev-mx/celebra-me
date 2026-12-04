@@ -6,8 +6,7 @@ export default defineDemoInvitation({
 	routeSlug: 'comunion-angelical',
 	showroom: {
 		title: 'Comunión Angelical',
-		description:
-			'Perla, oro y salvia: una invitación sacra para el día de la Primera Comunión.',
+		description: 'En perla, oro y salvia, con familia y padrinos.',
 		styleTags: ['sacra', 'editorial'],
 		visibility: 'featured',
 		reviewStatus: 'approved',
