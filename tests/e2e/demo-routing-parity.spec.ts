@@ -126,8 +126,13 @@ test.describe('Demo Routing Parity', () => {
 	}) => {
 		const publicResponse = await request.get('/xv/demo-xv-enchanted-rose?skipEnvelope=true');
 		expect(publicResponse?.headers()['cache-control']).toBe(
-			'public, max-age=0, s-maxage=0, must-revalidate',
+			'public, max-age=60, s-maxage=300, stale-while-revalidate=3600',
 		);
+
+		const personalizedResponse = await request.get(
+			'/xv/demo-xv-enchanted-rose?skipEnvelope=true&invite=e2e-invite',
+		);
+		expect(personalizedResponse?.headers()['cache-control']).toBe('no-store, private');
 
 		const invalidResponse = await request.get('/not-an-event/demo-xv-enchanted-rose');
 		expect(invalidResponse?.status()).toBe(404);

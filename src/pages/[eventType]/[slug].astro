@@ -7,7 +7,7 @@ import InvitationSections from '@/components/invitation/InvitationSections.astro
 import DemoConversion from '@/components/invitation/DemoConversion.astro';
 import DemoFloatingQuote from '@/components/invitation/DemoFloatingQuote.astro';
 import { getDemoConversion, hasDemoConversion } from '@/lib/invitation/demo-conversion';
-import { getRoutableEventEntry } from '@/lib/content/events';
+import type { getRoutableEventEntry } from '@/lib/content/events';
 import { resolvePublicInvitation } from '@/lib/invitation/content-resolver';
 import {
 	CLIENT_INVITATION_ROBOTS,
@@ -110,7 +110,7 @@ try {
 		let routeIsDemo: boolean = false;
 
 		if (resolution.source === 'static') {
-			eventEntry = await getRoutableEventEntry(slug, eventType);
+			eventEntry = resolution.eventEntry;
 			if (!eventEntry) {
 				Astro.response.status = 404;
 				Astro.response.headers.set('Cache-Control', 'no-store, private');
@@ -131,14 +131,30 @@ try {
 		}
 
 		if (resolution.source !== 'static' || eventEntry) {
+			// A client invitation's RSVP deadline lookup does not depend on the guest lookup, so
+			// both run together; a deadline failure must not take the invitation down.
+			const rsvpWindowLookup =
+				resolution.source !== 'static' && !viewModel.isDemo
+					? loadPublicRsvpWindow(slug).catch((error: unknown) => {
+							console.error(
+								`[PublicRoute] RSVP deadline lookup failed slug="${slug}":`,
+								safeErr(error),
+							);
+							return null;
+						})
+					: Promise.resolve(null);
+
 			if (inviteId) {
-				const personalization = await resolveRoutePersonalization({
-					inviteId,
-					currentPathWithQuery,
-					routeEventType,
-					routeSlug: slug,
-					routeIsDemo,
-				});
+				const [personalization] = await Promise.all([
+					resolveRoutePersonalization({
+						inviteId,
+						currentPathWithQuery,
+						routeEventType,
+						routeSlug: slug,
+						routeIsDemo,
+					}),
+					rsvpWindowLookup,
+				]);
 				if (personalization.redirectPath) {
 					Astro.response.headers.set('Cache-Control', 'no-store, private');
 					return Astro.redirect(personalization.redirectPath, 302);
@@ -158,15 +174,8 @@ try {
 					eventType: routeEventType,
 					screenshotMode,
 				});
-				if (!viewModel.isDemo) {
-					// A deadline lookup failure must not take the invitation down.
-					try {
-						const rsvpWindow = await loadPublicRsvpWindow(slug);
-						if (rsvpWindow) page.rsvpWindow = rsvpWindow;
-					} catch (error) {
-						console.error(`[PublicRoute] RSVP deadline lookup failed slug="${slug}":`, safeErr(error));
-					}
-				}
+				const rsvpWindow = await rsvpWindowLookup;
+				if (rsvpWindow) page.rsvpWindow = rsvpWindow;
 			}
 		}
 	}
@@ -179,10 +188,14 @@ try {
 		error instanceof Error ? error.message : 'Error desconocido al cargar la invitación.';
 }
 
+// Bundled demos hold no client data and no per-request state, so the edge may keep them briefly.
+// Client invitations keep origin revalidation: their access state must apply on the next request.
 const cacheControl =
-	!hasInviteParam && !renderError && page && viewModel
-		? 'public, max-age=0, s-maxage=0, must-revalidate'
-		: 'no-store, private';
+	hasInviteParam || renderError || !page || !viewModel
+		? 'no-store, private'
+		: contentSource === 'static'
+			? 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
+			: 'public, max-age=0, s-maxage=0, must-revalidate';
 Astro.response.headers.set('Cache-Control', cacheControl);
 
 // Client invitations carry private event data: never indexed. The neutral page
