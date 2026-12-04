@@ -1,33 +1,17 @@
 {
-    "referenceSha": "f68825da97638ad6faa8183c4cf824356de043de",
-    "acceptedAt": "2026-12-04T00:36:08.782Z",
-    "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "10f26dfdca95c9dba7be0398714f510545f403efa991856de9b487df880f48cc",
-    "acceptedManifestSha256": "432f2c4d0fe920f745566a3e907734f44647b6635f86f0296d63a99bd9cf16d3",
+    "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a",
+    "acceptedAt": "2026-12-04T07:02:14.133Z",
+    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
+    "candidateManifestSha256": "bac3d14d06bd6e27a64ae52d3a2ae3ed58b7a424e9143bb80906203f920a48c2",
+    "acceptedManifestSha256": "1b20fbdbf8f32045d36be009cd2c51340f5aa6e6aab6e04addd3d84ec77bb422",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-serenata-desktop.png",
-        "pages/demo-xv-demo-xv-serenata-mobile.png"
+        "pages/invitation-xv-maripau-charles-mobile.png",
+        "pages/invitation-xv-maripau-charles-desktop.png"
     ],
-    "items": [
-        {
-            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
-            "status": "changed",
-            "sha256": "7eabd51d5b8d048e8320ccf978a9781e3db24d583ad77be65e95723342b1ae23",
-            "previousSha256": "083f7d52f4d60ba3987e2627848aa0c40f47d2c461dd5ebb11ce2a4eca88210d",
-            "differentPixels": 2618078,
-            "pixelRatio": 0.13801789434617948,
-            "heightDelta": 947
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "status": "changed",
-            "sha256": "95be1ee6f91fd242da9e6e5344123ccb136550271420673dc2c8609c40a60064",
-            "previousSha256": "0192b87ba9bd03dd84833743d0c1964ffc6b978bf4492f193b20c2fce6223298",
-            "differentPixels": 600560,
-            "pixelRatio": 0.1316151654613193,
-            "heightDelta": 776
-        }
-    ],
-    "renderNoise": 148,
-    "removed": []
+    "items": [],
+    "renderNoise": 145,
+    "removed": [
+        "pages/invitation-xv-maripau-charles-mobile.png",
+        "pages/invitation-xv-maripau-charles-desktop.png"
+    ]
 }
