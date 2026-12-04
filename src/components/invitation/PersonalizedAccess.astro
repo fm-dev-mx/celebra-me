@@ -7,6 +7,7 @@ import {
 } from '@/lib/invitation/personalized-access-presentation';
 import type { PassVenue } from '@/lib/invitation/section-render-data';
 import KeepsakePass from './KeepsakePass.astro';
+import { buildDoorPassQrPath, buildDoorPassUrl } from '@/lib/door/door-pass-qr';
 
 interface Props {
 	ticket?: { signature: string; monogram: string };
@@ -24,8 +25,10 @@ interface Props {
 	footerText?: string;
 	noteText?: string;
 	passStyle?: PersonalizedAccessPassStyle;
-	/** Decorative QR check-in preview; drawn on demo previews only, until check-in ships. */
+	/** QR check-in: decorative on demo previews, a real door code on guest passes. */
 	checkInQr?: boolean;
+	/** Guest whose door check-in URL the QR encodes; present only on a real guest pass. */
+	checkInInviteId?: string;
 	/** Keepsake passes: who is celebrated, the event lead, the date and the venues. */
 	celebrant?: string;
 	celebrantLeadWords?: number;
@@ -49,6 +52,7 @@ const {
 	noteText,
 	passStyle = 'classic',
 	checkInQr = false,
+	checkInInviteId,
 	celebrant,
 	celebrantLeadWords,
 	eventLabel,
@@ -85,12 +89,17 @@ const writtenSeats =
 		? `${SEAT_WORDS[maxAllowedAttendees]} ${maxAllowedAttendees === 1 ? 'lugar' : 'lugares'}`
 		: `${maxAllowedAttendees} ${maxAllowedAttendees === 1 ? 'lugar' : 'lugares'}`;
 
-// Preview of the upcoming QR check-in: a QR-shaped pattern seeded by the guest name. It encodes
-// nothing, so it only appears on demo previews.
-const showCheckInQr = checkInQr && Boolean(isDemoPreview);
-const QR_SIZE = 25;
-let qrPath = '';
-if (showCheckInQr) {
+// Guest passes carry a real QR of the door check-in URL. Demo previews draw a QR-shaped pattern
+// seeded by the guest name that encodes nothing.
+// The request origin keeps Preview passes pointing at Preview and Production at Production.
+const liveQr =
+	checkInQr && !isDemoPreview && checkInInviteId
+		? buildDoorPassQrPath(buildDoorPassUrl(Astro.url.origin, checkInInviteId))
+		: null;
+const showCheckInQr = checkInQr && (Boolean(isDemoPreview) || liveQr !== null);
+const QR_SIZE = liveQr?.size ?? 25;
+let qrPath = liveQr?.path ?? '';
+if (showCheckInQr && !liveQr) {
 	let seed = 2166136261;
 	for (const char of guestName) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
 	const random = () => {
@@ -239,21 +248,25 @@ if (showCheckInQr) {
 
 				{
 					showCheckInQr && (
-						<div class="access-card__check-in">
+						<div class:list={['access-card__check-in', { 'access-card__check-in--live': liveQr }]}>
 							<svg
 								class="access-card__qr"
-								viewBox={`-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`}
+								viewBox={liveQr ? `-4 -4 ${QR_SIZE + 8} ${QR_SIZE + 8}` : `-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`}
 								shape-rendering="crispEdges"
-								aria-hidden="true"
+								role={liveQr ? 'img' : undefined}
+								aria-label={liveQr ? `Código QR de entrada para ${guestName}` : undefined}
+								aria-hidden={liveQr ? undefined : 'true'}
 								xmlns="http://www.w3.org/2000/svg"
 							>
 								<path d={qrPath} fill="currentColor"></path>
 							</svg>
 							<div class="access-card__check-in-copy">
-								<span class="access-card__check-in-badge">Próximamente</span>
-								<p class="access-card__check-in-title">Registro con QR</p>
+								{!liveQr && <span class="access-card__check-in-badge">Próximamente</span>}
+								<p class="access-card__check-in-title">{liveQr ? 'Su código de entrada' : 'Registro con QR'}</p>
 								<p class="access-card__check-in-text">
-									Muestre este código al llegar y su acceso quedará registrado al instante.
+									{liveQr
+										? 'Muéstrelo en la entrada; ahí registrarán su llegada. Si no tiene señal, basta con decir su nombre.'
+										: 'Muestre este código al llegar y su acceso quedará registrado al instante.'}
 								</p>
 							</div>
 						</div>

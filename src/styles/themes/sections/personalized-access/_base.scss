@@ -475,6 +475,25 @@
 	color: var(--pa-check-in-qr-ink, rgb(20 24 32));
 }
 
+// A real door code is scanned from the guest's screen: it stacks above its copy, large and on
+// white paper with a full quiet zone, whatever the theme's colors.
+.personalized-access .access-card__check-in--live {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	text-align: center;
+
+	.access-card__qr {
+		width: var(--pa-check-in-live-qr-size, min(11rem, 60vw));
+		padding: 0;
+		background: rgb(255 255 255);
+		color: rgb(0 0 0);
+	}
+
+	.access-card__check-in-copy {
+		justify-items: center;
+	}
+}
+
 .personalized-access .access-card__check-in-copy {
 	display: grid;
 	gap: 0.3rem;

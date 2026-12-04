@@ -1,0 +1,118 @@
+import { supabaseRestRequest } from '@/lib/server/supabase';
+import type { DoorCheckInRpcResult } from '@/lib/door/door.types';
+
+const PAGE_SIZE = 1000;
+
+export interface DoorEventRow {
+	id: string;
+	title: string;
+	slug: string;
+	event_type: string;
+}
+
+export interface DoorGuestRow {
+	invite_id: string;
+	full_name: string;
+	max_allowed_attendees: number;
+	checked_in_count: number;
+	attendance_status: 'pending' | 'confirmed' | 'declined';
+	attendee_count: number;
+	first_checked_in_at: string | null;
+	last_checked_in_at: string | null;
+}
+
+export interface DoorStatsRow {
+	attendance_status: string;
+	attendee_count: number;
+	checked_in_count: number;
+}
+
+const GUEST_COLUMNS =
+	'invite_id,full_name,max_allowed_attendees,checked_in_count,attendance_status,attendee_count,first_checked_in_at,last_checked_in_at';
+
+export async function setEventDoorAccessHash(
+	eventId: string,
+	hash: string | null,
+	createdAt: string | null,
+): Promise<void> {
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `events?id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=minimal',
+		body: { door_access_token_hash: hash, door_access_created_at: createdAt },
+	});
+}
+
+export async function getEventDoorAccess(
+	eventId: string,
+): Promise<{ enabled: boolean; createdAt: string | null }> {
+	const rows = await supabaseRestRequest<
+		{ door_access_token_hash: string | null; door_access_created_at: string | null }[]
+	>({
+		pathWithQuery: `events?select=door_access_token_hash,door_access_created_at&id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&limit=1`,
+		useServiceRole: true,
+	});
+	const row = rows[0];
+	return {
+		enabled: Boolean(row?.door_access_token_hash),
+		createdAt: row?.door_access_token_hash ? (row.door_access_created_at ?? null) : null,
+	};
+}
+
+export async function findEventByDoorHash(hash: string): Promise<DoorEventRow | null> {
+	const rows = await supabaseRestRequest<DoorEventRow[]>({
+		pathWithQuery: `events?select=id,title,slug,event_type&door_access_token_hash=eq.${encodeURIComponent(hash)}&deleted_at=is.null&limit=1`,
+		useServiceRole: true,
+	});
+	return rows[0] ?? null;
+}
+
+export async function findDoorGuest(
+	eventId: string,
+	inviteId: string,
+): Promise<DoorGuestRow | null> {
+	const rows = await supabaseRestRequest<DoorGuestRow[]>({
+		pathWithQuery: `guest_invitations?select=${GUEST_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&invite_id=eq.${encodeURIComponent(inviteId)}&deleted_at=is.null&limit=1`,
+		useServiceRole: true,
+	});
+	return rows[0] ?? null;
+}
+
+/** `pattern` must already be stripped of PostgREST wildcard and separator characters. */
+export async function searchDoorGuestRows(
+	eventId: string,
+	pattern: string,
+	limit: number,
+): Promise<DoorGuestRow[]> {
+	return await supabaseRestRequest<DoorGuestRow[]>({
+		pathWithQuery: `guest_invitations?select=${GUEST_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&full_name=ilike.${encodeURIComponent(`*${pattern}*`)}&order=full_name.asc&limit=${limit}`,
+		useServiceRole: true,
+	});
+}
+
+/** All active guests of the event, paged to stay under the PostgREST row cap. */
+export async function listDoorStatsRows(eventId: string): Promise<DoorStatsRow[]> {
+	const all: DoorStatsRow[] = [];
+	for (let offset = 0; ; offset += PAGE_SIZE) {
+		const page = await supabaseRestRequest<DoorStatsRow[]>({
+			pathWithQuery: `guest_invitations?select=attendance_status,attendee_count,checked_in_count&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+			useServiceRole: true,
+		});
+		all.push(...page);
+		if (page.length < PAGE_SIZE) return all;
+	}
+}
+
+export async function doorCheckInRpc(
+	eventId: string,
+	inviteId: string,
+	people: number,
+): Promise<DoorCheckInRpcResult> {
+	return await supabaseRestRequest<DoorCheckInRpcResult>({
+		pathWithQuery: 'rpc/door_check_in',
+		method: 'POST',
+		useServiceRole: true,
+		body: { p_event_id: eventId, p_invite_id: inviteId, p_people: people },
+	});
+}

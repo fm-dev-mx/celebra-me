@@ -231,6 +231,40 @@ $filter-notice-size: 1rem;
 	}
 }
 
+/* --- Door check-in link for whoever receives the guests --- */
+.guest-door-access {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1rem;
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--color-border-subtle, currentcolor);
+	border-radius: var(--radius-md);
+}
+
+.guest-door-access__text {
+	display: grid;
+	gap: 0.25rem;
+	min-width: 0;
+
+	strong {
+		font-weight: 700;
+	}
+}
+
+.guest-door-access__link code {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.guest-door-access__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
 /* --- Batch confirmation: a bottom sheet on phones --- */
 .guest-batch-confirm {
 	@include mixins.respond-below(sm) {

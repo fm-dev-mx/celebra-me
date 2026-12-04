@@ -73,6 +73,8 @@ type PersonalizedAccessProps = {
 	noteText?: string;
 	passStyle?: PersonalizedAccessPassStyle;
 	checkInQr?: boolean;
+	/** Real guest passes only: the guest whose door check-in QR the pass prints. */
+	checkInInviteId?: string;
 	/** Keepsake passes: who is celebrated, the occasion and when and where it happens. */
 	celebrant?: string;
 	celebrantLeadWords?: number;
@@ -312,6 +314,7 @@ function renderPersonalizedAccess(pageContext: InvitationPageContext): Descripto
 			isDemoPreview,
 			variant,
 			...pickPassPresentation(access),
+			checkInInviteId: isDemoPreview ? undefined : guestContext?.inviteId,
 			celebrant: [pageContext.viewModel.hero.name, pageContext.viewModel.hero.secondaryName]
 				.filter(Boolean)
 				.join(' & '),

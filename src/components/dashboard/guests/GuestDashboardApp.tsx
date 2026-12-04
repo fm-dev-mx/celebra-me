@@ -45,6 +45,7 @@ import {
 } from '@/components/dashboard/guests/reminder-eligibility';
 import { useGuestMemoriesReminder } from '@/components/dashboard/guests/use-guest-memories-reminder';
 import GuestMemoriesCta from '@/components/dashboard/guests/GuestMemoriesCta';
+import GuestDoorAccessCard from '@/components/dashboard/guests/GuestDoorAccessCard';
 import type { ShareFlowMode } from '@/components/dashboard/guests/guest-presenter';
 import type {
 	ReminderSettings,
@@ -432,6 +433,12 @@ const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId })
 						onStart={openNextMemoriesGuest}
 					/>
 				)}
+
+				<GuestDoorAccessCard
+					show={showOverview}
+					eventId={eventId}
+					eventTitle={currentEventTitle}
+				/>
 
 				<GuestFilters
 					searchInputRef={searchInputRef}
