@@ -1,17 +1,33 @@
 {
-    "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a",
-    "acceptedAt": "2026-12-04T07:02:14.133Z",
+    "referenceSha": "f3aedac2c327c06c97369d2ef72dacfdd9cb27c5",
+    "acceptedAt": "2026-12-04T15:19:11.431Z",
     "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
-    "candidateManifestSha256": "bac3d14d06bd6e27a64ae52d3a2ae3ed58b7a424e9143bb80906203f920a48c2",
-    "acceptedManifestSha256": "1b20fbdbf8f32045d36be009cd2c51340f5aa6e6aab6e04addd3d84ec77bb422",
+    "candidateManifestSha256": "51b78159a0840cf0f3799212801d55ee25ddfc161d549a992adbde473faea462",
+    "acceptedManifestSha256": "3811e9ea03799a1d82a5c202bc12191abba8168069533af0f61c591486e1db2c",
     "reviewedPaths": [
-        "pages/invitation-xv-maripau-charles-mobile.png",
-        "pages/invitation-xv-maripau-charles-desktop.png"
+        "pages/demo-xv-demo-xv-editorial-mobile.png",
+        "pages/demo-xv-demo-xv-editorial-desktop.png"
     ],
-    "items": [],
-    "renderNoise": 145,
-    "removed": [
-        "pages/invitation-xv-maripau-charles-mobile.png",
-        "pages/invitation-xv-maripau-charles-desktop.png"
-    ]
+    "items": [
+        {
+            "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
+            "status": "changed",
+            "sha256": "4616993c026ff26e5cd103ba5bd7556a0f5f76e67e1e03da4d03237a92c66f20",
+            "previousSha256": "3462429c0aa37269200ad415d2eee7f8f7c470ae2a81151bb3315f4451db65c8",
+            "differentPixels": 23202,
+            "pixelRatio": 0.004086852214900577,
+            "heightDelta": 1
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
+            "status": "changed",
+            "sha256": "16600291f2988c7007ddec0ee7f6ba621619a9c4ce7d1ff121c36df6b9cdce30",
+            "previousSha256": "e14a3556afea99c0b3abaf1f71088f9dd1a9e9592ce1fb0e0d4c4e0b59d84077",
+            "differentPixels": 85912,
+            "pixelRatio": 0.0038538279898657135,
+            "heightDelta": 1
+        }
+    ],
+    "renderNoise": 140,
+    "removed": []
 }
