@@ -1859,10 +1859,12 @@ $pass-sheen: linear-gradient(
 		--music-player-button-border: 1px solid #{$plate-edge};
 		--music-player-button-shadow: #{$plate-shadow};
 
-		@supports (animation-timeline: view()) {
-			animation: hacienda-float-leave linear both;
-			animation-timeline: --hacienda-farewell;
-			animation-range: entry 10% entry 45%;
+		@include a11y.motion-safe {
+			@supports (animation-timeline: view()) {
+				animation: hacienda-float-leave linear both;
+				animation-timeline: --hacienda-farewell;
+				animation-range: entry 10% entry 45%;
+			}
 		}
 	}
 
@@ -1906,6 +1908,12 @@ $pass-sheen: linear-gradient(
 		&:hover {
 			border-color: var(--hacienda-gold);
 			color: var(--hacienda-gold);
+		}
+
+		// Gold ring (about 10:1 on the night plate) with a gap, so it reads on the dark ground too.
+		&:focus-visible {
+			outline: 2px solid var(--hacienda-gold);
+			outline-offset: 3px;
 		}
 
 		&.demo-floating-quote--visible {
