@@ -132,6 +132,7 @@ describe('prepareInvitationPageContext', () => {
 			'gifts',
 			'personalized-access',
 			'rsvp',
+			'memories',
 			'thankYou',
 		]);
 	});
