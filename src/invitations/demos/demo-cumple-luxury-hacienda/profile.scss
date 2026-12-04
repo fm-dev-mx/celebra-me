@@ -1,10 +1,9 @@
 @use './composition';
 
 // Luxury Hacienda cumpleaños demo — a hacienda portal at night. The cover sets the honoree inside
-// an arched window ringed in gold on a coffee night; inside, the dark bands (countdown, closing)
-// rise as single portal arches and the ivory cantera answers as a row of arcade arches, so every
-// dark block is followed by a light breath instead of a hard cut. Tokens only; layout stays with
-// the variants.
+// an arched window ringed in gold on a coffee night; inside, the dark bands rise behind the bell
+// gable of the chapel or a straight gold edge, so every change of ground reads as architecture
+// instead of a hard cut. Tokens only; layout stays with the variants.
 
 .event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda {
 	--hacienda-night: rgb(36 26 18);
@@ -119,22 +118,30 @@
 	}
 
 	// Bell gable: after the quote the night rises as the stepped silhouette of a hacienda chapel's
-	// espadaña, traced by a gold moulding.
+	// espadaña in straight steps, traced by a gold moulding. The gallery's night rises the same way.
 	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='quote'] {
 		--intersection-surface: var(--hacienda-night);
 		--intersection-arch-height: clamp(3rem, 7vw, 6rem);
-		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 22H33V18.5H37.5C37.5 15 40 12.5 43.5 12.5V8.5C43.5 5.2 46.5 3 50 3C53.5 3 56.5 5.2 56.5 8.5V12.5C60 12.5 62.5 15 62.5 18.5H67V22H100V24H0Z'/%3E%3C/svg%3E");
+		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 22H33V18.5H37.5V12.5H43.5V3H56.5V12.5H62.5V18.5H67V22H100V24H0Z'/%3E%3C/svg%3E");
 		--intersection-arch-ink: color-mix(in srgb, var(--hacienda-gold) 85%, transparent);
-		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H33V18.5H37.5C37.5 15 40 12.5 43.5 12.5V8.5C43.5 5.2 46.5 3 50 3C53.5 3 56.5 5.2 56.5 8.5V12.5C60 12.5 62.5 15 62.5 18.5H67V22H100'/%3E%3C/svg%3E");
+		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H33V18.5H37.5V12.5H43.5V3H56.5V12.5H62.5V18.5H67V22H100'/%3E%3C/svg%3E");
 	}
 
-	// Portal arch: the closing night opens as one doorway with a gold moulding.
+	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='itinerary'] {
+		--intersection-surface: var(--hacienda-night);
+		--intersection-arch-height: clamp(3rem, 7vw, 6rem);
+		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 22H33V18.5H37.5V12.5H43.5V3H56.5V12.5H62.5V18.5H67V22H100V24H0Z'/%3E%3C/svg%3E");
+		--intersection-arch-ink: color-mix(in srgb, var(--hacienda-gold) 85%, transparent);
+		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H33V18.5H37.5V12.5H43.5V3H56.5V12.5H62.5V18.5H67V22H100'/%3E%3C/svg%3E");
+	}
+
+	// The closing night rises behind the same bell gable, in straight steps traced in gold.
 	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='rsvp'] {
 		--intersection-surface: var(--hacienda-night);
-		--intersection-arch-height: clamp(4.5rem, 11vw, 9rem);
-		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 22H38C38 9.5 43.4 2 50 2C56.6 2 62 9.5 62 22H100V24H0Z'/%3E%3C/svg%3E");
+		--intersection-arch-height: clamp(3rem, 7vw, 6rem);
+		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 22H33V18.5H37.5V12.5H43.5V3H56.5V12.5H62.5V18.5H67V22H100V24H0Z'/%3E%3C/svg%3E");
 		--intersection-arch-ink: color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
-		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H38C38 9.5 43.4 2 50 2C56.6 2 62 9.5 62 22H100'/%3E%3C/svg%3E");
+		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 22H33V18.5H37.5V12.5H43.5V3H56.5V12.5H62.5V18.5H67V22H100'/%3E%3C/svg%3E");
 	}
 
 	// After the countdown's bronze plaque the cantera meets the night on a straight gold rule.
@@ -147,11 +154,6 @@
 	}
 
 	// Arcade arches: the ivory cantera answers the gifts' dark band, the light breath of the palette.
-	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='gifts'] {
-		--intersection-surface: var(--hacienda-cantera);
-		--intersection-arch-height: clamp(2.5rem, 6vw, 5.5rem);
-		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 16C0 9 4.5 4 10 4C15.5 4 20 9 20 16C20 9 24.5 4 30 4C35.5 4 40 9 40 16C40 9 44.5 4 50 4C55.5 4 60 9 60 16C60 9 64.5 4 70 4C75.5 4 80 9 80 16C80 9 84.5 4 90 4C95.5 4 100 9 100 16V24H0Z'/%3E%3C/svg%3E");
-	}
 
 	// The garden photograph lays over the foot of the family letter.
 	.invitation-section-wrapper[data-intersection='overlap'][data-intersection-source='family'] {
@@ -196,7 +198,7 @@
 	}
 
 	// Scroll scenes drawn by the composition: the pass stacked on the gifts, the RSVP shell that
-	// hugs its card and the contact-sheet gallery.
+	// hugs its card and the portrait-wall gallery.
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		--intersection-stack-recede-scale: 0.96;
 		--intersection-stack-recede-dim: 0.7;
@@ -205,8 +207,13 @@
 	}
 
 	.invitation-section-wrapper[data-intersection='stack'] {
-		--intersection-stack-radius: 1.75rem;
-		--intersection-stack-shadow: 0 -1rem 2.5rem rgb(36 29 23 / 28%);
+		--intersection-stack-surface: linear-gradient(
+			180deg,
+			var(--hacienda-night),
+			var(--hacienda-night-deep)
+		);
+		--intersection-stack-edge: 1px solid var(--hacienda-gold);
+		--intersection-stack-shadow: 0 -1rem 2.5rem rgb(20 15 11 / 30%);
 	}
 
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
@@ -216,10 +223,10 @@
 	.gallery-section.gallery-section {
 		--gallery-section-padding-block: clamp(3.5rem, 8vh, 5.5rem);
 		--gallery-grid-columns-mobile: 2;
-		--gallery-grid-column-gap: 0.75rem;
-		--gallery-grid-row-gap: 0.9rem;
+		--gallery-grid-column-gap: 0.9rem;
+		--gallery-grid-row-gap: 1.1rem;
 		--gallery-item-aspect-ratio: auto;
-		--gallery-item-padding: 4px 4px 0;
+		--gallery-item-padding: 8px;
 	}
 
 	.family {

@@ -40,6 +40,10 @@
                 "family": "overlap",
                 "source": "family"
             },
+            "gallery": {
+                "family": "arch",
+                "source": "itinerary"
+            },
             "personalized-access": {
                 "family": "stack",
                 "source": "gifts"

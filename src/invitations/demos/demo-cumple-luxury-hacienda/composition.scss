@@ -218,92 +218,15 @@ $quote-ranges: (
 		);
 	}
 
-	// The gallery is a contact sheet: square prints at their own proportion, two per row on a phone, the caption set beneath each print on the card instead of over the photograph. Tablets set three over two, the second row centred; desktops set the five prints in one row.
 	.gallery-section.gallery-section {
-		.gallery-section__header {
-			margin-block-end: clamp(1.5rem, 4vh, 2.5rem);
-		}
-
-		.gallery-grid {
-			grid-auto-flow: row;
-			grid-auto-rows: auto;
-			align-items: start;
-		}
-
-		.gallery-grid__item {
-			display: flex;
-			flex-direction: column;
-			grid-row: auto;
-			aspect-ratio: auto;
-
-			&::after {
-				content: none;
-			}
-
-			img {
-				aspect-ratio: 1;
-				height: auto;
-				outline: 1px solid rgb(255 255 255 / 14%);
-				outline-offset: -1px;
-			}
-		}
-
-		.gallery-grid__overlay {
-			position: static;
-			padding: 0.5rem 0.35rem 0.6rem;
-			background: none;
-			opacity: 100%;
-		}
-
-		.gallery-grid__caption {
-			padding: 0;
-			background: none;
-			color: rgb(246 232 201);
-			font-size: clamp(0.8rem, 2.2vw, 0.9rem);
-			line-height: 1.35;
-		}
-
-		@media (width < 768px) {
-			.gallery-grid__item:last-child:nth-child(odd) {
-				grid-column: 1 / -1;
-				justify-self: center;
-				width: calc(50% - 0.375rem);
-			}
-		}
-
-		@media (width >= 768px) and (width < 1024px) {
-			.gallery-grid {
-				grid-template-columns: repeat(6, minmax(0, 1fr));
-			}
-
-			.gallery-grid__item {
-				grid-column: span 2;
-			}
-
-			.gallery-grid__item:nth-child(4) {
-				grid-column: 2 / span 2;
-			}
-		}
-
-		@media (width >= 1024px) {
-			.gallery-grid {
-				grid-template-columns: repeat(5, minmax(0, 1fr));
-				max-width: 68rem;
-				margin-inline: auto;
-			}
-
-			.gallery-grid__item.gallery-grid__item {
-				grid-column: auto;
-				grid-row: auto;
-			}
-		}
+		@include sections.portrait-wall-gallery;
 	}
 
 	.gifts-section.gifts-section {
-		@include sections.slip-gifts;
+		@include sections.brass-plate-gifts;
 	}
 
-	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up with rounded shoulders. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot). The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height.
+	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up on a night ground with square shoulders and a gold edge. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot). The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height.
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		@media (width < 768px) {
 			position: relative;
@@ -316,6 +239,8 @@ $quote-ranges: (
 	}
 
 	.personalized-access.personalized-access {
+		@include sections.night-plate-pass;
+
 		padding-block: 3.5rem;
 
 		.personalized-access__container {
@@ -326,6 +251,8 @@ $quote-ranges: (
 
 	// The RSVP card no longer stands alone on a full screen: the shell hugs the card, keeping room below it for the music player and the demo pill. The inner shell (RSVP nests .rsvp-section) adds no second band.
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		@include sections.ledger-rsvp;
+
 		.rsvp-section {
 			padding-block: clamp(2.5rem, 7vh, 4.5rem) clamp(4.5rem, 11vh, 6.5rem);
 		}
@@ -335,38 +262,41 @@ $quote-ranges: (
 		}
 	}
 
-	// The farewell reads as one scene on any screen: portrait, letter and signature scale with the screen height instead of the width, and the bottom keeps room for the music player.
+	// The farewell is a night portrait with the letter over its foot (see the mixin).
 	.thank-you-section.thank-you-section {
-		padding-block: clamp(2.5rem, 7svh, 4.5rem) clamp(4rem, 10svh, 5.5rem);
+		@include sections.night-portrait-farewell;
+	}
 
-		.thank-you-content {
-			gap: clamp(1rem, 3svh, 2rem);
-		}
-
-		.photo-frame {
-			width: clamp(140px, 24svh, 260px);
-			height: clamp(140px, 24svh, 260px);
-		}
-
-		.thank-you-message {
-			margin-bottom: 0;
-			padding: clamp(1.25rem, 3.5svh, 2.2rem) clamp(1.1rem, 4vw, 2.2rem);
-			font-size: clamp(1.05rem, 2.2vw, 1.3rem);
-			line-height: 1.6;
-		}
-
-		.closing-name {
-			font-size: clamp(2.2rem, 6vw, 3.6rem);
-			line-height: 1.1;
-		}
+	.invitation-footer.invitation-footer {
+		@include sections.diamond-rule-footer;
 	}
 
 	// The «Celebra-me» label sits where the photo still shows through the veil, so it gets its own solid dark plate (≈4.7:1) to stay legible over any part of the picture.
 	.demo-conversion .demo-conversion__eyebrow {
 		display: inline-block;
 		padding: 0.2em 0.7em;
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--color-surface-dark);
+	}
+
+	// Section headers speak with one voice; each return from the night to the cantera is marked by a straight gold rule. The last band ends on the farewell night, so the container keeps no empty cream strip before the footer.
+	#invitation-sections-container {
+		@include sections.one-voice-headers;
+
+		padding-bottom: 0;
+
+		> .invitation-section-wrapper:is(
+				[data-section-kind='location'],
+				[data-section-kind='rsvp']
+			) {
+			position: relative;
+
+			@include sections.gold-edge;
+		}
+
+		> .invitation-section-wrapper[data-section-kind='gifts'] {
+			@include sections.gold-edge;
+		}
 	}
 
 	.invitation-interlude {

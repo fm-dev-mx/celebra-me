@@ -59,6 +59,7 @@ describe('demo-cumple-luxury-hacienda composition', () => {
 			'arch',
 			'arch',
 			'overlap',
+			'arch',
 			'stack',
 			'arch',
 		]);
