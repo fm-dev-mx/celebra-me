@@ -247,7 +247,6 @@
         "markdownlint-cli2": "^0.24.0",
         "prettier": "^3.10.1",
         "prettier-plugin-astro": "^1.1.2",
-        "sass": "1.108.2",
         "sass-embedded": "^1.108.2",
         "sharp": "^0.35.5",
         "stylelint": "18.1.0",
