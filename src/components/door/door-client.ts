@@ -69,3 +69,47 @@ export function describeRsvp(guest: DoorGuest): string {
 	if (guest.attendanceStatus === 'declined') return 'Respondió que no asistiría';
 	return 'No confirmó';
 }
+
+/** Where a pass stands at the door: nobody in yet, some of its people in, or all of them. */
+export type DoorPassState = 'pending' | 'partial' | 'complete';
+
+export function passState(guest: DoorGuest): DoorPassState {
+	if (remainingPlaces(guest) === 0) return 'complete';
+	return guest.checkedInCount > 0 ? 'partial' : 'pending';
+}
+
+/** Lowercase without accents, so «Hernandez» finds «Hernández». */
+function foldName(text: string): string {
+	return text
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim();
+}
+
+export type DoorListFilter = DoorPassState | 'all';
+
+/** Guests matching every word typed (any order) and the chosen state; list order is kept. */
+export function filterDoorGuests(
+	guests: DoorGuest[],
+	query: string,
+	filter: DoorListFilter,
+): DoorGuest[] {
+	const words = foldName(query).split(/\s+/).filter(Boolean);
+	return guests.filter((guest) => {
+		if (filter !== 'all' && passState(guest) !== filter) return false;
+		const name = foldName(guest.fullName);
+		return words.every((word) => name.includes(word));
+	});
+}
+
+export function countPassStates(guests: DoorGuest[]): Record<DoorListFilter, number> {
+	const counts: Record<DoorListFilter, number> = {
+		pending: 0,
+		partial: 0,
+		complete: 0,
+		all: guests.length,
+	};
+	for (const guest of guests) counts[passState(guest)] += 1;
+	return counts;
+}

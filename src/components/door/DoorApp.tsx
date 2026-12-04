@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import {
 	type DoorCheckInStatus,
 	type DoorGuest,
+	type DoorListFilter,
+	countPassStates,
 	defaultPeople,
 	describeRsvp,
+	filterDoorGuests,
 	formatDoorTime,
 	parseDoorQrPayload,
+	passState,
 	remainingPlaces,
 } from '@/components/door/door-client';
 
@@ -38,9 +42,11 @@ interface Outcome {
 	places?: { total: number; filled: number };
 }
 
-type View = 'loading' | 'scan' | 'search' | 'guest' | 'outcome';
+/** How this device receives guests: reading pass QR codes, or picking names from the list. */
+type Mode = 'scan' | 'list';
+type View = 'loading' | Mode | 'guest' | 'outcome';
 
-/** A green screen goes back to the camera on its own so the queue keeps moving. */
+/** A green screen goes back home on its own so the queue keeps moving. */
 const AUTO_NEXT_MS = 4000;
 const MAX_DOTS = 12;
 /** The pass just handled is read again only after it left the frame this long. */
@@ -50,11 +56,37 @@ const SCAN_INTERVAL_MS = 120;
 const SCAN_MAX_WIDTH = 640;
 /**
  * A mouse and no touch screen means a computer: its webcam faces the person at the keyboard, not
- * the pass, so the door starts on the name search and the camera opens only when asked.
+ * the pass, so the door starts on the guest list and the camera opens only when asked.
  */
 const DESK_QUERY = '(hover: hover) and (pointer: fine)';
+/** The mode picked on this device, so a door that works without QR codes stays on the list. */
+const MODE_STORAGE_KEY = 'cm-door-mode';
 
 type Device = 'unknown' | 'phone' | 'desk';
+
+const FILTERS: { value: DoorListFilter; label: string }[] = [
+	{ value: 'pending', label: 'Pendientes' },
+	{ value: 'partial', label: 'Parcial' },
+	{ value: 'complete', label: 'Completos' },
+	{ value: 'all', label: 'Todos' },
+];
+
+function readStoredMode(): Mode | null {
+	try {
+		const value = window.localStorage.getItem(MODE_STORAGE_KEY);
+		return value === 'scan' || value === 'list' ? value : null;
+	} catch {
+		return null;
+	}
+}
+
+function storeMode(mode: Mode): void {
+	try {
+		window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+	} catch {
+		// Private windows may refuse storage; the choice then lasts until the page reloads.
+	}
+}
 
 async function getJson<T>(
 	url: string,
@@ -115,7 +147,7 @@ const NOT_ON_LIST: Outcome = {
 	tone: 'stop',
 	verb: 'No está en la lista',
 	title: 'Pase de otro evento',
-	detail: 'Busque a la persona por nombre o hable con la familia.',
+	detail: 'Busque a la persona en la lista de invitados o hable con la familia.',
 };
 
 /** The server answered but could not tell; never a red «no» for a guest who may be valid. */
@@ -123,7 +155,7 @@ const SERVER_ERROR: Outcome = {
 	tone: 'warn',
 	verb: 'No se pudo confirmar',
 	title: 'Intente de nuevo',
-	detail: 'Escanee el pase otra vez en un momento o busque el nombre en la lista impresa.',
+	detail: 'Inténtelo otra vez en un momento o busque el nombre en la lista impresa.',
 };
 
 const OFFLINE: Outcome = {
@@ -164,80 +196,176 @@ function OutcomeScreen({
 	);
 }
 
-interface SearchPanelProps {
-	desk: boolean;
-	query: string;
-	results: DoorGuest[];
-	/** The list belongs to the text in the box (debounce and fetch done). */
-	fresh: boolean;
-	onQuery: (value: string) => void;
-	onPick: (inviteId: string) => void;
-	onCamera: () => void;
+/** The two ways to receive guests; the choice is remembered on this device. */
+function ModeSwitch({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) {
+	return (
+		<div className="door-mode" role="group" aria-label="Forma de registrar">
+			<button type="button" aria-pressed={mode === 'scan'} onClick={() => onMode('scan')}>
+				Escanear QR
+			</button>
+			<button type="button" aria-pressed={mode === 'list'} onClick={() => onMode('list')}>
+				Lista de invitados
+			</button>
+		</div>
+	);
 }
 
-/** Name search: the fallback on a phone and the home screen on a computer. */
-function SearchPanel({ desk, query, results, fresh, onQuery, onPick, onCamera }: SearchPanelProps) {
+interface GuestListProps {
+	desk: boolean;
+	/** Null while the first copy of the list is on its way. */
+	guests: DoorGuest[] | null;
+	offline: boolean;
+	query: string;
+	filter: DoorListFilter;
+	onQuery: (value: string) => void;
+	onFilter: (value: DoorListFilter) => void;
+	onPick: (inviteId: string) => void;
+	onRetry: () => void;
+}
+
+function listStatus(guests: DoorGuest[] | null, shown: number, offline: boolean): string {
+	if (offline) return 'Sin conexión. Use la lista impresa o intente de nuevo.';
+	if (!guests) return 'Cargando la lista…';
+	if (guests.length === 0) return 'Todavía no hay invitados en la lista.';
+	if (shown === 0)
+		return 'Nadie con ese nombre en este filtro. Revise «Todos» o la lista impresa.';
+	return plural(shown, 'invitado', 'invitados');
+}
+
+/** The whole guest list: browse it, filter it by where each pass stands, or type part of a name. */
+function GuestList({
+	desk,
+	guests,
+	offline,
+	query,
+	filter,
+	onQuery,
+	onFilter,
+	onPick,
+	onRetry,
+}: GuestListProps) {
+	const counts = useMemo(() => countPassStates(guests ?? []), [guests]);
+	const shown = useMemo(
+		() => filterDoorGuests(guests ?? [], query, filter),
+		[guests, query, filter],
+	);
 	return (
 		<form
-			className={`door-search${desk ? ' door-search--desk' : ''}`}
+			className="door-list"
 			role="search"
 			onSubmit={(event) => {
 				event.preventDefault();
-				// Enter on a keyboard opens the first match, but never one left from an older search.
-				if (fresh && results[0]) onPick(results[0].inviteId);
+				// Enter on a keyboard opens the first guest on screen.
+				if (shown[0]) onPick(shown[0].inviteId);
 			}}
 		>
-			<div className="door-search__head">
-				<label className="door-search__label" htmlFor="door-search-input">
-					Buscar por nombre
-				</label>
-				<button type="button" className="door-search__close" onClick={onCamera}>
-					{desk ? 'Usar la cámara' : 'Cámara'}
-				</button>
-			</div>
+			<label className="door-list__label" htmlFor="door-list-input">
+				Buscar por nombre
+			</label>
 			<input
-				id="door-search-input"
-				className="door-search__input"
+				id="door-list-input"
+				className="door-list__input"
 				type="text"
 				inputMode="search"
 				autoComplete="off"
-				autoFocus
-				aria-describedby="door-search-help"
+				// Only a keyboard gets the focus: on a phone it would cover the list.
+				autoFocus={desk}
 				value={query}
 				onChange={(event) => onQuery(event.target.value)}
-				placeholder="Ej. Hernández"
+				placeholder="Buscar por nombre o apellido"
 			/>
-			{query.trim().length < 2 && (
-				<p className="door-search__empty" id="door-search-help">
-					{desk
-						? 'Escriba dos letras o más del nombre o del apellido. Enter abre el primero de la lista.'
-						: 'Escriba dos letras o más del nombre o del apellido.'}
+			<div className="door-list__filters" role="group" aria-label="Mostrar">
+				{FILTERS.map((item) => (
+					<button
+						key={item.value}
+						type="button"
+						aria-pressed={filter === item.value}
+						onClick={() => onFilter(item.value)}
+					>
+						{item.label} {counts[item.value]}
+					</button>
+				))}
+			</div>
+			<p className="door-list__status" role="status">
+				{listStatus(guests, shown.length, offline)}
+			</p>
+			{offline && (
+				<button type="button" className="door-list__retry" onClick={onRetry}>
+					Intentar de nuevo
+				</button>
+			)}
+			<ul className="door-list__results">
+				{shown.map((item) => (
+					<li key={item.inviteId}>
+						<button type="button" onClick={() => onPick(item.inviteId)}>
+							<span>{item.fullName}</span>
+							<span className={`door-list__chip door-list__chip--${passState(item)}`}>
+								{item.checkedInCount} de {item.maxAllowedAttendees}
+							</span>
+						</button>
+					</li>
+				))}
+			</ul>
+		</form>
+	);
+}
+
+interface GuestAskProps {
+	guest: DoorGuest;
+	people: number;
+	notice: string;
+	busy: boolean;
+	onPeople: (value: number) => void;
+	onCheckIn: () => void;
+	onCancel: () => void;
+}
+
+/** One pass, valid and with places left: how many of its people come in now. */
+function GuestAsk({ guest, people, notice, busy, onPeople, onCheckIn, onCancel }: GuestAskProps) {
+	const remaining = remainingPlaces(guest);
+	return (
+		<section className="door-ask" aria-labelledby="door-guest-name">
+			<p className="door-ask__verb">Pase válido</p>
+			<h2 id="door-guest-name" className="door-ask__name">
+				{guest.fullName}
+			</h2>
+			<p className="door-ask__facts">
+				Pase para {plural(guest.maxAllowedAttendees, 'persona', 'personas')} ·{' '}
+				{describeRsvp(guest)}
+				{guest.checkedInCount > 0 && ` · ya entraron ${guest.checkedInCount}`}
+			</p>
+			<div className="door-ask__stepper" role="group" aria-label="Personas que entran">
+				<button
+					type="button"
+					onClick={() => onPeople(Math.max(1, people - 1))}
+					disabled={people <= 1}
+					aria-label="Una persona menos"
+				>
+					−
+				</button>
+				<output aria-live="polite">{people}</output>
+				<button
+					type="button"
+					onClick={() => onPeople(Math.min(remaining, people + 1))}
+					disabled={people >= remaining}
+					aria-label="Una persona más"
+				>
+					+
+				</button>
+			</div>
+			<p className="door-ask__hint">¿Cuántos entran ahora?</p>
+			{notice && (
+				<p className="door-ask__notice" role="status">
+					{notice}
 				</p>
 			)}
-			<ul className="door-search__results">
-				{results.map((item) => {
-					const left = remainingPlaces(item);
-					const state = left === 0 ? 'full' : item.checkedInCount > 0 ? 'part' : 'none';
-					return (
-						<li key={item.inviteId}>
-							<button type="button" onClick={() => onPick(item.inviteId)}>
-								<span className="door-search__name">{item.fullName}</span>
-								<span className={`door-search__chip door-search__chip--${state}`}>
-									{item.checkedInCount} de {item.maxAllowedAttendees}
-								</span>
-							</button>
-						</li>
-					);
-				})}
-			</ul>
-			<p className="door-search__empty" role="status">
-				{fresh && query.trim().length >= 2
-					? results.length === 0
-						? 'Sin resultados. Revise la lista impresa.'
-						: plural(results.length, 'resultado', 'resultados')
-					: ''}
-			</p>
-		</form>
+			<button type="button" className="door-ask__go" onClick={onCheckIn} disabled={busy}>
+				{busy ? 'Registrando…' : `Registrar ${plural(people, 'persona', 'personas')}`}
+			</button>
+			<button type="button" className="door-ask__cancel" onClick={onCancel} disabled={busy}>
+				Cancelar
+			</button>
+		</section>
 	);
 }
 
@@ -250,14 +378,16 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const [guestNotice, setGuestNotice] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [query, setQuery] = useState('');
-	const [results, setResults] = useState<{ query: string; guests: DoorGuest[] }>({
-		query: '',
-		guests: [],
-	});
+	const [filter, setFilter] = useState<DoorListFilter>('all');
+	const [guests, setGuests] = useState<DoorGuest[] | null>(null);
+	const [listOffline, setListOffline] = useState(false);
+	const [listTry, setListTry] = useState(0);
 	const [cameraError, setCameraError] = useState(false);
 	const [cameraTry, setCameraTry] = useState(0);
 	/** Read after mount: the server cannot know, and guessing would open a webcam by mistake. */
 	const [device, setDevice] = useState<Device>('unknown');
+	/** Phones start on the camera and computers on the list until someone picks otherwise. */
+	const [mode, setMode] = useState<Mode>('scan');
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const streamRef = useRef<MediaStream | null>(null);
 	const frameRef = useRef<number>(0);
@@ -277,7 +407,6 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	}, []);
 
 	const desk = device === 'desk';
-	const home: View = desk ? 'search' : 'scan';
 
 	const goHome = useCallback(() => {
 		setGuest(null);
@@ -285,14 +414,22 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		setGuestNotice('');
 		// The next guest in line starts with an empty box, not the last name typed.
 		setQuery('');
-		setView(home);
+		setView(mode);
 		void loadStats();
-	}, [home, loadStats]);
+	}, [mode, loadStats]);
+
+	const chooseMode = useCallback((next: Mode) => {
+		storeMode(next);
+		setMode(next);
+		setView(next);
+	}, []);
 
 	useEffect(() => {
 		const isDesk = window.matchMedia(DESK_QUERY).matches;
+		const start = readStoredMode() ?? (isDesk ? 'list' : 'scan');
 		setDevice(isDesk ? 'desk' : 'phone');
-		if (isDesk) setView((current) => (current === 'scan' ? 'search' : current));
+		setMode(start);
+		setView((current) => (current === 'scan' ? start : current));
 	}, []);
 
 	const openGuest = useCallback(
@@ -333,7 +470,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					tone: 'stop',
 					verb: 'Código no válido',
 					title: 'No es un pase de esta fiesta',
-					detail: 'Pida el pase de la invitación o busque a la persona por nombre.',
+					detail: 'Pida el pase de la invitación o busque a la persona en la lista.',
 				});
 		},
 		[openGuest, show, stopCamera],
@@ -414,29 +551,22 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		return () => window.clearTimeout(handle);
 	}, [view, outcome, goHome]);
 
+	// The list is read again each time it comes up, so it shows who came in at any door phone.
 	useEffect(() => {
-		const term = query.trim();
-		if (view !== 'search' || term.length < 2) {
-			setResults({ query: term, guests: [] });
-			return;
-		}
-		// A slower answer to an older query must not replace the list of the current one.
+		if (view !== 'list') return;
 		let stale = false;
-		const handle = window.setTimeout(async () => {
-			const { status, body } = await getJson<unknown>(
-				`/api/puerta/search?q=${encodeURIComponent(term)}`,
-			);
+		(async () => {
+			const { status, body } = await getJson<unknown>('/api/puerta/guests');
 			if (stale) return;
-			setResults({
-				query: term,
-				guests: status === 200 ? (unwrap<{ guests: DoorGuest[] }>(body)?.guests ?? []) : [],
-			});
-		}, 250);
+			if (status === 401) return show(EXPIRED_LINK);
+			if (status !== 200) return setListOffline(true);
+			setListOffline(false);
+			setGuests(unwrap<{ guests: DoorGuest[] }>(body)?.guests ?? []);
+		})();
 		return () => {
 			stale = true;
-			window.clearTimeout(handle);
 		};
-	}, [view, query]);
+	}, [view, listTry, show]);
 
 	const checkIn = async () => {
 		if (!guest || people < 1 || inFlightRef.current) return;
@@ -455,6 +585,11 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		const result = unwrap<{ status: DoorCheckInStatus } & Partial<DoorGuest>>(body);
 		if (status !== 200 || !result) return show(SERVER_ERROR);
 		const updated = { ...guest, ...result } as DoorGuest;
+		// The list shows the new count at once, before its next read comes back.
+		setGuests(
+			(list) =>
+				list?.map((item) => (item.inviteId === updated.inviteId ? updated : item)) ?? list,
+		);
 		if (result.status === 'ok') {
 			void loadStats();
 			const left = remainingPlaces(updated);
@@ -505,90 +640,43 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				<OutcomeScreen
 					outcome={outcome}
 					onNext={goHome}
-					backLabel={desk ? 'Volver a buscar' : 'Volver a la cámara'}
+					backLabel={mode === 'list' ? 'Volver a la lista' : 'Volver a la cámara'}
 				/>
 			</div>
 		);
 	}
 
 	if (view === 'guest' && guest) {
-		const remaining = remainingPlaces(guest);
 		return (
 			<div className="door-app">
-				<section className="door-ask" aria-labelledby="door-guest-name">
-					<p className="door-ask__verb">Pase válido</p>
-					<h2 id="door-guest-name" className="door-ask__name">
-						{guest.fullName}
-					</h2>
-					<p className="door-ask__facts">
-						Pase para {plural(guest.maxAllowedAttendees, 'persona', 'personas')} ·{' '}
-						{describeRsvp(guest)}
-						{guest.checkedInCount > 0 && ` · ya entraron ${guest.checkedInCount}`}
-					</p>
-					<div
-						className="door-ask__stepper"
-						role="group"
-						aria-label="Personas que entran"
-					>
-						<button
-							type="button"
-							onClick={() => setPeople((value) => Math.max(1, value - 1))}
-							disabled={people <= 1}
-							aria-label="Una persona menos"
-						>
-							−
-						</button>
-						<output aria-live="polite">{people}</output>
-						<button
-							type="button"
-							onClick={() => setPeople((value) => Math.min(remaining, value + 1))}
-							disabled={people >= remaining}
-							aria-label="Una persona más"
-						>
-							+
-						</button>
-					</div>
-					<p className="door-ask__hint">¿Cuántos entran ahora?</p>
-					{guestNotice && (
-						<p className="door-ask__notice" role="status">
-							{guestNotice}
-						</p>
-					)}
-					<button
-						type="button"
-						className="door-ask__go"
-						onClick={checkIn}
-						disabled={busy}
-					>
-						{busy
-							? 'Registrando…'
-							: `Registrar ${plural(people, 'persona', 'personas')}`}
-					</button>
-					<button
-						type="button"
-						className="door-ask__cancel"
-						onClick={goHome}
-						disabled={busy}
-					>
-						Cancelar
-					</button>
-				</section>
+				<GuestAsk
+					guest={guest}
+					people={people}
+					notice={guestNotice}
+					busy={busy}
+					onPeople={setPeople}
+					onCheckIn={checkIn}
+					onCancel={goHome}
+				/>
 			</div>
 		);
 	}
 
-	if (view === 'search') {
+	if (view === 'list') {
 		return (
 			<div className="door-app">
 				{topBar}
-				<SearchPanel
+				<ModeSwitch mode="list" onMode={chooseMode} />
+				<GuestList
 					desk={desk}
+					guests={guests}
+					offline={listOffline}
 					query={query}
-					results={results.guests}
-					fresh={results.query === query.trim()}
+					filter={filter}
 					onQuery={setQuery}
+					onFilter={setFilter}
 					onPick={(inviteId) => void openGuest(inviteId)}
-					onCamera={() => setView('scan')}
+					onRetry={() => setListTry((value) => value + 1)}
 				/>
 			</div>
 		);
@@ -597,6 +685,9 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	return (
 		<div className="door-app">
 			{topBar}
+			{device !== 'unknown' && view === 'scan' && (
+				<ModeSwitch mode="scan" onMode={chooseMode} />
+			)}
 			<section className="door-scan" aria-label="Escanear pase">
 				{view === 'loading' || device === 'unknown' ? (
 					<p className="door-scan__status">
@@ -605,7 +696,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				) : cameraError ? (
 					<div className="door-scan__error">
 						<p>No se pudo abrir la cámara.</p>
-						<p>Permita la cámara en el navegador o busque al invitado por nombre.</p>
+						<p>Permita la cámara en el navegador o use la lista de invitados.</p>
 						<button type="button" onClick={() => setCameraTry((value) => value + 1)}>
 							Intentar de nuevo
 						</button>
@@ -620,9 +711,6 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					</>
 				)}
 			</section>
-			<button type="button" className="door-app__search" onClick={() => setView('search')}>
-				Buscar por nombre
-			</button>
 		</div>
 	);
 }

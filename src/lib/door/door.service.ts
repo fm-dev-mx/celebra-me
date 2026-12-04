@@ -5,8 +5,8 @@ import {
 	findDoorGuest,
 	findEventByDoorHash,
 	getEventDoorAccess,
+	listDoorGuestRows,
 	listDoorStatsRows,
-	searchDoorGuestRows,
 	setEventDoorAccessHash,
 	type DoorGuestRow,
 	type DoorStatsRow,
@@ -20,7 +20,6 @@ import type {
 	DoorStats,
 } from '@/lib/door/door.types';
 
-const DOOR_SEARCH_LIMIT = 20;
 const DOOR_MAX_PEOPLE = 20;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -91,19 +90,9 @@ export async function lookupDoorGuest(
 	return row ? toDoorGuest(row) : null;
 }
 
-/** Strips PostgREST wildcard/separator characters so the term is always a plain substring. */
-function toSearchPattern(raw: string): string {
-	return raw
-		.replace(/[*%,()\\:"']/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
-		.slice(0, 80);
-}
-
-export async function searchDoorGuests(eventId: string, query: string): Promise<DoorGuest[]> {
-	const pattern = toSearchPattern(query);
-	if (pattern.length < 2) return [];
-	const rows = await searchDoorGuestRows(eventId, pattern, DOOR_SEARCH_LIMIT);
+/** The whole guest list by name: the door browses and filters it on the device. */
+export async function listDoorGuests(eventId: string): Promise<DoorGuest[]> {
+	const rows = await listDoorGuestRows(eventId);
 	return rows.map(toDoorGuest);
 }
 

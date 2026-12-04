@@ -1,5 +1,6 @@
-// Door check-in app (`/puerta`): one hand, a phone, a dark hall. The camera is the home screen and
-// every outcome fills the screen in a colour read from a step away: green in, red stop, amber offline.
+// Door check-in app (`/puerta`): one hand, a phone, a dark hall. Home is the camera or the guest
+// list, as each device picked, and every outcome fills the screen in a colour read from a step
+// away: green in, red stop, amber offline.
 
 .door-page {
 	min-height: 100dvh;
@@ -199,35 +200,41 @@ $door-dark: rgb(17 17 17);
 	}
 }
 
-.door-app__search {
+.door-mode {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.25rem;
+	padding: 0.25rem;
+	border-radius: 1.15rem;
 	background: rgb(36 39 43);
-	color: $door-ink;
+
+	.door-app & button {
+		min-height: 3rem;
+		background: transparent;
+		color: $door-mute;
+	}
+
+	.door-app & button[aria-pressed='true'] {
+		background: $door-ink;
+		color: $door-dark;
+	}
 }
 
-.door-search {
+.door-list {
 	display: grid;
 	gap: 0.625rem;
 }
 
-.door-search__head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-
-	.door-search__close {
-		min-height: 2.75rem;
-		padding-inline: 1rem;
-		background: rgb(36 39 43);
-		color: $door-ink;
-	}
+.door-list__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
-.door-search__label {
-	font-size: 1.25rem;
-	font-weight: 700;
-}
-
-.door-search__input {
+.door-list__input {
 	min-height: 3.5rem;
 	padding-inline: 1rem;
 	border: 2px solid $door-line;
@@ -243,8 +250,29 @@ $door-dark: rgb(17 17 17);
 	}
 }
 
-.door-search__results {
+.door-list__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+
+	.door-app & button {
+		min-height: 2.75rem;
+		padding-inline: 0.9rem;
+		border-radius: 1.4rem;
+		background: rgb(36 39 43);
+		color: $door-mute;
+		font-size: 0.95rem;
+	}
+
+	.door-app & button[aria-pressed='true'] {
+		background: $door-ink;
+		color: $door-dark;
+	}
+}
+
+.door-list__results {
 	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
 	gap: 0.5rem;
 	margin: 0;
 	padding: 0;
@@ -256,14 +284,15 @@ $door-dark: rgb(17 17 17);
 		justify-content: space-between;
 		gap: 1rem;
 		width: 100%;
-		padding-inline: 1rem;
+		height: 100%;
+		padding: 0.5rem 1rem;
 		background: $door-panel;
 		color: $door-ink;
 		text-align: start;
 	}
 }
 
-.door-search__chip {
+.door-list__chip {
 	flex: none;
 	padding: 0.3rem 0.65rem;
 	border-radius: 1rem;
@@ -271,20 +300,25 @@ $door-dark: rgb(17 17 17);
 	background: rgb(47 51 56);
 	color: rgb(207 211 214);
 
-	&--part {
+	&--partial {
 		background: rgb(15 61 38);
 		color: rgb(127 240 176);
 	}
 
-	&--full {
+	&--complete {
 		background: rgb(74 20 24);
 		color: rgb(255 154 162);
 	}
 }
 
-.door-search__empty {
+.door-list__status {
 	margin: 0;
 	color: $door-mute;
+}
+
+.door-list__retry {
+	background: $door-ink;
+	color: $door-dark;
 }
 
 .door-ask,
@@ -488,26 +522,26 @@ $door-dark: rgb(17 17 17);
 	}
 }
 
-// Short landscape phones: the camera box must not push the search button off screen.
+// Short landscape phones: the camera box must leave room for the mode switch.
 @media (height <= 30rem) {
 	.door-scan {
 		min-height: 12rem;
 	}
 }
 
-// A computer: no camera by default, the name search is home and the box to move the door to a
+// A computer: no camera by default, the guest list is home and the box to move the door to a
 // phone sits beside it once the window is wide enough for two columns.
 @media (hover: hover) and (pointer: fine) {
 	.door-app {
 		min-height: auto;
 	}
 
-	.door-search--desk .door-search__input {
+	.door-list__input {
 		min-height: 4rem;
 		font-size: 1.35rem;
 	}
 
-	.door-search__results button:hover {
+	.door-list__results button:hover {
 		background: rgb(36 39 43);
 	}
 
