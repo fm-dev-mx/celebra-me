@@ -10,8 +10,8 @@
             "preset": "storybook-lilac",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-lantern-garden-mobile.png",
-            "sha256": "2697666cb169493ea8c825f1f126638763f69589557f4d34726a587ccc270396",
-            "contentHash": "f0c6bb902389d4676be46d8c21b46b5f5f9abb24abc855940d1cad7fa46892fd",
+            "sha256": "7e75454de8ed071030d51be46e3fcbdebd529b8e5ebf4fd014c674df671b944a",
+            "contentHash": "b43b5c735b9b09ad1f5ae35ed1563eecb8a2099953a912cc3af82dcaef1930d2",
             "assetHash": "6f243fb7441a128d75862a5856c1cf94cb984e07059973476b8cf8ac8bef1011",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "storybook-lilac",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
-            "sha256": "7490c3e3051273fe489b6760030e6b982c2f9616c36a215f74ce509875a13489",
-            "contentHash": "f0c6bb902389d4676be46d8c21b46b5f5f9abb24abc855940d1cad7fa46892fd",
+            "sha256": "5f5ad96d8775dd23074508171193df69c84b4919aac5068511c76c70644e2b88",
+            "contentHash": "b43b5c735b9b09ad1f5ae35ed1563eecb8a2099953a912cc3af82dcaef1930d2",
             "assetHash": "6f243fb7441a128d75862a5856c1cf94cb984e07059973476b8cf8ac8bef1011",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "storybook-lilac",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-lantern-garden-mobile.png",
-            "sha256": "2697666cb169493ea8c825f1f126638763f69589557f4d34726a587ccc270396",
-            "contentHash": "f0c6bb902389d4676be46d8c21b46b5f5f9abb24abc855940d1cad7fa46892fd",
+            "sha256": "7e75454de8ed071030d51be46e3fcbdebd529b8e5ebf4fd014c674df671b944a",
+            "contentHash": "b43b5c735b9b09ad1f5ae35ed1563eecb8a2099953a912cc3af82dcaef1930d2",
             "assetHash": "6f243fb7441a128d75862a5856c1cf94cb984e07059973476b8cf8ac8bef1011",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "storybook-lilac",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
-            "sha256": "7490c3e3051273fe489b6760030e6b982c2f9616c36a215f74ce509875a13489",
-            "contentHash": "f0c6bb902389d4676be46d8c21b46b5f5f9abb24abc855940d1cad7fa46892fd",
+            "sha256": "5f5ad96d8775dd23074508171193df69c84b4919aac5068511c76c70644e2b88",
+            "contentHash": "b43b5c735b9b09ad1f5ae35ed1563eecb8a2099953a912cc3af82dcaef1930d2",
             "assetHash": "6f243fb7441a128d75862a5856c1cf94cb984e07059973476b8cf8ac8bef1011",
             "comparisonResult": "CANDIDATE"
         }
