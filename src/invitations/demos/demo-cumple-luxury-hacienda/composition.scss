@@ -1,0 +1,470 @@
+@use 'sass:list';
+@use '../../../styles/tools/motion';
+@use '../../../styles/tools/hacienda-scenes' as scenes;
+@use '../../../styles/tools/hacienda-sections' as sections;
+
+// Hacienda composition: scroll-linked section motion, the hero seal, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen. The garden photograph drifts slowly against the scroll.
+$sections: '#invitation-sections-container > .invitation-section-wrapper[data-reveal]';
+$quote-ranges: (
+	quote-divider-top: entry 10% entry 60%,
+	quote-content: entry 25% entry 85%,
+	quote-author-container: entry 45% cover 40%,
+	quote-divider-bottom: entry 55% cover 45%,
+);
+
+.event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda {
+	$std: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	$out: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+	@mixin press($transitions...) {
+		transition: list.append($transitions, scale 120ms cubic-bezier(0.4, 0, 0.2, 1), comma);
+
+		@include motion.motion-safe {
+			&:active {
+				scale: 0.96;
+			}
+		}
+	}
+
+	// Widens the tappable area to at least 44×44 without changing the drawn control; drawer links sit 64 px apart, so a 44 px band never reaches the next one; a transparent ring keeps the 0.75–0.85-scaled music button's target at 44 px or more.
+	$anchored: '.copy-icon-button, .event-location__card-content-copy-button, .gift-card__button';
+	$tappable: '#{$anchored}, .event-header__action-btn, .mobile-nav-links__link';
+
+	:is(#{$anchored}) {
+		position: relative;
+	}
+
+	:is(#{$tappable})::before {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		content: '';
+		inline-size: max(100%, 44px);
+		block-size: max(100%, 44px);
+		translate: -50% -50%;
+	}
+
+	.countdown__value {
+		font-variant-numeric: tabular-nums;
+	}
+
+	// Titles share their words evenly between lines where the browser supports it.
+	h2 {
+		text-wrap: balance;
+	}
+
+	.copy-icon-button {
+		@include press(opacity $std, transform $std, color $std, background-color $std);
+	}
+
+	.event-location__card-content-copy-button {
+		@include press(background-color $std, color $std, border-color $std);
+	}
+
+	.event-location__nav-button--maps {
+		min-block-size: 44px;
+
+		@include press(
+			background-color $out,
+			border-color $out,
+			color $out,
+			transform $out,
+			box-shadow $out
+		);
+	}
+
+	.gift-card__button {
+		@include press(background-color $std, color $std, border-color $std, transform $std);
+	}
+
+	.event-header__action-btn {
+		@include press(
+			color $out,
+			opacity 0.2s,
+			background-color 0.2s,
+			border-color 0.2s,
+			box-shadow 0.2s,
+			transform $out
+		);
+	}
+
+	// The music player in the house's night and gold: the prompt is a dark lacquer label with a gold
+	// hairline and one serif line, tied to the gold-rimmed medallion it names. While the prompt
+	// shows, the cover's «Descubra más» steps back so the two never meet; a filter fades it because
+	// its opacity belongs to the scroll-linked leave animation.
+	.music-player {
+		--music-player-prompt-bg: color-mix(in srgb, var(--hacienda-night-deep) 88%, transparent);
+		--music-player-prompt-color: var(--hacienda-cream);
+		--music-player-prompt-accent: var(--hacienda-gold);
+		--music-player-prompt-border: 1px solid
+			color-mix(in srgb, var(--hacienda-gold) 55%, transparent);
+		--music-player-prompt-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+		--music-player-button-bg: radial-gradient(
+			circle at 32% 28%,
+			color-mix(in srgb, var(--hacienda-gold) 22%, var(--hacienda-night)) 0%,
+			var(--hacienda-night-deep) 100%
+		);
+		--music-player-button-color: var(--hacienda-gold);
+		--music-player-button-border: 1px solid
+			color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
+		--music-player-button-shadow:
+			0 8px 22px rgb(0 0 0 / 40%),
+			inset 0 1px 0 color-mix(in srgb, var(--hacienda-gold) 30%, transparent);
+		--music-player-ring-color: color-mix(in srgb, var(--hacienda-gold) 60%, transparent);
+	}
+
+	.music-player__prompt {
+		max-width: none;
+		padding: 0.4rem 1rem 0.45rem;
+		font-family: var(--font-display, serif);
+		font-size: 1.05rem;
+		font-style: italic;
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: 0.01em;
+		text-align: start;
+		text-transform: none;
+		white-space: nowrap;
+
+		&::before {
+			font-style: normal;
+		}
+	}
+
+	.invitation-hero__scroll-indicator {
+		transition: filter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	&:has(.music-player__prompt:not([hidden])) .invitation-hero__scroll-indicator {
+		filter: opacity(0);
+	}
+
+	// The theme shrinks the button and turns it into a faint ring on phones; here it stays a whole
+	// 44 px medallion at full strength, so the prompt points at something solid.
+	.music-player .music-player__button {
+		&,
+		&:hover,
+		&:focus-visible {
+			transform: none;
+			opacity: 100%;
+			background: var(--music-player-button-bg);
+			border: var(--music-player-button-border);
+			box-shadow: var(--music-player-button-shadow);
+		}
+	}
+
+	.music-player__button {
+		@include press(opacity $std, transform $std, border-color $std, box-shadow $std);
+
+		&::before {
+			position: absolute;
+			inset: -8px;
+			content: '';
+			border-radius: 50%;
+		}
+	}
+
+	@include sections.night-plate-floating-controls;
+
+	.invitation-hero[data-variant='night-arch'] {
+		@include sections.hero-letter-room;
+	}
+
+	// The quote ends on its signature: the bell gable that rises from the next band crowns it, so
+	// the lower rule steps aside and the letter keeps room for the gable below the author. The
+	// lines share their words evenly, so no word is left alone on the last line.
+	.quote-section {
+		.quote-content {
+			text-wrap: balance;
+		}
+
+		.quote-divider-bottom {
+			display: none;
+		}
+
+		.quote-container {
+			margin-bottom: calc(clamp(3rem, 7vw, 6rem) * 0.8);
+		}
+	}
+
+	.countdown-section {
+		@include sections.bronze-plaque-countdown;
+	}
+
+	.family {
+		@include sections.bleed-family;
+		@include sections.brass-rule-family;
+	}
+
+	.event-location:not(.event-location--dress-code) {
+		@include sections.night-arch-location(
+			$venue-gate-night: url('./assets/decor/venue-gate-night.svg')
+		);
+	}
+
+	.event-location--dress-code {
+		@include sections.hanging-tag-dress-code(
+			$dress-code-attire: url('./assets/decor/dress-code-attire.svg')
+		);
+	}
+
+	.itinerary.itinerary {
+		@include sections.gate-crest-programme(
+			$programme-crest: url('./assets/decor/programme-crest.svg'),
+			$programme-crest-rim: url('./assets/decor/programme-crest-rim.svg'),
+			$programme-bracket: url('./assets/decor/programme-bracket.svg'),
+			$programme-bracket-right: url('./assets/decor/programme-bracket-right.svg'),
+			$programme-toast: url('./assets/decor/programme-toast.svg'),
+			$programme-dinner: url('./assets/decor/programme-dinner.svg'),
+			$programme-mariachi: url('./assets/decor/programme-mariachi.svg'),
+			$programme-dance: url('./assets/decor/programme-dance.svg')
+		);
+	}
+
+	.gallery-section.gallery-section {
+		@include sections.portrait-wall-gallery;
+	}
+
+	.gifts-section.gifts-section {
+		@include sections.brass-plate-gifts;
+	}
+
+	// The pass rises over the gifts like a sheet laid on the pile: the gifts pin, dim and fade onto their own cream ground while the pass slides up on a night ground with square shoulders and a gold edge. On phones the gifts are taller than a screen, so they stay in normal flow there (a pinned source would hide its foot). The pass is drawn on a fixed artboard (about 1.51 tall per unit of width), so its width is capped by the screen height.
+	.invitation-section-wrapper[data-intersection-anchor='stack'] {
+		@media (width < 768px) {
+			position: relative;
+			box-shadow: none;
+
+			> * {
+				animation: none;
+			}
+		}
+	}
+
+	.personalized-access.personalized-access {
+		@include sections.night-plate-pass;
+
+		padding-block: 3.5rem;
+
+		.personalized-access__container {
+			max-width: min(40rem, calc((100svh - 7.5rem) / 1.51));
+			margin-inline: auto;
+		}
+	}
+
+	// The RSVP card no longer stands alone on a full screen: the shell hugs the card, keeping room below it for the music player and the demo pill. The inner shell (RSVP nests .rsvp-section) adds no second band.
+	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		@include sections.ledger-rsvp;
+
+		.rsvp-section {
+			padding-block: clamp(2.5rem, 7vh, 4.5rem) clamp(4.5rem, 11vh, 6.5rem);
+		}
+
+		.rsvp-section .rsvp-section {
+			padding: 0;
+		}
+	}
+
+	// The farewell is a night portrait with the letter over its foot (see the mixin).
+	.thank-you-section.thank-you-section {
+		@include sections.night-portrait-farewell;
+	}
+
+	.invitation-footer.invitation-footer {
+		@include sections.diamond-rule-footer;
+	}
+
+	// The «Celebra-me» label sits where the photo still shows through the veil, so it gets its own solid dark plate (≈4.7:1) to stay legible over any part of the picture.
+	.demo-conversion .demo-conversion__eyebrow {
+		display: inline-block;
+		padding: 0.2em 0.7em;
+		border-radius: 0;
+		background: var(--color-surface-dark);
+	}
+
+	// Section headers speak with one voice; each return from the night to the cantera is marked by a straight gold rule. The last band ends on the farewell night, so the container keeps no empty cream strip before the footer.
+	#invitation-sections-container {
+		@include sections.one-voice-headers;
+
+		padding-bottom: 0;
+
+		> .invitation-section-wrapper:is(
+				[data-section-kind='location'],
+				[data-section-kind='rsvp']
+			) {
+			position: relative;
+
+			@include sections.gold-edge;
+		}
+
+		> .invitation-section-wrapper[data-section-kind='gifts'] {
+			@include sections.gold-edge;
+		}
+	}
+
+	.invitation-interlude {
+		view-timeline: --hacienda-interlude block;
+	}
+
+	.invitation-interlude__media {
+		@include sections.framed-interlude-media;
+	}
+
+	@include motion.motion-safe {
+		@supports (animation-timeline: view()) {
+			.invitation-interlude__image.invitation-interlude__image {
+				animation: hacienda-interlude-drift linear both;
+				animation-timeline: --hacienda-interlude;
+				animation-range: cover 0% cover 100%;
+			}
+
+			// Scroll timelines replace the one-shot reveal: nothing waits hidden for the observer.
+			#{$sections}.has-motion,
+			#{$sections}.has-motion [data-reveal-item],
+			#{$sections}.has-motion .invitation-interlude__media {
+				opacity: 100%;
+				translate: none;
+				scale: none;
+			}
+
+			#{$sections}.has-motion:is([data-reveal='fade'], [data-reveal='fade-up']) {
+				animation:
+					hacienda-enter linear both,
+					hacienda-recede linear forwards;
+				animation-timeline: view(), view();
+				animation-range:
+					entry 0% entry 70%,
+					exit 55% exit 100%;
+			}
+
+			#{$sections}.has-motion:is([data-reveal='stagger-group'], [data-reveal='media-scale']) {
+				animation: hacienda-recede linear forwards;
+				animation-timeline: view();
+				animation-range: exit 55% exit 100%;
+			}
+
+			#{$sections}.has-motion[data-reveal='stagger-group'] [data-reveal-item] {
+				animation: hacienda-enter linear both;
+				animation-timeline: view();
+				animation-range: entry 5% entry 85%;
+			}
+
+			// The quote reads in order: the gold rule opens from its centre, the words rise, the author follows, the lower rule closes the frame. One section timeline sets the pace.
+			#{$sections}.has-motion[data-section-kind='quote'] {
+				view-timeline: --hacienda-quote block;
+				animation: hacienda-recede linear forwards;
+				animation-timeline: view();
+				animation-range: exit 55% exit 100%;
+
+				.quote-divider-top,
+				.quote-divider-bottom {
+					animation: hacienda-rule linear both;
+					animation-timeline: --hacienda-quote;
+				}
+
+				.quote-content,
+				.quote-author-container {
+					animation: hacienda-enter linear both;
+					animation-timeline: --hacienda-quote;
+				}
+
+				@each $part, $range in $quote-ranges {
+					.#{$part} {
+						animation-range: $range;
+					}
+				}
+			}
+
+			// The four figures arrive left to right on the band's own timeline, so they land as one row instead of all at once.
+			#{$sections}.has-motion[data-section-kind='countdown'] {
+				view-timeline: --hacienda-countdown block;
+
+				[data-reveal-item].countdown__segment {
+					animation-timeline: --hacienda-countdown;
+				}
+
+				@for $i from 1 through 4 {
+					[data-reveal-item].countdown__segment:nth-child(#{$i}) {
+						animation-range: entry #{20% + ($i - 1) * 8%} cover #{28% + ($i - 1) * 4%};
+					}
+				}
+			}
+
+			#{$sections}.has-motion[data-reveal='media-scale'] .invitation-interlude__media {
+				animation: hacienda-media linear both;
+				animation-timeline: view();
+				animation-range: entry 0% cover 40%;
+			}
+		}
+	}
+
+	@include motion.reduced-motion {
+		#{$sections} {
+			&,
+			[data-reveal-item],
+			.invitation-interlude__media,
+			.invitation-interlude__image,
+			:is(
+				.quote-divider-top,
+				.quote-content,
+				.quote-author-container,
+				.quote-divider-bottom
+			) {
+				/* stylelint-disable-next-line declaration-no-important */
+				animation: none !important;
+				opacity: 100%;
+				translate: none;
+				scale: none;
+			}
+		}
+	}
+
+	@keyframes hacienda-enter {
+		from {
+			opacity: 0%;
+			translate: 0 10px;
+		}
+	}
+
+	@keyframes hacienda-recede {
+		to {
+			opacity: 85%;
+			translate: 0 -4px;
+		}
+	}
+
+	@keyframes hacienda-rule {
+		from {
+			opacity: 0%;
+			scale: 0.4 1;
+		}
+	}
+
+	@keyframes hacienda-media {
+		from {
+			clip-path: inset(6%);
+			scale: 1.04;
+		}
+	}
+
+	@keyframes hacienda-interlude-drift {
+		from {
+			scale: 1.14;
+			translate: 0 -3%;
+		}
+
+		to {
+			scale: 1.04;
+			translate: 0 3%;
+		}
+	}
+}
+
+.event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda
+	.envelope-wrapper[data-variant='night-envelope'] {
+	@include scenes.night-envelope-letter;
+}
+
+.event--demo-cumple-luxury-hacienda.event-theme-wrapper.theme-preset--luxury-hacienda {
+	@include scenes.arch-cover-arrival;
+}
