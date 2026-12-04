@@ -211,6 +211,10 @@ Only the description is overridden, and it names the couple instead of the neutr
 section has no dates: it stays visible until a managed update removes it after the retention end on
 2027-01-06.
 
+Owner decision (2026-12-03): keep the section although its memories space has already expired; do
+not remove it for that reason, even if the release plan warns about the retention end. The expired
+QR page promotes Celebra-me instead.
+
 Interludes remain in live `interludes[]` (jewelry-box demo pattern), not duplicated inside
 `sectionOrder`. Exact `afterSection` anchors are Agent Recommendations / art direction, not an
 accepted owner placement decision.

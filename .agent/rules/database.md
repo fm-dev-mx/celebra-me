@@ -176,6 +176,8 @@ invent a healthy state, or acquire mutation authority.
   them. Report that the path is blocked.
 - Asked to use Supabase MCP `apply_migration` or mutating `execute_sql` against Production? Do not.
   Read-only Production MCP (`list_migrations`, SELECT) is allowed.
+  Claude Code denies the Supabase connector in this repo (`.claude/settings.json`); this
+  read-only allowance applies to hosts that still load it.
 - Unsure whether a command could touch production or destroy persistent local? Run the guard check:
   `tsx scripts/db/db-guard.ts check --target <target> --operation "<op>"`. Fail closed and ask for a
   narrower, explicit operation.

@@ -646,3 +646,128 @@
 		font-size: 1.1rem;
 	}
 }
+
+/*
+ * The promo is Celebra-me's own card, not part of the event theme: fixed ivory ground and brown ink
+ * keep text contrast and the light-ground logo tone valid on every preset, dark ones included.
+ */
+.memories-promo {
+	--promo-ink: rgb(59 42 30);
+	--promo-ground: rgb(251 246 236);
+
+	margin-top: 1.25rem;
+	padding: 1.1rem 1rem 1.4rem;
+	border-radius: 1.1rem;
+	background: var(--promo-ground);
+	color: var(--promo-ink);
+	text-align: center;
+
+	h2 {
+		margin: 0 0 0.5rem;
+		color: var(--promo-ink);
+		font-size: 1.6rem;
+		line-height: 1.15;
+		text-wrap: balance;
+	}
+
+	p {
+		margin: 0;
+		color: var(--promo-ink);
+	}
+}
+
+.memories-promo__rule {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding-bottom: 0.75rem;
+
+	&::before,
+	&::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: rgb(59 42 30 / 20%);
+	}
+}
+
+.memories-promo__fan {
+	display: flex;
+	justify-content: center;
+	padding: 1.4rem 0 1.1rem;
+
+	img {
+		width: 6.5rem;
+		height: 9.1rem;
+		object-fit: cover;
+		border: 4px solid rgb(255 255 255);
+		border-radius: 0.6rem;
+		box-shadow: 0 0.5rem 1.1rem rgb(59 42 30 / 18%);
+
+		&:first-child {
+			margin-right: -0.6rem;
+			transform: translateY(0.5rem) rotate(-7deg);
+		}
+
+		&:nth-child(2) {
+			position: relative;
+			z-index: 1;
+		}
+
+		&:last-child {
+			margin-left: -0.6rem;
+			transform: translateY(0.5rem) rotate(7deg);
+		}
+	}
+}
+
+.memories-promo__button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 3rem;
+	margin-top: 0.65rem;
+	padding: 0.5rem 1rem;
+	border: 1.5px solid currentcolor;
+	border-radius: 999px;
+	color: var(--promo-ink);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.memories-promo__button--primary {
+	border-color: var(--promo-ink);
+	background: var(--promo-ink);
+	color: var(--promo-ground);
+}
+
+.memories-promo__link {
+	color: var(--promo-ink);
+	display: inline-block;
+	margin-top: 0.9rem;
+}
+
+.memories-promo__qr {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	margin-top: 1.4rem;
+	padding: 0.9rem;
+	border: 1px solid rgb(59 42 30 / 20%);
+	border-radius: 1rem;
+	text-align: left;
+
+	img {
+		flex: none;
+		border-radius: 0.5rem;
+	}
+
+	strong {
+		display: block;
+	}
+}
+
+.memories-promo__logo {
+	display: block;
+	margin: 1.4rem auto 0;
+}

@@ -22,6 +22,7 @@ const RETIRED_PROVIDER_ALLOWLIST = new Set([
 	'supabase/migration-rollout-registry.json',
 	// Guards and their tests: they name the providers to reject them.
 	'.agent/permissions/policy.json',
+	'.claude/settings.json',
 	'.agent/rules/permissions.md',
 	'scripts/validate-retired-provider-references.mjs',
 	'scripts/validate-structure.mjs',
