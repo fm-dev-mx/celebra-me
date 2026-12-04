@@ -199,8 +199,7 @@ shape from the column; database default is `'{}'::jsonb`).
   - **Store and bucket:** Supabase Storage, public bucket `invitation-assets`
   - **Reader (file):** `src/lib/intake/storage.ts`, `src/lib/intake/services/asset-delivery.ts`,
     `src/lib/invitation-data/service.ts`; `scripts/invitation/verify-published-images.ts`,
-    `scripts/provision/apply-local-invitation.ts`, `scripts/provision/invitation-import-engine.ts`,
-    `scripts/provision/legacy-storage-audit.ts`
+    `scripts/provision/apply-local-invitation.ts`, `scripts/provision/invitation-import-engine.ts`
   - **Assumed shape:** Every non-deleted `invitation_assets` row with provider Supabase has an
     object at `<bucket>/<storage_path>`; the code builds `/storage/v1/object/public/<bucket>/<path>`
     and never checks the object exists. A row without its object is a broken image on a published

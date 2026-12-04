@@ -4,7 +4,7 @@ import { CANONICAL_MEMORIES_SHARE_SECRET } from './scripts/playwright/canonical-
 import { resolvePlaywrightRuntimeEnvironment } from './scripts/playwright/preview-environment';
 
 // Intentionally does not load `.env.e2e.local`. That file is for Preview harness configs
-// (`playwright.preview*.config.ts`). Loading it here would redirect `pnpm test:e2e:ci` /
+// (`playwright.preview.config.ts`). Loading it here would redirect `pnpm test:e2e:ci` /
 // `pnpm run ci` at a protected Preview URL whenever the local Preview env file exists.
 const defaultWebServerCommand = [
 	JSON.stringify(process.execPath),

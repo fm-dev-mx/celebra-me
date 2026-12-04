@@ -175,7 +175,7 @@ jobs:
                   node scripts/validate-commits.mjs "$VALIDATION_BASE_SHA" "$VALIDATION_HEAD_SHA"
 
             - name: Documentation link integrity
-              run: pnpm ops check-links
+              run: node scripts/check-links.mjs
 
             - name: Markdown table readability
               run: pnpm validate:markdown-tables

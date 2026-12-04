@@ -361,11 +361,11 @@ evidence never certifies a different final commit.
 
 #### Documentation audit limits
 
-`pnpm ops check-links` checks relative inline link targets in changed Markdown. `--all` scans
-`AGENTS.md`, `README.md`, `CHANGELOG.md`, `.agent/` and `docs/`, including historical archives.
-Neither mode validates external URLs or section anchors; `--all` is not a complete inventory of
-every versioned document. Historical missing paths are dated evidence, not automatically active
-procedure failures.
+`node scripts/check-links.mjs` checks relative inline link targets in changed Markdown. `--all`
+scans `AGENTS.md`, `README.md`, `CHANGELOG.md`, `.agent/` and `docs/`, including historical
+archives. Neither mode validates external URLs or section anchors; `--all` is not a complete
+inventory of every versioned document. Historical missing paths are dated evidence, not
+automatically active procedure failures.
 
 A passing link or table check does not establish semantic alignment. Compare procedures with
 `package.json`, hook/workflow code and effective remote configuration; report uncovered documents
