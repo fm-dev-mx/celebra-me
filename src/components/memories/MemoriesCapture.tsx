@@ -41,6 +41,17 @@ import MemoriesUploadProgress, {
 } from '@/components/memories/MemoriesUploadProgress';
 import MemoriesGuestMemories from '@/components/memories/MemoriesGuestMemories';
 import MemoriesRecoveryCodeCard from '@/components/memories/MemoriesRecoveryCodeCard';
+import { MemoriesMedalIcon } from '@/components/memories/MemoriesChallenges';
+import {
+	describeMemoriesChallengeProgress,
+	type MemoriesChallenge,
+	type MemoriesChallengeMedal,
+} from '@/lib/memories/challenges';
+import { memoriesChallengesCopy as challengesCopy } from '@/lib/memories/copy';
+import {
+	loadMemoriesChallengeProgress,
+	saveMemoriesChallengeProgress,
+} from '@/lib/memories/client/challenge-store';
 
 type CatalogItem = MemoriesMediaPublicItem;
 
@@ -52,7 +63,34 @@ type MemoriesCaptureProps = {
 	putFile?: MemoriesPutTransport;
 	/** Server-side reading at page load; the guest listing keeps it fresh. */
 	eventFull?: boolean;
+	/** The event's photo challenges; progress stays on the guest's phone. */
+	challenges?: readonly MemoriesChallenge[];
 };
+
+const NO_CHALLENGES: readonly MemoriesChallenge[] = [];
+
+type ChallengeNote = { done: number; total: number; earned: MemoriesChallengeMedal | null };
+
+/** Progress line for «¡Gracias!»: a new medal is celebrated once, then the next goal. */
+function ChallengeSummary({ note }: { note: ChallengeNote }) {
+	const progress = describeMemoriesChallengeProgress(note.done, note.total);
+	return (
+		<div className="memories-challenges-summary">
+			{note.earned ? (
+				<p className="memories-challenges-summary__medal">
+					<MemoriesMedalIcon medal={note.earned} earned size={40} />
+					<strong>{challengesCopy.celebrate(note.earned.label)}</strong>
+				</p>
+			) : null}
+			<p>
+				{challengesCopy.summary(progress.done, progress.total)}
+				{progress.next
+					? ` ${challengesCopy.summaryNext(progress.next.goal - progress.done, progress.next.label)}`
+					: null}
+			</p>
+		</div>
+	);
+}
 
 const ACCEPT = Object.keys(MEMORIES_ALLOWED_MIME_TYPES).join(',');
 
@@ -333,7 +371,9 @@ function BatchSummary({
 	onUploadMore,
 	onRetryAll,
 	retryableCount,
+	challengeNote,
 }: {
+	challengeNote: ChallengeNote | null;
 	entries: readonly MemoriesQueueEntry[];
 	displayName: string;
 	recoveryCode: string | null;
@@ -378,6 +418,7 @@ function BatchSummary({
 					{copy.noneSaved}
 				</h2>
 			)}
+			{saved > 0 && challengeNote ? <ChallengeSummary note={challengeNote} /> : null}
 			{saved > 0 && failed > 0 ? <p>{copy.failedCount(failed)}</p> : null}
 			{saved > 0 && onRetryAll ? (
 				<button
@@ -460,6 +501,7 @@ export default function MemoriesCapture({
 	optimizeImage,
 	putFile,
 	eventFull: initialEventFull = false,
+	challenges = NO_CHALLENGES,
 }: MemoriesCaptureProps) {
 	const inputId = useId();
 	const api = useMemo(() => createMemoriesGuestApi(space.publicSlug), [space.publicSlug]);
@@ -478,6 +520,34 @@ export default function MemoriesCapture({
 		readVideoDurationSeconds,
 	});
 	const entries = snapshot.entries;
+	const [challengeDoneIds, setChallengeDoneIds] = useState<string[]>([]);
+	const [taggedChallengeIds, setTaggedChallengeIds] = useState<string[]>([]);
+	const [challengeNote, setChallengeNote] = useState<ChallengeNote | null>(null);
+	const batchTags = useRef<string[]>([]);
+	const challengeIds = useMemo(() => challenges.map((challenge) => challenge.id), [challenges]);
+
+	// Read after hydration: the server render knows nothing of this phone.
+	useEffect(() => {
+		setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
+	}, [space.publicSlug, challengeIds]);
+
+	const saveChallenges = useCallback(
+		(ids: readonly string[]) => {
+			const ordered = challengeIds.filter((id) => ids.includes(id));
+			setChallengeDoneIds(ordered);
+			saveMemoriesChallengeProgress(space.publicSlug, ordered);
+			return ordered;
+		},
+		[challengeIds, space.publicSlug],
+	);
+
+	const toggleChallenge = (id: string) => {
+		saveChallenges(
+			challengeDoneIds.includes(id)
+				? challengeDoneIds.filter((done) => done !== id)
+				: [...challengeDoneIds, id],
+		);
+	};
 
 	const loadItems = useCallback(async (): Promise<CatalogItem[]> => {
 		try {
@@ -597,6 +667,35 @@ export default function MemoriesCapture({
 		}
 	};
 
+	const batchSaved = entries.some(
+		(entry) => entry.status !== 'ready' && entry.status !== 'invalid' && isSavedEntry(entry),
+	);
+	const batchRunning = entries.some(
+		(entry) => isMemoriesQueueActive(entry) || entry.status === 'waiting',
+	);
+	// The files the guest tagged count only once the batch kept at least one of them.
+	useEffect(() => {
+		if (batchRunning || !batchSaved || challenges.length === 0) return;
+		const tags = batchTags.current;
+		batchTags.current = [];
+		const before = describeMemoriesChallengeProgress(
+			challengeDoneIds.length,
+			challenges.length,
+		);
+		const after = tags.length
+			? saveChallenges([...challengeDoneIds, ...tags])
+			: challengeDoneIds;
+		const progress = describeMemoriesChallengeProgress(after.length, challenges.length);
+		const earned = progress.medal && progress.medal !== before.medal ? progress.medal : null;
+		// A retry finishing later keeps the medal this batch already celebrated.
+		setChallengeNote((previous) => ({
+			done: progress.done,
+			total: progress.total,
+			earned: earned ?? previous?.earned ?? null,
+		}));
+		// Runs once per finished batch; the progress it reads is the one at that moment.
+	}, [batchRunning, batchSaved]);
+
 	if (space.windowState === 'before') return <BeforeOpen space={space} />;
 
 	const {
@@ -644,8 +743,20 @@ export default function MemoriesCapture({
 					quota={quota}
 					onFilesSelected={(files) => queue.add(files)}
 					onRemove={(id) => queue.remove(id)}
-					onStart={(caption) => queue.start(caption)}
-					onCancel={() => queue.cancelPending()}
+					onStart={(caption) => {
+						batchTags.current = taggedChallengeIds;
+						setTaggedChallengeIds([]);
+						queue.start(caption);
+					}}
+					onCancel={() => {
+						setTaggedChallengeIds([]);
+						queue.cancelPending();
+					}}
+					challenges={challenges}
+					challengeDoneIds={challengeDoneIds}
+					onToggleChallenge={toggleChallenge}
+					taggedChallengeIds={taggedChallengeIds}
+					onTagChallenges={setTaggedChallengeIds}
 				/>
 			) : null}
 
@@ -657,9 +768,11 @@ export default function MemoriesCapture({
 							displayName={profile.displayName}
 							recoveryCode={recoveryCode}
 							captionWarning={captionWarning}
+							challengeNote={challengeNote}
 							onUploadMore={() => {
 								queue.clearFinished();
 								setRecoveryCode(null);
+								setChallengeNote(null);
 							}}
 							retryableCount={retryable.length}
 							onRetryAll={

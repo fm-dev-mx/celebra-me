@@ -169,10 +169,40 @@ export const memoriesExpiredPromoCopy = {
 	],
 } as const;
 
+/** Challenges, medals and photo tips: progress stays on the guest's phone, no prizes. */
+export const memoriesChallengesCopy = {
+	title: 'Retos de la fiesta',
+	intro: 'Palomee cada reto que logre y gane medallas. Su avance se guarda solo en este teléfono.',
+	listLabel: 'Retos',
+	toNext: (done: number, goal: number, medal: string) =>
+		`${done} de ${goal} para su medalla de ${medal}`,
+	allDone: (total: number) => `¡${total} de ${total} retos! Tiene la medalla de Oro.`,
+	earned: (medal: string) => `Medalla de ${medal}`,
+	medalTrack: 'Medallas',
+	medalGoal: (medal: string, goal: number, earned: boolean) =>
+		`${medal}: ${goal} retos${earned ? ', ganada' : ''}`,
+	showAll: (total: number) => `Ver los ${total} retos`,
+	showLess: 'Ver menos',
+	tagTitle: '¿Estas fotos cumplen algún reto?',
+	tagHint: 'Márquelo y se palomea cuando terminen de subirse.',
+	celebrate: (medal: string) => `¡Ganó su medalla de ${medal}!`,
+	summary: (done: number, total: number) => `Lleva ${done} de ${total} retos.`,
+	summaryNext: (missing: number, medal: string) =>
+		missing === 1 ? `Le falta 1 para ${medal}.` : `Le faltan ${missing} para ${medal}.`,
+	tipsTitle: 'Tips para mejores fotos y videos',
+	tips: [
+		'Busque la luz de frente; evite el contraluz.',
+		'Toque la pantalla sobre la cara para enfocar.',
+		`Grabe el video horizontal y corto: hasta ${MEMORIES_MAX_VIDEO_DURATION_SECONDS} segundos.`,
+		'Las mejores llegan sin aviso: tome varias seguidas.',
+	],
+} as const;
+
 export const memoriesCaptureCopy = {
 	chooseFile: 'Elegir fotos y videos',
 	chooseFileTitle: 'Comparta sus recuerdos',
-	chooseFileBody: 'Puede elegir varias fotos y videos a la vez.',
+	chooseFileBody:
+		'Las espontáneas y las chistosas también cuentan. Puede elegir varias a la vez.',
 	chooseFileHint: 'De su galería o de la cámara',
 	stepsLabel: 'Pasos para compartir',
 	stepNames: ['Su nombre', 'Sus fotos', 'Listo'] as const,
