@@ -1,5 +1,6 @@
 /* src/styles/invitation/_rsvp.scss — Unified RSVP Premium Style System */
 @use '../global/mixins' as mixins;
+@use '../global/a11y' as a11y;
 
 // ------------------------------------------------------------------
 // RSVP Viewport Section
@@ -1058,23 +1059,23 @@
 // Entrance motion (native CSS). Reduced motion and visual capture settle everything instantly.
 @keyframes rsvp-rise {
 	from {
-		opacity: 0;
+		opacity: 0%;
 		transform: translateY(10px);
 	}
 
 	to {
-		opacity: 1;
+		opacity: 100%;
 		transform: translateY(0);
 	}
 }
 
 @keyframes rsvp-fade {
 	from {
-		opacity: 0;
+		opacity: 0%;
 	}
 
 	to {
-		opacity: 1;
+		opacity: 100%;
 	}
 }
 
@@ -1099,7 +1100,7 @@
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
+@include a11y.reduced-motion {
 	.rsvp__field--enter,
 	.rsvp__actions--enter,
 	.rsvp__button--enter,
