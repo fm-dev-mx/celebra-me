@@ -30,8 +30,16 @@
                 "family": "overlap",
                 "source": "quote"
             },
+            "location": {
+                "family": "folio",
+                "source": "countdown"
+            },
+            "family": {
+                "family": "folio",
+                "source": "itinerary"
+            },
             "thankYou": {
-                "family": "arch",
+                "family": "stack",
                 "source": "rsvp"
             }
         }

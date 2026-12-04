@@ -274,6 +274,12 @@ Current explicit mappings:
   (Bridge), and an itinerary → gifts dark transition (Climax). The hero fills the first viewport;
   the blend begins with the quote below the fold. Its remaining boundaries are intentionally
   neutral.
+- The editorial demo (`demo-xv-editorial`) reads as a book of chapters: the tiara print overlap
+  (quote → interlude, Bridge), a `folio` into the location (corner on the right, Bridge), a `folio`
+  into the family (`--intersection-folio-flip: -1`, corner on the left, Bridge), and the back cover
+  laid over the pinned reply as a `stack` (rsvp → thankYou, Climax). Three primary patterns, one
+  geometric treatment and eight neutral boundaries out of twelve; the folios and the stack are
+  scroll-driven and fall back to normal flow without `animation-timeline`.
 
 ## Required Proof
 
