@@ -168,21 +168,23 @@ interface SearchPanelProps {
 	desk: boolean;
 	query: string;
 	results: DoorGuest[];
+	/** The list belongs to the text in the box (debounce and fetch done). */
+	fresh: boolean;
 	onQuery: (value: string) => void;
 	onPick: (inviteId: string) => void;
 	onCamera: () => void;
 }
 
 /** Name search: the fallback on a phone and the home screen on a computer. */
-function SearchPanel({ desk, query, results, onQuery, onPick, onCamera }: SearchPanelProps) {
+function SearchPanel({ desk, query, results, fresh, onQuery, onPick, onCamera }: SearchPanelProps) {
 	return (
 		<form
 			className={`door-search${desk ? ' door-search--desk' : ''}`}
 			role="search"
 			onSubmit={(event) => {
 				event.preventDefault();
-				// Enter on a keyboard opens the first match, like picking it.
-				if (results[0]) onPick(results[0].inviteId);
+				// Enter on a keyboard opens the first match, but never one left from an older search.
+				if (fresh && results[0]) onPick(results[0].inviteId);
 			}}
 		>
 			<div className="door-search__head">
@@ -200,12 +202,13 @@ function SearchPanel({ desk, query, results, onQuery, onPick, onCamera }: Search
 				inputMode="search"
 				autoComplete="off"
 				autoFocus
+				aria-describedby="door-search-help"
 				value={query}
 				onChange={(event) => onQuery(event.target.value)}
 				placeholder="Ej. Hernández"
 			/>
 			{query.trim().length < 2 && (
-				<p className="door-search__empty">
+				<p className="door-search__empty" id="door-search-help">
 					{desk
 						? 'Escriba dos letras o más del nombre o del apellido. Enter abre el primero de la lista.'
 						: 'Escriba dos letras o más del nombre o del apellido.'}
@@ -227,9 +230,13 @@ function SearchPanel({ desk, query, results, onQuery, onPick, onCamera }: Search
 					);
 				})}
 			</ul>
-			{query.trim().length >= 2 && results.length === 0 && (
-				<p className="door-search__empty">Sin resultados. Revise la lista impresa.</p>
-			)}
+			<p className="door-search__empty" role="status">
+				{fresh && query.trim().length >= 2
+					? results.length === 0
+						? 'Sin resultados. Revise la lista impresa.'
+						: plural(results.length, 'resultado', 'resultados')
+					: ''}
+			</p>
 		</form>
 	);
 }
@@ -243,7 +250,10 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const [guestNotice, setGuestNotice] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [query, setQuery] = useState('');
-	const [results, setResults] = useState<DoorGuest[]>([]);
+	const [results, setResults] = useState<{ query: string; guests: DoorGuest[] }>({
+		query: '',
+		guests: [],
+	});
 	const [cameraError, setCameraError] = useState(false);
 	const [cameraTry, setCameraTry] = useState(0);
 	/** Read after mount: the server cannot know, and guessing would open a webcam by mistake. */
@@ -273,6 +283,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		setGuest(null);
 		setOutcome(null);
 		setGuestNotice('');
+		// The next guest in line starts with an empty box, not the last name typed.
+		setQuery('');
 		setView(home);
 		void loadStats();
 	}, [home, loadStats]);
@@ -403,17 +415,27 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	}, [view, outcome, goHome]);
 
 	useEffect(() => {
-		if (view !== 'search' || query.trim().length < 2) {
-			setResults([]);
+		const term = query.trim();
+		if (view !== 'search' || term.length < 2) {
+			setResults({ query: term, guests: [] });
 			return;
 		}
+		// A slower answer to an older query must not replace the list of the current one.
+		let stale = false;
 		const handle = window.setTimeout(async () => {
 			const { status, body } = await getJson<unknown>(
-				`/api/puerta/search?q=${encodeURIComponent(query.trim())}`,
+				`/api/puerta/search?q=${encodeURIComponent(term)}`,
 			);
-			if (status === 200) setResults(unwrap<{ guests: DoorGuest[] }>(body)?.guests ?? []);
+			if (stale) return;
+			setResults({
+				query: term,
+				guests: status === 200 ? (unwrap<{ guests: DoorGuest[] }>(body)?.guests ?? []) : [],
+			});
 		}, 250);
-		return () => window.clearTimeout(handle);
+		return () => {
+			stale = true;
+			window.clearTimeout(handle);
+		};
 	}, [view, query]);
 
 	const checkIn = async () => {
@@ -562,7 +584,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				<SearchPanel
 					desk={desk}
 					query={query}
-					results={results}
+					results={results.guests}
+					fresh={results.query === query.trim()}
 					onQuery={setQuery}
 					onPick={(inviteId) => void openGuest(inviteId)}
 					onCamera={() => setView('scan')}
