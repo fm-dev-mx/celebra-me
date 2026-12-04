@@ -70,19 +70,9 @@ Do **not** invent informal variants (for example `Pass (info)`). Put routing con
 Every non-`Pass` finding must include **cause**, **impact**, **owner**, **remediation**, **next
 step**.
 
-- **Situation:** Missing credentials
-  - **Status:** `Needs manual action`
-- **Situation:** Correctable command/network/ref/CI/migration-file issue
-  - **Status:** `Fail`
-- **Situation:** Intentional non-critical drift needing disposition
-  - **Status:** `Needs decision`
-- **Situation:** Remote write or backup ready
-  - **Status:** `Needs authorization`
-- **Situation:** Validation deferred with no unsafe continuation
-  - **Status:** `Skipped`
-- **Situation:** Unsafe Git state, force/rebase, duplicate/malformed migration, applied-migration
-  content mutation, incompatible structural drift
-  - **Status:** `Hard blocked`
+Situation-to-status mapping (missing credentials, correctable issue, non-critical drift, remote
+write ready, deferred validation, unsafe state):
+[evidence-and-cross-mode](references/evidence-and-cross-mode.md#status-situation-mapping).
 
 **Applied migration content mutation is never an acceptable exception.** Restore the original file
 and add a corrective migration.
@@ -107,21 +97,10 @@ On every invocation, **exhaust safe automatic investigation before any user prom
    stable.
 8. When no user action is required yet, say so explicitly and continue automatic work.
 
-Helpers: `mayRequestUserInput`, `buildConsolidatedAuthorizationPlan` in
-`scripts/db/branch-lane-diagnosis.ts`. When the current Task Contract already authorizes the exact
-`laneDirection`, pass that direction as the ephemeral `alreadyAuthorizedGitDirection` input. This
-suppresses only the duplicate Git prompt; database permissions, decisions and blockers remain. Do
-not persist it. The diagnosis CLI accepts it only through
-`--authorized-git-direction <exact-direction>`; match the reported `laneDirection` after checking
-full source/target SHAs against the Task Contract.
-
-## Evidence freshness
-
-Read-only evidence is not persisted between invocations. Each invocation re-runs
-`pnpm db:branch:parity --json` and `pnpm db:branch:diagnose` against the current base/head SHAs and
-working tree; both are fast and side-effect free. Evidence gathered for other SHAs or a different
-working tree is never reused for a write. Never store secrets, PII, credential-bearing URLs, or
-database contents in any report.
+Helpers (`mayRequestUserInput`, `buildConsolidatedAuthorizationPlan`, the
+`alreadyAuthorizedGitDirection` input) and the evidence-freshness rule (re-run parity and diagnosis
+on every invocation; never reuse evidence for other SHAs; never store secrets or PII in reports):
+[evidence-and-cross-mode](references/evidence-and-cross-mode.md).
 
 ## Modes
 
@@ -293,12 +272,5 @@ Always present:
 
 ## Cross-mode flow
 
-- Habitual: task branches integrated into `develop` → (optional `release-prepare`, landed through
-  `chore/release-vX.Y.Z`) → cut `candidate/vX.Y.Z` at that `develop` SHA → parity → (auto
-  `database-parity` + diagnosis) → authorize → **promote** → back-merge pull request. `develop`
-  keeps receiving merges throughout.
-- Back-merge / recovery: parity → (auto `database-parity` if needed) → authorize → **sync** (pull
-  request from `main` into `develop` after a release; a recovery task branch only when it conflicts)
-  → later promote.
-- Release-prepare: advisory parity only; require a passing parity run before a later DB-sensitive
-  promote.
+Habitual, back-merge/recovery and release-prepare sequences:
+[evidence-and-cross-mode](references/evidence-and-cross-mode.md#cross-mode-flow).

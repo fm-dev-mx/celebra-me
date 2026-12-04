@@ -71,3 +71,8 @@ either Production phase.
 Finish only after verifying the actual merged `main` SHA, correct Production Worker/environment,
 uploaded and activated Worker version, serving alias, and correlated smoke. The merged SHA may
 differ from the reviewed develop SHA; report both. Follow shared stop/recovery rules if incomplete.
+
+## Related skills
+
+`/produccion` (dotfiles) runs the whole release from develop to Production with the owner. Use it
+for the end-to-end release; use this skill only when explicitly asked to execute the code release.

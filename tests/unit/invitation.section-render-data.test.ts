@@ -446,6 +446,7 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 			'gifts',
 			'personalized-access',
 			'rsvp',
+			'memories',
 			'thankYou',
 		]);
 	});

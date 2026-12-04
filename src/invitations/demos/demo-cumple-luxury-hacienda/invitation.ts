@@ -6,7 +6,7 @@ export default defineDemoInvitation({
 	routeSlug: 'hacienda',
 	showroom: {
 		title: 'Cumpleaños estilo Hacienda',
-		description: 'Cálida, hacienda y con carácter.',
+		description: 'Una noche de gala en hacienda, cálida y con carácter.',
 		styleTags: ['hacienda', 'cálida'],
 		views: 2,
 		visibility: 'featured',

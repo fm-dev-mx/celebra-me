@@ -73,7 +73,7 @@ describe('demo-xv-editorial composition', () => {
 			expect(targets).toContain(target);
 			expect(targets[targets.indexOf(target) - 1]).toBe(join.source);
 		}
-		expect(joins.at(-1)?.[0]).toBe('thankYou');
+		expect(joins.at(-1)?.[0]).toBe('memories');
 
 		// Moderation: at most three primary patterns, at most two geometric treatments and at
 		// least 40% neutral boundaries.

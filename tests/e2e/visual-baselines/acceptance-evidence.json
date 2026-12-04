@@ -1,33 +1,190 @@
 {
-    "referenceSha": "f3aedac2c327c06c97369d2ef72dacfdd9cb27c5",
-    "acceptedAt": "2026-12-04T15:19:11.431Z",
+    "referenceSha": "382c2ff2054ed3a61df93bf11fba976a42486126",
+    "acceptedAt": "2026-12-04T15:06:16.609Z",
     "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
-    "candidateManifestSha256": "51b78159a0840cf0f3799212801d55ee25ddfc161d549a992adbde473faea462",
-    "acceptedManifestSha256": "3811e9ea03799a1d82a5c202bc12191abba8168069533af0f61c591486e1db2c",
-    "reviewedPaths": [
-        "pages/demo-xv-demo-xv-editorial-mobile.png",
-        "pages/demo-xv-demo-xv-editorial-desktop.png"
-    ],
+    "candidateManifestSha256": "8f6504c6b2002b8c57e157585fc5fdc41b3b48ed5d8e752e4b4277a7bddfb47d",
+    "acceptedManifestSha256": "154489bf1b1f1ac8cea38d1f6d18a5e8b3d5e90faeaf8218354128be6bea13e3",
+    "reviewedPaths": ["pages/"],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
+            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
             "status": "changed",
-            "sha256": "4616993c026ff26e5cd103ba5bd7556a0f5f76e67e1e03da4d03237a92c66f20",
-            "previousSha256": "3462429c0aa37269200ad415d2eee7f8f7c470ae2a81151bb3315f4451db65c8",
-            "differentPixels": 23202,
-            "pixelRatio": 0.004086852214900577,
-            "heightDelta": 1
+            "sha256": "3958c9da56cfde2bf613bbd89e73ebd0eb0518b5aa73ffd40835464d02bcefd8",
+            "previousSha256": "2fd4f45c1c097e3842ad9a26621ba2cfdf97579b976df733c7a2f0f93861e5f6",
+            "differentPixels": 2604424,
+            "pixelRatio": 0.13918945496211926,
+            "heightDelta": 947
+        },
+        {
+            "file": "pages/demo-boda-demo-brisa-desktop.png",
+            "status": "changed",
+            "sha256": "b10b90da13ae8a9b5aedd6d14465f901052b108b256e54110d32aaba8135d553",
+            "previousSha256": "0db031f9f3d9f25426591609e717a1de62d7fe8ae57d2e4fe29848238e6be38b",
+            "differentPixels": 2782309,
+            "pixelRatio": 0.1289911895171759,
+            "heightDelta": 947
         },
         {
             "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
             "status": "changed",
-            "sha256": "16600291f2988c7007ddec0ee7f6ba621619a9c4ce7d1ff121c36df6b9cdce30",
+            "sha256": "1c4a18c0893f723ee68348429f58220846b45b288ce82deedc2d97d908eb607a",
             "previousSha256": "e14a3556afea99c0b3abaf1f71088f9dd1a9e9592ce1fb0e0d4c4e0b59d84077",
-            "differentPixels": 85912,
-            "pixelRatio": 0.0038538279898657135,
-            "heightDelta": 1
+            "differentPixels": 2386566,
+            "pixelRatio": 0.10705623021768619,
+            "heightDelta": 947
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
+            "status": "changed",
+            "sha256": "ed797f75da385d9a10853bd807ee9608f5a16f415c475c2ef4e33c6aff98c2d6",
+            "previousSha256": "ced676bb13f19d7182d34f9dfd439229f95a4dfe8ab645b8883eefdd0fd482a5",
+            "differentPixels": 1665986,
+            "pixelRatio": 0.09005485500289735,
+            "heightDelta": 947
+        },
+        {
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
+            "status": "changed",
+            "sha256": "c068ae6112752f9ab55911e9580cf678ce0bafff7fe402d19f85163426571062",
+            "previousSha256": "5101ab42ebc020c548e866705e35ccbe00d5d3d26c7e7d17738f2a209f78466d",
+            "differentPixels": 1812840,
+            "pixelRatio": 0.08645218147690335,
+            "heightDelta": 947
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
+            "status": "changed",
+            "sha256": "5f5ad96d8775dd23074508171193df69c84b4919aac5068511c76c70644e2b88",
+            "previousSha256": "7490c3e3051273fe489b6760030e6b982c2f9616c36a215f74ce509875a13489",
+            "heightDelta": 946
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "status": "changed",
+            "sha256": "9015c5b95d4be674ef15036e931577ad2df8a7c5c6a08675a5741d47781327cd",
+            "previousSha256": "2c6cb194775a98942a0cb0a9c3b38396a09843514daca0f6fe6cacf1ce276634",
+            "differentPixels": 2652064,
+            "pixelRatio": 0.1318993848822682,
+            "heightDelta": 924
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+            "status": "changed",
+            "sha256": "1becb780e764a18573767c2e4f53978f984c1f2ca60559e3fe382542bbcdcde1",
+            "previousSha256": "c4d60dacc477b7294fc71125ae5315675e02aab74caf751bb445f43baac27ca1",
+            "differentPixels": 2062103,
+            "pixelRatio": 0.103912341065396,
+            "heightDelta": 924
+        },
+        {
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+            "status": "changed",
+            "sha256": "d416f4dfc3496185ba6e21a4f7fcdfe4b68047da2dc2a9f3a090ec0e31c7c6a8",
+            "previousSha256": "9d5ee908e208cff0da441e726008b1ed9dba91edb922e77143b6f3ca9259ce32",
+            "differentPixels": 1401265,
+            "pixelRatio": 0.07142023445463812,
+            "heightDelta": 924
+        },
+        {
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "status": "changed",
+            "sha256": "45b93bafbaaf02eb3079a39fca1e676e59bc7014db3dd939094d7b4dd436d2c7",
+            "previousSha256": "98a4654a5fa181570dae1cff8e507a3e7b81daf12a0eacccf04a651025d7f1ef",
+            "differentPixels": 1217914,
+            "pixelRatio": 0.05869759255403644,
+            "heightDelta": 924
+        },
+        {
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
+            "status": "changed",
+            "sha256": "7d71a4fe895bf8fe783542f98f95665700bbec38104ca159692d72d9f8ad5f7f",
+            "previousSha256": "d2893bd7dcf55ac06134c26b74bfe01c3f598e6803835c0185c30c70c408e614",
+            "differentPixels": 579386,
+            "pixelRatio": 0.13523942905827294,
+            "heightDelta": 802
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
+            "status": "changed",
+            "sha256": "7d363c057ba6a30589196c73289ee1051b62a8669bd6862d20f355a78bd8f40a",
+            "previousSha256": "3462429c0aa37269200ad415d2eee7f8f7c470ae2a81151bb3315f4451db65c8",
+            "differentPixels": 672211,
+            "pixelRatio": 0.11840475020388463,
+            "heightDelta": 802
+        },
+        {
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
+            "status": "changed",
+            "sha256": "4711b1b16b99f6066f9367ad012a867d0776b656899e8090af9e6b6d68f051cf",
+            "previousSha256": "2d34d06a56d2a1cf3dbc64751bbf83ca250a07d7209604e7b7ca906e6c3a7621",
+            "differentPixels": 613766,
+            "pixelRatio": 0.10821419063184862,
+            "heightDelta": 802
+        },
+        {
+            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
+            "status": "changed",
+            "sha256": "7e1025682fc322c8cbb3e716a16d6e5cbb43e7fc53dfeb2ab8e976691aa48b23",
+            "previousSha256": "3b738b18a30541a48712e4ba3aca972a81e644f9c37891c44e983c741d3dc822",
+            "differentPixels": 517230,
+            "pixelRatio": 0.10528147727480902,
+            "heightDelta": 802
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
+            "status": "changed",
+            "sha256": "6deb5e14cebb5962529a4a980065782e4a1f96e64f8d3dd10a120fa6e646247d",
+            "previousSha256": "a22cda4ab15954f3af9b749bf538b0b3e9486d05ca2e66f66d701e139d47d45c",
+            "differentPixels": 560310,
+            "pixelRatio": 0.09968030997657029,
+            "heightDelta": 802
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-lantern-garden-mobile.png",
+            "status": "changed",
+            "sha256": "7e75454de8ed071030d51be46e3fcbdebd529b8e5ebf4fd014c674df671b944a",
+            "previousSha256": "2697666cb169493ea8c825f1f126638763f69589557f4d34726a587ccc270396",
+            "differentPixels": 449453,
+            "pixelRatio": 0.0726085931038048,
+            "heightDelta": 777
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "status": "changed",
+            "sha256": "6fc5a1c1289f258d66c619f9bdef611cb7eef0b4e82ad96a3de8cd0bfde67616",
+            "previousSha256": "f46f10d0c122bc0e371e487dc91c6b1c4380be7f9faf37c014cadd5a297bc792",
+            "differentPixels": 623111,
+            "pixelRatio": 0.1245785974908782,
+            "heightDelta": 754
+        },
+        {
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+            "status": "changed",
+            "sha256": "4b88e8faef91a521de8989c7551f4ae27b281a43c6d4caa560c8dfad39f202e5",
+            "previousSha256": "db70a59c0e99ad74768b2995db1c4e591aab78132b83914ac755c9f416846e81",
+            "differentPixels": 507048,
+            "pixelRatio": 0.10402649039230892,
+            "heightDelta": 754
+        },
+        {
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "status": "changed",
+            "sha256": "5d5711aa27c578bebb23610f2e493317b4a0ece120d1bf17e6127158f748a7ba",
+            "previousSha256": "bcda515373671151399bf2f4e62eb32a2f0a1f926842c669df96740f179c4c41",
+            "differentPixels": 460605,
+            "pixelRatio": 0.09633266407328397,
+            "heightDelta": 754
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+            "status": "changed",
+            "sha256": "5dc9ff1f49f5d8f9ff5774aa5cdbe64156f285ae0d706916a7dc882f76c4cbde",
+            "previousSha256": "4e9de9b17c1e2d67ffb73ed7494c680e4d5834112b592529e302c45d196e8aee",
+            "differentPixels": 679379,
+            "pixelRatio": 0.1382866901561829,
+            "heightDelta": 753
         }
     ],
-    "renderNoise": 140,
+    "renderNoise": 137,
     "removed": []
 }
