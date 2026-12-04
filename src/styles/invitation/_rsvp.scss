@@ -1082,6 +1082,12 @@
 .rsvp__field--enter {
 	animation: rsvp-rise 0.4s ease-out both;
 	animation-delay: var(--rsvp-enter-delay, 0.1s);
+	animation-play-state: paused;
+}
+
+// The RSVP island sets `data-in-view` once the form reaches the viewport.
+[data-in-view] .rsvp__field--enter {
+	animation-play-state: running;
 }
 
 .rsvp__field--enter-first {

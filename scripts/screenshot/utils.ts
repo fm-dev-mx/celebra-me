@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Shared compatibility utilities remain one import surface for the capture adapters. */
 // =============================================================================
 // CELEBRA-ME | Screenshot Tool — Utility Functions
 // =============================================================================
@@ -780,22 +779,6 @@ export function classifyConsoleError(message: string): ConsoleErrorReport {
 			productionRisk: 'none',
 			affectsScreenshotReliability: false,
 			note: 'Dev-only React JSX development runtime helper (jsxDEV) present in the Astro/Vite dev-server bundle but not available under tsx execution. Production builds (astro build) compile JSX with the production jsxRuntime (jsx/jsxs, not jsxDEV). Zero production risk — only occurs during local screenshot runs against the dev server.',
-		};
-	}
-
-	if (
-		message.includes("Cannot read properties of null (reading 'useState')") &&
-		message.includes('framer-motion.js') &&
-		message.includes('RSVP.tsx')
-	) {
-		return {
-			message: safeMessage,
-			severity: 'warning',
-			source: 'page-script',
-			environment: 'development',
-			productionRisk: 'unlikely',
-			affectsScreenshotReliability: false,
-			note: 'Observed only during local screenshot runs against the Vite dev server while hydrating the RSVP React island with framer-motion. Production build validation passes, and the screenshot targets for these runs are still generated. Treat as a dev-server hydration quirk unless reproduced in a production bundle.',
 		};
 	}
 

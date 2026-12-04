@@ -64,10 +64,10 @@ seating; it remains unchanged for compatibility. A regression check requires ide
 document height to remain unchanged across the first PNG.
 
 Capture tooling marks the page as an audit capture (`__celebraScreenshotMode`). In that mode the app
-settles JS-driven motion that Playwright's `animations: 'disabled'` cannot reach: framer-motion
-completes animations instantly (`MotionGlobalConfig.skipAnimations`) and the editorial-cover
-collector schedules no idle cues. Styles and server markup are unchanged. Captured mid-flight, such
-motion shifted text by fractional or whole pixels between CI runs.
+settles JS-driven motion that Playwright's `animations: 'disabled'` cannot reach: the page sets
+`data-motion='off'` so the CSS-driven entrances (for example the RSVP field rise) render at rest and
+the editorial-cover collector schedules no idle cues. Styles and server markup are unchanged.
+Captured mid-flight, such motion shifted text by fractional or whole pixels between CI runs.
 
 Viewport and complete-page captures require two consecutive visually stable PNGs before baseline
 comparison. Stabilization requires identical dimensions and zero perceptually changed pixels using
