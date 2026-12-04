@@ -426,8 +426,8 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 
 // Location: a night arch with the hacienda gate drawn in depth (sky, wings, the gable with its
 // sign, the open door onto the lit patio) replaces the generic map preview. Below it the hour
-// reads large, the venue in italics, and the actions are outline pills. The scene's stars,
-// lanterns and patio light breathe slowly inside the SVG; reduced motion holds them still.
+// reads large, the venue in italics, and the actions are outline pills. The SVG is static: an
+// animated background image cannot be frozen for visual captures.
 @mixin night-arch-location($venue-gate-night) {
 	padding-block: clamp(3.5rem, 6vw, 5rem) clamp(3rem, 6vw, 4.5rem);
 	overflow: visible;

@@ -12,14 +12,9 @@
 <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6a42"/><stop offset="1" stop-color="#3b2a1b"/></linearGradient>
 <radialGradient id="vignette" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
 <style>
-.tw{animation:tw 4.8s ease-in-out infinite}.tw2{animation-delay:-1.6s}.tw3{animation-delay:-3.1s}
-@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
-.fl{animation:fl 3.4s ease-in-out infinite}.fl2{animation-delay:-1.3s}
-@keyframes fl{0%,100%{opacity:.78}40%{opacity:1}55%{opacity:.86}70%{opacity:.97}}
-.gl{animation:gl 8s ease-in-out infinite}
-@keyframes gl{0%,100%{opacity:.82}50%{opacity:1}}
-.mg{animation:gl 10s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.tw,.fl,.gl,.mg{animation:none}}
+.tw{opacity:.7}.tw2{opacity:.45}.tw3{opacity:.92}
+.fl{opacity:.92}.fl2{opacity:.86}
+.gl,.mg{opacity:.9}
 </style>
 </defs>
 <rect width="240" height="288" fill="url(#sky)"/>
