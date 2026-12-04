@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import type { MemoriesGuestQuota } from '@/lib/memories/contract/catalog';
 import { MEMORIES_MAX_CAPTION_LENGTH } from '@/lib/memories/contract/limits';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/lib/memories/copy';
 import { memoriesIssueCopy } from '@/lib/memories/client/media-prep';
 import type { MemoriesQueueEntry } from '@/lib/memories/client/upload-queue';
+import { usePreviewUrls } from '@/components/memories/use-preview-urls';
 
 type UploadPanelProps = {
 	inputId: string;
@@ -26,22 +27,6 @@ type UploadPanelProps = {
 	onStart: (caption: string) => void;
 	onCancel: () => void;
 };
-
-function usePreviewUrls(entries: readonly MemoriesQueueEntry[]): Record<string, string> {
-	const [urls, setUrls] = useState<Record<string, string>>({});
-	const key = entries.map((entry) => entry.id).join('|');
-	useEffect(() => {
-		if (typeof URL.createObjectURL !== 'function') return;
-		const next: Record<string, string> = {};
-		for (const entry of entries) next[entry.id] = URL.createObjectURL(entry.file);
-		setUrls(next);
-		return () => {
-			for (const url of Object.values(next)) URL.revokeObjectURL(url);
-		};
-		// Object URLs follow the set of picked files, not each status change.
-	}, [key]);
-	return urls;
-}
 
 function isVideoFile(file: File): boolean {
 	return isMemoriesVideoMime(resolveMemoriesFileMimeType(file) ?? file.type);
@@ -114,8 +99,8 @@ function FilePicker({
 				}
 			>
 				<svg
-					width="22"
-					height="22"
+					width={variant === 'zone' ? 34 : 22}
+					height={variant === 'zone' ? 34 : 22}
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
@@ -132,7 +117,14 @@ function FilePicker({
 						<path d="M12 5v14M5 12h14" />
 					)}
 				</svg>
-				{label}
+				{variant === 'zone' ? (
+					<>
+						<span className="memories-guest-picker__label">{label}</span>
+						<span className="memories-guest-picker__hint">{copy.chooseFileHint}</span>
+					</>
+				) : (
+					label
+				)}
 			</label>
 		</>
 	);
@@ -171,7 +163,9 @@ export default function MemoriesUploadPanel({
 					onFilesSelected={onFilesSelected}
 					variant="zone"
 				/>
-				{quota ? <QuotaMeter quota={quota} adding={0} addingVideos={0} /> : null}
+				{quota && quota.files.used > 0 ? (
+					<QuotaMeter quota={quota} adding={0} addingVideos={0} />
+				) : null}
 				<details className="status-page__details">
 					<summary>{copy.detailsLabel}</summary>
 					<p>{buildMemoriesUploadLimitsCopy(maxSessionVideos)}</p>
@@ -271,17 +265,19 @@ export default function MemoriesUploadPanel({
 			{quota ? (
 				<QuotaMeter quota={quota} adding={ready.length} addingVideos={readyVideos} />
 			) : null}
-			<button
-				type="button"
-				className="status-page__btn"
-				disabled={ready.length === 0}
-				onClick={() => onStart(caption)}
-			>
-				{copy.confirmUploadCount(ready.length)}
-			</button>
-			<button type="button" className="status-page__text-button" onClick={onCancel}>
-				{copy.cancelSelection}
-			</button>
+			<div className="memories-guest-review__bar">
+				<button
+					type="button"
+					className="status-page__btn"
+					disabled={ready.length === 0}
+					onClick={() => onStart(caption)}
+				>
+					{copy.confirmUploadCount(ready.length)}
+				</button>
+				<button type="button" className="status-page__text-button" onClick={onCancel}>
+					{copy.cancelSelection}
+				</button>
+			</div>
 		</section>
 	);
 }

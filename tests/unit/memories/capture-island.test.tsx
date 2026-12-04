@@ -236,6 +236,86 @@ describe('MemoriesCapture island', () => {
 		expect(screen.getByText(copy.thanks(PROFILE.displayName))).toBeInTheDocument();
 	});
 
+	it('leads a fresh visitor through three steps, moving focus to each new one', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(null);
+		guestApi.createSession.mockResolvedValue({ profile: PROFILE, recoveryCode: null });
+		guestApi.reserve.mockResolvedValue(buildReservation());
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+		const [nameStep, photosStep, doneStep] = copy.stepNames;
+
+		renderCapture();
+		expect(screen.getByText(copy.stepCurrent(1, 3, nameStep))).toBeInTheDocument();
+
+		await user.type(screen.getByLabelText(copy.displayNameLabel), PROFILE.displayName);
+		await user.click(screen.getByRole('button', { name: copy.continueLabel }));
+		expect(await screen.findByText(copy.stepCurrent(2, 3, photosStep))).toHaveFocus();
+
+		await pickFiles(user, pngFile());
+		await uploadPicked(user);
+
+		const thanks = await screen.findByRole('heading', {
+			name: copy.thanks(PROFILE.displayName),
+		});
+		expect(thanks).toHaveFocus();
+		expect(screen.getByText(copy.stepCurrent(3, 3, doneStep))).toBeInTheDocument();
+		// Once every file is saved the summary says so; the per-file rows step aside.
+		expect(screen.queryByText(copy.statusDone)).not.toBeInTheDocument();
+	});
+
+	it('puts a returning guest on the photos step without taking the focus', async () => {
+		guestApi.getSession.mockResolvedValue(PROFILE);
+
+		renderCapture();
+
+		expect(
+			await screen.findByText(copy.stepCurrent(2, 3, copy.stepNames[1])),
+		).not.toHaveFocus();
+		expect(document.body).toHaveFocus();
+	});
+
+	it('offers a single retry when part of the batch was saved', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(PROFILE);
+		guestApi.reserve
+			.mockResolvedValueOnce(buildReservation())
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'));
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await screen.findByText(PROFILE.displayName);
+		await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+		await uploadPicked(user);
+
+		expect(await screen.findByText(copy.failedCount(1))).toBeInTheDocument();
+		expect(screen.getAllByRole('button', { name: copy.retryAll(1) })).toHaveLength(1);
+	});
+
+	it('retries every failed file of the batch from one button', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(PROFILE);
+		guestApi.reserve
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'))
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'))
+			.mockResolvedValue(buildReservation());
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await screen.findByText(PROFILE.displayName);
+		await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+		await uploadPicked(user);
+
+		expect(await screen.findByRole('heading', { name: copy.noneSaved })).toBeInTheDocument();
+		expect(screen.getByText(copy.stepCurrent(2, 3, copy.stepNames[1]))).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: copy.retryAll(2) }));
+
+		expect(await screen.findByText(copy.successCount(2))).toBeInTheDocument();
+		expect(guestApi.reserve).toHaveBeenCalledTimes(4);
+	});
+
 	it('reserves, PUTs the file to the signed upload URL with the required headers, then completes', async () => {
 		const user = userEvent.setup();
 		const reservation = buildReservation();
