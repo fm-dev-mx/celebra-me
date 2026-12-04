@@ -164,6 +164,8 @@ $quote-ranges: (
 		}
 	}
 
+	@include sections.night-plate-floating-controls;
+
 	.invitation-hero[data-variant='night-arch'] {
 		@include sections.hero-letter-room;
 	}
@@ -191,6 +193,7 @@ $quote-ranges: (
 
 	.family {
 		@include sections.bleed-family;
+		@include sections.brass-rule-family;
 	}
 
 	.event-location:not(.event-location--dress-code) {

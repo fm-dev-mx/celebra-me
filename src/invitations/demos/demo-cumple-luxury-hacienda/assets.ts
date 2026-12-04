@@ -9,6 +9,12 @@ import gallery03 from './assets/gallery-03.webp';
 import gallery04 from './assets/gallery-04.webp';
 import gallery05 from './assets/gallery-05.webp';
 import gallery06 from './assets/gallery-06.webp';
+import dressCodeReference from './assets/inspiracion-pareja.webp';
+import dressCodeGallery01 from './assets/inspiracion-caballero.webp';
+import dressCodeGallery02 from './assets/inspiracion-dama-chocolate.webp';
+import dressCodeGallery03 from './assets/inspiracion-dama-oro.webp';
+import dressCodeGallery04 from './assets/inspiracion-senora.webp';
+import dressCodeGallery05 from './assets/inspiracion-detalle.webp';
 
 export const assets = {
 	hero,
@@ -19,5 +25,11 @@ export const assets = {
 	interlude02: jardin,
 	signature,
 	family,
+	dressCodeReference,
+	dressCodeGallery01,
+	dressCodeGallery02,
+	dressCodeGallery03,
+	dressCodeGallery04,
+	dressCodeGallery05,
 	gallery: [gallery01, gallery02, gallery03, gallery04, gallery05, gallery06],
 };

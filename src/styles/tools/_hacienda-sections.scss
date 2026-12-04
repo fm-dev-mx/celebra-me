@@ -4,6 +4,8 @@
 // Artwork comes in as url() arguments, so each file resolves next to the invitation that owns it.
 // ==========================================================================
 
+@use '../global/a11y';
+
 // The hero letter starts at the top on phones; short phones drop the scroll cue. «60 años» is a gold wax seal pressed on the arch's lower shoulder.
 @mixin hero-letter-room {
 	@media (width < 62rem) {
@@ -293,6 +295,135 @@
 	}
 }
 
+// Family accents: the groups alternate flush left and flush right, each hung on a brass rule
+// on its own side (partner and parents left, children right). Group titles are brass Cinzel led
+// by a gold diamond, names night ink, roles brass. The portrait rests on a straight gold sill;
+// on desktop it sits in a night mount with a gold fillet instead of the cantera mat.
+$family-brass-ink: rgb(138 98 44);
+$family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
+
+@mixin family-diamond {
+	content: '';
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	background: var(--hacienda-gold);
+	vertical-align: 0.12em;
+	rotate: 45deg;
+}
+
+@mixin brass-rule-family {
+	.family__group-title {
+		font-family: var(--font-label);
+		font-size: 0.68rem;
+		font-weight: 600;
+		color: $family-brass-ink;
+		letter-spacing: 0.2em;
+
+		&::before {
+			@include family-diamond;
+
+			margin-right: 0.55rem;
+		}
+	}
+
+	.family__member-name {
+		justify-content: flex-start;
+		color: var(--hacienda-night);
+	}
+
+	.family__member-role {
+		color: $family-brass-ink;
+	}
+
+	.family__media-frame {
+		border-bottom: 3px solid var(--hacienda-gold);
+	}
+
+	.family__groups {
+		row-gap: 1.1rem;
+	}
+
+	.family__group {
+		width: auto;
+		padding: 0.35rem 0 0.35rem 1rem;
+		text-align: left;
+		border-left: 3px solid;
+		border-image: $family-brass-rule 1;
+	}
+
+	.family__group--parents {
+		margin-inline: 0;
+	}
+
+	.family__group + .family__group::before {
+		display: none;
+	}
+
+	.family__member {
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.family__group--children {
+		padding: 0.35rem 1rem 0.35rem 0;
+		text-align: right;
+		border-right: 3px solid;
+		border-left: 0;
+		border-image: $family-brass-rule 1;
+
+		.family__group-title::before {
+			display: none;
+		}
+
+		.family__group-title::after {
+			@include family-diamond;
+
+			margin-left: 0.55rem;
+		}
+
+		.family__member {
+			align-items: flex-end;
+			text-align: right;
+		}
+
+		.family__member-name {
+			justify-content: flex-end;
+		}
+	}
+
+	@media (width < 1024px) {
+		.family__groups {
+			padding-inline: 1.25rem;
+		}
+	}
+
+	@media (width >= 1024px) {
+		.family__panel {
+			background: none;
+			border: 0;
+			box-shadow: none;
+		}
+
+		.family__media-frame {
+			padding: 10px;
+			background: var(--hacienda-night);
+			border: 1px solid var(--hacienda-gold);
+			border-bottom-width: 3px;
+			box-shadow: 0 24px 48px rgb(0 0 0 / 28%);
+
+			&::before,
+			&::after {
+				display: none;
+			}
+		}
+
+		.family__groups {
+			gap: 2rem 2.5rem;
+		}
+	}
+}
+
 // Location: a night arch with the hacienda gate drawn in depth (sky, wings, the gable with its
 // sign, the open door onto the lit patio) replaces the generic map preview. Below it the hour
 // reads large, the venue in italics, and the actions are outline pills. The scene's stars,
@@ -497,7 +628,8 @@
 // Dress code: its own section, a night tag hung from a gold thread (tilted slightly from the
 // thread). Inside: the attire drawing (dark suit, wine gown, a bougainvillea sprig), the style
 // in large italics, one explanatory line, the hacienda palette (earth, wine, gold, night), and
-// «solo adultos» as a small note under a rule.
+// «solo adultos» as a small note under a rule. «Ver inspiración» is a brass plate that opens the
+// attire photos in a night window with a double gold frame.
 @mixin hanging-tag-dress-code($dress-code-attire) {
 	--location-enclosure-lead-title-color: var(--hacienda-gold);
 	--location-enclosure-lead-title-caps: normal;
@@ -643,6 +775,77 @@
 			font-weight: 400;
 			line-height: 1.05;
 		}
+	}
+
+	// «Ver inspiración»: a square brass plate with night lettering and a gold rule around it.
+	.event-location__indications-container[data-indications-layout='enclosure']
+		.event-location__reference-trigger {
+		min-height: 2.75rem;
+		margin-top: 1.25rem;
+		padding: 0.7rem 1.6rem;
+		border: 1px solid rgb(232 207 148);
+		border-radius: 0;
+		outline: 1px solid var(--hacienda-gold);
+		outline-offset: 3px;
+		color: var(--hacienda-night);
+		font-family: var(--font-label);
+		font-size: 0.68rem;
+		font-variant-caps: normal;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		background: linear-gradient(
+			180deg,
+			rgb(217 181 110),
+			var(--hacienda-gold) 55%,
+			rgb(169 130 63)
+		);
+		box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 35%);
+
+		&:focus-visible {
+			outline: 2px solid rgb(243 231 207);
+		}
+	}
+
+	// The inspiration window: night, a double gold frame, square controls.
+	.event-location__reference-dialog--gallery {
+		--location-reference-accent: var(--hacienda-gold);
+		--location-reference-rule: color-mix(in srgb, var(--hacienda-gold) 30%, transparent);
+		--location-reference-caption-accent: var(--hacienda-gold);
+		--location-reference-backdrop: rgb(18 12 6 / 82%);
+
+		padding: 1.1rem 1.1rem 1.25rem;
+		border: 1px solid var(--hacienda-gold);
+		border-radius: 0;
+		outline: 1px solid color-mix(in srgb, var(--hacienda-gold) 40%, transparent);
+		outline-offset: -7px;
+		color: rgb(243 231 207);
+		background: var(--hacienda-night);
+	}
+
+	.event-location__reference-heading {
+		color: var(--hacienda-gold);
+		font-family: var(--font-label);
+		font-size: 0.85rem;
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
+	}
+
+	.event-location__reference-dismiss,
+	.event-location__reference-step {
+		border: 1px solid var(--hacienda-gold);
+		border-radius: 0;
+		color: var(--hacienda-gold);
+
+		&,
+		&:hover {
+			background: var(--hacienda-night);
+		}
+	}
+
+	.event-location__reference-track,
+	.event-location__reference-progress-bar,
+	.event-location__reference-image {
+		border-radius: 0;
 	}
 }
 
@@ -927,7 +1130,7 @@ $plate-shade: rgb(70 50 24);
 	);
 }
 
-// Gifts are three brass plates on the cantera: chamfered corners, four rivets, an inner engraved rule and night ink. The icon sits in a night square and the store button is a night bar with gold letters. On a phone the medallion stands beside the title; from a tablet up the three plates stand in one row so the pass below can rise over their foot.
+// Gifts are brass plates on the cantera: chamfered corners, four rivets, an inner engraved rule and night ink. The icon sits in a night square and the store button is a night bar with gold letters. On a phone the medallion stands beside the title; from a tablet up the three plates stand in one row so the pass below can rise over their foot.
 @mixin brass-plate-gifts {
 	padding-block: clamp(3.5rem, 8vh, 5.5rem) clamp(4.5rem, 12vh, 7rem);
 
@@ -1073,6 +1276,12 @@ $plate-shade: rgb(70 50 24);
 		.gifts-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			align-items: stretch;
+
+			// Two plates keep the width they have in a row of three and stand centred.
+			&[data-count='2'] {
+				grid-template-columns: repeat(2, minmax(0, 23.5rem));
+				justify-content: center;
+			}
 		}
 
 		.gift-card__content-head {
@@ -1117,14 +1326,99 @@ $plate-shade: rgb(70 50 24);
 
 // The access pass as a cream plate laid on the hacienda night: no round bites or shoulders. The
 // ticket and its stub meet at V notches, the stub is night leather with gold figures and the
-// «60 años» seal is an octagonal brass plate with a night face, like the gift plates above.
+// «60 años» seal is an octagonal brass plate with a night face, like the gift plates above. The pass
+// sits a little under the column width inside a bevelled brass frame (dark line, brass band lit
+// from above, deep shadow), and a light sweeps once across the plate and the seal as it scrolls in.
 $pass-octagon: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+$pass-sheen: linear-gradient(
+		105deg,
+		transparent 40%,
+		rgb(255 250 236 / 0%) 43%,
+		rgb(255 250 236 / 78%) 50%,
+		rgb(255 250 236 / 0%) 57%,
+		transparent 60%
+	)
+	no-repeat;
 
 @mixin night-plate-pass {
+	@keyframes hacienda-pass-sheen {
+		from {
+			background-position: 130% 0;
+		}
+
+		to {
+			background-position: -30% 0;
+		}
+	}
+
 	.kp[data-keepsake-style='hacienda'] {
+		--kp-u: calc(min(94cqi, 576px) / var(--kp-w));
 		--kp-perf: rgb(226 190 122 / 70%);
 		--kp-contact: rgb(0 0 0 / 55%);
 		--kp-v-notch: calc(19 * var(--kp-u));
+
+		// Drop shadows follow the masked V notches: a dark line, then the brass band (bright on
+		// top, dark below) and a deep shadow under the plate.
+		.kp__ticket {
+			filter: drop-shadow(1px 0 0 rgb(60 38 16)) drop-shadow(-1px 0 0 rgb(60 38 16))
+				drop-shadow(0 1px 0 rgb(60 38 16)) drop-shadow(0 -1px 0 rgb(60 38 16))
+				drop-shadow(3px 0 0 rgb(196 150 78)) drop-shadow(-3px 0 0 rgb(214 172 98))
+				drop-shadow(0 3px 0 rgb(150 106 46)) drop-shadow(0 -3px 0 rgb(244 216 152))
+				drop-shadow(0 calc(22 * var(--kp-u)) calc(26 * var(--kp-u)) rgb(0 0 0 / 70%))
+				drop-shadow(0 calc(4 * var(--kp-u)) calc(6 * var(--kp-u)) rgb(0 0 0 / 55%));
+		}
+
+		// Small type darkened for contrast on the cream plate.
+		.kp__pase,
+		.kp__lab {
+			color: rgb(118 80 34);
+		}
+
+		.kp__celeb {
+			color: rgb(96 70 44);
+		}
+
+		.kp__when {
+			border-top-color: rgb(150 108 52 / 70%);
+			color: rgb(74 50 28);
+
+			i {
+				color: rgb(96 70 44);
+			}
+		}
+
+		.kp__d {
+			color: rgb(240 222 184);
+		}
+
+		.kp__main::after,
+		.kp__stamp::after {
+			position: absolute;
+			inset: 0;
+			z-index: 3;
+			background: $pass-sheen;
+			background-position: 130% 0;
+			background-size: 260% 100%;
+			content: '';
+			pointer-events: none;
+		}
+
+		.kp__stamp::after {
+			z-index: 2;
+			background-size: 300% 100%;
+			mix-blend-mode: overlay;
+		}
+
+		@include a11y.motion-safe {
+			@supports (animation-timeline: view()) {
+				.kp__main::after,
+				.kp__stamp::after {
+					animation: hacienda-pass-sheen linear both;
+					animation-timeline: view();
+					animation-range: entry 60% cover 50%;
+				}
+			}
+		}
 
 		.kp__main {
 			border-radius: 0;
@@ -1159,13 +1453,16 @@ $pass-octagon: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 7
 		}
 
 		.kp__frame {
+			border-color: rgb(150 108 52 / 90%);
 			border-radius: 0;
 		}
 
+		// The stub leather is a step lighter than the night ground, under a gold rule.
 		.kp__stub > .kp__body {
 			background:
-				repeating-linear-gradient(100deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 8px),
-				linear-gradient(170deg, rgb(58 42 28), var(--hacienda-night-deep));
+				repeating-linear-gradient(100deg, rgb(255 255 255 / 4%) 0 2px, transparent 2px 8px),
+				linear-gradient(170deg, rgb(86 62 40), rgb(48 34 22));
+			box-shadow: inset 0 calc(2 * var(--kp-u)) 0 rgb(226 190 122 / 55%);
 		}
 
 		.kp__w {
@@ -1176,19 +1473,39 @@ $pass-octagon: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 7
 			isolation: isolate;
 			border: 0;
 			border-radius: 0;
-			background: linear-gradient(160deg, rgb(244 220 162), rgb(190 146 78));
-			color: var(--hacienda-gold);
+			background: linear-gradient(
+				155deg,
+				rgb(255 240 196) 0%,
+				rgb(226 184 108) 30%,
+				rgb(156 110 50) 58%,
+				rgb(236 204 140) 78%,
+				rgb(170 124 60) 100%
+			);
+			color: rgb(240 206 140);
 			clip-path: $pass-octagon;
 			rotate: 0deg;
 
+			// The night face is sunk into the polished brass.
 			&::before {
 				z-index: -1;
 				inset: calc(6 * var(--kp-u));
 				border: 0;
 				border-radius: 0;
-				background: var(--hacienda-night-deep);
+				background: radial-gradient(
+					circle at 50% 30%,
+					rgb(46 32 22),
+					var(--hacienda-night-deep) 70%
+				);
+				box-shadow:
+					inset 0 calc(4 * var(--kp-u)) calc(6 * var(--kp-u)) rgb(0 0 0 / 75%),
+					inset 0 calc(-2 * var(--kp-u)) calc(2 * var(--kp-u)) rgb(255 230 170 / 25%);
 				clip-path: $pass-octagon;
 			}
+		}
+
+		.kp__stamp-b,
+		.kp__stamp-a {
+			text-shadow: 0 calc(-1 * var(--kp-u)) 0 rgb(0 0 0 / 60%);
 		}
 	}
 }
@@ -1505,5 +1822,124 @@ $pass-octagon: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 7
 		height: 1px;
 		background: var(--hacienda-gold);
 		pointer-events: none;
+	}
+}
+
+// The floating controls as night plates: the demo quote and the music button share the bottom row
+// as straight leather plates with a double gold hairline (as the pass stub and the gift plates).
+// Both step aside while the guest types in the reply form, and as the farewell rises with its own
+// call to action; without scroll timelines, or under reduced motion (the motion system stops every
+// animation), the music simply stays. Include it on the event root.
+@mixin night-plate-floating-controls {
+	$plate-bg: color-mix(in srgb, var(--hacienda-night-deep) 92%, transparent);
+	$plate-edge: color-mix(in srgb, var(--hacienda-gold) 60%, transparent);
+	$plate-shadow:
+		inset 0 0 0 3px var(--hacienda-night-deep),
+		inset 0 0 0 4px color-mix(in srgb, var(--hacienda-gold) 22%, transparent),
+		0 8px 22px rgb(0 0 0 / 35%);
+	$enter: 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+	@keyframes hacienda-float-leave {
+		to {
+			opacity: 0%;
+			visibility: hidden;
+			translate: 0 10px;
+		}
+	}
+
+	timeline-scope: --hacienda-farewell;
+
+	.invitation-footer {
+		view-timeline: --hacienda-farewell block;
+	}
+
+	.music-player {
+		--music-player-prompt-radius: 2px;
+		--music-player-button-bg: #{$plate-bg};
+		--music-player-button-border: 1px solid #{$plate-edge};
+		--music-player-button-shadow: #{$plate-shadow};
+
+		@supports (animation-timeline: view()) {
+			animation: hacienda-float-leave linear both;
+			animation-timeline: --hacienda-farewell;
+			animation-range: entry 10% entry 45%;
+		}
+	}
+
+	.music-player .music-player__button {
+		&,
+		&::before,
+		&::after {
+			border-radius: 2px;
+		}
+	}
+
+	.music-player .music-player__button--pulsing::before {
+		border-color: transparent;
+		animation: none;
+	}
+
+	.demo-floating-quote {
+		bottom: calc(1.5rem + 6px + env(safe-area-inset-bottom));
+		gap: 10px;
+		block-size: 44px;
+		padding: 0 14px;
+		border-color: $plate-edge;
+		border-radius: 2px;
+		background: $plate-bg;
+		box-shadow: $plate-shadow;
+		color: var(--hacienda-cream);
+		font-family: var(--font-label);
+		font-size: 0.66rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		transform: translateY(8px);
+		transition:
+			opacity $enter,
+			transform $enter,
+			visibility 0s linear 0.32s;
+
+		> [aria-hidden='true'] {
+			color: var(--hacienda-gold);
+		}
+
+		&:hover {
+			border-color: var(--hacienda-gold);
+			color: var(--hacienda-gold);
+		}
+
+		&.demo-floating-quote--visible {
+			transform: none;
+			transition:
+				opacity $enter,
+				transform $enter,
+				visibility 0s;
+		}
+
+		// On phones it shares the music button's row and still clears at once on a downward scroll.
+		@media (width <= 600px) {
+			bottom: calc(1rem + env(safe-area-inset-bottom));
+
+			&:not(.demo-floating-quote--visible) {
+				transition: none;
+			}
+		}
+
+		@include a11y.reduced-motion {
+			&,
+			&.demo-floating-quote--visible {
+				transform: none;
+			}
+		}
+	}
+
+	&:has(.rsvp__form :is(input:not([type='radio'], [type='checkbox']), textarea, select):focus) {
+		:is(.music-player, .demo-floating-quote) {
+			opacity: 0%;
+			visibility: hidden;
+			transition:
+				opacity 0.18s ease,
+				visibility 0s linear 0.18s;
+		}
 	}
 }
