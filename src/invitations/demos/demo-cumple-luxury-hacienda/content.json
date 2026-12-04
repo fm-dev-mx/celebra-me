@@ -40,8 +40,12 @@
                 "family": "overlap",
                 "source": "family"
             },
-            "personalized-access": {
+            "gallery": {
                 "family": "arch",
+                "source": "itinerary"
+            },
+            "personalized-access": {
+                "family": "stack",
                 "source": "gifts"
             },
             "thankYou": {
@@ -72,21 +76,65 @@
         "accessPolicy": {
             "visibility": "public"
         },
+        "indicationsHeading": "Para tomar en cuenta",
+        "indicationsReference": {
+            "image": "dressCodeReference",
+            "label": "Ver inspiración",
+            "alt": "Pareja de etiqueta bajo arcos coloniales al anochecer",
+            "heading": "Gala Hacienda",
+            "eyebrow": "En pareja",
+            "caption": "Tonos tierra y dorado bajo los arcos: combinen colores, no atuendos idénticos.",
+            "gallery": [
+                {
+                    "image": "dressCodeGallery01",
+                    "alt": "Caballero con traje chocolate de tres piezas y corbata champaña",
+                    "eyebrow": "Para ellos",
+                    "caption": "Traje oscuro de tres piezas; la corbata en dorado o champaña."
+                },
+                {
+                    "image": "dressCodeGallery02",
+                    "alt": "Dama con vestido largo de crepé chocolate con manga larga",
+                    "eyebrow": "Para ellas",
+                    "caption": "Vestido largo en tierra, con manga por si refresca en la hacienda."
+                },
+                {
+                    "image": "dressCodeGallery03",
+                    "alt": "Dama con vestido largo de satín champaña",
+                    "eyebrow": "Para ellas",
+                    "caption": "Satín champaña: el dorado de la noche, sin exceso."
+                },
+                {
+                    "image": "dressCodeGallery04",
+                    "alt": "Señora con blusa y pantalón palazzo de crepé chocolate",
+                    "eyebrow": "Otra idea",
+                    "caption": "Palazzo de crepé: elegante y cómodo para toda la velada."
+                },
+                {
+                    "image": "dressCodeGallery05",
+                    "alt": "Accesorios: corbata champaña, aretes de perla y crepé chocolate",
+                    "eyebrow": "Los detalles",
+                    "caption": "Un toque dorado y perlas completan el atuendo."
+                }
+            ]
+        },
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
-                "text": "Código de vestimenta: Gala Hacienda"
+                "title": "Código de vestimenta",
+                "text": "<strong>Gala Hacienda</strong>Traje oscuro o guayabera de lino; vestido largo en tierra, vino o dorado."
             },
             {
                 "iconName": "Forbidden",
-                "styleVariant": "reserved",
-                "text": "Evento solo para adultos"
+                "styleVariant": "default",
+                "text": "Celebración solo para adultos."
             }
         ],
         "variant": "standard",
         "presentationOptions": {
-            "showFlourishes": true
+            "showFlourishes": true,
+            "indicationsLayout": "enclosure",
+            "showCalendarLinks": true
         },
         "venues": [
             {
@@ -97,15 +145,14 @@
                 "date": "20 de febrero de 2027",
                 "time": "8:00 p. m.",
                 "googleMapsUrl": "https://maps.app.goo.gl/example",
-                "coordinates": {
-                    "lat": 20.8167,
-                    "lng": -102.7667
-                },
                 "type": "reception",
                 "isVisible": true
             }
         ],
-        "mapStyle": "dark"
+        "mapStyle": "dark",
+        "introHeading": "Dónde celebraremos",
+        "introEyebrow": "Tepatitlán, Jalisco",
+        "presentation": "simple"
     },
     "gallery": {
         "eyebrow": "Galería",
@@ -185,7 +232,7 @@
     "family": {
         "spouse": "María Elena Ruiz",
         "labels": {
-            "sectionTitle": "Quienes dan sentido a mi historia",
+            "sectionTitle": "Quiénes dan sentido a mi historia",
             "sectionSubtitle": "Legado y raíces",
             "sectionMessage": "Gracias por acompañarme en esta celebración y por ser parte de mi historia."
         },
@@ -251,7 +298,7 @@
                 "description": "Bajo las estrellas de la Hacienda, hasta el último brindis."
             }
         ],
-        "variant": "standard"
+        "variant": "stacked-cards"
     },
     "gifts": {
         "title": "Gesto de Cariño",
@@ -267,14 +314,9 @@
             {
                 "type": "store",
                 "title": "Mesa de regalos · Liverpool (ejemplo)",
-                "description": "Conozca la tienda de ejemplo; esta demo no tiene una mesa registrada.",
+                "description": "Estas secciones son opcionales: usted decide cuáles mostrar y las adaptamos a su gusto.",
                 "url": "https://www.liverpool.com.mx/tienda/giftregistry",
                 "logo": "LIVERPOOL"
-            },
-            {
-                "title": "Lluvia de Sobres",
-                "type": "cash",
-                "text": "Su presencia es mi mejor regalo. Si desea tener un detalle conmigo, hay un buzón para sobres en la entrada."
             }
         ],
         "variant": "standard"
@@ -312,13 +354,9 @@
             "image": "jardin",
             "afterSection": "family",
             "alt": "Legado de vida Alberto Valenzuela",
-            "height": "screen"
-        },
-        {
-            "image": "gallery02",
-            "afterSection": "itinerary",
-            "alt": "Celebración en la Hacienda",
-            "height": "screen"
+            "height": "screen",
+            "focalPoint": "50% 62%",
+            "focalPointDesktop": "50% 62%"
         }
     ]
 }

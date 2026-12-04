@@ -60,6 +60,7 @@ describe('demo-cumple-luxury-hacienda composition', () => {
 			'arch',
 			'overlap',
 			'arch',
+			'stack',
 			'arch',
 		]);
 		for (const [target, join] of joins) {
