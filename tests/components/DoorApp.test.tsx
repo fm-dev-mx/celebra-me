@@ -37,6 +37,18 @@ const fetchMock = jest.fn<Promise<Response>, [url: string, init?: RequestInit]>(
 		const name = url.split('?')[0].replace('/api/puerta/', '') as keyof typeof replies;
 		const { status, body } = replies[name];
 		if (status === 0) throw new TypeError('offline');
+		if (status === -2) {
+			// Headers arrive, then the body stalls on the way.
+			return {
+				status: 200,
+				json: () =>
+					new Promise((_resolve, reject) => {
+						_init?.signal?.addEventListener('abort', () =>
+							reject(new DOMException('aborted', 'AbortError')),
+						);
+					}),
+			} as Response;
+		}
 		if (status === -1) {
 			return new Promise<Response>((_resolve, reject) => {
 				_init?.signal?.addEventListener('abort', () =>
@@ -353,6 +365,37 @@ describe('DoorApp sad paths', () => {
 		} finally {
 			jest.useRealTimers();
 		}
+	});
+
+	it('treats a check-in reply cut off mid-body as unsure, never as «try again»', async () => {
+		replies['check-in'] = { status: -2 };
+		jest.useFakeTimers();
+		try {
+			renderApp(ID);
+			await register();
+			await act(async () => {
+				jest.advanceTimersByTime(12000);
+			});
+			expect(
+				await screen.findByText('Abra el pase otra vez antes de repetir'),
+			).toBeInTheDocument();
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('stops reopening a camera that another app keeps taking', async () => {
+		renderApp();
+		for (let attempt = 1; attempt <= 4; attempt++) {
+			await waitFor(() => expect(onTrack).toHaveBeenCalledTimes(attempt));
+			act(() => {
+				(onTrack.mock.calls[attempt - 1][1] as () => void)();
+			});
+		}
+		expect(await screen.findByText('No se pudo abrir la cámara.')).toBeInTheDocument();
+		expect(getUserMedia).toHaveBeenCalledTimes(4);
+		fireEvent.click(button('Intentar de nuevo'));
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(5));
 	});
 
 	it('marks the list offline when its read hangs', async () => {

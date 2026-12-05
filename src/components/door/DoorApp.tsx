@@ -45,6 +45,8 @@ interface Outcome {
 	reopenInviteId?: string;
 }
 
+/** Times the camera reopens on its own after its track ends, before it asks for a tap instead. */
+const CAMERA_REOPEN_LIMIT = 3;
 /** How this device receives guests: reading pass QR codes, or picking names from the list. */
 type Mode = 'scan' | 'list';
 type View = 'loading' | Mode | 'guest' | 'outcome';
@@ -109,8 +111,14 @@ async function getJson<T>(
 			...init,
 			signal: controller.signal,
 		});
-		const body = (await response.json().catch(() => null)) as T | null;
-		return { status: response.status, body };
+		try {
+			return { status: response.status, body: (await response.json()) as T };
+		} catch (error) {
+			// A page that is not JSON (a Wi-Fi sign-in page) is an answer; a body cut off on the way
+			// is not: the server may have acted, so it reads as no reply at all.
+			if (error instanceof SyntaxError) return { status: response.status, body: null };
+			return { status: 0, body: null };
+		}
 	} catch {
 		return { status: 0, body: null };
 	} finally {
@@ -437,6 +445,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const frameRef = useRef<number>(0);
 	/** The camera is released while the page is hidden (screen locked, another app in front). */
 	const [visible, setVisible] = useState(true);
+	/** Reopens since the last tap or return to the page; stops a camera another app holds. */
+	const cameraReopensRef = useRef(0);
 	/** Synchronous guard: a double tap must not send two check-ins. */
 	const inFlightRef = useRef(false);
 	/** Last code handled; ignored while it stays in front of the lens. */
@@ -524,7 +534,11 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	);
 
 	useEffect(() => {
-		const sync = () => setVisible(document.visibilityState !== 'hidden');
+		const sync = () => {
+			const shown = document.visibilityState !== 'hidden';
+			if (shown) cameraReopensRef.current = 0;
+			setVisible(shown);
+		};
 		sync();
 		document.addEventListener('visibilitychange', sync);
 		return () => document.removeEventListener('visibilitychange', sync);
@@ -572,8 +586,16 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				// Another app taking the camera ends the track without an error: open it again.
 				for (const track of stream.getTracks()) {
 					track.addEventListener('ended', () => {
-						if (!cancelled && streamRef.current === stream)
-							setCameraTry((value) => value + 1);
+						if (cancelled || streamRef.current !== stream) return;
+						// A hidden page reopens it on return; here it would only fail.
+						if (document.visibilityState === 'hidden') return;
+						if (cameraReopensRef.current >= CAMERA_REOPEN_LIMIT) {
+							stopCamera();
+							setCameraError(true);
+							return;
+						}
+						cameraReopensRef.current += 1;
+						setCameraTry((value) => value + 1);
 					});
 				}
 				video.srcObject = stream;
@@ -781,7 +803,13 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					<div className="door-scan__error">
 						<p>No se pudo abrir la cámara.</p>
 						<p>Permita la cámara en el navegador o use la lista de invitados.</p>
-						<button type="button" onClick={() => setCameraTry((value) => value + 1)}>
+						<button
+							type="button"
+							onClick={() => {
+								cameraReopensRef.current = 0;
+								setCameraTry((value) => value + 1);
+							}}
+						>
 							Intentar de nuevo
 						</button>
 					</div>
