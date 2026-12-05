@@ -1,31 +1,33 @@
 {
-    "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
-    "acceptedAt": "2026-12-02T13:47:06.485Z",
-    "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
-    "candidateManifestSha256": "eeb065dafea390ee0d673e5c740d44ce4db031873ca74c56c1847b3c1bc87780",
-    "acceptedManifestSha256": "961324fa48d9cc1a41d059e383f0ac94802b1498413b80c737c398abc9c18274",
+    "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73",
+    "acceptedAt": "2026-12-05T17:04:04.237Z",
+    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
+    "candidateManifestSha256": "9c304c6aef1d017ef8578699c0ac318ed5bc164a87b11b61ec34a5c10a21121b",
+    "acceptedManifestSha256": "bc6c9dd96d12cc2d45256582217e31f75a9c9984ac80f4d5d843bd55cf19a253",
     "reviewedPaths": [
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png"
+        "pages/invitation-xv-naomi-huerta-desktop.png",
+        "pages/invitation-xv-naomi-huerta-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "file": "pages/invitation-xv-naomi-huerta-desktop.png",
             "status": "changed",
-            "sha256": "f46f10d0c122bc0e371e487dc91c6b1c4380be7f9faf37c014cadd5a297bc792",
-            "previousSha256": "90523dfef7cfe011e37c24a65063e623ed46ebe44b3522de6250901d689be1f5",
-            "differentPixels": 6531,
-            "pixelRatio": 0.0013057429899535162
+            "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
+            "previousSha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
+            "differentPixels": 110067,
+            "pixelRatio": 0.004410329275094724,
+            "heightDelta": 947
         },
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "file": "pages/invitation-xv-naomi-huerta-mobile.png",
             "status": "changed",
-            "sha256": "2c6cb194775a98942a0cb0a9c3b38396a09843514daca0f6fe6cacf1ce276634",
-            "previousSha256": "c51ef0a6fadd082ffdc1e8581bfb2131d0f05a91a6a2ea65ffa329854ae8a500",
-            "differentPixels": 23753,
-            "pixelRatio": 0.0011813463359513635
+            "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
+            "previousSha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
+            "differentPixels": 520988,
+            "pixelRatio": 0.0861349324048402,
+            "heightDelta": 776
         }
     ],
-    "renderNoise": 150,
+    "renderNoise": 135,
     "removed": []
 }

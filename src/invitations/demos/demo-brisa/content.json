@@ -20,6 +20,7 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "composition": {
@@ -66,7 +67,7 @@
             },
             "thankYou": {
                 "family": "atmospheric-blend",
-                "source": "rsvp"
+                "source": "memories"
             }
         }
     },
@@ -306,6 +307,14 @@
                 "accountKind": "card"
             }
         ]
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-brisa",
+        "title": "Comparta sus fotos de este día",
+        "description": "Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los anfitriones y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "message": "Gracias por acompañarnos en el comienzo de esta nueva etapa y por hacer de este día un recuerdo inolvidable.",

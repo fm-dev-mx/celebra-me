@@ -122,7 +122,7 @@ static page to `prerender` is free of CPU.
 - **Bundle.** `dist/server` measured 5.8 MiB raw / 1.2 MiB gzip on 2026-10-21 (Paid limit 10 MiB
   gzip), startup under 30 ms. Large server chunks are the first thing to inspect if the limit ever
   matters. `scripts/shared/server-bundle-stubs.ts` keeps modules the server never runs out of the
-  upload (the memories ZIP library, and postcss inside `sanitize-html`); each stub throws if called.
+  upload (the memories ZIP library); each stub throws if called.
 
 ## 6. External configuration
 

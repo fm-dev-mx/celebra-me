@@ -99,3 +99,8 @@ render alone is not acceptance.
   retaining the candidate-manifest SHA-256 and diff evidence, and commit the references
   ([CSS visual parity](../../../docs/domains/theme/css-visual-parity.md)). Local and Preview
   acceptance is owned by the agent; Production is owned by the owner.
+
+## Optional page
+
+Offer the `/html-didactico` page (profile `contenido`) built from the before and after captures and
+the diff evidence. The captures and manifests stay the source.

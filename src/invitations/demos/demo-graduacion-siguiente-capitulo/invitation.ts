@@ -6,7 +6,7 @@ export default defineDemoInvitation({
 	routeSlug: 'el-siguiente-capitulo',
 	showroom: {
 		title: 'El siguiente capítulo',
-		description: 'Un portafolio de recuerdos y una historia de gratitud.',
+		description: 'Estilo editorial, como un portafolio de sus logros y recuerdos.',
 		styleTags: ['Editorial', 'Portafolio'],
 		visibility: 'featured',
 		reviewStatus: 'approved',

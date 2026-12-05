@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { InvitationViewModel } from '@/lib/adapters/types';
-import { buildInvitationStylesheetHeadLinks } from '@/lib/invitation/invitation-css-head-links';
-import { buildInvitationCssResolverInput } from '@/lib/invitation/invitation-css-input';
+import {
+	buildInvitationCssResolverInput,
+	buildInvitationStylesheetHeadLinks,
+} from '@/lib/invitation/invitation-css-head-links';
 import type { InvitationPageContext } from '@/lib/invitation/page-data';
 import {
 	buildInvitationFeatureUrlMap,

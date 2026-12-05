@@ -111,7 +111,8 @@ authorization is task scope + target environment + operation risk + existing rep
   planner (TTY target selector with Cancelar default; non-TTY requires `--target`; default read-only
   preflight). Production `--apply` on it redirects to `pnpm prod:apply -- --schema --apply`.
 - `pnpm invitation:release` covers Local/Preview/approve plus Production **dry-run**; Production
-  content apply is `pnpm prod:apply -- --slug <slug> --apply` (or `--all-ready`).
+  content apply is `pnpm prod:apply -- --slug <slug> --apply` (or `--schema --slugs <chosen>`; never
+  `--all-ready` for a release, see `docs/core/release-execution.md`).
 - `pnpm ship:preview` runs the Local → Preview schema path in one process; without `-- --apply`
   every step is a read-only preflight, and with it each write keeps its own authorization.
 - Schema status evidence classes (`migration_history_parity`, `object_audit_readiness`, Production
@@ -175,7 +176,9 @@ invent a healthy state, or acquire mutation authority.
 - Asked to run `pnpm db:push`, `pnpm db:local:reset`, or raw `supabase db push --linked`? Do not run
   them. Report that the path is blocked.
 - Asked to use Supabase MCP `apply_migration` or mutating `execute_sql` against Production? Do not.
-  Read-only Production MCP (`list_migrations`, SELECT) is allowed.
+  Read-only Production MCP (`list_migrations`, SELECT) is allowed. Claude Code denies the Supabase
+  connector in this repo (`.claude/settings.json`); this read-only allowance applies to hosts that
+  still load it.
 - Unsure whether a command could touch production or destroy persistent local? Run the guard check:
   `tsx scripts/db/db-guard.ts check --target <target> --operation "<op>"`. Fail closed and ask for a
   narrower, explicit operation.

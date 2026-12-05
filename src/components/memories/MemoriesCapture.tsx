@@ -22,7 +22,6 @@ import { createMemoriesGuestApi } from '@/lib/memories/client/api';
 import {
 	classifyTransportIssue,
 	mapRequestIssue,
-	memoriesIssueCopy,
 	type MemoriesCaptureIssue,
 } from '@/lib/memories/client/media-prep';
 import type { MemoriesPutTransport } from '@/lib/memories/client/upload-pipeline';
@@ -36,9 +35,29 @@ import {
 	downloadMemoriesCalendarFile,
 } from '@/lib/memories/client/calendar';
 import MemoriesUploadPanel from '@/components/memories/MemoriesUploadPanel';
-import MemoriesUploadProgress from '@/components/memories/MemoriesUploadProgress';
+import MemoriesUploadProgress, {
+	isMemoriesRetryableEntry,
+} from '@/components/memories/MemoriesUploadProgress';
 import MemoriesGuestMemories from '@/components/memories/MemoriesGuestMemories';
-import MemoriesRecoveryCodeCard from '@/components/memories/MemoriesRecoveryCodeCard';
+import {
+	BatchSummary,
+	GuestTabs,
+	Identity,
+	SessionIssue,
+	isSavedEntry,
+	type ChallengeNote,
+	type GuestView,
+} from '@/components/memories/MemoriesGuestScreens';
+import {
+	describeMemoriesChallengeProgress,
+	type MemoriesChallenge,
+} from '@/lib/memories/challenges';
+import {
+	canKeepMemoriesChallengeProgress,
+	loadMemoriesChallengeProgress,
+	memoriesChallengeStorageKey,
+	saveMemoriesChallengeProgress,
+} from '@/lib/memories/client/challenge-store';
 
 type CatalogItem = MemoriesMediaPublicItem;
 
@@ -50,16 +69,144 @@ type MemoriesCaptureProps = {
 	putFile?: MemoriesPutTransport;
 	/** Server-side reading at page load; the guest listing keeps it fresh. */
 	eventFull?: boolean;
+	/** The event's photo challenges; progress stays on the guest's phone. */
+	challenges?: readonly MemoriesChallenge[];
 };
+
+const NO_CHALLENGES: readonly MemoriesChallenge[] = [];
 
 const ACCEPT = Object.keys(MEMORIES_ALLOWED_MIME_TYPES).join(',');
 
-function SessionIssue({ issue }: { issue: MemoriesCaptureIssue | null }) {
-	if (!issue) return null;
+type GuestStep = 1 | 2 | 3;
+
+/** One phone screen each; the page header and footer follow it through `data-screen`. */
+type GuestScreen = 'name' | 'share' | 'review' | 'upload' | 'thanks' | 'mine';
+
+/** Which phone screen the guest is on; tabs and page chrome follow it. */
+function resolveGuestScreen({
+	signedIn,
+	panel,
+	picked,
+	view,
+	uploadsOpen,
+	running,
+}: {
+	signedIn: boolean;
+	panel: 'full' | 'upload' | 'batch' | null;
+	picked: number;
+	view: GuestView;
+	uploadsOpen: boolean;
+	running: boolean;
+}): GuestScreen {
+	if (!signedIn) return 'name';
+	if (panel === 'upload' && picked > 0) return 'review';
+	if (view === 'mine' || !uploadsOpen) return 'mine';
+	if (panel === 'batch') return running ? 'upload' : 'thanks';
+	return 'share';
+}
+
+/**
+ * What the island shows for the current queue: the step, which panel, and the
+ * batch rows still worth a line. Pure, so the render stays a plain layout.
+ */
+function describeGuestView({
+	entries,
+	signedIn,
+	uploadsOpen,
+	eventFull,
+	view,
+}: {
+	entries: readonly MemoriesQueueEntry[];
+	signedIn: boolean;
+	uploadsOpen: boolean;
+	eventFull: boolean;
+	view: GuestView;
+}) {
+	const queued = entries.filter(
+		(entry) => entry.status !== 'ready' && entry.status !== 'invalid',
+	);
+	const picked = entries.filter(
+		(entry) => entry.status === 'ready' || entry.status === 'invalid',
+	);
+	const running = queued.some(
+		(entry) => isMemoriesQueueActive(entry) || entry.status === 'waiting',
+	);
+	const batch = queued.length > 0;
+	let panel: 'full' | 'upload' | 'batch' | null = null;
+	if (signedIn && batch) panel = 'batch';
+	else if (signedIn && uploadsOpen) panel = eventFull ? 'full' : 'upload';
+	let step: GuestStep = 2;
+	if (!signedIn) step = 1;
+	else if (!running && queued.some(isSavedEntry)) step = 3;
+	const screen = resolveGuestScreen({
+		signedIn,
+		panel,
+		picked: picked.length,
+		view,
+		uploadsOpen,
+		running,
+	});
+	return {
+		queued,
+		picked,
+		running,
+		captionWarning: queued.some((entry) => entry.status === 'done' && !entry.captionSaved),
+		retryable: uploadsOpen ? queued.filter(isMemoriesRetryableEntry) : [],
+		// After the batch, rows stay only for files that need a word: failures and notes.
+		progressEntries: running ? queued : queued.filter((entry) => !isSavedEntry(entry)),
+		step,
+		showSteps: uploadsOpen && panel !== 'full',
+		panel,
+		screen,
+		// The two tabs show while the guest is between uploads.
+		tabbed: uploadsOpen && (screen === 'share' || screen === 'mine'),
+	};
+}
+
+/**
+ * Where the guest is: 1 names themself, 2 picks and uploads, 3 sees the result.
+ * Announced as one line; focus moves to it when the step changes, not on page load.
+ */
+function Steps({
+	step,
+	skipNextFocus,
+}: {
+	step: GuestStep;
+	/** Set when a stored session moves the guest ahead: that change is not theirs to follow. */
+	skipNextFocus: { current: boolean };
+}) {
+	const ref = useRef<HTMLParagraphElement>(null);
+	const shown = useRef<GuestStep>(step);
+	useEffect(() => {
+		const previous = shown.current;
+		if (previous === step) return;
+		shown.current = step;
+		if (skipNextFocus.current) skipNextFocus.current = false;
+		// Only a step forward takes the focus; step 3 focuses its own heading, and a retry that
+		// goes back to step 2 leaves the focus on the summary until it returns.
+		else if (step > previous && step !== 3) ref.current?.focus();
+	}, [step, skipNextFocus]);
+	const names = copy.stepNames;
 	return (
-		<p className="status-page__status status-page__status--error" role="alert">
-			{memoriesIssueCopy(issue)}
-		</p>
+		<nav className="memories-steps" aria-label={copy.stepsLabel}>
+			<ol className="memories-steps__track" aria-hidden="true">
+				{names.map((name, index) => (
+					<li
+						key={name}
+						className={
+							index + 1 < step
+								? 'is-done'
+								: index + 1 === step
+									? 'is-current'
+									: undefined
+						}
+					/>
+				))}
+			</ol>
+			<p ref={ref} tabIndex={-1} className="memories-steps__label">
+				{copy.stepCurrent(step, names.length, names[step - 1])}
+			</p>
+		</nav>
 	);
 }
 
@@ -129,6 +276,8 @@ function Onboarding({
 				value={name}
 				maxLength={MEMORIES_DISPLAY_NAME_MAX_LENGTH}
 				autoComplete="nickname"
+				autoCapitalize="words"
+				enterKeyHint="next"
 				aria-describedby={`${inputId}-name-help`}
 				onChange={(event) => setName(event.target.value)}
 			/>
@@ -140,138 +289,6 @@ function Onboarding({
 			</button>
 			<SessionIssue issue={issue} />
 		</form>
-	);
-}
-
-function Identity({
-	inputId,
-	profile,
-	issue,
-	canLeave,
-	onSave,
-	onLeave,
-}: {
-	inputId: string;
-	profile: MemoriesGuestProfile;
-	issue: MemoriesCaptureIssue | null;
-	/** False while files are still uploading under this session. */
-	canLeave: boolean;
-	onSave: (displayName: string) => Promise<boolean>;
-	onLeave: () => Promise<void>;
-}) {
-	const [editing, setEditing] = useState(false);
-	const [draft, setDraft] = useState(profile.displayName);
-	return (
-		<section className="status-page__identity" aria-label={copy.profileSectionLabel}>
-			{editing ? (
-				<>
-					<label htmlFor={`${inputId}-display-name`}>{copy.displayNameLabel}</label>
-					<div className="status-page__inline-controls">
-						<input
-							id={`${inputId}-display-name`}
-							value={draft}
-							maxLength={MEMORIES_DISPLAY_NAME_MAX_LENGTH}
-							onChange={(event) => setDraft(event.target.value)}
-						/>
-						<button
-							type="button"
-							disabled={!draft.trim()}
-							onClick={() =>
-								void onSave(draft).then((saved) => {
-									if (saved) setEditing(false);
-								})
-							}
-						>
-							{copy.saveLabel}
-						</button>
-						<button type="button" onClick={() => setEditing(false)}>
-							{copy.cancelNameChange}
-						</button>
-					</div>
-				</>
-			) : (
-				<p>
-					{copy.sharingAs} <strong>{profile.displayName}</strong>{' '}
-					<button
-						type="button"
-						className="status-page__text-button"
-						onClick={() => {
-							setDraft(profile.displayName);
-							setEditing(true);
-						}}
-					>
-						{copy.changeName}
-					</button>
-					{canLeave ? (
-						<button
-							type="button"
-							className="status-page__text-button"
-							onClick={() => {
-								if (window.confirm(copy.leaveSessionConfirm)) void onLeave();
-							}}
-						>
-							{copy.leaveSession}
-						</button>
-					) : null}
-				</p>
-			)}
-			<SessionIssue issue={issue} />
-		</section>
-	);
-}
-
-function BatchSummary({
-	entries,
-	displayName,
-	recoveryCode,
-	captionWarning,
-	onUploadMore,
-}: {
-	entries: readonly MemoriesQueueEntry[];
-	displayName: string;
-	recoveryCode: string | null;
-	captionWarning: boolean;
-	onUploadMore: () => void;
-}) {
-	const saved = entries.filter(
-		(entry) =>
-			entry.status === 'done' && (entry.result === 'accepted' || entry.result === null),
-	).length;
-	const failed = entries.length - saved;
-	return (
-		<section className="status-page__success" aria-live="polite">
-			{saved > 0 ? (
-				<>
-					<h2>{copy.thanks(displayName)}</h2>
-					<p className="status-page__status" role="status">
-						{copy.successCount(saved)}
-					</p>
-				</>
-			) : (
-				<h2>{copy.noneSaved}</h2>
-			)}
-			{saved > 0 && failed > 0 ? <p>{copy.failedCount(failed)}</p> : null}
-			{captionWarning ? (
-				<p className="status-page__status status-page__status--warning" role="status">
-					{copy.captionSaveFailed}
-				</p>
-			) : null}
-			{saved > 0 ? <MemoriesRecoveryCodeCard recoveryCode={recoveryCode} /> : null}
-			{saved > 0 ? (
-				<div className="status-page__inline-actions">
-					<button type="button" className="status-page__btn" onClick={onUploadMore}>
-						{copy.uploadAnother}
-					</button>
-					<a href="#mis-recuerdos" className="status-page__btn status-page__btn--outline">
-						{copy.viewMemories}
-					</a>
-				</div>
-			) : (
-				<button type="button" className="status-page__text-button" onClick={onUploadMore}>
-					{copy.chooseOtherFiles}
-				</button>
-			)}
-		</section>
 	);
 }
 
@@ -304,6 +321,17 @@ function useUploadQueue(deps: ConstructorParameters<typeof MemoriesUploadQueue>[
 	return { queue, snapshot };
 }
 
+/** One button retries every failed file of the batch; none when nothing is worth a retry. */
+function retryAll(
+	queue: MemoriesUploadQueue,
+	retryable: readonly MemoriesQueueEntry[],
+): (() => void) | null {
+	if (retryable.length === 0) return null;
+	return () => {
+		for (const entry of retryable) queue.retry(entry.id);
+	};
+}
+
 /** Guest island: name once, pick several files, follow each upload and see one's memories. */
 export default function MemoriesCapture({
 	space,
@@ -312,6 +340,7 @@ export default function MemoriesCapture({
 	optimizeImage,
 	putFile,
 	eventFull: initialEventFull = false,
+	challenges = NO_CHALLENGES,
 }: MemoriesCaptureProps) {
 	const inputId = useId();
 	const api = useMemo(() => createMemoriesGuestApi(space.publicSlug), [space.publicSlug]);
@@ -322,6 +351,8 @@ export default function MemoriesCapture({
 	const [items, setItems] = useState<CatalogItem[]>([]);
 	const [quota, setQuota] = useState<MemoriesGuestQuota | null>(null);
 	const [eventFull, setEventFull] = useState(initialEventFull);
+	const [view, setView] = useState<GuestView>('share');
+	const restoredSession = useRef(false);
 	const { queue, snapshot } = useUploadQueue({
 		api,
 		putFile,
@@ -329,6 +360,66 @@ export default function MemoriesCapture({
 		readVideoDurationSeconds,
 	});
 	const entries = snapshot.entries;
+	const [challengeDoneIds, setChallengeDoneIds] = useState<string[]>([]);
+	const [taggedChallengeIds, setTaggedChallengeIds] = useState<string[]>([]);
+	const [challengeNote, setChallengeNote] = useState<ChallengeNote | null>(null);
+	const [challengeProgressKept, setChallengeProgressKept] = useState(true);
+	const batchTags = useRef<string[]>([]);
+	/** True once the finished batch has been counted; cleared when a new upload runs. */
+	const batchCounted = useRef(false);
+	const challengeIds = useMemo(() => challenges.map((challenge) => challenge.id), [challenges]);
+
+	/** False once storage refused a save: from then on this page holds the newer progress. */
+	const storageInSync = useRef(true);
+
+	// Read after hydration: the server render knows nothing of this phone. Read again when
+	// another tab saves or this one comes back to the front: scanning the QR twice opens a
+	// second tab, and a stale tab must not overwrite what the other one ticked.
+	useEffect(() => {
+		const key = memoriesChallengeStorageKey(space.publicSlug);
+		const read = () => {
+			if (!storageInSync.current) return;
+			setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
+		};
+		storageInSync.current = canKeepMemoriesChallengeProgress();
+		setChallengeProgressKept(storageInSync.current);
+		setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
+		const onStorage = (event: StorageEvent) => {
+			if (event.key === key || event.key === null) read();
+		};
+		const onVisible = () => {
+			if (document.visibilityState === 'visible') read();
+		};
+		window.addEventListener('storage', onStorage);
+		window.addEventListener('pageshow', read);
+		document.addEventListener('visibilitychange', onVisible);
+		return () => {
+			window.removeEventListener('storage', onStorage);
+			window.removeEventListener('pageshow', read);
+			document.removeEventListener('visibilitychange', onVisible);
+		};
+	}, [space.publicSlug, challengeIds]);
+
+	const saveChallenges = useCallback(
+		(ids: readonly string[]) => {
+			const ordered = challengeIds.filter((id) => ids.includes(id));
+			setChallengeDoneIds(ordered);
+			if (!saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
+				storageInSync.current = false;
+				setChallengeProgressKept(false);
+			}
+			return ordered;
+		},
+		[challengeIds, space.publicSlug],
+	);
+
+	const toggleChallenge = (id: string) => {
+		saveChallenges(
+			challengeDoneIds.includes(id)
+				? challengeDoneIds.filter((done) => done !== id)
+				: [...challengeDoneIds, id],
+		);
+	};
 
 	const loadItems = useCallback(async (): Promise<CatalogItem[]> => {
 		try {
@@ -367,6 +458,7 @@ export default function MemoriesCapture({
 			try {
 				const existingProfile = await api.getSession();
 				if (!existingProfile) return;
+				restoredSession.current = true;
 				setProfile(existingProfile);
 				await settleValidating(await loadItems());
 			} catch {
@@ -412,11 +504,14 @@ export default function MemoriesCapture({
 			return;
 		}
 		queue.clearFinished();
+		setView('share');
 		setProfile(null);
 		setRecoveryCode(null);
 		setItems([]);
 		setQuota(null);
 		setSessionIssue(null);
+		// The next person on this phone must not inherit this batch's medal.
+		setChallengeNote(null);
 	};
 
 	const rotateRecoveryCode = async (): Promise<string | null> => {
@@ -447,89 +542,194 @@ export default function MemoriesCapture({
 		}
 	};
 
-	if (space.windowState === 'before') return <BeforeOpen space={space} />;
-
-	const queued = entries.filter(
-		(entry) => entry.status !== 'ready' && entry.status !== 'invalid',
+	const batchSaved = entries.some(
+		(entry) => entry.status !== 'ready' && entry.status !== 'invalid' && isSavedEntry(entry),
 	);
-	const picked = entries.filter(
-		(entry) => entry.status === 'ready' || entry.status === 'invalid',
-	);
-	const running = queued.some(
+	const batchRunning = entries.some(
 		(entry) => isMemoriesQueueActive(entry) || entry.status === 'waiting',
 	);
-	const captionWarning = queued.some((entry) => entry.status === 'done' && !entry.captionSaved);
+	// Tags describe the picked files: once none is left to upload, they claim nothing.
+	const hasPickedFiles = entries.some((entry) => entry.status === 'ready');
+	useEffect(() => {
+		if (!hasPickedFiles) setTaggedChallengeIds([]);
+	}, [hasPickedFiles]);
 
-	return (
-		<div className="status-page__capture" data-capture="memories">
-			{profile ? (
-				<Identity
-					inputId={inputId}
-					profile={profile}
-					issue={sessionIssue}
-					canLeave={!running}
-					onSave={saveProfile}
-					onLeave={leaveSession}
-				/>
-			) : (
-				<Onboarding inputId={inputId} issue={sessionIssue} onStart={startSession} />
-			)}
+	// The files the guest tagged count only once the batch kept at least one of them.
+	useEffect(() => {
+		if (batchRunning) {
+			batchCounted.current = false;
+			return;
+		}
+		if (!batchSaved || batchCounted.current || challenges.length === 0) return;
+		batchCounted.current = true;
+		const tags = batchTags.current;
+		batchTags.current = [];
+		const before = describeMemoriesChallengeProgress(
+			challengeDoneIds.length,
+			challenges.length,
+		);
+		const after = tags.length
+			? saveChallenges([...challengeDoneIds, ...tags])
+			: challengeDoneIds;
+		const progress = describeMemoriesChallengeProgress(after.length, challenges.length);
+		const earned = progress.medal && progress.medal !== before.medal ? progress.medal : null;
+		// A retry finishing later keeps the medal this batch already celebrated.
+		setChallengeNote((previous) => ({
+			done: progress.done,
+			total: progress.total,
+			earned: earned ?? previous?.earned ?? null,
+		}));
+	}, [batchRunning, batchSaved, challenges.length, challengeDoneIds, saveChallenges]);
 
-			{profile && uploadsOpen && eventFull && queued.length === 0 ? (
+	if (space.windowState === 'before') return <BeforeOpen space={space} />;
+
+	const {
+		queued,
+		picked,
+		running,
+		captionWarning,
+		retryable,
+		progressEntries,
+		step,
+		showSteps,
+		panel,
+		screen,
+		tabbed,
+	} = describeGuestView({ entries, signedIn: !!profile, uploadsOpen, eventFull, view });
+
+	const clearBatch = () => {
+		queue.clearFinished();
+		setRecoveryCode(null);
+		setChallengeNote(null);
+	};
+
+	const identity = (
+		<Identity
+			inputId={inputId}
+			profile={profile}
+			issue={sessionIssue}
+			canLeave={!running}
+			onSave={saveProfile}
+			onLeave={leaveSession}
+		/>
+	);
+
+	const uploadPanel = (
+		<MemoriesUploadPanel
+			inputId={inputId}
+			accept={ACCEPT}
+			maxSessionVideos={maxSessionVideos}
+			entries={picked}
+			quota={quota}
+			onFilesSelected={(files) => queue.add(files)}
+			onRemove={(id) => queue.remove(id)}
+			onStart={(caption) => {
+				batchTags.current = taggedChallengeIds;
+				queue.start(caption);
+			}}
+			onCancel={() => queue.cancelPending()}
+			challenges={challenges}
+			challengeDoneIds={challengeDoneIds}
+			challengeProgressKept={challengeProgressKept}
+			onToggleChallenge={toggleChallenge}
+			taggedChallengeIds={taggedChallengeIds}
+			onTagChallenges={setTaggedChallengeIds}
+		/>
+	);
+
+	const sharePanel = (
+		<>
+			{identity}
+			{panel === 'full' ? (
 				<section className="memories-notice memories-notice--warning" role="status">
 					<p>
 						<strong>{copy.eventFullTitle}.</strong> {copy.eventFullBody}
 					</p>
 				</section>
 			) : null}
+			{panel === 'upload' ? uploadPanel : null}
+		</>
+	);
 
-			{profile && uploadsOpen && !eventFull && queued.length === 0 ? (
-				<MemoriesUploadPanel
-					inputId={inputId}
-					accept={ACCEPT}
-					maxSessionVideos={maxSessionVideos}
-					entries={picked}
-					quota={quota}
-					onFilesSelected={(files) => queue.add(files)}
-					onRemove={(id) => queue.remove(id)}
-					onStart={(caption) => queue.start(caption)}
-					onCancel={() => queue.cancelPending()}
-				/>
+	const memoriesPanel = (
+		<MemoriesGuestMemories
+			items={items}
+			mediaUrl={api.itemMediaUrl}
+			thumbnailUrl={(item) => api.itemThumbnailUrl(item.id)}
+			onSaveCaption={saveCaption}
+			onDelete={deleteItem}
+			onRotateRecoveryCode={rotateRecoveryCode}
+			issuedCode={recoveryCode}
+		/>
+	);
+
+	return (
+		<div className="status-page__capture" data-capture="memories" data-screen={screen}>
+			{showSteps ? <Steps step={step} skipNextFocus={restoredSession} /> : null}
+			{profile ? null : (
+				<Onboarding inputId={inputId} issue={sessionIssue} onStart={startSession} />
+			)}
+
+			{tabbed ? (
+				<>
+					<GuestTabs
+						baseId={inputId}
+						view={view}
+						count={items.length}
+						onChange={setView}
+					/>
+					<div
+						role="tabpanel"
+						id={`${inputId}-panel`}
+						aria-labelledby={`${inputId}-tab-${screen}`}
+						className="memories-tabs__panel"
+					>
+						{screen === 'mine' ? memoriesPanel : sharePanel}
+					</div>
+				</>
 			) : null}
 
-			{profile && queued.length > 0 ? (
+			{screen === 'mine' && !tabbed ? (
 				<>
-					{!running ? (
+					{identity}
+					{memoriesPanel}
+				</>
+			) : null}
+			{screen === 'review' ? uploadPanel : null}
+
+			{profile && (screen === 'upload' || screen === 'thanks') ? (
+				<>
+					{screen === 'thanks' ? (
 						<BatchSummary
 							entries={queued}
 							displayName={profile.displayName}
 							recoveryCode={recoveryCode}
 							captionWarning={captionWarning}
-							onUploadMore={() => {
-								queue.clearFinished();
-								setRecoveryCode(null);
+							challengeNote={challengeNote}
+							onUploadMore={clearBatch}
+							onViewMemories={() => {
+								// Files still worth a retry keep the summary for when the guest returns.
+								if (retryable.length === 0) {
+									queue.clearFinished();
+									setChallengeNote(null);
+								}
+								setView('mine');
 							}}
+							retryableCount={retryable.length}
+							onRetryAll={retryAll(queue, retryable)}
 						/>
 					) : null}
-					<MemoriesUploadProgress
-						entries={queued}
-						offline={snapshot.offline}
-						canRetry={uploadsOpen}
-						onRetry={(id) => queue.retry(id)}
-						onCancelPending={() => queue.cancelPending()}
-					/>
+					{progressEntries.length > 0 ? (
+						<MemoriesUploadProgress
+							entries={progressEntries}
+							offline={snapshot.offline}
+							// After the batch the summary retries every file at once.
+							canRetry={uploadsOpen && running}
+							onRetry={(id) => queue.retry(id)}
+							onCancelPending={() => queue.cancelPending()}
+						/>
+					) : null}
 				</>
-			) : null}
-
-			{profile ? (
-				<MemoriesGuestMemories
-					items={items}
-					mediaUrl={api.itemMediaUrl}
-					thumbnailUrl={(item) => api.itemThumbnailUrl(item.id)}
-					onSaveCaption={saveCaption}
-					onDelete={deleteItem}
-					onRotateRecoveryCode={rotateRecoveryCode}
-				/>
 			) : null}
 		</div>
 	);

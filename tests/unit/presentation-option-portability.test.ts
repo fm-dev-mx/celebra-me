@@ -11,8 +11,8 @@
  * - gifts.ornament (decorative cutout above the gifts heading, absent by default)
  * - rsvp.personalizedAccess.presentationOptions.passStyle ('classic' | 'race-credential',
  *   formal-pass only)
- * - rsvp.personalizedAccess.presentationOptions.checkInQr (QR check-in preview, off by default,
- *   demo previews only)
+ * - rsvp.personalizedAccess.presentationOptions.checkInQr (QR check-in, off by default: a
+ *   decorative code on demo previews, the guest's real door QR on personalized passes)
  * - music.fadeInSeconds (volume ramp on start and loop, 1.2 s by default)
  *
  * Each option is exercised on synthetic jewelry-box content with no visual profile, so none of
@@ -519,9 +519,12 @@ describe('personalized access checkInQr', () => {
 		expect(adapt(candidate).sections.rsvp?.personalizedAccess.checkInQr).toBe(true);
 	});
 
-	it('draws the decorative code on demo previews only', () => {
+	it('draws a decorative code on demo previews and the real door QR on guest passes', () => {
 		const markup = readSource('src/components/invitation/PersonalizedAccess.astro');
-		expect(markup).toContain('const showCheckInQr = checkInQr && Boolean(isDemoPreview);');
+		expect(markup).toContain('checkInQr && !isDemoPreview && checkInInviteId');
+		expect(markup).toContain(
+			'const showCheckInQr = checkInQr && (Boolean(isDemoPreview) || liveQr !== null);',
+		);
 		const styles = readSource('src/styles/themes/sections/personalized-access/_base.scss');
 		expect(styles).toContain('.access-card__check-in');
 		expect(styles).not.toMatch(/event--|celestial/);
@@ -586,5 +589,28 @@ describe('stack intersection family', () => {
 		expect(readSource('src/components/invitation/InvitationSections.astro')).toContain(
 			'data-intersection-anchor={stackAnchor}',
 		);
+	});
+
+	it('recedes with compositor-only properties, scroll timelines and a reduced-motion fallback', () => {
+		const styles = readSource('src/styles/invitation/_section-intersections.scss');
+		const recede =
+			/@keyframes intersection-stack-recede \{([^}]*\})\s*\}/.exec(styles)?.[1] ?? '';
+		expect(recede).toMatch(/transform:/);
+		expect(recede).toMatch(/filter:/);
+		expect(recede).toMatch(/opacity:/);
+		expect(recede).not.toMatch(/(?:width|height|top|left|margin|padding):/);
+		const fade = /@keyframes intersection-stack-fade \{([^}]*\})\s*\}/.exec(styles)?.[1] ?? '';
+		expect(fade).toMatch(/opacity:/);
+		expect(fade).not.toMatch(/transform:|filter:/);
+		expect(styles).toContain('@supports (animation-timeline: view())');
+		expect(styles).toContain('animation-name: intersection-stack-fade');
+	});
+
+	it('documents the pinned sheet recipe and its scroll scene boundary', () => {
+		const doc = readSource('docs/domains/theme/section-intersections.md');
+		expect(doc).toContain('Pinned sheet with recede (reusable recipe)');
+		expect(doc).toContain('Reduced motion');
+		expect(doc).toContain('opaque ground');
+		expect(readSource('docs/domains/theme/motion.md')).toContain('Stack neighbours');
 	});
 });

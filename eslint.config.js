@@ -6,6 +6,18 @@ import eslintPluginImportX from 'eslint-plugin-import-x';
 import eslintPluginBoundaries from 'eslint-plugin-boundaries';
 import globals from 'globals';
 
+// Shared by the general block and the TSX block: no-restricted-syntax replaces, not merges.
+const jsxRestrictedSyntax = [
+	{
+		selector: 'JSXAttribute[name.name="style"]',
+		message: 'Inline styles style={} are strictly forbidden. Use CSS classes instead.',
+	},
+	{
+		selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
+		message: 'dangerouslySetInnerHTML is forbidden for security and architectural reasons.',
+	},
+];
+
 export default [
 	// ------------------------------------------------------------
 	// Global ignores (apply first)
@@ -262,19 +274,7 @@ export default [
 			// Language Governance (Enforce English / Disallow Spanish accents)
 			'id-match': ['error', '^[a-zA-Z0-9_$]+$', { properties: false }],
 			// Block Inline Styles & Scripts
-			'no-restricted-syntax': [
-				'error',
-				{
-					selector: 'JSXAttribute[name.name="style"]',
-					message:
-						'Inline styles style={} are strictly forbidden. Use CSS classes instead.',
-				},
-				{
-					selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
-					message:
-						'dangerouslySetInnerHTML is forbidden for security and architectural reasons.',
-				},
-			],
+			'no-restricted-syntax': ['error', ...jsxRestrictedSyntax],
 		},
 	},
 
@@ -374,20 +374,34 @@ export default [
 			],
 			'no-restricted-syntax': [
 				'error',
+				...jsxRestrictedSyntax,
 				{
-					selector: 'JSXAttribute[name.name="style"]',
+					selector: 'JSXElement[openingElement.name.name="script"]',
 					message:
-						'Inline styles style={} are strictly forbidden. Use CSS classes instead.',
+						'Inline <script> tags in JSX are forbidden. Use separate files or idiomatic Astro scripts.',
 				},
+			],
+		},
+	},
+
+	// ------------------------------------------------------------
+	// Product TSX: every <button> declares its type (tests are exempt)
+	// ------------------------------------------------------------
+	{
+		files: ['src/**/*.tsx'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				...jsxRestrictedSyntax,
 				{
 					selector: 'JSXElement[openingElement.name.name="script"]',
 					message:
 						'Inline <script> tags in JSX are forbidden. Use separate files or idiomatic Astro scripts.',
 				},
 				{
-					selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
-					message:
-						'dangerouslySetInnerHTML is forbidden for security and architectural reasons.',
+					selector:
+						'JSXOpeningElement[name.name="button"]:not(:has(JSXAttribute[name.name="type"]))',
+					message: '<button> needs an explicit type attribute.',
 				},
 			],
 		},

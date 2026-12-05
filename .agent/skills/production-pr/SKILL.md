@@ -163,3 +163,8 @@ Return the PR URL (or the concrete reason it was not opened), base/source branch
 included changes, validation results, pending acceptance, and Git Safety result. Stop after PR
 preparation/opening: merging, auto-merge, tags, deployment, database changes, published content,
 environment settings, and remote protection changes require separate scope and authorization.
+
+## Related skills
+
+`/produccion` (dotfiles) runs the whole release from develop to Production with the owner. Use it
+for the end-to-end release; use this skill only to prepare and open the production PR.

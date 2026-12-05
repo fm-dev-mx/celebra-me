@@ -1,13 +1,10 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
     "entry": [
-        "scripts/check-links.mjs",
         "scripts/validate-schema.mjs",
         "scripts/agent/worktree-status.ts",
         "scripts/agent/worktree-doctor.ts",
         "scripts/playwright/canonical-fixture-server.ts",
-        "scripts/db/_check-admin-login.mjs",
-        "scripts/db/_check-asset-api.mjs",
         "scripts/db/run-command-sequences-worker.cjs",
         "scripts/db/test-asset-loader.mjs",
         "scripts/db/publication-application-flow.ts",
@@ -54,6 +51,7 @@
         "workers/shared/replay-guard.ts": ["exports"],
         "src/lib/invitation/composition-contract.ts": ["exports"],
         "src/lib/theme/theme-contract.ts": ["exports"],
-        "scripts/shared/task-kinds.mjs": ["exports"]
+        "scripts/shared/task-kinds.mjs": ["exports"],
+        "src/components/invitation/MaskRevealScene.astro": ["files"]
     }
 }

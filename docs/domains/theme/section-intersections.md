@@ -152,6 +152,25 @@ an RSVP rising over a personal pass.
   covered, and every section after the stack must paint an opaque ground, since the pinned source
   stays behind them until the sections container ends.
 
+#### Pinned sheet with recede (reusable recipe)
+
+The stack is the repository's pinned-sheet-with-recede pattern: pure CSS
+(`animation-timeline: view()`), no script and no library, so nothing runs at first paint. Reuse it
+by declaring the intersection and setting tokens; do not copy the selectors into a profile.
+
+- Declare `composition.intersections.<incoming> = { family: 'stack', source: '<source>' }` and set
+  only the `--intersection-stack-*` tokens on the invitation profile. Start from
+  `recede-scale: 0.94`, `recede-dim: 0.7` and a fade no lower than `40%`; stronger values read as a
+  disappearing page rather than a sheet laid on a pile.
+- Source height: no taller than the smallest proof viewport (`100svh`; use `svh`, never `vh`).
+- Opaque ground: the incoming sheet and every section after the stack paint an opaque ground.
+- Reduced motion: the fade stays, the scale and dim drop, and no motion is required to read either
+  section. Browsers without `animation-timeline: view()` keep both sections in normal flow.
+- Relation to scroll scenes (`editorial` motion, see [motion.md](./motion.md#scroll-scenes)): a
+  `ScrollScene` is never the stack source or the incoming section, because its own `sticky` stage
+  cannot nest inside the pinned source. Place a normal section between a scene and a stack, and
+  count the stack's pinned source against the same 35 % pinned-scroll budget.
+
 ## Secondary Golden Thread
 
 A champagne, antique-gold, or theme-equivalent thread may connect selected moments:
@@ -274,6 +293,12 @@ Current explicit mappings:
   (Bridge), and an itinerary → gifts dark transition (Climax). The hero fills the first viewport;
   the blend begins with the quote below the fold. Its remaining boundaries are intentionally
   neutral.
+- The editorial demo (`demo-xv-editorial`) reads as a book of chapters: the tiara print overlap
+  (quote → interlude, Bridge), a `folio` into the location (corner on the right, Bridge), a `folio`
+  into the family (`--intersection-folio-flip: -1`, corner on the left, Bridge), and the back cover
+  laid over the pinned reply as a `stack` (rsvp → thankYou, Climax). Three primary patterns, one
+  geometric treatment and eight neutral boundaries out of twelve; the folios and the stack are
+  scroll-driven and fall back to normal flow without `animation-timeline`.
 
 ## Required Proof
 

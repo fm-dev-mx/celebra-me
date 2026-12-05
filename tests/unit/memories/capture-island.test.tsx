@@ -24,6 +24,9 @@ import {
 	memoriesGalleryCopy as galleryCopy,
 } from '@/lib/memories/copy';
 import { fetchPutTransport } from '@/lib/memories/client/upload-pipeline';
+import { buildMemoriesChallenges } from '@/lib/memories/challenges';
+import { memoriesChallengesCopy as challengesCopy } from '@/lib/memories/copy';
+import { memoriesChallengeStorageKey } from '@/lib/memories/client/challenge-store';
 
 jest.mock('@/lib/memories/client/api', () => {
 	const actual = jest.requireActual<typeof import('@/lib/memories/client/api')>(
@@ -175,6 +178,11 @@ describe('MemoriesCapture island', () => {
 		await user.upload(await screen.findByLabelText(copy.chooseFile), files);
 	}
 
+	/** «Mis recuerdos» lives in its own tab next to «Compartir». */
+	async function openMyMemories(user: User) {
+		await user.click(await screen.findByRole('tab', { name: new RegExp(copy.myMemories) }));
+	}
+
 	async function uploadPicked(user: User) {
 		await user.click(screen.getByRole('button', { name: /^Subir \d+ recuerdos?$/ }));
 	}
@@ -234,6 +242,114 @@ describe('MemoriesCapture island', () => {
 		expect(await screen.findByText('ABCD-EFGH-JKLM')).toBeInTheDocument();
 		expect(screen.getByText(copy.recoveryCodeTitle)).toBeInTheDocument();
 		expect(screen.getByText(copy.thanks(PROFILE.displayName))).toBeInTheDocument();
+	});
+
+	it('opens «Mis recuerdos» from the thanks screen and keeps the new code there', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(null);
+		guestApi.createSession.mockResolvedValue({
+			profile: PROFILE,
+			recoveryCode: 'ABCD-EFGH-JKLM',
+		});
+		guestApi.reserve.mockResolvedValue(buildReservation());
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await user.type(screen.getByLabelText(copy.displayNameLabel), PROFILE.displayName);
+		await user.click(screen.getByRole('button', { name: copy.continueLabel }));
+		await pickFiles(user, pngFile());
+		await uploadPicked(user);
+		await user.click(await screen.findByRole('button', { name: copy.viewMemories }));
+
+		const tab = screen.getByRole('tab', { name: new RegExp(copy.myMemories) });
+		expect(tab).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('tabpanel')).toHaveTextContent('ABCD-EFGH-JKLM');
+		// Arrow keys move between the two tabs.
+		tab.focus();
+		await user.keyboard('{ArrowLeft}');
+		expect(screen.getByRole('tab', { name: copy.tabShare })).toHaveFocus();
+		expect(await screen.findByLabelText(copy.chooseFile)).toBeEnabled();
+	});
+
+	it('leads a fresh visitor through three steps, moving focus to each new one', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(null);
+		guestApi.createSession.mockResolvedValue({ profile: PROFILE, recoveryCode: null });
+		guestApi.reserve.mockResolvedValue(buildReservation());
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+		const [nameStep, photosStep, doneStep] = copy.stepNames;
+
+		renderCapture();
+		expect(screen.getByText(copy.stepCurrent(1, 3, nameStep))).toBeInTheDocument();
+
+		await user.type(screen.getByLabelText(copy.displayNameLabel), PROFILE.displayName);
+		await user.click(screen.getByRole('button', { name: copy.continueLabel }));
+		expect(await screen.findByText(copy.stepCurrent(2, 3, photosStep))).toHaveFocus();
+
+		await pickFiles(user, pngFile());
+		await uploadPicked(user);
+
+		const thanks = await screen.findByRole('heading', {
+			name: copy.thanks(PROFILE.displayName),
+		});
+		expect(thanks).toHaveFocus();
+		expect(screen.getByText(copy.stepCurrent(3, 3, doneStep))).toBeInTheDocument();
+		// Once every file is saved the summary says so; the per-file rows step aside.
+		expect(screen.queryByText(copy.statusDone)).not.toBeInTheDocument();
+	});
+
+	it('puts a returning guest on the photos step without taking the focus', async () => {
+		guestApi.getSession.mockResolvedValue(PROFILE);
+
+		renderCapture();
+
+		expect(
+			await screen.findByText(copy.stepCurrent(2, 3, copy.stepNames[1])),
+		).not.toHaveFocus();
+		expect(document.body).toHaveFocus();
+	});
+
+	it('offers a single retry when part of the batch was saved', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(PROFILE);
+		guestApi.reserve
+			.mockResolvedValueOnce(buildReservation())
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'));
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await screen.findByText(PROFILE.displayName);
+		await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+		await uploadPicked(user);
+
+		expect(await screen.findByText(copy.failedCount(1))).toBeInTheDocument();
+		expect(screen.getAllByRole('button', { name: copy.retryAll(1) })).toHaveLength(1);
+	});
+
+	it('retries every failed file of the batch from one button', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(PROFILE);
+		guestApi.reserve
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'))
+			.mockRejectedValueOnce(new MemoriesRequestError(429, 'rate_limited'))
+			.mockResolvedValue(buildReservation());
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await screen.findByText(PROFILE.displayName);
+		await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+		await uploadPicked(user);
+
+		expect(await screen.findByRole('heading', { name: copy.noneSaved })).toBeInTheDocument();
+		expect(screen.getByText(copy.stepCurrent(2, 3, copy.stepNames[1]))).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: copy.retryAll(2) }));
+
+		expect(await screen.findByText(copy.successCount(2))).toBeInTheDocument();
+		expect(guestApi.reserve).toHaveBeenCalledTimes(4);
 	});
 
 	it('reserves, PUTs the file to the signed upload URL with the required headers, then completes', async () => {
@@ -361,6 +477,7 @@ describe('MemoriesCapture island', () => {
 		});
 
 		const { container } = renderCapture();
+		await openMyMemories(user);
 		const tile = await screen.findByRole('button', { name: /Baile/ });
 		const tileVideo = tile.querySelector('video');
 		// WebKit paints no frame for preload="metadata" without a start offset.
@@ -401,6 +518,7 @@ describe('MemoriesCapture island', () => {
 		guestApi.deleteItem.mockResolvedValue({ success: true });
 
 		renderCapture();
+		await openMyMemories(user);
 		await user.click(await screen.findByRole('button', { name: /Familia/ }));
 		const sheet = screen.getByRole('dialog', { name: copy.memoryOptions });
 		await user.click(within(sheet).getByRole('button', { name: copy.deleteMemory }));
@@ -546,7 +664,8 @@ describe('MemoriesCapture island', () => {
 		guestApi.endSession.mockResolvedValue(undefined);
 
 		renderCapture();
-		await user.click(await screen.findByRole('button', { name: copy.leaveSession }));
+		await user.click(await screen.findByRole('button', { name: copy.changeName }));
+		await user.click(screen.getByRole('button', { name: copy.leaveSession }));
 
 		expect(confirm).toHaveBeenCalledWith(copy.leaveSessionConfirm);
 		expect(guestApi.endSession).toHaveBeenCalledTimes(1);
@@ -562,10 +681,11 @@ describe('MemoriesCapture island', () => {
 		guestApi.getSession.mockResolvedValue(PROFILE);
 
 		renderCapture();
-		await user.click(await screen.findByRole('button', { name: copy.leaveSession }));
+		await user.click(await screen.findByRole('button', { name: copy.changeName }));
+		await user.click(screen.getByRole('button', { name: copy.leaveSession }));
 
 		expect(guestApi.endSession).not.toHaveBeenCalled();
-		expect(screen.getByText(PROFILE.displayName)).toBeInTheDocument();
+		expect(screen.getByLabelText(copy.displayNameLabel)).toHaveValue(PROFILE.displayName);
 		confirm.mockRestore();
 	});
 
@@ -576,6 +696,7 @@ describe('MemoriesCapture island', () => {
 		guestApi.rotateRecoveryCode.mockResolvedValue('WXYZ-2345-6789');
 
 		renderCapture();
+		await openMyMemories(user);
 		await user.click(await screen.findByRole('button', { name: copy.showRecoveryCode }));
 
 		expect(confirm).toHaveBeenCalledWith(copy.showRecoveryCodeConfirm);
@@ -596,6 +717,7 @@ describe('MemoriesCapture island', () => {
 		);
 
 		renderCapture();
+		await openMyMemories(user);
 		await user.click(await screen.findByRole('button', { name: copy.showRecoveryCode }));
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(copy.showRecoveryCodeFailed);
@@ -776,6 +898,7 @@ describe('MemoriesCapture island', () => {
 	});
 
 	it('tells the guest to choose again a file whose upload never finished', async () => {
+		const user = userEvent.setup();
 		guestApi.getSession.mockResolvedValue(PROFILE);
 		guestApi.listItems.mockResolvedValue({
 			items: [
@@ -794,6 +917,7 @@ describe('MemoriesCapture island', () => {
 		});
 
 		renderCapture();
+		await openMyMemories(user);
 
 		expect(await screen.findByText(copy.uploadUnfinished)).toBeInTheDocument();
 		expect(screen.getByText(copy.validationPending)).toBeInTheDocument();
@@ -801,6 +925,7 @@ describe('MemoriesCapture island', () => {
 	});
 
 	it('hides a repeated file from «Mis recuerdos» and never confirms it again', async () => {
+		const user = userEvent.setup();
 		guestApi.getSession.mockResolvedValue(PROFILE);
 		guestApi.listItems.mockResolvedValue({
 			items: [
@@ -811,6 +936,7 @@ describe('MemoriesCapture island', () => {
 		});
 
 		renderCapture();
+		await openMyMemories(user);
 
 		const heading = await screen.findByRole('heading', { name: `${copy.myMemories} 1` });
 		const section = heading.closest('section') as HTMLElement;
@@ -843,8 +969,10 @@ describe('MemoriesCapture island', () => {
 		);
 
 		renderCapture();
+		await openMyMemories(user);
 
 		expect(await screen.findAllByText(copy.validationPending)).toHaveLength(2);
+		await user.click(screen.getByRole('tab', { name: copy.tabShare }));
 		await pickFiles(user, pngFile());
 		await uploadPicked(user);
 
@@ -876,5 +1004,462 @@ describe('MemoriesCapture island', () => {
 		expect(await screen.findByRole('alert')).toHaveTextContent(copy.videoTooLarge);
 		expect(screen.getByRole('button', { name: copy.confirmUploadCount(0) })).toBeDisabled();
 		expect(guestApi.reserve).not.toHaveBeenCalled();
+	});
+
+	describe('photo challenges', () => {
+		const challenges = buildMemoriesChallenges({ eventType: 'xv', honoree: 'Naomi Alina' });
+		const [first, second, third] = challenges;
+
+		beforeEach(() => {
+			window.localStorage.clear();
+			guestApi.getSession.mockResolvedValue(PROFILE);
+			guestApi.reserve.mockResolvedValue(buildReservation());
+			guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+			jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+		});
+
+		afterEach(() => {
+			jest.restoreAllMocks();
+		});
+
+		it('shows the challenges and folded tips under the picker of a signed-in guest', async () => {
+			renderCapture('open', { challenges });
+
+			expect(await screen.findByLabelText(copy.chooseFile)).toBeEnabled();
+			expect(screen.getByRole('heading', { name: challengesCopy.title })).toBeInTheDocument();
+			expect(screen.getByText(challengesCopy.toNext(0, 2, 'Bronce'))).toBeInTheDocument();
+			expect(screen.getByLabelText('Una foto con Naomi Alina')).not.toBeChecked();
+			expect(
+				screen.getByRole('button', { name: challengesCopy.tipsTitle }),
+			).toBeInTheDocument();
+			// The full list and the storage note wait in a sheet.
+			await userEvent
+				.setup()
+				.click(
+					screen.getByRole('button', { name: challengesCopy.showAll(challenges.length) }),
+				);
+			const sheet = screen.getByRole('dialog', { name: challengesCopy.title });
+			expect(within(sheet).getAllByRole('checkbox')).toHaveLength(challenges.length);
+			expect(within(sheet).getByText(challengesCopy.intro)).toBeInTheDocument();
+		});
+
+		it('keeps progress saved on this phone and restores it on the next visit', async () => {
+			const user = userEvent.setup();
+			const { unmount } = renderCapture('open', { challenges });
+
+			await user.click(await screen.findByLabelText(first.text));
+			await user.click(screen.getByLabelText(second.text));
+
+			expect(screen.getByText(challengesCopy.toNext(2, 5, 'Plata'))).toBeInTheDocument();
+			expect(
+				JSON.parse(
+					window.localStorage.getItem(memoriesChallengeStorageKey(PUBLIC_SLUG)) ?? '[]',
+				),
+			).toEqual([first.id, second.id]);
+
+			unmount();
+			renderCapture('open', { challenges });
+			expect(await screen.findByLabelText(second.text)).toBeChecked();
+		});
+
+		it('ticks a tagged challenge only once the batch saves, and celebrates the new medal', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+
+			await user.click(await screen.findByLabelText(first.text));
+			await pickFiles(user, pngFile());
+			const tagger = screen.getByRole('group', { name: challengesCopy.tagTitle });
+			await user.click(within(tagger).getByRole('button', { name: third.text }));
+			await uploadPicked(user);
+
+			expect(await screen.findByText(challengesCopy.celebrate('Bronce'))).toBeInTheDocument();
+			expect(
+				JSON.parse(
+					window.localStorage.getItem(memoriesChallengeStorageKey(PUBLIC_SLUG)) ?? '[]',
+				),
+			).toEqual([first.id, third.id]);
+		});
+
+		it('uploads exactly as before when the phone blocks storage', async () => {
+			const user = userEvent.setup();
+			jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+				throw new DOMException('blocked', 'SecurityError');
+			});
+			jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+				throw new DOMException('blocked', 'SecurityError');
+			});
+			renderCapture('open', { challenges });
+
+			// The sheet says the progress will not survive, and ticking still works for this visit.
+			await user.click(
+				await screen.findByRole('button', {
+					name: challengesCopy.showAll(challenges.length),
+				}),
+			);
+			const sheet = screen.getByRole('dialog', { name: challengesCopy.title });
+			expect(within(sheet).getByText(challengesCopy.introNotKept)).toBeInTheDocument();
+			expect(screen.queryByText(challengesCopy.intro)).not.toBeInTheDocument();
+			await user.click(within(sheet).getByRole('button', { name: challengesCopy.done }));
+			await user.click(await screen.findByLabelText(first.text));
+			expect(screen.getByLabelText(first.text)).toBeChecked();
+
+			await pickFiles(user, pngFile());
+			await uploadPicked(user);
+
+			expect(
+				await screen.findByRole('heading', { name: copy.thanks(PROFILE.displayName) }),
+			).toBeInTheDocument();
+			expect(guestApi.reserve).toHaveBeenCalledTimes(1);
+			expect(guestApi.complete).toHaveBeenCalledTimes(1);
+		});
+
+		const saved = () =>
+			JSON.parse(
+				window.localStorage.getItem(memoriesChallengeStorageKey(PUBLIC_SLUG)) ?? '[]',
+			);
+		const seed = (...ids: string[]) =>
+			window.localStorage.setItem(
+				memoriesChallengeStorageKey(PUBLIC_SLUG),
+				JSON.stringify(ids),
+			);
+		const card = () =>
+			screen.getByRole('heading', { name: challengesCopy.title }).closest('section')!;
+		const celebration = () => screen.queryByText(/^¡Ganó su medalla/);
+		const rejected = () => new MemoriesRequestError(429, 'rate_limited');
+
+		const taggerBox = (text: string) =>
+			within(screen.getByRole('group', { name: challengesCopy.tagTitle })).getByRole(
+				'button',
+				{ name: text },
+			);
+
+		async function tag(user: User, text: string) {
+			await user.click(taggerBox(text));
+		}
+
+		it('unticks a challenge and forgets it', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+
+			const box = await screen.findByLabelText(first.text);
+			await user.click(box);
+			await user.click(box);
+
+			expect(box).not.toBeChecked();
+			expect(saved()).toEqual([]);
+			expect(screen.getByText(challengesCopy.toNext(0, 2, 'Bronce'))).toBeInTheDocument();
+		});
+
+		it('shows two challenges, opens all in a sheet and closes it without losing ticks', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await screen.findByLabelText(copy.chooseFile);
+			const boxes = () => within(card()).getAllByRole('checkbox');
+			expect(boxes()).toHaveLength(2);
+			const more = screen.getByRole('button', { name: challengesCopy.showAll(10) });
+			expect(more).toHaveAttribute('aria-haspopup', 'dialog');
+
+			await user.click(more);
+			const sheet = screen.getByRole('dialog', { name: challengesCopy.title });
+			expect(within(sheet).getAllByRole('checkbox')).toHaveLength(10);
+			await user.click(within(sheet).getByLabelText(challenges[9].text));
+
+			await user.click(within(sheet).getByRole('button', { name: challengesCopy.done }));
+			expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+			expect(boxes()).toHaveLength(2);
+			expect(more).toHaveFocus();
+			expect(screen.getByText(challengesCopy.toNext(1, 2, 'Bronce'))).toBeInTheDocument();
+			expect(saved()).toEqual([challenges[9].id]);
+		});
+
+		it('announces progress through one live line only', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await user.click(await screen.findByLabelText(first.text));
+
+			const live = card().querySelectorAll('[aria-live]');
+			expect(live).toHaveLength(1);
+			expect(live[0]).toHaveTextContent(challengesCopy.toNext(1, 2, 'Bronce'));
+		});
+
+		it('says «all done» and offers no tagger once the ten are ticked', async () => {
+			const user = userEvent.setup();
+			seed(...challenges.map((challenge) => challenge.id));
+			renderCapture('open', { challenges });
+
+			expect(await screen.findByText(challengesCopy.allDone(10))).toBeInTheDocument();
+			await pickFiles(user, pngFile());
+			expect(screen.queryByText(challengesCopy.tagTitle)).not.toBeInTheDocument();
+		});
+
+		it('hides card, tagger and summary when the event has no challenges', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges: [] });
+			await screen.findByLabelText(copy.chooseFile);
+			expect(screen.queryByText(challengesCopy.title)).not.toBeInTheDocument();
+
+			await pickFiles(user, pngFile());
+			expect(screen.queryByText(challengesCopy.tagTitle)).not.toBeInTheDocument();
+			await uploadPicked(user);
+
+			await screen.findByRole('heading', { name: copy.thanks(PROFILE.displayName) });
+			expect(screen.queryByText(/^Lleva /)).not.toBeInTheDocument();
+		});
+
+		it("ignores another space's progress and damaged data of its own", async () => {
+			const user = userEvent.setup();
+			window.localStorage.setItem(
+				memoriesChallengeStorageKey('otra-fiesta'),
+				JSON.stringify([first.id]),
+			);
+			window.localStorage.setItem(memoriesChallengeStorageKey(PUBLIC_SLUG), '{roto');
+			renderCapture('open', { challenges });
+
+			expect(await screen.findByLabelText(first.text)).not.toBeChecked();
+			await user.click(screen.getByLabelText(second.text));
+			expect(saved()).toEqual([second.id]);
+			expect(window.localStorage.getItem(memoriesChallengeStorageKey('otra-fiesta'))).toBe(
+				JSON.stringify([first.id]),
+			);
+		});
+
+		it('keeps the tick and stops promising to save when a later save fails', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await user.click(await screen.findByLabelText(first.text));
+			await user.click(screen.getByRole('button', { name: challengesCopy.showAll(10) }));
+			const sheet = screen.getByRole('dialog', { name: challengesCopy.title });
+			expect(within(sheet).getByText(challengesCopy.intro)).toBeInTheDocument();
+
+			jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+				throw new DOMException('quota', 'QuotaExceededError');
+			});
+			await user.click(within(sheet).getByLabelText(second.text));
+
+			expect(within(sheet).getByLabelText(second.text)).toBeChecked();
+			expect(within(sheet).getByText(challengesCopy.introNotKept)).toBeInTheDocument();
+			expect(saved()).toEqual([first.id]);
+		});
+
+		// Scanning the QR twice opens a second tab; the older one must not undo its ticks.
+		const otherTabSaves = (...ids: string[]) => {
+			const key = memoriesChallengeStorageKey(PUBLIC_SLUG);
+			window.localStorage.setItem(key, JSON.stringify(ids));
+			act(() => {
+				window.dispatchEvent(new StorageEvent('storage', { key }));
+			});
+		};
+
+		it('picks up what another tab ticked before ticking here', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await user.click(await screen.findByLabelText(first.text));
+
+			otherTabSaves(first.id, third.id);
+			expect(screen.getByText(challengesCopy.toNext(2, 5, 'Plata'))).toBeInTheDocument();
+			await user.click(screen.getByLabelText(second.text));
+
+			expect(saved()).toEqual([first.id, second.id, third.id]);
+		});
+
+		it('reads the progress again when the guest comes back to this tab', async () => {
+			renderCapture('open', { challenges });
+			expect(await screen.findByLabelText(second.text)).not.toBeChecked();
+
+			seed(second.id);
+			act(() => {
+				document.dispatchEvent(new Event('visibilitychange'));
+			});
+
+			expect(screen.getByLabelText(second.text)).toBeChecked();
+		});
+
+		it('ignores another space saving in another tab', async () => {
+			renderCapture('open', { challenges });
+			await screen.findByLabelText(first.text);
+			const other = memoriesChallengeStorageKey('otra-fiesta');
+			window.localStorage.setItem(other, JSON.stringify([first.id]));
+			act(() => {
+				window.dispatchEvent(new StorageEvent('storage', { key: other }));
+			});
+
+			expect(screen.getByLabelText(first.text)).not.toBeChecked();
+		});
+
+		it('keeps its own ticks once storage stops saving them', async () => {
+			const user = userEvent.setup();
+			seed(first.id);
+			renderCapture('open', { challenges });
+			await screen.findByText(challengesCopy.toNext(1, 2, 'Bronce'));
+			jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+				throw new DOMException('quota', 'QuotaExceededError');
+			});
+			await user.click(screen.getByLabelText(second.text));
+
+			act(() => {
+				document.dispatchEvent(new Event('visibilitychange'));
+			});
+
+			expect(screen.getByLabelText(second.text)).toBeChecked();
+			expect(screen.getByText(challengesCopy.toNext(2, 5, 'Plata'))).toBeInTheDocument();
+		});
+
+		it('drops a tag the guest unmarks before uploading', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await user.click(taggerBox(third.text));
+			await uploadPicked(user);
+
+			expect(
+				await screen.findByText(challengesCopy.summary(0, 10), { exact: false }),
+			).toBeInTheDocument();
+			expect(saved()).toEqual([]);
+		});
+
+		it('forgets the tags of a cancelled selection', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await user.click(screen.getByRole('button', { name: copy.cancelSelection }));
+			await pickFiles(user, pngFile('otra.png'));
+
+			expect(taggerBox(third.text)).toHaveAttribute('aria-pressed', 'false');
+			expect(saved()).toEqual([]);
+		});
+
+		it('forgets the tags once the guest removes every picked file', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await user.click(screen.getByRole('button', { name: copy.removeFile('familia.png') }));
+			await pickFiles(user, pngFile('otra.png'));
+
+			expect(taggerBox(third.text)).toHaveAttribute('aria-pressed', 'false');
+		});
+
+		it('offers no tagging while no picked file can be uploaded', async () => {
+			const user = userEvent.setup({ applyAccept: false });
+			renderCapture('open', { challenges });
+			await pickFiles(user, new File(['x'], 'nota.txt', { type: 'text/plain' }));
+
+			expect(
+				screen.getByRole('button', { name: copy.removeFile('nota.txt') }),
+			).toBeInTheDocument();
+			expect(screen.queryByText(challengesCopy.tagTitle)).not.toBeInTheDocument();
+		});
+
+		it('keeps the tags while another picked file remains', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+			await tag(user, third.text);
+			await user.click(screen.getByRole('button', { name: copy.removeFile('uno.png') }));
+
+			expect(taggerBox(third.text)).toHaveAttribute('aria-pressed', 'true');
+		});
+
+		it('claims nothing for a failed batch, then ticks the tag when a retry saves', async () => {
+			const user = userEvent.setup();
+			guestApi.reserve.mockRejectedValueOnce(rejected());
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await uploadPicked(user);
+
+			await screen.findByRole('heading', { name: copy.noneSaved });
+			expect(saved()).toEqual([]);
+			expect(screen.queryByText(/^Lleva /)).not.toBeInTheDocument();
+
+			await user.click(screen.getByRole('button', { name: copy.retryAll(1) }));
+			await screen.findByText(copy.successCount(1));
+			expect(saved()).toEqual([third.id]);
+		});
+
+		it('drops the tags of a failed batch the guest gives up on', async () => {
+			const user = userEvent.setup();
+			guestApi.reserve.mockRejectedValueOnce(rejected());
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await uploadPicked(user);
+			await user.click(await screen.findByRole('button', { name: copy.chooseOtherFiles }));
+
+			await pickFiles(user, pngFile('otra.png'));
+			await uploadPicked(user);
+			await screen.findByText(copy.successCount(1));
+			expect(saved()).toEqual([]);
+		});
+
+		it('celebrates a medal from a partial batch and keeps it through the retry', async () => {
+			const user = userEvent.setup();
+			seed(first.id);
+			guestApi.reserve
+				.mockResolvedValueOnce(buildReservation())
+				.mockRejectedValueOnce(rejected());
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile('uno.png'), pngFile('dos.png'));
+			await tag(user, third.text);
+			await uploadPicked(user);
+
+			await screen.findByText(copy.failedCount(1));
+			expect(saved()).toEqual([first.id, third.id]);
+			expect(screen.getByText(challengesCopy.celebrate('Bronce'))).toBeInTheDocument();
+
+			await user.click(screen.getByRole('button', { name: copy.retryAll(1) }));
+			await screen.findByText(copy.successCount(2));
+			expect(screen.getAllByText(challengesCopy.celebrate('Bronce'))).toHaveLength(1);
+			expect(saved()).toEqual([first.id, third.id]);
+		});
+
+		it('clears the note on «Subir más» and does not celebrate the same medal again', async () => {
+			const user = userEvent.setup();
+			seed(first.id);
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await uploadPicked(user);
+			await screen.findByText(challengesCopy.celebrate('Bronce'));
+
+			await user.click(screen.getByRole('button', { name: copy.uploadAnother }));
+			expect(celebration()).not.toBeInTheDocument();
+			expect(screen.queryByText(/^Lleva /)).not.toBeInTheDocument();
+
+			await pickFiles(user, pngFile('otra.png'));
+			await uploadPicked(user);
+			await screen.findByText(challengesCopy.summary(2, 10), { exact: false });
+			expect(celebration()).not.toBeInTheDocument();
+		});
+
+		it("does not carry a medal note into the next guest's batch on a shared phone", async () => {
+			const user = userEvent.setup();
+			seed(first.id);
+			jest.spyOn(window, 'confirm').mockReturnValue(true);
+			guestApi.endSession.mockResolvedValue(undefined as never);
+			guestApi.createSession.mockResolvedValue({ profile: PROFILE, recoveryCode: null });
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await tag(user, third.text);
+			await uploadPicked(user);
+			await screen.findByText(challengesCopy.celebrate('Bronce'));
+
+			// The thanks screen has no identity row: the guest leaves from the share screen.
+			await user.click(screen.getByRole('button', { name: copy.uploadAnother }));
+			await user.click(screen.getByRole('button', { name: copy.changeName }));
+			await user.click(screen.getByRole('button', { name: copy.leaveSession }));
+			await user.type(
+				await screen.findByLabelText(copy.displayNameLabel),
+				PROFILE.displayName,
+			);
+			await user.click(screen.getByRole('button', { name: copy.continueLabel }));
+			await pickFiles(user, pngFile('otra.png'));
+			await uploadPicked(user);
+
+			await screen.findByText(challengesCopy.summary(2, 10), { exact: false });
+			expect(celebration()).not.toBeInTheDocument();
+		});
 	});
 });

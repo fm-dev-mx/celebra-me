@@ -63,7 +63,7 @@ Direct:
   pnpm screenshot --url=/<eventType>/<slug> [scope options]
   pnpm screenshot:invite --url=/<eventType>/<slug> [scope options]
   pnpm screenshot:local-render-corpus
-  pnpm screenshot:interactive
+  pnpm screenshot --interactive
 
 Scope options:
   --type=<page-type>       invitation, landing, dashboard, admin, login, custom

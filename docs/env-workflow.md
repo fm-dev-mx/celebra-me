@@ -369,8 +369,8 @@ Rules:
   authority. No sync is performed as part of lane migration.
 - `pnpm env:check` is template inventory only. `pnpm env:check -- --runtime local` (or `preview`)
   validates the files a lane runtime needs (Supabase identity and required keys) without reading
-  operator or hosted-test files; `pnpm ops worktree-doctor` runs the same check for the lane's
-  default runtime. Neither certifies shell overrides or live connectivity.
+  operator or hosted-test files; `tsx scripts/agent/worktree-doctor.ts` runs the same check for the
+  lane's default runtime. Neither certifies shell overrides or live connectivity.
 - A template block (lines between blank lines) with a `# @optional` comment lists names a file may
   omit entirely; `env:check` and `env:sync` report them neither as missing nor as unknown. The Meta
   aggregate insight names are optional in `.env.example`.
@@ -393,14 +393,14 @@ Rules:
 
 ## External Preview E2E
 
-Preview Playwright configs (`playwright.preview*.config.ts`) load `.env.e2e.local` before resolving
-configuration. The default `playwright.config.ts` used by `pnpm test:e2e:ci` / `pnpm run ci` does
-not load that file, so a local Preview harness cannot redirect the canonical CI suite. Existing
-shell or CI variables take precedence; the file fills only missing values in Preview configs. The
-file is ignored by the existing `.env.*.local` rule and must never be copied into Worker runtime
-secrets. Canonical `webServer` startup supplies Local Supabase URL stubs (`http://127.0.0.1:54321`)
-when `SUPABASE_URL` / `PUBLIC_SUPABASE_URL` are unset so Astro's fail-closed lane bootstrap can
-start without a checked-in `.env.local`.
+The Preview Playwright config (`playwright.preview.config.ts`) loads `.env.e2e.local` before
+resolving configuration. The default `playwright.config.ts` used by `pnpm test:e2e:ci` /
+`pnpm run ci` does not load that file, so a local Preview harness cannot redirect the canonical CI
+suite. Existing shell or CI variables take precedence; the file fills only missing values in Preview
+configs. The file is ignored by the existing `.env.*.local` rule and must never be copied into
+Worker runtime secrets. Canonical `webServer` startup supplies Local Supabase URL stubs
+(`http://127.0.0.1:54321`) when `SUPABASE_URL` / `PUBLIC_SUPABASE_URL` are unset so Astro's
+fail-closed lane bootstrap can start without a checked-in `.env.local`.
 
 Required for authenticated Preview runs:
 
@@ -538,14 +538,13 @@ These are present in `.env.example` and the lane bootstrap allowlist
 
 ### Local DB tooling and disposable test environment
 
-| Name                                                                                            | Read by                               | Notes                                          |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------- |
-| `LOCAL_DB_URL`                                                                                  | `scripts/db/db-target-config.ts`      | Overrides the persistent Local DB URL          |
-| `DISPOSABLE_API_PORT`, `DISPOSABLE_DB_PORT`, `DISPOSABLE_STUDIO_PORT`, `DISPOSABLE_SHADOW_PORT` | `scripts/db/db-target-config.ts`      | Ports of the `disposable-test` stack           |
-| `LOCAL_ADMIN_EMAIL`, `LOCAL_ADMIN_PASSWORD`                                                     | `scripts/db/_check-admin-login.mjs`   | Set by the local admin bootstrap and validator |
-| `EXPECTED_MIGRATIONS`                                                                           | `scripts/db/migrate-expected.ts`      | Rejected when set; use `--expected`            |
-| `CELEBRA_MANAGED_STATUS_DEBUG`                                                                  | `scripts/provision/managed-status.ts` | Debug output for managed status                |
-| `CELEBRA_SKIP_MANAGED_STATUS`                                                                   | `scripts/agent/lane-sync.ts`          | `1` skips the remote status probe              |
+| Name                                                                                            | Read by                               | Notes                                 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------- |
+| `LOCAL_DB_URL`                                                                                  | `scripts/db/db-target-config.ts`      | Overrides the persistent Local DB URL |
+| `DISPOSABLE_API_PORT`, `DISPOSABLE_DB_PORT`, `DISPOSABLE_STUDIO_PORT`, `DISPOSABLE_SHADOW_PORT` | `scripts/db/db-target-config.ts`      | Ports of the `disposable-test` stack  |
+| `EXPECTED_MIGRATIONS`                                                                           | `scripts/db/migrate-expected.ts`      | Rejected when set; use `--expected`   |
+| `CELEBRA_MANAGED_STATUS_DEBUG`                                                                  | `scripts/provision/managed-status.ts` | Debug output for managed status       |
+| `CELEBRA_SKIP_MANAGED_STATUS`                                                                   | `scripts/agent/lane-sync.ts`          | `1` skips the remote status probe     |
 
 ### Release, backup, and invitation operations
 
@@ -641,15 +640,16 @@ without `--dry-run`, and delete the file. The script refuses lane files and any 
 
 ### Playwright and visual parity
 
-| Name                                                       | Read by                                       | Notes                                    |
-| ---------------------------------------------------------- | --------------------------------------------- | ---------------------------------------- |
-| `PLAYWRIGHT_USE_CANONICAL_FIXTURES`                        | `playwright.config.ts`, `astro.config.mjs`    | Serves synthetic canonical fixtures      |
-| `PLAYWRIGHT_WEB_SERVER_COMMAND`                            | `playwright.config.ts`                        | Overrides the canonical web server       |
-| `PLAYWRIGHT_WEB_SERVER_URL`                                | `scripts/playwright/preview-environment.ts`   | Local server URL for Preview configs     |
-| `PLAYWRIGHT_PREVIEW_EXECUTION_MODE`                        | `playwright.preview*.config.ts`               | Set by each Preview config; not an input |
-| `PLAYWRIGHT_REQUIRE_VISUAL_PREFLIGHT`                      | `scripts/screenshot/visual-parity-cli.ts`     | `true` in CI and visual certification    |
-| `VISUAL_PARITY_MODE`                                       | `playwright.config.ts`, `scripts/screenshot/` | Compare or diagnostic mode               |
-| `VISUAL_PARITY_OUTPUT_ROOT`, `VISUAL_PARITY_SNAPSHOT_ROOT` | `scripts/screenshot/visual-parity-cli.ts`     | Output and baseline roots                |
+| Name                                                       | Read by                                       | Notes                                                                                                          |
+| ---------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `PLAYWRIGHT_USE_CANONICAL_FIXTURES`                        | `playwright.config.ts`, `astro.config.mjs`    | Serves synthetic canonical fixtures                                                                            |
+| `PLAYWRIGHT_WEB_SERVER_COMMAND`                            | `playwright.config.ts`                        | Overrides the canonical web server                                                                             |
+| `PLAYWRIGHT_WEB_SERVER_URL`                                | `scripts/playwright/preview-environment.ts`   | Local server URL for Preview configs                                                                           |
+| `PLAYWRIGHT_PREVIEW_EXECUTION_MODE`                        | `playwright.preview.config.ts`                | Set by each Preview suite; not an input                                                                        |
+| `PLAYWRIGHT_PREVIEW_SUITE`                                 | `playwright.preview.config.ts`                | `authenticated` (default), `public`, `provision` or `publication`; set by `scripts/playwright/run-preview.mjs` |
+| `PLAYWRIGHT_REQUIRE_VISUAL_PREFLIGHT`                      | `scripts/screenshot/visual-parity-cli.ts`     | `true` in CI and visual certification                                                                          |
+| `VISUAL_PARITY_MODE`                                       | `playwright.config.ts`, `scripts/screenshot/` | Compare or diagnostic mode                                                                                     |
+| `VISUAL_PARITY_OUTPUT_ROOT`, `VISUAL_PARITY_SNAPSHOT_ROOT` | `scripts/screenshot/visual-parity-cli.ts`     | Output and baseline roots                                                                                      |
 
 ### Event memories Worker bindings
 

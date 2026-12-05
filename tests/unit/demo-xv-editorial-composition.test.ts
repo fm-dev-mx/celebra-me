@@ -67,12 +67,30 @@ describe('demo-xv-editorial composition', () => {
 			([a], [b]) => targets.indexOf(a) - targets.indexOf(b),
 		);
 
-		expect(joins.map(([, join]) => join.family)).toEqual(['overlap', 'arch']);
+		const families = joins.map(([, join]) => join.family);
+		expect(families).toEqual(['overlap', 'folio', 'folio', 'stack']);
 		for (const [target, join] of joins) {
 			expect(targets).toContain(target);
 			expect(targets[targets.indexOf(target) - 1]).toBe(join.source);
 		}
-		expect(joins.at(-1)?.[0]).toBe('thankYou');
+		expect(joins.at(-1)?.[0]).toBe('memories');
+
+		// Moderation: at most three primary patterns, at most two geometric treatments and at
+		// least 40% neutral boundaries.
+		expect(new Set(families).size).toBeLessThanOrEqual(3);
+		expect(
+			families.filter((family) => ['arch', 'overlap', 'pattern-band'].includes(family)),
+		).toHaveLength(1);
+		expect(1 - joins.length / (targets.length - 1)).toBeGreaterThanOrEqual(0.4);
+	});
+
+	it('alternates the turned corner of consecutive folios in the profile', () => {
+		const profile = readFileSync(
+			join(process.cwd(), 'src/invitations/demos/demo-xv-editorial/profile.scss'),
+			'utf8',
+		);
+		expect(profile).toContain("[data-intersection='folio'][data-section-kind='family']");
+		expect(profile).toContain('--intersection-folio-flip: -1');
 	});
 
 	it('spells Celebración, Lumière and México with their accents', () => {

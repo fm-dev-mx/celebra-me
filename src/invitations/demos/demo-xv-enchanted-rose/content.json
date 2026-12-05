@@ -22,6 +22,7 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "composition": {
@@ -52,7 +53,7 @@
             },
             "thankYou": {
                 "family": "atmospheric-blend",
-                "source": "rsvp"
+                "source": "memories"
             }
         }
     },
@@ -239,6 +240,14 @@
     "quote": {
         "text": "Entre rosales y luz de atardecer, comienza una tarde que guardaré para siempre.",
         "author": "Isabella Rose"
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-xv-enchanted-rose",
+        "title": "Comparta sus fotos de mi noche",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "message": "Gracias por acompañarme. Su presencia hará que mis XV años florezcan como un recuerdo lleno de amor y gratitud.",

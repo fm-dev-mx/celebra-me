@@ -6,7 +6,7 @@
  * to sweep across all checkouts (`checkSweep`, also shown by `pnpm ops:status`).
  * Safe to run at any time — never deletes, resets, or modifies user work.
  *
- * Usage: pnpm ops worktree-doctor [--lane <path>]
+ * Usage: tsx scripts/agent/worktree-doctor.ts [--lane <path>]
  */
 
 import { execFileSync } from 'node:child_process';

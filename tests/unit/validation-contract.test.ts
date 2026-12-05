@@ -128,10 +128,9 @@ describe('canonical validation contract', () => {
 
 	it('keeps event parity on the package command only', () => {
 		const scripts = readPackageManifest().scripts ?? {};
-		const opsCli = fs.readFileSync(path.resolve(process.cwd(), 'scripts/cli.mjs'), 'utf8');
 
 		expect(scripts['validate:event-parity']).toContain('scripts/validate-event-parity.ts');
-		expect(opsCli).not.toContain("'validate-event-parity'");
+		expect(scripts.ops).toBeUndefined();
 	});
 
 	it.each(['\n', '\r\n'])(
@@ -160,7 +159,7 @@ describe('canonical validation contract', () => {
 			expect(workflow).toContain('application-validation:');
 			expect(workflow).toContain('name: Application Suite');
 			expect(workflow).toContain('node scripts/validate-commits.mjs');
-			expect(workflow).toContain('pnpm ops check-links');
+			expect(workflow).toContain('node scripts/check-links.mjs');
 			expect(workflow).toContain('pnpm validate:markdown-tables');
 			for (const command of [
 				// Every `ci:static` command, in parallel lanes (scripts/ops/ci-static-parallel.ts).

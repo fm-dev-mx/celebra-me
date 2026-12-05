@@ -1,24 +1,17 @@
 # Scripts & Governance Tools
 
-This directory contains the operational scripts exposed through `pnpm ops`, plus the repository
-script documentation for governance-sensitive tooling.
+This directory contains the operational scripts and the repository script documentation for
+governance-sensitive tooling. There is no dispatcher: run each script directly.
 
-## Dispatcher
+## Direct Scripts
 
-- `scripts/cli.mjs`: canonical command dispatcher for `pnpm ops <command>`
-
-`package.json` owns the public script alias (`"ops": "node scripts/cli.mjs"`). `scripts/cli.mjs`
-owns the command inventory.
-
-## Available Ops Commands
-
-| Command                     | Canonical Script                   | Purpose                                                                 |
-| --------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
-| `pnpm ops check-links`      | `scripts/check-links.mjs`          | validate relative links inside changed Markdown files                   |
-| `pnpm ops validate-schema`  | `scripts/validate-schema.mjs`      | compare theme-contract variants against modular section-theme selectors |
-| `pnpm ops validate-commits` | `scripts/validate-commits.mjs`     | replay commitlint and commit-audit checks across a commit range         |
-| `pnpm ops worktree-status`  | `scripts/agent/worktree-status.ts` | report every lane read-only                                             |
-| `pnpm ops worktree-doctor`  | `scripts/agent/worktree-doctor.ts` | detect worktree configuration problems read-only                        |
+| Command                                | Purpose                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `node scripts/check-links.mjs`         | validate relative links inside changed Markdown files                   |
+| `node scripts/validate-schema.mjs`     | compare theme-contract variants against modular section-theme selectors |
+| `node scripts/validate-commits.mjs`    | replay commitlint and commit-audit checks across a commit range         |
+| `tsx scripts/agent/worktree-status.ts` | report every lane read-only                                             |
+| `tsx scripts/agent/worktree-doctor.ts` | detect worktree configuration problems read-only                        |
 
 Use `pnpm dbs` and `pnpm invitation:*` for invitation operations.
 
@@ -112,7 +105,6 @@ the [manual SQL manifest](../.agent/rules/database.md#manual-sql-manifest).
 ## Ownership Rules
 
 - Public npm script aliases are owned by `package.json`.
-- Ops command registration and help output are owned by `scripts/cli.mjs`.
 - Command-specific behavior is owned by the corresponding script file in `scripts/`.
 - Commit-message policy is owned by `commitlint.config.cjs` and `docs/core/git-governance.md`.
 - Hook execution order is owned by `.husky/*`.
@@ -122,9 +114,8 @@ Documentation should point to these source files instead of duplicating executab
 ## Examples
 
 ```bash
-pnpm ops --help
-pnpm ops check-links
-pnpm ops validate-schema
+node scripts/check-links.mjs
+node scripts/validate-schema.mjs
 pnpm validate:event-parity
-pnpm ops validate-commits HEAD~5 HEAD
+node scripts/validate-commits.mjs HEAD~5 HEAD
 ```

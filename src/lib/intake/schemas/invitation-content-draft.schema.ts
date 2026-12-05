@@ -4,6 +4,7 @@ import { INVITATION_RENDER_SECTION_KEYS } from '@/lib/theme/theme-contract';
 import { interludesSchema } from '@/lib/schemas/content/interludes.schema';
 import {
 	optionalText,
+	invitationTitleFields,
 	gallerySchema,
 	itinerarySchema,
 	giftsSchema,
@@ -37,8 +38,7 @@ export const InvitationContentDraftContentSchema = z
 				answers: invitationDataAnswersSchema,
 			})
 			.optional(),
-		title: optionalText(200),
-		description: optionalText(2000),
+		...invitationTitleFields,
 		eventType: optionalText(50),
 		sectionOrder: z.array(z.enum(INVITATION_RENDER_SECTION_KEYS)).optional(),
 		hero: heroDraftSchema.optional(),

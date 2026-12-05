@@ -32,13 +32,18 @@ implementing these skills is never a live-release invocation.
   `prod:apply --apply` are the owner's steps, in that order. Agents prepare the release and hand the
   owner the exact commands with their verification and rollback; they never run them. Read-only
   inspection (`ops:release-status`, dry runs with zero mutations) is fine.
-- **Daily window = one command.** The owner runs `pnpm prod:window`
-  (`scripts/ops/production-daily-window.ps1`): upload, activation, health and smoke checks, then
-  `pnpm prod:apply -- --schema --all-ready`. It skips none of the deploy's or `prod:apply`'s
-  interactive confirmations. Before activating, it checks that the upload run (new, or resumed with
-  `-UploadRunId`) is a successful `step=upload` dispatch of `deploy-production.yml` on `main` for
-  the captured `main` SHA, and takes the Worker version only from that run's upload job. This is the
-  single place the window is defined; other docs and skills point here instead of listing the steps.
+- **Daily window = one session per gate.** Each Production gate runs in its own session, and the
+  next one does not open until the previous one is verified read-only. The gates, in order: merge to
+  `main`, upload (`deploy-production.yml` `step=upload`), GitHub approval (environment
+  `Cloudflare Production`), Worker activation, domain smoke (`step=domain-smoke`), backup
+  (`pnpm db:prod:backup`, only with migrations) and `pnpm prod:apply -- --schema --slugs <chosen>
+  --apply` (never `--all-ready`; with no slugs, `pnpm prod:apply -- --schema --apply`). Hand the
+  owner each gate's exact command with its verification and rollback, one at a time. Do not hand
+  over `pnpm prod:window` as a single step: it chains several gates with no pause to verify. The
+  script (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery path.
+  Before activating, the Worker version comes only from a successful `step=upload` run of
+  `deploy-production.yml` on `main` for the release SHA. This is the single place the window is
+  defined; other docs and skills point here instead of listing the steps.
 - `Post-deploy Smoke` validates the correlated deployment, SHA, approved host and critical HTTP
   behavior. The scheduled/manual `Production Image Audit` separately reports published-media drift
   and never determines deployment health.

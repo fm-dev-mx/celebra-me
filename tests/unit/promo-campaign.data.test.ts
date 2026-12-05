@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
 	buildCampaignCode,
 	buildGeneralMessage,
@@ -348,5 +350,16 @@ describe('promo calendar runway check', () => {
 			ok: false,
 			detail: 'No hay ninguna promoción programada: la portada muestra el precio regular.',
 		});
+	});
+
+	it('runs the weekly runway workflow in native Node without pnpm install', () => {
+		const workflow = readFileSync(
+			resolve('.github', 'workflows', 'promo-calendar-runway.yml'),
+			'utf8',
+		);
+		expect(workflow).toContain('run: node scripts/ops/promo-calendar-runway.ts');
+		expect(workflow).not.toMatch(/pnpm\/action-setup|pnpm install|cache:\s*'pnpm'/u);
+		expect(workflow).toContain('gh issue create');
+		expect(workflow).toContain('gh issue close');
 	});
 });

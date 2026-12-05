@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import type { MemoriesGuestQuota } from '@/lib/memories/contract/catalog';
 import { MEMORIES_MAX_CAPTION_LENGTH } from '@/lib/memories/contract/limits';
 import {
@@ -13,6 +13,15 @@ import {
 } from '@/lib/memories/copy';
 import { memoriesIssueCopy } from '@/lib/memories/client/media-prep';
 import type { MemoriesQueueEntry } from '@/lib/memories/client/upload-queue';
+import { usePreviewUrls } from '@/components/memories/use-preview-urls';
+import MemoriesChallenges, {
+	MemoriesChallengeTagger,
+	MemoriesPhotoTips,
+} from '@/components/memories/MemoriesChallenges';
+import type { MemoriesChallenge } from '@/lib/memories/challenges';
+
+const NO_CHALLENGES: readonly MemoriesChallenge[] = [];
+const NO_IDS: readonly string[] = [];
 
 type UploadPanelProps = {
 	inputId: string;
@@ -25,29 +34,23 @@ type UploadPanelProps = {
 	onRemove: (id: string) => void;
 	onStart: (caption: string) => void;
 	onCancel: () => void;
+	/** The event's challenge list; empty hides the challenge card. */
+	challenges?: readonly MemoriesChallenge[];
+	challengeDoneIds?: readonly string[];
+	/** False when this browser will not keep the progress after the page closes. */
+	challengeProgressKept?: boolean;
+	onToggleChallenge?: (id: string) => void;
+	/** Pending challenges the guest says these picked files meet. */
+	taggedChallengeIds?: readonly string[];
+	onTagChallenges?: (ids: string[]) => void;
 };
-
-function usePreviewUrls(entries: readonly MemoriesQueueEntry[]): Record<string, string> {
-	const [urls, setUrls] = useState<Record<string, string>>({});
-	const key = entries.map((entry) => entry.id).join('|');
-	useEffect(() => {
-		if (typeof URL.createObjectURL !== 'function') return;
-		const next: Record<string, string> = {};
-		for (const entry of entries) next[entry.id] = URL.createObjectURL(entry.file);
-		setUrls(next);
-		return () => {
-			for (const url of Object.values(next)) URL.revokeObjectURL(url);
-		};
-		// Object URLs follow the set of picked files, not each status change.
-	}, [key]);
-	return urls;
-}
 
 function isVideoFile(file: File): boolean {
 	return isMemoriesVideoMime(resolveMemoriesFileMimeType(file) ?? file.type);
 }
 
-function QuotaMeter({
+/** What is left after this batch, as one line under the upload button. */
+function QuotaLine({
 	quota,
 	adding,
 	addingVideos,
@@ -58,21 +61,12 @@ function QuotaMeter({
 }) {
 	const remainingAfter = Math.max(0, quota.files.remaining - adding);
 	const videosAfter = Math.max(0, quota.videos.remaining - addingVideos);
-	const used = quota.files.limit - remainingAfter;
-	const percent = quota.files.limit > 0 ? Math.round((used / quota.files.limit) * 100) : 0;
 	return (
-		<div className="memories-guest-quota">
-			<div className="memories-guest-quota__label">
-				<span>{copy.quotaRemaining(remainingAfter, quota.files.limit)}</span>
-				<span>{copy.quotaVideosRemaining(videosAfter)}</span>
-			</div>
-			<progress
-				className="memories-guest-quota__bar"
-				value={used}
-				max={Math.max(quota.files.limit, 1)}
-				aria-label={`${percent} % de su espacio usado`}
-			/>
-		</div>
+		<p className="memories-guest-quota">
+			<span>{copy.quotaRemaining(remainingAfter, quota.files.limit)}</span>
+			<span aria-hidden="true"> · </span>
+			<span>{copy.quotaVideosRemaining(videosAfter)}</span>
+		</p>
 	);
 }
 
@@ -114,8 +108,8 @@ function FilePicker({
 				}
 			>
 				<svg
-					width="22"
-					height="22"
+					width={variant === 'zone' ? 34 : 22}
+					height={variant === 'zone' ? 34 : 22}
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
@@ -132,7 +126,14 @@ function FilePicker({
 						<path d="M12 5v14M5 12h14" />
 					)}
 				</svg>
-				{label}
+				{variant === 'zone' ? (
+					<>
+						<span className="memories-guest-picker__label">{label}</span>
+						<span className="memories-guest-picker__hint">{copy.chooseFileHint}</span>
+					</>
+				) : (
+					label
+				)}
 			</label>
 		</>
 	);
@@ -149,6 +150,12 @@ export default function MemoriesUploadPanel({
 	onRemove,
 	onStart,
 	onCancel,
+	challenges = NO_CHALLENGES,
+	challengeDoneIds = NO_IDS,
+	challengeProgressKept = true,
+	onToggleChallenge = () => undefined,
+	taggedChallengeIds = NO_IDS,
+	onTagChallenges = () => undefined,
 }: UploadPanelProps) {
 	const [caption, setCaption] = useState('');
 	const urls = usePreviewUrls(entries);
@@ -162,8 +169,9 @@ export default function MemoriesUploadPanel({
 				className="memories-guest-chooser"
 				aria-labelledby={`${inputId}-chooser-title`}
 			>
-				<h2 id={`${inputId}-chooser-title`}>{copy.chooseFileTitle}</h2>
-				<p>{copy.chooseFileBody}</p>
+				<h2 id={`${inputId}-chooser-title`} className="sr-only">
+					{copy.chooseFileTitle}
+				</h2>
 				<FilePicker
 					inputId={inputId}
 					accept={accept}
@@ -171,21 +179,27 @@ export default function MemoriesUploadPanel({
 					onFilesSelected={onFilesSelected}
 					variant="zone"
 				/>
-				{quota ? <QuotaMeter quota={quota} adding={0} addingVideos={0} /> : null}
-				<details className="status-page__details">
-					<summary>{copy.detailsLabel}</summary>
-					<p>{buildMemoriesUploadLimitsCopy(maxSessionVideos)}</p>
-					<p>{copy.privacyHint}</p>
-				</details>
+				<MemoriesChallenges
+					challenges={challenges}
+					doneIds={challengeDoneIds}
+					progressKept={challengeProgressKept}
+					onToggle={onToggleChallenge}
+				/>
+				<MemoriesPhotoTips
+					limits={buildMemoriesUploadLimitsCopy(maxSessionVideos)}
+					privacy={copy.privacyHint}
+				/>
 			</section>
 		);
 	}
 
 	return (
 		<section className="memories-guest-review" aria-labelledby={`${inputId}-review-title`}>
-			<div>
+			<div className="memories-guest-review__head">
 				<h2 id={`${inputId}-review-title`}>{copy.reviewTitle(entries.length)}</h2>
-				<p>{copy.reviewBody}</p>
+				<button type="button" className="status-page__text-button" onClick={onCancel}>
+					{copy.cancelSelection}
+				</button>
 			</div>
 			<ul className="memories-guest-preview" aria-label="Archivos elegidos">
 				{entries.map((entry) => {
@@ -257,7 +271,16 @@ export default function MemoriesUploadPanel({
 					</ul>
 				</div>
 			) : null}
-			<details className="status-page__details">
+			{/* Nothing to upload means nothing to tag. */}
+			{ready.length > 0 ? (
+				<MemoriesChallengeTagger
+					challenges={challenges}
+					doneIds={challengeDoneIds}
+					taggedIds={taggedChallengeIds}
+					onChange={onTagChallenges}
+				/>
+			) : null}
+			<details className="status-page__details memories-guest-review__caption">
 				<summary>{copy.captionToggle}</summary>
 				<label htmlFor={`${inputId}-caption`}>{copy.captionLabelAll}</label>
 				<textarea
@@ -268,20 +291,19 @@ export default function MemoriesUploadPanel({
 					onChange={(event) => setCaption(event.target.value)}
 				/>
 			</details>
-			{quota ? (
-				<QuotaMeter quota={quota} adding={ready.length} addingVideos={readyVideos} />
-			) : null}
-			<button
-				type="button"
-				className="status-page__btn"
-				disabled={ready.length === 0}
-				onClick={() => onStart(caption)}
-			>
-				{copy.confirmUploadCount(ready.length)}
-			</button>
-			<button type="button" className="status-page__text-button" onClick={onCancel}>
-				{copy.cancelSelection}
-			</button>
+			<div className="memories-guest-review__bar">
+				<button
+					type="button"
+					className="status-page__btn"
+					disabled={ready.length === 0}
+					onClick={() => onStart(caption)}
+				>
+					{copy.confirmUploadCount(ready.length)}
+				</button>
+				{quota ? (
+					<QuotaLine quota={quota} adding={ready.length} addingVideos={readyVideos} />
+				) : null}
+			</div>
 		</section>
 	);
 }

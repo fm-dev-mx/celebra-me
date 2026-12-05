@@ -12,7 +12,11 @@ it('projects the same lane table from Integration and a linked checkout without 
 		const layouts = [integration, lane].map((cwd) => {
 			const result = runCommand(
 				process.execPath,
-				[join(process.cwd(), 'scripts/cli.mjs'), 'worktree-status', '--layout'],
+				[
+					join(process.cwd(), 'node_modules/tsx/dist/cli.mjs'),
+					join(process.cwd(), 'scripts/agent/worktree-status.ts'),
+					'--layout',
+				],
 				{ cwd, env: sanitizeEnv() },
 			);
 			expect(result.status).toBe(0);

@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-02T13:46:06.323Z",
+    "generatedAt": "2026-12-05T17:03:09.428Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -11,16 +11,16 @@
         "locale": "en-US",
         "timezone": "UTC",
         "deviceScaleFactor": 1,
-        "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-        "cssSha256": "14fefc5c126cafd95fe79bff1ff61502e9506f14fc3d8e3b6f60059c5f317af5",
+        "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
+        "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
     "status": "ACCEPTED",
     "mode": "accepted",
-    "totalCaptures": 256,
-    "matrixHash": "317f139fbdf6225e0be610ede79a34f779699eb4a080c5094b083db4531bce7b",
+    "totalCaptures": 254,
+    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
     "baselinePreset": "jewelry-box",
     "crossPreset": "celestial-blue",
     "captures": [
@@ -2779,8 +2779,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-            "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-            "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+            "sha256": "2e96c4045f9df68a326f2824c81ccc3ce3c25b8514b05853cc0961f8d2acfa61",
+            "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
             "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
             "comparisonResult": "ACCEPTED"
         },
@@ -2791,8 +2791,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-            "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-            "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+            "sha256": "634c636a980fe4681c26cf6b68344bb453094514ed921920d3bc37ea8a24f351",
+            "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
             "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
             "comparisonResult": "ACCEPTED"
         },
@@ -3110,37 +3110,13 @@
         },
         {
             "kind": "invitation",
-            "slug": "maripau-charles",
-            "eventType": "xv",
-            "preset": "jewelry-box",
-            "viewport": "mobile",
-            "file": "pages/invitation-xv-maripau-charles-mobile.png",
-            "sha256": "717cac5cad76424912b9ccb4fd2748d342c71223c6752e19cbfd0db6c87f3671",
-            "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-            "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-            "comparisonResult": "ACCEPTED"
-        },
-        {
-            "kind": "invitation",
-            "slug": "maripau-charles",
-            "eventType": "xv",
-            "preset": "jewelry-box",
-            "viewport": "desktop",
-            "file": "pages/invitation-xv-maripau-charles-desktop.png",
-            "sha256": "2eeba3a3a468a2ddd03baa0e2f3aad45bf6a4ec80098612b345b80853501c060",
-            "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-            "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-            "comparisonResult": "ACCEPTED"
-        },
-        {
-            "kind": "invitation",
             "slug": "naomi-huerta",
             "eventType": "xv",
             "preset": "storybook-blush",
             "viewport": "mobile",
             "file": "pages/invitation-xv-naomi-huerta-mobile.png",
-            "sha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
-            "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+            "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
+            "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
             "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
             "comparisonResult": "ACCEPTED"
         },
@@ -3151,8 +3127,8 @@
             "preset": "storybook-blush",
             "viewport": "desktop",
             "file": "pages/invitation-xv-naomi-huerta-desktop.png",
-            "sha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
-            "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+            "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
+            "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
             "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
             "comparisonResult": "ACCEPTED"
         },
@@ -3205,9 +3181,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
+    "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73",
     "variantManifest": {
-        "generatedAt": "2026-12-02T13:46:06.323Z",
+        "generatedAt": "2026-12-05T17:03:09.428Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3219,8 +3195,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "14fefc5c126cafd95fe79bff1ff61502e9506f14fc3d8e3b6f60059c5f317af5",
+            "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
+            "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5837,10 +5813,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b"
+        "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-02T13:46:06.328Z",
+        "generatedAt": "2026-12-05T17:03:09.441Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5852,17 +5828,17 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "e9adb28cf892c7734ecbda49467b0c4f5dc86d480332dd364c65d1fb48fe12d7",
-            "cssSha256": "14fefc5c126cafd95fe79bff1ff61502e9506f14fc3d8e3b6f60059c5f317af5",
+            "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
+            "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
         "status": "CANDIDATE",
         "mode": "candidate",
-        "totalCaptures": 70,
-        "matrixHash": "bc0831063817c0905105b3679e8483747d777adc1d03a14e86e34235b6d2decb",
-        "cases": 35,
+        "totalCaptures": 68,
+        "matrixHash": "5422d3f88bfdbb281e6e68b83866e7e60e649cdc25bb6682f0526374ed5bbf41",
+        "cases": 34,
         "captures": [
             {
                 "kind": "invitation",
@@ -6015,8 +5991,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-victoria-y-roberto-mobile.png",
-                "sha256": "b328caa0be19d19d185b336addf6f0b7f1655580cb59f45601859c90a91f1f80",
-                "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+                "sha256": "2e96c4045f9df68a326f2824c81ccc3ce3c25b8514b05853cc0961f8d2acfa61",
+                "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
                 "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6027,8 +6003,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-victoria-y-roberto-desktop.png",
-                "sha256": "1a3d93b5ae9568995a2826ace924eacfb33125c895e928dd8c34e5478df14d08",
-                "contentHash": "665ccf958ef24ad36730bd41f97e4e56040878ff61ed69a4b787ff32457a8a38",
+                "sha256": "634c636a980fe4681c26cf6b68344bb453094514ed921920d3bc37ea8a24f351",
+                "contentHash": "357dec6f4c58e5f65d2dbbe162304ea02d1a98c65376ad65f3c4cbb4d1120303",
                 "assetHash": "97b5e1cd31eb17c3ccd143676a6dc29f4c1ed6d1c71fee0239c5d6c3b2158296",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6346,37 +6322,13 @@
             },
             {
                 "kind": "invitation",
-                "slug": "maripau-charles",
-                "eventType": "xv",
-                "preset": "jewelry-box",
-                "viewport": "mobile",
-                "file": "pages/invitation-xv-maripau-charles-mobile.png",
-                "sha256": "717cac5cad76424912b9ccb4fd2748d342c71223c6752e19cbfd0db6c87f3671",
-                "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-                "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-                "comparisonResult": "CANDIDATE"
-            },
-            {
-                "kind": "invitation",
-                "slug": "maripau-charles",
-                "eventType": "xv",
-                "preset": "jewelry-box",
-                "viewport": "desktop",
-                "file": "pages/invitation-xv-maripau-charles-desktop.png",
-                "sha256": "2eeba3a3a468a2ddd03baa0e2f3aad45bf6a4ec80098612b345b80853501c060",
-                "contentHash": "599fc79d8a243550300603b40fa08cadda68b7f9440fd0d8c1d7e334cf6d18df",
-                "assetHash": "ad100aef117b8336f2e9e7a358178738d58d78eaee4c93deac339c8bd81dfc46",
-                "comparisonResult": "CANDIDATE"
-            },
-            {
-                "kind": "invitation",
                 "slug": "naomi-huerta",
                 "eventType": "xv",
                 "preset": "storybook-blush",
                 "viewport": "mobile",
                 "file": "pages/invitation-xv-naomi-huerta-mobile.png",
-                "sha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
-                "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+                "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
+                "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
                 "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6387,8 +6339,8 @@
                 "preset": "storybook-blush",
                 "viewport": "desktop",
                 "file": "pages/invitation-xv-naomi-huerta-desktop.png",
-                "sha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
-                "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+                "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
+                "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
                 "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6441,9 +6393,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b"
+        "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73"
     },
-    "candidateManifestSha256": "eeb065dafea390ee0d673e5c740d44ce4db031873ca74c56c1847b3c1bc87780",
-    "acceptedFromCommit": "9a988787c08efcd933f0d2a0569ed8d9bb56a36b",
-    "acceptedAt": "2026-12-02T13:47:06.485Z"
+    "candidateManifestSha256": "9c304c6aef1d017ef8578699c0ac318ed5bc164a87b11b61ec34a5c10a21121b",
+    "acceptedFromCommit": "070bf41198b7a3645cf36d2d417fbab7315abd73",
+    "acceptedAt": "2026-12-05T17:04:04.237Z"
 }

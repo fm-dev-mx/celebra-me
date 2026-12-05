@@ -255,31 +255,21 @@ major lines and upgrade stance.
 
 ### TypeScript hybrid arrangement (verified)
 
-| Command / consumer                   | Resolves                      | Effective version                         |
-| ------------------------------------ | ----------------------------- | ----------------------------------------- |
-| `tsc` (via `pnpm type-check`)        | `@typescript/native` bin      | **7.0.2**                                 |
-| `astro check`                        | `require('typescript')`       | **6.0.x API** (`@typescript/typescript6`) |
-| ESLint `typescript-eslint`           | `require('typescript')`       | **6.0.x API**                             |
-| Jest `ts-jest`                       | `require('typescript')`       | **6.0.x API**                             |
-| `scripts/validate-ui-governance.mjs` | `import ts from 'typescript'` | **6.0.x API**                             |
+| Command / consumer            | Resolves                 | Effective version                         |
+| ----------------------------- | ------------------------ | ----------------------------------------- |
+| `tsc` (via `pnpm type-check`) | `@typescript/native` bin | **7.0.2**                                 |
+| `astro check`                 | `require('typescript')`  | **6.0.x API** (`@typescript/typescript6`) |
+| ESLint `typescript-eslint`    | `require('typescript')`  | **6.0.x API**                             |
+| Jest `ts-jest`                | `require('typescript')`  | **6.0.x API**                             |
 
-`scripts/validate-ui-governance.mjs` is the only repository script that imports `typescript`
-directly. `pnpm type-check` runs `astro check && tsc --noEmit -p tsconfig.json` so both the Astro
-language service and the TypeScript **7** CLI compile-check run. Do **not** describe the repo as
-“fully on TypeScript 7” for ESLint/Jest/astro-check — only the CLI compiler is 7.x until upstream
-ships a stable TS 7 programmatic API (expected with TypeScript ≥7.1). **Removal condition:** when
-`typescript-eslint`, `@astrojs/check`, `ts-jest`, and `scripts/validate-ui-governance.mjs` work
-against TypeScript ≥7.1 and pass `pnpm lint` + `pnpm type-check` + `pnpm validate:ui-governance` +
-`pnpm test` with `"typescript": "7.x"` and no `@typescript/typescript6` shim.
-
-### `sanitize-html` ESM compatibility
-
-`sanitize-html` intentionally resolves its production parser to `htmlparser2@12`; do not override
-that security update to an older parser. That parser graph (`htmlparser2`, `entities`, `domhandler`,
-`domelementtype`, `domutils`, `dom-serializer`) is ESM-only, so Jest consumes it through
-`scripts/jest-esm-to-cjs-transform.cjs`, scoped by `jest.config.cjs`; that transform is test-only
-and is not imported into production code. Remove the Jest exception when the repository Jest
-pipeline consumes the graph directly.
+No repository script imports `typescript` directly (the `<button type>` rule now lives in
+`eslint.config.js`). `pnpm type-check` runs `astro check && tsc --noEmit -p tsconfig.json` so both
+the Astro language service and the TypeScript **7** CLI compile-check run. Do **not** describe the
+repo as “fully on TypeScript 7” for ESLint/Jest/astro-check — only the CLI compiler is 7.x until
+upstream ships a stable TS 7 programmatic API (expected with TypeScript ≥7.1). **Removal
+condition:** when `typescript-eslint`, `@astrojs/check`, and `ts-jest` work against TypeScript ≥7.1
+and pass `pnpm lint` + `pnpm type-check` + `pnpm validate:ui-governance` + `pnpm test` with
+`"typescript": "7.x"` and no `@typescript/typescript6` shim.
 
 Prefer Context7 (or equivalent) against the pinned versions when API details are uncertain. Major
 framework upgrades should not mix with invitation production work.

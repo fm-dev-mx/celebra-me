@@ -92,6 +92,7 @@ describe('buildInvitationRenderPlan', () => {
 			'gifts',
 			'personalized-access',
 			'rsvp',
+			'memories',
 			'thankYou',
 		]);
 	});
@@ -280,6 +281,7 @@ describe('published demo interlude placement', () => {
 			'gifts',
 			'personalized-access',
 			'rsvp',
+			'memories',
 			'thankYou',
 		]);
 		expect(

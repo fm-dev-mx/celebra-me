@@ -22,6 +22,7 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "composition": {
@@ -30,8 +31,16 @@
                 "family": "overlap",
                 "source": "quote"
             },
-            "thankYou": {
-                "family": "arch",
+            "location": {
+                "family": "folio",
+                "source": "countdown"
+            },
+            "family": {
+                "family": "folio",
+                "source": "itinerary"
+            },
+            "memories": {
+                "family": "stack",
                 "source": "rsvp"
             }
         }
@@ -230,6 +239,14 @@
     "quote": {
         "text": "Quince años caben en una sola noche si se comparten con las personas correctas.",
         "closingLine": "Usted es una de ellas."
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-xv-editorial",
+        "title": "Comparta sus fotos de mi noche",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "variant": "editorial-back-cover",

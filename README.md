@@ -55,11 +55,9 @@ canonical environment workflow.
 | `pnpm validate:structure`    | validate agent references, plans, documentation links, and forbidden tracked artifacts                           |
 | `pnpm validate:event-parity` | compare content events against the Supabase `events` table                                                       |
 | `pnpm run ci`                | static/build, Jest and certified browser checks; remote policy/DB checks and interactive Git Safety are separate |
-| `pnpm ops <command>`         | run repository ops tooling through `scripts/cli.mjs`                                                             |
 
-`pnpm ops` commands, invitation commands and the database command inventory are listed in
-[`scripts/README.md`](scripts/README.md); `package.json` and `scripts/cli.mjs` remain the source of
-truth.
+Direct scripts, invitation commands and the database command inventory are listed in
+[`scripts/README.md`](scripts/README.md); `package.json` remains the source of truth.
 
 ## Repository Layout
 

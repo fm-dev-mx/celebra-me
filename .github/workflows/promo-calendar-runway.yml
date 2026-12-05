@@ -28,21 +28,14 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v7
 
-            - name: Install pnpm
-              uses: pnpm/action-setup@v6
-
             - name: Setup Node.js
               uses: actions/setup-node@v7
               with:
                   node-version: '24.14.1'
-                  cache: 'pnpm'
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
 
             - name: Check runway
               id: runway
-              run: pnpm ops:promo-runway
+              run: node scripts/ops/promo-calendar-runway.ts
 
             # Weekly job: the first failure opens the issue (GitHub e-mails the repository
             # watchers) and later failures comment on it until a new row is released.

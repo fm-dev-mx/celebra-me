@@ -1,6 +1,11 @@
 import { memoriesCaptureCopy as copy } from '@/lib/memories/copy';
 import { memoriesIssueCopy } from '@/lib/memories/client/media-prep';
 import { isMemoriesQueueActive, type MemoriesQueueEntry } from '@/lib/memories/client/upload-queue';
+import {
+	isMemoriesVideoMime,
+	resolveMemoriesFileMimeType,
+} from '@/lib/memories/contract/media-policy';
+import { usePreviewUrls } from '@/components/memories/use-preview-urls';
 
 type Props = {
 	entries: readonly MemoriesQueueEntry[];
@@ -9,6 +14,28 @@ type Props = {
 	onRetry: (id: string) => void;
 	onCancelPending: () => void;
 };
+
+/** Share of the batch already sent: finished files count whole, the uploading one by its bytes. */
+function batchPercent(entries: readonly MemoriesQueueEntry[]): number {
+	if (entries.length === 0) return 0;
+	const sum = entries.reduce((total, entry) => {
+		if (entry.status === 'done' || entry.status === 'failed') return total + 1;
+		if (entry.status === 'uploading' || entry.status === 'confirming')
+			return total + Math.min(1, Math.max(0, entry.progress));
+		return total;
+	}, 0);
+	return Math.round((sum / entries.length) * 100);
+}
+
+function Thumb({ entry, url }: { entry: MemoriesQueueEntry; url: string | undefined }) {
+	const video = isMemoriesVideoMime(resolveMemoriesFileMimeType(entry.file) ?? entry.file.type);
+	return (
+		<span className="memories-upload-row__thumb" aria-hidden="true">
+			{url && !video ? <img src={url} alt="" /> : null}
+			{video ? <span className="memories-tile__play" /> : null}
+		</span>
+	);
+}
 
 /** Issues a retry can fix; the rest need a different file or are final. */
 const RETRYABLE = new Set([
@@ -20,6 +47,11 @@ const RETRYABLE = new Set([
 	'upload_expired',
 	'unavailable',
 ]);
+
+/** A failed file the guest can send again as it is. */
+export function isMemoriesRetryableEntry(entry: MemoriesQueueEntry): boolean {
+	return entry.status === 'failed' && !!entry.issue && RETRYABLE.has(entry.issue);
+}
 
 function savedLabel(entry: MemoriesQueueEntry): string | null {
 	if (entry.result === 'rejected') return copy.completionRejected;
@@ -106,6 +138,8 @@ export default function MemoriesUploadProgress({
 		(entry) => isMemoriesQueueActive(entry) || entry.status === 'waiting',
 	);
 	const waiting = entries.some((entry) => entry.status === 'waiting');
+	const percent = batchPercent(entries);
+	const urls = usePreviewUrls(entries);
 
 	return (
 		<section
@@ -114,11 +148,14 @@ export default function MemoriesUploadProgress({
 		>
 			{running ? (
 				<div className="memories-upload-progress__head" aria-live="polite">
-					<h2>{copy.progressTitle(Math.min(finished + 1, total), total)}</h2>
+					<div className="memories-upload-progress__title">
+						<h2>{copy.progressTitle(Math.min(finished + 1, total), total)}</h2>
+						<span aria-hidden="true">{copy.progressPercent(percent)}</span>
+					</div>
 					<progress
-						value={finished}
-						max={Math.max(total, 1)}
-						aria-label={copy.progressTitle(finished, total)}
+						value={percent}
+						max={100}
+						aria-label={`${copy.progressTitle(finished, total)}: ${copy.progressPercent(percent)}`}
 					/>
 					<p>{copy.keepOpen}</p>
 				</div>
@@ -130,7 +167,11 @@ export default function MemoriesUploadProgress({
 			) : null}
 			<ul className="memories-upload-progress__list">
 				{entries.map((entry) => (
-					<li key={entry.id} className="memories-upload-row">
+					<li
+						key={entry.id}
+						className={`memories-upload-row memories-upload-row--${entry.status}`}
+					>
+						<Thumb entry={entry} url={urls[entry.id]} />
 						<span className="memories-upload-row__name">{entry.file.name}</span>
 						<EntryStatus entry={entry} canRetry={canRetry} onRetry={onRetry} />
 					</li>

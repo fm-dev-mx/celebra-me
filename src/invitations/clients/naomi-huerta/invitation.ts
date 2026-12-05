@@ -8,8 +8,13 @@ import type { CanonicalEventContentInput } from '../../../lib/schemas/content/ba
  * the night again. Fine silver butterflies are the only motif. The photographs are the client's
  * final session at their delivered size, cropped per role and never upscaled. The song is the
  * client's pick, hosted on the media domain. The program, gifts, reply deadline and
- * every guest-facing line are drafts for the client's approval.
+ * every guest-facing line are drafts for the client's approval. The client paid the photo-QR
+ * memories add-on, so the memories card is on. Publication blocks on a `memories.publicSlug`
+ * without a space, so each environment needs its `naomi-huerta` memory space before release.
  */
+// On since the QR add-on payment was confirmed; set back to false only if the add-on is withdrawn.
+const MEMORIES_PAID = true;
+
 const NAOMI_TIMING = {
 	localDateTime: '2026-12-18T18:30',
 	timeZone: 'America/Mexico_City',
@@ -39,6 +44,7 @@ const content: CanonicalEventContentInput = {
 		'gifts',
 		'personalizedAccess',
 		'rsvp',
+		...(MEMORIES_PAID ? (['memories'] as const) : []),
 		'thankYou',
 	],
 	composition: {
@@ -49,7 +55,7 @@ const content: CanonicalEventContentInput = {
 			// paper, and the closing rises into the reply card under an arch.
 			countdown: { family: 'overlap', source: 'interlude-after-quote' },
 			'interlude-after-countdown': { family: 'overlap', source: 'countdown' },
-			thankYou: { family: 'arch', source: 'rsvp' },
+			thankYou: { family: 'arch', source: MEMORIES_PAID ? 'memories' : 'rsvp' },
 		},
 	},
 	interludes: [
@@ -257,6 +263,8 @@ const content: CanonicalEventContentInput = {
 			title: 'Pase personal e intransferible',
 			subtitle: 'Su lugar ya está apartado.',
 			footerText: 'Confírmeme su llegada aquí abajo.',
+			// Door check-in pilot: each guest's pass carries the QR the door staff scan.
+			presentationOptions: { checkInQr: true },
 		},
 		labels: {
 			name: 'Su nombre',
@@ -279,6 +287,19 @@ const content: CanonicalEventContentInput = {
 			},
 		},
 	},
+	...(MEMORIES_PAID
+		? {
+				memories: {
+					// Same card as Valeria's QR add-on; first person, like the rest.
+					variant: 'card',
+					publicSlug: 'naomi-huerta',
+					title: 'Comparta conmigo los recuerdos de mi noche',
+					description:
+						'Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo mi familia y usted podrán verlos.',
+					actionLabel: 'Subir fotos y videos',
+				},
+			}
+		: {}),
 	thankYou: {
 		// The castle again, seen from afar: the story closes at the gate where it began.
 		variant: 'portrait-keepsake',

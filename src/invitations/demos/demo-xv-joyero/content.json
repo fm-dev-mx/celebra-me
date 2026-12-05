@@ -25,6 +25,7 @@
         "itinerary",
         "rsvp",
         "gifts",
+        "memories",
         "thankYou"
     ],
     "composition": {
@@ -36,7 +37,7 @@
             },
             "thankYou": {
                 "family": "atmospheric-blend",
-                "source": "gifts"
+                "source": "memories"
             }
         }
     },
@@ -359,6 +360,14 @@
                 "title": "Lluvia de sobres"
             }
         ]
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-xv-joyero",
+        "title": "Comparta sus fotos de mi noche",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "variant": "inked-letter",

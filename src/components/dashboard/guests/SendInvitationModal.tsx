@@ -4,36 +4,21 @@ import PhoneInputGroup from '@/components/shared/PhoneInputGroup';
 import { WhatsAppIcon } from '@/components/common/icons/social/WhatsApp';
 import { CopyIcon } from '@/components/common/icons/ui';
 import GuestPeopleStepper from '@/components/dashboard/guests/GuestPeopleStepper';
-import { MAX_CUSTOM_ATTENDEES } from '@/components/dashboard/guests/guest-form-constants';
-import { useSendInvitation } from '@/components/dashboard/guests/use-send-invitation';
+import { RSVP_GUEST_CAP_TECHNICAL_MAX as MAX_CUSTOM_ATTENDEES } from '@/lib/rsvp/guest-cap';
+import {
+	useSendInvitation,
+	type UseSendInvitationOptions,
+} from '@/components/dashboard/guests/use-send-invitation';
 import {
 	SendGuestSummary,
 	SendMessagePreview,
 } from '@/components/dashboard/guests/SendInvitationParts';
-import type {
-	GuestSaveCallback,
-	ShareFlowMode,
-} from '@/components/dashboard/guests/guest-presenter';
-import type { DashboardGuestItem } from '@/interfaces/dashboard/guest.interface';
-import type { ShareMessagesConfig } from '@/lib/rsvp/services/shared/share-message-defaults';
-import type { ShareMessageDateContext } from '@/lib/rsvp/services/shared/share-message-date';
+import type { ShareFlowMode } from '@/components/dashboard/guests/guest-presenter';
 
-interface SendInvitationModalProps {
-	guest: DashboardGuestItem | null;
-	pendingGuests: DashboardGuestItem[];
-	inviteUrl: string;
+/** The send flow's options; the modal only swaps the hook's `onDone` for `onClose`. */
+type SendInvitationModalProps = Omit<UseSendInvitationOptions, 'onDone'> & {
 	onClose: () => void;
-	onSave: GuestSaveCallback;
-	onMarkShared: (item: DashboardGuestItem) => Promise<void>;
-	onReminderSent?: (guestId: string) => void;
-	onAdvanceFromGuest?: (currentGuestId: string) => void;
-	onPostponeGuest?: (currentGuestId: string) => void;
-	templates?: ShareMessagesConfig;
-	shareDateContext?: ShareMessageDateContext;
-	eventTitle?: string;
-	mode?: ShareFlowMode;
-	memoriesTemplate?: string;
-}
+};
 
 const MODE_TITLES: Record<ShareFlowMode, string> = {
 	'pending-invitation': 'Enviar invitación',
@@ -43,22 +28,8 @@ const MODE_TITLES: Record<ShareFlowMode, string> = {
 	'pending-memories': 'Pedir fotos y videos',
 };
 
-const SendInvitationModal: React.FC<SendInvitationModalProps> = ({
-	guest,
-	pendingGuests,
-	inviteUrl,
-	onClose,
-	onSave,
-	onMarkShared,
-	onReminderSent,
-	onAdvanceFromGuest,
-	onPostponeGuest,
-	templates,
-	shareDateContext,
-	eventTitle,
-	mode = 'pending-invitation',
-	memoriesTemplate,
-}) => {
+const SendInvitationModal: React.FC<SendInvitationModalProps> = ({ onClose, ...options }) => {
+	const { guest, templates, mode = 'pending-invitation' } = options;
 	const {
 		editName,
 		setEditName,
@@ -91,22 +62,7 @@ const SendInvitationModal: React.FC<SendInvitationModalProps> = ({
 		handleCopyAndMarkSent,
 		handleKeepPending,
 		handlePostpone,
-	} = useSendInvitation({
-		guest,
-		pendingGuests,
-		inviteUrl,
-		onSave,
-		onMarkShared,
-		onReminderSent,
-		onAdvanceFromGuest,
-		onPostponeGuest,
-		onDone: onClose,
-		templates,
-		shareDateContext,
-		eventTitle,
-		mode,
-		memoriesTemplate,
-	});
+	} = useSendInvitation({ ...options, onDone: onClose });
 
 	// Raw text so the host can clear the field while typing a larger number.
 	const [peopleInput, setPeopleInput] = useState(() =>
