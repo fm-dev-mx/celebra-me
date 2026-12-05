@@ -255,6 +255,43 @@ describe('DoorApp happy paths', () => {
 		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
 	});
 
+	it('gives the camera its full reopen budget again after a successful scan', async () => {
+		renderApp();
+		const lose = async (nth: number) => {
+			await waitFor(() => expect(onTrack).toHaveBeenCalledTimes(nth));
+			act(() => {
+				(onTrack.mock.calls[nth - 1][1] as () => void)();
+			});
+		};
+		await lose(1);
+		await lose(2);
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+		scanned.mockReturnValue({ data: PASS_URL } as never);
+		await register();
+		await verb('Adelante');
+		fireEvent.click(button('Siguiente invitado'));
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(4));
+		// Three more losses fit in the budget; without the reset the third would give up.
+		await lose(4);
+		await lose(5);
+		await lose(6);
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(7));
+		expect(screen.queryByText('No se pudo abrir la cámara.')).not.toBeInTheDocument();
+	});
+
+	it('asks for the wake lock again when the system drops it with the page in front', async () => {
+		const listeners: (() => void)[] = [];
+		const request = jest.fn().mockResolvedValue({
+			release: jest.fn().mockResolvedValue(undefined),
+			addEventListener: (_type: string, listener: () => void) => listeners.push(listener),
+		});
+		Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+		renderApp();
+		await waitFor(() => expect(listeners).toHaveLength(1));
+		act(() => listeners[0]());
+		await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+	});
+
 	it('keeps the screen awake and asks again after the page comes back', async () => {
 		const release = jest.fn().mockResolvedValue(undefined);
 		const request = jest.fn().mockResolvedValue({ release });

@@ -519,6 +519,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const onCode = useCallback(
 		(data: string) => {
 			stopCamera();
+			// A scan proves the camera works: the next lost track gets the full retry budget.
+			cameraReopensRef.current = 0;
 			lastCodeRef.current = { data, absentSince: null };
 			const inviteId = parseDoorQrPayload(data);
 			if (inviteId) void openGuest(inviteId);
@@ -550,15 +552,27 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		if (!visible || !('wakeLock' in navigator)) return;
 		let released = false;
 		let sentinel: WakeLockSentinel | null = null;
-		navigator.wakeLock
-			.request('screen')
-			.then((lock) => {
-				if (released) void lock.release();
-				else sentinel = lock;
-			})
-			.catch(() => {
-				// Low battery mode or an old browser: the screen then follows its own timeout.
-			});
+		const acquire = () => {
+			navigator.wakeLock
+				.request('screen')
+				.then((lock) => {
+					if (released) {
+						void lock.release();
+						return;
+					}
+					sentinel = lock;
+					// The system may drop the lock (low battery) while the page stays in front.
+					lock.addEventListener('release', () => {
+						if (released || sentinel !== lock) return;
+						sentinel = null;
+						if (document.visibilityState !== 'hidden') acquire();
+					});
+				})
+				.catch(() => {
+					// Low battery mode or an old browser: the screen then follows its own timeout.
+				});
+		};
+		acquire();
 		return () => {
 			released = true;
 			void sentinel?.release().catch(() => undefined);

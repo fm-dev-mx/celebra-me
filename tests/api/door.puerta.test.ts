@@ -65,7 +65,7 @@ describe.each(ROUTES)('/api/puerta/%s access', (_name, run) => {
 	});
 });
 
-describe.each(ROUTES.slice(0, 3))('/api/puerta/%s rate limit', (_name, run) => {
+describe.each(ROUTES)('/api/puerta/%s rate limit', (_name, run) => {
 	it('answers 429 and reads nothing', async () => {
 		rateLimit.mockRejectedValue(new ApiError(429, 'rate_limited', 'Too many requests.'));
 		expect((await run()).status).toBe(429);
