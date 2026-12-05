@@ -192,7 +192,7 @@ describe('optimizeMemoriesImage', () => {
 
 	it('shrinks a large phone photo to the bound, keeping its name and type', async () => {
 		const { bitmap } = fakeBitmap(4032, 3024);
-		const { encodes } = fakeCanvas((type) => blobOf(900_000, type));
+		const { encodes, drawImage } = fakeCanvas((type) => blobOf(900_000, type));
 		const photo = fileOfSize('IMG_1234.jpg', 'image/jpeg', 4_800_000);
 
 		const optimized = await optimizeMemoriesImage(photo);
@@ -209,6 +209,7 @@ describe('optimizeMemoriesImage', () => {
 		expect(optimized.size).toBe(900_000);
 		expect(optimized.name).toBe('IMG_1234.jpg');
 		expect(optimized.type).toBe('image/jpeg');
+		expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 2560, 1920);
 		expect(bitmap.close).toHaveBeenCalled();
 	});
 
@@ -269,6 +270,25 @@ describe('optimizeMemoriesImage', () => {
 		await expect(
 			optimizeMemoriesImage(fileOfSize('a.jpg', 'image/jpeg', 2_000_000), controller.signal),
 		).rejects.toMatchObject({ name: 'AbortError' });
+	});
+
+	it('stops when the guest cancels while the photo is being read, freeing the bitmap', async () => {
+		const controller = new AbortController();
+		const bitmap = { width: 3000, height: 2000, close: jest.fn() };
+		Object.defineProperty(globalThis, 'createImageBitmap', {
+			configurable: true,
+			value: jest.fn(async () => {
+				controller.abort();
+				return bitmap as unknown as ImageBitmap;
+			}),
+		});
+		const { encodes } = fakeCanvas((type) => blobOf(10, type));
+
+		await expect(
+			optimizeMemoriesImage(fileOfSize('a.jpg', 'image/jpeg', 2_000_000), controller.signal),
+		).rejects.toMatchObject({ name: 'AbortError' });
+		expect(encodes).toHaveLength(0);
+		expect(bitmap.close).toHaveBeenCalled();
 	});
 });
 
