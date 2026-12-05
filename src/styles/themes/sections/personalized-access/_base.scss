@@ -450,7 +450,8 @@
 	}
 }
 
-// QR check-in preview (`presentationOptions.checkInQr`, demo previews only): the code beside a
+// QR check-in preview (`presentationOptions.checkInQr`, demo previews only; a guest's real code
+// opens from the door pass below): the code beside a
 // short promise, set as the pass's last row. `--pa-check-in-*` tokens recolor it.
 .personalized-access .access-card__check-in {
 	display: grid;
@@ -475,22 +476,170 @@
 	color: var(--pa-check-in-qr-ink, rgb(20 24 32));
 }
 
-// A real door code is scanned from the guest's screen: it stacks above its copy, large and on
-// white paper with a full quiet zone, whatever the theme's colors.
-.personalized-access .access-card__check-in--live {
-	grid-template-columns: minmax(0, 1fr);
-	justify-items: center;
-	text-align: center;
+// A guest's own pass (`data-door-pass`): a compact card (guest, seats in large numerals and a
+// button) so it and the reply below fit one phone screen; the door code opens in a dialog.
+// `--pa-door-*` tokens recolor it.
+.personalized-access[data-door-pass][data-variant] .access-card {
+	padding-block: var(--pa-door-padding-top, 1.15rem) var(--pa-door-padding-bottom, 1rem);
+}
 
-	.access-card__qr {
-		width: var(--pa-check-in-live-qr-size, min(11rem, 60vw));
-		padding: 0;
-		background: rgb(255 255 255);
-		color: rgb(0 0 0);
+.personalized-access .access-card__door {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	align-items: center;
+	justify-content: center;
+	margin-top: var(--pa-door-gap, 0.5rem);
+
+	.access-card__party {
+		flex-basis: 100%;
+		text-align: center;
+	}
+}
+
+.personalized-access .access-card__door-seats {
+	display: grid;
+	justify-items: center;
+	margin: 0;
+}
+
+.personalized-access .access-card__door-seats-word {
+	margin-top: 0.3rem;
+	font: 600 0.72rem / 1.2 var(--font-ui);
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--pa-door-seats-word-color, var(--pa-label-color, var(--color-text-muted)));
+}
+
+.personalized-access .access-card__door-open {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.55rem 1.1rem;
+	border: 1px solid var(--pa-door-button-border, rgb(var(--color-text-primary-rgb) / 28%));
+	border-radius: var(--radius-pill);
+	background: var(--pa-door-button-bg, rgb(255 255 255 / 72%));
+	font: 600 0.78rem / 1 var(--font-ui);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--pa-door-button-ink, var(--color-text-primary));
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+
+	svg {
+		flex: none;
+		width: 1.15rem;
+		height: 1.15rem;
 	}
 
-	.access-card__check-in-copy {
-		justify-items: center;
+	&:hover {
+		border-color: var(--pa-door-button-border-hover, rgb(var(--color-text-primary-rgb) / 45%));
+		background: var(--pa-door-button-bg-hover, rgb(255 255 255));
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+// The door dialog is white paper with near-black ink in every theme: the code needs the contrast,
+// and the top layer keeps ornaments, foil sweeps and flyers off it. Only the guest's lettering
+// comes from the theme (`--pa-door-guest-font`, else `--pa-guest-font`).
+.personalized-access .door-pass {
+	box-sizing: border-box;
+	width: min(22rem, calc(100vw - 2rem));
+	max-height: calc(100dvh - 2rem);
+	padding: 1.5rem 1.25rem 1.25rem;
+	border: 0;
+	border-radius: var(--radius-xl);
+	overflow-y: auto;
+	background: rgb(255 255 255);
+	color: var(--pa-door-dialog-ink, rgb(34 22 30));
+	text-align: center;
+	box-shadow: 0 24px 60px -20px rgb(0 0 0 / 45%);
+
+	&::backdrop {
+		background: var(--pa-door-backdrop, rgb(24 12 20 / 62%));
+	}
+}
+
+.personalized-access .door-pass__eyebrow {
+	margin: 0;
+	font: 500 0.72rem / 1.4 var(--font-ui);
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--pa-door-dialog-muted, rgb(34 22 30 / 68%));
+}
+
+.personalized-access .door-pass__guest {
+	margin: 0.4rem 0 0;
+	font-family: var(--pa-door-guest-font, var(--pa-guest-font, var(--font-display, serif)));
+	font-size: var(--pa-door-guest-size, 1.9rem);
+	font-weight: 400;
+	line-height: 1.15;
+	color: var(--pa-door-guest-color, inherit);
+	overflow-wrap: anywhere;
+}
+
+.personalized-access .door-pass__seats {
+	margin: 0.2rem 0 0.9rem;
+	font: 500 1.1rem / 1.3 var(--font-display, serif);
+}
+
+.personalized-access .door-pass__count {
+	font-weight: 600;
+}
+
+.personalized-access .door-pass__qr {
+	display: block;
+	width: min(17rem, 72vw);
+	aspect-ratio: 1;
+	margin-inline: auto;
+	background: rgb(255 255 255);
+	color: rgb(0 0 0);
+}
+
+.personalized-access .door-pass__brightness {
+	display: inline-flex;
+	gap: 0.4rem;
+	align-items: center;
+	margin: 0.9rem 0 0;
+	padding: 0.35rem 0.8rem;
+	border-radius: var(--radius-pill);
+	background: var(--pa-door-chip-bg, rgb(34 22 30 / 6%));
+	font: 600 0.8rem / 1.4 var(--font-ui);
+
+	svg {
+		flex: none;
+		width: 1rem;
+		height: 1rem;
+	}
+}
+
+.personalized-access .door-pass__hint {
+	margin: 0.6rem 0 0;
+	font: 400 0.82rem / 1.45 var(--font-ui);
+	color: var(--pa-door-dialog-muted, rgb(34 22 30 / 68%));
+}
+
+.personalized-access .door-pass__close {
+	width: 100%;
+	min-height: 2.75rem;
+	margin-top: 1rem;
+	border: 1px solid rgb(34 22 30 / 18%);
+	border-radius: var(--radius-pill);
+	background: rgb(255 255 255);
+	font: 600 0.85rem / 1 var(--font-ui);
+	color: inherit;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
 	}
 }
 
