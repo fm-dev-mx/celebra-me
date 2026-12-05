@@ -85,7 +85,7 @@
 		padding: 0.7rem 0.8rem;
 		border: 1px solid var(--color-text-primary);
 		border-radius: 0.45rem;
-		background: rgb(255 255 255 / 82%);
+		background: color-mix(in srgb, var(--color-surface-primary) 82%, transparent);
 		font: inherit;
 	}
 }
