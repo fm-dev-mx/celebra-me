@@ -48,7 +48,7 @@ export async function requireDoorSession(cookies: AstroCookies): Promise<DoorEve
  */
 export async function requireDoorRateLimit(
 	door: DoorEvent,
-	action: 'check-in' | 'lookup',
+	action: 'check-in' | 'lookup' | 'stats',
 	ip: string,
 ): Promise<void> {
 	const allowed = await checkRateLimit({

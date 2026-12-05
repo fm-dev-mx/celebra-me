@@ -1,7 +1,7 @@
 -- Door check-in: entries add up to the pass cap and never past it, a full pass is refused
 -- without writing, a guest of another event is not found, and only the service role may call it.
 begin;
-select plan(11);
+select plan(17);
 
 insert into auth.users (id, aud, role, email, created_at, updated_at) values
   ('e6000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'door-owner@example.test', now(), now());
@@ -12,7 +12,11 @@ insert into public.events (id, owner_user_id, slug, event_type, title, status) v
 
 insert into public.guest_invitations (event_id, invite_id, full_name, max_allowed_attendees) values
   ('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000001', 'Pase de dos', 2),
-  ('e6100000-0000-4000-8000-000000000002', 'e6200000-0000-4000-8000-000000000002', 'Otro evento', 2);
+  ('e6100000-0000-4000-8000-000000000002', 'e6200000-0000-4000-8000-000000000002', 'Otro evento', 2),
+  ('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000003', 'Pase grande', 20);
+
+insert into public.guest_invitations (event_id, invite_id, full_name, max_allowed_attendees, deleted_at) values
+  ('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000004', 'Borrado', 2, now());
 
 select is(
   public.door_check_in('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000001', 1) ->> 'status',
@@ -68,6 +72,46 @@ select throws_ok(
   'P0001',
   null,
   'zero people is invalid input'
+);
+
+select throws_ok(
+  $sql$ select public.door_check_in('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000003', 21) $sql$,
+  'P0001',
+  'door_check_in_invalid_input',
+  'more than 20 people in one entry is invalid input'
+);
+
+select is(
+  public.door_check_in('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000003', 20) ->> 'status',
+  'ok',
+  'a pass of 20 admits all 20 people in one entry'
+);
+
+select throws_ok(
+  $sql$ select public.door_check_in(null, 'e6200000-0000-4000-8000-000000000001', 1) $sql$,
+  'P0001',
+  'door_check_in_invalid_input',
+  'a null event is invalid input'
+);
+
+select throws_ok(
+  $sql$ select public.door_check_in('e6100000-0000-4000-8000-000000000001', null, 1) $sql$,
+  'P0001',
+  'door_check_in_invalid_input',
+  'a null invite is invalid input'
+);
+
+select throws_ok(
+  $sql$ select public.door_check_in('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000001', null) $sql$,
+  'P0001',
+  'door_check_in_invalid_input',
+  'a null people count is invalid input'
+);
+
+select is(
+  public.door_check_in('e6100000-0000-4000-8000-000000000001', 'e6200000-0000-4000-8000-000000000004', 1) ->> 'status',
+  'not_found',
+  'a deleted guest is not found and nothing is logged'
 );
 
 select ok(

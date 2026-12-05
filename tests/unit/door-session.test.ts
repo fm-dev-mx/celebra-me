@@ -8,6 +8,7 @@ import {
 import { resolveDoorEvent } from '@/lib/door/door.service';
 import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 
+jest.mock('@/lib/server/deploy-identity', () => ({ isLocalProcess: jest.fn(() => false) }));
 jest.mock('@/lib/door/door.service', () => ({ resolveDoorEvent: jest.fn() }));
 jest.mock('@/lib/rsvp/security/rate-limit-provider', () => ({ checkRateLimit: jest.fn() }));
 
@@ -63,6 +64,7 @@ describe('door rate limit', () => {
 	it.each([
 		['check-in', 60],
 		['lookup', 120],
+		['stats', 120],
 	] as const)('limits %s per event and IP to %s a minute', async (action, maxHits) => {
 		limit.mockResolvedValue(true);
 		await requireDoorRateLimit(DOOR, action, '1.2.3.4');
