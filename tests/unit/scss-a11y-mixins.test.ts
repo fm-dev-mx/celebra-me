@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { compileString } from 'sass';
+import { compileString } from 'sass-embedded';
 
 /**
  * Reduced-motion queries, 44px touch targets and 2px focus offsets come from the shared mixins in

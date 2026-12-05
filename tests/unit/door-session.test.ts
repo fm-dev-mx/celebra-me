@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 describe('door session', () => {
-	it('keeps the token in an http-only cookie for three days', () => {
+	it('keeps the token in an http-only cookie for two weeks', () => {
 		const jar = cookies();
 		setDoorCookie(jar, 'token');
 		expect(jar.set).toHaveBeenCalledWith(
@@ -38,7 +38,7 @@ describe('door session', () => {
 				secure: true,
 				sameSite: 'lax',
 				path: '/',
-				maxAge: 259200,
+				maxAge: 1209600,
 			}),
 		);
 	});

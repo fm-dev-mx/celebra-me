@@ -874,7 +874,7 @@ test('section pixel alignment preserves geometry and visible differences', async
 });
 
 test('location profile preserves the production map marker palette', async ({ page }) => {
-	const { compile } = await import('sass');
+	const { compile } = await import('sass-embedded');
 	const styles = [
 		'src/styles/invitation/_venue-map.scss',
 		'src/styles/invitation-profiles/alba-rosa-quinonez.scss',

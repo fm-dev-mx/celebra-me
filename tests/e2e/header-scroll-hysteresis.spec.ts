@@ -1,6 +1,6 @@
 import { test, expect, devices, type CDPSession, type Page } from '@playwright/test';
 import { buildSync } from 'esbuild';
-import { compile } from 'sass';
+import { compile } from 'sass-embedded';
 
 const css = compile('src/styles/layout/_header-base.scss', { loadPaths: [process.cwd()] }).css;
 

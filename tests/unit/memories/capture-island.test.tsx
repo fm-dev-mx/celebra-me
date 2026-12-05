@@ -1241,6 +1241,69 @@ describe('MemoriesCapture island', () => {
 			expect(saved()).toEqual([first.id]);
 		});
 
+		// Scanning the QR twice opens a second tab; the older one must not undo its ticks.
+		const otherTabSaves = (...ids: string[]) => {
+			const key = memoriesChallengeStorageKey(PUBLIC_SLUG);
+			window.localStorage.setItem(key, JSON.stringify(ids));
+			act(() => {
+				window.dispatchEvent(new StorageEvent('storage', { key }));
+			});
+		};
+
+		it('picks up what another tab ticked before ticking here', async () => {
+			const user = userEvent.setup();
+			renderCapture('open', { challenges });
+			await user.click(await screen.findByLabelText(first.text));
+
+			otherTabSaves(first.id, third.id);
+			expect(screen.getByText(challengesCopy.toNext(2, 5, 'Plata'))).toBeInTheDocument();
+			await user.click(screen.getByLabelText(second.text));
+
+			expect(saved()).toEqual([first.id, second.id, third.id]);
+		});
+
+		it('reads the progress again when the guest comes back to this tab', async () => {
+			renderCapture('open', { challenges });
+			expect(await screen.findByLabelText(second.text)).not.toBeChecked();
+
+			seed(second.id);
+			act(() => {
+				document.dispatchEvent(new Event('visibilitychange'));
+			});
+
+			expect(screen.getByLabelText(second.text)).toBeChecked();
+		});
+
+		it('ignores another space saving in another tab', async () => {
+			renderCapture('open', { challenges });
+			await screen.findByLabelText(first.text);
+			const other = memoriesChallengeStorageKey('otra-fiesta');
+			window.localStorage.setItem(other, JSON.stringify([first.id]));
+			act(() => {
+				window.dispatchEvent(new StorageEvent('storage', { key: other }));
+			});
+
+			expect(screen.getByLabelText(first.text)).not.toBeChecked();
+		});
+
+		it('keeps its own ticks once storage stops saving them', async () => {
+			const user = userEvent.setup();
+			seed(first.id);
+			renderCapture('open', { challenges });
+			await screen.findByText(challengesCopy.toNext(1, 2, 'Bronce'));
+			jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+				throw new DOMException('quota', 'QuotaExceededError');
+			});
+			await user.click(screen.getByLabelText(second.text));
+
+			act(() => {
+				document.dispatchEvent(new Event('visibilitychange'));
+			});
+
+			expect(screen.getByLabelText(second.text)).toBeChecked();
+			expect(screen.getByText(challengesCopy.toNext(2, 5, 'Plata'))).toBeInTheDocument();
+		});
+
 		it('drops a tag the guest unmarks before uploading', async () => {
 			const user = userEvent.setup();
 			renderCapture('open', { challenges });

@@ -3,7 +3,7 @@ import { INVITATION_RENDER_SECTION_KEYS } from '@/lib/theme/theme-contract';
 import { INVITATION_STATUSES } from '@/lib/intake/types';
 import { isReservedInvitationSlug, RESERVED_SLUG_MESSAGE } from '@/lib/invitation/slug-policy';
 import {
-	optionalText,
+	invitationTitleFields,
 	gallerySchema,
 	itinerarySchema,
 	giftsSchema,
@@ -45,8 +45,7 @@ export type InvitationEditorSectionKey = z.infer<typeof InvitationEditorSectionK
 
 export const InvitationEditorSectionSchemas = {
 	main: z.object({
-		title: optionalText(200),
-		description: optionalText(2000),
+		...invitationTitleFields,
 		hero: heroDraftSchema,
 	}),
 	family: familyDraftSchema,

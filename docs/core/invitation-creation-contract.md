@@ -746,8 +746,8 @@ digest list only shrinks, and an entry leaves with its invitation or with that r
 Nine published invitations lost their definitions before the validity window existed (commit
 `43000fc7e`). Their published content still renders, so what their pages need stays until each
 expires; definitions, assets, baselines and dedicated tests are not restored. Profiles and the
-preset are resolved by file name (`import.meta.glob` in `src/lib/invitation/section-css-resolver.ts`
-and `preset-css-resolver.ts`), so keeping the stylesheet is enough.
+preset are resolved by file name (`import.meta.glob` in
+`src/lib/invitation/invitation-head-links.ts`), so keeping the stylesheet is enough.
 
 | Invitation                    | Expires (end of day, event zone)   | Kept in the repository                                       |
 | ----------------------------- | ---------------------------------- | ------------------------------------------------------------ |
