@@ -451,7 +451,7 @@ export const memoriesCapacityCopy = {
 	perExpectedGuestValue: (files: number, storage: string) =>
 		`≈ ${files.toLocaleString('es-MX')} archivos · ${storage}`,
 	typicalFit: (photos: number, videos: number) =>
-		`Invitados que caben con un uso típico (${photos} fotos + ${videos} video)`,
+		`Invitados que caben con un uso típico (${photos} fotos + ${videos} videos)`,
 	shortForExpected: (supported: number, expected: number) =>
 		`El cupo alcanza para unos ${supported.toLocaleString('es-MX')} invitados con uso típico y usted espera ${expected.toLocaleString('es-MX')}. Si casi todos participan, conviene ampliar el cupo o reducir los videos por invitado.`,
 	disclaimer: (photo: string, video: string, seconds: number, maxVideo: string) =>

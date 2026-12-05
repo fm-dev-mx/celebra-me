@@ -17,8 +17,8 @@ export const MEMORIES_CAPACITY_REFERENCE = {
 	/** Mixed album: photos shared per video. */
 	photosPerVideo: 10,
 	/** What a typical participating guest shares. */
-	typicalGuestPhotos: 5,
-	typicalGuestVideos: 1,
+	typicalGuestPhotos: 8,
+	typicalGuestVideos: 2,
 } as const;
 
 export interface MemoriesCapacityEstimate {
