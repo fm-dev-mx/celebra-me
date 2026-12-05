@@ -34,6 +34,11 @@ import {
 } from '@/lib/invitation/section-variants';
 
 export const optionalText = (max = 2000) => z.string().trim().max(max).optional();
+/** Title and description shared by the whole-draft and the editor «main» section schemas. */
+export const invitationTitleFields = {
+	title: optionalText(200),
+	description: optionalText(2000),
+};
 export const optionalUrl = z
 	.string()
 	.trim()

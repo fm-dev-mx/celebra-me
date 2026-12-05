@@ -41,7 +41,7 @@ list unquoted, which remains a valid `font-family` value.
 
 A registered name renders only on routes that also import its package. Invitation routes are
 `/[eventType]/[slug]` and `/dashboard/invitaciones/[id]/preview`; the preset entrypoint comes from
-`src/lib/invitation/preset-css-resolver.ts` (unknown presets fall back to `jewelry-box`), and
+`src/lib/invitation/invitation-head-links.ts` (unknown presets fall back to `jewelry-box`), and
 section variants and profiles come from `src/lib/invitation/section-css-resolver.ts`.
 
 - **Montserrat:** every route rendered through `Layout.astro`, including `/` and invitation routes.

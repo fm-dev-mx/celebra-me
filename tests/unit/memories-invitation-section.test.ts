@@ -2,7 +2,7 @@ import { adaptEvent } from '@/lib/adapters/event';
 import { contentDocumentFromEntry, type EventContentEntry } from '@/lib/content/events';
 import { buildInvitationSectionRenderDescriptors } from '@/lib/invitation/section-render-data';
 import { prepareInvitationPageContext } from '@/lib/invitation/page-data';
-import { buildInvitationCssResolverInput } from '@/lib/invitation/invitation-css-input';
+import { buildInvitationCssResolverInput } from '@/lib/invitation/invitation-css-head-links';
 import { eventContentSchema } from '@/lib/schemas/content/base-event.schema';
 import { MEMORIES_SECTION_DEFAULTS } from '@/lib/memories/copy';
 import { evaluateMemoriesSpaceReference } from '@/lib/memories/contract/space-reference';

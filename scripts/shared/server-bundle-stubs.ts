@@ -21,12 +21,6 @@ export const SERVER_BUNDLE_STUBS: readonly ServerBundleStub[] = [
 		exports: ['BlobReader', 'BlobWriter', 'ZipWriter'],
 		reason: 'The memories ZIP export runs in the browser only.',
 	},
-	{
-		source: 'postcss',
-		importer: /[\\/]sanitize-html[\\/]index\.js$/,
-		exports: ['parse'],
-		reason: 'sanitize-html needs postcss only to parse style attributes, and indication HTML allows none (parseStyleAttributes: false).',
-	},
 ];
 
 const STUB_PREFIX = '\0celebra-server-stub:';

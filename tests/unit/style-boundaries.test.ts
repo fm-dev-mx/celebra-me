@@ -386,7 +386,7 @@ describe('Style boundary governance', () => {
 			).toBe(true);
 		}
 
-		const resolver = read('src/lib/invitation/section-css-resolver.ts');
+		const resolver = read('src/lib/invitation/invitation-head-links.ts');
 		expect(resolver).toContain("'/src/styles/themes/sections/*/_*.scss'");
 	});
 
@@ -509,7 +509,7 @@ describe('Style boundary governance', () => {
 			expect(existing).toContain(name);
 		}
 
-		const resolver = read('src/lib/invitation/section-css-resolver.ts');
+		const resolver = read('src/lib/invitation/invitation-head-links.ts');
 		expect(resolver).toContain("'/src/styles/themes/sections/*/_*.scss'");
 	});
 

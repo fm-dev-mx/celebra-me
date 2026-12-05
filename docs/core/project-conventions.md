@@ -271,15 +271,6 @@ condition:** when `typescript-eslint`, `@astrojs/check`, and `ts-jest` work agai
 and pass `pnpm lint` + `pnpm type-check` + `pnpm validate:ui-governance` + `pnpm test` with
 `"typescript": "7.x"` and no `@typescript/typescript6` shim.
 
-### `sanitize-html` ESM compatibility
-
-`sanitize-html` intentionally resolves its production parser to `htmlparser2@12`; do not override
-that security update to an older parser. That parser graph (`htmlparser2`, `entities`, `domhandler`,
-`domelementtype`, `domutils`, `dom-serializer`) is ESM-only, so Jest consumes it through
-`scripts/jest-esm-to-cjs-transform.cjs`, scoped by `jest.config.cjs`; that transform is test-only
-and is not imported into production code. Remove the Jest exception when the repository Jest
-pipeline consumes the graph directly.
-
 Prefer Context7 (or equivalent) against the pinned versions when API details are uncertain. Major
 framework upgrades should not mix with invitation production work.
 
