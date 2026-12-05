@@ -178,6 +178,11 @@ describe('MemoriesCapture island', () => {
 		await user.upload(await screen.findByLabelText(copy.chooseFile), files);
 	}
 
+	/** «Mis recuerdos» lives in its own tab next to «Compartir». */
+	async function openMyMemories(user: User) {
+		await user.click(await screen.findByRole('tab', { name: new RegExp(copy.myMemories) }));
+	}
+
 	async function uploadPicked(user: User) {
 		await user.click(screen.getByRole('button', { name: /^Subir \d+ recuerdos?$/ }));
 	}
@@ -237,6 +242,34 @@ describe('MemoriesCapture island', () => {
 		expect(await screen.findByText('ABCD-EFGH-JKLM')).toBeInTheDocument();
 		expect(screen.getByText(copy.recoveryCodeTitle)).toBeInTheDocument();
 		expect(screen.getByText(copy.thanks(PROFILE.displayName))).toBeInTheDocument();
+	});
+
+	it('opens «Mis recuerdos» from the thanks screen and keeps the new code there', async () => {
+		const user = userEvent.setup();
+		guestApi.getSession.mockResolvedValue(null);
+		guestApi.createSession.mockResolvedValue({
+			profile: PROFILE,
+			recoveryCode: 'ABCD-EFGH-JKLM',
+		});
+		guestApi.reserve.mockResolvedValue(buildReservation());
+		guestApi.complete.mockResolvedValue({ item: buildItem({ status: 'accepted' }) });
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(httpResponse(201));
+
+		renderCapture();
+		await user.type(screen.getByLabelText(copy.displayNameLabel), PROFILE.displayName);
+		await user.click(screen.getByRole('button', { name: copy.continueLabel }));
+		await pickFiles(user, pngFile());
+		await uploadPicked(user);
+		await user.click(await screen.findByRole('button', { name: copy.viewMemories }));
+
+		const tab = screen.getByRole('tab', { name: new RegExp(copy.myMemories) });
+		expect(tab).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('tabpanel')).toHaveTextContent('ABCD-EFGH-JKLM');
+		// Arrow keys move between the two tabs.
+		tab.focus();
+		await user.keyboard('{ArrowLeft}');
+		expect(screen.getByRole('tab', { name: copy.tabShare })).toHaveFocus();
+		expect(await screen.findByLabelText(copy.chooseFile)).toBeEnabled();
 	});
 
 	it('leads a fresh visitor through three steps, moving focus to each new one', async () => {
@@ -444,6 +477,7 @@ describe('MemoriesCapture island', () => {
 		});
 
 		const { container } = renderCapture();
+		await openMyMemories(user);
 		const tile = await screen.findByRole('button', { name: /Baile/ });
 		const tileVideo = tile.querySelector('video');
 		// WebKit paints no frame for preload="metadata" without a start offset.
@@ -484,6 +518,7 @@ describe('MemoriesCapture island', () => {
 		guestApi.deleteItem.mockResolvedValue({ success: true });
 
 		renderCapture();
+		await openMyMemories(user);
 		await user.click(await screen.findByRole('button', { name: /Familia/ }));
 		const sheet = screen.getByRole('dialog', { name: copy.memoryOptions });
 		await user.click(within(sheet).getByRole('button', { name: copy.deleteMemory }));
@@ -629,7 +664,8 @@ describe('MemoriesCapture island', () => {
 		guestApi.endSession.mockResolvedValue(undefined);
 
 		renderCapture();
-		await user.click(await screen.findByRole('button', { name: copy.leaveSession }));
+		await user.click(await screen.findByRole('button', { name: copy.changeName }));
+		await user.click(screen.getByRole('button', { name: copy.leaveSession }));
 
 		expect(confirm).toHaveBeenCalledWith(copy.leaveSessionConfirm);
 		expect(guestApi.endSession).toHaveBeenCalledTimes(1);
@@ -645,10 +681,11 @@ describe('MemoriesCapture island', () => {
 		guestApi.getSession.mockResolvedValue(PROFILE);
 
 		renderCapture();
-		await user.click(await screen.findByRole('button', { name: copy.leaveSession }));
+		await user.click(await screen.findByRole('button', { name: copy.changeName }));
+		await user.click(screen.getByRole('button', { name: copy.leaveSession }));
 
 		expect(guestApi.endSession).not.toHaveBeenCalled();
-		expect(screen.getByText(PROFILE.displayName)).toBeInTheDocument();
+		expect(screen.getByLabelText(copy.displayNameLabel)).toHaveValue(PROFILE.displayName);
 		confirm.mockRestore();
 	});
 
@@ -659,6 +696,7 @@ describe('MemoriesCapture island', () => {
 		guestApi.rotateRecoveryCode.mockResolvedValue('WXYZ-2345-6789');
 
 		renderCapture();
+		await openMyMemories(user);
 		await user.click(await screen.findByRole('button', { name: copy.showRecoveryCode }));
 
 		expect(confirm).toHaveBeenCalledWith(copy.showRecoveryCodeConfirm);
@@ -679,6 +717,7 @@ describe('MemoriesCapture island', () => {
 		);
 
 		renderCapture();
+		await openMyMemories(user);
 		await user.click(await screen.findByRole('button', { name: copy.showRecoveryCode }));
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(copy.showRecoveryCodeFailed);
@@ -859,6 +898,7 @@ describe('MemoriesCapture island', () => {
 	});
 
 	it('tells the guest to choose again a file whose upload never finished', async () => {
+		const user = userEvent.setup();
 		guestApi.getSession.mockResolvedValue(PROFILE);
 		guestApi.listItems.mockResolvedValue({
 			items: [
@@ -877,6 +917,7 @@ describe('MemoriesCapture island', () => {
 		});
 
 		renderCapture();
+		await openMyMemories(user);
 
 		expect(await screen.findByText(copy.uploadUnfinished)).toBeInTheDocument();
 		expect(screen.getByText(copy.validationPending)).toBeInTheDocument();
@@ -884,6 +925,7 @@ describe('MemoriesCapture island', () => {
 	});
 
 	it('hides a repeated file from «Mis recuerdos» and never confirms it again', async () => {
+		const user = userEvent.setup();
 		guestApi.getSession.mockResolvedValue(PROFILE);
 		guestApi.listItems.mockResolvedValue({
 			items: [
@@ -894,6 +936,7 @@ describe('MemoriesCapture island', () => {
 		});
 
 		renderCapture();
+		await openMyMemories(user);
 
 		const heading = await screen.findByRole('heading', { name: `${copy.myMemories} 1` });
 		const section = heading.closest('section') as HTMLElement;
@@ -926,8 +969,10 @@ describe('MemoriesCapture island', () => {
 		);
 
 		renderCapture();
+		await openMyMemories(user);
 
 		expect(await screen.findAllByText(copy.validationPending)).toHaveLength(2);
+		await user.click(screen.getByRole('tab', { name: copy.tabShare }));
 		await pickFiles(user, pngFile());
 		await uploadPicked(user);
 
@@ -984,8 +1029,18 @@ describe('MemoriesCapture island', () => {
 			expect(screen.getByRole('heading', { name: challengesCopy.title })).toBeInTheDocument();
 			expect(screen.getByText(challengesCopy.toNext(0, 2, 'Bronce'))).toBeInTheDocument();
 			expect(screen.getByLabelText('Una foto con Naomi Alina')).not.toBeChecked();
-			expect(screen.getByText(challengesCopy.tipsTitle)).toBeInTheDocument();
-			expect(screen.getByText(challengesCopy.intro)).toBeInTheDocument();
+			expect(
+				screen.getByRole('button', { name: challengesCopy.tipsTitle }),
+			).toBeInTheDocument();
+			// The full list and the storage note wait in a sheet.
+			await userEvent
+				.setup()
+				.click(
+					screen.getByRole('button', { name: challengesCopy.showAll(challenges.length) }),
+				);
+			const sheet = screen.getByRole('dialog', { name: challengesCopy.title });
+			expect(within(sheet).getAllByRole('checkbox')).toHaveLength(challenges.length);
+			expect(within(sheet).getByText(challengesCopy.intro)).toBeInTheDocument();
 		});
 
 		it('keeps progress saved on this phone and restores it on the next visit', async () => {
@@ -1013,8 +1068,8 @@ describe('MemoriesCapture island', () => {
 
 			await user.click(await screen.findByLabelText(first.text));
 			await pickFiles(user, pngFile());
-			await user.click(screen.getByText(challengesCopy.tagTitle));
-			await user.click(screen.getByLabelText(third.text));
+			const tagger = screen.getByRole('group', { name: challengesCopy.tagTitle });
+			await user.click(within(tagger).getByRole('button', { name: third.text }));
 			await uploadPicked(user);
 
 			expect(await screen.findByText(challengesCopy.celebrate('Bronce'))).toBeInTheDocument();
@@ -1035,9 +1090,16 @@ describe('MemoriesCapture island', () => {
 			});
 			renderCapture('open', { challenges });
 
-			// The card says the progress will not survive, and ticking still works for this visit.
-			expect(await screen.findByText(challengesCopy.introNotKept)).toBeInTheDocument();
+			// The sheet says the progress will not survive, and ticking still works for this visit.
+			await user.click(
+				await screen.findByRole('button', {
+					name: challengesCopy.showAll(challenges.length),
+				}),
+			);
+			const sheet = screen.getByRole('dialog', { name: challengesCopy.title });
+			expect(within(sheet).getByText(challengesCopy.introNotKept)).toBeInTheDocument();
 			expect(screen.queryByText(challengesCopy.intro)).not.toBeInTheDocument();
+			await user.click(within(sheet).getByRole('button', { name: challengesCopy.done }));
 			await user.click(await screen.findByLabelText(first.text));
 			expect(screen.getByLabelText(first.text)).toBeChecked();
 

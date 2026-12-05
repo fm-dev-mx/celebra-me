@@ -95,6 +95,30 @@
 	flex-direction: column;
 	align-items: stretch;
 	gap: 0.75rem;
+
+	// Each screen places the step dots and fills the phone as it needs.
+	&[data-screen='name'] .memories-steps {
+		order: 1;
+	}
+
+	&:not([data-screen='name']) .memories-steps {
+		display: contents;
+	}
+
+	&:not([data-screen='name']) .memories-steps__track {
+		display: none;
+	}
+
+	&[data-screen='review'],
+	&[data-screen='thanks'] {
+		flex: 1;
+	}
+
+	&[data-screen='review'] .memories-guest-review {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+	}
 }
 
 .status-page__status--warning {
@@ -102,9 +126,8 @@
 }
 
 .status-page__identity {
-	padding: 0.35rem 0.5rem 0.35rem 0.85rem;
-	border-radius: 0.75rem;
-	background: color-mix(in srgb, var(--color-action-primary) 7%, transparent);
+	display: grid;
+	gap: 0.35rem;
 	font-size: 0.95rem;
 	text-align: left;
 
@@ -123,6 +146,17 @@
 
 	.status-page__text-button {
 		font-size: 0.875rem;
+	}
+
+	input {
+		border: 1px solid var(--color-text-primary);
+		border-radius: 0.45rem;
+		background: rgb(255 255 255 / 82%);
+		font: inherit;
+	}
+
+	> .status-page__text-button {
+		justify-self: start;
 	}
 
 	p {
@@ -197,38 +231,45 @@
 	border-radius: 0.85rem;
 	background: color-mix(in srgb, var(--color-action-primary) 5%, transparent);
 	font-size: 0.9rem;
-	text-align: center;
+	text-align: left;
 
 	code {
 		color: var(--color-text-primary);
-		font-size: 1.35rem;
+		font-size: 1.2rem;
 		font-weight: 600;
-		letter-spacing: 0.12em;
+		letter-spacing: 0.1em;
+		overflow-wrap: anywhere;
 	}
 
 	span {
+		color: var(--color-text-secondary, var(--color-text-muted));
 		font-size: 0.8rem;
-	}
-
-	small {
-		font-size: 0.72rem;
-		line-height: 1.35;
+		line-height: 1.4;
 	}
 
 	button {
 		@include a11y.touch-target;
 
-		width: 100%;
-		padding: 0.6rem 0.85rem;
+		flex: none;
+		padding: 0.5rem 0.9rem;
 	}
+}
+
+.status-page__recovery-code-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
 }
 
 .status-page__support-links {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 0 1.25rem;
-	font-size: 0.9rem;
+	gap: 0 0.75rem;
+	width: 100%;
+	margin-top: auto;
+	font-size: 0.8rem;
 
 	a {
 		@include a11y.touch-target;
@@ -275,9 +316,16 @@
 }
 
 .status-page__success {
-	display: grid;
-	gap: 0.75rem;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.85rem;
+	padding-top: clamp(1rem, 6dvh, 3rem);
 	text-align: center;
+
+	.status-page__recovery-code {
+		margin-top: 0.5rem;
+	}
 
 	h2:focus {
 		outline: none;
@@ -336,7 +384,8 @@
 
 	&__track {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(3, 1.5rem);
+		justify-content: center;
 		gap: 0.35rem;
 		margin: 0;
 		padding: 0;
@@ -354,22 +403,9 @@
 		}
 	}
 
+	// Read aloud and focused on each new step; the dots are the visible part.
 	&__label {
-		margin: 0;
-		color: var(--color-text-secondary, var(--color-text-muted));
-		font-size: 0.78rem;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-align: left;
-		text-transform: uppercase;
-
-		&:focus {
-			outline: none;
-		}
-
-		&:focus-visible {
-			@include a11y.focus-ring(var(--color-text-emphasis));
-		}
+		@include a11y.visually-hidden;
 	}
 }
 
@@ -420,22 +456,10 @@
 }
 
 .memories-guest-quota {
-	display: grid;
-	gap: 0.35rem;
-	font-size: 0.85rem;
-
-	&__label {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.25rem 1rem;
-	}
-
-	&__bar {
-		width: 100%;
-		height: 0.5rem;
-		accent-color: var(--color-text-primary);
-	}
+	margin: 0;
+	color: var(--color-text-secondary, var(--color-text-muted));
+	font-size: 0.8rem;
+	text-align: center;
 }
 
 .memories-guest-preview {
@@ -546,13 +570,10 @@
 	border-top: 1px solid rgb(var(--color-text-primary-rgb) / 12%);
 	background: color-mix(in srgb, var(--color-surface-primary) 92%, transparent);
 	backdrop-filter: blur(8px);
+	margin-top: auto;
 
 	.status-page__btn {
 		width: 100%;
-	}
-
-	.status-page__text-button {
-		justify-self: center;
 	}
 }
 
@@ -679,10 +700,10 @@
 }
 
 .memories-guest-memories {
-	margin-top: 1rem;
-	padding-top: 1rem;
-	border-top: 1px solid rgb(var(--color-text-primary-rgb) / 18%);
-	scroll-margin-top: 1rem;
+	// The tab already names the section; the heading stays for screen readers.
+	> h2 {
+		@include a11y.visually-hidden;
+	}
 
 	&__code {
 		display: grid;
@@ -969,8 +990,8 @@
 // Photo challenges: a light card under the picker so the upload stays the first action.
 .memories-challenges {
 	display: grid;
-	gap: 0.6rem;
-	padding: 1rem;
+	gap: 0.4rem;
+	padding: 0.85rem 1rem;
 	border: 1px solid color-mix(in srgb, var(--color-action-primary) 22%, transparent);
 	border-radius: 1rem;
 	background: color-mix(in srgb, var(--color-action-primary) 5%, transparent);
@@ -1110,39 +1131,88 @@
 
 	&__more {
 		justify-self: start;
+		font-size: 0.9rem;
+	}
+
+	// In the sheet the list stands on the sheet itself, without the card frame.
+	&--sheet {
+		padding: 0;
+		border: 0;
+		background: none;
+
+		.memories-challenges__item {
+			font-weight: 400;
+		}
+	}
+
+	&__sheet-line {
+		font-size: 0.95rem;
+		font-weight: 600;
 	}
 }
 
 .memories-challenges-tagger {
-	ul {
-		margin-top: 0.35rem;
+	display: grid;
+	gap: 0.5rem;
+	text-align: left;
+
+	&__title {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 600;
 	}
 
-	// A tagged challenge is not done yet: an outlined mark, no strike-through, until the upload saves.
-	.memories-challenges__list--tags .memories-challenges__item {
-		input:checked ~ span:last-child {
-			color: inherit;
-			text-decoration: none;
+	&__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	// A tagged challenge is not done yet: it counts only once the upload saves.
+	&__chip {
+		@include a11y.touch-target;
+
+		padding: 0.45rem 0.95rem;
+		border: 1px solid color-mix(in srgb, var(--color-action-primary) 35%, transparent);
+		border-radius: 999px;
+		background: var(--color-surface-primary, transparent);
+		color: var(--color-text-primary);
+		font: inherit;
+		font-size: 0.88rem;
+		line-height: 1.25;
+		text-align: left;
+		cursor: pointer;
+
+		&[aria-pressed='true'] {
+			border-color: var(--color-action-primary);
+			background: var(--color-action-primary);
+			color: var(--color-text-on-primary, rgb(255 255 255));
 		}
 
-		input:checked ~ .memories-challenges__check {
-			border-style: dashed;
-			background: transparent;
-			animation: none;
+		&:focus-visible {
+			@include a11y.focus-ring(var(--color-text-emphasis));
+		}
 
-			&::after {
-				border-color: var(--color-action-primary);
-			}
+		&--more {
+			border-style: dashed;
 		}
 	}
 }
 
-.memories-tips ul {
+ul.memories-tips {
 	display: grid;
 	gap: 0.35rem;
-	margin: 0.5rem 0 0;
+	margin: 0;
 	padding-left: 1.1rem;
 	line-height: 1.45;
+}
+
+.memories-tips__open {
+	justify-self: center;
+	font-size: 0.85rem;
 }
 
 .memories-medal {
@@ -1187,18 +1257,17 @@
 }
 
 .memories-challenges-summary {
-	display: grid;
-	gap: 0.4rem;
-	justify-items: center;
+	margin: 0;
+	color: var(--color-text-emphasis);
+	font-weight: 600;
 
-	&__medal {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 1.05rem;
+	&__medals {
+		display: flex;
+		justify-content: center;
+		gap: 0.6rem;
 
 		@include a11y.motion-safe {
-			svg {
+			.is-earned {
 				animation: memories-medal-arrive 600ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
 			}
 		}
@@ -1215,5 +1284,151 @@
 	from {
 		opacity: 0%;
 		transform: scale(0.4) rotate(-20deg);
+	}
+}
+
+// One phone screen per step. The island names its screen in `data-screen`; the page header
+// and the help links follow it, so each screen fits a 375×812 phone without scrolling.
+.memories-event-header--overlay {
+	display: grid;
+	width: 100%;
+
+	.memories-event-header__cover,
+	.memories-event-header__titles {
+		grid-area: 1 / 1;
+	}
+
+	.memories-event-header__cover {
+		height: min(21rem, 42dvh);
+		margin-bottom: 0;
+		aspect-ratio: auto;
+
+		@media (width >= 640px) {
+			aspect-ratio: auto;
+		}
+	}
+
+	.memories-event-header__titles {
+		position: relative;
+		display: grid;
+		align-self: end;
+		gap: 0.2rem;
+		margin-inline: calc(-1 * clamp(1.25rem, 5vw, 2rem));
+		padding: 3.5rem clamp(1.25rem, 5vw, 2rem) 0.25rem;
+		background: linear-gradient(
+			180deg,
+			transparent,
+			color-mix(in srgb, var(--color-surface-primary) 92%, transparent) 70%
+		);
+	}
+}
+
+.status-page--memories:has([data-screen='share'], [data-screen='mine']) {
+	.status-page__card {
+		gap: 0.75rem;
+	}
+
+	.memories-event-header__cover {
+		height: 8.5rem;
+	}
+
+	.memories-event-header__titles {
+		padding-top: 2.5rem;
+	}
+
+	.status-page__title {
+		font-size: 1.75rem;
+	}
+
+	.status-page__subtitle,
+	.memories-event-header__date,
+	.status-page__description {
+		display: none;
+	}
+}
+
+// Review, upload and «¡Gracias!» belong to the guest's files: no header, no help links.
+.status-page--memories:has([data-screen='review'], [data-screen='upload'], [data-screen='thanks']) {
+	.memories-event-header,
+	.status-page__support-links {
+		display: none;
+	}
+}
+
+.status-page__success-actions {
+	margin-top: auto;
+}
+
+.memories-tabs {
+	display: flex;
+	border-bottom: 1px solid rgb(var(--color-text-primary-rgb) / 14%);
+
+	&__tab {
+		@include a11y.touch-target;
+
+		display: inline-flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0 0.5rem;
+		border: 0;
+		background: none;
+		box-shadow: inset 0 -2px transparent;
+		color: var(--color-text-secondary, var(--color-text-muted));
+		font: inherit;
+		font-size: 0.9rem;
+		cursor: pointer;
+
+		&[aria-selected='true'] {
+			box-shadow: inset 0 -2px var(--color-action-primary);
+			color: var(--color-action-primary);
+			font-weight: 600;
+		}
+
+		&:focus-visible {
+			@include a11y.focus-ring(var(--color-text-emphasis));
+		}
+	}
+
+	&__count {
+		min-width: 1.4rem;
+		padding: 0 0.4rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-action-primary) 14%, transparent);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	&__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+}
+
+.memories-guest-review__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid rgb(var(--color-text-primary-rgb) / 14%);
+}
+
+.memories-guest-memories__code-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	width: 100%;
+	padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+	border-radius: 0.75rem;
+	background: color-mix(in srgb, var(--color-action-primary) 7%, transparent);
+	font-size: 0.9rem;
+
+	.status-page__btn {
+		flex: none;
+		padding: 0.5rem 0.9rem;
 	}
 }
