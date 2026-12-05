@@ -191,43 +191,17 @@ Read-only composition: loads `invitation` + `draft` + `published` rows, derives 
 
 ### Publish (`publishDraft`)
 
-Guards in `publishing.service.ts` cover: invitation/draft existence, draft validity (status +
-non-empty content), config resolution (snapshot, client, asset slug), content integrity (timing,
-schema, asset resolvability), and slug/RSVP conflicts. See the publish function and its test suite
-for the full guard list.
+`publishing.service.ts` enforces the pre-write guards (draft/invitation validity, config resolution,
+content/asset integrity, slug/RSVP uniqueness) before calling `publish_invitation_atomic`. On
+success: draft `status = 'approved'`, published content upserted (version incremented), invitation
+`status = 'published'`, RSVP event synchronized.
 
-On success: draft `status = 'approved'`, published content upserted (version incremented),
-invitation `status = 'published'`, RSVP event synchronized.
-
-### Publication presentation and guest capacity
-
-The preflight response is the sole source for confirmation-summary labels. It uses semantic
-draft-versus-public comparison, canonical registry order, and unique labels; `photoNotes` is
-draft-only. The modal renders it verbatim, remains mounted during requests, announces loading,
-error, and success, and keeps failures inside the dialog. Only the centralized transient-error
-classification permits retry. Conflicts, validation failures, idempotency-input conflicts, and
-`publish_upgrade_required` require a new action instead.
-
-The `guestCap` contract is owned by the
-[production runbook](../../docs/domains/intake/production-flow.md#7-publish).
-
-### Cache policy and preflight
-
-Cache headers follow
-[`public-response-cache-policy.md`](../../docs/domains/invitations/public-response-cache-policy.md).
-
-The editor obtains an authorized, read-only canonical server preflight before confirmation. It
-compares the mapped effective draft against published content after normalizing empty values, object
-key ordering, and derived upload URLs, and sends `Cache-Control: no-store, private`. The
-confirmation carries draft and published baselines, a public metadata hash (`slug` + `title`), a
-projection hash, and a client-generated UUID idempotency key. The atomic RPC locks all three records
-and rejects a stale public or draft baseline; contact-only metadata changes do not invalidate
-confirmation. A globally unique idempotency record binds the request to its result, so an exact
-retry returns the already-completed publication without a second version bump while a key reused
-with different parameters is rejected.
-
-Demos have no publication flow: they are versioned JSON under `src/invitations/demos/`, rendered
-from Git and never mirrored into the database.
+Server preflight, confirmation modal, `guestCap` contract, full gate list, and cache headers are
+owned by the [production runbook](../../docs/domains/intake/production-flow.md#7-publish). Only the
+centralized transient-error classification permits retry; conflicts, validation failures,
+idempotency-input conflicts, and `publish_upgrade_required` require a new action instead. Demos have
+no publication flow: they are versioned JSON under `src/invitations/demos/`, rendered from Git and
+never mirrored into the database.
 
 ## Content Source Derivation
 
@@ -252,9 +226,10 @@ and hasn't been approved).
 Optimistic locking is used in editor save paths (`updateDraftContentConditionally`,
 `updateInvitationConditionally`) — conflict returns null, service throws 409.
 
-Editor metadata-reopen and restore-from-published commit through atomic RPCs that share the
-managed-mutation receipt contract in `docs/core/architecture.md` with `pnpm invitation:release`
-where applicable.
+Editor metadata-reopen (`save_invitation_metadata_atomic`) and restore-from-published
+(`restore_invitation_from_published_atomic`) commit through narrow atomic RPCs that share the
+managed-mutation receipt contract in `docs/core/architecture.md` (invitation-row serialization,
+append-only receipts, `operation_id` replay) with `pnpm invitation:release` where applicable.
 
 The publication path does not rely on the non-transactional repository helper `updateDraftStatus`
 for write safety; it commits through the atomic RPC. `upsertDraft` remains limited to draft
@@ -286,11 +261,12 @@ Repositories at `src/lib/intake/repositories/`.
 `20260911070000_remove_obsolete_publication_overload.sql` removed the retired seven-argument
 overload.
 
-The idempotency receipt binds invitation/draft revisions, expected published version and content
-fingerprint, public metadata baseline, projection, publication inputs, and exact JSON response. It
-is retained for the invitation/draft lifetime with `ON DELETE RESTRICT`: at most one row is added
-per successful confirmation, so growth is linear and no scheduled cleanup is justified. A retry
-reaches database receipt replay even after approval; non-identical approved-draft requests remain
-invalid. Public metadata includes slug, title, event type, base demo, theme, kind, snapshot, status,
-and archive availability; contact and operational fields are excluded. The base demo and snapshot
-entries mirror the legacy `base_demo_id`/`snapshot` columns, scheduled for removal.
+The idempotency receipt (`invitation_publication_idempotency`) binds invitation/draft revisions,
+expected published version and content fingerprint, public metadata baseline, projection,
+publication inputs, and exact JSON response. It is retained for the invitation/draft lifetime with
+`ON DELETE RESTRICT`: at most one row is added per successful confirmation, so growth is linear and
+no scheduled cleanup is justified. A retry reaches database receipt replay even after approval;
+non-identical approved-draft requests remain invalid. Public metadata includes slug, title, event
+type, base demo, theme, kind, snapshot, status, and archive availability; contact and operational
+fields are excluded. The base demo and snapshot entries mirror the legacy `base_demo_id`/`snapshot`
+columns, scheduled for removal.

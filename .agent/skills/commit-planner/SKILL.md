@@ -24,7 +24,6 @@ related_docs:
   - docs/core/git-governance.md
   - docs/core/release-process.md
   - .agent/templates/agent-report-contract.md
-  - .agent/templates/agent-report-samples.md
 ---
 
 # Commit Planner
@@ -39,8 +38,8 @@ step-by-step user staging. Treat
 limits.
 
 **Report contract:**
-[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (sample:
-[`agent-report-samples.md`](../../templates/agent-report-samples.md)).
+[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (see its
+minimum layouts).
 
 **Recovery / pitfalls (on demand):**
 [`references/recovery-and-pitfalls.md`](./references/recovery-and-pitfalls.md).

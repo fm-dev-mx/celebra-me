@@ -1,6 +1,8 @@
 ---
 name: error-remediation
-description: Diagnose and surgically remediate terminal errors, test failures, and gatekeeper blocks using a strict 6-state machine with a hard 3-cycle limit.
+description:
+  Diagnose and surgically remediate terminal errors, test failures, and gatekeeper blocks using a
+  strict 6-state machine with a hard 3-cycle limit.
 domain: workflow
 version: 1.0.0
 when_to_use:
@@ -28,8 +30,8 @@ Human-facing reports follow the shared report contract (not a seventh machine st
 **Cycle Limit:** Maximum of 3 cycles per error. If VERIFY fails 3 times, escalate to the user.
 
 **Report contract:**
-[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (sample:
-[`agent-report-samples.md`](../../templates/agent-report-samples.md)).
+[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (see its
+minimum layouts).
 
 ## Hard constraints
 
@@ -80,9 +82,8 @@ Propose the minimal atomic fix. _Pre-apply Validation Checks:_
 
 - **WCAG:** Ensure fix doesn't remove `aria-*` or break semantic structure.
 - **Token architecture (SCSS only):** Do not overwrite or bypass the three-level token model
-  (foundation / semantic / component). See
-  [`theme-architecture`](../theme-architecture/SKILL.md) when the failure involves tokens or
-  presets.
+  (foundation / semantic / component). See [`theme-architecture`](../theme-architecture/SKILL.md)
+  when the failure involves tokens or presets.
 
 ### 5. APPLY
 
@@ -93,8 +94,8 @@ Modify the files with the proposed atomic fix.
 Re-run the exact failing command (e.g., `pnpm type-check` or `pnpm test`) to confirm the fix.
 
 - **If VERIFY passes:** run **REGRESSION_DECISION** (below), then proceed. Session close and
-  validation depth remain owned by [`.agent/rules/gatekeeper.md`](../../rules/gatekeeper.md) §5 (tiers
-  A/B/C); run `pnpm agent:git-safety:finish` when closing a mutable session.
+  validation depth remain owned by [`.agent/rules/gatekeeper.md`](../../rules/gatekeeper.md) §5
+  (tiers A/B/C); run `pnpm agent:git-safety:finish` when closing a mutable session.
 
 - **If VERIFY fails:** inspect the new output and decide whether a targeted follow-up edit is safe.
   If the worktree contains overlapping user changes or the rollback would be ambiguous, stop and
