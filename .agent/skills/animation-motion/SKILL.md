@@ -70,6 +70,9 @@ choreography (never flat e-cards or static template catalogs):
 - [Wedd — Cristina & Warren](https://wedd.framer.website/) — Pinned Invitation Stack layers with
   sticky containers and receding sheet depth → `editorial` (`stack` intersection +
   `ScrollScene.astro`)
+- [Le Borrel — Shine · Dance · Enjoy](https://www.leborrel.nl/) — Pinned scroll scenes with
+  progressive `clip-path` reveals and reduced-motion discipline → `editorial` (`ScrollScene.astro` +
+  `animation-timeline: view()`)
 
 ### Promoting a radar reference
 
