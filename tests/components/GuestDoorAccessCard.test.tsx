@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import GuestDoorAccessCard from '@/components/dashboard/guests/GuestDoorAccessCard';
 import { dashboardApi } from '@/lib/dashboard/api-client';
 
@@ -14,6 +14,8 @@ const LINK = 'https://celebra-me.com/puerta/secret';
 
 const renderCard = () => render(<GuestDoorAccessCard show eventId="e1" eventTitle="XV" />);
 const find = (name: string) => screen.findByRole('button', { name });
+const confirmIn = (name: string) =>
+	fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 
 beforeEach(() => {
 	jest.resetAllMocks();
@@ -54,14 +56,35 @@ describe('GuestDoorAccessCard', () => {
 		expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo crear el enlace.');
 	});
 
-	it('turns an active link off, or says it could not', async () => {
+	it('turns an active link off after asking, or says it could not', async () => {
 		api.get.mockResolvedValue(status(true));
 		api.delete.mockResolvedValueOnce(failed).mockResolvedValue(ok({}));
 		renderCard();
 		fireEvent.click(await find('Desactivar'));
+		expect(api.delete).not.toHaveBeenCalled();
+		confirmIn('Desactivar');
 		expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo desactivar');
 		api.get.mockResolvedValue(status(false));
 		fireEvent.click(await find('Desactivar'));
+		confirmIn('Desactivar');
 		expect(await find('Crear enlace')).toBeInTheDocument();
+	});
+
+	it('asks before replacing a live link, and cancelling keeps it', async () => {
+		api.get.mockResolvedValue(status(true));
+		api.post.mockResolvedValue(ok({ url: LINK }));
+		renderCard();
+		fireEvent.click(await find('Crear enlace nuevo'));
+		expect(screen.getByRole('dialog')).toHaveTextContent(
+			'dejará de funcionar de inmediato en todos los celulares de la entrada',
+		);
+		confirmIn('Cancelar');
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(api.post).not.toHaveBeenCalled();
+
+		fireEvent.click(await find('Crear enlace nuevo'));
+		confirmIn('Crear enlace nuevo');
+		expect(await screen.findByText(LINK)).toBeInTheDocument();
+		expect(api.post).toHaveBeenCalledTimes(1);
 	});
 });
