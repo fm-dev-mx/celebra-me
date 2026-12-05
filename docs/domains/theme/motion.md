@@ -216,6 +216,12 @@ only; elsewhere the same markup renders as a normal section.
   the cover: its picture closes in on the profile's `--hero-approach-focus` (with
   `--hero-approach-focus-mobile` below md and `--hero-approach-scale`) while the cover text leaves.
   Resting, it is the cover as usual.
+- **Mask reveal.** `MaskRevealScene.astro` (`scenes/_mask-reveal.scss`) is a reusable two-screen
+  scene, not wired to any profile: the photograph (`media` slot) opens from an inset window to the
+  full frame while it settles from a slight zoom (`--mask-reveal-inset`, `-scale`, `-radius`,
+  `-scrim`), then the `title` words (`SplitWords`) come in one by one over the closing 45 % of the
+  pinned span. CSS timeline only where supported, scripted fallback elsewhere. Resting, it is the
+  full photograph with the title and text below it. It counts toward the budget above.
 - **Not scenes.** `rsvp.flow: 'steps'` (one question per step, a lantern on the progress track and
   one rising over a confirmed answer) uses short CSS transitions on interaction only; under reduced
   motion it keeps the progress and drops the movement.

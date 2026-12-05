@@ -1,0 +1,36 @@
+---
+/**
+ * Pinned "photo reveal" scene for editorial invitations: while the stage is pinned, the photograph
+ * opens from an inset window to the full frame and settles from a slight zoom, then the title comes
+ * in word by word. Pure CSS (`animation-timeline: --scroll-scene`), no extra script; the scripted
+ * fallback of ScrollScene drives the same motion from `--scene-progress`. Outside
+ * `theme.motion: 'editorial'`, under reduced motion, or without an engine it is a plain section:
+ * the photograph at full frame with the title and text below it.
+ * Contract: docs/domains/theme/motion.md, "Scroll scenes" (mask-reveal).
+ */
+import '@/styles/invitation/scenes/_mask-reveal.scss';
+import ScrollScene from './ScrollScene.astro';
+import SplitWords from './SplitWords.astro';
+
+interface Props {
+	title: string;
+	/** Optional supporting text, shown in full at every progress. */
+	text?: string;
+	/** Scene height in viewport heights, including the pinned screen. */
+	length?: 2 | 3;
+	class?: string;
+}
+
+const { title, text, length = 2, class: className } = Astro.props;
+---
+
+<ScrollScene length={length} class:list={['mask-reveal', className]}>
+	<figure class="mask-reveal__media" aria-hidden={Astro.slots.has('media') ? undefined : 'true'}>
+		<slot name="media" />
+	</figure>
+	<div class="mask-reveal__copy">
+		<SplitWords text={title} as="h2" class="mask-reveal__title" />
+		{text && <p class="mask-reveal__text">{text}</p>}
+		<slot />
+	</div>
+</ScrollScene>
