@@ -10,6 +10,57 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-05
+
+Adds door check-in for event staff (pass QR codes, host door link, traffic-light scanner and manual
+check-in), photo challenges and a step-by-step guest upload page for the memories QR album, and
+finishes the hacienda birthday demo. Includes one additive database migration
+(`20261204120000_guest_door_check_in`).
+
+### Added
+
+- Door: check-in with pass QR codes and a host door link (#1248), full-screen traffic-light check-in
+  (#1252), QR hand-off from a computer to a phone (#1254), webcam off on computers (#1257) and
+  manual check-in from the full guest list (#1260).
+- Invitations: the guest door code opens from a compact pass (#1264) and Naomi's invitation gets its
+  memories card (#1250).
+- Memories: three-step guest upload page (#1251), photo challenges, medals and tips (#1259),
+  phone-sized upload screens (#1265) and Celebra-me promotion on the expired QR page (#1233).
+- Demos: the memories QR section as an optional add-on in every demo (#1234, #1238), the finished
+  hacienda birthday demo (#1240) with its own dress-code photos (#1249), and chapter cadence in the
+  editorial demo (#1245).
+
+### Changed
+
+- RSVP: framer-motion is replaced with native CSS animations (#1230).
+- Invitations: static demos are served with one database read (#1253); the door pass seat count is
+  its largest element (#1268).
+- Invitations: maripau-charles is unpublished by owner decision (#1242).
+- Tooling: sanitize-html is replaced with an in-repo sanitizer (#1256), the button type rule moves
+  to ESLint and sass is dropped (#1255), dead scripts are pruned (#1258), commit-hook Jest is capped
+  (#1273), scheduled monitors run without a full install (#1224) and the disposable DB template is
+  cached (#1221).
+- Docs and skills: motion benchmarks and the pinned stack recipe (#1237, #1271, #1272, #1274),
+  skills reorganized (#1243, #1244), production window by gates (#1236).
+- Release: v0.83.0 back-merged from main into develop (#1228).
+- Tests: door check-in paths (#1262), memories photo optimization (#1267) and the mask reveal scene
+  branch sync (#1246).
+
+### Fixed
+
+- Door: check-in stays usable on mobile data (#1266); camera, wake lock and stats limits are
+  hardened (#1270).
+- Memories: honest challenge copy (#1261, #1263) and progress kept in step across tabs (#1269).
+- Invitations: the victoria-y-roberto memories section is restored (#1229); RSVP fields play their
+  entrance on viewport entry (#1239).
+- Demos: showroom descriptions match the WhatsApp bot (#1241); hacienda floating quote gets a
+  motion-safe exit and focus ring (#1247).
+
+### Security
+
+- Dev dependencies cross-spawn and glob are bumped past Dependabot alerts (#1235); the Supabase,
+  Vercel and Cloudinary connectors are denied to agents in this repo (#1231, #1232).
+
 ## [0.83.0] - 2026-12-03
 
 Finishes the angelic presence baptism demo, applies review fixes to the Celestial demo and preloads
