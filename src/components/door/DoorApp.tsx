@@ -41,6 +41,8 @@ interface Outcome {
 	people?: number;
 	/** Pass places drawn as dots, filled for who already came in. */
 	places?: { total: number; filled: number };
+	/** A pass worth opening again from this screen, to see what the server holds now. */
+	reopenInviteId?: string;
 }
 
 /** How this device receives guests: reading pass QR codes, or picking names from the list. */
@@ -60,6 +62,11 @@ const SCAN_MAX_WIDTH = 640;
  * the pass, so the door starts on the guest list and the camera opens only when asked.
  */
 const DESK_QUERY = '(hover: hover) and (pointer: fine)';
+/**
+ * On weak mobile data a request can hang for minutes with the button stuck on «Registrando…».
+ * Past this the door gives up and says so in amber.
+ */
+const REQUEST_TIMEOUT_MS = 12000;
 /** The mode picked on this device, so a door that works without QR codes stays on the list. */
 const MODE_STORAGE_KEY = 'cm-door-mode';
 
@@ -93,16 +100,21 @@ async function getJson<T>(
 	url: string,
 	init?: RequestInit,
 ): Promise<{ status: number; body: T | null }> {
+	const controller = new AbortController();
+	const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 	try {
 		const response = await fetch(url, {
 			credentials: 'same-origin',
 			cache: 'no-store',
 			...init,
+			signal: controller.signal,
 		});
 		const body = (await response.json().catch(() => null)) as T | null;
 		return { status: response.status, body };
 	} catch {
 		return { status: 0, body: null };
+	} finally {
+		window.clearTimeout(timer);
 	}
 }
 
@@ -159,6 +171,20 @@ const SERVER_ERROR: Outcome = {
 	detail: 'Inténtelo otra vez en un momento o busque el nombre en la lista impresa.',
 };
 
+/**
+ * A check-in sent without a clear answer may still have been registered (the reply got lost on the
+ * way back). Opening the pass again shows who already came in, so nobody is counted twice.
+ */
+function checkInUnsure(inviteId: string): Outcome {
+	return {
+		tone: 'warn',
+		verb: 'No se pudo confirmar',
+		title: 'Abra el pase otra vez antes de repetir',
+		detail: 'Puede que sí haya quedado registrado. Sin señal, use la lista impresa.',
+		reopenInviteId: inviteId,
+	};
+}
+
 const OFFLINE: Outcome = {
 	tone: 'warn',
 	verb: 'Sin conexión',
@@ -169,10 +195,12 @@ const OFFLINE: Outcome = {
 function OutcomeScreen({
 	outcome,
 	onNext,
+	onReopen,
 	backLabel,
 }: {
 	outcome: Outcome;
 	onNext: () => void;
+	onReopen: (inviteId: string) => void;
 	backLabel: string;
 }) {
 	const { places } = outcome;
@@ -190,6 +218,15 @@ function OutcomeScreen({
 				</p>
 			)}
 			{outcome.note && <p className="door-outcome__note">{outcome.note}</p>}
+			{outcome.reopenInviteId && (
+				<button
+					type="button"
+					className="door-outcome__next"
+					onClick={() => onReopen(outcome.reopenInviteId ?? '')}
+				>
+					Abrir el pase otra vez
+				</button>
+			)}
 			<button type="button" className="door-outcome__next" onClick={onNext}>
 				{outcome.tone === 'go' ? 'Siguiente invitado' : backLabel}
 			</button>
@@ -398,6 +435,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const streamRef = useRef<MediaStream | null>(null);
 	const frameRef = useRef<number>(0);
+	/** The camera is released while the page is hidden (screen locked, another app in front). */
+	const [visible, setVisible] = useState(true);
 	/** Synchronous guard: a double tap must not send two check-ins. */
 	const inFlightRef = useRef(false);
 	/** Last code handled; ignored while it stays in front of the lens. */
@@ -484,9 +523,38 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		[openGuest, show, stopCamera],
 	);
 
-	// The camera runs only while the scan view is up; it opens on its own.
 	useEffect(() => {
-		if (view !== 'scan' || device === 'unknown') return;
+		const sync = () => setVisible(document.visibilityState !== 'hidden');
+		sync();
+		document.addEventListener('visibilitychange', sync);
+		return () => document.removeEventListener('visibilitychange', sync);
+	}, []);
+
+	// A door phone waits between guests: the screen must not lock under the camera. The browser
+	// drops the lock whenever the page hides, so it is asked for again on every return.
+	useEffect(() => {
+		if (!visible || !('wakeLock' in navigator)) return;
+		let released = false;
+		let sentinel: WakeLockSentinel | null = null;
+		navigator.wakeLock
+			.request('screen')
+			.then((lock) => {
+				if (released) void lock.release();
+				else sentinel = lock;
+			})
+			.catch(() => {
+				// Low battery mode or an old browser: the screen then follows its own timeout.
+			});
+		return () => {
+			released = true;
+			void sentinel?.release().catch(() => undefined);
+		};
+	}, [visible]);
+
+	// The camera runs only while the scan view is up and the page is in front; it opens on its own
+	// and opens again when the phone comes back from a locked screen or another app.
+	useEffect(() => {
+		if (view !== 'scan' || device === 'unknown' || !visible) return;
 		let cancelled = false;
 		setCameraError(false);
 		(async () => {
@@ -501,6 +569,13 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					return;
 				}
 				streamRef.current = stream;
+				// Another app taking the camera ends the track without an error: open it again.
+				for (const track of stream.getTracks()) {
+					track.addEventListener('ended', () => {
+						if (!cancelled && streamRef.current === stream)
+							setCameraTry((value) => value + 1);
+					});
+				}
 				video.srcObject = stream;
 				await video.play();
 				const canvas = document.createElement('canvas');
@@ -546,7 +621,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			cancelled = true;
 			stopCamera();
 		};
-	}, [view, device, cameraTry, onCode, stopCamera]);
+	}, [view, device, visible, cameraTry, onCode, stopCamera]);
 
 	useEffect(() => {
 		void loadStats();
@@ -590,7 +665,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		setBusy(false);
 		if (status === 401) return show(EXPIRED_LINK);
 		if (status === 404) return show(NOT_ON_LIST);
-		if (status === 0) return show(OFFLINE);
+		// Never sent, lost on the way back or failed after the write: the pass tells which.
+		if (status === 0 || status >= 500) return show(checkInUnsure(guest.inviteId));
 		const result = unwrap<{ status: DoorCheckInStatus } & Partial<DoorGuest>>(body);
 		const answered = ['ok', 'full', 'over_capacity'].includes(result?.status ?? '');
 		if (status !== 200 || !result || !answered) return show(SERVER_ERROR);
@@ -601,7 +677,6 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				list?.map((item) => (item.inviteId === updated.inviteId ? updated : item)) ?? list,
 		);
 		if (result.status === 'ok') {
-			void loadStats();
 			const left = remainingPlaces(updated);
 			return show({
 				tone: 'go',
@@ -648,6 +723,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				<OutcomeScreen
 					outcome={outcome}
 					onNext={goHome}
+					onReopen={(inviteId) => void openGuest(inviteId)}
 					backLabel={mode === 'list' ? 'Volver a la lista' : 'Volver a la cámara'}
 				/>
 			</div>

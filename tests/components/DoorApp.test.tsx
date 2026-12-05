@@ -23,27 +23,40 @@ function guest(overrides: Partial<DoorGuest> = {}): DoorGuest {
 	};
 }
 
-/** What each endpoint answers; status 0 stands for a request that never got there. */
+/**
+ * What each endpoint answers; status 0 stands for a request that never got there and -1 for one
+ * that hangs until the app gives up on it.
+ */
 interface Reply {
 	status: number;
 	body?: unknown;
 }
 let replies: Record<'stats' | 'guest' | 'guests' | 'check-in', Reply>;
-const fetchMock = jest.fn<Promise<Response>, [url: string, init?: RequestInit]>(async (url) => {
-	const name = url.split('?')[0].replace('/api/puerta/', '') as keyof typeof replies;
-	const { status, body } = replies[name];
-	if (status === 0) throw new TypeError('offline');
-	return {
-		status,
-		json: async () => {
-			if (body === undefined) throw new SyntaxError('not JSON');
-			return body;
-		},
-	} as Response;
-});
+const fetchMock = jest.fn<Promise<Response>, [url: string, init?: RequestInit]>(
+	async (url, _init) => {
+		const name = url.split('?')[0].replace('/api/puerta/', '') as keyof typeof replies;
+		const { status, body } = replies[name];
+		if (status === 0) throw new TypeError('offline');
+		if (status === -1) {
+			return new Promise<Response>((_resolve, reject) => {
+				_init?.signal?.addEventListener('abort', () =>
+					reject(new DOMException('aborted', 'AbortError')),
+				);
+			});
+		}
+		return {
+			status,
+			json: async () => {
+				if (body === undefined) throw new SyntaxError('not JSON');
+				return body;
+			},
+		} as Response;
+	},
+);
 const callsTo = (path: string) => fetchMock.mock.calls.filter(([url]) => url.startsWith(path));
 
 const stopTrack = jest.fn();
+const onTrack = jest.fn();
 const getUserMedia = jest.fn();
 
 function onComputer(isDesk: boolean) {
@@ -67,7 +80,10 @@ beforeEach(() => {
 	};
 	onComputer(false);
 	stopTrack.mockReset();
-	getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] });
+	onTrack.mockReset();
+	getUserMedia
+		.mockReset()
+		.mockResolvedValue({ getTracks: () => [{ stop: stopTrack, addEventListener: onTrack }] });
 	Object.defineProperty(navigator, 'mediaDevices', {
 		configurable: true,
 		value: { getUserMedia },
@@ -196,6 +212,56 @@ describe('DoorApp happy paths', () => {
 		await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
 	});
 
+	it('spends three requests per scanned guest', async () => {
+		scanned.mockReturnValue({ data: PASS_URL } as never);
+		renderApp();
+		await register();
+		await verb('Adelante');
+		fireEvent.click(button('Siguiente invitado'));
+		await waitFor(() => expect(callsTo('/api/puerta/stats')).toHaveLength(2));
+		// Opening the app reads the counter once; the guest costs lookup, check-in and one counter.
+		expect(callsTo('/api/puerta/guest?')).toHaveLength(1);
+		expect(callsTo('/api/puerta/check-in')).toHaveLength(1);
+		expect(fetchMock).toHaveBeenCalledTimes(4);
+	});
+
+	it('releases the camera while the screen is locked and opens it again on return', async () => {
+		renderApp();
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
+		setVisibility('hidden');
+		expect(stopTrack).toHaveBeenCalled();
+		setVisibility('visible');
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+	});
+
+	it('opens the camera again when another app takes it', async () => {
+		renderApp();
+		await waitFor(() => expect(onTrack).toHaveBeenCalledWith('ended', expect.any(Function)));
+		act(() => {
+			(onTrack.mock.calls[0][1] as () => void)();
+		});
+		await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+	});
+
+	it('keeps the screen awake and asks again after the page comes back', async () => {
+		const release = jest.fn().mockResolvedValue(undefined);
+		const request = jest.fn().mockResolvedValue({ release });
+		Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+		renderApp();
+		await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+		setVisibility('hidden');
+		await waitFor(() => expect(release).toHaveBeenCalled());
+		setVisibility('visible');
+		await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+	});
+
+	it('works on a browser that refuses to keep the screen awake', async () => {
+		const request = jest.fn().mockRejectedValue(new DOMException('low battery'));
+		Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+		renderApp(ID);
+		expect(await screen.findByText('Pase válido')).toBeInTheDocument();
+	});
+
 	it('caps one entry of a very large pass at 20 people', async () => {
 		const large = guest({ maxAllowedAttendees: 25, attendeeCount: 25 });
 		replies.guest = { status: 200, body: { guest: large } };
@@ -205,6 +271,18 @@ describe('DoorApp happy paths', () => {
 		).toBeInTheDocument();
 		expect(button('Una persona más')).toBeDisabled();
 	});
+});
+
+function setVisibility(state: 'visible' | 'hidden') {
+	Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });
+	act(() => {
+		document.dispatchEvent(new Event('visibilitychange'));
+	});
+}
+
+afterEach(() => {
+	Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+	delete (navigator as { wakeLock?: unknown }).wakeLock;
 });
 
 const FAILURES: [number, string, string][] = [
@@ -225,12 +303,71 @@ describe('DoorApp sad paths', () => {
 		expect(tone()).toContain(`door-outcome--${color}`);
 	});
 
-	it.each(FAILURES)('answers a %s on check-in with «%s»', async (status, text, color) => {
+	it.each([
+		[401, 'Enlace vencido', 'stop'],
+		[404, 'No está en la lista', 'stop'],
+		[429, 'No se pudo confirmar', 'warn'],
+		[200, 'No se pudo confirmar', 'warn'],
+	] as const)('answers a %s on check-in with «%s»', async (status, text, color) => {
 		replies['check-in'] = { status };
 		renderApp(ID);
 		await register();
 		expect(await verb(text)).toBeInTheDocument();
 		expect(tone()).toContain(`door-outcome--${color}`);
+	});
+
+	it.each([0, 500])(
+		'after a %s on check-in asks to open the pass again before repeating',
+		async (status) => {
+			replies['check-in'] = { status };
+			renderApp(ID);
+			await register();
+			expect(
+				await screen.findByText('Abra el pase otra vez antes de repetir'),
+			).toBeInTheDocument();
+			expect(tone()).toContain('door-outcome--warn');
+
+			// The entry had landed: the pass now shows who came in instead of a second registration.
+			replies.guest = { status: 200, body: { guest: guest({ checkedInCount: 3 }) } };
+			fireEvent.click(button('Abrir el pase otra vez'));
+			expect(await screen.findByText(/ya entraron 3/)).toBeInTheDocument();
+			expect(callsTo('/api/puerta/check-in')).toHaveLength(1);
+		},
+	);
+
+	it.each([
+		['the pass lookup', 'guest', 'Sin conexión'],
+		['the check-in', 'check-in', 'No se pudo confirmar'],
+	] as const)('gives up on %s that hangs on weak data', async (_label, endpoint, text) => {
+		replies[endpoint] = { status: -1 };
+		jest.useFakeTimers();
+		try {
+			renderApp(ID);
+			if (endpoint === 'check-in') await register();
+			else expect(screen.getByText('Buscando el pase…')).toBeInTheDocument();
+			await act(async () => {
+				jest.advanceTimersByTime(12000);
+			});
+			expect(await verb(text)).toBeInTheDocument();
+			expect(tone()).toContain('door-outcome--warn');
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('marks the list offline when its read hangs', async () => {
+		window.localStorage.setItem('cm-door-mode', 'list');
+		replies.guests = { status: -1 };
+		jest.useFakeTimers();
+		try {
+			renderApp();
+			await act(async () => {
+				jest.advanceTimersByTime(12000);
+			});
+			expect(await screen.findByText(/Sin conexión/)).toBeInTheDocument();
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 
 	it('does not refuse on a 200 with an unknown shape', async () => {
