@@ -363,7 +363,7 @@
 		display: block;
 		font-family: var(--font-display, serif);
 		font-size: var(--pa-count-size, clamp(3.25rem, 9vw, 4.75rem));
-		line-height: 0.8;
+		line-height: 0.85;
 		color: var(--pa-count-color, var(--pa-count-color-fallback, var(--color-text-emphasis)));
 		text-shadow: var(--pa-count-shadow, none);
 	}
