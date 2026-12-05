@@ -58,18 +58,18 @@ describe('estimateMemoriesCapacity', () => {
 
 describe('estimateMemoriesGuestFit', () => {
 	it('flags a quota that is short for the expected attendance at typical use', () => {
-		// Typical guest: 5 photos + 1 video ≈ 50 MB, so 5 GB holds about 100 of them.
+		// Typical guest: 8 photos + 2 videos ≈ 96 MB, so 5 GB holds 52 of them.
 		expect(estimateMemoriesGuestFit(MEMORIES_LIMIT_PROFILES.standard, 150)).toEqual({
 			filesPerGuest: 10,
 			bytesPerGuest: 33_333_333,
-			typicalGuestsSupported: 100,
+			typicalGuestsSupported: 52,
 			shortForTypicalUse: true,
 		});
 	});
 
 	it('accepts an attendance the quota covers', () => {
-		expect(estimateMemoriesGuestFit(MEMORIES_LIMIT_PROFILES.standard, 80)).toMatchObject({
-			typicalGuestsSupported: 100,
+		expect(estimateMemoriesGuestFit(MEMORIES_LIMIT_PROFILES.standard, 50)).toMatchObject({
+			typicalGuestsSupported: 52,
 			shortForTypicalUse: false,
 		});
 	});
