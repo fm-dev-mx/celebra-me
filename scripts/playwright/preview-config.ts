@@ -2,9 +2,9 @@ import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/te
 import { PREVIEW_OUTPUT_ROOT } from './preview-environment';
 
 /**
- * Shared shape of the external Preview Playwright configs (`playwright.preview*.config.ts`).
+ * Shared shape of the external Preview Playwright suites (`playwright.preview.config.ts`).
  *
- * Each config file keeps its own load-time environment validation and execution-mode marker;
+ * Each suite keeps its own load-time environment validation and execution-mode marker;
  * this factory only owns the invariants they share: one serial worker, no retries, no retained
  * browser state, and no traces, screenshots, videos, or preserved output.
  */

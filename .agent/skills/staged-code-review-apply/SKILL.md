@@ -162,7 +162,7 @@ Select checks by tier from [validation procedures](../../../docs/core/validation
 | Any applied edit (Tier A)    | `pnpm validate:changed` (lint, styles, related tests on changed files)         |
 | Shared contracts (Tier B)    | add `pnpm type-check`                                                          |
 | Mixed / deletions            | `pnpm build:app` when appropriate (`pnpm build` repeats `type-check`)          |
-| Theme contract variants      | `pnpm ops validate-schema` (theme-contract vs section-theme selectors)         |
+| Theme contract variants      | `node scripts/validate-schema.mjs` (theme-contract vs section-theme selectors) |
 | Touched `.agent/` or `docs/` | Doc integrity: escaped backticks, broken fences, truncated operational phrases |
 
 Triage: fix regressions in files you modified; do not refactor untouched files for complex

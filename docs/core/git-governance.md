@@ -142,9 +142,9 @@ Runtime connectivity never authorizes database, publication or release mutations
    git branch -d <task-branch>
    ```
 
-`pnpm ops worktree-status` reports every lane read-only; `--layout` prints only the lane table as
-JSON, without inspecting other checkouts. Astro uses the lane port with `strictPort`; override it
-with `ASTRO_PORT`. Local-runtime lanes share the persistent Local Supabase database.
+`tsx scripts/agent/worktree-status.ts` reports every lane read-only; `--layout` prints only the lane
+table as JSON, without inspecting other checkouts. Astro uses the lane port with `strictPort`;
+override it with `ASTRO_PORT`. Local-runtime lanes share the persistent Local Supabase database.
 
 ## Branch and Worktree Hygiene
 

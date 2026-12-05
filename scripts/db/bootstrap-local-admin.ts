@@ -9,7 +9,6 @@ import {
 	fail,
 	loadAppEnv,
 	requireLocalSuperAdminConfig,
-	runCommand,
 	runPsql,
 	sqlLiteral,
 } from './db-workflow-lib.ts';
@@ -26,19 +25,31 @@ function bootstrapLocalAdmin(email: string, password: string): void {
 	runPsql(loadBootstrapSql(email, password), undefined, [password]);
 }
 
-function assertLoginWorks(appEnv: Record<string, string>, email: string, password: string): void {
-	runCommand('node', ['scripts/db/_check-admin-login.mjs'], {
-		env: {
-			SUPABASE_URL: appEnv.SUPABASE_URL,
-			SUPABASE_ANON_KEY: appEnv.SUPABASE_ANON_KEY,
-			LOCAL_ADMIN_EMAIL: email,
-			LOCAL_ADMIN_PASSWORD: password,
-		},
-		redact: [password],
+/** Password grant against the local Supabase API; `assertAppEnvIsLocal` already pinned the URL. */
+async function assertLoginWorks(
+	appEnv: Record<string, string>,
+	email: string,
+	password: string,
+): Promise<void> {
+	const { SUPABASE_URL: supabaseUrl, SUPABASE_ANON_KEY: anonKey } = appEnv;
+	if (!supabaseUrl || !anonKey) {
+		throw new Error('Local admin login check requires SUPABASE_URL and SUPABASE_ANON_KEY.');
+	}
+	const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+		method: 'POST',
+		headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+		body: JSON.stringify({ email, password }),
 	});
+	if (!response.ok) {
+		throw new Error(`Local admin login failed (status=${response.status}).`);
+	}
+	const body = (await response.json()) as { access_token?: string };
+	if (!body.access_token) {
+		throw new Error('Local admin login returned no access token.');
+	}
 }
 
-function main(): void {
+async function main(): Promise<void> {
 	const appEnv = loadAppEnv();
 	assertNoProdCredentialsInLocalEnv();
 	assertAppEnvIsLocal(appEnv);
@@ -52,7 +63,7 @@ function main(): void {
 	console.info(`- Email: ${email}`);
 
 	bootstrapLocalAdmin(email, password);
-	assertLoginWorks(appEnv, email, password);
+	await assertLoginWorks(appEnv, email, password);
 
 	console.info('Local super admin bootstrap complete');
 	console.info('- User exists in local auth.users');
@@ -62,7 +73,7 @@ function main(): void {
 }
 
 try {
-	main();
+	await main();
 } catch (error: unknown) {
 	fail(error instanceof Error ? error.message : String(error));
 }

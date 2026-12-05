@@ -490,19 +490,16 @@ describe('Playwright Preview environment', () => {
 		expect(factory).toContain('storageState: undefined');
 		expect(factory).toContain("preserveOutput: 'never'");
 
-		for (const config of [
-			'playwright.preview.config.ts',
-			'playwright.preview-public.config.ts',
-			'playwright.preview-provision.config.ts',
-			'playwright.preview-publication.config.ts',
-		]) {
-			const source = readFileSync(join(process.cwd(), config), 'utf8');
-			// Every Preview config validates its own environment at load time, then delegates the
-			// shared artifact-free shape to the factory without overriding it.
-			expect(source).toContain('loadPlaywrightEnvironment();');
-			expect(source).toMatch(/validate(?:Authenticated|ReadOnly)PreviewEnvironment\(/u);
-			expect(source).toContain('export default definePreviewPlaywrightConfig({');
-			expect(source).not.toMatch(/defineConfig\(|trace:|screenshot:|video:|storageState:/u);
+		// The single Preview config validates the environment of the selected suite at load time,
+		// then delegates the shared artifact-free shape to the factory without overriding it.
+		const source = readFileSync(join(process.cwd(), 'playwright.preview.config.ts'), 'utf8');
+		expect(source).toContain('loadPlaywrightEnvironment();');
+		expect(source).toContain('PLAYWRIGHT_PREVIEW_SUITE');
+		expect(source).toMatch(/validate(?:Authenticated|ReadOnly)PreviewEnvironment\(/u);
+		expect(source).toContain('return definePreviewPlaywrightConfig({');
+		expect(source).not.toMatch(/defineConfig\(|trace:|screenshot:|video:|storageState:/u);
+		for (const suite of ['authenticated', 'public', 'provision', 'publication']) {
+			expect(source).toContain(`case '${suite}':`);
 		}
 	});
 });

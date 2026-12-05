@@ -11,7 +11,6 @@ import {
 	parseTsv,
 	runPsql,
 	sqlLiteral,
-	tryRunCommand,
 } from './db-workflow-lib.ts';
 import { spawnSync } from 'node:child_process';
 import { LOCAL_SUPABASE_URL } from '../shared/celebra-runtime-env.ts';
@@ -73,22 +72,57 @@ async function validateAssetApi(): Promise<CheckResult> {
 		appEnv.SUPABASE_SERVICE_ROLE_KEY = statusKey;
 	}
 
-	const result = tryRunCommand('node', ['scripts/db/_check-asset-api.mjs', invitationId], {
-		env: appEnv,
-	});
-
-	if (result.status !== 0) {
+	const serviceRoleKey = appEnv.SUPABASE_SERVICE_ROLE_KEY;
+	if (!appEnv.SUPABASE_URL || !serviceRoleKey) {
 		return {
 			name: 'Asset Library API empty state',
 			ok: false,
-			detail: result.stderr.trim() || `exit code ${result.status}`,
+			detail: 'missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY',
 		};
 	}
 
+	// `assertAppEnvIsLocal` (main) already pinned SUPABASE_URL to the local API.
+	const response = await fetch(
+		`${appEnv.SUPABASE_URL}/rest/v1/invitation_assets?invitation_id=eq.${invitationId}&select=id`,
+		{ headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` } },
+	);
+	if (!response.ok) {
+		return {
+			name: 'Asset Library API empty state',
+			ok: false,
+			detail: `status=${response.status}`,
+		};
+	}
+	const body: unknown = await response.json();
 	return {
 		name: 'Asset Library API empty state',
-		ok: /^\d+$/.test(result.stdout.trim()),
-		detail: `rows=${result.stdout.trim()}`,
+		ok: Array.isArray(body),
+		detail: Array.isArray(body) ? `rows=${body.length}` : 'unexpected response body',
+	};
+}
+
+async function checkAdminLogin(
+	appEnv: Record<string, string>,
+	email: string,
+	password: string,
+): Promise<CheckResult> {
+	const name = 'Super admin local login';
+	if (!appEnv.SUPABASE_URL || !appEnv.SUPABASE_ANON_KEY) {
+		return { name, ok: false, detail: 'missing SUPABASE_URL or SUPABASE_ANON_KEY' };
+	}
+	const response = await fetch(`${appEnv.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+		method: 'POST',
+		headers: { apikey: appEnv.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+		body: JSON.stringify({ email, password }),
+	});
+	if (!response.ok) {
+		return { name, ok: false, detail: `status=${response.status}` };
+	}
+	const body = (await response.json()) as { access_token?: string };
+	return {
+		name,
+		ok: Boolean(body.access_token),
+		detail: body.access_token ? undefined : 'no access token returned',
 	};
 }
 
@@ -221,22 +255,7 @@ where lower(u.email) = lower(${sqlLiteral(superAdminEmail)})
 		});
 
 		if (password) {
-			const login = tryRunCommand('node', ['scripts/db/_check-admin-login.mjs'], {
-				env: {
-					...appEnv,
-					LOCAL_ADMIN_EMAIL: superAdminEmail,
-					LOCAL_ADMIN_PASSWORD: password,
-				},
-				redact: [password],
-			});
-			checks.push({
-				name: 'Super admin local login',
-				ok: login.status === 0 && login.stdout.trim() === 'ok',
-				detail:
-					login.status !== 0
-						? login.stderr.trim() || `exit code ${login.status}`
-						: undefined,
-			});
+			checks.push(await checkAdminLogin(appEnv, superAdminEmail, password));
 		}
 	}
 

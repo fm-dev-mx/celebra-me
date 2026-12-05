@@ -737,18 +737,6 @@ describe('removed dead public registrations', () => {
 		expect(pkg.scripts['invitation:release']).toBeTruthy();
 		expect(pkg.scripts['invitation:update']).toBeUndefined();
 		expect(pkg.scripts['invitation:promote']).toBeUndefined();
-		expect(pkg.scripts.ops).toContain('cli.mjs');
-	});
-
-	it('ops dispatcher leaves removed commands to its generic unknown-command path', () => {
-		const cli = readFileSync('scripts/cli.mjs', 'utf8');
-		expect(cli).toMatch(/const SCRIPTS = \{[\s\S]*?\};/);
-		const scriptsBlock = cli.match(/const SCRIPTS = \{[\s\S]*?\};/)?.[0] ?? '';
-		expect(scriptsBlock).not.toContain('optimize-assets');
-		expect(scriptsBlock).not.toContain('new-invitation');
-		expect(scriptsBlock).not.toContain('adopt-legacy-events');
-		expect(scriptsBlock).not.toContain('dbs:');
-		expect(cli).not.toContain("command === 'dbs'");
-		expect(cli).toContain('pnpm dbs');
+		expect(pkg.scripts.ops).toBeUndefined();
 	});
 });

@@ -25,9 +25,9 @@ DB-published client content from `published_invitation_content` is the only sour
 invitations. Public showroom approval belongs to `src/data/demo-showroom.data.ts`; a routable demo
 is not automatically showroom-approved.
 
-Each demo's `showroom.description` in `src/invitations/demos/<demo>/invitation.ts` feeds the
-landing showroom card and the route's meta and `og:description` (`src/lib/seo/demo-metadata.ts`).
-The WhatsApp bot copies that sentence word for word: if one changes, change the other.
+Each demo's `showroom.description` in `src/invitations/demos/<demo>/invitation.ts` feeds the landing
+showroom card and the route's meta and `og:description` (`src/lib/seo/demo-metadata.ts`). The
+WhatsApp bot copies that sentence word for word: if one changes, change the other.
 
 ## Event Type Contract
 
@@ -85,7 +85,7 @@ A demo namespace must never hold client-provided media. Invitations do not depen
 
 ## Validation
 
-Use `pnpm ops validate-schema` for content schema checks and the proportional tiers in
+Use `node scripts/validate-schema.mjs` for content schema checks and the proportional tiers in
 [validation procedures](../../core/validation-procedures.md). `pnpm build` already includes
 `pnpm type-check`; do not repeat that check at an unchanged build checkpoint.
 

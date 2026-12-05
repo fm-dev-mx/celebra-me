@@ -114,10 +114,10 @@ commit hook independently checks staged paths. Add behavior tests where a change
 them; coverage runs are useful when investigating a coverage gap, not an extra mandatory full-suite
 repetition for every PR.
 
-For Markdown changes, run `pnpm ops check-links` and the Markdown table check. Full `pnpm run ci`
-runs static/build, Jest and browser checks, including full Stylelint; it does not run interactive
-Git Safety, Repository Policy or disposable database contracts. Complete remote CI and correlated
-Preview smoke on the final SHA remain release requirements; see
+For Markdown changes, run `node scripts/check-links.mjs` and the Markdown table check. Full
+`pnpm run ci` runs static/build, Jest and browser checks, including full Stylelint; it does not run
+interactive Git Safety, Repository Policy or disposable database contracts. Complete remote CI and
+correlated Preview smoke on the final SHA remain release requirements; see
 [validation procedures](docs/core/validation-procedures.md#visual-certification-and-candidates) for
 certification and [release process](docs/core/release-process.md) for promotion.
 

@@ -5,18 +5,16 @@ import { runCommand, sanitizeEnv } from '../helpers/run-command';
 import { initGitRepo, cleanupFixture } from '../helpers/git-fixture';
 
 const ROOT = process.cwd();
-const CLI_PATH = join(ROOT, 'scripts/cli.mjs');
+const CLI_PATH = join(ROOT, 'scripts/check-links.mjs');
 
 function createRepoFixture() {
 	const repoRoot = mkdtempSync(join(tmpdir(), 'check-links-'));
-	['scripts/cli.mjs', 'scripts/check-links.mjs', 'scripts/shared-changed-files.mjs'].forEach(
-		(file) => {
-			const source = join(ROOT, file);
-			const target = join(repoRoot, file);
-			mkdirSync(dirname(target), { recursive: true });
-			cpSync(source, target);
-		},
-	);
+	['scripts/check-links.mjs', 'scripts/shared-changed-files.mjs'].forEach((file) => {
+		const source = join(ROOT, file);
+		const target = join(repoRoot, file);
+		mkdirSync(dirname(target), { recursive: true });
+		cpSync(source, target);
+	});
 
 	initGitRepo(repoRoot, 'Check Links Test', 'check-links@example.com');
 
@@ -52,7 +50,7 @@ describe('check-links script', () => {
 			unlinkSync(join(repoRoot, 'guide.md'));
 			if (readme !== undefined) writeFileSync(join(repoRoot, 'README.md'), readme, 'utf8');
 
-			const result = runCommand('node', [CLI_PATH, 'check-links'], {
+			const result = runCommand('node', [CLI_PATH], {
 				cwd: repoRoot,
 				allowFailure: true,
 				env: sanitizeEnv(),
@@ -78,7 +76,7 @@ describe('check-links script', () => {
 
 			unlinkSync(join(repoRoot, 'guide.md'));
 
-			const result = runCommand('node', [CLI_PATH, 'check-links'], {
+			const result = runCommand('node', [CLI_PATH], {
 				cwd: repoRoot,
 				allowFailure: true,
 				env: sanitizeEnv(),
@@ -105,11 +103,11 @@ describe('check-links script', () => {
 
 			writeFileSync(
 				join(repoRoot, 'README.md'),
-				'[Guide](docs/guide.md)\n[CLI](scripts/cli.mjs)\n',
+				'[Guide](docs/guide.md)\n[CLI](scripts/check-links.mjs)\n',
 				'utf8',
 			);
 
-			const result = runCommand('node', [CLI_PATH, 'check-links'], {
+			const result = runCommand('node', [CLI_PATH], {
 				cwd: repoRoot,
 				allowFailure: true,
 				env: sanitizeEnv(),
@@ -134,7 +132,7 @@ describe('check-links script', () => {
 
 			writeFileSync(join(repoRoot, 'README.md'), '[Missing](docs/missing.md)\n', 'utf8');
 
-			const result = runCommand('node', [CLI_PATH, 'check-links'], {
+			const result = runCommand('node', [CLI_PATH], {
 				cwd: repoRoot,
 				allowFailure: true,
 				env: sanitizeEnv(),
