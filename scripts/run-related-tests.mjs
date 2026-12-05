@@ -20,7 +20,12 @@ import { buildRelatedTestArgs } from './related-test-files.mjs';
 
 const REPO_ROOT = process.cwd();
 const stagedFiles = getStagedFiles();
-const jestArgs = buildRelatedTestArgs(stagedFiles);
+// Agent sessions commit in parallel from different worktrees, and a staged JSON change runs the
+// full suite. With jest.config's local 50% each, two commits at once took every core and froze the
+// machine, so the commit hook uses a quarter. CI keeps its own default.
+const COMMIT_MAX_WORKERS = process.env.CI ? [] : ['--maxWorkers=25%'];
+const relatedArgs = buildRelatedTestArgs(stagedFiles);
+const jestArgs = relatedArgs.length ? [...relatedArgs, ...COMMIT_MAX_WORKERS] : relatedArgs;
 
 if (jestArgs.length === 0) {
 	console.log(
