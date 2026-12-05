@@ -363,7 +363,7 @@
 		display: block;
 		font-family: var(--font-display, serif);
 		font-size: var(--pa-count-size, clamp(3.25rem, 9vw, 4.75rem));
-		line-height: 0.85;
+		line-height: 0.8;
 		color: var(--pa-count-color, var(--pa-count-color-fallback, var(--color-text-emphasis)));
 		text-shadow: var(--pa-count-shadow, none);
 	}
@@ -485,14 +485,12 @@
 
 .personalized-access .access-card__door {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem 1.5rem;
+	flex-direction: column;
+	gap: var(--pa-door-stack-gap, 0.85rem);
 	align-items: center;
-	justify-content: center;
-	margin-top: var(--pa-door-gap, 0.5rem);
+	margin-top: var(--pa-door-gap, 0.35rem);
 
 	.access-card__party {
-		flex-basis: 100%;
 		text-align: center;
 	}
 }
@@ -503,8 +501,14 @@
 	margin: 0;
 }
 
+// The seats are what the door checks first, so they outrank the guest name.
+.personalized-access[data-door-pass] .access-card__door-count {
+	font-size: var(--pa-door-count-size, clamp(7rem, 40vw, 9.5rem));
+	line-height: 0.8;
+}
+
 .personalized-access .access-card__door-seats-word {
-	margin-top: 0.3rem;
+	margin-top: 0.2rem;
 	font: 600 0.72rem / 1.2 var(--font-ui);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
