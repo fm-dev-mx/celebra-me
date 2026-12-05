@@ -1,0 +1,29 @@
+---
+// The door link the host shares: stores the access in a cookie and drops the token from the URL.
+export const prerender = false;
+
+import Layout from '@/layouts/Layout.astro';
+import { resolveDoorEvent } from '@/lib/door/door.service';
+import { setDoorCookie } from '@/lib/door/door-session';
+
+Astro.response.headers.set('Cache-Control', 'no-store, private');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+
+const token = Astro.params.token ?? '';
+const event = await resolveDoorEvent(token);
+if (event) {
+	setDoorCookie(Astro.cookies, token);
+	return Astro.redirect('/puerta', 303);
+}
+Astro.response.status = 404;
+---
+
+<Layout title="Entrada" description="Acceso para la entrada del evento." hideHeader={true}>
+	<meta name="robots" content="noindex, nofollow" slot="head" />
+	<main class="door-page">
+		<div class="door-page__card">
+			<h1>Este enlace ya no es válido</h1>
+			<p>Pida a la familia anfitriona el enlace vigente para la entrada.</p>
+		</div>
+	</main>
+</Layout>

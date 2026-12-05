@@ -92,10 +92,7 @@ describe('resolveInvitationContent', () => {
 			isDemo: false,
 			content: validPublishedContent,
 		} as any);
-		mockGetRoutable.mockResolvedValue({
-			id: 'event-demos/xv/demo-xv',
-			data: { isDemo: true },
-		} as any);
+		mockGetRoutable.mockResolvedValue(null);
 
 		const result = await resolveInvitationContent('my-invitation', 'xv');
 
@@ -105,13 +102,42 @@ describe('resolveInvitationContent', () => {
 			slug: 'my-invitation',
 			content: expect.objectContaining({ title: validPublishedContent.title }),
 		});
-		expect(mockGetRoutable).not.toHaveBeenCalled();
 		assertObservedOperationCount(
 			mockFindPublishedWithAccess.mock.calls.length,
 			ANONYMOUS_PUBLISHED_CONTENT_READS,
 			'published-content',
 		);
 		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
+	});
+
+	it('serves the bundled demo when a client row shares its slug and event type', async () => {
+		const entry = { id: 'event-demos/xv/demo-xv', data: { isDemo: true } };
+		mockGetRoutable.mockResolvedValue(entry as any);
+		mockIsInvitationArchivedBySlug.mockResolvedValue(false);
+		mockFindPublishedWithAccess.mockResolvedValue({
+			id: 'pub-1',
+			slug: 'demo-xv',
+			eventType: 'xv',
+			isDemo: false,
+			content: validPublishedContent,
+		} as any);
+
+		const result = await resolveInvitationContent('demo-xv', 'xv');
+
+		expect(result?.source).toBe('static');
+		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
+	});
+
+	it('serves a bundled demo with only the archive lookup and returns its entry', async () => {
+		const entry = { id: 'event-demos/xv/demo-xv', data: { isDemo: true } };
+		mockGetRoutable.mockResolvedValue(entry as any);
+		mockIsInvitationArchivedBySlug.mockResolvedValue(false);
+
+		const result = await resolveInvitationContent('demo-xv', 'xv');
+
+		expect(result).toMatchObject({ source: 'static', eventEntry: entry });
+		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
+		expect(mockIsInvitationArchivedBySlug).toHaveBeenCalledTimes(1);
 	});
 
 	it('resolves static demo when Supabase credentials are missing', async () => {
@@ -204,7 +230,6 @@ describe('resolveInvitationContent', () => {
 		expect(result!.source).toBe('published');
 		expect(result!.viewModel.title).toBe('Published Event');
 		expect(mockAdaptEvent).toHaveBeenCalled();
-		expect(mockGetRoutable).not.toHaveBeenCalled();
 	});
 
 	it('returns null when eventType is not provided (published skip)', async () => {
@@ -413,7 +438,6 @@ describe('resolvePublicInvitation access state', () => {
 			const result = await resolvePublicInvitation('my-invitation', 'xv');
 			expect(result).toBeNull();
 			expect(mockAdaptEvent).not.toHaveBeenCalled();
-			expect(mockGetRoutable).not.toHaveBeenCalled();
 			expect(JSON.stringify(result)).not.toContain('orderSource');
 			expect(JSON.stringify(log.mock.calls)).not.toContain('Private instructions');
 		} finally {
@@ -457,7 +481,6 @@ describe('resolvePublicInvitation access state', () => {
 
 		expect(result).toEqual({ source: 'unavailable' });
 		expect(mockAdaptEvent).not.toHaveBeenCalled();
-		expect(mockGetRoutable).not.toHaveBeenCalled();
 		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
 	});
 

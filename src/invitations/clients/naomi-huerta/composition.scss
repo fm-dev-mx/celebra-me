@@ -434,6 +434,9 @@ $naomi-motifs: (
 	// The reply card is a ball ticket (stock, shadows and perforations are profile tokens): the
 	// guest in script, the seats on a perforated stub with an embossed seal, the reply as tear-off.
 	.personalized-access[data-variant='reply-card'] {
+		// The door dialog writes the guest in the same script as the pass.
+		--pa-door-guest-font: var(--font-calligraphy);
+
 		.personalized-access__container {
 			perspective: 60rem;
 		}

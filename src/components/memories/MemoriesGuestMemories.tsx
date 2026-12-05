@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { MemoriesMediaPublicItem } from '@/lib/memories/contract/catalog';
 import {
 	MEMORIES_MAX_CAPTION_LENGTH,
@@ -13,6 +13,7 @@ import {
 	memoriesGalleryCopy as galleryCopy,
 } from '@/lib/memories/copy';
 import MemoriesRecoveryCodeCard from '@/components/memories/MemoriesRecoveryCodeCard';
+import MemoriesSheet from '@/components/memories/MemoriesSheet';
 
 type Item = MemoriesMediaPublicItem;
 
@@ -24,6 +25,8 @@ type Props = {
 	onDelete: (item: Item) => Promise<boolean>;
 	/** Resolves the new code, or null when it could not be issued. */
 	onRotateRecoveryCode: () => Promise<string | null>;
+	/** A code issued with this session and not yet dismissed: shown here instead of a new one. */
+	issuedCode?: string | null;
 };
 
 function memoriesGuestStatusLabel(item: Item): string {
@@ -57,24 +60,6 @@ function MemoryOptions({
 	const [confirmingDelete, setConfirmingDelete] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const headingRef = useRef<HTMLHeadingElement>(null);
-	const onCloseRef = useRef(onClose);
-	onCloseRef.current = onClose;
-
-	useEffect(() => {
-		const trigger =
-			document.activeElement instanceof HTMLElement ? document.activeElement : null;
-		headingRef.current?.focus();
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') onCloseRef.current();
-		};
-		document.addEventListener('keydown', onKeyDown);
-		return () => {
-			document.removeEventListener('keydown', onKeyDown);
-			trigger?.focus();
-		};
-	}, []);
-
 	const run = async (action: () => Promise<boolean>, failure: string) => {
 		setBusy(true);
 		setError(null);
@@ -87,99 +72,88 @@ function MemoryOptions({
 	};
 
 	return (
-		<div className="memories-guest-sheet" role="presentation">
-			<div
-				className="memories-guest-sheet__panel"
-				role="dialog"
-				aria-modal="true"
-				aria-labelledby={`memory-options-${item.id}`}
-			>
-				<h3 id={`memory-options-${item.id}`} ref={headingRef} tabIndex={-1}>
-					{confirmingDelete ? copy.deleteTitle : copy.memoryOptions}
-				</h3>
-				{item.status === 'accepted' ? (
-					isMemoriesVideoMime(item.mimeType) ? (
-						<video
-							src={withMemoriesVideoFirstFrame(mediaUrl(item.id))}
-							controls
-							playsInline
-							preload="metadata"
-							className="memories-guest-sheet__media"
-						/>
-					) : (
-						<img
-							src={mediaUrl(item.id)}
-							alt=""
-							className="memories-guest-sheet__media"
-						/>
-					)
-				) : null}
-				{confirmingDelete ? (
-					<>
-						<p>{copy.deleteBody}</p>
-						<div className="memories-guest-sheet__actions">
+		<MemoriesSheet
+			title={confirmingDelete ? copy.deleteTitle : copy.memoryOptions}
+			onClose={onClose}
+		>
+			{item.status === 'accepted' ? (
+				isMemoriesVideoMime(item.mimeType) ? (
+					<video
+						src={withMemoriesVideoFirstFrame(mediaUrl(item.id))}
+						controls
+						playsInline
+						preload="metadata"
+						className="memories-guest-sheet__media"
+					/>
+				) : (
+					<img src={mediaUrl(item.id)} alt="" className="memories-guest-sheet__media" />
+				)
+			) : null}
+			{confirmingDelete ? (
+				<>
+					<p>{copy.deleteBody}</p>
+					<div className="memories-guest-sheet__actions">
+						<button
+							type="button"
+							className="status-page__btn status-page__btn--outline"
+							disabled={busy}
+							onClick={() => setConfirmingDelete(false)}
+						>
+							{copy.cancelNameChange}
+						</button>
+						<button
+							type="button"
+							className="status-page__btn status-page__btn--danger"
+							disabled={busy}
+							onClick={() => void run(() => onDelete(item), copy.deleteFailed)}
+						>
+							{copy.deleteMemory}
+						</button>
+					</div>
+				</>
+			) : (
+				<>
+					<label htmlFor={`memory-caption-${item.id}`}>{copy.editCaption}</label>
+					<textarea
+						id={`memory-caption-${item.id}`}
+						value={caption}
+						maxLength={MEMORIES_MAX_CAPTION_LENGTH}
+						placeholder={copy.captionPlaceholder}
+						onChange={(event) => setCaption(event.target.value)}
+					/>
+					<div className="memories-guest-sheet__actions">
+						<button
+							type="button"
+							className="status-page__btn"
+							disabled={busy}
+							onClick={() =>
+								void run(() => onSaveCaption(item, caption), copy.captionFailed)
+							}
+						>
+							{copy.saveCaption}
+						</button>
+						{item.status !== 'deleted' ? (
 							<button
 								type="button"
 								className="status-page__btn status-page__btn--outline"
 								disabled={busy}
-								onClick={() => setConfirmingDelete(false)}
-							>
-								{copy.cancelNameChange}
-							</button>
-							<button
-								type="button"
-								className="status-page__btn status-page__btn--danger"
-								disabled={busy}
-								onClick={() => void run(() => onDelete(item), copy.deleteFailed)}
+								onClick={() => setConfirmingDelete(true)}
 							>
 								{copy.deleteMemory}
 							</button>
-						</div>
-					</>
-				) : (
-					<>
-						<label htmlFor={`memory-caption-${item.id}`}>{copy.editCaption}</label>
-						<textarea
-							id={`memory-caption-${item.id}`}
-							value={caption}
-							maxLength={MEMORIES_MAX_CAPTION_LENGTH}
-							placeholder={copy.captionPlaceholder}
-							onChange={(event) => setCaption(event.target.value)}
-						/>
-						<div className="memories-guest-sheet__actions">
-							<button
-								type="button"
-								className="status-page__btn"
-								disabled={busy}
-								onClick={() =>
-									void run(() => onSaveCaption(item, caption), copy.captionFailed)
-								}
-							>
-								{copy.saveCaption}
-							</button>
-							{item.status !== 'deleted' ? (
-								<button
-									type="button"
-									className="status-page__btn status-page__btn--outline"
-									disabled={busy}
-									onClick={() => setConfirmingDelete(true)}
-								>
-									{copy.deleteMemory}
-								</button>
-							) : null}
-						</div>
-					</>
-				)}
-				{error ? (
-					<p className="status-page__status status-page__status--error" role="alert">
-						{error}
-					</p>
-				) : null}
-				<button type="button" className="status-page__text-button" onClick={onClose}>
-					{copy.closeOptions}
-				</button>
-			</div>
-		</div>
+						) : null}
+					</div>
+				</>
+			)}
+			{error ? (
+				<p className="status-page__status status-page__status--error" role="alert">
+					{error}
+				</p>
+			) : null}
+			<button type="button" className="status-page__text-button" onClick={onClose}>
+				{copy.closeOptions}
+			</button>
+		</MemoriesSheet>
 	);
 }
 
@@ -191,9 +165,11 @@ export default function MemoriesGuestMemories({
 	onSaveCaption,
 	onDelete,
 	onRotateRecoveryCode,
+	issuedCode = null,
 }: Props) {
 	const [openId, setOpenId] = useState<string | null>(null);
-	const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
+	const [rotatedCode, setRecoveryCode] = useState<string | null>(null);
+	const recoveryCode = rotatedCode ?? issuedCode;
 	const [codeState, setCodeState] = useState<'idle' | 'busy' | 'failed'>('idle');
 	const open = items.find((item) => item.id === openId) ?? null;
 
@@ -210,6 +186,9 @@ export default function MemoriesGuestMemories({
 			{items.length === 0 ? (
 				<p>{copy.noMemories}</p>
 			) : (
+				<p className="status-page__hint">{copy.myMemoriesHint}</p>
+			)}
+			{items.length === 0 ? null : (
 				<ul className="memories-gallery__grid memories-guest-memories__grid">
 					{items.map((item) => {
 						const accepted = item.status === 'accepted';
@@ -258,21 +237,24 @@ export default function MemoriesGuestMemories({
 				{recoveryCode ? (
 					<MemoriesRecoveryCodeCard recoveryCode={recoveryCode} />
 				) : (
-					<button
-						type="button"
-						className="status-page__btn status-page__btn--outline"
-						disabled={codeState === 'busy'}
-						onClick={() => {
-							if (!window.confirm(copy.showRecoveryCodeConfirm)) return;
-							setCodeState('busy');
-							void onRotateRecoveryCode().then((code) => {
-								setRecoveryCode(code);
-								setCodeState(code ? 'idle' : 'failed');
-							});
-						}}
-					>
-						{copy.showRecoveryCode}
-					</button>
+					<div className="memories-guest-memories__code-row">
+						<p>{copy.showRecoveryCodeHint}</p>
+						<button
+							type="button"
+							className="status-page__btn status-page__btn--outline"
+							disabled={codeState === 'busy'}
+							onClick={() => {
+								if (!window.confirm(copy.showRecoveryCodeConfirm)) return;
+								setCodeState('busy');
+								void onRotateRecoveryCode().then((code) => {
+									setRecoveryCode(code);
+									setCodeState(code ? 'idle' : 'failed');
+								});
+							}}
+						>
+							{copy.showRecoveryCode}
+						</button>
+					</div>
 				)}
 				{codeState === 'failed' ? (
 					<p className="status-page__status status-page__status--error" role="alert">

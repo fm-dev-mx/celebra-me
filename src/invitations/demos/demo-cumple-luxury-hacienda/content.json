@@ -20,6 +20,7 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "composition": {
@@ -50,7 +51,7 @@
             },
             "thankYou": {
                 "family": "arch",
-                "source": "rsvp"
+                "source": "memories"
             }
         }
     },
@@ -80,14 +81,14 @@
         "indicationsReference": {
             "image": "dressCodeReference",
             "label": "Ver inspiración",
-            "alt": "Pareja de etiqueta bajo arcos coloniales al anochecer",
+            "alt": "Pareja bajo un arco de cantera de noche: él con guayabera y texana, ella con vestido largo chocolate",
             "heading": "Gala Hacienda",
             "eyebrow": "En pareja",
             "caption": "Tonos tierra y dorado bajo los arcos: combinen colores, no atuendos idénticos.",
             "gallery": [
                 {
                     "image": "dressCodeGallery01",
-                    "alt": "Caballero con traje chocolate de tres piezas y corbata champaña",
+                    "alt": "Caballero con traje chocolate de tres piezas, corbata champaña, botas y texana",
                     "eyebrow": "Para ellos",
                     "caption": "Traje oscuro de tres piezas; la corbata en dorado o champaña."
                 },
@@ -99,21 +100,21 @@
                 },
                 {
                     "image": "dressCodeGallery03",
-                    "alt": "Dama con vestido largo de satín champaña",
+                    "alt": "Dama con vestido largo oro viejo, sombrero de palma y botines",
                     "eyebrow": "Para ellas",
-                    "caption": "Satín champaña: el dorado de la noche, sin exceso."
+                    "caption": "Satín en oro viejo: el dorado de la noche, sin exceso."
                 },
                 {
                     "image": "dressCodeGallery04",
-                    "alt": "Señora con blusa y pantalón palazzo de crepé chocolate",
+                    "alt": "Señora con blusa y pantalón palazzo chocolate, chal tejido y bolsa de palma",
                     "eyebrow": "Otra idea",
-                    "caption": "Palazzo de crepé: elegante y cómodo para toda la velada."
+                    "caption": "Palazzo chocolate: elegante y cómodo para toda la velada."
                 },
                 {
                     "image": "dressCodeGallery05",
-                    "alt": "Accesorios: corbata champaña, aretes de perla y crepé chocolate",
+                    "alt": "Accesorios: texana de fieltro, botas de piel, aretes de filigrana y crepé chocolate",
                     "eyebrow": "Los detalles",
-                    "caption": "Un toque dorado y perlas completan el atuendo."
+                    "caption": "Botas de piel, texana y un toque dorado completan el atuendo."
                 }
             ]
         },
@@ -258,6 +259,14 @@
         ],
         "featuredImage": "family",
         "variant": "standard"
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-cumple-luxury-hacienda",
+        "title": "Comparta sus fotos de este día",
+        "description": "Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los anfitriones y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "message": "Contar con su presencia es mi mayor regalo. Gracias por ser parte de mi historia y por llenar mi vida de recuerdos inolvidables.",

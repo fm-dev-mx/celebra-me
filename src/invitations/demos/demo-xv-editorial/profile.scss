@@ -206,11 +206,42 @@
 		--editorial-program-accent: var(--color-action-accent);
 	}
 
-	// Join 2, the climax: the back cover rises into the reply on champagne under the shared arch.
-	.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='rsvp'] {
-		--intersection-surface: var(--editorial-paper);
-		--intersection-surface-fill: var(--editorial-paper);
-		--intersection-arch-height: clamp(3rem, 9vw, 6rem);
+	// Chapter turns, the bridges: the champagne spread gives way to the black page of the location
+	// with a turned corner (corner on the right), and the program gives way to the family with the
+	// corner on the left, so consecutive folios never repeat the same side. Both pages are the
+	// black the section already prints on, so only the hairline cut and the corner show. The lift
+	// turns the corner down while the boundary scrolls in; reduced motion keeps it flat.
+	.invitation-section-wrapper[data-intersection='folio'] {
+		--intersection-surface-fill: var(--editorial-noir);
+		--intersection-folio-ink: rgb(var(--color-action-accent-rgb) / 55%);
+		--intersection-folio-back: var(--editorial-paper);
+		--intersection-folio-back-shade: rgb(196 184 164);
+		--intersection-folio-shadow: -0.1rem 0.15rem 0.3rem rgb(0 0 0 / 22%);
+		--intersection-folio-lift: 62deg;
+		--intersection-folio-rise: clamp(1.25rem, 4vw, 2.25rem);
+		--intersection-folio-fold: clamp(1.25rem, 4vw, 2rem);
+		--intersection-z: 1;
+	}
+
+	.invitation-section-wrapper[data-intersection='folio'][data-section-kind='family'] {
+		--intersection-folio-flip: -1;
+		--intersection-folio-back: rgb(var(--color-action-accent-rgb) / 38%);
+		--intersection-folio-back-shade: rgb(var(--color-action-accent-rgb) / 18%);
+	}
+
+	// Join 2, the climax: the back cover, on champagne, is laid over the pinned reply like the last
+	// sheet of the issue. Nothing renders after it, so no later section needs its own layer.
+	.invitation-section-wrapper[data-intersection='stack'][data-intersection-source='rsvp'] {
+		--intersection-stack-surface: var(--editorial-paper);
+		--intersection-stack-edge: 1px solid rgb(var(--editorial-paper-ink-rgb) / 16%);
+		--intersection-stack-radius: 0;
+		--intersection-stack-shadow: 0 -1.5rem 2.5rem -0.75rem rgb(0 0 0 / 55%);
+	}
+
+	.invitation-section-wrapper[data-intersection-anchor='stack'] {
+		--intersection-stack-recede-scale: 0.94;
+		--intersection-stack-recede-dim: 0.5;
+		--intersection-stack-recede-fade: 60%;
 	}
 
 	// On this preset the back cover prints on the primary text color in the on-dark ink, so the

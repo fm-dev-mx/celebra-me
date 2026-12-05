@@ -1,0 +1,32 @@
+---
+// What a pass QR opens. Door staff of that event land on the guest; anyone else sees no guest data.
+export const prerender = false;
+
+import Layout from '@/layouts/Layout.astro';
+import DoorApp from '@/components/door/DoorApp';
+import { lookupDoorGuest } from '@/lib/door/door.service';
+import { readDoorSession } from '@/lib/door/door-session';
+
+Astro.response.headers.set('Cache-Control', 'no-store, private');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+
+const inviteId = Astro.params.inviteId ?? '';
+const event = await readDoorSession(Astro.cookies);
+const guest = event ? await lookupDoorGuest(event.eventId, inviteId) : null;
+---
+
+<Layout title="Entrada" description="Pase de entrada del evento." hideHeader={true}>
+	<meta name="robots" content="noindex, nofollow" slot="head" />
+	<main class="door-page">
+		{
+			event && guest ? (
+				<DoorApp client:load eventTitle={event.title} initialInviteId={guest.inviteId} />
+			) : (
+				<div class="door-page__card">
+					<h1>Pase de entrada</h1>
+					<p>Este código es para la entrada del evento. Muéstrelo al llegar.</p>
+				</div>
+			)
+		}
+	</main>
+</Layout>

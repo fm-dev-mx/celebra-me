@@ -18,6 +18,7 @@
         "dressCode",
         "itinerary",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "hero": {
@@ -190,6 +191,14 @@
             "subtitle": "Una vista previa de la experiencia de sus invitados.",
             "footerText": "Use este pase ficticio para explorar la confirmación de muestra."
         }
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-graduacion-siguiente-capitulo",
+        "title": "Comparta sus fotos de este día",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "variant": "standard",

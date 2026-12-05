@@ -94,6 +94,15 @@ export const INVITATION_PREVIEW_SECURITY_HEADERS: readonly HeaderEntry[] = [
 	['Content-Security-Policy-Report-Only', CSP_REPORT_ONLY_VALUE],
 ];
 
+/** The door app scans pass QR codes with the phone camera, so `/puerta` allows its own camera. */
+const DOOR_SECURITY_HEADERS: readonly HeaderEntry[] = SECURITY_HEADERS.map(([name, value]) =>
+	name === 'Permissions-Policy'
+		? [name, 'camera=(self), microphone=(), geolocation=()']
+		: [name, value],
+);
+
+const DOOR_PATH = /^\/puerta(?:\/.*)?$/;
+
 const INVITATION_PREVIEW_PATH = /^\/dashboard\/invitaciones\/[^/]+\/preview$/;
 
 const SHORT_ROUTE_PATH = /^\/([a-z0-9-]+)$/;
@@ -112,8 +121,9 @@ export function resolveSecurityHeaders(
 	pathname: string,
 	options: SecurityHeaderOptions = {},
 ): readonly HeaderEntry[] {
-	const entries =
-		isInvitationPreviewPath(pathname) || isDemoShortRoutePath(pathname)
+	const entries = DOOR_PATH.test(pathname)
+		? DOOR_SECURITY_HEADERS
+		: isInvitationPreviewPath(pathname) || isDemoShortRoutePath(pathname)
 			? INVITATION_PREVIEW_SECURITY_HEADERS
 			: SECURITY_HEADERS;
 	if (!options.localSupabaseOrigin) return entries;

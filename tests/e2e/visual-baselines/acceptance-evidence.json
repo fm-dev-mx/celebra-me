@@ -1,17 +1,11 @@
 {
-    "referenceSha": "95656cd859746b4c9cebe303d7c2d8aae9a81b1a",
-    "acceptedAt": "2026-12-04T07:02:14.133Z",
+    "referenceSha": "85a5bd74a9e2ae563582dd597798f6bf8493c2d1",
+    "acceptedAt": "2026-12-04T18:22:03.707Z",
     "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
-    "candidateManifestSha256": "bac3d14d06bd6e27a64ae52d3a2ae3ed58b7a424e9143bb80906203f920a48c2",
-    "acceptedManifestSha256": "1b20fbdbf8f32045d36be009cd2c51340f5aa6e6aab6e04addd3d84ec77bb422",
-    "reviewedPaths": [
-        "pages/invitation-xv-maripau-charles-mobile.png",
-        "pages/invitation-xv-maripau-charles-desktop.png"
-    ],
+    "candidateManifestSha256": "c3f6f52c214496f8e82721dafcba96a86d9b08928f9cd3ec05939225c36daab2",
+    "acceptedManifestSha256": "571284a950671f815a63d34207266a717885438bf1ab984e9a5b8d3388077813",
+    "reviewedPaths": [],
     "items": [],
-    "renderNoise": 145,
-    "removed": [
-        "pages/invitation-xv-maripau-charles-mobile.png",
-        "pages/invitation-xv-maripau-charles-desktop.png"
-    ]
+    "renderNoise": 137,
+    "removed": []
 }

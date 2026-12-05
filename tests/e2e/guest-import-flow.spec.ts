@@ -101,6 +101,10 @@ async function mockDashboard(page: Page) {
 	await page.route('**/api/dashboard/guests?*', (route) =>
 		route.fulfill({ json: guestList(stored) }),
 	);
+	// The door access card asks once whether this invitation prints door QR codes; it does not.
+	await page.route('**/api/dashboard/door-access?*', (route) =>
+		route.fulfill({ json: { available: false, enabled: false, createdAt: null } }),
+	);
 	await page.route('**/api/dashboard/guests/bulk', async (route) => {
 		const body = route.request().postDataJSON() as { eventId: string; guests: ImportedGuest[] };
 		imports.push(body);

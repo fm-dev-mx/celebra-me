@@ -22,6 +22,7 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
+        "memories",
         "thankYou"
     ],
     "hero": {
@@ -274,6 +275,14 @@
     "quote": {
         "text": "Hay noches que se esperan toda la vida. La mía llega con quince años, un vestido del color del cielo y las personas que más quiero.",
         "closingLine": "Me haría muy feliz que usted estuviera ahí."
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-xv-celestial-blue",
+        "title": "Comparta sus fotos de mi noche",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
     },
     "thankYou": {
         "message": "Gracias por compartir esta noche conmigo. Su amor y compañía hacen de mis XV años un recuerdo que atesoraré para siempre.",

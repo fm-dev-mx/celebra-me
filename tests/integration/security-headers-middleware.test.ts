@@ -138,6 +138,25 @@ describe('Middleware security headers', () => {
 		);
 	});
 
+	it.each(['/puerta', '/puerta/abc', '/puerta/p/00000000-0000-4000-8000-000000000000'])(
+		'lets the door app at %s use its own camera and nothing else',
+		(pathname) => {
+			expect(toHeaderRecord(resolveSecurityHeaders(pathname))).toEqual({
+				...EXPECTED_GLOBAL_HEADERS,
+				'permissions-policy': 'camera=(self), microphone=(), geolocation=()',
+			});
+		},
+	);
+
+	it.each(['/api/puerta/stats', '/puertas', '/boda/puerta'])(
+		'keeps the camera off at %s',
+		(pathname) => {
+			expect(toHeaderRecord(resolveSecurityHeaders(pathname))['permissions-policy']).toBe(
+				'camera=(), microphone=(), geolocation=()',
+			);
+		},
+	);
+
 	it.each(SAMPLE_PATHS)('resolves the expected header set for %s', (pathname) => {
 		expect(toHeaderRecord(resolveSecurityHeaders(pathname))).toEqual(expectedHeaders(pathname));
 	});

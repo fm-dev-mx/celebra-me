@@ -257,6 +257,8 @@ const content: CanonicalEventContentInput = {
 			title: 'Pase personal e intransferible',
 			subtitle: 'Su lugar ya está apartado.',
 			footerText: 'Confírmeme su llegada aquí abajo.',
+			// Door check-in pilot: each guest's pass carries the QR the door staff scan.
+			presentationOptions: { checkInQr: true },
 		},
 		labels: {
 			name: 'Su nombre',

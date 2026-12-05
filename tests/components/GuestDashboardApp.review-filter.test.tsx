@@ -12,6 +12,11 @@ import {
 	DEFAULT_REMINDER_MESSAGE,
 } from '@/lib/rsvp/services/shared/share-message-defaults';
 
+// The door access card fetches its own status; it has no part in the review filter.
+jest.mock('@/components/dashboard/guests/GuestDoorAccessCard', () => ({
+	__esModule: true,
+	default: () => null,
+}));
 jest.mock('@/components/dashboard/guests/use-guest-dashboard-realtime', () => ({
 	useGuestDashboardRealtime: jest.fn(),
 }));
