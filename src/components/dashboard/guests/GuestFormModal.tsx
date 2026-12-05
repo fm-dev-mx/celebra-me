@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ModalShell from '@/components/dashboard/ModalShell';
 import PhoneInputGroup from '@/components/shared/PhoneInputGroup';
 import GuestPeopleStepper from '@/components/dashboard/guests/GuestPeopleStepper';
-import { MAX_CUSTOM_ATTENDEES } from '@/components/dashboard/guests/guest-form-constants';
+import { RSVP_GUEST_CAP_TECHNICAL_MAX as MAX_CUSTOM_ATTENDEES } from '@/lib/rsvp/guest-cap';
 import { formatParty, maxConfirmableChildren, reservationIssue } from '@/lib/rsvp/guest-cap';
 import { resolvePhonePayload } from '@/lib/phone/resolve-phone-payload';
 import { getVisibleTags, isSystemTag } from '@/lib/guests/guest-tags';

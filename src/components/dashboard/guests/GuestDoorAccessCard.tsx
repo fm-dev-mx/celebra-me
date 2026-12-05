@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import ModalShell from '@/components/dashboard/ModalShell';
 import { dashboardApi } from '@/lib/dashboard/api-client';
 
 interface GuestDoorAccessCardProps {
@@ -19,6 +20,22 @@ interface LinkQr {
 	path: string;
 }
 
+/** Both cut every door phone off at once, so each asks first. */
+type Confirming = 'rotate' | 'disable' | null;
+
+const CONFIRM_COPY = {
+	rotate: {
+		title: '¿Crear un enlace nuevo?',
+		text: 'El enlace actual dejará de funcionar de inmediato en todos los celulares de la entrada. Tendrá que enviar el nuevo a quien recibe a sus invitados.',
+		action: 'Crear enlace nuevo',
+	},
+	disable: {
+		title: '¿Desactivar el enlace?',
+		text: 'Los celulares de la entrada dejarán de registrar invitados de inmediato.',
+		action: 'Desactivar',
+	},
+} as const;
+
 function unwrap<T>(data: unknown): T {
 	if (data && typeof data === 'object' && 'data' in data) return (data as { data: T }).data;
 	return data as T;
@@ -35,6 +52,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 	const [copied, setCopied] = useState(false);
+	const [confirming, setConfirming] = useState<Confirming>(null);
 	const endpoint = `/api/dashboard/door-access?eventId=${encodeURIComponent(eventId ?? '')}`;
 
 	const load = useCallback(async () => {
@@ -50,6 +68,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 	}, [load]);
 
 	const create = async () => {
+		setConfirming(null);
 		setBusy(true);
 		setError('');
 		const result = await dashboardApi.post<unknown>(endpoint, {});
@@ -65,6 +84,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 	};
 
 	const disable = async () => {
+		setConfirming(null);
 		setBusy(true);
 		setError('');
 		const result = await dashboardApi.delete<unknown>(endpoint);
@@ -146,7 +166,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 					<button
 						type="button"
 						className="btn-primary btn--compact"
-						onClick={create}
+						onClick={() => (status?.enabled ? setConfirming('rotate') : void create())}
 						disabled={busy}
 					>
 						{status?.enabled ? 'Crear enlace nuevo' : 'Crear enlace'}
@@ -156,13 +176,42 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 					<button
 						type="button"
 						className="btn-secondary btn--compact"
-						onClick={disable}
+						onClick={() => setConfirming('disable')}
 						disabled={busy}
 					>
 						Desactivar
 					</button>
 				)}
 			</div>
+			{confirming && (
+				<ModalShell
+					title={CONFIRM_COPY[confirming].title}
+					variant="confirm"
+					onClose={() => setConfirming(null)}
+					footer={
+						<>
+							<button
+								type="button"
+								className="btn-secondary"
+								onClick={() => setConfirming(null)}
+							>
+								Cancelar
+							</button>
+							<button
+								type="button"
+								className="btn-primary btn-primary--danger"
+								onClick={() =>
+									void (confirming === 'rotate' ? create() : disable())
+								}
+							>
+								{CONFIRM_COPY[confirming].action}
+							</button>
+						</>
+					}
+				>
+					<p className="dashboard-modal__confirm-text">{CONFIRM_COPY[confirming].text}</p>
+				</ModalShell>
+			)}
 		</section>
 	);
 };

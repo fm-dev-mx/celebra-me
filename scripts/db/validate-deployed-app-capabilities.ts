@@ -116,6 +116,19 @@ export const RETIRED_TABLES = [
 const EXECUTABLE_ROOTS = ['src', 'scripts', 'workers'] as const;
 const EXECUTABLE_EXTENSION = /\.(?:ts|tsx|astro|mjs|cjs|js)$/;
 
+/** Sources read during one validation run; cleared on entry so repeated runs see fresh files. */
+const executableSourceCache = new Map<string, string>();
+
+function readExecutableSource(root: string, relativePath: string): string {
+	const absolute = resolve(root, relativePath);
+	let source = executableSourceCache.get(absolute);
+	if (source === undefined) {
+		source = readFileSync(absolute, 'utf8');
+		executableSourceCache.set(absolute, source);
+	}
+	return source;
+}
+
 function listExecutableFiles(root: string): string[] {
 	const files: string[] = [];
 	const walk = (relative: string) => {
@@ -140,7 +153,7 @@ function validateRetiredTablesClient(root: string): string[] {
 	const pattern = new RegExp(`\\b(?:${RETIRED_TABLES.join('|')})\\b|valentina_memor`);
 	for (const path of listExecutableFiles(root)) {
 		if (path === 'scripts/db/validate-deployed-app-capabilities.ts') continue;
-		const source = readFileSync(resolve(root, path), 'utf8');
+		const source = readExecutableSource(root, path);
 		const match = source.match(pattern);
 		if (match) errors.push(`Retired table ${match[0]} is still referenced by ${path}.`);
 	}
@@ -170,9 +183,7 @@ function validateGuestEngagementOnlyClient(root: string): string[] {
 	}
 	for (const path of listExecutableFiles(root)) {
 		if (RETIRED_GUEST_VIEW_AUDIT_PATHS.has(path)) continue;
-		if (
-			readFileSync(resolve(root, path), 'utf8').includes('track_guest_invitation_view_public')
-		) {
+		if (readExecutableSource(root, path).includes('track_guest_invitation_view_public')) {
 			errors.push(`Retired guest view RPC is still referenced by ${path}.`);
 		}
 	}
@@ -197,7 +208,7 @@ function validateLegacyColumnsRetiredClient(root: string): string[] {
 	const errors: string[] = [];
 	for (const path of listExecutableFiles(root)) {
 		if (!path.startsWith('src/')) continue;
-		const match = readFileSync(resolve(root, path), 'utf8').match(LEGACY_INVITATION_COLUMN);
+		const match = readExecutableSource(root, path).match(LEGACY_INVITATION_COLUMN);
 		if (match)
 			errors.push(`Legacy invitation column ${match[0]} is still referenced by ${path}.`);
 	}
@@ -211,6 +222,7 @@ function validateLegacyColumnsRetiredClient(root: string): string[] {
 }
 
 export function validateDeployedAppCapabilities(root = process.cwd()): string[] {
+	executableSourceCache.clear();
 	const errors: string[] = [];
 	const manifestPath = resolve(root, 'supabase/deployed-app-capabilities.json');
 	let capabilities: string[];

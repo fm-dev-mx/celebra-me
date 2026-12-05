@@ -6,7 +6,11 @@ import { resolveDoorEvent } from '@/lib/door/door.service';
 import type { DoorEvent } from '@/lib/door/door.types';
 
 const DOOR_COOKIE_NAME = 'cm_door';
-const DOOR_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 3;
+/**
+ * Two weeks: staff often open the link days before the event to try it. Rotating or disabling the
+ * link still cuts access at once, because every request checks the token again.
+ */
+const DOOR_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 14;
 
 export function setDoorCookie(cookies: AstroCookies, token: string): void {
 	cookies.set(DOOR_COOKIE_NAME, token, {
