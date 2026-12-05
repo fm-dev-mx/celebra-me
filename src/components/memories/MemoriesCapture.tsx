@@ -644,6 +644,8 @@ export default function MemoriesCapture({
 		setItems([]);
 		setQuota(null);
 		setSessionIssue(null);
+		// The next person on this phone must not inherit this batch's medal.
+		setChallengeNote(null);
 	};
 
 	const rotateRecoveryCode = async (): Promise<string | null> => {
@@ -680,6 +682,12 @@ export default function MemoriesCapture({
 	const batchRunning = entries.some(
 		(entry) => isMemoriesQueueActive(entry) || entry.status === 'waiting',
 	);
+	// Tags describe the picked files: once none is left to upload, they claim nothing.
+	const hasPickedFiles = entries.some((entry) => entry.status === 'ready');
+	useEffect(() => {
+		if (!hasPickedFiles) setTaggedChallengeIds([]);
+	}, [hasPickedFiles]);
+
 	// The files the guest tagged count only once the batch kept at least one of them.
 	useEffect(() => {
 		if (batchRunning) {
@@ -756,13 +764,9 @@ export default function MemoriesCapture({
 					onRemove={(id) => queue.remove(id)}
 					onStart={(caption) => {
 						batchTags.current = taggedChallengeIds;
-						setTaggedChallengeIds([]);
 						queue.start(caption);
 					}}
-					onCancel={() => {
-						setTaggedChallengeIds([]);
-						queue.cancelPending();
-					}}
+					onCancel={() => queue.cancelPending()}
 					challenges={challenges}
 					challengeDoneIds={challengeDoneIds}
 					challengeProgressKept={challengeProgressKept}

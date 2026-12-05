@@ -5,6 +5,8 @@ import {
 	resolveMemoriesChallengeListKey,
 } from '@/lib/memories/challenges';
 import { EVENT_TYPES } from '@/lib/theme/theme-contract';
+import { memoriesChallengeProgressLine } from '@/components/memories/MemoriesChallenges';
+import { memoriesChallengesCopy as copy } from '@/lib/memories/copy';
 import {
 	canKeepMemoriesChallengeProgress,
 	loadMemoriesChallengeProgress,
@@ -33,6 +35,47 @@ describe('memories challenges', () => {
 			expect(resolveMemoriesChallengeListKey(eventType)).toBe('general');
 		}
 		expect(resolveMemoriesChallengeListKey(null)).toBe('general');
+		expect(resolveMemoriesChallengeListKey(undefined)).toBe('general');
+		expect(resolveMemoriesChallengeListKey('quinceanera' as never)).toBe('general');
+	});
+
+	// Phones keep these ids: renaming one silently erases a guest's tick.
+	it.each([
+		[
+			'xv',
+			'mesa-selfie con-festejado decoracion caras-chistosas otra-mesa espontanea paso-baile pista-llena vals momento-especial',
+		],
+		[
+			'boda',
+			'mesa-selfie con-festejado decoracion anillos-ramo caras-chistosas otra-mesa espontanea buenos-deseos pista-llena primer-baile',
+		],
+		[
+			'bautizo',
+			'con-quienes-vino con-festejado padrinos detalles-bebe decoracion espontanea tierna grupo-grande buenos-deseos ceremonia',
+		],
+		[
+			'cumple',
+			'mesa-selfie con-festejado decoracion caras-chistosas otra-mesa espontanea grupo-grande buenos-deseos momento-alegre momento-especial',
+		],
+	] as const)('keeps the saved ids of the %s list', (eventType, ids) => {
+		const built = buildMemoriesChallenges({ eventType, honoree: null });
+		expect(built.map((challenge) => challenge.id).join(' ')).toBe(ids);
+	});
+
+	it('names «el festejado» for a missing or unknown type and an empty name', () => {
+		for (const eventType of [null, undefined, 'otro' as never]) {
+			const texts = buildMemoriesChallenges({ eventType, honoree: '' }).map((c) => c.text);
+			expect(texts).toContain('Una foto con el festejado');
+			expect(texts).toContain('Video corto con buenos deseos para el festejado');
+		}
+	});
+
+	it('trims the honoree before naming them', () => {
+		const texts = buildMemoriesChallenges({ eventType: 'bautizo', honoree: '  mateo  ' }).map(
+			(challenge) => challenge.text,
+		);
+		expect(texts).toContain('Una foto con mateo');
+		expect(texts).toContain('Mateo con sus padrinos');
 	});
 
 	it('names the honoree from the invitation', () => {
@@ -63,17 +106,39 @@ describe('memories challenges', () => {
 	});
 
 	it.each([
+		[-1, null, 'bronce'],
 		[0, null, 'bronce'],
 		[1, null, 'bronce'],
 		[2, 'bronce', 'plata'],
+		[4, 'bronce', 'plata'],
 		[5, 'plata', 'oro'],
+		[9, 'plata', 'oro'],
 		[10, 'oro', null],
 		[12, 'oro', null],
 	])('with %i done, the medal is %s and the next is %s', (done, medal, next) => {
 		const progress = describeMemoriesChallengeProgress(done, 10);
 		expect(progress.medal?.id ?? null).toBe(medal);
 		expect(progress.next?.id ?? null).toBe(next);
-		expect(progress.done).toBe(Math.min(done, 10));
+		expect(progress.done).toBe(Math.max(0, Math.min(done, 10)));
+	});
+
+	it('offers only the medals a shorter list can reach', () => {
+		expect(describeMemoriesChallengeProgress(4, 4)).toMatchObject({
+			medal: { id: 'bronce' },
+			next: null,
+		});
+		expect(describeMemoriesChallengeProgress(0, 0)).toMatchObject({ medal: null, next: null });
+	});
+
+	it('counts toward the next medal and says «all done» only at ten', () => {
+		expect(memoriesChallengeProgressLine(1, 10)).toBe(copy.toNext(1, 2, 'Bronce'));
+		expect(memoriesChallengeProgressLine(9, 10)).toBe(copy.toNext(9, 10, 'Oro'));
+		expect(memoriesChallengeProgressLine(10, 10)).toBe(copy.allDone(10));
+	});
+
+	it('speaks of one missing challenge in singular', () => {
+		expect(copy.summaryNext(1, 'Plata')).toBe('Le falta 1 para Plata.');
+		expect(copy.summaryNext(3, 'Oro')).toBe('Le faltan 3 para Oro.');
 	});
 });
 
@@ -123,5 +188,61 @@ describe('memories challenge store', () => {
 		expect(canKeepMemoriesChallengeProgress(null)).toBe(false);
 		expect(canKeepMemoriesChallengeProgress(blocked)).toBe(false);
 		expect(canKeepMemoriesChallengeProgress(memoryStorage())).toBe(true);
+	});
+
+	it.each(['null', '7', '"a"', 'true', '[]', ''])(
+		'reads the stored value %p as nothing',
+		(raw) => {
+			const storage = memoryStorage();
+			storage.setItem(memoriesChallengeStorageKey('s'), raw);
+			expect(loadMemoriesChallengeProgress('s', ids, storage)).toEqual([]);
+		},
+	);
+
+	it('counts a repeated saved id once', () => {
+		const storage = memoryStorage();
+		storage.setItem(memoriesChallengeStorageKey('s'), JSON.stringify(['b', 'b', null, {}]));
+		expect(loadMemoriesChallengeProgress('s', ids, storage)).toEqual(['b']);
+	});
+
+	it('keeps the last saved progress when a later save runs out of quota', () => {
+		const storage = memoryStorage();
+		saveMemoriesChallengeProgress('s', ['a'], storage);
+		const full = {
+			...storage,
+			setItem: () => {
+				throw new DOMException('quota', 'QuotaExceededError');
+			},
+		};
+		expect(saveMemoriesChallengeProgress('s', ['a', 'b'], full)).toBe(false);
+		expect(loadMemoriesChallengeProgress('s', ids, full)).toEqual(['a']);
+	});
+
+	it('leaves nothing behind after probing the storage', () => {
+		const storage = memoryStorage();
+		const removed = jest.spyOn(storage, 'removeItem');
+		const written = jest.spyOn(storage, 'setItem');
+		canKeepMemoriesChallengeProgress(storage);
+		expect(removed).toHaveBeenCalledWith(written.mock.calls[0][0]);
+	});
+
+	it('survives a browser that throws on reaching localStorage at all', () => {
+		const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+		Object.defineProperty(globalThis, 'window', {
+			configurable: true,
+			value: {
+				get localStorage(): Storage {
+					throw new DOMException('blocked', 'SecurityError');
+				},
+			},
+		});
+		try {
+			expect(loadMemoriesChallengeProgress('s', ids)).toEqual([]);
+			expect(saveMemoriesChallengeProgress('s', ['a'])).toBe(false);
+			expect(canKeepMemoriesChallengeProgress()).toBe(false);
+		} finally {
+			if (original) Object.defineProperty(globalThis, 'window', original);
+			else delete (globalThis as { window?: unknown }).window;
+		}
 	});
 });
