@@ -121,6 +121,27 @@ without a change of surface.
 - With `--intersection-folio-lift` (an angle) the corner starts lifted and turns down in 3D while
   the boundary scrolls in (scroll-driven, `transform` only). Reduced motion and browsers without
   scroll timelines keep it folded flat.
+- 3D turn preset (pure CSS `perspective` + `rotate3d`, no WebGL, no external 3D library). Calibrated
+  from the published demos; copy a row, do not invent angles:
+
+  | Feel  | `--intersection-folio-lift`  | `--intersection-folio-back-shade`        | `--intersection-folio-shadow`             |
+  | ----- | ---------------------------- | ---------------------------------------- | ----------------------------------------- |
+  | Soft  | `0deg` (flat, no motion)     | the back colour itself                   | `-0.1rem 0.12rem 0.2rem rgb(0 0 0 / 14%)` |
+  | Paper | `62deg`                      | a surface darker than the back (≈ -8% L) | `-0.1rem 0.15rem 0.3rem rgb(0 0 0 / 22%)` |
+  | Heavy | `70deg` (dark surfaces only) | a hue-matched dark tone                  | `0 0.5rem 0.9rem rgb(0 0 0 / 45%)`        |
+
+  Keep the lift at or below 70deg (beyond it the corner reads as edge-on and flickers), the shade
+  darker than the back so the fold reads, and the shadow offset toward the page, not the viewer. The
+  turn is scroll-driven (`animation-range: entry 0% cover 35%`, `transform` only). It is declared
+  only inside `@supports (animation-timeline: view())` and `a11y.motion-safe`, so
+  `prefers-reduced-motion: reduce` and unsupported browsers keep the corner flat and fully legible.
+  A unit test pins this contract.
+
+- Cover opening (viability note, not implemented): the same mechanic could fold a cover's top-right
+  corner, but a cover is the first viewport, where `view()` entry progress is already past its
+  start, so the corner would never visibly turn. A cover opening needs a time-based
+  (`@starting-style` or load animation) variant with its own reduced-motion flat state. Treat it as
+  a separate task; do not reuse the folio scroll turn there.
 - Weight: on matching surfaces only the hairline edge and the corner show, so it counts as a bridge,
   not a climax. Keep it to a few boundaries, never on one carrying photography at its top edge, and
   check that the rise clears the outgoing section's last line at every proof viewport.
