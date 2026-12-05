@@ -195,6 +195,9 @@ only; elsewhere the same markup renders as a normal section.
 - **Budget.** At most two scenes per invitation and no more than 35 % of the page's scroll height
   pinned at a 390 × 844 viewport. Two scenes are never adjacent; a normal section sits between them.
   A scene never traps scrolling: no scroll snapping, no wheel or touch interception.
+- **Stack neighbours.** A scene is never the source or the incoming section of a `stack`
+  intersection; see the pinned sheet recipe in
+  [section-intersections.md](./section-intersections.md#pinned-sheet-with-recede-reusable-recipe).
 - **Scenes in use.** `gallery.album-assemble` (prints drop onto the album page, with a counter),
   `gallery.photo-booth` (two film strips run through a pinned booth window; CSS scroll timelines
   only, 3.2 screens tall) and `location.program-sheet` with
