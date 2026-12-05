@@ -4,6 +4,12 @@
  * Composes canonical schema preflight/migrate, invitation promotion preflight/apply,
  * and explicit patch primitives. Does not reimplement classifiers, fingerprints,
  * backups, receipts, or SQL execution.
+ *
+ * Responsibilities live in sibling modules; this file keeps the gate ordering
+ * (preflight → owner gate → first write) and re-exports the public surface:
+ *   - production-apply-deps: dependency and result types
+ *   - production-apply-guards: pre-write guards and drift/revalidation checks
+ *   - production-apply-mutations: invitation and patch writes, media verification
  */
 import {
 	applyProductionApplyPhases,
@@ -11,58 +17,22 @@ import {
 	PRODUCTION_APPLY_OPERATION_TYPE,
 } from './production-apply-phases.ts';
 import { getProdDbUrl } from './db-workflow-lib.ts';
-import { ProductionApplyTimings, type ProductionApplyTiming } from './production-apply-timings.ts';
+import { ProductionApplyTimings } from './production-apply-timings.ts';
 import { OperatorError } from './operator-cli-ux.ts';
-import {
-	assertReleaseReadinessFailFast,
-	type ReleaseReadiness,
-} from './production-release-readiness.ts';
 import { assertServingWorkerFirst } from './production-worker-content-guard.ts';
-import {
-	MigrateApplyError,
-	orchestrateMigrate,
-	type OrchestrateMigrateResult,
-} from './migrate-orchestrator.ts';
-import type { MigrationPlan } from './migration-plan.ts';
-import {
-	requireOwnerProductionApply,
-	type OwnerProductionApplyInput,
-} from './owner-production-apply.ts';
+import { MigrateApplyError, orchestrateMigrate } from './migrate-orchestrator.ts';
+import { requireOwnerProductionApply } from './owner-production-apply.ts';
 import {
 	clearProductionWritePermit,
-	matchProductionWritePermit,
 	withProductionPermitScope,
 } from './production-write-permit.ts';
-import {
-	ensureCriticalProductionBackup,
-	revalidateCriticalProductionBackup,
-	type CriticalProductionBackupPreparation,
-} from './critical-production-backup.ts';
-import {
-	applyPreparedProductionPatch,
-	prepareProductionPatchFile,
-	ProductionPatchApplyError,
-	resolveProductionPatchApiUrl,
-} from './run-prod-patch.ts';
-import { patchSqlRequiresOwnerUserId, productionPatchApplyCommand } from './sql-safety.ts';
-import type { PreparedProductionPatch } from './run-prod-patch.ts';
-import type { ProductionPatchPreviewAssessment } from './production-patch-preview.ts';
+import { ensureCriticalProductionBackup } from './critical-production-backup.ts';
 import { inspectPatch } from './production-apply-patch-plan.ts';
-import { resolveInvitationPackageInput } from '../provision/invitation-package-input.ts';
-import type { InvitationPackageData } from '../provision/invitation-package.ts';
-import { orchestrateInvitationPromotion } from '../provision/invitation-promotion-orchestrator.ts';
-import type {
-	PromotionApplyReport,
-	PromotionPreflightReport,
-} from '../provision/invitation-promote.ts';
 import { assertNoPreviewScopeForProduction } from '../provision/preview-write-auth.ts';
-import { revalidatePromotionVolatilePreconditions } from '../provision/promotion-volatile-revalidation.ts';
-import type { UpdateScope } from '../provision/semantic-delta.ts';
 import {
 	assembleProductionApplyPlan,
 	evaluateApplyEligibility,
 	mutationItemsOf,
-	type ProductionApplyItemOutcome,
 	type ProductionApplyPlan,
 	type ProductionApplyPlanItem,
 	type ProductionApplyScope,
@@ -74,86 +44,41 @@ import {
 	inspectInvitation,
 	inspectSchema,
 } from './production-apply-inspectors.ts';
+import {
+	defaultAssertReleaseReadiness,
+	type ProductionApplyAssemblerDeps,
+	type ProductionApplyExecuteDeps,
+	type ProductionApplyExecution,
+	type ProductionApplyOutcomeRow,
+} from './production-apply-deps.ts';
+import {
+	invitationItemsNeedingRevalidation,
+	isInvitationOnlyPlan,
+	revalidateInvitationOnlyPlan,
+	throwIfPatchApiIdentityInvalid,
+	throwIfPatchMissingOwner,
+	throwIfPlanDrifted,
+} from './production-apply-guards.ts';
+import {
+	applyInvitationMutations,
+	applyPatchMutation,
+	failureDetail,
+	outcomeFromItem,
+	POST_APPLY_MEDIA_VERIFICATION_FLAGS,
+	PRE_APPLY_MEDIA_VERIFICATION_FLAGS,
+	replaceOutcome,
+} from './production-apply-mutations.ts';
 
-export interface ProductionApplyAssemblerDeps {
-	/** Run-local instrumentation, excluded from plan fingerprints and owner permissions. */
-	timings?: ProductionApplyTimings;
-	preflightSchema?: () => MigrationPlan;
-	listSlugs?: () => string[];
-	/** Expired slugs (event date + 1 year) reported apart from --all-ready / inspection plans. */
-	listExpiredSlugs?: () => string[];
-	/** Definitions still in authoring (lifecycle in_progress); Local only. */
-	listAuthoringSlugs?: () => string[];
-	/** Block reason when a definition's lifecycle keeps it off a hosted target. */
-	lifecycleReleaseBlock?: (slug: string, target: 'preview' | 'production') => string | null;
-	resolvePackage?: (slug: string) => Promise<InvitationPackageData>;
-	resolveInvitationUpdateScope?: (slug: string) => UpdateScope | undefined;
-	getProductionDbUrl?: () => { url: string };
-	inspectPatchPreview?: (prepared: PreparedProductionPatch) => ProductionPatchPreviewAssessment;
-	runInvitationPreflight?: (
-		packageData: InvitationPackageData,
-		updateScope?: UpdateScope,
-		acknowledgeDiscardUnpublishedDraft?: boolean,
-	) => Promise<PromotionPreflightReport>;
-	preparePatch?: typeof prepareProductionPatchFile;
-}
-
-export interface ProductionApplyExecuteDeps extends ProductionApplyAssemblerDeps {
-	requireOwnerApply?: (input: OwnerProductionApplyInput) => Promise<void>;
-	applySchema?: (input: {
-		authorizedPlanBindingHex: string;
-	}) => Promise<
-		Omit<OrchestrateMigrateResult, 'state'> & Partial<Pick<OrchestrateMigrateResult, 'state'>>
-	>;
-	applyInvitation?: (input: {
-		packageData: InvitationPackageData;
-		authorizedPlanBindingHex: string;
-		updateScope?: UpdateScope;
-		reviewedPreflight?: PromotionPreflightReport;
-		acknowledgeDiscardUnpublishedDraft?: boolean;
-	}) => Promise<PromotionApplyReport>;
-	revalidateInvitationPlan?: (reviewed: ProductionApplyPlan) => Promise<void>;
-	verifyInvitationMedia?: (slug: string) => Promise<void>;
-	verifyInvitationMediaBefore?: (slug: string) => Promise<void>;
-	applyPatch?: typeof applyPreparedProductionPatch;
-	ensurePatchBackup?: (input: {
-		prodDbUrl: string;
-		purpose: 'standalone';
-		planId: string;
-		retryCommand: string;
-		operationLabel: string;
-	}) => Pick<CriticalProductionBackupPreparation, 'manifestPath'>;
-	revalidatePatchBackup?: (input: {
-		prodDbUrl: string;
-		manifestPath: string;
-		retryCommand: string;
-	}) => unknown;
-	ensureSharedBackup?: typeof ensureCriticalProductionBackup;
-	preparedCriticalBackupManifestPath?: string;
-	/** Release evidence gate; runs before any backup or owner prompt. */
-	assertReleaseReadiness?: (options: { remote: boolean }) => ReleaseReadiness;
-	/** Worker-first gate for invitation content and owner patches; runs before any backup or owner prompt. */
-	assertWorkerServesRelease?: (input: { releaseSha: string }) => Promise<unknown>;
-	/** Internal: release evidence already verified for this apply; never a CLI flag. */
-	verifiedReleaseSha?: string;
-}
-
-function defaultAssertReleaseReadiness(options: { remote: boolean }): ReleaseReadiness {
-	return assertReleaseReadinessFailFast(options);
-}
-
-interface ProductionApplyOutcomeRow {
-	id: string;
-	outcome: ProductionApplyItemOutcome;
-	detail?: string;
-}
-
-export interface ProductionApplyExecution {
-	timings?: ProductionApplyTiming[];
-	plan: ProductionApplyPlan;
-	wrote: boolean;
-	outcomes: ProductionApplyOutcomeRow[];
-}
+export type {
+	ProductionApplyAssemblerDeps,
+	ProductionApplyExecuteDeps,
+	ProductionApplyExecution,
+} from './production-apply-deps.ts';
+export {
+	invitationItemsNeedingRevalidation,
+	POST_APPLY_MEDIA_VERIFICATION_FLAGS,
+	PRE_APPLY_MEDIA_VERIFICATION_FLAGS,
+};
 
 export async function buildProductionApplyPlan(
 	args: ProductionApplyCliArgs,
@@ -211,44 +136,6 @@ async function assemblePlan(
 	);
 }
 
-function assertDelegatedPermit(dbUrl: string, bindingHex: string): void {
-	const match = matchProductionWritePermit({
-		dbUrl,
-		bindingHex,
-		operationType: PRODUCTION_APPLY_OPERATION_TYPE,
-	});
-	if (match === 'ok') return;
-	throw new OperatorError({
-		title: 'Autorización de Production no reutilizable',
-		cause: `El permiso interno no coincide con el plan aprobado (${match}).`,
-		code: 'PRODUCTION_WRITE_PERMIT_REQUIRED',
-		remediation: [
-			'Ejecute pnpm prod:apply con --apply en una TTY del propietario.',
-			'Un permiso de otro plan, proceso o proyecto no autoriza esta operación.',
-		],
-	});
-}
-
-function outcomeFromItem(item: ProductionApplyPlanItem): ProductionApplyOutcomeRow {
-	if (item.readiness === 'NOT_APPLICABLE') {
-		return { id: item.id, outcome: 'skipped_out_of_scope', detail: item.summary };
-	}
-	if (item.readiness === 'IN_SYNC') {
-		return { id: item.id, outcome: 'already_applied', detail: item.summary };
-	}
-	if (item.readiness === 'BLOCKED') {
-		return { id: item.id, outcome: 'blocked', detail: item.detail };
-	}
-	if (item.readiness === 'UNKNOWN') {
-		return { id: item.id, outcome: 'unknown', detail: item.detail };
-	}
-	return { id: item.id, outcome: 'pending', detail: item.summary };
-}
-
-function failureDetail(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
-}
-
 function throwIfIneligible(plan: ProductionApplyPlan): void {
 	const eligibility = evaluateApplyEligibility(plan);
 	if (eligibility.ok) return;
@@ -261,46 +148,6 @@ function throwIfIneligible(plan: ProductionApplyPlan): void {
 			'Vuelva a ejecutar pnpm prod:apply sin --apply para revisar el plan.',
 		],
 	});
-}
-
-function throwIfPatchMissingOwner(
-	mutations: readonly ProductionApplyPlanItem[],
-	ownerUserId: string | undefined,
-	deps: ProductionApplyExecuteDeps,
-): void {
-	if (ownerUserId) return;
-	const patch = mutations.find((item) => item.domain === 'patch');
-	if (!patch) return;
-	const prepared = (deps.preparePatch ?? prepareProductionPatchFile)(patch.id);
-	if (!patchSqlRequiresOwnerUserId(prepared.sql)) return;
-	throw new OperatorError({
-		title: 'Falta --owner-user-id',
-		cause: 'Este parche asigna dueño y exige --owner-user-id.',
-		code: 'OWNER_USER_ID_REQUIRED',
-		remediation: [`Reintente con ${productionPatchApplyCommand(patch.id, prepared.sql)}.`],
-	});
-}
-
-function throwIfPatchApiIdentityInvalid(
-	mutations: readonly ProductionApplyPlanItem[],
-	deps: ProductionApplyExecuteDeps,
-): void {
-	if (!mutations.some((item) => item.domain === 'patch')) return;
-	const dbUrl = (deps.getProductionDbUrl ?? getProdDbUrl)().url;
-	try {
-		resolveProductionPatchApiUrl(dbUrl);
-	} catch (error: unknown) {
-		throw new OperatorError({
-			title: 'Falta la identidad API de Production',
-			cause: error instanceof Error ? error.message : String(error),
-			code: 'PRODUCTION_API_IDENTITY_INVALID',
-			remediation: [
-				'PROD_DB_URL debe apuntar al proyecto Production allowlisted.',
-				'Si define PROD_SUPABASE_URL, debe coincidir con ese proyecto.',
-				'No use SUPABASE_URL local. Este chequeo corre antes del respaldo.',
-			],
-		});
-	}
 }
 
 /** One owner confirmation per reviewed plan; runs before any Production write below. */
@@ -318,74 +165,6 @@ async function authorizeReviewedPlan(
 		return;
 	}
 	await requireOwnerProductionApply(ownerGateInput);
-}
-
-function throwIfPlanDrifted(reviewed: ProductionApplyPlan, live: ProductionApplyPlan): void {
-	if (live.planId === reviewed.planId) return;
-	throw new OperatorError({
-		title: 'El plan cambió antes de aplicar',
-		cause: 'La evidencia en vivo ya no coincide con el plan autorizado.',
-		code: 'PLAN_DRIFT',
-		remediation: [
-			'Vuelva a ejecutar pnpm prod:apply sin --apply.',
-			'Revisar el plan nuevo y aplicar de nuevo (no reutilice la autorización anterior).',
-		],
-	});
-}
-
-function isInvitationOnlyPlan(plan: ProductionApplyPlan): boolean {
-	return (
-		!plan.scope.schema &&
-		!plan.scope.patchFile &&
-		plan.items.some((item) => item.domain === 'invitation')
-	);
-}
-
-/** IN_SYNC items never write (and may lack an approval); only mutations need volatile checks. */
-export function invitationItemsNeedingRevalidation(
-	plan: ProductionApplyPlan,
-): ProductionApplyPlanItem[] {
-	const mutationIds = new Set(mutationItemsOf(plan).map((entry) => entry.id));
-	return plan.items.filter(
-		(item) => item.domain === 'invitation' && item.preflight && mutationIds.has(item.id),
-	);
-}
-
-async function revalidateInvitationOnlyPlan(
-	reviewed: ProductionApplyPlan,
-	deps: ProductionApplyExecuteDeps,
-): Promise<void> {
-	if (deps.revalidateInvitationPlan) {
-		await deps.revalidateInvitationPlan(reviewed);
-		return;
-	}
-	const resolvePackage =
-		deps.resolvePackage ??
-		(async (target: string) => {
-			const resolved = await resolveInvitationPackageInput({ slug: target });
-			return resolved.packageData;
-		});
-	const revalidate = new Set(invitationItemsNeedingRevalidation(reviewed));
-	for (const item of reviewed.items.filter((entry) => entry.domain === 'invitation')) {
-		const packageData = await resolvePackage(item.id);
-		if (item.packageHash && packageData.packageHash !== item.packageHash) {
-			throw new OperatorError({
-				title: 'El artefacto de invitación cambió antes de aplicar',
-				cause: `La huella actual de ${item.id} no coincide con el plan autorizado.`,
-				code: 'PLAN_DRIFT',
-				remediation: [
-					'Vuelva a ejecutar pnpm prod:apply sin --apply.',
-					'Revisar el plan nuevo y aplicar de nuevo (no reutilice la autorización anterior).',
-				],
-			});
-		}
-		if (!item.preflight || !revalidate.has(item)) continue;
-		await revalidatePromotionVolatilePreconditions({
-			reviewed: item.preflight,
-			packageData,
-			getProductionDbUrl: deps.getProductionDbUrl ?? getProdDbUrl,
-		});
-	}
 }
 
 async function applySchemaMutation(
@@ -431,276 +210,6 @@ async function applySchemaMutation(
 		replaceOutcome(outcomes, 'schema', {
 			id: 'schema',
 			outcome: error instanceof MigrateApplyError ? error.state : 'NOT_APPLIED',
-			detail: failureDetail(error),
-		});
-		throw error;
-	}
-}
-
-function throwInvitationApplyFailure(report: PromotionApplyReport): never {
-	throw new OperatorError({
-		title: 'Promoción de invitación fallida',
-		cause: report.reason ?? report.status,
-		code: report.blockCode ?? 'INVITATION_APPLY_FAILED',
-		remediation: [
-			'Corrija el bloqueo y vuelva a ejecutar pnpm prod:apply.',
-			'El plan se reconstruye desde el estado vivo; no edite receipts.',
-		],
-	});
-}
-
-/** Pre-apply checks the live objects only; after the apply every package image must be live. */
-export const PRE_APPLY_MEDIA_VERIFICATION_FLAGS = [
-	'--provider-only',
-	'--allow-empty',
-	'--current-state',
-] as const;
-export const POST_APPLY_MEDIA_VERIFICATION_FLAGS = ['--strict'] as const;
-
-async function verifyMediaBeforeApply(
-	item: ProductionApplyPlanItem,
-	deps: ProductionApplyExecuteDeps,
-): Promise<void> {
-	const hasPreexisting =
-		item.preflight?.engineResult === undefined ||
-		typeof item.preflight.engineResult.plan?.targetPreconditions?.existingPublishedVersion ===
-			'number';
-	const verify =
-		deps.verifyInvitationMediaBefore ??
-		(deps.applyInvitation
-			? undefined
-			: async (slug: string) => {
-					const { assertPublishedImageVerification } =
-						await import('../invitation/verify-published-images.ts');
-					await assertPublishedImageVerification([
-						'--target',
-						'production',
-						'--slug',
-						slug,
-						...PRE_APPLY_MEDIA_VERIFICATION_FLAGS,
-					]);
-				});
-	if (hasPreexisting && verify) {
-		try {
-			await deps.timings!.measure('verification', () => verify(item.id), `${item.id}:antes`);
-		} catch (error) {
-			throw new OperatorError({
-				title: 'La verificación previa de imágenes falló',
-				cause: failureDetail(error),
-				code: 'PUBLISHED_IMAGE_PRECHECK_FAILED',
-				remediation: [
-					'No se realizó la promoción.',
-					'Repare o verifique el objeto activo antes de volver a aplicar.',
-				],
-			});
-		}
-	}
-}
-
-async function verifyMediaAfterApply(
-	item: ProductionApplyPlanItem,
-	deps: ProductionApplyExecuteDeps,
-	outcomes: ProductionApplyOutcomeRow[],
-): Promise<void> {
-	const verify =
-		deps.verifyInvitationMedia ??
-		(deps.applyInvitation
-			? undefined
-			: async (slug: string) => {
-					const { assertPublishedImageVerification } =
-						await import('../invitation/verify-published-images.ts');
-					await assertPublishedImageVerification([
-						'--target',
-						'production',
-						'--slug',
-						slug,
-						...POST_APPLY_MEDIA_VERIFICATION_FLAGS,
-					]);
-				});
-	if (verify) {
-		try {
-			const slug = item.id;
-			await deps.timings!.measure('verification', () => verify(slug), `${slug}:después`);
-		} catch (error) {
-			replaceOutcome(outcomes, item.id, {
-				id: item.id,
-				outcome: 'APPLIED_VERIFICATION_FAILED',
-				detail: failureDetail(error),
-			});
-			throw new OperatorError({
-				title: 'La verificación de imágenes publicadas falló',
-				cause: failureDetail(error),
-				code: 'PUBLISHED_IMAGE_VERIFICATION_FAILED',
-				remediation: [
-					'No declare cerrada la promoción.',
-					'Repare los objetos faltantes mediante un manifiesto revisado y vuelva a verificar.',
-				],
-			});
-		}
-	}
-}
-
-async function applyOneInvitationMutation(
-	item: ProductionApplyPlanItem,
-	reviewed: ProductionApplyPlan,
-	deps: ProductionApplyExecuteDeps,
-	outcomes: ProductionApplyOutcomeRow[],
-): Promise<boolean> {
-	const resolvePackage =
-		deps.resolvePackage ??
-		(async (slug: string) => {
-			const resolved = await resolveInvitationPackageInput({ slug });
-			return resolved.packageData;
-		});
-	const packageData = await resolvePackage(item.id);
-	if (packageData.packageHash !== item.binding) {
-		throw new OperatorError({
-			title: 'El artefacto de invitación cambió antes de escribir',
-			cause: `La huella actual de ${item.id} no coincide con el plan revisado.`,
-			code: 'ARTIFACT_DRIFT',
-			remediation: [
-				'Vuelva a generar y revisar el plan de Production.',
-				'No reutilice la autorización de un artefacto anterior.',
-			],
-		});
-	}
-	const applyInvitation: NonNullable<ProductionApplyExecuteDeps['applyInvitation']> =
-		deps.applyInvitation ??
-		((input) =>
-			orchestrateInvitationPromotion({
-				ensureBackup: (input) =>
-					deps.timings!.measureSync(
-						'backup',
-						() => ensureCriticalProductionBackup(input),
-						item.id,
-					),
-				packageData: input.packageData,
-				updateScope: input.updateScope,
-				reviewedPreflight: input.reviewedPreflight,
-				acknowledgeDiscardUnpublishedDraft: input.acknowledgeDiscardUnpublishedDraft,
-				authorizedProductionPermit: {
-					bindingHex: input.authorizedPlanBindingHex,
-					operationType: PRODUCTION_APPLY_OPERATION_TYPE,
-				},
-				requireOwnerApply: async (gate) => {
-					assertDelegatedPermit(gate.dbUrl, input.authorizedPlanBindingHex);
-				},
-			}));
-	await verifyMediaBeforeApply(item, deps);
-	const publish = () =>
-		applyInvitation({
-			packageData,
-			authorizedPlanBindingHex: reviewed.planId,
-			updateScope: item.updateScope,
-			reviewedPreflight: item.preflight,
-			acknowledgeDiscardUnpublishedDraft: item.readiness === 'READY_AFTER_DISCARD',
-		});
-	const report = await deps.timings!.measure('publication', publish, item.id);
-	if (report.status === 'BLOCKED' || report.status === 'APPLIED_BUT_VERIFICATION_FAILED') {
-		replaceOutcome(outcomes, item.id, {
-			id: item.id,
-			outcome:
-				report.status === 'APPLIED_BUT_VERIFICATION_FAILED'
-					? 'APPLIED_VERIFICATION_FAILED'
-					: 'NOT_APPLIED',
-			detail: report.reason ?? report.status,
-		});
-		throwInvitationApplyFailure(report);
-	}
-	await verifyMediaAfterApply(item, deps, outcomes);
-	replaceOutcome(outcomes, item.id, {
-		id: item.id,
-		outcome: report.status === 'IN_SYNC' ? 'already_applied' : 'APPLIED_AND_VERIFIED',
-		detail: report.status,
-	});
-	return report.status === 'PROMOTED';
-}
-
-async function applyInvitationMutations(
-	mutations: readonly ProductionApplyPlanItem[],
-	reviewed: ProductionApplyPlan,
-	deps: ProductionApplyExecuteDeps,
-	outcomes: ProductionApplyOutcomeRow[],
-): Promise<boolean> {
-	let wrote = false;
-	for (const item of mutations.filter((entry) => entry.domain === 'invitation')) {
-		try {
-			wrote = (await applyOneInvitationMutation(item, reviewed, deps, outcomes)) || wrote;
-		} catch (error) {
-			if (
-				!(error instanceof OperatorError) ||
-				!['NOT_APPLIED', 'APPLIED_VERIFICATION_FAILED'].includes(
-					outcomes.find((row) => row.id === item.id)?.outcome ?? '',
-				)
-			) {
-				replaceOutcome(outcomes, item.id, {
-					id: item.id,
-					outcome: 'NOT_APPLIED',
-					detail: failureDetail(error),
-				});
-			}
-			throw error;
-		}
-	}
-	return wrote;
-}
-
-async function applyPatchMutation(
-	mutations: readonly ProductionApplyPlanItem[],
-	reviewed: ProductionApplyPlan,
-	ownerUserId: string | undefined,
-	deps: ProductionApplyExecuteDeps,
-	outcomes: ProductionApplyOutcomeRow[],
-): Promise<boolean> {
-	const patchMutation = mutations.find((item) => item.domain === 'patch');
-	if (!patchMutation) return false;
-	try {
-		const prepared = (deps.preparePatch ?? prepareProductionPatchFile)(patchMutation.id);
-		if (prepared.fingerprint !== patchMutation.binding) {
-			throw new OperatorError({
-				title: 'El artefacto de parche cambió antes de escribir',
-				cause: `La huella actual de ${patchMutation.id} no coincide con el plan revisado.`,
-				code: 'ARTIFACT_DRIFT',
-				remediation: [
-					'Vuelva a generar y revisar el plan de Production.',
-					'No reutilice la autorización de un parche anterior.',
-				],
-			});
-		}
-		const dbUrl = (deps.getProductionDbUrl ?? getProdDbUrl)().url;
-		const retryCommand = productionPatchApplyCommand(patchMutation.id, prepared.sql);
-		const manifestPath =
-			deps.preparedCriticalBackupManifestPath ??
-			(deps.ensurePatchBackup ?? ensureCriticalProductionBackup)({
-				prodDbUrl: dbUrl,
-				purpose: 'standalone',
-				planId: reviewed.planId,
-				retryCommand,
-				operationLabel: 'la aplicación del parche especializado',
-			}).manifestPath;
-		(deps.revalidatePatchBackup ?? revalidateCriticalProductionBackup)({
-			prodDbUrl: dbUrl,
-			manifestPath,
-			retryCommand,
-		});
-		const applyPatch = deps.applyPatch ?? applyPreparedProductionPatch;
-		await applyPatch({
-			prepared,
-			ownerUserId,
-			authorizedPlanBindingHex: reviewed.planId,
-		});
-		replaceOutcome(outcomes, patchMutation.id, {
-			id: patchMutation.id,
-			outcome: 'APPLIED_AND_VERIFIED',
-		});
-		return true;
-	} catch (error) {
-		replaceOutcome(outcomes, patchMutation.id, {
-			id: patchMutation.id,
-			outcome:
-				error instanceof ProductionPatchApplyError
-					? 'APPLIED_VERIFICATION_FAILED'
-					: 'NOT_APPLIED',
 			detail: failureDetail(error),
 		});
 		throw error;
@@ -840,17 +349,4 @@ async function applyReviewedProductionApplyPlan(
 	} finally {
 		clearProductionWritePermit();
 	}
-}
-
-function replaceOutcome(
-	outcomes: ProductionApplyOutcomeRow[],
-	id: string,
-	row: ProductionApplyOutcomeRow,
-): void {
-	const index = outcomes.findIndex((item) => item.id === id);
-	if (index === -1) {
-		outcomes.push(row);
-		return;
-	}
-	outcomes[index] = row;
 }
