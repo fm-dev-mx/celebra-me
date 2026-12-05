@@ -172,7 +172,7 @@ export const memoriesExpiredPromoCopy = {
 /** Challenges, medals and photo tips: progress stays on the guest's phone, no prizes. */
 export const memoriesChallengesCopy = {
 	title: 'Retos de la fiesta',
-	intro: 'Su avance se guarda solo en este teléfono.',
+	intro: 'Su avance se guarda solo en este navegador.',
 	introNotKept: 'Este navegador no guarda su avance: se pierde al cerrar la página.',
 	listLabel: 'Retos',
 	toNext: (done: number, goal: number, medal: string) =>
@@ -194,7 +194,7 @@ export const memoriesChallengesCopy = {
 	tips: [
 		'Busque la luz de frente; evite el contraluz.',
 		'Toque la pantalla sobre la cara para enfocar.',
-		`Grabe el video horizontal y corto: hasta ${MEMORIES_MAX_VIDEO_DURATION_SECONDS} segundos.`,
+		'Grabe videos horizontales de 10 a 20 segundos: suben más rápido y gastan menos datos.',
 		'Las mejores llegan sin aviso: tome varias seguidas.',
 	],
 } as const;
