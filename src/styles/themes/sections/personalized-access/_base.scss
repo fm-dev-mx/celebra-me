@@ -501,10 +501,15 @@
 	margin: 0;
 }
 
-// The seats are what the door checks first, so they outrank the guest name.
-.personalized-access[data-door-pass] .access-card__door-count {
+// The seats are what the door checks first, so they outrank the guest name. The selector beats
+// the variant count rules (ticket, race credential, framed pass) that share `.access-card__count`.
+.event-theme-wrapper
+	.personalized-access[data-door-pass][data-variant]
+	.access-card__door
+	.access-card__door-count {
 	font-size: var(--pa-door-count-size, clamp(7rem, 40vw, 9.5rem));
 	line-height: 0.8;
+	transform: none;
 }
 
 .personalized-access .access-card__door-seats-word {
