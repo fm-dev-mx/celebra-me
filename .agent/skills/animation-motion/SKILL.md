@@ -67,6 +67,9 @@ choreography (never flat e-cards or static template catalogs):
   and sticky masked photo/text chapters → `editorial` (`ScrollScene.astro` + `SplitWords.astro`)
 - [Wedding Book — Amelia & James](https://weddingbook.framer.website/) — Chapter-by-chapter book
   cadence with page-turn depth → `editorial` (`folio` + `stack` intersections)
+- [Le Borrel — Shine · Dance · Enjoy](https://www.leborrel.nl/) — Pinned scroll scenes with
+  progressive `clip-path` reveals and reduced-motion discipline → `editorial` (`ScrollScene.astro` +
+  `animation-timeline: view()`)
 
 ### Promoting a radar reference
 
