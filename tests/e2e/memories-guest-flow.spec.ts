@@ -317,6 +317,8 @@ test.describe('memories guest flow', () => {
 		pendingPut.release();
 
 		await expect(page.getByText(PROFILE.displayName)).toBeVisible();
+		// The guest's own files live in the «Mis recuerdos» tab.
+		await page.getByRole('tab', { name: new RegExp(copy.myMemories) }).click();
 		await expect(page.getByText(copy.validationPending)).toBeVisible();
 		expect(api.items).toHaveLength(1);
 	});

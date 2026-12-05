@@ -6,9 +6,10 @@ import {
 	type MemoriesChallengeMedal,
 } from '@/lib/memories/challenges';
 import { memoriesChallengesCopy as copy } from '@/lib/memories/copy';
+import MemoriesSheet from '@/components/memories/MemoriesSheet';
 
-/** Challenges shown before «Ver los 10 retos»: enough to start, short enough to keep the page light. */
-const COLLAPSED_COUNT = 4;
+/** Challenges on the card before «Ver los 10 retos»: enough to start, short enough to fit. */
+const COLLAPSED_COUNT = 2;
 
 export function MemoriesMedalIcon({
 	medal,
@@ -44,9 +45,55 @@ export function memoriesChallengeProgressLine(done: number, total: number): stri
 	return copy.toNext(progress.done, progress.next.goal, progress.next.label);
 }
 
+/** The challenge checklist, shared by the card and its sheet. Fixed order: a box never moves. */
+function ChallengeList({
+	challenges,
+	done,
+	onToggle,
+	label,
+}: {
+	challenges: readonly MemoriesChallenge[];
+	done: ReadonlySet<string>;
+	onToggle: (id: string) => void;
+	label: string;
+}) {
+	return (
+		<ul className="memories-challenges__list" aria-label={label}>
+			{challenges.map((challenge) => (
+				<li key={challenge.id}>
+					<label className="memories-challenges__item">
+						<input
+							type="checkbox"
+							checked={done.has(challenge.id)}
+							onChange={() => onToggle(challenge.id)}
+						/>
+						<span className="memories-challenges__check" aria-hidden="true" />
+						<span>{challenge.text}</span>
+					</label>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function MedalTrack({ medals, done }: { medals: readonly MemoriesChallengeMedal[]; done: number }) {
+	return (
+		<ol className="memories-challenges__medals" aria-label={copy.medalTrack}>
+			{medals.map((medal) => {
+				const earned = done >= medal.goal;
+				return (
+					<li key={medal.id} aria-label={copy.medalGoal(medal.label, medal.goal, earned)}>
+						<MemoriesMedalIcon medal={medal} earned={earned} />
+					</li>
+				);
+			})}
+		</ol>
+	);
+}
+
 /**
- * Challenge card under the file picker: the guest ticks what they achieved. Fixed order,
- * so a checkbox never moves under the finger; the progress line is the only live text.
+ * Challenge card under the file picker: the first few challenges, the progress to the next
+ * medal, and a sheet with the whole list. The progress line is the only live text.
  */
 export default function MemoriesChallenges({
 	challenges,
@@ -56,100 +103,119 @@ export default function MemoriesChallenges({
 }: {
 	challenges: readonly MemoriesChallenge[];
 	doneIds: readonly string[];
-	/** False when the browser blocks storage: the intro must not promise to keep it. */
+	/** False when the browser blocks storage: the sheet must not promise to keep it. */
 	progressKept?: boolean;
 	onToggle: (id: string) => void;
 }) {
 	const baseId = useId();
-	const [expanded, setExpanded] = useState(false);
+	const [open, setOpen] = useState(false);
 	if (challenges.length === 0) return null;
 	const done = new Set(doneIds);
 	const progress = describeMemoriesChallengeProgress(done.size, challenges.length);
-	const shown = expanded ? challenges : challenges.slice(0, COLLAPSED_COUNT);
 	const medals = MEMORIES_CHALLENGE_MEDALS.filter((medal) => medal.goal <= challenges.length);
 	const nextGoal = progress.next?.goal ?? challenges.length;
+	const line = memoriesChallengeProgressLine(progress.done, challenges.length);
+	const bar = (
+		<progress value={Math.min(progress.done, nextGoal)} max={nextGoal} aria-hidden="true" />
+	);
 	return (
 		<section className="memories-challenges" aria-labelledby={`${baseId}-title`}>
 			<div className="memories-challenges__head">
 				<h3 id={`${baseId}-title`}>{copy.title}</h3>
-				<ol className="memories-challenges__medals" aria-label={copy.medalTrack}>
-					{medals.map((medal) => {
-						const earned = progress.done >= medal.goal;
-						return (
-							<li
-								key={medal.id}
-								aria-label={copy.medalGoal(medal.label, medal.goal, earned)}
-							>
-								<MemoriesMedalIcon medal={medal} earned={earned} />
-							</li>
-						);
-					})}
-				</ol>
+				<MedalTrack medals={medals} done={progress.done} />
 			</div>
-			<p className="memories-challenges__intro">
-				{progressKept ? copy.intro : copy.introNotKept}
-			</p>
 			<div className="memories-challenges__progress">
-				<p aria-live="polite">
-					{memoriesChallengeProgressLine(progress.done, challenges.length)}
-				</p>
-				<progress
-					value={Math.min(progress.done, nextGoal)}
-					max={nextGoal}
-					aria-hidden="true"
-				/>
+				<p aria-live="polite">{line}</p>
+				{bar}
 			</div>
-			<ul
-				id={`${baseId}-list`}
-				className="memories-challenges__list"
-				aria-label={copy.listLabel}
-			>
-				{shown.map((challenge) => (
-					<li key={challenge.id}>
-						<label className="memories-challenges__item">
-							<input
-								type="checkbox"
-								checked={done.has(challenge.id)}
-								onChange={() => onToggle(challenge.id)}
-							/>
-							<span className="memories-challenges__check" aria-hidden="true" />
-							<span>{challenge.text}</span>
-						</label>
-					</li>
-				))}
-			</ul>
+			<ChallengeList
+				challenges={challenges.slice(0, COLLAPSED_COUNT)}
+				done={done}
+				onToggle={onToggle}
+				label={copy.listLabel}
+			/>
 			{challenges.length > COLLAPSED_COUNT ? (
 				<button
 					type="button"
 					className="status-page__text-button memories-challenges__more"
-					aria-expanded={expanded}
-					aria-controls={`${baseId}-list`}
-					onClick={() => setExpanded((value) => !value)}
+					aria-haspopup="dialog"
+					onClick={() => setOpen(true)}
 				>
-					{expanded ? copy.showLess : copy.showAll(challenges.length)}
+					{copy.showAll(challenges.length)}
 				</button>
+			) : null}
+			{open ? (
+				<MemoriesSheet title={copy.title} onClose={() => setOpen(false)}>
+					<div className="memories-challenges memories-challenges--sheet">
+						<div className="memories-challenges__head">
+							<p className="memories-challenges__sheet-line">{line}</p>
+							<MedalTrack medals={medals} done={progress.done} />
+						</div>
+						<div className="memories-challenges__progress">{bar}</div>
+						<ChallengeList
+							challenges={challenges}
+							done={done}
+							onToggle={onToggle}
+							label={copy.listLabel}
+						/>
+						<p className="status-page__hint">
+							{progressKept ? copy.intro : copy.introNotKept}
+						</p>
+					</div>
+					<button
+						type="button"
+						className="status-page__btn status-page__btn--outline"
+						onClick={() => setOpen(false)}
+					>
+						{copy.done}
+					</button>
+				</MemoriesSheet>
 			) : null}
 		</section>
 	);
 }
 
-/** Photo tips, folded so they never push the upload action down. */
-export function MemoriesPhotoTips() {
+/** Photo tips, formats and privacy, behind one link so they never push the upload down. */
+export function MemoriesPhotoTips({ limits, privacy }: { limits: string; privacy: string }) {
+	const [open, setOpen] = useState(false);
 	return (
-		<details className="status-page__details memories-tips">
-			<summary>{copy.tipsTitle}</summary>
-			<ul>
-				{copy.tips.map((tip) => (
-					<li key={tip}>{tip}</li>
-				))}
-			</ul>
-		</details>
+		<>
+			<button
+				type="button"
+				className="status-page__text-button memories-tips__open"
+				aria-haspopup="dialog"
+				onClick={() => setOpen(true)}
+			>
+				{copy.tipsTitle}
+			</button>
+			{open ? (
+				<MemoriesSheet title={copy.tipsTitle} onClose={() => setOpen(false)}>
+					<ul className="memories-tips">
+						{copy.tips.map((tip) => (
+							<li key={tip}>{tip}</li>
+						))}
+					</ul>
+					<p className="status-page__hint">{limits}</p>
+					<p className="status-page__hint">{privacy}</p>
+					<button
+						type="button"
+						className="status-page__btn status-page__btn--outline"
+						onClick={() => setOpen(false)}
+					>
+						{copy.done}
+					</button>
+				</MemoriesSheet>
+			) : null}
+		</>
 	);
 }
 
+/** Pending challenges shown as chips before «Ver todos». */
+const TAGGER_COLLAPSED_COUNT = 3;
+
 /**
- * In review: the guest may say which pending challenges these files meet. They are
- * ticked only once the batch saves something, so a failed upload claims nothing.
+ * In review: the guest may say which pending challenges these files meet, one tap each.
+ * They are ticked only once the batch saves something, so a failed upload claims nothing.
  */
 export function MemoriesChallengeTagger({
 	challenges,
@@ -162,34 +228,48 @@ export function MemoriesChallengeTagger({
 	taggedIds: readonly string[];
 	onChange: (ids: string[]) => void;
 }) {
+	const titleId = useId();
+	const [expanded, setExpanded] = useState(false);
 	const pending = challenges.filter((challenge) => !doneIds.includes(challenge.id));
 	if (pending.length === 0) return null;
 	const tagged = new Set(taggedIds);
+	const shown = expanded ? pending : pending.slice(0, TAGGER_COLLAPSED_COUNT);
 	return (
-		<details className="status-page__details memories-challenges-tagger">
-			<summary>{copy.tagTitle}</summary>
-			<p className="status-page__hint">{copy.tagHint}</p>
-			<ul className="memories-challenges__list memories-challenges__list--tags">
-				{pending.map((challenge) => (
+		<div className="memories-challenges-tagger" role="group" aria-labelledby={titleId}>
+			<p id={titleId} className="memories-challenges-tagger__title">
+				{copy.tagTitle}
+			</p>
+			<ul className="memories-challenges-tagger__chips">
+				{shown.map((challenge) => (
 					<li key={challenge.id}>
-						<label className="memories-challenges__item">
-							<input
-								type="checkbox"
-								checked={tagged.has(challenge.id)}
-								onChange={() =>
-									onChange(
-										tagged.has(challenge.id)
-											? taggedIds.filter((id) => id !== challenge.id)
-											: [...taggedIds, challenge.id],
-									)
-								}
-							/>
-							<span className="memories-challenges__check" aria-hidden="true" />
-							<span>{challenge.text}</span>
-						</label>
+						<button
+							type="button"
+							className="memories-challenges-tagger__chip"
+							aria-pressed={tagged.has(challenge.id)}
+							onClick={() =>
+								onChange(
+									tagged.has(challenge.id)
+										? taggedIds.filter((id) => id !== challenge.id)
+										: [...taggedIds, challenge.id],
+								)
+							}
+						>
+							{challenge.text}
+						</button>
 					</li>
 				))}
+				{!expanded && pending.length > TAGGER_COLLAPSED_COUNT ? (
+					<li>
+						<button
+							type="button"
+							className="memories-challenges-tagger__chip memories-challenges-tagger__chip--more"
+							onClick={() => setExpanded(true)}
+						>
+							{copy.tagMore}
+						</button>
+					</li>
+				) : null}
 			</ul>
-		</details>
+		</div>
 	);
 }
