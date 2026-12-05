@@ -1,0 +1,154 @@
+@use '../scroll-scene-mixins' as scene;
+
+// ==========================================================================
+// SCENE — mask-reveal (MaskRevealScene.astro)
+// The stage pins; the photograph opens from an inset window to the full frame while it settles from
+// a slight zoom, then the title words come in one after another. Unpinned (SSR, reduced motion, no
+// engine) the default styles are the complete layout: full photograph, title and text readable.
+// Tokens (all optional):
+//   --mask-reveal-inset   starting inset of the window (default 18%)
+//   --mask-reveal-scale   starting zoom of the photograph (default 1.18)
+//   --mask-reveal-radius  corner radius of the window at the start (default 2rem)
+//   --mask-reveal-scrim   readability scrim under the copy (default rgb(0 0 0 / 45%))
+// Budget: counts as one of the two scenes an invitation may pin (docs/domains/theme/motion.md).
+// ==========================================================================
+
+$words-start: 38%;
+$words-step: 4%;
+$words-span: 22%;
+$mask-open-by: 55%;
+
+.mask-reveal {
+	--mask-reveal-inset: 18%;
+	--mask-reveal-scale: 1.18;
+	--mask-reveal-radius: 2rem;
+	--mask-reveal-scrim: rgb(0 0 0 / 45%);
+
+	&__media {
+		position: relative;
+		margin: 0;
+		aspect-ratio: 4 / 5;
+		overflow: clip;
+		min-height: 0;
+
+		img,
+		picture {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		@include scene.pinned {
+			position: absolute;
+			inset: 0;
+			aspect-ratio: auto;
+		}
+
+		@include scene.timeline {
+			animation: mask-reveal-open linear both;
+			animation-timeline: --scroll-scene;
+			animation-range: contain 0% contain $mask-open-by;
+		}
+
+		@include scene.scripted {
+			--mask-reveal-open: clamp(0, var(--scene-progress, 0) / 0.55, 1);
+
+			clip-path: inset(
+				calc(var(--mask-reveal-inset) * (1 - var(--mask-reveal-open))) round
+					calc(var(--mask-reveal-radius) * (1 - var(--mask-reveal-open)))
+			);
+		}
+
+		> * {
+			@include scene.timeline {
+				animation: mask-reveal-settle linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: contain 0% contain $mask-open-by;
+			}
+
+			@include scene.scripted {
+				scale: calc(
+					var(--mask-reveal-scale) - (var(--mask-reveal-scale) - 1) *
+						clamp(0, var(--scene-progress, 0) / 0.55, 1)
+				);
+			}
+		}
+	}
+
+	&__copy {
+		position: relative;
+		display: grid;
+		gap: 1rem;
+		padding: 2rem 1.5rem;
+		text-align: center;
+
+		@include scene.pinned {
+			position: absolute;
+			inset: auto 0 0;
+			padding-block-end: max(2.5rem, env(safe-area-inset-bottom));
+			background: linear-gradient(to top, var(--mask-reveal-scrim), transparent);
+			color: var(--color-text-on-dark);
+		}
+	}
+
+	&__title,
+	&__text {
+		margin: 0;
+	}
+
+	&__title .word {
+		@include scene.pinned {
+			display: inline-block;
+		}
+
+		@include scene.timeline {
+			animation: mask-reveal-word linear both;
+			animation-timeline: --scroll-scene;
+			animation-range: contain calc(#{$words-start} + var(--i, 0) * #{$words-step}) contain
+				calc(#{$words-start} + #{$words-span} + var(--i, 0) * #{$words-step});
+		}
+
+		@include scene.scripted {
+			--mask-reveal-word: clamp(
+				0,
+				(var(--scene-progress, 0) - 0.38 - var(--i, 0) * 0.04) / 0.22,
+				1
+			);
+
+			opacity: calc(100% * var(--mask-reveal-word));
+		}
+	}
+}
+
+@keyframes mask-reveal-open {
+	from {
+		clip-path: inset(var(--mask-reveal-inset, 18%) round var(--mask-reveal-radius, 2rem));
+	}
+
+	to {
+		clip-path: inset(0 round 0);
+	}
+}
+
+@keyframes mask-reveal-settle {
+	from {
+		scale: var(--mask-reveal-scale, 1.18);
+	}
+
+	to {
+		scale: 1;
+	}
+}
+
+@keyframes mask-reveal-word {
+	from {
+		opacity: 0%;
+		translate: 0 0.6em;
+	}
+
+	to {
+		opacity: 100%;
+		translate: 0 0;
+	}
+}
