@@ -2,9 +2,12 @@ import {
 	checkInGuest,
 	disableDoorAccess,
 	enableDoorAccess,
+	getDoorAccessStatus,
 	getDoorStats,
+	isDoorInviteId,
+	lookupDoorGuest,
+	listDoorGuests,
 	resolveDoorEvent,
-	searchDoorGuests,
 } from '@/lib/door/door.service';
 import * as repo from '@/lib/door/door.repository';
 import { findEventById } from '@/lib/rsvp/repositories/event.repository';
@@ -78,12 +81,33 @@ describe('resolveDoorEvent', () => {
 	});
 });
 
-describe('searchDoorGuests', () => {
-	it('skips short queries and strips PostgREST wildcards', async () => {
-		expect(await searchDoorGuests('e1', 'a')).toEqual([]);
-		repoMock.searchDoorGuestRows.mockResolvedValue([]);
-		await searchDoorGuests('e1', 'Mar*ía,(x)%');
-		expect(repoMock.searchDoorGuestRows).toHaveBeenCalledWith('e1', 'Mar ía x', 20);
+describe('listDoorGuests', () => {
+	it('maps every row of the event', async () => {
+		repoMock.listDoorGuestRows.mockResolvedValue([
+			{
+				invite_id: INVITE,
+				full_name: 'Ana',
+				max_allowed_attendees: 2,
+				checked_in_count: 1,
+				attendance_status: 'confirmed',
+				attendee_count: 2,
+				first_checked_in_at: 'a',
+				last_checked_in_at: 'b',
+			},
+		]);
+		expect(await listDoorGuests('e1')).toEqual([
+			{
+				inviteId: INVITE,
+				fullName: 'Ana',
+				maxAllowedAttendees: 2,
+				checkedInCount: 1,
+				attendanceStatus: 'confirmed',
+				attendeeCount: 2,
+				firstCheckedInAt: 'a',
+				lastCheckedInAt: 'b',
+			},
+		]);
+		expect(repoMock.listDoorGuestRows).toHaveBeenCalledWith('e1');
 	});
 });
 
@@ -174,5 +198,49 @@ describe('checkInGuest', () => {
 			lastCheckedInAt: 'b',
 		});
 		expect(repoMock.doorCheckInRpc).toHaveBeenCalledWith('e1', INVITE, 2);
+	});
+});
+
+describe('door access status', () => {
+	it('is read only for an event the host can see', async () => {
+		findEventByIdMock.mockResolvedValue(null);
+		await expect(
+			getDoorAccessStatus({ eventId: 'e1', hostAccessToken: 't' }),
+		).rejects.toMatchObject({ status: 404 });
+		expect(repoMock.getEventDoorAccess).not.toHaveBeenCalled();
+
+		findEventByIdMock.mockResolvedValue({ id: 'e1' } as never);
+		repoMock.getEventDoorAccess.mockResolvedValue({ enabled: true, createdAt: 'c' });
+		expect(await getDoorAccessStatus({ eventId: 'e1', hostAccessToken: 't' })).toEqual({
+			enabled: true,
+			createdAt: 'c',
+		});
+	});
+});
+
+describe('lookupDoorGuest', () => {
+	it('does not query for a malformed invite id', async () => {
+		expect(isDoorInviteId(42)).toBe(false);
+		expect(await lookupDoorGuest('e1', "x' or 1=1")).toBeNull();
+		expect(repoMock.findDoorGuest).not.toHaveBeenCalled();
+	});
+
+	it('returns null for a guest outside the event', async () => {
+		repoMock.findDoorGuest.mockResolvedValue(null);
+		expect(await lookupDoorGuest('e1', INVITE)).toBeNull();
+		expect(repoMock.findDoorGuest).toHaveBeenCalledWith('e1', INVITE);
+	});
+});
+
+describe('checkInGuest limits', () => {
+	it.each([1, 20])('accepts %s people', async (people) => {
+		repoMock.doorCheckInRpc.mockResolvedValue({ status: 'not_found' });
+		await checkInGuest('e1', INVITE, people);
+		expect(repoMock.doorCheckInRpc).toHaveBeenCalledWith('e1', INVITE, people);
+	});
+
+	it.each([-1, NaN, Infinity])('refuses %s people', async (people) => {
+		await expect(checkInGuest('e1', INVITE, people)).rejects.toMatchObject({ status: 400 });
+		expect(repoMock.doorCheckInRpc).not.toHaveBeenCalled();
 	});
 });

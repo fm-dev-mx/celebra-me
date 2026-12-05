@@ -20,7 +20,7 @@ const handoff = token ? buildDoorPassQrPath(`${Astro.url.origin}/puerta/${token}
 	<main class="door-page">
 		{
 			event ? (
-				<>
+				<div class="door-shell">
 					{handoff && (
 						<aside class="door-handoff" aria-labelledby="door-handoff-title">
 							<svg
@@ -36,15 +36,16 @@ const handoff = token ? buildDoorPassQrPath(`${Astro.url.origin}/puerta/${token}
 							<div class="door-handoff__copy">
 								<h2 id="door-handoff-title">Ábralo en el celular</h2>
 								<p>
-									La entrada se registra con la cámara del celular. Escanee este código con el celular de
-									quien recibirá a los invitados y se abrirá ahí, listo para usar.
+									Lo más rápido es leer los pases con la cámara del celular. Escanee este código con el
+									celular de quien recibirá a los invitados y se abrirá ahí, listo para usar. Desde esta
+									computadora puede registrarlos con la lista de invitados.
 								</p>
 								<p class="door-handoff__warn">Es el acceso a su lista: no lo comparta con nadie más.</p>
 							</div>
 						</aside>
 					)}
 					<DoorApp client:load eventTitle={event.title} />
-				</>
+				</div>
 			) : (
 				<div class="door-page__card">
 					<h1>Entrada</h1>
