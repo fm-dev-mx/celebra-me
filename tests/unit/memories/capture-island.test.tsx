@@ -1213,6 +1213,17 @@ describe('MemoriesCapture island', () => {
 			expect(taggerBox(third.text)).not.toBeChecked();
 		});
 
+		it('offers no tagging while no picked file can be uploaded', async () => {
+			const user = userEvent.setup({ applyAccept: false });
+			renderCapture('open', { challenges });
+			await pickFiles(user, new File(['x'], 'nota.txt', { type: 'text/plain' }));
+
+			expect(
+				screen.getByRole('button', { name: copy.removeFile('nota.txt') }),
+			).toBeInTheDocument();
+			expect(screen.queryByText(challengesCopy.tagTitle)).not.toBeInTheDocument();
+		});
+
 		it('keeps the tags while another picked file remains', async () => {
 			const user = userEvent.setup();
 			renderCapture('open', { challenges });
