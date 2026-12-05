@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /** The sole public managed-invitation release command (Local → Preview → approve → Production). */
 /* eslint-disable max-lines, no-useless-assignment -- Managed release CLI handles mode dispatch and per-target planning. */
-import { FinalTargetVerificationError, InvalidEngineResultError } from './release-errors.ts';
 import { confirm, select } from '@inquirer/prompts';
 import { flagValue as value } from '../lib/cli-args.ts';
 import { type LocalApplyResult } from './apply-local-invitation.ts';
@@ -34,7 +33,6 @@ import {
 	checkUnknownFlags,
 	requireResolvedUpdateScope,
 	resolveCliPruneAssets,
-	resolvePromotionUpdateScope,
 	validateUpdateOptions,
 	type InvitationUpdateTarget,
 } from './invitation-update-options.ts';
@@ -49,11 +47,10 @@ import { normalizeOperatorArgv } from '../lib/operator-argv.ts';
 import {
 	formatInvitationGuidance,
 	formatPreviewApplyApprovalGuidance,
-	translatePreconditionFailure,
 	translatePreviewNamespaceFailure,
 } from './invitation-operator-guidance.ts';
-import { LOCAL_DB_URL, redactCredentials } from '../db/db-target-config.ts';
-import { getProdDbUrl, requirePreviewDbUrl } from '../db/db-workflow-lib.ts';
+import { LOCAL_DB_URL } from '../db/db-target-config.ts';
+import { requirePreviewDbUrl } from '../db/db-workflow-lib.ts';
 import { approvePreviewArtifactFromLiveVerification } from './preview-approval-service.ts';
 import { getDefaultPreviewApprovalStore } from './preview-approval-store.ts';
 import {
@@ -87,332 +84,19 @@ import {
 	suggestConflictResolutionsFile,
 } from './conflict-resolutions.ts';
 import { promptFieldSelection } from './invitation-update-field-selection.ts';
-import {
-	MergeConflictError,
-	listDriftConflicts,
-	type ConflictResolutions,
-} from './semantic-delta.ts';
+import type { ConflictResolutions } from './semantic-delta.ts';
 import { formatPreviewReceiptDiagnosis, printStatusReport } from './invitation-release-status.ts';
 import { isInteractiveSession, isPromptExit, NonInteractiveError } from '../lib/cli-prompts.ts';
-import { runPromotionPreflight } from './invitation-promote.ts';
-import {
-	formatPromotionPlanCompact,
-	toPublicPromotionReport,
-} from './invitation-promotion-format.ts';
-import {
-	OperatorError,
-	operatorSymbol,
-	renderOperatorError,
-	writeHuman,
-} from '../db/operator-cli-ux.ts';
 import { isTargetDivergenceConflict } from './promotion-comparison.ts';
-
-function mergeConflictsFromError(error: unknown): TargetPlanData['mergeConflicts'] {
-	let current: unknown = error;
-	while (current) {
-		if (current instanceof MergeConflictError) {
-			return listDriftConflicts(current.deltas).map((delta) => ({
-				path: delta.path,
-				previousCanonicalValue: delta.previousCanonicalValue,
-				packageValue: delta.currentCanonicalValue,
-				targetValue: delta.currentTargetValue,
-			}));
-		}
-		if (current instanceof Error && 'cause' in current && current.cause) {
-			current = current.cause;
-			continue;
-		}
-		break;
-	}
-	return undefined;
-}
-
-function collectPlanConflicts(
-	targetPlans: TargetPlanData[],
-): NonNullable<TargetPlanData['mergeConflicts']> {
-	const byPath = new Map<string, NonNullable<TargetPlanData['mergeConflicts']>[number]>();
-	for (const plan of targetPlans) {
-		for (const conflict of plan.mergeConflicts ?? []) {
-			byPath.set(conflict.path, conflict);
-		}
-	}
-	return Array.from(byPath.values());
-}
-
-type StageStatus =
-	| 'UPDATED'
-	| 'IN_SYNC'
-	| 'SKIPPED'
-	| 'BLOCKED'
-	| 'FAILED'
-	| 'NOT_RUN'
-	| 'UNVERIFIED'
-	| 'CANCELLED';
-
-interface StageReport {
-	stage: string;
-	environment: InvitationUpdateTarget;
-	status: StageStatus;
-	reason?: string;
-	reasonCode?: string;
-	remainingAction?: string;
-	plannedOperations?: number;
-	completedOperations?: number;
-	databaseInserts?: number;
-	databaseUpdates?: number;
-	databaseDeletes?: number;
-	storageUploads?: number;
-	storageOverwrites?: number;
-	storageMoves?: number;
-	storageDeletes?: number;
-	assetCounts?: { created: number; replaced: number; reused: number };
-	publishedVersion?: number;
-	packageHash?: string;
-	approvalState?: string;
-}
-
-function assetCounts(actions: Array<{ resource: string; action: string }>): {
-	created: number;
-	replaced: number;
-	reused: number;
-} {
-	const assets = actions.filter((action) => action.resource === 'invitation_assets');
-	return {
-		created: assets.filter((action) => action.action === 'create').length,
-		replaced: assets.filter((action) => action.action === 'replace').length,
-		reused: assets.filter((action) => action.action === 'reuse').length,
-	};
-}
-
-function sanitizeMessage(error: unknown): string {
-	const message = error instanceof Error ? error.message : String(error);
-	const translated =
-		translatePreconditionFailure(error) ??
-		(error instanceof InvalidEngineResultError
-			? 'El motor no devolvió el plan y recibo confirmados. No se puede acreditar la ejecución; revise el resultado antes de reintentar.'
-			: error instanceof FinalTargetVerificationError
-				? 'La verificación final del destino no coincidió con el plan. Revise el estado antes de reintentar.'
-				: message);
-	return redactCredentials(translated)
-		.replace(/\b[a-f0-9]{64}\b/gi, (hash) => `${hash.slice(0, 8)}…`)
-		.replace(/[A-Za-z]:\\[^\s"']+/g, '[ruta interna]');
-}
-
-async function runProductionPreflightDispatch(input: {
-	slug: string;
-	definition: ReturnType<typeof getInvitationDefinition>;
-	ownerUserId?: string;
-	pruneAssets: boolean;
-	json: boolean;
-	verbose: boolean;
-	packageInput: Awaited<ReturnType<typeof resolveInvitationPackageInput>>;
-	assetPolicy: ReturnType<typeof parseAssetPolicy> | undefined;
-	conflictResolutions: ReturnType<typeof loadConflictResolutionsFile> | undefined;
-	updateScope?: UpdateScope;
-	acknowledgeDiscardUnpublishedDraft: boolean;
-}): Promise<void> {
-	const preflight = await runPromotionPreflight({
-		packageData: input.packageInput.packageData,
-		ownerUserId: input.ownerUserId,
-		assetPolicy: input.assetPolicy,
-		pruneAssets: input.pruneAssets,
-		updateScope: input.updateScope,
-		conflictResolutions: input.conflictResolutions,
-		acknowledgeDiscardUnpublishedDraft: input.acknowledgeDiscardUnpublishedDraft,
-		requireBackup: false,
-		getProductionDbUrl: getProdDbUrl,
-	});
-	if (input.json) {
-		console.log(JSON.stringify(toPublicPromotionReport(preflight), null, 2));
-	} else if (input.verbose) {
-		writeHuman(`\n=== invitation:release (Production) ===`);
-		writeHuman(`Status: ${preflight.status}`);
-		if (preflight.reason) writeHuman(`Reason: ${preflight.reason}`);
-		writeHuman(`Schema: ${preflight.schema.state}`);
-	} else {
-		writeHuman(
-			formatPromotionPlanCompact(preflight, {
-				title: input.definition.title,
-				route: `/${input.definition.eventType}/${input.definition.slug}`,
-				deliveryScope: input.definition.deliveryScope,
-			}),
-		);
-		if (preflight.status === 'PROMOTABLE') {
-			writeHuman(
-				`${operatorSymbol('info')} Para aplicar: pnpm prod:apply -- --slug ${input.slug} --apply`,
-			);
-		}
-		if (preflight.status === 'BLOCKED' && preflight.blockCode === 'SCHEMA_INCOMPATIBLE') {
-			writeHuman(
-				`${operatorSymbol('warn')} Schema incompatible. Incluya schema en pnpm prod:apply -- --schema --slug ${input.slug} (invitation:release nunca migra).`,
-			);
-		}
-	}
-	if (preflight.status === 'BLOCKED') process.exitCode = 1;
-}
-
-async function runProductionReleaseDispatch(input: {
-	slug: string;
-	definition: ReturnType<typeof getInvitationDefinition>;
-	sourceDir?: string;
-	packagePath?: string;
-	allowStalePackage: boolean;
-	ownerUserId?: string;
-	assetPolicyRaw?: string;
-	pruneAssets: boolean;
-	updateScope?: UpdateScope;
-	conflictResolutionsPath?: string;
-	acknowledgeDiscardUnpublishedDraft: boolean;
-	apply: boolean;
-	json: boolean;
-	verbose: boolean;
-}): Promise<void> {
-	let packageInput;
-	try {
-		packageInput = await resolveInvitationPackageInput({
-			slug: input.slug,
-			sourceDir: input.sourceDir,
-			packagePath: input.packagePath,
-			allowStalePackage: input.allowStalePackage,
-		});
-	} catch (error) {
-		const message =
-			error instanceof PackageInputError
-				? error.safeReason
-				: error instanceof Error
-					? error.message
-					: String(error);
-		if (input.json) {
-			console.log(
-				JSON.stringify(
-					{
-						status: 'BLOCKED',
-						blockCode: 'PRODUCTION_PLAN_BLOCKED',
-						reason: message,
-						slug: input.slug,
-					},
-					null,
-					2,
-				),
-			);
-		} else {
-			writeHuman(`${operatorSymbol('fail')} ${message}`);
-		}
-		process.exitCode = 1;
-		return;
-	}
-
-	const assetPolicy = input.assetPolicyRaw ? parseAssetPolicy(input.assetPolicyRaw) : undefined;
-	const conflictResolutions = input.conflictResolutionsPath
-		? loadConflictResolutionsFile(input.conflictResolutionsPath)
-		: undefined;
-	const updateScope = resolvePromotionUpdateScope({
-		updateScope: input.updateScope,
-		deliveryScope: input.definition.deliveryScope,
-	});
-
-	if (!input.apply) {
-		await runProductionPreflightDispatch({
-			...input,
-			packageInput,
-			assetPolicy,
-			conflictResolutions,
-			updateScope,
-		});
-		return;
-	}
-
-	const command = `pnpm prod:apply -- --slug ${input.slug} --apply`;
-	const message = `Production apply se hace con pnpm prod:apply. Use: ${command}`;
-	if (input.json) {
-		console.log(
-			JSON.stringify({
-				status: 'BLOCKED',
-				blockCode: 'USE_PROD_APPLY',
-				reason: message,
-				slug: input.slug,
-			}),
-		);
-	} else {
-		renderOperatorError(
-			new OperatorError({
-				title: 'Apply de Production no disponible aquí',
-				cause: message,
-				code: 'USE_PROD_APPLY',
-				remediation: [
-					`Ejecute ${command} en una TTY del propietario.`,
-					'El dry-run de dominio sigue siendo pnpm invitation:release -- --targets production --dry-run.',
-				],
-				retryCommand: command,
-			}),
-		);
-	}
-	process.exitCode = 1;
-}
-
-export function printHelp(): void {
-	console.log(`
-invitation:release — Sole managed invitation release CLI
-
-Usage:
-  pnpm dbs                                                            Interactive menu: reads every environment and prints the exact next command
-  pnpm invitation:release --status [--slug <slug>] [--targets <targets>] [--json]
-  pnpm invitation:release --slug <slug> --targets local|preview|local,preview --dry-run|--apply [--non-interactive] [--source-dir <dir>|--package <path>]
-  pnpm invitation:release --slug <slug> --targets production --dry-run
-  pnpm prod:apply -- --slug <slug> --apply
-  pnpm invitation:release --package-hash <hash> --approve
-  pnpm invitation:release --preview-provenance --diagnose-receipt --slug <slug> --targets preview [--package <path>] --dry-run [--json]
-  pnpm invitation:release --preview-provenance --reconcile-stale --slug <slug> --targets preview [--package <path>] --dry-run [--json]
-  pnpm invitation:release --preview-provenance --reconcile-stale --slug <slug> --targets preview [--package <path>] --apply [--json]
-
-Options:
-  --asset-policy <policy>     Asset handling policy: verify, missing, sync, preserve.
-                               Default: preserve for content-only, missing otherwise
-  --update-scope <scope>      content-only | content-and-assets | assets-only.
-                               Default: the invitation definition deliveryScope
-  --content-only               Explicit override equivalent to --update-scope content-only
-  --prune-assets               Enable explicit removal of unreferenced managed assets (requires confirmation)
-  --no-prune-assets            Disable removal of unreferenced managed assets in content-and-assets scope
-  --status                     Local inventory status (remotes unprobed; use pnpm dbs for matrix)
-  --targets <targets>          Mutations: local, preview, local,preview, or production (exclusive).
-                               Status only: local, preview, production, all (all includes Production read-only).
-  --slug <slug>                Invitation slug (e.g. romina-rios-chaparro)
-  --rekey-from <slug>          Explicit identity rekey from a prior slug (Local/Preview only; never Production)
-  --source-dir <dir>           Directory containing source assets (optional if assets exist in DB/Storage)
-  --package <path>             Immutable package; mutually exclusive with --source-dir
-  --allow-stale-package        Allow --package whose sourceHash differs from the current managed definition (intentional only)
-  --dry-run                    Simulate changes without performing writes
-  --apply                      Perform actual database and storage updates
-  --non-interactive            Skip interactive prompts for non-TTY execution
-  --confirm-destructive        Destructive operations acknowledgement required for non-interactive apply when plan contains deletions or overwrites
-  --acknowledge-discard-unpublished-draft
-                               Discard unpublished target-draft edits that diverge from both the package and published content, then apply the package
-  --conflict-resolutions <path> JSON { "resolutions": { "<path>": "package"|"target" } } (required when apply has merge conflicts)
-  --field-selections <path>    JSON { "resolutions": { "<path>": "package"|"target" } } selective apply (deselected paths keep target)
-  --verbose                    Show full field values and plan IDs in terminal output
-  --json                       Format output as JSON
-  --owner-user-id <uuid>       Optional override/assertion; new invites default to a dedicated host ({hostLoginAlias}@clientes.celebra.invalid)
-  --package-hash <hash>        Shared-store package hash for direct live Preview approval
-  --approve                    Run live Preview checks, then request one Cancel-default owner approval
-  --preview-provenance         Receipt diagnose/recovery namespace (requires --diagnose-receipt or --reconcile-stale)
-  --diagnose-receipt            Inspect the linked/latest Preview receipts without writes (package local opcional)
-  --reconcile-stale             Plan or apply strict metadata-only stale provenance recovery (package local opcional)
-  --help, -h                   Show this help message
-
-Preview write authorization:
-  A non-interactive Preview write (--apply --non-interactive, or no TTY) requires the exact task scope
-  CELEBRA_TASK_SCOPE=preview:<slug>:<operation> (apply for releases, approve for --approve,
-  provenance-recovery for --reconcile-stale --apply). No wildcard; lane or worktree is not authorization.
-  Releases check it before planning or remote work, --approve before live checks; --dry-run with
-  Preview reports it as "Preview write scope: present | missing | invalid".
-  Interactive TTY writes ask for YES instead.
-
-Legacy filesystem approval import is retired; approvals are created and finalized in the shared Preview store.
-Schema BEHIND/DRIFT: run pnpm db:migrate (never auto-migrates from this command).
-
-Production dry-run: --targets production --dry-run. Owner apply: pnpm prod:apply -- --slug <slug> --apply.
-`);
-}
+import { printHelp } from './invitation-release-help.ts';
+import { runProductionReleaseDispatch } from './invitation-release-production.ts';
+import {
+	assetCounts,
+	collectPlanConflicts,
+	mergeConflictsFromError,
+	sanitizeMessage,
+	type StageReport,
+} from './invitation-release-support.ts';
 
 async function executeLocalTargetPlan(input: {
 	slug: string;
