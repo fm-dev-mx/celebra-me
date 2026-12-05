@@ -1,6 +1,6 @@
 # Database Overview
 
-**Last Updated:** 2026-10-09
+**Last Updated:** 2026-12-05
 
 **Owns:** current Supabase/Postgres schema overview, entity relationships, and major data flows.
 
@@ -65,6 +65,7 @@ erDiagram
         uuid invitation_project_id FK "nullable"
         int branding_removal_guest_limit "0 = add-on off"
         date event_date "derived from published content"
+        date rsvp_deadline "nullable"
         timestamptz published_at
         timestamptz deleted_at
         timestamptz created_at
@@ -158,7 +159,6 @@ erDiagram
     invitation_content_drafts {
         uuid id PK
         uuid invitation_project_id FK
-        uuid submission_id FK "nullable"
         jsonb content
         text status "draft | reviewed | approved"
         timestamptz deleted_at
@@ -291,6 +291,23 @@ is the service-role RPC `set_invitation_access_control()` (optimistic `version`,
 the same transaction, client invitations that are not archived only). Archiving keeps the row.
 Behavior: [`payment-access-and-preview.md`](../invitations/payment-access-and-preview.md).
 
+### Scheduled Analytics, Platform Usage & Operational Ledgers
+
+- **Engagement snapshots & Meta Insights** (`invitation_engagement_snapshots`,
+  `invitation_engagement_historical_estimates`, `meta_ads_insights_daily`,
+  `meta_organic_insights_daily`): maintained by the unified daily cron `43 10 * * *`
+  (`engagement_maintenance` in `src/lib/server/scheduled-jobs.ts`; Meta Insights runs on Production
+  only).
+- **Platform usage snapshots** (`platform_usage_snapshots`): written every 15 minutes by the unified
+  Production-only cron `*/15 * * * *` (`platform_usage` in `src/lib/server/scheduled-jobs.ts`, which
+  also sweeps the Meta CAPI conversion outbox and purges expired conversion rows).
+- **Auth, door check-in & commercial ledgers**: `trusted_devices` stores revocable AAL2 trusted
+  devices (`src/lib/server/`); `guest_check_ins` records event-door reception check-ins; commercial
+  attribution and sales tables (`sales_order_payments`, `sales_order_corrections`, `lead_ad_codes`,
+  `invitation_data_requests`, `visitor_consent_withdrawals`, `commercial_demo_followups`,
+  `commercial_record_classifications`, `meta_conversion_recoveries`) are documented in
+  [`commercial-attribution.md`](../tracking/commercial-attribution.md).
+
 ### Archive / Restore
 
 Admin clicks "Archivar" → `archive_invitation()` RPC:
@@ -339,9 +356,13 @@ Admin clicks "Restaurar" → `restore_invitation()` RPC:
 - **Server-side service_role**: other server-only repositories (invitations, intake, assets) use
   `useServiceRole: true` behind server-side auth checks.
 - **Public read access**: Only `published_invitation_content` has a public RLS select policy.
-- **Admin-only access**: `invitations`, `intake_*`, drafts are locked to `is_admin_user()`.
+- **Admin-only access**: `invitations` and `invitation_content_drafts` are locked to
+  `is_admin_user()` (`intake_requests` and `intake_submissions` were retired in
+  `20261012200000_retire_claim_codes_and_intake_capture.sql`).
 - **Service-role only**: `audit_logs`, `deleted_*` views, archive/restore RPCs,
-  `invitation_access_controls` (read) and `set_invitation_access_control()` (the only write path).
+  `invitation_access_controls` (read), `set_invitation_access_control()` (the only write path),
+  `platform_usage_snapshots`, `meta_ads_insights_daily`, `meta_organic_insights_daily`, and
+  `trusted_devices` (RLS forced, no browser policies).
 - **Asset metadata**: `invitation_assets` is managed by service-role API routes; binaries live in
   Supabase Storage locally and on R2 in Preview/Production (see Asset Library above).
 

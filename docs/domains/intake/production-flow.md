@@ -166,12 +166,10 @@ receipt instead of blindly uploading or deleting again.
 ## Publication integrity
 
 Publishing uses the eleven-argument RPC with reviewed draft and published revisions, metadata and
-projection hashes, and a durable idempotency key. The retired seven-argument overload is absent.
-
-Successful confirmation stores a durable idempotency receipt containing the full request fingerprint
-and exact response. It is retained for the invitation/draft lifetime with restrictive foreign keys;
-one receipt per successful confirmation gives bounded linear growth, so no scheduler is needed. The
-transaction locks and validates invitation metadata, draft, and published-content fingerprints
+projection hashes, and a durable idempotency key; the receipt contents, retention and migration
+history live in the
+[publication RPC and receipts rule](../../../.agent/rules/intake-publishing.md#publication-rpc-and-receipts).
+The transaction locks and validates invitation metadata, draft, and published-content fingerprints
 before any write. The disposable pgTAP runner uses `ON_ERROR_STOP` and fails for migration, harness,
 or TAP assertion failures.
 
@@ -221,28 +219,19 @@ Runtime collection lookup, static eligibility, and showroom approval have separa
 
 ## 3. Create the invitation
 
-Managed client invitations are created only through the canonical managed workflow — not through the
-Dashboard “Nueva invitación” UI or `POST /api/dashboard/intake`.
-
-```text
-managed creation → src/invitations/clients/<slug>/invitation.ts (pnpm invitation:registry)
-Local / Preview updates → pnpm invitation:release
-Production promotion → pnpm prod:apply -- --slug <slug> --apply (owner-only)
-```
+Managed client invitations are created only through the canonical managed workflow in
+[Invitation Provisioning & Promotion Workflow](#invitation-provisioning--promotion-workflow) — never
+through a Dashboard “Nueva invitación” UI, `POST /api/dashboard/intake`, or manual SQL:
 
 1. Ensure preparation readiness (`docs/invitations/<slug>.md`) and register the definition under
-   `scripts/provision/invitations/`.
-2. Apply Local (and Preview when ready) with `pnpm invitation:release` using `--dry-run` then
-   `--apply`. The engines resolve host owner, assets, draft/published content, and provenance.
-3. Promote Production only with `pnpm prod:apply -- --slug <slug> --apply` after Preview approval,
-   schema `CURRENT`, and a verified critical backup. Domain preflight remains
-   `pnpm invitation:release -- --slug <slug> --targets production --dry-run`.
-4. Open the Editor from `/dashboard/invitaciones/{id}/editar` for environment overrides; those edits
-   are divergence against the managed package and must be reconciled deliberately.
+   `src/invitations/clients/<slug>/invitation.ts` (`pnpm invitation:registry`).
+2. Apply Local and Preview with `pnpm invitation:release` (`--dry-run` then `--apply`), and promote
+   Production only via owner-only `pnpm prod:apply -- --slug <slug> --apply`.
+3. Open the Editor from `/dashboard/invitaciones/{id}/editar` only for environment overrides; those
+   edits diverge from the managed package and must be reconciled deliberately.
 
-The Dashboard exposes no create or duplicate endpoint, so the API cannot bypass this workflow, and
-it lists and edits only `kind = 'client'` rows. Demos are versioned content rendered from Git and
-are not mirrored into the database. Do not create client records through manual SQL.
+The Dashboard exposes no create or duplicate endpoint and lists/edits only `kind = 'client'` rows.
+Demos are versioned content rendered from Git and are not mirrored into the database.
 
 Preview E2E publication fixture bootstrap (slug `e2e-preview-publication`) is separate from managed
 client creation: use `pnpm invitation:preview-fixture --apply` (Preview-only; Production rejected),
@@ -366,13 +355,11 @@ Cache headers follow the [cache policy](../invitations/public-response-cache-pol
 
 The repository then calls `publish_invitation_atomic` with the reviewed draft timestamp, published
 version, public-metadata hash, projection hash, and a client-generated UUID idempotency key. In one
-transaction the RPC locks the invitation, draft, and published row; rejects stale or non-draft
-state; synchronizes the RSVP event; creates or versions published content; marks the invitation
-published; and marks the draft approved. `invitation_publication_idempotency` stores the key as its
-primary key, bound to invitation, draft revision, projection hash, and resulting content/version.
-Retrying the exact confirmed request returns that stored publication without incrementing its
-version; reuse with different parameters is rejected. Contact-only changes do not alter the public
-metadata hash and therefore do not invalidate a confirmation.
+transaction the RPC locks the invitation, draft, and published row, rejects stale or non-draft
+state, synchronizes the RSVP event, upserts published content, marks the invitation published, and
+marks the draft approved. Receipt bindings, retention, idempotency replay, and contact-only metadata
+exclusion live in
+[`.agent/rules/intake-publishing.md`](../../../.agent/rules/intake-publishing.md#publication-rpc-and-receipts).
 
 - Success is all-or-nothing and returns the approved draft plus published version metadata.
 - Failure commits none of those state changes.
@@ -384,11 +371,9 @@ metadata hash and therefore do not invalidate a confirmation.
 - Publication is durable before managed-provenance invalidation. If invalidation or its receipt
   fails, the response is `partial`; replay uses the publication idempotency row, repairs provenance,
   and appends a linked `replayed` outcome without publishing a new version.
-- Public metadata saves that must reopen a draft and restore-from-published run in narrow atomic
-  RPCs (`save_invitation_metadata_atomic`, `restore_invitation_from_published_atomic`). They follow
-  the managed-mutation receipt contract in [`docs/core/architecture.md`](../../core/architecture.md)
-  (invitation-row serialization, append-only receipts, `operation_id` replay). The Editor and
-  `pnpm invitation:release` share that contract where applicable.
+- Public metadata-reopen and restore-from-published RPCs follow the optimistic-locking and
+  managed-mutation receipt contract in
+  [`.agent/rules/intake-publishing.md`](../../../.agent/rules/intake-publishing.md#optimistic-locking).
 
 ## 8. Migrations and deployment
 

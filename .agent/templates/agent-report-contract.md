@@ -24,8 +24,36 @@ those distinctions affect the next action.
 
 Use short prose, lists, or cards according to complexity. Omit empty sections and repeated
 summaries. Report validation passed/failed/not run, residual risks, and session/stash state when
-relevant. Examples in [agent-report-samples.md](agent-report-samples.md) are layouts, not extra
-gates.
+relevant. The layouts below are minimum shapes, not extra gates.
+
+## Minimum layouts
+
+Header line first: `**Veredicto:**` (counts or outcome) plus `**Alcance:**` / `**Árbol:**` /
+`**Estado:**` when it applies. Then only the sections the workflow needs, in this order.
+
+- **staged-code-review:** `## HIGH` / `## MEDIUM` / `## LOW` groups. Each finding:
+  `path:line · ~lines · lang · apply: auto-safe|needs-confirm`, then **Clase** (risk|cleanup), **Qué
+  pasa**, **Por qué importa**, **Fix**. LOW may be one-line bullets. End with `## Decisión`: one
+  apply question when everything is `auto-safe`; a lettered choice when scope is mixed.
+- **staged-code-review-apply:** pre-apply shows a `## Deletion manifest` plus the choice
+  (auto-safe + manifest, auto-safe only, no changes). Post-apply: `## Manual` (governance paths such
+  as `docs/**` are never auto-applied), `## Aplicado` table (`Archivo | Cambio | ~líneas`),
+  `## Omitido`, a `## Decisión` (plan commits with `commit-planner`, review the diff, or stop) and
+  `## Verify` with each check as PASS/FAIL/skipped and stash state.
+- **commit-planner:** `**Veredicto:** one commit | should split · N commits · CHANGELOG n/a|needed`.
+  Per commit: `## Commit N — <header>`, **Intent**, **Incluye**, **Fuera**, **Usuario stagea**
+  (exact `git add` paths or `git add -p`; the agent does not stage unless authorized), then the
+  message body. End with a choice: authorize the agent to run the plan, user stages manually, or
+  plan only.
+- **error-remediation:** `**Estado:** CYCLE n/3 · VERIFY PASS|FAIL`, **Error**, **Dónde**
+  (`path:line`, category, complexity), **Lock**, then **Hipótesis actual**, **Por qué cambió vs
+  ciclo anterior**, **Fix propuesto** and the re-run command. After cycle 3 or an out-of-scope lock:
+  `# Escalation — remediation exhausted` with **Bloqueante**, **Intentos**, what each cycle tried
+  and a choice (pause and name the next approach, one bounded extra attempt, or revert this
+  remediation's changes).
+
+Choices list the recommended option first, tagged `[Recomendado]`, each with **Objetivo** and
+**Pasos / Ej.**; layouts grant no authorization.
 
 ## Decisions and authorization
 

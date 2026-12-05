@@ -160,14 +160,23 @@ API routes (`src/pages/api/**`) are the only entry point for:
 
 The active server-only hubs in the repository are:
 
+- `src/lib/server/**` for core server runtime infrastructure: deploy identity
+  (`deploy-identity.ts`), environment access (`env.ts`), Supabase HTTPS client (`supabase.ts`,
+  `supabase-credentials.ts`), authorization and middleware guards (`authorization.ts`,
+  `middleware/*`), unified scheduled jobs (`scheduled-jobs.ts`), runtime mutation guards
+  (`runtime-mutation-*.ts`), HTTP helpers, and security headers/events
 - `src/lib/rsvp/**` for RSVP, guest management, auth/session support, and dashboard services
 - `src/lib/dashboard/**` for typed dashboard API clients and DTO helpers
 - `src/lib/assets/**` for asset registry and discovery
 - `src/lib/content/**` and `src/lib/adapters/**` for event/content resolution and normalization
 - `src/lib/invitation/page-data.ts` for invitation route-facing page assembly
-- `src/lib/intake/**` for invitation and optional client-capture management (services, repositories,
-  schemas, mappers)
-- `src/utils/**` for shared utilities such as invitation-link, environment, and WhatsApp helpers
+- `src/lib/intake/**` for managed invitation lifecycle, drafts, publishing, assets, and mutations
+  (services, repositories, schemas, mappers)
+- `src/lib/memories/server/**` and `src/lib/platform/server/**` for guest memories and platform
+  usage collection (detailed below)
+- `src/lib/commercial/**`, `src/lib/meta/**`, and `src/lib/door/**` for commercial attribution, Meta
+  CAPI/Insights, and event door check-in
+- `src/utils/**` for shared utilities such as invitation-link, clipboard, and WhatsApp helpers
 
 Historical note:
 
@@ -325,7 +334,17 @@ Architectural decisions must account for:
 - **Post-response work** goes through `runAfterResponse()` (`waitUntil`). **Client IP** comes from
   `getClientIp()` (`CF-Connecting-IP`), never from `x-forwarded-*` alone.
 - **Scheduled work** runs only from the Worker `scheduled()` handler (`src/worker.ts` →
-  `src/lib/server/scheduled-jobs.ts`); there are no HTTP cron routes.
+  `src/lib/server/scheduled-jobs.ts`); there are no HTTP cron routes. Triggers are unified in
+  `wrangler.jsonc`:
+  - `17 15 * * *` (`memories_cleanup`, Preview & Production): settles stale in-flight memory items,
+    expires retention-ended spaces, deletes scheduled R2 objects, anonymizes inactive sessions, and
+    purges audit rows.
+  - `43 10 * * *` (`engagement_maintenance`, Preview & Production): runs daily engagement snapshots
+    and ledger anonymization, commercial analytics retention purge, monthly Meta estimated lead
+    value recalculation, and (Production only) the daily Meta Insights collector and weekly Meta
+    review.
+  - `*/15 * * * *` (`platform_usage`, Production only): collects Cloudflare/Supabase platform usage
+    snapshots, sweeps the Meta CAPI conversion outbox, and runs Meta conversion retention purge.
 - **Rate limits** use `ratelimits` bindings; **bindings** are read with
   `import { env } from 'cloudflare:workers'`.
 - **Server to Supabase** traffic is plain HTTPS `fetch` (PostgREST, Auth, Storage, RPC). Supabase
@@ -384,15 +403,22 @@ Celebra-me includes a dedicated RSVP and guest-management module for:
 
 - `/dashboard/invitados`
 - `/dashboard/memories`
+- `/dashboard/admin`
+- `/dashboard/admin/plataforma`
+- `/dashboard/admin/ranking`
 - `/dashboard/admin/recuerdos`
 - `/dashboard/usuarios`
-- `/dashboard/admin`
 - `/dashboard/mfa-setup`
+- `/dashboard/cambiar-contrasena`
+- `/dashboard/commercial`
+- `/dashboard/fichas`
+- `/dashboard/pedidos`
+- `/dashboard/ventas`
 - `/dashboard/invitaciones`
 - `/dashboard/invitaciones/[id]`
 - `/dashboard/invitaciones/[id]/draft`
+- `/dashboard/invitaciones/[id]/editar`
 - `/dashboard/invitaciones/[id]/preview`
-- `/dashboard/invitaciones/[id]/review`
 
 ### Host Dashboard API Endpoints
 
@@ -438,8 +464,10 @@ The active guest-facing patterns are:
 - `/api/invitacion/:inviteId/location`
 - `/api/invitacion/:inviteId/rsvp`
 - `/api/invitacion/:inviteId/events` — guest engagement batches
-- Daily engagement snapshots and ledger anonymization run in the Worker `scheduled()` handler (cron
-  trigger at 10:43 UTC; `src/lib/server/scheduled-jobs.ts`)
+- Daily engagement snapshots, ledger anonymization, commercial retention, monthly Meta estimated
+  lead value recalculation, and (Production only) Meta Insights / weekly review run in the unified
+  Worker `scheduled()` handler (cron `43 10 * * *`, job `engagement_maintenance` in
+  `src/lib/server/scheduled-jobs.ts`)
 
 Historical note:
 
@@ -496,23 +524,23 @@ deployment.
   total compares them with the shared R2 allowance in `CLOUDFLARE_PAID_PLAN`
   (`src/lib/platform/contract/limits.ts`). Account-wide consumption is not part of this domain: the
   super-admin platform console (`/dashboard/admin/plataforma`, `src/lib/platform/`) shows Cloudflare
-  and Supabase limits from the snapshots the Production-only cron `*/15 * * * *` stores
-  (`src/lib/platform/server/collector/`, job `platform_usage` in
-  `src/lib/server/scheduled-jobs.ts`). Each run reads the providers with read-only credentials
-  (`MEMORIES_CLOUDFLARE_*`, `SUPABASE_MANAGEMENT_TOKEN`) and writes one `platform_usage_snapshots`
-  row per dataset (Workers per script, Durable Objects per namespace with object counts, R2 per
-  bucket, celebra-me.com 404/403/threats and top 404 paths, Supabase disk, and the database size
-  from the service-role RPC `platform_database_size()`), with `ok = false` and a typed failure code
-  when a provider fails, then deletes rows older than 90 days. The table and the RPC are
-  service-role only (RLS forced, no policies). A page load never queries a provider: the API reads
-  the newest row per dataset and maps it onto the deployment's own section (the bucket it declares
-  in `MEMORIES_R2_BUCKET_NAME`, the database size against the 500 MB Free cap, disk as a secondary
-  figure) plus the shared account quotas and health indicators. The status banner stamps the
-  snapshot age and marks it stale past 45 minutes. Missing credentials are reported by variable name
-  with a description and the provider's setup link - never values. Every card degrades on its own
-  (`ok` / `unconfigured` / `unavailable`). Workers Paid / R2 Paid allowances (monthly windows
-  approximated by the UTC month) and the 70 %/90 % warning thresholds live in
-  `src/lib/platform/contract/limits.ts`.
+  and Supabase limits from the snapshots the unified Production-only cron `*/15 * * * *` stores
+  (`src/lib/platform/server/collector/`, job `platform_usage` in `src/lib/server/scheduled-jobs.ts`,
+  which also sweeps the Meta CAPI conversion outbox and runs Meta conversion retention). Each run
+  reads the providers with read-only credentials (`MEMORIES_CLOUDFLARE_*`,
+  `SUPABASE_MANAGEMENT_TOKEN`) and writes one `platform_usage_snapshots` row per dataset (Workers
+  per script, Durable Objects per namespace with object counts, R2 per bucket, celebra-me.com
+  404/403/threats and top 404 paths, Supabase disk, and the database size from the service-role RPC
+  `platform_database_size()`), with `ok = false` and a typed failure code when a provider fails,
+  then deletes rows older than 90 days. The table and the RPC are service-role only (RLS forced, no
+  policies). A page load never queries a provider: the API reads the newest row per dataset and maps
+  it onto the deployment's own section (the bucket it declares in `MEMORIES_R2_BUCKET_NAME`, the
+  database size against the 500 MB Free cap, disk as a secondary figure) plus the shared account
+  quotas and health indicators. The status banner stamps the snapshot age and marks it stale past 45
+  minutes. Missing credentials are reported by variable name with a description and the provider's
+  setup link - never values. Every card degrades on its own (`ok` / `unconfigured` / `unavailable`).
+  Workers Paid / R2 Paid allowances (monthly windows approximated by the UTC month) and the 70 %/90
+  % warning thresholds live in `src/lib/platform/contract/limits.ts`.
 - **QR:** `src/lib/memories/qr.ts` renders the printable SVG for both dashboard routes and the
   `memories:qr` CLI; a test pins the SHA-256 of the SVG already printed.
 - **Planning and warnings:** `event_memory_settings.expected_guests` and `admin_note` are
