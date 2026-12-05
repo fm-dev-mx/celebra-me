@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import {
+	DOOR_MAX_PEOPLE_PER_ENTRY,
 	type DoorCheckInStatus,
 	type DoorGuest,
 	type DoorListFilter,
@@ -328,7 +329,7 @@ interface GuestAskProps {
 
 /** One pass, valid and with places left: how many of its people come in now. */
 function GuestAsk({ guest, people, notice, busy, onPeople, onCheckIn, onCancel }: GuestAskProps) {
-	const remaining = remainingPlaces(guest);
+	const most = Math.min(remainingPlaces(guest), DOOR_MAX_PEOPLE_PER_ENTRY);
 	return (
 		<section className="door-ask" aria-labelledby="door-guest-name">
 			<p className="door-ask__verb">Pase válido</p>
@@ -352,8 +353,8 @@ function GuestAsk({ guest, people, notice, busy, onPeople, onCheckIn, onCancel }
 				<output aria-live="polite">{people}</output>
 				<button
 					type="button"
-					onClick={() => onPeople(Math.min(remaining, people + 1))}
-					disabled={people >= remaining}
+					onClick={() => onPeople(Math.min(most, people + 1))}
+					disabled={people >= most}
 					aria-label="Una persona más"
 				>
 					+
@@ -449,7 +450,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			if (status === 404) return show(NOT_ON_LIST);
 			if (status !== 200) return show(SERVER_ERROR);
 			const found = unwrap<{ guest: DoorGuest }>(body)?.guest ?? null;
-			if (!found) return show(NOT_ON_LIST);
+			// A 200 without a guest (a venue Wi-Fi sign-in page) says nothing about the list.
+			if (!found) return show(SERVER_ERROR);
 			if (remainingPlaces(found) === 0) return show(fullPassOutcome(found));
 			setGuest(found);
 			setPeople(defaultPeople(found));
@@ -565,9 +567,10 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			const { status, body } = await getJson<unknown>('/api/puerta/guests');
 			if (stale) return;
 			if (status === 401) return show(EXPIRED_LINK);
-			if (status !== 200) return setListOffline(true);
+			const found = unwrap<{ guests: DoorGuest[] }>(body)?.guests;
+			if (status !== 200 || !found) return setListOffline(true);
 			setListOffline(false);
-			setGuests(unwrap<{ guests: DoorGuest[] }>(body)?.guests ?? []);
+			setGuests(found);
 		})();
 		return () => {
 			stale = true;
@@ -589,7 +592,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		if (status === 404) return show(NOT_ON_LIST);
 		if (status === 0) return show(OFFLINE);
 		const result = unwrap<{ status: DoorCheckInStatus } & Partial<DoorGuest>>(body);
-		if (status !== 200 || !result) return show(SERVER_ERROR);
+		const answered = ['ok', 'full', 'over_capacity'].includes(result?.status ?? '');
+		if (status !== 200 || !result || !answered) return show(SERVER_ERROR);
 		const updated = { ...guest, ...result } as DoorGuest;
 		// The list shows the new count at once, before its next read comes back.
 		setGuests(
@@ -618,9 +622,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			setGuestNotice(
 				`Solo ${remainingPlaces(updated) === 1 ? 'queda' : 'quedan'} ${plural(remainingPlaces(updated), 'lugar', 'lugares')}.`,
 			);
-			return;
 		}
-		show(NOT_ON_LIST);
 	};
 
 	const progress =

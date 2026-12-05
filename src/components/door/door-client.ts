@@ -37,6 +37,9 @@ export function parseDoorQrPayload(raw: string): string | null {
 	}
 }
 
+/** Most people one check-in may register; a larger pass enters in several turns. */
+export const DOOR_MAX_PEOPLE_PER_ENTRY = 20;
+
 /** Places still free on the pass. */
 export function remainingPlaces(guest: DoorGuest): number {
 	return Math.max(0, guest.maxAllowedAttendees - guest.checkedInCount);
@@ -50,7 +53,7 @@ export function defaultPeople(guest: DoorGuest): number {
 		guest.attendanceStatus === 'confirmed' && guest.attendeeCount > 0
 			? guest.attendeeCount - guest.checkedInCount
 			: remaining;
-	return Math.min(remaining, Math.max(1, confirmed));
+	return Math.min(remaining, DOOR_MAX_PEOPLE_PER_ENTRY, Math.max(1, confirmed));
 }
 
 export function formatDoorTime(iso: string | null): string {

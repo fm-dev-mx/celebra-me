@@ -2,7 +2,10 @@ import {
 	checkInGuest,
 	disableDoorAccess,
 	enableDoorAccess,
+	getDoorAccessStatus,
 	getDoorStats,
+	isDoorInviteId,
+	lookupDoorGuest,
 	listDoorGuests,
 	resolveDoorEvent,
 } from '@/lib/door/door.service';
@@ -195,5 +198,49 @@ describe('checkInGuest', () => {
 			lastCheckedInAt: 'b',
 		});
 		expect(repoMock.doorCheckInRpc).toHaveBeenCalledWith('e1', INVITE, 2);
+	});
+});
+
+describe('door access status', () => {
+	it('is read only for an event the host can see', async () => {
+		findEventByIdMock.mockResolvedValue(null);
+		await expect(
+			getDoorAccessStatus({ eventId: 'e1', hostAccessToken: 't' }),
+		).rejects.toMatchObject({ status: 404 });
+		expect(repoMock.getEventDoorAccess).not.toHaveBeenCalled();
+
+		findEventByIdMock.mockResolvedValue({ id: 'e1' } as never);
+		repoMock.getEventDoorAccess.mockResolvedValue({ enabled: true, createdAt: 'c' });
+		expect(await getDoorAccessStatus({ eventId: 'e1', hostAccessToken: 't' })).toEqual({
+			enabled: true,
+			createdAt: 'c',
+		});
+	});
+});
+
+describe('lookupDoorGuest', () => {
+	it('does not query for a malformed invite id', async () => {
+		expect(isDoorInviteId(42)).toBe(false);
+		expect(await lookupDoorGuest('e1', "x' or 1=1")).toBeNull();
+		expect(repoMock.findDoorGuest).not.toHaveBeenCalled();
+	});
+
+	it('returns null for a guest outside the event', async () => {
+		repoMock.findDoorGuest.mockResolvedValue(null);
+		expect(await lookupDoorGuest('e1', INVITE)).toBeNull();
+		expect(repoMock.findDoorGuest).toHaveBeenCalledWith('e1', INVITE);
+	});
+});
+
+describe('checkInGuest limits', () => {
+	it.each([1, 20])('accepts %s people', async (people) => {
+		repoMock.doorCheckInRpc.mockResolvedValue({ status: 'not_found' });
+		await checkInGuest('e1', INVITE, people);
+		expect(repoMock.doorCheckInRpc).toHaveBeenCalledWith('e1', INVITE, people);
+	});
+
+	it.each([-1, NaN, Infinity])('refuses %s people', async (people) => {
+		await expect(checkInGuest('e1', INVITE, people)).rejects.toMatchObject({ status: 400 });
+		expect(repoMock.doorCheckInRpc).not.toHaveBeenCalled();
 	});
 });
