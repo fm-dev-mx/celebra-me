@@ -159,7 +159,6 @@ erDiagram
     invitation_content_drafts {
         uuid id PK
         uuid invitation_project_id FK
-        uuid submission_id "legacy, always null"
         jsonb content
         text status "draft | reviewed | approved"
         timestamptz deleted_at
