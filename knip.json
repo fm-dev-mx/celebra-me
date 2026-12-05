@@ -1,7 +1,6 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
     "entry": [
-        "scripts/check-links.mjs",
         "scripts/validate-schema.mjs",
         "scripts/agent/worktree-status.ts",
         "scripts/agent/worktree-doctor.ts",
@@ -31,7 +30,7 @@
     ],
     "ignore": [".agent/tmp/**"],
     "ignoreExportsUsedInFile": false,
-    "ignoreDependencies": ["markdownlint-cli2"],
+    "ignoreDependencies": ["markdownlint-cli2", "markdownlint"],
     "ignoreBinaries": ["psql", "pg_dump", "where.exe", "pwsh"],
     "rules": {
         "files": "error",
