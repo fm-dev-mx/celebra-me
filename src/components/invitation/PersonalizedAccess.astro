@@ -330,7 +330,7 @@ const doorSeatsWord = maxAllowedAttendees === 1 ? 'lugar' : 'lugares';
 		{isDoorPass && (
 			<dialog class="door-pass" aria-labelledby="door-pass-guest" data-door-pass-dialog>
 				<p class="door-pass__eyebrow">Pase de acceso</p>
-				<p id="door-pass-guest" class="access-card__guest door-pass__guest">{guestName}</p>
+				<p id="door-pass-guest" class="door-pass__guest">{guestName}</p>
 				<p class="door-pass__seats">
 					<span class="door-pass__count">{maxAllowedAttendees}</span> {doorSeatsWord}
 				</p>
@@ -386,8 +386,11 @@ const doorSeatsWord = maxAllowedAttendees === 1 ? 'lugar' : 'lugares';
 	document.querySelectorAll<HTMLElement>('.personalized-access[data-door-pass]').forEach((section) => {
 		const dialog = section.querySelector<HTMLDialogElement>('[data-door-pass-dialog]');
 		const opener = section.querySelector<HTMLButtonElement>('[data-door-pass-open]');
-		if (!dialog || !opener || typeof dialog.showModal !== 'function') return;
-		opener.addEventListener('click', () => dialog.showModal());
+		if (!dialog || !opener) return;
+		// Browsers without modal dialogs still show the code, in place.
+		opener.addEventListener('click', () =>
+			typeof dialog.showModal === 'function' ? dialog.showModal() : dialog.setAttribute('open', ''),
+		);
 		dialog.querySelector('[data-door-pass-close]')?.addEventListener('click', () => dialog.close());
 		// A tap on the backdrop (outside the dialog box) closes it too.
 		dialog.addEventListener('click', (event) => {

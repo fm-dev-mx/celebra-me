@@ -548,7 +548,7 @@
 
 // The door dialog is white paper with near-black ink in every theme: the code needs the contrast,
 // and the top layer keeps ornaments, foil sweeps and flyers off it. Only the guest's lettering
-// comes from the theme.
+// comes from the theme (`--pa-door-guest-font`, else `--pa-guest-font`).
 .personalized-access .door-pass {
 	box-sizing: border-box;
 	width: min(22rem, calc(100vw - 2rem));
@@ -575,10 +575,11 @@
 	color: var(--pa-door-dialog-muted, rgb(34 22 30 / 68%));
 }
 
-.personalized-access .door-pass .door-pass__guest {
-	max-width: none;
+.personalized-access .door-pass__guest {
 	margin: 0.4rem 0 0;
+	font-family: var(--pa-door-guest-font, var(--pa-guest-font, var(--font-display, serif)));
 	font-size: var(--pa-door-guest-size, 1.9rem);
+	font-weight: 400;
 	line-height: 1.15;
 	color: var(--pa-door-guest-color, inherit);
 	overflow-wrap: anywhere;
