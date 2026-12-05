@@ -54,6 +54,7 @@
         "workers/shared/replay-guard.ts": ["exports"],
         "src/lib/invitation/composition-contract.ts": ["exports"],
         "src/lib/theme/theme-contract.ts": ["exports"],
-        "scripts/shared/task-kinds.mjs": ["exports"]
+        "scripts/shared/task-kinds.mjs": ["exports"],
+        "src/components/invitation/MaskRevealScene.astro": ["files"]
     }
 }
