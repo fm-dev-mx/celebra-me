@@ -67,6 +67,9 @@ choreography (never flat e-cards or static template catalogs):
   and sticky masked photo/text chapters → `editorial` (`ScrollScene.astro` + `SplitWords.astro`)
 - [Wedding Book — Amelia & James](https://weddingbook.framer.website/) — Chapter-by-chapter book
   cadence with page-turn depth → `editorial` (`folio` + `stack` intersections)
+- [Wedd — Cristina & Warren](https://wedd.framer.website/) — Pinned Invitation Stack layers with
+  sticky containers and receding sheet depth → `editorial` (`stack` intersection +
+  `ScrollScene.astro`)
 
 ### Promoting a radar reference
 
