@@ -130,6 +130,11 @@ if (showCheckInQr && !liveQr) {
 		}
 	}
 }
+
+// A guest's own pass keeps the door code one tap away: the card stays compact, so it and the reply
+// below fit one phone screen, and the code opens large in a dialog above every ornament.
+const isDoorPass = liveQr !== null;
+const doorSeatsWord = maxAllowedAttendees === 1 ? 'lugar' : 'lugares';
 ---
 
 <section
@@ -139,6 +144,7 @@ if (showCheckInQr && !liveQr) {
 	data-variant={variant}
 	data-presentation={ticket ? "admission-ticket" : undefined}
 	data-pass-style={isRaceCredential ? 'race-credential' : undefined}
+	data-door-pass={isDoorPass ? '' : undefined}
 >
 	<div class="personalized-access__container">
 		{isDemoPreview && variant === 'editorial-pass' && (
@@ -224,7 +230,7 @@ if (showCheckInQr && !liveQr) {
 				<h3 id="personalized-access-title" class="access-card__title">
 					{title}
 				</h3>
-				{!ticket && <p class="access-card__subtitle">{subtitle}</p>}
+				{!ticket && !isDoorPass && <p class="access-card__subtitle">{subtitle}</p>}
 			</header>
 
 			<div class="access-card__body">
@@ -234,9 +240,34 @@ if (showCheckInQr && !liveQr) {
 				</div>
 
 				{ticket && <p class="access-card__welcome">{subtitle ?? 'Será un placer celebrar con usted.'}</p>}
-				<div class="access-card__divider" aria-hidden="true"></div>
 
-				<div class="access-card__quota">
+				{isDoorPass && (
+					<div class="access-card__door">
+						<p class="access-card__door-seats">
+							<span class="access-card__count access-card__door-count">{maxAllowedAttendees}</span>
+							<span class="access-card__door-seats-word">{doorSeatsWord}</span>
+						</p>
+						<button
+							type="button"
+							class="access-card__door-open"
+							aria-haspopup="dialog"
+							data-door-pass-open
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+								<rect x="3" y="3" width="7" height="7" rx="1"></rect>
+								<rect x="14" y="3" width="7" height="7" rx="1"></rect>
+								<rect x="3" y="14" width="7" height="7" rx="1"></rect>
+								<path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"></path>
+							</svg>
+							<span>Ver QR de acceso</span>
+						</button>
+						{partyBreakdown && <span class="access-card__party">{partyBreakdown}</span>}
+					</div>
+				)}
+
+				{!isDoorPass && <div class="access-card__divider" aria-hidden="true"></div>}
+
+				{!isDoorPass && <div class="access-card__quota">
 					<span class="access-card__label">{seatsLabel}</span>
 					<div class="access-card__count-frame">
 						<span class="access-card__count">{maxAllowedAttendees}</span>
@@ -244,29 +275,25 @@ if (showCheckInQr && !liveQr) {
 					{isReplyCard && <span class="access-card__count-words">{writtenSeats}</span>}
 					{partyBreakdown && <span class="access-card__party">{partyBreakdown}</span>}
 					{ticket && <span class="access-card__monogram" aria-hidden="true">{ticket.monogram}</span>}
-				</div>
+				</div>}
 
 				{
-					showCheckInQr && (
-						<div class:list={['access-card__check-in', { 'access-card__check-in--live': liveQr }]}>
+					showCheckInQr && !isDoorPass && (
+						<div class="access-card__check-in">
 							<svg
 								class="access-card__qr"
-								viewBox={liveQr ? `-4 -4 ${QR_SIZE + 8} ${QR_SIZE + 8}` : `-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`}
+								viewBox={`-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`}
 								shape-rendering="crispEdges"
-								role={liveQr ? 'img' : undefined}
-								aria-label={liveQr ? `Código QR de entrada para ${guestName}` : undefined}
-								aria-hidden={liveQr ? undefined : 'true'}
+								aria-hidden="true"
 								xmlns="http://www.w3.org/2000/svg"
 							>
 								<path d={qrPath} fill="currentColor"></path>
 							</svg>
 							<div class="access-card__check-in-copy">
-								{!liveQr && <span class="access-card__check-in-badge">Próximamente</span>}
-								<p class="access-card__check-in-title">{liveQr ? 'Su código de entrada' : 'Registro con QR'}</p>
+								<span class="access-card__check-in-badge">Próximamente</span>
+								<p class="access-card__check-in-title">Registro con QR</p>
 								<p class="access-card__check-in-text">
-									{liveQr
-										? 'Muéstrelo en la entrada; ahí registrarán su llegada. Si no tiene señal, basta con decir su nombre.'
-										: 'Muestre este código al llegar y su acceso quedará registrado al instante.'}
+									Muestre este código al llegar y su acceso quedará registrado al instante.
 								</p>
 							</div>
 						</div>
@@ -274,7 +301,7 @@ if (showCheckInQr && !liveQr) {
 				}
 
 				{
-					!ticket && formattedNoteText && (
+					!ticket && !isDoorPass && formattedNoteText && (
 						<p class="access-card__note">
 							{formattedNoteText}
 						</p>
@@ -300,6 +327,36 @@ if (showCheckInQr && !liveQr) {
 			}
 		</article>
 		)}
+		{isDoorPass && (
+			<dialog class="door-pass" aria-labelledby="door-pass-guest" data-door-pass-dialog>
+				<p class="door-pass__eyebrow">Pase de acceso</p>
+				<p id="door-pass-guest" class="access-card__guest door-pass__guest">{guestName}</p>
+				<p class="door-pass__seats">
+					<span class="door-pass__count">{maxAllowedAttendees}</span> {doorSeatsWord}
+				</p>
+				<svg
+					class="door-pass__qr"
+					viewBox={`-4 -4 ${QR_SIZE + 8} ${QR_SIZE + 8}`}
+					shape-rendering="crispEdges"
+					role="img"
+					aria-label={`Código QR de entrada para ${guestName}`}
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path d={qrPath} fill="currentColor"></path>
+				</svg>
+				<p class="door-pass__brightness">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<circle cx="12" cy="12" r="4"></circle>
+						<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+					</svg>
+					Suba el brillo de su pantalla
+				</p>
+				<p class="door-pass__hint">
+					Muéstrelo en la entrada. Si no tiene señal, basta con decir su nombre.
+				</p>
+				<button type="button" class="door-pass__close" data-door-pass-close>Cerrar</button>
+			</dialog>
+		)}
 	</div>
 </section>
 
@@ -324,4 +381,23 @@ if (showCheckInQr && !liveQr) {
 		updateNotch();
 	});
 	window.addEventListener('pagehide', () => ticketObservers.forEach((observer) => observer.disconnect()), { once: true });
+
+	// The door code opens in a modal dialog: the top layer keeps ornaments and sweeps off the code.
+	document.querySelectorAll<HTMLElement>('.personalized-access[data-door-pass]').forEach((section) => {
+		const dialog = section.querySelector<HTMLDialogElement>('[data-door-pass-dialog]');
+		const opener = section.querySelector<HTMLButtonElement>('[data-door-pass-open]');
+		if (!dialog || !opener || typeof dialog.showModal !== 'function') return;
+		opener.addEventListener('click', () => dialog.showModal());
+		dialog.querySelector('[data-door-pass-close]')?.addEventListener('click', () => dialog.close());
+		// A tap on the backdrop (outside the dialog box) closes it too.
+		dialog.addEventListener('click', (event) => {
+			if (event.target !== dialog) return;
+			const box = dialog.getBoundingClientRect();
+			const inside =
+				event.clientX >= box.left && event.clientX <= box.right &&
+				event.clientY >= box.top && event.clientY <= box.bottom;
+			if (!inside) dialog.close();
+		});
+		dialog.addEventListener('close', () => opener.focus());
+	});
 </script>
