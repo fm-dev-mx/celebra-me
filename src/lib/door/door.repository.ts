@@ -25,6 +25,7 @@ export interface DoorStatsRow {
 	attendance_status: string;
 	attendee_count: number;
 	checked_in_count: number;
+	max_allowed_attendees: number;
 }
 
 const GUEST_COLUMNS =
@@ -79,16 +80,17 @@ export async function findDoorGuest(
 	return rows[0] ?? null;
 }
 
-/** `pattern` must already be stripped of PostgREST wildcard and separator characters. */
-export async function searchDoorGuestRows(
-	eventId: string,
-	pattern: string,
-	limit: number,
-): Promise<DoorGuestRow[]> {
-	return await supabaseRestRequest<DoorGuestRow[]>({
-		pathWithQuery: `guest_invitations?select=${GUEST_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&full_name=ilike.${encodeURIComponent(`*${pattern}*`)}&order=full_name.asc&limit=${limit}`,
-		useServiceRole: true,
-	});
+/** Every active guest of the event by name, paged to stay under the PostgREST row cap. */
+export async function listDoorGuestRows(eventId: string): Promise<DoorGuestRow[]> {
+	const all: DoorGuestRow[] = [];
+	for (let offset = 0; ; offset += PAGE_SIZE) {
+		const page = await supabaseRestRequest<DoorGuestRow[]>({
+			pathWithQuery: `guest_invitations?select=${GUEST_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&order=full_name.asc,invite_id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+			useServiceRole: true,
+		});
+		all.push(...page);
+		if (page.length < PAGE_SIZE) return all;
+	}
 }
 
 /** All active guests of the event, paged to stay under the PostgREST row cap. */
@@ -96,7 +98,7 @@ export async function listDoorStatsRows(eventId: string): Promise<DoorStatsRow[]
 	const all: DoorStatsRow[] = [];
 	for (let offset = 0; ; offset += PAGE_SIZE) {
 		const page = await supabaseRestRequest<DoorStatsRow[]>({
-			pathWithQuery: `guest_invitations?select=attendance_status,attendee_count,checked_in_count&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+			pathWithQuery: `guest_invitations?select=attendance_status,attendee_count,checked_in_count,max_allowed_attendees&event_id=eq.${encodeURIComponent(eventId)}&deleted_at=is.null&order=id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
 			useServiceRole: true,
 		});
 		all.push(...page);

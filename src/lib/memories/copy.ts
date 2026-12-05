@@ -59,7 +59,7 @@ export function buildMemoriesPageCopy(input: { eventTitle: string }) {
 		description: `Espacio temporal para subir fotos y videos de ${input.eventTitle}.`,
 		subtitle: 'Recuerdos de la celebración',
 		heading: 'Comparta sus fotos y videos',
-		body: 'Comparta las fotos y videos que tomó hoy. Solo los anfitriones podrán verlos.',
+		body: 'Sus fotos y videos llegan directo a los anfitriones.',
 		recoveryCtaLabel: 'Recuperar mis recuerdos',
 		organizerCtaLabel: 'Acceso del organizador',
 		footer: 'Celebra-me • Recuerdos digitales',
@@ -169,14 +169,47 @@ export const memoriesExpiredPromoCopy = {
 	],
 } as const;
 
+/** Challenges, medals and photo tips: progress stays on the guest's phone, no prizes. */
+export const memoriesChallengesCopy = {
+	title: 'Retos de la fiesta',
+	intro: 'Su avance se guarda solo en este teléfono.',
+	introNotKept: 'Este navegador no guarda su avance: se pierde al cerrar la página.',
+	listLabel: 'Retos',
+	toNext: (done: number, goal: number, medal: string) =>
+		`${done} de ${goal} para su medalla de ${medal}`,
+	allDone: (total: number) => `¡${total} de ${total} retos! Tiene la medalla de Oro.`,
+	earned: (medal: string) => `Medalla de ${medal}`,
+	medalTrack: 'Medallas',
+	medalGoal: (medal: string, goal: number, earned: boolean) =>
+		`${medal}: ${goal} retos${earned ? ', ganada' : ''}`,
+	showAll: (total: number) => `Ver los ${total} retos`,
+	done: 'Listo',
+	tagTitle: '¿Cumplen algún reto?',
+	tagMore: 'Ver todos',
+	celebrate: (medal: string) => `¡Ganó su medalla de ${medal}!`,
+	summary: (done: number, total: number) => `Lleva ${done} de ${total} retos.`,
+	summaryNext: (missing: number, medal: string) =>
+		missing === 1 ? `Le falta 1 para ${medal}.` : `Le faltan ${missing} para ${medal}.`,
+	tipsTitle: 'Consejos y formatos',
+	tips: [
+		'Busque la luz de frente; evite el contraluz.',
+		'Toque la pantalla sobre la cara para enfocar.',
+		`Grabe el video horizontal y corto: hasta ${MEMORIES_MAX_VIDEO_DURATION_SECONDS} segundos.`,
+		'Las mejores llegan sin aviso: tome varias seguidas.',
+	],
+} as const;
+
 export const memoriesCaptureCopy = {
 	chooseFile: 'Elegir fotos y videos',
 	chooseFileTitle: 'Comparta sus recuerdos',
-	chooseFileBody: 'Puede elegir varias fotos y videos a la vez.',
+	chooseFileHint: 'Puede elegir varias a la vez',
+	stepsLabel: 'Pasos para compartir',
+	stepNames: ['Su nombre', 'Sus fotos', 'Listo'] as const,
+	stepCurrent: (step: number, total: number, name: string) =>
+		`Paso ${step} de ${total} · ${name}`,
 	addMore: 'Agregar más',
 	reviewTitle: (count: number) =>
 		count === 1 ? 'Revise su recuerdo' : `Revise sus ${count} recuerdos`,
-	reviewBody: 'Toque la × para quitar alguno antes de subir.',
 	removeFile: (name: string) => `Quitar ${name}`,
 	invalidTile: {
 		unsupported_type: 'Formato no admitido',
@@ -191,12 +224,13 @@ export const memoriesCaptureCopy = {
 	confirmUploadCount: (count: number) =>
 		count === 1 ? 'Subir 1 recuerdo' : `Subir ${count} recuerdos`,
 	captionLabelAll: 'Descripción para estos recuerdos (opcional)',
-	captionToggle: 'Agregar una descripción (opcional)',
+	captionToggle: 'Agregar una descripción',
 	quotaRemaining: (remaining: number, limit: number) =>
 		`Le quedan ${remaining} de ${limit} archivos`,
 	quotaVideosRemaining: (remaining: number) =>
 		remaining === 1 ? '1 video disponible' : `${remaining} videos disponibles`,
 	progressTitle: (done: number, total: number) => `Subiendo ${done} de ${total}`,
+	progressPercent: (percent: number) => `${percent} %`,
 	keepOpen: 'Mantenga esta página abierta hasta que terminen.',
 	offline: 'Sin conexión. Las subidas seguirán solas cuando vuelva la señal.',
 	statusWaiting: 'En espera',
@@ -206,9 +240,7 @@ export const memoriesCaptureCopy = {
 	statusDone: 'Guardado',
 	cancelPending: 'Cancelar las pendientes',
 	successCount: (count: number) =>
-		count === 1
-			? 'Se guardó. Gracias por compartir este momento.'
-			: `Se guardaron ${count} recuerdos. Gracias por compartir estos momentos.`,
+		count === 1 ? 'Se guardó 1 recuerdo.' : `Se guardaron ${count} recuerdos.`,
 	thanks: (name: string) => `¡Gracias, ${name}!`,
 	failedCount: (count: number) =>
 		count === 1 ? 'Un archivo no se subió.' : `${count} archivos no se subieron.`,
@@ -227,7 +259,6 @@ export const memoriesCaptureCopy = {
 		'Los anfitriones recibieron todos los recuerdos que caben. Gracias por querer compartir.',
 	captionPlaceholder: 'Por ejemplo: Baile con la familia',
 	cancelSelection: 'Cancelar',
-	detailsLabel: 'Ver formatos, límites y privacidad',
 	privacyHint:
 		'Usted podrá ver sus recuerdos y solo la persona organizadora podrá verlos y descargarlos todos. Los formatos que no se puedan optimizar pueden conservar metadatos del teléfono.',
 	displayNameLabel: '¿Cómo se llama?',
@@ -239,6 +270,8 @@ export const memoriesCaptureCopy = {
 	chooseOtherFiles: 'Elegir otros archivos',
 	viewMemories: 'Ver mis recuerdos',
 	retry: 'Intentar de nuevo',
+	retryAll: (count: number) =>
+		count === 1 ? 'Intentar de nuevo' : `Intentar de nuevo los ${count}`,
 	completionRejected: 'No pudimos validar este archivo y no se guardó. Intente con otro archivo.',
 	unsupportedType: 'Este tipo de archivo no está permitido.',
 	fileTooLarge: 'El archivo supera el tamaño permitido. Intente con otro archivo.',
@@ -268,23 +301,26 @@ export const memoriesCaptureCopy = {
 	unavailable: 'La carga de recuerdos no está disponible en este momento.',
 	recoveryCodeTitle: 'Guarde su código',
 	recoveryCodeHint:
-		'Lo necesitará para ver o eliminar sus recuerdos si cambia de teléfono o de navegador. No lo comparta.',
-	recoveryCodeManualHint: 'También puede tomar una captura de pantalla.',
-	copyRecoveryCode: 'Copiar código',
-	recoveryCodeCopied: 'Código copiado',
+		'Con él verá o eliminará sus recuerdos desde otro teléfono o navegador. No lo comparta.',
+	copyRecoveryCode: 'Copiar',
+	recoveryCodeCopied: 'Copiado',
 	captionSaveFailed:
 		'El recuerdo se guardó, pero la descripción no. Puede reintentar sólo la descripción.',
-	sharingAs: 'Compartiendo como',
-	changeName: 'Cambiar nombre',
+	greeting: 'Hola,',
+	changeName: 'Cambiar',
 	leaveSession: '¿No es usted? Salir',
 	leaveSessionConfirm:
 		'Guarde su código antes de salir; sin él no podrá ver sus recuerdos. ¿Desea salir?',
 	showRecoveryCode: 'Ver mi código',
+	showRecoveryCodeHint: '¿Cambiará de teléfono?',
 	showRecoveryCodeConfirm:
 		'Le daremos un código nuevo y el anterior dejará de funcionar. ¿Desea continuar?',
 	showRecoveryCodeFailed: 'No pudimos crear su código. Intente de nuevo.',
 	cancelNameChange: 'Cancelar',
 	myMemories: 'Mis recuerdos',
+	myMemoriesHint: 'Toque un recuerdo para editar su descripción o eliminarlo.',
+	tabsLabel: 'Secciones de recuerdos',
+	tabShare: 'Compartir',
 	validationPending: 'En validación',
 	uploadUnfinished: 'No terminó de subirse. Elíjalo otra vez.',
 	duplicate: 'Este archivo ya estaba guardado',

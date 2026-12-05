@@ -14,6 +14,11 @@ interface DoorAccessStatus {
 	createdAt: string | null;
 }
 
+interface LinkQr {
+	size: number;
+	path: string;
+}
+
 function unwrap<T>(data: unknown): T {
 	if (data && typeof data === 'object' && 'data' in data) return (data as { data: T }).data;
 	return data as T;
@@ -26,6 +31,7 @@ function unwrap<T>(data: unknown): T {
 const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId, eventTitle }) => {
 	const [status, setStatus] = useState<DoorAccessStatus | null>(null);
 	const [link, setLink] = useState('');
+	const [qr, setQr] = useState<LinkQr | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 	const [copied, setCopied] = useState(false);
@@ -39,6 +45,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 
 	useEffect(() => {
 		setLink('');
+		setQr(null);
 		void load();
 	}, [load]);
 
@@ -51,7 +58,9 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 			setError('No se pudo crear el enlace. Intente de nuevo.');
 			return;
 		}
-		setLink(unwrap<{ url: string }>(result.data).url);
+		const created = unwrap<{ url: string; qr?: LinkQr }>(result.data);
+		setLink(created.url);
+		setQr(created.qr ?? null);
 		void load();
 	};
 
@@ -65,6 +74,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 			return;
 		}
 		setLink('');
+		setQr(null);
 		void load();
 	};
 
@@ -98,6 +108,22 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 						Guárdelo ahora; por seguridad no se vuelve a mostrar.
 						<code>{link}</code>
 					</span>
+				)}
+				{link && qr && (
+					<figure className="guest-door-access__qr">
+						<svg
+							viewBox={`-4 -4 ${qr.size + 8} ${qr.size + 8}`}
+							shapeRendering="crispEdges"
+							role="img"
+							aria-label="Código QR del enlace de la entrada"
+						>
+							<path d={qr.path} fill="currentColor" />
+						</svg>
+						<figcaption>
+							¿Está en la computadora? Escanee este código con el celular de quien
+							recibirá a sus invitados y el enlace se abrirá ahí.
+						</figcaption>
+					</figure>
 				)}
 				{error && <span role="alert">{error}</span>}
 			</div>

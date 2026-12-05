@@ -18,7 +18,12 @@ import {
 } from '@/lib/intake/invitation-validity';
 
 export type ContentResolution =
-	| { source: 'static'; viewModel: InvitationViewModel }
+	| {
+			source: 'static';
+			viewModel: InvitationViewModel;
+			/** The bundled entry the view model came from, so the route need not read it again. */
+			eventEntry: NonNullable<Awaited<ReturnType<typeof getRoutableEventEntry>>>;
+	  }
 	| {
 			source: 'published';
 			invitationId: string;
@@ -42,13 +47,15 @@ export type PublicInvitationResolution = ContentResolution | UnavailableInvitati
  * Static fallback: the bundled demo with this slug, or null. Only demos render from the
  * bundle; a non-demo bundled entry is blocked because client data must come from the database.
  */
-async function resolveStaticDemo(
-	slug: string,
-	eventType: string | undefined,
-): Promise<ContentResolution | null> {
-	const entry = await getRoutableEventEntry(slug, eventType);
-	if (entry?.data?.isDemo !== true) return null;
-	return { source: 'static', viewModel: adaptEvent(contentDocumentFromEntry(entry)) };
+function toStaticDemo(
+	entry: Awaited<ReturnType<typeof getRoutableEventEntry>>,
+): ContentResolution | null {
+	if (!entry || entry.data?.isDemo !== true) return null;
+	return {
+		source: 'static',
+		viewModel: adaptEvent(contentDocumentFromEntry(entry)),
+		eventEntry: entry,
+	};
 }
 
 /**
@@ -205,6 +212,13 @@ export async function resolvePublicInvitation(
 	slug: string,
 	eventType?: string,
 ): Promise<PublicInvitationResolution | null> {
+	// A bundled demo has no client row to consult (the DB read below ignores demo rows), so it
+	// skips that read. Its only query is the archive check: an archived invitation that shares
+	// the slug must still answer 404. A bundled demo wins over a client row with the same slug and
+	// event type; every bundled demo slug starts with `demo-`, so a client slug must not.
+	const staticDemo = toStaticDemo(await getRoutableEventEntry(slug, eventType));
+	if (staticDemo) return (await isArchivedSlug(slug)) ? null : staticDemo;
+
 	// DB-published content first — this is the source of truth for real invitations.
 	// If Supabase credentials are not configured (CI, local without .env), skip DB
 	// and fall through to the static fallback so demos still render.
@@ -219,11 +233,15 @@ export async function resolvePublicInvitation(
 		}
 	}
 
+	return null;
+}
+
+/** Archive lookup for a static demo; a missing database or table means nothing is archived. */
+async function isArchivedSlug(slug: string): Promise<boolean> {
 	try {
-		if (await isInvitationArchivedBySlug(slug)) return null;
+		return await isInvitationArchivedBySlug(slug);
 	} catch (error) {
 		if (!staticFallbackReason(error) && !isMissingInvitationsTableError(error)) throw error;
+		return false;
 	}
-
-	return resolveStaticDemo(slug, eventType);
 }

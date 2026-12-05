@@ -1,4 +1,5 @@
 ---
+/* eslint-disable no-restricted-syntax -- the hero focal point must override the default cover crop */
 import type { MemoriesEventIdentity } from '@/lib/memories/server/event-identity.service';
 import { formatMemoriesEventDate } from '@/lib/memories/dashboard-copy';
 
@@ -7,12 +8,19 @@ interface Props {
 	eyebrow: string;
 	headingId: string;
 	description?: string | null;
+	/** Set the names over the bottom of the cover photograph (guest upload page). */
+	overlay?: boolean;
 }
 
-const { identity, eyebrow, headingId, description = null } = Astro.props;
+const { identity, eyebrow, headingId, description = null, overlay = false } = Astro.props;
+const onCover = overlay && !!identity.coverImage;
+// The invitation's own framing of its hero photograph; the stylesheet default otherwise.
+const coverStyle = identity.coverFocalPoint
+	? `--memories-cover-focal:${identity.coverFocalPoint}`
+	: undefined;
 ---
 
-<header class="status-page__header memories-event-header">
+<header class:list={['status-page__header memories-event-header', { 'memories-event-header--overlay': onCover }]}>
 	{
 		identity.coverImage ? (
 			<div class="memories-event-header__cover">
@@ -21,18 +29,21 @@ const { identity, eyebrow, headingId, description = null } = Astro.props;
 					alt=""
 					loading="eager"
 					decoding="async"
+					style={coverStyle}
 				/>
 			</div>
 		) : null
 	}
-	<span class="status-page__subtitle">{eyebrow}</span>
-	<h1 id={headingId} class="status-page__title memories-event-header__names">
-		{identity.names}
-	</h1>
-	{
-		identity.eventDate ? (
-			<p class="memories-event-header__date">{formatMemoriesEventDate(identity.eventDate)}</p>
-		) : null
-	}
+	<div class="memories-event-header__titles">
+		<span class="status-page__subtitle">{eyebrow}</span>
+		<h1 id={headingId} class="status-page__title memories-event-header__names">
+			{identity.names}
+		</h1>
+		{
+			identity.eventDate ? (
+				<p class="memories-event-header__date">{formatMemoriesEventDate(identity.eventDate)}</p>
+			) : null
+		}
+	</div>
 	{description ? <p class="status-page__description">{description}</p> : null}
 </header>

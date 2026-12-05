@@ -4,11 +4,15 @@ export const prerender = false;
 
 import Layout from '@/layouts/Layout.astro';
 import DoorApp from '@/components/door/DoorApp';
-import { readDoorSession } from '@/lib/door/door-session';
+import { readDoorSession, readDoorToken } from '@/lib/door/door-session';
+import { buildDoorPassQrPath } from '@/lib/door/door-pass-qr';
 
 Astro.response.headers.set('Cache-Control', 'no-store, private');
 const event = await readDoorSession(Astro.cookies);
 if (!event) Astro.response.status = 401;
+const token = event ? readDoorToken(Astro.cookies) : null;
+// Opened on a computer: a QR of this same door link moves it to the phone that will scan.
+const handoff = token ? buildDoorPassQrPath(`${Astro.url.origin}/puerta/${token}`) : null;
 ---
 
 <Layout title="Entrada" description="Registro de entrada del evento." hideHeader={true}>
@@ -16,7 +20,32 @@ if (!event) Astro.response.status = 401;
 	<main class="door-page">
 		{
 			event ? (
-				<DoorApp client:load eventTitle={event.title} />
+				<div class="door-shell">
+					{handoff && (
+						<aside class="door-handoff" aria-labelledby="door-handoff-title">
+							<svg
+								class="door-handoff__qr"
+								viewBox={`-4 -4 ${handoff.size + 8} ${handoff.size + 8}`}
+								shape-rendering="crispEdges"
+								role="img"
+								aria-label="Código QR del enlace de la entrada"
+								xmlns="http://www.w3.org/2000/svg"
+							>
+								<path d={handoff.path} fill="currentColor" />
+							</svg>
+							<div class="door-handoff__copy">
+								<h2 id="door-handoff-title">Ábralo en el celular</h2>
+								<p>
+									Lo más rápido es leer los pases con la cámara del celular. Escanee este código con el
+									celular de quien recibirá a los invitados y se abrirá ahí, listo para usar. Desde esta
+									computadora puede registrarlos con la lista de invitados.
+								</p>
+								<p class="door-handoff__warn">Es el acceso a su lista: no lo comparta con nadie más.</p>
+							</div>
+						</aside>
+					)}
+					<DoorApp client:load eventTitle={event.title} />
+				</div>
 			) : (
 				<div class="door-page__card">
 					<h1>Entrada</h1>

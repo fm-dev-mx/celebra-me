@@ -220,17 +220,30 @@ describe('published route POC', () => {
 		expect(result!.source).toBe('static');
 	});
 
+	it('does not serve a non-demo bundled entry as a static fallback', async () => {
+		mockGetRoutable.mockResolvedValue({
+			id: 'events/xv/client-xv',
+			data: { isDemo: false },
+		} as any);
+		mockFindPublishedWithAccess.mockResolvedValue(null);
+		mockIsInvitationArchivedBySlug.mockResolvedValue(false);
+
+		const result = await resolveInvitationContent('client-xv', 'xv');
+
+		expect(result).toBeNull();
+	});
+
 	it('does not serve the static demo fallback for an archived invitation', async () => {
 		mockGetRoutable.mockResolvedValue({
 			id: 'event-demos/xv/demo-xv',
 			data: { isDemo: true },
 		} as any);
-		mockFindPublishedWithAccess.mockResolvedValue(null);
 		mockIsInvitationArchivedBySlug.mockResolvedValue(true);
 
 		const result = await resolveInvitationContent('demo-xv', 'xv');
 
 		expect(result).toBeNull();
+		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
 	});
 
 	it('keeps static demos routable during the app-before-migration rollout window', async () => {

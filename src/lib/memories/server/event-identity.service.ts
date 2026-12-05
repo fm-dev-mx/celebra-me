@@ -5,7 +5,12 @@
  * default preset, so a memory page never breaks because an invitation changed.
  */
 
-import { THEME_PRESETS, type ThemePreset } from '@/lib/theme/theme-contract';
+import {
+	THEME_PRESETS,
+	isEventType,
+	type EventType,
+	type ThemePreset,
+} from '@/lib/theme/theme-contract';
 import { resolveInvitationContent } from '@/lib/invitation/content-resolver';
 import { resolveInvitationSchedule } from '@/lib/intake/invitation-validity';
 import { findEventByIdService } from '@/lib/rsvp/repositories/event.repository';
@@ -19,9 +24,25 @@ export interface MemoriesEventIdentity {
 	eventDate: string | null;
 	preset: ThemePreset;
 	coverImage: string | null;
+	/** CSS `object-position` of the cover, from the hero's focal point (e.g. «40% 70%»). */
+	coverFocalPoint: string | null;
+	/** The event's type, read even when the invitation is not published. */
+	eventType: EventType | null;
+	/** The invitation hero's name(s) alone; null when only the space title is known. */
+	honoree: string | null;
 }
 
 const DEFAULT_PRESET: ThemePreset = 'jewelry-box';
+// Two percentages only: the value lands in a style attribute.
+const FOCAL_POINT = /^\d{1,3}(?:\.\d+)?% \d{1,3}(?:\.\d+)?%$/;
+
+function readFocalPoint(...candidates: Array<string | undefined>): string | null {
+	for (const candidate of candidates) {
+		const value = candidate?.trim();
+		if (value && FOCAL_POINT.test(value)) return value;
+	}
+	return null;
+}
 
 function isThemePreset(value: unknown): value is ThemePreset {
 	return typeof value === 'string' && (THEME_PRESETS as readonly string[]).includes(value);
@@ -35,6 +56,9 @@ function fallbackMemoriesEventIdentity(
 		eventDate: null,
 		preset: DEFAULT_PRESET,
 		coverImage: null,
+		coverFocalPoint: null,
+		eventType: null,
+		honoree: null,
 	};
 }
 
@@ -46,20 +70,27 @@ export async function resolveMemoriesEventIdentity(
 	try {
 		const event = await findEventByIdService(space.eventId);
 		if (!event) return fallback;
+		const eventType = isEventType(event.eventType) ? event.eventType : null;
 		const resolution = await resolveInvitationContent(event.slug, event.eventType);
-		if (!resolution || resolution.source !== 'published') return fallback;
+		if (!resolution || resolution.source !== 'published') return { ...fallback, eventType };
 		const { viewModel, rawContent } = resolution;
 		const image = viewModel.hero.backgroundImage;
 		const coverImage = typeof image?.src === 'string' ? image.src : (image?.src?.src ?? null);
 		const preset = viewModel.theme.preset;
 		const name = viewModel.hero.name.trim();
 		const secondaryName = viewModel.hero.secondaryName?.trim();
+		const honoree = name ? (secondaryName ? `${name} & ${secondaryName}` : name) : null;
 		return {
 			// The invitation hero renders the second name as «& Martín».
-			names: name ? (secondaryName ? `${name} & ${secondaryName}` : name) : fallback.names,
+			names: honoree ?? fallback.names,
 			eventDate: resolveInvitationSchedule('client', rawContent, now).eventDate ?? null,
 			preset: isThemePreset(preset) ? preset : DEFAULT_PRESET,
 			coverImage,
+			coverFocalPoint: coverImage
+				? readFocalPoint(viewModel.hero.focalPointMobile, viewModel.hero.focalPoint)
+				: null,
+			eventType,
+			honoree,
 		};
 	} catch (error) {
 		console.error(

@@ -6,6 +6,7 @@ import MemoriesCapture from '@/components/memories/MemoriesCapture';
 import MemoriesEventHeader from '@/components/memories/MemoriesEventHeader.astro';
 import MemoriesExpiredPromo from '@/components/memories/MemoriesExpiredPromo.astro';
 import { buildMemoriesPageCopy, buildMemoriesWindowCopy } from '@/lib/memories/copy';
+import { buildMemoriesChallenges } from '@/lib/memories/challenges';
 import {
 	MEMORIES_ORGANIZER_LOGIN_PATH,
 	buildMemoriesPublicPath,
@@ -36,6 +37,10 @@ const eventFull =
 const theme = resolveMemoriesThemeHead(identity.preset);
 const copy = buildMemoriesPageCopy({ eventTitle: space.eventTitle });
 const windowCopy = buildMemoriesWindowCopy(summary);
+const challenges = buildMemoriesChallenges({
+	eventType: identity.eventType,
+	honoree: identity.honoree,
+});
 ---
 
 <Layout
@@ -61,6 +66,7 @@ const windowCopy = buildMemoriesWindowCopy(summary);
 					eyebrow={copy.subtitle}
 					headingId="memories-heading"
 					description={interactive ? copy.body : null}
+					overlay={interactive}
 				/>
 
 				{windowCopy && summary.windowState !== 'before' ? (
@@ -76,6 +82,7 @@ const windowCopy = buildMemoriesWindowCopy(summary);
 							space={summary}
 							maxSessionVideos={space.maxSessionVideos}
 							eventFull={eventFull}
+							challenges={challenges}
 						/>
 
 						<nav class="status-page__support-links" aria-label="Enlaces de ayuda">

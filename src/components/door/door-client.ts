@@ -37,6 +37,9 @@ export function parseDoorQrPayload(raw: string): string | null {
 	}
 }
 
+/** Most people one check-in may register; a larger pass enters in several turns. */
+export const DOOR_MAX_PEOPLE_PER_ENTRY = 20;
+
 /** Places still free on the pass. */
 export function remainingPlaces(guest: DoorGuest): number {
 	return Math.max(0, guest.maxAllowedAttendees - guest.checkedInCount);
@@ -50,7 +53,7 @@ export function defaultPeople(guest: DoorGuest): number {
 		guest.attendanceStatus === 'confirmed' && guest.attendeeCount > 0
 			? guest.attendeeCount - guest.checkedInCount
 			: remaining;
-	return Math.min(remaining, Math.max(1, confirmed));
+	return Math.min(remaining, DOOR_MAX_PEOPLE_PER_ENTRY, Math.max(1, confirmed));
 }
 
 export function formatDoorTime(iso: string | null): string {
@@ -68,4 +71,48 @@ export function describeRsvp(guest: DoorGuest): string {
 	}
 	if (guest.attendanceStatus === 'declined') return 'Respondió que no asistiría';
 	return 'No confirmó';
+}
+
+/** Where a pass stands at the door: nobody in yet, some of its people in, or all of them. */
+export type DoorPassState = 'pending' | 'partial' | 'complete';
+
+export function passState(guest: DoorGuest): DoorPassState {
+	if (remainingPlaces(guest) === 0) return 'complete';
+	return guest.checkedInCount > 0 ? 'partial' : 'pending';
+}
+
+/** Lowercase without accents, so «Hernandez» finds «Hernández». */
+function foldName(text: string): string {
+	return text
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim();
+}
+
+export type DoorListFilter = DoorPassState | 'all';
+
+/** Guests matching every word typed (any order) and the chosen state; list order is kept. */
+export function filterDoorGuests(
+	guests: DoorGuest[],
+	query: string,
+	filter: DoorListFilter,
+): DoorGuest[] {
+	const words = foldName(query).split(/\s+/).filter(Boolean);
+	return guests.filter((guest) => {
+		if (filter !== 'all' && passState(guest) !== filter) return false;
+		const name = foldName(guest.fullName);
+		return words.every((word) => name.includes(word));
+	});
+}
+
+export function countPassStates(guests: DoorGuest[]): Record<DoorListFilter, number> {
+	const counts: Record<DoorListFilter, number> = {
+		pending: 0,
+		partial: 0,
+		complete: 0,
+		all: guests.length,
+	};
+	for (const guest of guests) counts[passState(guest)] += 1;
+	return counts;
 }
