@@ -55,6 +55,7 @@ import {
 import {
 	canKeepMemoriesChallengeProgress,
 	loadMemoriesChallengeProgress,
+	memoriesChallengeStorageKey,
 	saveMemoriesChallengeProgress,
 } from '@/lib/memories/client/challenge-store';
 
@@ -368,10 +369,35 @@ export default function MemoriesCapture({
 	const batchCounted = useRef(false);
 	const challengeIds = useMemo(() => challenges.map((challenge) => challenge.id), [challenges]);
 
-	// Read after hydration: the server render knows nothing of this phone.
+	/** False once storage refused a save: from then on this page holds the newer progress. */
+	const storageInSync = useRef(true);
+
+	// Read after hydration: the server render knows nothing of this phone. Read again when
+	// another tab saves or this one comes back to the front: scanning the QR twice opens a
+	// second tab, and a stale tab must not overwrite what the other one ticked.
 	useEffect(() => {
+		const key = memoriesChallengeStorageKey(space.publicSlug);
+		const read = () => {
+			if (!storageInSync.current) return;
+			setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
+		};
+		storageInSync.current = canKeepMemoriesChallengeProgress();
+		setChallengeProgressKept(storageInSync.current);
 		setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
-		setChallengeProgressKept(canKeepMemoriesChallengeProgress());
+		const onStorage = (event: StorageEvent) => {
+			if (event.key === key || event.key === null) read();
+		};
+		const onVisible = () => {
+			if (document.visibilityState === 'visible') read();
+		};
+		window.addEventListener('storage', onStorage);
+		window.addEventListener('pageshow', read);
+		document.addEventListener('visibilitychange', onVisible);
+		return () => {
+			window.removeEventListener('storage', onStorage);
+			window.removeEventListener('pageshow', read);
+			document.removeEventListener('visibilitychange', onVisible);
+		};
 	}, [space.publicSlug, challengeIds]);
 
 	const saveChallenges = useCallback(
@@ -379,6 +405,7 @@ export default function MemoriesCapture({
 			const ordered = challengeIds.filter((id) => ids.includes(id));
 			setChallengeDoneIds(ordered);
 			if (!saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
+				storageInSync.current = false;
 				setChallengeProgressKept(false);
 			}
 			return ordered;

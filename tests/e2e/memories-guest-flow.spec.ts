@@ -1,6 +1,11 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { CANONICAL_MEMORIES_SLUG } from '../../scripts/playwright/canonical-memories-fixture';
-import { memoriesCaptureCopy as copy } from '../../src/lib/memories/copy';
+import { buildMemoriesChallenges } from '../../src/lib/memories/challenges';
+import { memoriesChallengeStorageKey } from '../../src/lib/memories/client/challenge-store';
+import {
+	memoriesCaptureCopy as copy,
+	memoriesChallengesCopy as challengesCopy,
+} from '../../src/lib/memories/copy';
 import { gotoAfterIslandEffect } from './harness/hydrated-navigation';
 
 /**
@@ -321,6 +326,47 @@ test.describe('memories guest flow', () => {
 		await page.getByRole('tab', { name: new RegExp(copy.myMemories) }).click();
 		await expect(page.getByText(copy.validationPending)).toBeVisible();
 		expect(api.items).toHaveLength(1);
+	});
+
+	test('keeps ticked challenges after a reload and ticks a tagged one once its photo is saved', async ({
+		page,
+	}) => {
+		await mockGuestApi(page, { hasSession: true });
+		// The fixture names no event type, so the page shows the general list.
+		const [first, second] = buildMemoriesChallenges({ eventType: null, honoree: null });
+		const sessionUrl = `**/api/memories/${SLUG}/session`;
+		await gotoAfterIslandEffect(page, `/r/${SLUG}`, sessionUrl);
+
+		await page.locator('label', { hasText: first.text }).click();
+		await expect(page.getByText(challengesCopy.toNext(1, 2, 'Bronce'))).toBeVisible();
+
+		// Real browser storage, WebKit and in-app user agents included.
+		await gotoAfterIslandEffect(page, `/r/${SLUG}`, sessionUrl);
+		await expect(page.getByLabel(first.text)).toBeChecked();
+
+		await page.getByRole('button', { name: challengesCopy.showAll(10) }).click();
+		const sheet = page.getByRole('dialog', { name: challengesCopy.title });
+		await expect(sheet.getByRole('checkbox')).toHaveCount(10);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+		await page.keyboard.press('Escape');
+		await expect(sheet).toBeHidden();
+
+		await choosePhoto(page);
+		await page
+			.getByRole('group', { name: challengesCopy.tagTitle })
+			.getByRole('button', { name: second.text })
+			.click();
+		await page.getByRole('button', { name: copy.confirmUploadCount(1) }).click();
+
+		await expect(page.getByText(challengesCopy.celebrate('Bronce'))).toBeVisible();
+		const stored = await page.evaluate(
+			(key) => window.localStorage.getItem(key),
+			memoriesChallengeStorageKey(SLUG),
+		);
+		expect(stored).toBe(JSON.stringify([first.id, second.id]));
 	});
 
 	test('names the limit when the server refuses another video', async ({ page }) => {
