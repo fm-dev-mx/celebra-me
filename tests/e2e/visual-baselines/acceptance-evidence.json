@@ -1,11 +1,33 @@
 {
-    "referenceSha": "85a5bd74a9e2ae563582dd597798f6bf8493c2d1",
-    "acceptedAt": "2026-12-04T18:22:03.707Z",
+    "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73",
+    "acceptedAt": "2026-12-05T17:04:04.237Z",
     "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
-    "candidateManifestSha256": "c3f6f52c214496f8e82721dafcba96a86d9b08928f9cd3ec05939225c36daab2",
-    "acceptedManifestSha256": "571284a950671f815a63d34207266a717885438bf1ab984e9a5b8d3388077813",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 137,
+    "candidateManifestSha256": "9c304c6aef1d017ef8578699c0ac318ed5bc164a87b11b61ec34a5c10a21121b",
+    "acceptedManifestSha256": "bc6c9dd96d12cc2d45256582217e31f75a9c9984ac80f4d5d843bd55cf19a253",
+    "reviewedPaths": [
+        "pages/invitation-xv-naomi-huerta-desktop.png",
+        "pages/invitation-xv-naomi-huerta-mobile.png"
+    ],
+    "items": [
+        {
+            "file": "pages/invitation-xv-naomi-huerta-desktop.png",
+            "status": "changed",
+            "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
+            "previousSha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
+            "differentPixels": 110067,
+            "pixelRatio": 0.004410329275094724,
+            "heightDelta": 947
+        },
+        {
+            "file": "pages/invitation-xv-naomi-huerta-mobile.png",
+            "status": "changed",
+            "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
+            "previousSha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
+            "differentPixels": 520988,
+            "pixelRatio": 0.0861349324048402,
+            "heightDelta": 776
+        }
+    ],
+    "renderNoise": 135,
     "removed": []
 }

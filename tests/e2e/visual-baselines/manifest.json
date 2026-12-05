@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-04T18:19:40.418Z",
+    "generatedAt": "2026-12-05T17:03:09.428Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -11,8 +11,8 @@
         "locale": "en-US",
         "timezone": "UTC",
         "deviceScaleFactor": 1,
-        "lockfileSha256": "4d22cdca7cc915891e710a0c51a4c96367799fac15e43058d06f8c7c03da70ac",
-        "cssSha256": "8861bd50c241603c209761f79184f89df498942a052204123d7067cf7c5f7a95",
+        "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
+        "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -3115,8 +3115,8 @@
             "preset": "storybook-blush",
             "viewport": "mobile",
             "file": "pages/invitation-xv-naomi-huerta-mobile.png",
-            "sha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
-            "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+            "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
+            "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
             "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
             "comparisonResult": "ACCEPTED"
         },
@@ -3127,8 +3127,8 @@
             "preset": "storybook-blush",
             "viewport": "desktop",
             "file": "pages/invitation-xv-naomi-huerta-desktop.png",
-            "sha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
-            "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+            "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
+            "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
             "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
             "comparisonResult": "ACCEPTED"
         },
@@ -3181,9 +3181,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "85a5bd74a9e2ae563582dd597798f6bf8493c2d1",
+    "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73",
     "variantManifest": {
-        "generatedAt": "2026-12-04T18:19:40.418Z",
+        "generatedAt": "2026-12-05T17:03:09.428Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3195,8 +3195,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "4d22cdca7cc915891e710a0c51a4c96367799fac15e43058d06f8c7c03da70ac",
-            "cssSha256": "8861bd50c241603c209761f79184f89df498942a052204123d7067cf7c5f7a95",
+            "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
+            "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5813,10 +5813,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "85a5bd74a9e2ae563582dd597798f6bf8493c2d1"
+        "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-04T18:19:40.424Z",
+        "generatedAt": "2026-12-05T17:03:09.441Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5828,8 +5828,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "4d22cdca7cc915891e710a0c51a4c96367799fac15e43058d06f8c7c03da70ac",
-            "cssSha256": "8861bd50c241603c209761f79184f89df498942a052204123d7067cf7c5f7a95",
+            "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
+            "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6327,8 +6327,8 @@
                 "preset": "storybook-blush",
                 "viewport": "mobile",
                 "file": "pages/invitation-xv-naomi-huerta-mobile.png",
-                "sha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
-                "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+                "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
+                "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
                 "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6339,8 +6339,8 @@
                 "preset": "storybook-blush",
                 "viewport": "desktop",
                 "file": "pages/invitation-xv-naomi-huerta-desktop.png",
-                "sha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
-                "contentHash": "2527fb93ce994814625091b3e30fb152218f63d86fcbc624611e36583eded775",
+                "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
+                "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
                 "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6393,9 +6393,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "85a5bd74a9e2ae563582dd597798f6bf8493c2d1"
+        "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73"
     },
-    "candidateManifestSha256": "c3f6f52c214496f8e82721dafcba96a86d9b08928f9cd3ec05939225c36daab2",
-    "acceptedFromCommit": "85a5bd74a9e2ae563582dd597798f6bf8493c2d1",
-    "acceptedAt": "2026-12-04T18:22:03.707Z"
+    "candidateManifestSha256": "9c304c6aef1d017ef8578699c0ac318ed5bc164a87b11b61ec34a5c10a21121b",
+    "acceptedFromCommit": "070bf41198b7a3645cf36d2d417fbab7315abd73",
+    "acceptedAt": "2026-12-05T17:04:04.237Z"
 }
