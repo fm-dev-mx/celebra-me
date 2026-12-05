@@ -131,4 +131,44 @@ describe('resolveMemoriesEventIdentity', () => {
 			coverImage: '/xv.jpg',
 		});
 	});
+
+	it('keeps the type but invents no name for an unpublished invitation', async () => {
+		mockContent.mockResolvedValue({
+			...published({ name: 'Borrador' }),
+			source: 'static',
+		} as never);
+
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			names: 'Boda de Daniela y Martín',
+			eventType: 'boda',
+			honoree: null,
+		});
+	});
+
+	it('names nobody when the published hero has no name', async () => {
+		mockContent.mockResolvedValue(
+			published({ name: '   ', secondaryName: 'Martín', backgroundImage: undefined }),
+		);
+
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			names: 'Boda de Daniela y Martín',
+			eventType: 'boda',
+			honoree: null,
+			coverImage: null,
+		});
+	});
+
+	it('gives no type for a missing event or a type the theme contract does not know', async () => {
+		mockEvent.mockResolvedValueOnce(null);
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			eventType: null,
+			honoree: null,
+		});
+
+		mockEvent.mockResolvedValue({ slug: 'x', eventType: 'kermes' } as never);
+		mockContent.mockResolvedValue(null);
+		await expect(resolveMemoriesEventIdentity(space)).resolves.toMatchObject({
+			eventType: null,
+		});
+	});
 });

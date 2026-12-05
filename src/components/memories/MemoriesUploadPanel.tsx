@@ -281,12 +281,15 @@ export default function MemoriesUploadPanel({
 					</ul>
 				</div>
 			) : null}
-			<MemoriesChallengeTagger
-				challenges={challenges}
-				doneIds={challengeDoneIds}
-				taggedIds={taggedChallengeIds}
-				onChange={onTagChallenges}
-			/>
+			{/* Nothing to upload means nothing to tag. */}
+			{ready.length > 0 ? (
+				<MemoriesChallengeTagger
+					challenges={challenges}
+					doneIds={challengeDoneIds}
+					taggedIds={taggedChallengeIds}
+					onChange={onTagChallenges}
+				/>
+			) : null}
 			<details className="status-page__details">
 				<summary>{copy.captionToggle}</summary>
 				<label htmlFor={`${inputId}-caption`}>{copy.captionLabelAll}</label>
