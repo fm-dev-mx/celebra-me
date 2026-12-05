@@ -775,17 +775,21 @@ function detectOrphanedGuidance(root, skillNames) {
 export { validateMigrationVersions };
 
 /** Findings that are reported but do not fail the run (see RETIRED_PROVIDER_REFERENCE_MODE). */
-export function validateStructureWarnings({ root = process.cwd(), trackedFiles } = {}) {
+export function validateStructureWarnings({
+	root = process.cwd(),
+	trackedFiles,
+	vercelReferences,
+} = {}) {
 	const tracked = trackedFiles ?? getTrackedFiles(root);
-	return validateNoVercelReferences(root, tracked).warnings.sort();
+	return (vercelReferences ?? validateNoVercelReferences(root, tracked)).warnings.sort();
 }
 
-export function validateStructure({ root = process.cwd(), trackedFiles } = {}) {
+export function validateStructure({ root = process.cwd(), trackedFiles, vercelReferences } = {}) {
 	const skills = validateSkills(root);
 	const tracked = trackedFiles ?? getTrackedFiles(root);
 	return [
 		...validateTaskKinds(root),
-		...validateNoVercelReferences(root, tracked).errors,
+		...(vercelReferences ?? validateNoVercelReferences(root, tracked)).errors,
 		...skills.errors,
 		...validateRoles(root, skills.skillNames),
 		...rejectRetiredWorkflows(root),
@@ -828,9 +832,10 @@ function parseRootArgument(argv) {
 function main() {
 	const root = parseRootArgument(process.argv.slice(2));
 	const trackedFiles = getTrackedFiles(root);
-	const warnings = validateStructureWarnings({ root, trackedFiles });
+	const vercelReferences = validateNoVercelReferences(root, trackedFiles);
+	const warnings = validateStructureWarnings({ root, trackedFiles, vercelReferences });
 	reportRetiredProviderWarnings(warnings);
-	const errors = validateStructure({ root, trackedFiles });
+	const errors = validateStructure({ root, trackedFiles, vercelReferences });
 	if (errors.length > 0) {
 		console.error(`Structural validation failed with ${errors.length} error(s):`);
 		for (const error of errors) console.error(`  - ${error}`);

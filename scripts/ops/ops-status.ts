@@ -9,11 +9,9 @@
  *
  * Line format: `[ok|warn|block|unknown] etiqueta: detalle  → comando` (the command only when the
  * snapshot suggests one; the owner runs it in their own terminal). Read-only: it only runs the
- * snapshot script with `--json`, which never fetches, writes refs or writes to a database.
+ * snapshot builders in-process, which never fetches, writes refs or writes to a database.
  */
-import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
-import type { OpsSnapshotSection } from './ops-console-snapshot.ts';
+import { collectSection, type OpsSnapshotSection } from './ops-console-snapshot.ts';
 
 export type OpsSection = OpsSnapshotSection;
 export type OpsSectionName = OpsSection['section'];
@@ -26,8 +24,6 @@ export interface OpsStatusOptions {
 
 const LOCAL_SECTIONS: readonly OpsSectionName[] = ['git', 'preflight', 'worktrees', 'dbs'];
 const ALL_SECTIONS: readonly OpsSectionName[] = [...LOCAL_SECTIONS, 'migrations'];
-/** Resolved from the checkout `pnpm ops:status` runs in, like the other `pnpm ops:*` scripts. */
-const SNAPSHOT_SCRIPT = resolve(process.cwd(), 'scripts/ops/ops-console-snapshot.ts');
 const USAGE = `Uso: ops-status [--section ${ALL_SECTIONS.join('|')}] [--remote] [--json]`;
 
 export function parseOpsStatusArgs(argv: readonly string[]): OpsStatusOptions {
@@ -86,29 +82,7 @@ export function formatOpsStatus(sections: readonly OpsSection[]): string {
 }
 
 function runSnapshot(section: OpsSectionName): OpsSection {
-	const stdout = execFileSync(
-		process.execPath,
-		[
-			'--import',
-			'tsx',
-			SNAPSHOT_SCRIPT,
-			'--section',
-			section,
-			...(section === 'migrations' ? ['--remote'] : []),
-			'--json',
-		],
-		{
-			encoding: 'utf8',
-			stdio: ['ignore', 'pipe', 'inherit'],
-			// dbs probes inside the snapshot can take up to two minutes.
-			timeout: 180_000,
-			maxBuffer: 32 * 1024 * 1024,
-			windowsHide: true,
-		},
-	);
-	const start = stdout.indexOf('{');
-	if (start === -1) throw new Error(`La sección ${section} no devolvió JSON.`);
-	return JSON.parse(stdout.slice(start)) as OpsSection;
+	return collectSection(section);
 }
 
 function main(argv: string[]): void {

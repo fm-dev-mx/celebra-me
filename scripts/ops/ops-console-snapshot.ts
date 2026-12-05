@@ -742,7 +742,7 @@ export function collectMigrationsSection(
 const SECTIONS = ['git', 'preflight', 'worktrees', 'dbs', 'migrations'] as const;
 type SectionName = (typeof SECTIONS)[number];
 
-function collectSection(section: SectionName): OpsSnapshotSection {
+export function collectSection(section: SectionName): OpsSnapshotSection {
 	switch (section) {
 		case 'git':
 			return collectGitSection();

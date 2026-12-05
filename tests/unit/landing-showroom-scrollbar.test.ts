@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { compile } from 'sass';
+import { compile } from 'sass-embedded';
 
 /**
  * The landing showroom hides the scrollbar of its scrolling strips through the shared
