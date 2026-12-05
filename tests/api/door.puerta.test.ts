@@ -99,10 +99,11 @@ describe('/api/puerta/check-in', () => {
 	});
 
 	it('answers 400 to a form post', async () => {
-		const response = await call(checkIn, 'a=1', '', {
+		const response = await call(checkIn, { inviteId: INVITE, people: 1 }, '', {
 			'Content-Type': 'application/x-www-form-urlencoded',
 		});
 		expect(response.status).toBe(400);
+		expect(checkInGuest).not.toHaveBeenCalled();
 	});
 
 	it('hides the cause of a server failure', async () => {

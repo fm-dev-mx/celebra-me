@@ -33,7 +33,13 @@ describe('door session', () => {
 		expect(jar.set).toHaveBeenCalledWith(
 			'cm_door',
 			'token',
-			expect.objectContaining({ httpOnly: true, sameSite: 'lax', path: '/', maxAge: 259200 }),
+			expect.objectContaining({
+				httpOnly: true,
+				secure: true,
+				sameSite: 'lax',
+				path: '/',
+				maxAge: 259200,
+			}),
 		);
 	});
 
