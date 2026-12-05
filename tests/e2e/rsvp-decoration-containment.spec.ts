@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { compileString } from 'sass';
+import { compileString } from 'sass-embedded';
 
 const skin = compileString("@use 'src/styles/themes/sections/rsvp/enchanted-rose';", {
 	loadPaths: [process.cwd()],

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { compileString } from 'sass';
+import { compileString } from 'sass-embedded';
 
 const base = 'src/styles/themes/sections/personalized-access/base';
 const skin = 'src/styles/themes/sections/personalized-access/celestial-blue';

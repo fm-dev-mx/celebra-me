@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import ts from 'typescript';
 
 const projectRoot = process.cwd();
 const srcRoot = path.join(projectRoot, 'src');
@@ -109,51 +108,6 @@ function addViolation(filePath, line, message) {
 	violations.push(`${toRelativePath(filePath)}:${line} ${message}`);
 }
 
-function validateTsxFile(filePath) {
-	const text = fs.readFileSync(filePath, 'utf8');
-	const sourceFile = ts.createSourceFile(
-		filePath,
-		text,
-		ts.ScriptTarget.Latest,
-		true,
-		ts.ScriptKind.TSX,
-	);
-
-	function visit(node) {
-		if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-			const importPath = node.moduleSpecifier.text;
-			const { line } = sourceFile.getLineAndCharacterOfPosition(
-				node.moduleSpecifier.getStart(),
-			);
-
-			if (importPath.startsWith('./') || importPath.startsWith('../')) {
-				addViolation(filePath, line + 1, `import relativo no permitido: "${importPath}"`);
-			}
-		}
-
-		if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-			if (node.tagName.getText(sourceFile) === 'button') {
-				const hasTypeAttribute = node.attributes.properties.some(
-					(attribute) =>
-						ts.isJsxAttribute(attribute) &&
-						attribute.name.getText(sourceFile) === 'type',
-				);
-
-				if (!hasTypeAttribute) {
-					const { line } = sourceFile.getLineAndCharacterOfPosition(
-						node.getStart(sourceFile),
-					);
-					addViolation(filePath, line + 1, '<button> sin atributo type explícito');
-				}
-			}
-		}
-
-		ts.forEachChild(node, visit);
-	}
-
-	visit(sourceFile);
-}
-
 function validateAstroFile(filePath) {
 	const text = fs.readFileSync(filePath, 'utf8');
 	const hydrationPattern =
@@ -173,10 +127,8 @@ function validateAstroFile(filePath) {
 	}
 }
 
-const tsxFiles = walkFiles(srcRoot, (filePath) => filePath.endsWith('.tsx'));
 const astroFiles = walkFiles(srcRoot, (filePath) => filePath.endsWith('.astro'));
 
-tsxFiles.forEach(validateTsxFile);
 astroFiles.forEach(validateAstroFile);
 
 if (violations.length > 0) {

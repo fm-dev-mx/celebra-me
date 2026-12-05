@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
-import { compileString } from 'sass';
+import { compileString } from 'sass-embedded';
 
 // The steps flow (rsvp.flow = 'steps') must never paint past the right edge of a phone screen.
 // Published pages hide horizontal overflow on <html>/<body>, so scrollWidth stays equal to the

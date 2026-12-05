@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { compile } from 'sass';
+import { compile } from 'sass-embedded';
 
 const css = compile('src/styles/invitation/_floating-cta.scss', {
 	loadPaths: [process.cwd()],

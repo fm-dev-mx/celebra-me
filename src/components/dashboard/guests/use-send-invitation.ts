@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { ShareFlowMode } from '@/components/dashboard/guests/guest-presenter';
+import type {
+	GuestSaveCallback,
+	ShareFlowMode,
+} from '@/components/dashboard/guests/guest-presenter';
 import { DEFAULT_COUNTRY_CODE } from '@/lib/phone/country-codes';
 import {
 	buildInvitationSharePayload,
@@ -19,19 +22,11 @@ import { resolveDefaultMessageKind } from '@/lib/rsvp/services/shared/message-ty
 
 type ShareStatus = 'idle' | 'saving' | 'sharing' | 'fallback';
 
-interface UseSendInvitationOptions {
+export interface UseSendInvitationOptions {
 	guest: DashboardGuestItem | null;
 	pendingGuests: DashboardGuestItem[];
 	inviteUrl: string;
-	onSave: (
-		guestId: string,
-		payload: {
-			fullName: string;
-			maxAllowedAttendees: number;
-			phone?: string | null;
-			countryCode?: string;
-		},
-	) => Promise<DashboardGuestItem>;
+	onSave: GuestSaveCallback;
 	onMarkShared: (item: DashboardGuestItem) => Promise<void>;
 	onReminderSent?: (guestId: string) => void;
 	onAdvanceFromGuest?: (currentGuestId: string) => void;
@@ -181,15 +176,15 @@ export function useSendInvitation({
 	);
 
 	const renderedMessage = useMemo(() => {
-		if (isMemoriesMode && guest && memoriesTemplate) {
-			return renderShareMessage(memoriesTemplate, {
-				guestName: editName || guest.fullName,
+		const render = (target: DashboardGuestItem, template: string) =>
+			renderShareMessage(template, {
+				guestName: editName || target.fullName,
 				eventTitle: eventTitle || '',
 				inviteUrl,
-				attendanceStatus: guest.attendanceStatus,
+				attendanceStatus: target.attendanceStatus,
 				...(shareDateContext || {}),
 			});
-		}
+		if (isMemoriesMode && guest && memoriesTemplate) return render(guest, memoriesTemplate);
 		if (!templates || !guest) return guest?.shareText || '';
 		const kind = isReminderMode
 			? 'reminder'
@@ -203,13 +198,7 @@ export function useSendInvitation({
 			kind === 'reminder'
 				? resolveReminderTemplate(template, guest.attendanceStatus)
 				: template;
-		return renderShareMessage(effectiveTemplate, {
-			guestName: editName || guest.fullName,
-			eventTitle: eventTitle || '',
-			inviteUrl,
-			attendanceStatus: guest.attendanceStatus,
-			...(shareDateContext || {}),
-		});
+		return render(guest, effectiveTemplate);
 	}, [
 		templates,
 		guest,
@@ -332,6 +321,7 @@ export function useSendInvitation({
 		handleValidateMessage,
 	]);
 
+	/** Copies the invitation link, opening it in a new tab when the clipboard is unavailable. */
 	const handleCopyOnly = useCallback(async () => {
 		const copied = await copyToClipboard(inviteUrl);
 		if (!copied) {
@@ -344,10 +334,7 @@ export function useSendInvitation({
 		setAdvancing(true);
 		setMarkError(null);
 		try {
-			const copied = await copyToClipboard(inviteUrl);
-			if (!copied) {
-				window.open(inviteUrl, '_blank', 'noopener,noreferrer');
-			}
+			await handleCopyOnly();
 			if (!isReminderMode) {
 				await onMarkShared(fallbackGuest);
 			} else {
@@ -364,7 +351,7 @@ export function useSendInvitation({
 	}, [
 		fallbackGuest,
 		advancing,
-		inviteUrl,
+		handleCopyOnly,
 		onMarkShared,
 		onReminderSent,
 		onAdvanceFromGuest,
