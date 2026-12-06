@@ -66,6 +66,26 @@ describe('deployment workflow contract', () => {
 			expect(step).toContain("PLAYWRIGHT_PREVIEW_DEBUG_ARTIFACTS: 'false'");
 		}
 	});
+
+	it('keeps the upload-only mode (solo_subir) from routing traffic or recording Preview evidence', () => {
+		const preview = readFileSync(resolve('.github/workflows/deploy.yml'), 'utf8');
+		expect(preview).toMatch(/solo_subir:\n\s+description:[\s\S]*?default: false/u);
+		const guarded = [
+			'Publish pending smoke status',
+			'Create GitHub deployment',
+			'Route traffic to the smoked version',
+			'Verify the stable host serves the release',
+			'Record success',
+		];
+		for (const name of guarded) {
+			const start = preview.indexOf(`- name: ${name}`);
+			expect(start).toBeGreaterThan(-1);
+			expect(preview.slice(start, start + 140)).toContain('if: ${{ !inputs.solo_subir }}');
+		}
+		const record = preview.slice(preview.indexOf('- name: Record failure'));
+		expect(record.slice(0, 160)).toContain('!inputs.solo_subir');
+		expect(preview.match(/versions deploy/gu)).toHaveLength(1);
+	});
 });
 
 describe('Repository CI on release commits', () => {

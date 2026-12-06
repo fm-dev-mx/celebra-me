@@ -5,6 +5,8 @@ name: Cloudflare Preview Deploy
 # host serves the commit, it verifies the published images and runs read-only browser checks.
 # Evidence: a GitHub Deployment (environment Preview, URL = the version URL) and the commit status
 # `Cloudflare - celebra-me preview smoke`, both read by `pnpm ops:release-status`.
+# A manual dispatch with `solo_subir=true` only uploads and smokes the branch's version and prints
+# its URL in the job summary; it records no smoke status or Deployment and never routes traffic.
 
 permissions:
     contents: read
@@ -16,11 +18,19 @@ on:
         branches:
             - develop
     workflow_dispatch:
+        inputs:
+            solo_subir:
+                description: >-
+                    Upload and smoke a version of the selected branch only, then publish its version
+                    URL in the job summary. Preview keeps serving develop.
+                type: boolean
+                default: false
 
 # Versions are immutable; deployments of the same Worker stay sequential and are never cancelled
-# mid-flight, so a smoked version is always the one routed.
+# mid-flight, so a smoked version is always the one routed. Upload-only runs use their own group per
+# ref: they never route traffic, so they must not queue behind or ahead of a develop deploy.
 concurrency:
-    group: cloudflare-preview-deploy
+    group: ${{ inputs.solo_subir && format('cloudflare-preview-upload-{0}', github.ref) || 'cloudflare-preview-deploy' }}
     cancel-in-progress: false
 
 env:
@@ -65,7 +75,10 @@ jobs:
                   SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PREVIEW_SUPABASE_SERVICE_ROLE_KEY }}
               run: pnpm auth:check-login-alias
 
+            # Upload-only runs (`solo_subir`) skip every step that records Preview evidence or routes
+            # traffic, so `pnpm ops:release-status --target preview` is unchanged by them.
             - name: Publish pending smoke status
+              if: ${{ !inputs.solo_subir }}
               run: |
                   gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
                       -f state=pending \
@@ -86,6 +99,7 @@ jobs:
 
             - name: Create GitHub deployment
               id: deployment
+              if: ${{ !inputs.solo_subir }}
               run: |
                   id=$(jq -n --arg ref "$GITHUB_SHA" '{
                       ref: $ref,
@@ -107,7 +121,7 @@ jobs:
               run: |
                   pnpm exec wrangler versions upload --env preview \
                       --tag "$GITHUB_SHA" \
-                      --message "develop ${GITHUB_SHA:0:9} (run $GITHUB_RUN_ID)" | tee .tmp-versions-upload.log
+                      --message "${GITHUB_REF_NAME} ${GITHUB_SHA:0:9} (run $GITHUB_RUN_ID)" | tee .tmp-versions-upload.log
                   version_id=$(grep -oE 'Worker Version ID: [0-9a-f-]+' .tmp-versions-upload.log | head -n1 | awk '{print $4}')
                   version_url=$(grep -oE 'https://[a-z0-9-]+\.celebra-me-com\.workers\.dev' .tmp-versions-upload.log | head -n1)
                   if [ -z "$version_id" ] || [ -z "$version_url" ]; then
@@ -127,7 +141,21 @@ jobs:
                       --sha "$GITHUB_SHA" \
                       --version-id "${{ steps.upload.outputs.version_id }}"
 
+            - name: Publish the rehearsal version URL
+              if: ${{ inputs.solo_subir }}
+              run: |
+                  {
+                      echo "### Rehearsal version (upload only)"
+                      echo
+                      echo "- Branch: \`$GITHUB_REF_NAME\` at \`$GITHUB_SHA\`"
+                      echo "- Version URL: ${{ steps.upload.outputs.version_url }}"
+                      echo "- Version id: \`${{ steps.upload.outputs.version_id }}\`"
+                      echo
+                      echo "The smoke passed. Preview was not routed and still serves develop."
+                  } >> "$GITHUB_STEP_SUMMARY"
+
             - name: Route traffic to the smoked version
+              if: ${{ !inputs.solo_subir }}
               run: |
                   pnpm exec wrangler versions deploy --env preview -y \
                       --message "develop ${GITHUB_SHA:0:9}" \
@@ -135,6 +163,7 @@ jobs:
                   pnpm exec wrangler triggers deploy --env preview
 
             - name: Verify the stable host serves the release
+              if: ${{ !inputs.solo_subir }}
               env:
                   CLOUDFLARE_ACCESS_CLIENT_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
                   CLOUDFLARE_ACCESS_CLIENT_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
@@ -159,6 +188,7 @@ jobs:
                   exit 1
 
             - name: Verify published invitation images
+              if: ${{ !inputs.solo_subir }}
               env:
                   MEDIA_VERIFY_REPORT: .tmp/media-verify/preview-media-verification.json
                   PLAYWRIGHT_ALLOW_PREVIEW_FIXTURE_PROVISIONING: 'false'
@@ -217,11 +247,13 @@ jobs:
                   retention-days: 7
 
             - name: Install Playwright Chromium
+              if: ${{ !inputs.solo_subir }}
               run: pnpm exec playwright install --with-deps chromium
 
             # Read-only browser checks on the stable host, after it serves this commit. Both keep
             # every mutation guard false and never provision or publish.
             - name: Probe public invitation content
+              if: ${{ !inputs.solo_subir }}
               env:
                   PLAYWRIGHT_BASE_URL: ${{ env.PREVIEW_WORKER_URL }}
                   PLAYWRIGHT_PREVIEW_SUPABASE_URL: ${{ secrets.PLAYWRIGHT_PREVIEW_SUPABASE_URL }}
@@ -235,6 +267,7 @@ jobs:
               run: pnpm test:e2e:preview:public
 
             - name: Check the authenticated dashboard
+              if: ${{ !inputs.solo_subir }}
               env:
                   PLAYWRIGHT_BASE_URL: ${{ env.PREVIEW_WORKER_URL }}
                   PLAYWRIGHT_PREVIEW_SUPABASE_URL: ${{ secrets.PLAYWRIGHT_PREVIEW_SUPABASE_URL }}
@@ -272,6 +305,7 @@ jobs:
                   pnpm test:e2e:preview
 
             - name: Record success
+              if: ${{ !inputs.solo_subir }}
               run: |
                   gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
                       -f state=success \
@@ -285,7 +319,7 @@ jobs:
                       -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
 
             - name: Record failure
-              if: failure() || cancelled()
+              if: ${{ (failure() || cancelled()) && !inputs.solo_subir }}
               run: |
                   if [ -n "${{ steps.deployment.outputs.id }}" ]; then
                       gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
