@@ -70,6 +70,31 @@ describe('GuestDoorAccessCard', () => {
 		expect(await find('Crear enlace')).toBeInTheDocument();
 	});
 
+	it('opens the paper list for the entrance with the host guests', async () => {
+		render(
+			<GuestDoorAccessCard
+				show
+				eventId="e1"
+				eventTitle="XV"
+				guests={[
+					{
+						inviteId: 'i1',
+						fullName: 'Ana López',
+						maxAllowedAttendees: 2,
+						attendanceStatus: 'pending',
+						attendeeCount: 0,
+					} as never,
+				]}
+			/>,
+		);
+		fireEvent.click(await find('Imprimir lista para la entrada'));
+		const dialog = screen.getByRole('dialog');
+		expect(dialog).toHaveTextContent('Lista para la entrada');
+		expect(within(dialog).getByRole('table')).toHaveTextContent('Ana López');
+		fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+	});
+
 	it('asks before replacing a live link, and cancelling keeps it', async () => {
 		api.get.mockResolvedValue(status(true));
 		api.post.mockResolvedValue(ok({ url: LINK }));
