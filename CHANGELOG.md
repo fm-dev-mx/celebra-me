@@ -10,6 +10,26 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-06
+
+Lets the host take back a recorded door entry, adds a printable guest list for the door and fixes
+the privacy line of Naomi's memories card. Includes one additive database migration
+(`20261206120000_guest_door_void_check_in`).
+
+### Added
+
+- Door: the host can remove a recorded entry from the dashboard, with undo (#1288), and print the
+  guest list for the door (#1287).
+- CI: upload-only mode for the Preview deploy (#1283).
+
+### Changed
+
+- Invitations: Naomi's memories card says only her family will see the photos (#1286).
+- Memories: typical guest use is 8 photos and 2 videos (#1280).
+- Tooling: database and provisioning scripts are split by responsibility (#1276, #1275).
+- Docs: rehearsal-before-merge rule and PR checkbox (#1284), consolidated agent report samples
+  (#1281) and the folio 3D turn preset contract (#1277).
+
 ## [0.84.0] - 2026-12-05
 
 Adds door check-in for event staff (pass QR codes, host door link, traffic-light scanner and manual
