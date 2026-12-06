@@ -293,7 +293,7 @@ $filter-notice-size: 1rem;
 	border-radius: var(--radius-md);
 	background: rgb(255 255 255);
 	color: rgb(28 22 18);
-	font-size: 0.9rem;
+	font-size: 0.9em;
 }
 
 .guest-door-print__header {
@@ -303,7 +303,7 @@ $filter-notice-size: 1rem;
 
 .guest-door-print__eyebrow {
 	margin: 0;
-	font-size: 0.7rem;
+	font-size: 0.78em;
 	font-weight: 700;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -312,7 +312,7 @@ $filter-notice-size: 1rem;
 .guest-door-print__title {
 	margin: 0;
 	font-family: var(--font-display);
-	font-size: 1.35rem;
+	font-size: 1.5em;
 }
 
 .guest-door-print__hint,
@@ -333,7 +333,7 @@ $filter-notice-size: 1rem;
 	}
 
 	th {
-		font-size: 0.75rem;
+		font-size: 0.85em;
 		font-weight: 700;
 	}
 
@@ -355,7 +355,7 @@ $filter-notice-size: 1rem;
 	width: 1rem;
 	height: 1rem;
 	border: 1.5px solid currentcolor;
-	border-radius: 2px;
+	border-radius: var(--radius-xs);
 }
 
 .guest-door-print__num {
