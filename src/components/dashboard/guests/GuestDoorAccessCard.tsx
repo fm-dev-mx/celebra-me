@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ModalShell from '@/components/dashboard/ModalShell';
 import { dashboardApi } from '@/lib/dashboard/api-client';
+import type { DashboardGuestItem } from '@/interfaces/dashboard/guest.interface';
+import { GuestDoorPrintAction } from '@/components/dashboard/guests/GuestDoorPrintList';
 
 interface GuestDoorAccessCardProps {
 	show: boolean;
 	eventId: string | null | undefined;
 	eventTitle?: string;
+	/** The host's guest list, for the paper backup the door asks for when it has no signal. */
+	guests?: readonly DashboardGuestItem[];
 }
 
 interface DoorAccessStatus {
@@ -45,7 +49,12 @@ function unwrap<T>(data: unknown): T {
  * Door check-in link for the host: whoever opens it on their phone scans the guests' pass QR at
  * the entrance. Creating a new link turns the previous one off.
  */
-const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId, eventTitle }) => {
+const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({
+	show,
+	eventId,
+	eventTitle,
+	guests,
+}) => {
 	const [status, setStatus] = useState<DoorAccessStatus | null>(null);
 	const [link, setLink] = useState('');
 	const [qr, setQr] = useState<LinkQr | null>(null);
@@ -182,6 +191,7 @@ const GuestDoorAccessCard: React.FC<GuestDoorAccessCardProps> = ({ show, eventId
 						Desactivar
 					</button>
 				)}
+				<GuestDoorPrintAction guests={guests} eventTitle={eventTitle} />
 			</div>
 			{confirming && (
 				<ModalShell

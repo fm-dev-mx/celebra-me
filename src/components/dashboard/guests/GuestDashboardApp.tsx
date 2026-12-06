@@ -438,6 +438,7 @@ const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId })
 					show={showOverview}
 					eventId={eventId}
 					eventTitle={currentEventTitle}
+					guests={items}
 				/>
 
 				<GuestFilters

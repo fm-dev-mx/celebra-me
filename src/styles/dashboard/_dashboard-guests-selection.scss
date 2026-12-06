@@ -285,6 +285,108 @@ $filter-notice-size: 1rem;
 	}
 }
 
+/* --- Paper list for the entrance: light colors on every theme so it prints legibly --- */
+.guest-door-print {
+	display: grid;
+	gap: 0.75rem;
+	padding: 1rem;
+	border-radius: var(--radius-md);
+	background: rgb(255 255 255);
+	color: rgb(28 22 18);
+	font-size: 0.9rem;
+}
+
+.guest-door-print__header {
+	display: grid;
+	gap: 0.2rem;
+}
+
+.guest-door-print__eyebrow {
+	margin: 0;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.guest-door-print__title {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 1.35rem;
+}
+
+.guest-door-print__hint,
+.guest-door-print__empty {
+	margin: 0;
+}
+
+.guest-door-print__table {
+	width: 100%;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: 0.4rem 0.5rem;
+		border-bottom: 1px solid rgb(0 0 0 / 18%);
+		text-align: left;
+		vertical-align: middle;
+	}
+
+	th {
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	tr {
+		break-inside: avoid;
+	}
+
+	thead {
+		display: table-header-group;
+	}
+}
+
+.guest-door-print__check-col {
+	width: 2rem;
+}
+
+.guest-door-print__box {
+	display: block;
+	width: 1rem;
+	height: 1rem;
+	border: 1.5px solid currentcolor;
+	border-radius: 2px;
+}
+
+.guest-door-print__num {
+	font-variant-numeric: tabular-nums;
+}
+
+.guest-door-print__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-weight: 700;
+}
+
+/* Only the printer sees the copy that hangs from <body>; it flows across pages. */
+.guest-door-print--paper {
+	display: none;
+}
+
+@media print {
+	body:has(> .guest-door-print--paper) > :not(.guest-door-print--paper) {
+		display: none;
+	}
+
+	.guest-door-print--paper {
+		display: grid;
+		padding: 0;
+		border-radius: 0;
+	}
+}
+
 /* --- Batch confirmation: a bottom sheet on phones --- */
 .guest-batch-confirm {
 	@include mixins.respond-below(sm) {
