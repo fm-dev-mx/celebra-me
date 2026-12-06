@@ -9,8 +9,8 @@ import {
 	validateGuestRow,
 	normalizeImportPhone,
 	looksLikeDataValue,
-	KNOWN_IMPORT_HEADERS,
-	IGNORED_EXPORT_HEADERS,
+	lookupImportHeader,
+	isIgnoredExportHeader,
 	IMPORT_FATAL_ERROR,
 	computeDisplayCategories,
 } from '@/components/dashboard/guests/ImportMagic.utils';
@@ -43,12 +43,11 @@ export function splitLine(line: string): string[] {
 
 export function detectHeaders(firstLine: string): Map<string, keyof ParsedGuest> | null {
 	const parts = splitLine(firstLine);
-	const headerColumns = parts.map((p) => p.trim().toLowerCase());
-	const knownHeaderCount = headerColumns.filter((col) => KNOWN_IMPORT_HEADERS[col]).length;
+	const knownHeaderCount = parts.filter((col) => lookupImportHeader(col)).length;
 	if (knownHeaderCount < 2) return null;
 	const mapping = new Map<string, keyof ParsedGuest>();
-	for (let i = 0; i < headerColumns.length; i++) {
-		const target = KNOWN_IMPORT_HEADERS[headerColumns[i]];
+	for (let i = 0; i < parts.length; i++) {
+		const target = lookupImportHeader(parts[i]);
 		if (target) mapping.set(String(i), target);
 	}
 	return mapping;
@@ -59,9 +58,7 @@ function pluralS(count: number): string {
 }
 
 export function isHeaderRow(parts: string[]): boolean {
-	const lowerParts = parts.map((p) => p.trim().toLowerCase());
-	if (lowerParts.some((p) => KNOWN_IMPORT_HEADERS[p] || IGNORED_EXPORT_HEADERS.has(p)))
-		return true;
+	if (parts.some((p) => lookupImportHeader(p) || isIgnoredExportHeader(p))) return true;
 	if (parts.every((p) => !looksLikeDataValue(p))) return true;
 	return false;
 }
@@ -208,8 +205,7 @@ function parseImportContent(
 
 	if (parsed.headers || isHeaderRow(firstParts)) {
 		const assignments: ColumnAssignment[] = firstParts.map((col, i) => {
-			const lower = col.trim().toLowerCase();
-			const known = KNOWN_IMPORT_HEADERS[lower];
+			const known = lookupImportHeader(col);
 			return {
 				sourceIndex: i,
 				sourceName: col,
@@ -504,11 +500,11 @@ const ImportMagic: React.FC<ImportMagicProps> = ({
 					CSV.
 				</p>
 				<p className="dashboard-modal__description">
-					Columnas esperadas: <strong>nombre</strong>, <strong>teléfono</strong>,{' '}
-					<strong>clave_pais</strong> (ej. +52), <strong>correo</strong>.
+					Columnas: <strong>Nombre</strong>, <strong>Teléfono</strong>,{' '}
+					<strong>Personas</strong> y <strong>Niños</strong>, con esos títulos en la
+					primera fila.
 					<br />
-					Si el teléfono no empieza con +, la columna <strong>clave_pais</strong> es
-					obligatoria.
+					Teléfono de 10 dígitos. Si no es de México, escríbalo con + y la clave del país.
 				</p>
 
 				<div className="import-magic__section">
@@ -519,7 +515,9 @@ const ImportMagic: React.FC<ImportMagicProps> = ({
 							setText(e.target.value);
 							parseContent(e.target.value);
 						}}
-						placeholder="Ejemplo: Juan Pérez	+52	6691234567"
+						placeholder={
+							'Ejemplo:\nNombre\tTeléfono\tPersonas\tNiños\nJuan Pérez\t6691234567\t2\t0'
+						}
 						rows={sourceCollapsed ? 2 : 4}
 						className={`import-magic__textarea ${sourceCollapsed ? 'import-magic__textarea--collapsed' : ''}`}
 					/>
