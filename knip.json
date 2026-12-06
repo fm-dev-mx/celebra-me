@@ -10,6 +10,7 @@
         "scripts/db/publication-application-flow.ts",
         "scripts/db/publication-concurrency-test.ts",
         "scripts/db/publication-stale-baseline-test.ts",
+        "scripts/db/door-check-in-concurrency-test.ts",
         "scripts/db/memories-concurrency-test.ts",
         "scripts/db/system-concurrency-test.ts",
         "scripts/db/order-draft-concurrency-test.ts",

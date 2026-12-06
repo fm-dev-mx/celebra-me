@@ -302,10 +302,12 @@ Behavior: [`payment-access-and-preview.md`](../invitations/payment-access-and-pr
   Production-only cron `*/15 * * * *` (`platform_usage` in `src/lib/server/scheduled-jobs.ts`, which
   also sweeps the Meta CAPI conversion outbox and purges expired conversion rows).
 - **Auth, door check-in & commercial ledgers**: `trusted_devices` stores revocable AAL2 trusted
-  devices (`src/lib/server/`); `guest_check_ins` records event-door reception check-ins; commercial
-  attribution and sales tables (`sales_order_payments`, `sales_order_corrections`, `lead_ad_codes`,
-  `invitation_data_requests`, `visitor_consent_withdrawals`, `commercial_demo_followups`,
-  `commercial_record_classifications`, `meta_conversion_recoveries`) are documented in
+  devices (`src/lib/server/`); `guest_check_ins` records event-door reception check-ins (an entry is
+  voided, never deleted: `voided_at` is set by `door_void_check_in`, which rebuilds the pass
+  counters from the entries left under the guest row lock); commercial attribution and sales tables
+  (`sales_order_payments`, `sales_order_corrections`, `lead_ad_codes`, `invitation_data_requests`,
+  `visitor_consent_withdrawals`, `commercial_demo_followups`, `commercial_record_classifications`,
+  `meta_conversion_recoveries`) are documented in
   [`commercial-attribution.md`](../tracking/commercial-attribution.md).
 
 ### Archive / Restore

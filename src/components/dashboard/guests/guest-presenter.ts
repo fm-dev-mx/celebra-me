@@ -549,6 +549,17 @@ function formatDaysAgo(iso: string | null | undefined, now: Date): string | null
 	return `hace ${days} días`;
 }
 
+/** «Entraron 2 de 4»: who the door already let in on this pass. */
+export function formatCheckInLabel(checkedIn: number, maxAllowed: number): string {
+	return `Entraron ${checkedIn} de ${maxAllowed}`;
+}
+
+/** The door chip of a guest row, or null while nobody of the pass came in. */
+export function getGuestCheckInLabel(item: DashboardGuestItem): string | null {
+	const checkedIn = item.checkedInCount ?? 0;
+	return checkedIn > 0 ? formatCheckInLabel(checkedIn, item.maxAllowedAttendees) : null;
+}
+
 /** Second line of a compact guest row, phrased in passes and people for the current stage. */
 export function getGuestListSubtitle(item: DashboardGuestItem, now: Date = new Date()): string {
 	const stage = getGuestStage(item);

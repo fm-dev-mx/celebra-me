@@ -92,7 +92,8 @@ Usage:
   tsx scripts/db/disposable-test-env.ts run-concurrency-test  Prove same-key publication contention publishes once
   tsx scripts/db/disposable-test-env.ts run-system-concurrency-test  Exercise Editor/managed/publication/asset contention
   tsx scripts/db/disposable-test-env.ts run-memories-concurrency-test  Exercise event memories transaction races
-  tsx scripts/db/disposable-test-env.ts run-memories-db-contracts  Reset disposable DB, run every pgTAP file and the memories races
+  tsx scripts/db/disposable-test-env.ts run-door-concurrency-test  Race door check-in voids against scans
+  tsx scripts/db/disposable-test-env.ts run-memories-db-contracts  Reset disposable DB, run every pgTAP file, the memories and door races
   tsx scripts/db/disposable-test-env.ts run-stale-baseline-test  Exercise public and contact-only baselines
   tsx scripts/db/disposable-test-env.ts stop        Stop the disposable container
   tsx scripts/db/disposable-test-env.ts cleanup     Full cleanup (stop + remove container)
@@ -833,6 +834,23 @@ function cmdRunPhase3ConcurrencyTest(): void {
 	}
 }
 
+function cmdRunDoorConcurrencyTest(): void {
+	console.info('=== Disposable Test Environment: Door Check-in Void Races ===\n');
+	const result = runCommand('pnpm', [
+		'exec',
+		'tsx',
+		'scripts/db/door-check-in-concurrency-test.ts',
+	]);
+	console.info(result.stdout || '');
+	if (result.status !== 0) {
+		const cleanStderr = redactCredentials(result.stderr);
+		const cleanStdout = redactCredentials(result.stdout);
+		fail(
+			`Door check-in concurrency failure: ${cleanStderr || cleanStdout || `exit code ${result.status}`}`,
+		);
+	}
+}
+
 function cmdRunMemoriesConcurrencyTest(): void {
 	console.info('=== Disposable Test Environment: Event Memories Concurrency ===\n');
 	const result = runCommand('pnpm', ['exec', 'tsx', 'scripts/db/memories-concurrency-test.ts']);
@@ -848,7 +866,7 @@ function cmdRunMemoriesConcurrencyTest(): void {
 
 /**
  * Reset the disposable database once, run every pgTAP file (CI has no other pgTAP step), then
- * the event memories transaction races.
+ * the event memories transaction races and the door check-in void races.
  */
 function cmdRunMemoriesDbContracts(): void {
 	console.info('=== Disposable Test Environment: pgTAP and Event Memories DB Contracts ===\n');
@@ -857,6 +875,7 @@ function cmdRunMemoriesDbContracts(): void {
 	);
 	cmdRunTests();
 	cmdRunMemoriesConcurrencyTest();
+	cmdRunDoorConcurrencyTest();
 }
 
 function cmdRunStaleBaselineTest(): void {
@@ -938,6 +957,9 @@ async function main(): Promise<void> {
 			break;
 		case 'run-memories-concurrency-test':
 			cmdRunMemoriesConcurrencyTest();
+			break;
+		case 'run-door-concurrency-test':
+			cmdRunDoorConcurrencyTest();
 			break;
 		case 'run-memories-db-contracts':
 			cmdRunMemoriesDbContracts();

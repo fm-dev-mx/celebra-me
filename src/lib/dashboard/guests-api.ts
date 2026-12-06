@@ -6,6 +6,7 @@ import type {
 	DashboardRsvpWindow,
 } from '@/interfaces/dashboard/guest.interface';
 import type { DashboardEventListResponse } from '@/interfaces/dashboard/admin.interface';
+import type { DoorCheckInEntry, DoorVoidResult } from '@/lib/door/door.types';
 import type {
 	GuestsListResponse,
 	BulkImportDTO,
@@ -161,6 +162,29 @@ class GuestsApi {
 			`/api/dashboard/guests/${encodeURIComponent(guestId)}/record-memories-reminder`,
 		);
 		return this.handleResponse(result, 'guests.recordMemoriesReminderSent').item;
+	}
+
+	/** The door entries of a guest, newest first, voided ones included. */
+	async listCheckIns(guestId: string): Promise<{
+		entries: DoorCheckInEntry[];
+		checkedInCount: number;
+		maxAllowedAttendees: number;
+	}> {
+		const result = await dashboardApi.get<{
+			entries: DoorCheckInEntry[];
+			checkedInCount: number;
+			maxAllowedAttendees: number;
+		}>(`/api/dashboard/guests/${encodeURIComponent(guestId)}/check-ins`);
+		return this.handleResponse(result, 'guests.listCheckIns');
+	}
+
+	/** Voids one door entry; the pass gets those places back. */
+	async voidCheckIn(guestId: string, checkInId: string): Promise<DoorVoidResult> {
+		const result = await dashboardApi.post<DoorVoidResult>(
+			`/api/dashboard/guests/${encodeURIComponent(guestId)}/check-ins`,
+			{ checkInId },
+		);
+		return this.handleResponse(result, 'guests.voidCheckIn');
 	}
 
 	async toggleBrandingRemoval(

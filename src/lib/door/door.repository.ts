@@ -1,5 +1,5 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import type { DoorCheckInRpcResult } from '@/lib/door/door.types';
+import type { DoorCheckInRpcResult, DoorVoidRpcResult } from '@/lib/door/door.types';
 
 const PAGE_SIZE = 1000;
 
@@ -117,4 +117,48 @@ export async function doorCheckInRpc(
 		useServiceRole: true,
 		body: { p_event_id: eventId, p_invite_id: inviteId, p_people: people },
 	});
+}
+
+export async function doorVoidCheckInRpc(
+	eventId: string,
+	checkInId: string,
+): Promise<DoorVoidRpcResult> {
+	return await supabaseRestRequest<DoorVoidRpcResult>({
+		pathWithQuery: 'rpc/door_void_check_in',
+		method: 'POST',
+		useServiceRole: true,
+		body: { p_event_id: eventId, p_check_in_id: checkInId },
+	});
+}
+
+export interface DoorCheckInRow {
+	id: string;
+	guest_invitation_id: string;
+	people: number;
+	created_at: string;
+	voided_at: string | null;
+}
+
+const CHECK_IN_COLUMNS = 'id,guest_invitation_id,people,created_at,voided_at';
+
+/** Entries of one pass, newest first. A pass holds at most 20 people, so it never pages. */
+export async function listGuestCheckInRows(
+	eventId: string,
+	guestInvitationId: string,
+): Promise<DoorCheckInRow[]> {
+	return await supabaseRestRequest<DoorCheckInRow[]>({
+		pathWithQuery: `guest_check_ins?select=${CHECK_IN_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&guest_invitation_id=eq.${encodeURIComponent(guestInvitationId)}&order=created_at.desc,id.desc&limit=200`,
+		useServiceRole: true,
+	});
+}
+
+export async function findCheckInRow(
+	eventId: string,
+	checkInId: string,
+): Promise<DoorCheckInRow | null> {
+	const rows = await supabaseRestRequest<DoorCheckInRow[]>({
+		pathWithQuery: `guest_check_ins?select=${CHECK_IN_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&id=eq.${encodeURIComponent(checkInId)}&limit=1`,
+		useServiceRole: true,
+	});
+	return rows[0] ?? null;
 }
