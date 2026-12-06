@@ -18,14 +18,15 @@ the privacy line of Naomi's memories card. Includes one additive database migrat
 
 ### Added
 
-- Door: the host can remove a recorded entry from the dashboard, with undo (#1288), and print the
-  guest list for the door (#1287).
+- Door: the host can remove a recorded entry from the dashboard and door staff can undo their last
+  entry (#1288); the host can print the guest list for the door (#1287).
 - CI: upload-only mode for the Preview deploy (#1283).
 
 ### Changed
 
 - Invitations: Naomi's memories card says only her family will see the photos (#1286).
-- Memories: typical guest use is 8 photos and 2 videos (#1280).
+- Memories: the capacity planning notice assumes 8 photos and 2 videos per typical guest; enforced
+  limits are unchanged (#1280).
 - Tooling: database and provisioning scripts are split by responsibility (#1276, #1275).
 - Docs: rehearsal-before-merge rule and PR checkbox (#1284), consolidated agent report samples
   (#1281) and the folio 3D turn preset contract (#1277).
