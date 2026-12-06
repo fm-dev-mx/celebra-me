@@ -36,12 +36,13 @@ implementing these skills is never a live-release invocation.
   next one does not open until the previous one is verified read-only. The gates, in order: merge to
   `main`, upload (`deploy-production.yml` `step=upload`), GitHub approval (environment
   `Cloudflare Production`), Worker activation, domain smoke (`step=domain-smoke`), backup
-  (`pnpm db:prod:backup`, only with migrations) and `pnpm prod:apply -- --schema --slugs <chosen>
-  --apply` (never `--all-ready`; with no slugs, `pnpm prod:apply -- --schema --apply`). Hand the
-  owner each gate's exact command with its verification and rollback, one at a time. Do not hand
-  over `pnpm prod:window` as a single step: it chains several gates with no pause to verify. The
-  script (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery path.
-  Before activating, the Worker version comes only from a successful `step=upload` run of
+  (`pnpm db:prod:backup`, only with migrations) and
+  `pnpm prod:apply -- --schema --slugs <chosen> --apply` (never `--all-ready`; with no slugs,
+  `pnpm prod:apply -- --schema --apply`). Hand the owner each gate's exact command with its
+  verification and rollback, one at a time. Do not hand over `pnpm prod:window` as a single step: it
+  chains several gates with no pause to verify. The script
+  (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery path. Before
+  activating, the Worker version comes only from a successful `step=upload` run of
   `deploy-production.yml` on `main` for the release SHA. This is the single place the window is
   defined; other docs and skills point here instead of listing the steps.
 - `Post-deploy Smoke` validates the correlated deployment, SHA, approved host and critical HTTP
@@ -132,6 +133,28 @@ implementing these skills is never a live-release invocation.
    and `PLAYWRIGHT_APPROVED_PREVIEW_DEPLOYMENT_HOST`. `scripts/playwright/preview-environment.ts`
    owns the host, project and bypass prerequisites. Never run provisioning or publication suites to
    make smoke pass.
+
+### Rehearsal URL for a PR (upload only)
+
+To rehearse a PR before merging it, without moving Preview, dispatch the Preview Deploy workflow on
+the PR branch with `solo_subir=true`:
+
+```bash
+gh workflow run deploy.yml --ref <pr-branch> -f solo_subir=true
+```
+
+- The run uploads a Worker version of the branch (`wrangler versions upload --env preview`), smokes
+  that version and prints its version URL in the job summary. It never runs `versions deploy` or
+  `triggers deploy`, so the stable Preview host keeps serving the last `develop` SHA.
+- It skips the pending/success smoke statuses, the GitHub Deployment record and the stable-host
+  checks. Release evidence is keyed by SHA, so `pnpm ops:release-status --target preview` for the
+  `develop` SHA is unchanged. The job's `Preview` environment still records a deployment for the
+  branch SHA only; it is never the live Preview.
+- The requester dispatches it; the reviewing agent opens the version URL behind Cloudflare Access.
+  Uploads use their own concurrency group per ref and never cancel or queue a `develop` deploy.
+- Limit: a PR that carries a migration is not rehearsed until its migration is in `develop` (T1775
+  rule). The Preview database is shared, so the uploaded version would run against a schema that
+  does not match it.
 
 ## Production promotion
 
