@@ -295,7 +295,7 @@ const content: CanonicalEventContentInput = {
 					publicSlug: 'naomi-huerta',
 					title: 'Comparta conmigo los recuerdos de mi noche',
 					description:
-						'Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo mi familia y usted podrán verlos.',
+						'Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo mi familia y yo podremos verlos.',
 					actionLabel: 'Subir fotos y videos',
 				},
 			}
