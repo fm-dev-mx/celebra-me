@@ -9,6 +9,7 @@ import type { ShareMessageDateContext } from '@/lib/rsvp/services/shared/share-m
 import {
 	GUEST_TABLE_COL_COUNT,
 	getCompactGroupChips,
+	getGuestCheckInLabel,
 	getGuestMessageCount,
 	getGuestPeopleLabel,
 	getGuestMessageFallbackTimestamp,
@@ -106,6 +107,7 @@ const GuestTableRow: React.FC<GuestTableRowProps> = ({
 
 	const { chips: compactChips, overflow: compactOverflow } = getCompactGroupChips(item, 1);
 	const hasCompactChips = compactChips.length > 0;
+	const checkInLabel = getGuestCheckInLabel(item);
 	const hasMessages = getGuestMessageCount(item.guestComment) > 0;
 	const people = getGuestPeopleLabel(item);
 	const stageNote = STAGE_NOTE[getGuestStage(item)];
@@ -158,6 +160,9 @@ const GuestTableRow: React.FC<GuestTableRowProps> = ({
 							</button>
 							{item.isTest && (
 								<span className="guest-tag guest-tag--test">Prueba</span>
+							)}
+							{checkInLabel && (
+								<span className="guest-tag guest-tag--door">{checkInLabel}</span>
 							)}
 							<span className="guest-info__chips">
 								{hasCompactChips &&

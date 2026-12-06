@@ -2,12 +2,14 @@ import { POST as checkIn } from '@/pages/api/puerta/check-in';
 import { GET as getGuest } from '@/pages/api/puerta/guest';
 import { GET as getGuests } from '@/pages/api/puerta/guests';
 import { GET as getStats } from '@/pages/api/puerta/stats';
+import { POST as undo } from '@/pages/api/puerta/undo';
 import { requireDoorRateLimit, requireDoorSession } from '@/lib/door/door-session';
 import {
 	checkInGuest,
 	getDoorStats,
 	listDoorGuests,
 	lookupDoorGuest,
+	undoDoorCheckIn,
 } from '@/lib/door/door.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { createMockRequest } from '../helpers/api-mocks';
@@ -22,6 +24,7 @@ jest.mock('@/lib/door/door.service', () => ({
 	getDoorStats: jest.fn(),
 	listDoorGuests: jest.fn(),
 	lookupDoorGuest: jest.fn(),
+	undoDoorCheckIn: jest.fn(),
 }));
 
 const session = jest.mocked(requireDoorSession);
@@ -44,10 +47,17 @@ const ROUTES: [string, () => Promise<Response>][] = [
 	['guest', () => call(getGuest, undefined, `/guest?inviteId=${INVITE}`)],
 	['guests', () => call(getGuests)],
 	['stats', () => call(getStats)],
+	['undo', () => call(undo, { checkInId: INVITE })],
 ];
 
 function expectNoDataRead() {
-	for (const read of [checkInGuest, getDoorStats, listDoorGuests, lookupDoorGuest]) {
+	for (const read of [
+		checkInGuest,
+		getDoorStats,
+		listDoorGuests,
+		lookupDoorGuest,
+		undoDoorCheckIn,
+	]) {
 		expect(read).not.toHaveBeenCalled();
 	}
 }
@@ -112,6 +122,31 @@ describe('/api/puerta/check-in', () => {
 		const response = await call(checkIn, { inviteId: INVITE, people: 1 });
 		expect(response.status).toBe(500);
 		expect(await response.text()).not.toContain('secret detail');
+	});
+});
+
+describe('/api/puerta/undo', () => {
+	it('voids on the door event and keeps the answer private', async () => {
+		jest.mocked(undoDoorCheckIn).mockResolvedValue({ status: 'ok' } as never);
+		const response = await call(undo, { checkInId: ` ${INVITE} ` });
+		expect(response.status).toBe(200);
+		expect(response.headers.get('Cache-Control')).toContain('private');
+		expect(undoDoorCheckIn).toHaveBeenCalledWith('e1', INVITE);
+	});
+
+	it('answers 404 for an entry of another event', async () => {
+		jest.mocked(undoDoorCheckIn).mockResolvedValue({ status: 'not_found' });
+		expect((await call(undo, { checkInId: INVITE })).status).toBe(404);
+	});
+
+	it('answers 409 once the undo window is over', async () => {
+		jest.mocked(undoDoorCheckIn).mockRejectedValue(new ApiError(409, 'conflict', 'Tarde.'));
+		expect((await call(undo, { checkInId: INVITE })).status).toBe(409);
+	});
+
+	it('answers 400 without an entry id', async () => {
+		expect((await call(undo, {})).status).toBe(400);
+		expect(undoDoorCheckIn).not.toHaveBeenCalled();
 	});
 });
 

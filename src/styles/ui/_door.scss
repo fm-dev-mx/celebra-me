@@ -469,6 +469,43 @@ $door-dark: rgb(17 17 17);
 	color: $door-dark;
 }
 
+// «Deshacer»: the last entry of this phone, for 2 minutes, on home and on the green screen.
+.door-undo {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin: 0.75rem 0;
+	padding: 0.5rem 0.5rem 0.5rem 1rem;
+	border-radius: 1rem;
+	background: $door-panel;
+	color: $door-ink;
+}
+
+.door-undo__text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+.door-undo__button {
+	flex: none;
+	min-height: 2.75rem;
+	padding: 0 1.25rem;
+	border: 0;
+	border-radius: 0.75rem;
+	background: $door-ink;
+	color: $door-dark;
+	font-weight: 700;
+	cursor: pointer;
+
+	&:disabled {
+		opacity: 60%;
+		cursor: default;
+	}
+}
+
 // Opened on a computer: a QR of the door link to move it to the phone. Hidden on touch phones.
 .door-handoff {
 	display: none;

@@ -2,6 +2,7 @@ import React from 'react';
 import ModalShell from '@/components/dashboard/ModalShell';
 import GuestDetailActions from '@/components/dashboard/guests/GuestDetailActions';
 import GuestDetailMore from '@/components/dashboard/guests/GuestDetailMore';
+import GuestDoorEntries from '@/components/dashboard/guests/GuestDoorEntries';
 import GuestLastMessage from '@/components/dashboard/guests/GuestLastMessage';
 import GuestPrimaryAction from '@/components/dashboard/guests/GuestPrimaryAction';
 import GuestStatusCard from '@/components/dashboard/guests/GuestStatusCard';
@@ -34,6 +35,8 @@ interface GuestDetailSheetProps {
 	isBrandingRemovalEligible?: boolean;
 	onToggleBrandingRemoval?: (guestId: string, hideCelebraMeBranding: boolean) => void;
 	onSaveGuest?: GuestSaveCallback;
+	/** After a door entry is voided: the pass's new count. */
+	onCheckInsChanged?: (guestId: string, checkedInCount: number) => void;
 }
 
 /**
@@ -60,6 +63,7 @@ const GuestDetailSheet: React.FC<GuestDetailSheetProps> = ({
 	isBrandingRemovalEligible,
 	onToggleBrandingRemoval,
 	onSaveGuest,
+	onCheckInsChanged,
 }) => {
 	const hasNextStep =
 		getGuestPrimaryAction(item, reminderMode, isReminderEligible).action !== 'copy-link';
@@ -120,6 +124,10 @@ const GuestDetailSheet: React.FC<GuestDetailSheetProps> = ({
 							onSaveGuest={onSaveGuest}
 						/>
 					</div>
+				)}
+
+				{onCheckInsChanged && (
+					<GuestDoorEntries item={item} onCheckInsChanged={onCheckInsChanged} />
 				)}
 
 				<GuestDetailMore item={item} onUpdateGroups={onUpdateGroups} />

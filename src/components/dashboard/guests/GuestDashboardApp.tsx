@@ -164,6 +164,15 @@ const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId })
 		[setItems],
 	);
 
+	const handleCheckInsChanged = useCallback(
+		(guestId: string, checkedInCount: number) => {
+			setItems((prev) =>
+				prev.map((item) => (item.guestId === guestId ? { ...item, checkedInCount } : item)),
+			);
+		},
+		[setItems],
+	);
+
 	const memories = useGuestMemoriesReminder({
 		items,
 		memoriesReminder,
@@ -526,6 +535,7 @@ const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId })
 						isBrandingRemovalEligible={isBrandingRemovalEligible}
 						onToggleBrandingRemoval={handleToggleBrandingRemoval}
 						onSaveGuest={handleSaveInvitation}
+						onCheckInsChanged={handleCheckInsChanged}
 					/>
 				)}
 

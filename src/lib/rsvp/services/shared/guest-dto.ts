@@ -87,5 +87,6 @@ export function toGuestDto(
 		lastOpenedAt: guest.lastOpenedAt ?? null,
 		lastPreviewedAt: guest.lastPreviewedAt ?? null,
 		maxProgressMilestone: guest.maxProgressMilestone ?? 0,
+		checkedInCount: guest.checkedInCount ?? 0,
 	};
 }

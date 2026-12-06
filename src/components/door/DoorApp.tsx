@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import jsQR from 'jsqr';
 import {
 	DOOR_MAX_PEOPLE_PER_ENTRY,
@@ -14,6 +14,7 @@ import {
 	passState,
 	remainingPlaces,
 } from '@/components/door/door-client';
+import { useDoorUndo } from '@/components/door/use-door-undo';
 
 interface DoorStats {
 	expectedPeople: number;
@@ -205,11 +206,13 @@ function OutcomeScreen({
 	onNext,
 	onReopen,
 	backLabel,
+	extra,
 }: {
 	outcome: Outcome;
 	onNext: () => void;
 	onReopen: (inviteId: string) => void;
 	backLabel: string;
+	extra?: ReactNode;
 }) {
 	const { places } = outcome;
 	return (
@@ -226,6 +229,7 @@ function OutcomeScreen({
 				</p>
 			)}
 			{outcome.note && <p className="door-outcome__note">{outcome.note}</p>}
+			{extra}
 			{outcome.reopenInviteId && (
 				<button
 					type="button"
@@ -462,6 +466,19 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		setView('outcome');
 	}, []);
 
+	const { remember, undoBusy, undoBar } = useDoorUndo({
+		post: getJson,
+		show,
+		onExpiredLink: () => show(EXPIRED_LINK),
+		onGuestUpdate: (inviteId, changes) =>
+			setGuests(
+				(list) =>
+					list?.map((item) =>
+						item.inviteId === inviteId ? { ...item, ...changes } : item,
+					) ?? list,
+			),
+	});
+
 	const desk = device === 'desk';
 
 	const goHome = useCallback(() => {
@@ -665,10 +682,10 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	}, [initialInviteId, loadStats, openGuest]);
 
 	useEffect(() => {
-		if (view !== 'outcome' || outcome?.tone !== 'go') return;
+		if (view !== 'outcome' || outcome?.tone !== 'go' || undoBusy) return;
 		const handle = window.setTimeout(goHome, AUTO_NEXT_MS);
 		return () => window.clearTimeout(handle);
-	}, [view, outcome, goHome]);
+	}, [view, outcome, goHome, undoBusy]);
 
 	// The list is read again each time it comes up, so it shows who came in at any door phone.
 	useEffect(() => {
@@ -713,6 +730,12 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				list?.map((item) => (item.inviteId === updated.inviteId ? updated : item)) ?? list,
 		);
 		if (result.status === 'ok') {
+			const checkInId = (result as { checkInId?: string | null }).checkInId;
+			remember(
+				checkInId
+					? { checkInId, inviteId: updated.inviteId, fullName: updated.fullName, people }
+					: null,
+			);
 			const left = remainingPlaces(updated);
 			return show({
 				tone: 'go',
@@ -761,6 +784,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					onNext={goHome}
 					onReopen={(inviteId) => void openGuest(inviteId)}
 					backLabel={mode === 'list' ? 'Volver a la lista' : 'Volver a la cámara'}
+					extra={outcome.tone === 'go' ? undoBar : null}
 				/>
 			</div>
 		);
@@ -786,6 +810,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		return (
 			<div className="door-app">
 				{topBar}
+				{undoBar}
 				<ModeSwitch mode="list" onMode={chooseMode} />
 				<GuestList
 					desk={desk}
@@ -805,6 +830,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	return (
 		<div className="door-app">
 			{topBar}
+			{undoBar}
 			{device !== 'unknown' && view === 'scan' && (
 				<ModeSwitch mode="scan" onMode={chooseMode} />
 			)}

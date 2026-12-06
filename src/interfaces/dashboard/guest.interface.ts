@@ -50,6 +50,8 @@ export interface DashboardGuestItem {
 	lastOpenedAt?: string | null;
 	lastPreviewedAt?: string | null;
 	maxProgressMilestone?: number;
+	/** People the door let in on this pass (voided entries excluded). */
+	checkedInCount?: number;
 }
 
 /** Host funnel from get_event_engagement_summary; guests only, test guests excluded. */
