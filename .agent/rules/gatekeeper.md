@@ -228,6 +228,31 @@ does not require screenshots. Load the full visual matrix and privacy/batch safe
 procedures §5.3–5.4 before browser/screenshot work. Required brief and domain viewport coverage
 remains unchanged.
 
+### 5.5 Rehearsal before merge («Ensayo antes de unir»)
+
+Every PR that changes a guest-facing screen is rehearsed before merge. The level follows the risk of
+the diff, so a real phone is requested only where a desktop browser cannot show the failure.
+
+- **Real phone** — the diff uses `getUserMedia`, `BarcodeDetector`, wake lock, `navigator.onLine`,
+  network retries, `storage` events or `BroadcastChannel`, or touches `src/components/door/` or
+  `src/components/memories/`. The owner checks it on a real phone against the rehearsal URL and
+  records the result on the PR.
+- **Captures** — the diff touches any other guest screen, or is a runtime refactor with no visible
+  change. The author attaches captures of the rehearsal URL at 390 px and 1280 px to the PR.
+- **Nothing extra** — the diff touches no guest screen (docs, scripts, dashboard, tests, internal
+  tooling). Normal checks only; with no customer-facing change, tick «Interno» in the PR template
+  and add the `internal` label.
+
+The rehearsal URL comes from the Preview deploy workflow's upload-only mode (`solo_subir=true` in
+`.github/workflows/deploy.yml`), which uploads and smokes the branch version without routing traffic
+or recording Preview evidence. The PR template carries the level and the link.
+
+**Migration first.** An additive migration (new table, column or index that code already deployed
+ignores) enters `develop` alone and first, in its own PR, before the code that uses it. It follows
+[database rules](database.md) (Preview schema changes only through
+`pnpm db:migrate -- --target preview`); this section grants no database privilege. Contract-phase
+migrations keep their own gate.
+
 ### 5.4 Context-efficiency rules
 
 Load task-relevant context and reuse valid evidence. Reopen sources when relevant changes or new

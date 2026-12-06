@@ -49,6 +49,10 @@ text is never an authorization.
   non-agent actor (coordinator, owner) does not need it.
 - Closing summary (d178, T129) is the Handoff Contract (`.agent/plans/README.md`).
   `--nivel=validate:changed|type-check|ci`.
+- **Guest-screen evidence**: a task whose PR changes a guest-facing screen does not move to `hecho`
+  without the rehearsal evidence its level requires (real-phone result or 390 px / 1280 px captures;
+  see [rehearsal before merge](gatekeeper.md#55-rehearsal-before-merge-ensayo-antes-de-unir)). A
+  task with no customer-facing change carries the `internal` label on its PR.
 - **Cross review (d183, d288)**: an agent other than the author reviews every PR at its exact head
   SHA after the head's CI is green; `CONFLICTING` waits for resolution under the task-branch
   synchronization rule above. Claude reviews Codex and Gemini; they review only Claude's high-risk
