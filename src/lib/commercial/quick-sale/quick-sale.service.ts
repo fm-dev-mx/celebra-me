@@ -618,7 +618,7 @@ export async function correctQuickSalePrice(
 }
 
 /** Fixes the client's name on a sale; the old name stays in the audit table. */
-export async function renameQuickSaleCustomer(
+async function renameQuickSaleCustomer(
 	orderId: string,
 	displayName: string,
 	context?: QuickSaleContext,

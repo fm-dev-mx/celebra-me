@@ -462,10 +462,7 @@ export async function resetUserPasswordAdmin(input: {
 	};
 }
 
-export function resolveCurrentManagedAlias(input: {
-	email?: string;
-	loginAlias?: string;
-}): string | null {
+function resolveCurrentManagedAlias(input: { email?: string; loginAlias?: string }): string | null {
 	if (!isManagedHostEmail(input.email)) return null;
 	const alias = input.loginAlias?.trim().toLowerCase();
 	if (alias && isValidLoginAlias(alias)) return alias;
