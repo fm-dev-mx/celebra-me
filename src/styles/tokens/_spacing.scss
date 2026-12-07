@@ -9,8 +9,6 @@ $breakpoints: (
 	lg: 992px,
 	xl: 1200px,
 );
-$spacing-unit: 0.5rem;
-$spacing-0: sys.$sys-spacing-0;
 $spacing-1: sys.$sys-spacing-1;
 $spacing-2: sys.$sys-spacing-2;
 $spacing-3: sys.$sys-spacing-3;
@@ -24,23 +22,3 @@ $spacing-16: sys.$sys-spacing-16;
 $spacing-20: sys.$sys-spacing-20;
 $spacing-24: sys.$sys-spacing-24;
 $spacing-32: sys.$sys-spacing-32;
-$spacing-component-gap: semantic-space.spacing(component-gap);
-$spacing-element-gap: semantic-space.spacing(element-gap);
-$spacing-text-gap: semantic-space.spacing(text-gap);
-$spacing-responsive: (
-	mobile: (
-		container: $spacing-4,
-		section: $spacing-12,
-		component: $spacing-4,
-	),
-	tablet: (
-		container: $spacing-6,
-		section: $spacing-16,
-		component: $spacing-6,
-	),
-	desktop: (
-		container: $spacing-8,
-		section: $spacing-20,
-		component: $spacing-8,
-	),
-);
