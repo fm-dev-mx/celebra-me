@@ -5,13 +5,15 @@ import {
 	validateAuthenticatedPreviewEnvironment,
 	validateReadOnlyPreviewEnvironment,
 } from './scripts/playwright/preview-environment';
+import { validateQaCanaryEnvironment } from './scripts/playwright/qa-canary-environment';
 
 /**
- * One external Preview config, four suites chosen by `PLAYWRIGHT_PREVIEW_SUITE`
+ * One external Preview config, five suites chosen by `PLAYWRIGHT_PREVIEW_SUITE`
  * (`pnpm test:e2e:preview*` sets it through `scripts/playwright/run-preview.mjs`).
- * `authenticated` is the default and stays read-only.
+ * `authenticated` is the default and stays read-only. `qa` is the read-only canary of the QA
+ * invitation; it alone may target Production (`scripts/playwright/run-qa-canary.mjs`).
  */
-const SUITES = ['authenticated', 'public', 'provision', 'publication'] as const;
+const SUITES = ['authenticated', 'public', 'provision', 'publication', 'qa'] as const;
 type PreviewSuite = (typeof SUITES)[number];
 
 function resolveSuite(raw: string | undefined): PreviewSuite {
@@ -40,6 +42,15 @@ function buildConfig() {
 				],
 				outputName: 'preview-public',
 				projectName: 'preview-public-smoke',
+			});
+		}
+		case 'qa': {
+			const canary = validateQaCanaryEnvironment();
+			return definePreviewPlaywrightConfig({
+				baseURL: canary.runtime.baseURL,
+				testMatch: ['prueba-celebra-canary.spec.ts'],
+				outputName: `qa-canary-${canary.target}`,
+				projectName: `qa-canary-${canary.target}`,
 			});
 		}
 		case 'provision': {

@@ -7,6 +7,7 @@ import {
 	PRIVATE_PATHS,
 	buildRobotsPolicy,
 } from '@/lib/seo/robots-policy';
+import { qaInvitationPaths } from '@/lib/invitation/qa-invitations';
 import { EVENT_TYPES } from '@/lib/theme/theme-contract';
 
 const policy = buildRobotsPolicy();
@@ -14,7 +15,11 @@ const forAgent = (userAgent: string) => policy.find((entry) => entry.userAgent =
 
 describe('robots policy', () => {
 	it('keeps the site open to every crawler except private paths', () => {
-		expect(forAgent('*')).toEqual({ userAgent: '*', allow: '/', disallow: [...PRIVATE_PATHS] });
+		expect(forAgent('*')).toEqual({
+			userAgent: '*',
+			allow: '/',
+			disallow: [...PRIVATE_PATHS, ...qaInvitationPaths()],
+		});
 	});
 
 	it.each(AI_TRAINING_CRAWLERS)('refuses the whole site to the training crawler %s', (agent) => {

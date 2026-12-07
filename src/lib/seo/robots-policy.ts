@@ -10,6 +10,7 @@
  * LinkedIn, Apple) are deliberately absent: guests share invitations through them.
  * robots.txt only expresses a preference; enforcement belongs to the edge firewall.
  */
+import { qaInvitationPaths } from '../invitation/qa-invitations';
 import { EVENT_TYPES } from '../theme/theme-contract';
 
 export const PRIVATE_PATHS = ['/dashboard/', '/api/', '/r/', '/captura/'] as const;
@@ -66,13 +67,15 @@ export interface RobotsPolicyEntry {
 }
 
 export function buildRobotsPolicy(): RobotsPolicyEntry[] {
+	// QA invitations are never crawled by any agent; the list lives in qa-invitations.ts.
+	const qaPaths = qaInvitationPaths();
 	return [
-		{ userAgent: '*', allow: '/', disallow: [...PRIVATE_PATHS] },
+		{ userAgent: '*', allow: '/', disallow: [...PRIVATE_PATHS, ...qaPaths] },
 		...AI_TRAINING_CRAWLERS.map((userAgent) => ({ userAgent, disallow: '/' })),
 		...AI_ASSISTANT_CRAWLERS.map((userAgent) => ({
 			userAgent,
 			allow: '/',
-			disallow: [...PRIVATE_PATHS, ...INVITATION_PATH_PREFIXES],
+			disallow: [...PRIVATE_PATHS, ...INVITATION_PATH_PREFIXES, ...qaPaths],
 		})),
 	];
 }

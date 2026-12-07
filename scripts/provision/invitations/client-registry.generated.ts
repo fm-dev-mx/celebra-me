@@ -7,8 +7,9 @@ import invitation2 from '../../../src/invitations/clients/camila-beltran/invitat
 import invitation3 from '../../../src/invitations/clients/daniela-y-david/invitation.ts';
 import invitation4 from '../../../src/invitations/clients/maripau-charles/invitation.ts';
 import invitation5 from '../../../src/invitations/clients/naomi-huerta/invitation.ts';
-import invitation6 from '../../../src/invitations/clients/valeria-hernandez/invitation.ts';
-import invitation7 from '../../../src/invitations/clients/yireh-ana/invitation.ts';
+import invitation6 from '../../../src/invitations/clients/prueba-celebra/invitation.ts';
+import invitation7 from '../../../src/invitations/clients/valeria-hernandez/invitation.ts';
+import invitation8 from '../../../src/invitations/clients/yireh-ana/invitation.ts';
 
 export const CLIENT_INVITATION_DEFINITIONS: readonly InvitationDefinition[] = [
 	invitation0,
@@ -19,4 +20,5 @@ export const CLIENT_INVITATION_DEFINITIONS: readonly InvitationDefinition[] = [
 	invitation5,
 	invitation6,
 	invitation7,
+	invitation8,
 ];

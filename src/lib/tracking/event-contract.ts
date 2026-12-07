@@ -17,6 +17,7 @@ const TRACKING_ROUTE_CLASSES: TrackingRouteClass[] = [
 	'commercial',
 	'demo',
 	'real_invitation',
+	'qa_invitation',
 	'personalized_invitation',
 	'rsvp_guest_api',
 	'dashboard_admin_auth',

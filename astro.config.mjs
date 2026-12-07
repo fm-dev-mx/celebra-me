@@ -12,7 +12,7 @@ import {
 } from './scripts/shared/celebra-runtime-env.ts';
 import { getWorktreeDevServerPort } from './scripts/shared/worktree-lane.ts';
 import { buildRobotsPolicy } from './src/lib/seo/robots-policy.ts';
-import { buildDemoSitemapPages } from './src/lib/seo/demo-sitemap-pages.ts';
+import { buildDemoSitemapPages, isSitemapPageIncluded } from './src/lib/seo/demo-sitemap-pages.ts';
 import { SECURITY_HEADERS } from './src/lib/server/security-headers.ts';
 import { appendStaticSecurityHeaders } from './scripts/shared/cloudflare-static-headers.ts';
 import { serverBundleStubs } from './scripts/shared/server-bundle-stubs.ts';
@@ -176,18 +176,7 @@ export default defineConfig({
 				publicSiteUrl,
 				fileURLToPath(new URL('./src/invitations/demos', import.meta.url)),
 			),
-			filter: (page) => {
-				const url = new URL(page);
-				const p = url.pathname;
-				const clean = p.replace(/\/+$/, '');
-				return (
-					!p.startsWith('/dashboard') &&
-					!p.startsWith('/api') &&
-					!p.startsWith('/r/') &&
-					!p.startsWith('/captura') &&
-					!['/login', '/404'].includes(clean)
-				);
-			},
+			filter: isSitemapPageIncluded,
 		}),
 		// Open site, private paths closed, AI training refused, AI assistants kept off invitations.
 		robotsTxt({ policy: buildRobotsPolicy() }),

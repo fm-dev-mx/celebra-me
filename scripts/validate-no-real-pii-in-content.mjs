@@ -95,7 +95,15 @@ const CLIENT_ASSET_ROOTS = [
 	path.join(PROJECT_ROOT, 'src', 'assets', 'invitations'),
 	path.join(PROJECT_ROOT, 'src', 'invitations', 'clients'),
 ];
-const APPROVED_SHARED_CLIENT_FOLDERS = new Set();
+// QA invitations are built from Celebra-me demo photographs, never from a client's. Their slugs
+// come from the single QA source; this guard reads it as text so it runs without a TS loader.
+function readQaInvitationSlugs() {
+	const file = path.join(PROJECT_ROOT, 'src', 'lib', 'invitation', 'qa-invitations.ts');
+	if (!fs.existsSync(file)) return [];
+	const list = /QA_INVITATIONS[^=]*=\s*\[([\s\S]*?)\];/.exec(fs.readFileSync(file, 'utf8'));
+	return list ? [...list[1].matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]) : [];
+}
+const APPROVED_SHARED_CLIENT_FOLDERS = new Set(readQaInvitationSlugs());
 const IMAGE_EXTENSIONS = new Set(['.webp', '.jpg', '.jpeg', '.png', '.avif']);
 
 function listImages(dirPath) {
