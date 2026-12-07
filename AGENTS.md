@@ -72,6 +72,9 @@ These are **non-overridable** unless a cited owning rule explicitly marks a narr
 
 ## Context Discovery & Routing
 
+- Production domain: the public Production site is `https://www.celebra-me.com` (source:
+  `wrangler.jsonc` `BASE_URL`, `astro.config.mjs`). Public invitations answer at `/{slug}` and
+  `/{eventType}/{slug}`. `celebra.me` is not our domain; never derive a host from the repo name.
 - Consult `.agent/routing-matrix.yaml` (or `.agent/index.md`) to resolve the minimum required
   context for a task.
 - Read `.agent/rules/gatekeeper.md` for review/remediation tiers and `.agent/rules/git-safety.md`
