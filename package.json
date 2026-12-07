@@ -201,9 +201,9 @@
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
-        "@astrojs/cloudflare": "14.4.9",
+        "@astrojs/cloudflare": "14.4.10",
         "@astrojs/react": "7.1.9",
-        "@astrojs/sitemap": "^3.7.6",
+        "@astrojs/sitemap": "^3.7.7",
         "@axe-core/playwright": "^4.14.0",
         "@commitlint/cli": "^21.2.4",
         "@commitlint/config-conventional": "^21.2.4",
@@ -221,7 +221,7 @@
         "@types/react-dom": "^19.3.0",
         "@typescript/native": "npm:typescript@7.0.2",
         "age-encryption": "0.3.1",
-        "astro": "7.4.13",
+        "astro": "7.4.14",
         "astro-eslint-parser": "^3.2.0",
         "astro-robots-txt": "^1.0.0",
         "aws4fetch": "1.0.20",
@@ -250,8 +250,8 @@
         "tsx": "^4.23.15",
         "typescript": "npm:@typescript/typescript6@6.0.2",
         "typescript-eslint": "^8.72.1",
-        "vite": "8.3.8",
-        "wrangler": "4.166.0"
+        "vite": "8.4.0",
+        "wrangler": "4.169.1"
     },
     "lint-staged": {
         "*.{ts,tsx,js,jsx,mjs,cjs}": ["eslint --fix --cache", "prettier --write"],
