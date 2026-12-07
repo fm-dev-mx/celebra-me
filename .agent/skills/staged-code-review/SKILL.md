@@ -22,7 +22,6 @@ related_skills:
 related_docs:
   - docs/core/git-governance.md
   - docs/core/project-conventions.md
-  - .agent/templates/agent-report-samples.md
 ---
 
 # Staged Code Review
@@ -40,8 +39,8 @@ Produces a structured plan with apply-tags for
 [`staged-code-review-apply`](../staged-code-review-apply/SKILL.md). No edits, staging, or commits.
 
 **Report contract:**
-[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (samples:
-[`agent-report-samples.md`](../../templates/agent-report-samples.md)).
+[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (see its
+minimum layouts).
 
 **Large diffs:** [`references/parallel-mode.md`](./references/parallel-mode.md).
 

@@ -47,7 +47,6 @@ historical evidence, not current policy.
 | Cloudflare platform                             | [operations/cloudflare-platform.md](operations/cloudflare-platform.md)                                                                                                                                       |
 | Domain notes                                    | [domains/](domains/)                                                                                                                                                                                         |
 | Draft data prerequisites inventory              | [core/data-prerequisites-json-shapes-inventory.md](core/data-prerequisites-json-shapes-inventory.md) (proposal for owner decision, not an enforced contract)                                                 |
-| Proposals and reviews                           | [propuestas/](propuestas/) (proposed decisions, not governing rules)                                                                                                                                         |
 
 Domain documents own their specific contracts and runbooks; per-client files under `invitations/`
 describe preparation and state for that invitation and must not redefine system rules. Release

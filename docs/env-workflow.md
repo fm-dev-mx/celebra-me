@@ -42,15 +42,16 @@ shell, the Cloudflare Worker, or gitignored secret paths documented by the ownin
 
 ## Validation Role of Preview vs Local Default
 
-- **Local Default (Integration, F6–F9)**: Local development (`SUPABASE_URL=http://127.0.0.1:54321`)
-  is the default application runtime for Integration and the Local development lanes. Use it for
-  normal development, unit testing, component/SCSS iteration, and disposable destructive migration
+- **Local Default (Integration, task and review lanes)**: Local development
+  (`SUPABASE_URL=http://127.0.0.1:54321`) is the default application runtime for Integration and
+  per-task/review lanes (`<agent>/T<n>-<slug>`, `<agent>/revision-T<n>`). Use it for normal
+  development, unit testing, component/SCSS iteration, and disposable destructive migration
   reconstruction.
-- **Preview Runtime Default (F11/F12)**: `f11-preview` and `f12-release` (canonical external
-  worktree) intentionally runs local Astro against the dedicated Preview Supabase project.
-  Application runtime values come from `.env.preview.local` (overlay) and set
-  `CELEBRA_RUNTIME_TARGET=preview`. This is **runtime connectivity only** — it does not authorize
-  Preview DB migrations, syncs, invitation updates, or E2E provision/publish.
+- **Preview Runtime Default (`f11-preview`, `f12-release`, `prod-release`)**: the Preview-default
+  external worktrees declared in `.agent/carriles.json` intentionally run local Astro against the
+  dedicated Preview Supabase project. Application runtime values come from `.env.preview.local`
+  (overlay) and set `CELEBRA_RUNTIME_TARGET=preview`. This is **runtime connectivity only** — it
+  does not authorize Preview DB migrations, syncs, invitation updates, or E2E provision/publish.
 - **Preview Validation / Ops Role**: Preview (`PREVIEW_DB_URL`, the Cloudflare Preview Worker,
   Preview E2E) remains the hosted validation environment for workflows requiring broader
   verification, including:
@@ -199,16 +200,11 @@ Primary references:
   approved ignored secret files and are intentionally absent from `.env.example` and app typing. The
   local daily backup task resolves the same ignored sources under the interactive operator account;
   credentials are never copied into the scheduled-task definition.
-- **Production owner apply:** No environment variable authorizes it; the owner gate is an
-  interactive TTY confirmation with no approval-token, secret, or noninteractive alternative.
-  `CELEBRA_AGENT_CONTEXT` marks an agent session and makes the gate refuse; only the Cursor hooks
-  set it. Gate sequence: [`database-workflow.md`](database-workflow.md) (`pnpm db:migrate`).
-- **Hosted migrate identity:** clean Git `HEAD` is the target release. Production contract phases
-  resolve the prior deployed SHA from GitHub deployment evidence, require its trusted Production
-  smoke, and read `supabase/deployed-app-capabilities.json` from that exact Git tree. Shell
-  variables never authorize deployed-app readiness. An unavailable remote preflight is reported as
-  `UNVERIFIED` and never authorizes apply; invalid evidence blocks both preflight and apply. Preview
-  DB URL must match the canonical Preview project ref.
+- **Production owner apply & hosted migrate identity:** No environment variable authorizes
+  Production apply or deployed-app readiness; `CELEBRA_AGENT_CONTEXT` marks an agent session and
+  makes the interactive owner gate refuse, and `PREVIEW_DB_URL` must match the canonical Preview
+  project ref. Gate sequence, contract deployment evidence, and preflight states live in
+  [`database-workflow.md`](database-workflow.md).
 - **Test-only:** `PLAYWRIGHT_*`, audit run IDs, test fixture variables. The canonical local E2E
   server is isolated by default; `PLAYWRIGHT_REUSE_EXISTING_SERVER=true` is an explicit opt-in.
 - **Retired:** `DATABASE_URL` and `RSVP_TOKEN_SECRET` are read nowhere. Keep them out of templates
@@ -323,9 +319,11 @@ logs, or evidence.
 
 - Astro/Vite bootstrap runs `scripts/shared/celebra-runtime-env.ts` from `astro.config.mjs` before
   app runtime modules access environment values.
-- Lane detection (`scripts/shared/worktree-lane.ts`) selects the runtime default:
-  - Integration / F6–F9 → Local
-  - `f11-preview` / `f12-release` → Preview
+- Lane detection (`scripts/shared/worktree-lane.ts`, backed by `.agent/carriles.json`) selects the
+  runtime default:
+  - Integration, task lanes (`<agent>/T<n>-<slug>`), and review lanes (`<agent>/revision-T<n>`) →
+    Local
+  - `f11-preview`, `f12-release`, `prod-release` → Preview
 - File loading for local processes (`NODE_ENV=development`, no hosted deploy identity):
   1. Vite `loadEnv` merges `.env`, `.env.local`, `.env.[mode]`, `.env.[mode].local`
   2. Preview lane additionally overlays `.env.preview.local` (required) for Preview runtime keys
@@ -357,11 +355,12 @@ allowed name (`pnpm env:check` compares a checkout with the templates; names onl
 Rules:
 
 - The Integration checkout holds canonical files per purpose. Every sync names its destination lanes
-  and purposes: `pnpm env:sync -- --target f09-docs --purpose local` previews one copy;
+  and purposes: `pnpm env:sync -- --target claude/T12-slug --purpose local` previews one copy;
   `pnpm env:sync -- --target f11-preview --purpose local --purpose preview --apply` initializes both
-  runtime files of a Preview lane. Supported purposes are `local` (any external lane) and `preview`
-  (F11/F12 only). It never reads or copies Production/E2E configuration, and there is no `--all` or
-  force option.
+  runtime files of a Preview lane. Supported purposes are `local` (any active external lane) and
+  `preview` (Preview-default lanes only: `f11-preview`, `f12-release`, `prod-release`). Retired
+  lanes in `.agent/carriles.json` (`carrilesRetirados`) are refused. It never reads or copies
+  Production/E2E configuration, and there is no `--all` or force option.
 - Before any copy, every selected pair is preflighted: unknown or foreign lanes, directory or file
   redirects, template mismatches, missing sources and different destination files refuse the whole
   request. Identical files are no-ops. The plan is rechecked before each write, and copies never
@@ -384,12 +383,12 @@ Rules:
   secrets).
 - Ephemeral agent worktrees (for example under `.claude/worktrees/`) never receive env files.
 
-| Worktree    | Files used at runtime                                    | Notes                   |
-| ----------- | -------------------------------------------------------- | ----------------------- |
-| Integration | `.env.local`                                             | Canonical copies        |
-| F6–F9       | `.env.local`                                             | Local default           |
-| F11/F12     | `.env.local` + **required** `.env.preview.local` overlay | Preview runtime default |
-| Any lane    | `.env.e2e.local` only for Preview Playwright and smoke   | Hosted test runner      |
+| Worktree                                          | Files used at runtime                                    | Notes                   |
+| ------------------------------------------------- | -------------------------------------------------------- | ----------------------- |
+| Integration                                       | `.env.local`                                             | Canonical copies        |
+| Task / review lanes (`<agent>/T*`, `revision-T*`) | `.env.local`                                             | Local default           |
+| `f11-preview`, `f12-release`, `prod-release`      | `.env.local` + **required** `.env.preview.local` overlay | Preview runtime default |
+| Any active lane                                   | `.env.e2e.local` only for Preview Playwright and smoke   | Hosted test runner      |
 
 ## External Preview E2E
 
@@ -588,8 +587,9 @@ Worker secret uploaded from the lane's `.env.preview.local` (names in `.env.prev
 with `pnpm ops:cloudflare:preview:secrets` (allow-list in
 `scripts/ops/cloudflare-worker-secrets.ts`; `--dry-run` prints the names only). Rate limits are
 `RATE_LIMIT_*` bindings, one per `(namespace, maxHits, windowSec)` pair that
-`src/lib/rsvp/security/rate-limit-provider.ts` uses, and the two daily jobs are `triggers.crons`
-handled by `src/worker.ts` → `src/lib/server/scheduled-jobs.ts`.
+`src/lib/rsvp/security/rate-limit-provider.ts` uses, and the unified daily crons (`17 15 * * *`
+`memories_cleanup` and `43 10 * * *` `engagement_maintenance`) are `triggers.crons` handled by
+`src/worker.ts` → `src/lib/server/scheduled-jobs.ts`.
 
 Hosted rules that do not depend on a variable value (full list:
 [`operations/cloudflare-platform.md`](operations/cloudflare-platform.md)): `CELEBRA_DEPLOY_ENV` must
@@ -605,11 +605,12 @@ uploads a Worker version tagged with the commit SHA and smokes that version URL 
 Access with `pnpm ops:cloudflare:production:smoke`, which also fails when the version URL answers
 without the service token. It never routes traffic: `env.production` in `wrangler.jsonc` has no
 routes and no `workers.dev` host; the zone routes were added by hand
-(`docs/operations/cloudflare-platform.md`). It declares the Production cron schedules
-(`triggers.crons` in `wrangler.jsonc`), which version uploads, version deploys and secret changes
-never apply; they are set in the dashboard. The first run creates the Worker with `wrangler deploy`,
-because `wrangler versions upload` cannot create one. Evidence is a GitHub Deployment in the
-`Cloudflare Production` environment and the commit status
+(`docs/operations/cloudflare-platform.md`). It declares the three unified Production cron schedules
+(`triggers.crons` in `wrangler.jsonc`: the two daily crons plus `*/15 * * * *` for `platform_usage`,
+Meta CAPI outbox sweep, and Meta conversion retention), which version uploads, version deploys and
+secret changes never apply; they are set in the dashboard. The first run creates the Worker with
+`wrangler deploy`, because `wrangler versions upload` cannot create one. Evidence is a GitHub
+Deployment in the `Cloudflare Production` environment and the commit status
 `Cloudflare - celebra-me production candidate smoke`; no release gate reads either, so a candidate
 never stands in for what the domain serves.
 

@@ -250,6 +250,25 @@ describe('folio intersection family', () => {
 		expect(styles).toContain('@include a11y.motion-safe');
 		expect(styles).not.toMatch(/event--|america/);
 	});
+
+	it('keeps the 3D turn pure CSS, scroll-driven only under motion-safe and flat by default', () => {
+		const styles = readSource('src/styles/invitation/_section-intersections.scss');
+		const folio = styles.slice(
+			styles.indexOf("[data-intersection='folio']"),
+			styles.indexOf('// Stack:'),
+		);
+		// The animation and its timeline live inside @supports + motion-safe only.
+		expect(folio).toMatch(
+			/@supports \(animation-timeline: view\(\)\)\s*\{\s*@include a11y\.motion-safe\s*\{[^}]*animation-timeline: view\(\)/,
+		);
+		expect(folio.match(/animation-timeline/g)?.length).toBe(2); // the @supports test + the declaration
+		expect(folio).not.toMatch(/scroll\(\)|webgl|three/i);
+		// Both keyframe ends use CSS perspective + rotate3d; the flat end is 0deg.
+		expect(folio).toContain('perspective(28rem)');
+		expect(folio).toContain('rotate3d(1, 1, 0, 0deg)');
+		// Without a lift token the corner stays flat.
+		expect(folio).toContain('var(--intersection-folio-lift, 0deg)');
+	});
 });
 
 describe('editorial-cover design credit', () => {

@@ -1,5 +1,6 @@
 @use './common' as *;
 @use '../global/mixins' as mixins;
+@use '../tokens/type-scale';
 
 .guest-nota-btn {
 	display: inline-flex;
@@ -119,6 +120,16 @@
 	color: var(--color-state-warning-text);
 	font-size: 0.75rem;
 	font-weight: 600;
+	vertical-align: middle;
+}
+
+.guest-tag--door {
+	@include type-scale.text(badge);
+
+	margin-inline-start: 0.375rem;
+	background: var(--color-state-success-bg);
+	border-color: var(--color-state-success-border);
+	color: var(--color-state-success-text);
 	vertical-align: middle;
 }
 

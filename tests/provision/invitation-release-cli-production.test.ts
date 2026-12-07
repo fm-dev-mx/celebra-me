@@ -21,10 +21,9 @@ describe('invitation:release Production dispatch', () => {
 	});
 
 	it('dispatches Production dry-run through runPromotionPreflight and hands apply to prod:apply', () => {
-		const source = readFileSync(
-			resolve(process.cwd(), 'scripts/provision/invitation-release-cli.ts'),
-			'utf8',
-		);
+		const source = ['invitation-release-cli.ts', 'invitation-release-production.ts']
+			.map((file) => readFileSync(resolve(process.cwd(), 'scripts/provision', file), 'utf8'))
+			.join('\n');
 		expect(source).toContain('runPromotionPreflight');
 		expect(source).toContain("targets[0] === 'production'");
 		expect(source).toContain('runProductionReleaseDispatch');
@@ -37,7 +36,7 @@ describe('invitation:release Production dispatch', () => {
 
 	it('forwards explicit unpublished-draft discard acknowledgement to Production preflight', () => {
 		const source = readFileSync(
-			resolve(process.cwd(), 'scripts/provision/invitation-release-cli.ts'),
+			resolve(process.cwd(), 'scripts/provision/invitation-release-production.ts'),
 			'utf8',
 		);
 		const start = source.indexOf('async function runProductionPreflightDispatch');
@@ -51,10 +50,9 @@ describe('invitation:release Production dispatch', () => {
 	});
 
 	it('points schema incompatibility at pnpm db:migrate', () => {
-		const source = readFileSync(
-			resolve(process.cwd(), 'scripts/provision/invitation-release-cli.ts'),
-			'utf8',
-		);
+		const source = ['invitation-release-help.ts', 'invitation-release-production.ts']
+			.map((file) => readFileSync(resolve(process.cwd(), 'scripts/provision', file), 'utf8'))
+			.join('\n');
 		expect(source).toContain('pnpm db:migrate');
 		expect(source).toMatch(/nunca migra/i);
 	});

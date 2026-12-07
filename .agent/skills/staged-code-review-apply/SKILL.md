@@ -24,7 +24,6 @@ related_skills:
 related_docs:
   - docs/core/git-governance.md
   - docs/core/project-conventions.md
-  - .agent/templates/agent-report-samples.md
 ---
 
 # Staged Code Review Apply
@@ -38,8 +37,8 @@ want to visualize or ship; MM (staged + unstaged) after edits is expected and co
 Review tags are a **hint**, never a bypass. Prefer deletion over patching when both are safe.
 
 **Report contract:**
-[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (samples:
-[`agent-report-samples.md`](../../templates/agent-report-samples.md)).
+[`.agent/templates/agent-report-contract.md`](../../templates/agent-report-contract.md) (see its
+minimum layouts).
 
 **Gates / protected paths:**
 [`references/gates-and-protected-paths.md`](./references/gates-and-protected-paths.md).

@@ -63,6 +63,8 @@ export interface GuestInvitationRecord {
 	lastOpenedAt?: string | null;
 	lastPreviewedAt?: string | null;
 	maxProgressMilestone?: number;
+	/** People the door let in on this pass (voided entries excluded). */
+	checkedInCount?: number;
 }
 
 export interface GuestInvitationDTO {
@@ -103,6 +105,8 @@ export interface GuestInvitationDTO {
 	lastOpenedAt?: string | null;
 	lastPreviewedAt?: string | null;
 	maxProgressMilestone?: number;
+	/** People the door let in on this pass (voided entries excluded). */
+	checkedInCount?: number;
 }
 
 export interface DashboardGuestMutationResponse {

@@ -31,7 +31,7 @@ interface Reply {
 	status: number;
 	body?: unknown;
 }
-let replies: Record<'stats' | 'guest' | 'guests' | 'check-in', Reply>;
+let replies: Record<'stats' | 'guest' | 'guests' | 'check-in' | 'undo', Reply>;
 const fetchMock = jest.fn<Promise<Response>, [url: string, init?: RequestInit]>(
 	async (url, _init) => {
 		const name = url.split('?')[0].replace('/api/puerta/', '') as keyof typeof replies;
@@ -89,6 +89,7 @@ beforeEach(() => {
 		guest: { status: 200, body: { guest: guest() } },
 		guests: { status: 200, body: { guests: [guest()] } },
 		'check-in': { status: 200, body: { ...guest({ checkedInCount: 3 }), status: 'ok' } },
+		undo: { status: 200, body: { ...guest({ checkedInCount: 0 }), status: 'ok' } },
 	};
 	onComputer(false);
 	stopTrack.mockReset();
@@ -540,5 +541,84 @@ describe('DoorApp sad paths', () => {
 		replies.guests = { status: 401 };
 		renderApp();
 		expect(await verb('Enlace vencido')).toBeInTheDocument();
+	});
+});
+
+describe('DoorApp undo', () => {
+	const CHECK_IN = '22222222-2222-4222-8222-222222222222';
+
+	beforeEach(() => {
+		replies['check-in'] = {
+			status: 200,
+			body: { ...guest({ checkedInCount: 3 }), status: 'ok', checkInId: CHECK_IN },
+		};
+	});
+
+	it('takes back the last entry from the green screen', async () => {
+		renderApp(ID);
+		await register();
+		await verb('Adelante');
+		fireEvent.click(button('Deshacer'));
+
+		expect(await verb('Entrada deshecha')).toBeInTheDocument();
+		expect(screen.getByText(/Ya entraron 0 de 4/)).toBeInTheDocument();
+		expect(JSON.parse(callsTo('/api/puerta/undo')[0][1]?.body as string)).toEqual({
+			checkInId: CHECK_IN,
+		});
+		// Undone once: the bar is gone back home.
+		fireEvent.click(button('Volver a la cámara'));
+		expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument();
+	});
+
+	it('offers undo on home until its 2 minutes are over', async () => {
+		renderApp(ID);
+		await screen.findByText('Pase válido');
+		jest.useFakeTimers();
+		try {
+			await act(async () => {
+				fireEvent.click(button(/^Registrar/));
+			});
+			fireEvent.click(button('Siguiente invitado'));
+			expect(button('Deshacer')).toBeInTheDocument();
+			expect(screen.getByText('Entró Ana Ruiz (3)')).toBeInTheDocument();
+			await act(async () => {
+				jest.advanceTimersByTime(2 * 60 * 1000 + 10);
+			});
+			expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument();
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('sends the host to the panel once the server says it is too late', async () => {
+		replies.undo = { status: 409, body: { error: 'conflict' } };
+		renderApp(ID);
+		await register();
+		await verb('Adelante');
+		fireEvent.click(button('Deshacer'));
+		expect(await verb('Ya no se puede deshacer')).toBeInTheDocument();
+		expect(screen.getByText(/desde su panel/)).toBeInTheDocument();
+	});
+
+	it('keeps the undo when the request got no answer', async () => {
+		replies.undo = { status: 0 };
+		renderApp(ID);
+		await register();
+		await verb('Adelante');
+		fireEvent.click(button('Deshacer'));
+		expect(await verb('No se pudo deshacer')).toBeInTheDocument();
+		fireEvent.click(button('Volver a la cámara'));
+		expect(button('Deshacer')).toBeInTheDocument();
+	});
+
+	it('offers no undo when the server returned no entry id', async () => {
+		replies['check-in'] = {
+			status: 200,
+			body: { ...guest({ checkedInCount: 3 }), status: 'ok' },
+		};
+		renderApp(ID);
+		await register();
+		await verb('Adelante');
+		expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument();
 	});
 });

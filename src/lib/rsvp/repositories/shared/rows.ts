@@ -108,6 +108,7 @@ export type GuestRow = {
 	last_opened_at: string | null;
 	last_previewed_at: string | null;
 	max_progress_milestone: number;
+	checked_in_count?: number;
 };
 
 export type UserRoleRow = {
@@ -144,7 +145,7 @@ const EVENT_COLUMN_LIST = [
 
 export const EVENT_COLUMNS = EVENT_COLUMN_LIST.join(',');
 export const GUEST_COLUMNS =
-	'id,invite_id,event_id,full_name,phone,country_code,max_allowed_attendees,max_allowed_children,attendance_status,attendee_count,children_count,guest_comment,delivery_status,first_shared_at,first_viewed_at,last_viewed_at,view_percentage,is_viewed,responded_at,last_response_source,entry_source,created_at,updated_at,tags,short_id,guest_code,hide_celebra_me_branding,last_reminder_sent_at,last_memories_reminder_sent_at,is_test,open_count,first_opened_at,last_opened_at,last_previewed_at,max_progress_milestone';
+	'id,invite_id,event_id,full_name,phone,country_code,max_allowed_attendees,max_allowed_children,attendance_status,attendee_count,children_count,guest_comment,delivery_status,first_shared_at,first_viewed_at,last_viewed_at,view_percentage,is_viewed,responded_at,last_response_source,entry_source,created_at,updated_at,tags,short_id,guest_code,hide_celebra_me_branding,last_reminder_sent_at,last_memories_reminder_sent_at,is_test,open_count,first_opened_at,last_opened_at,last_previewed_at,max_progress_milestone,checked_in_count';
 
 export function toEventRecord(row: EventRow): EventRecord {
 	return {
@@ -201,6 +202,7 @@ export function toGuestRecord(row: GuestRow): GuestInvitationRecord {
 		lastOpenedAt: row.last_opened_at ?? null,
 		lastPreviewedAt: row.last_previewed_at ?? null,
 		maxProgressMilestone: row.max_progress_milestone ?? 0,
+		checkedInCount: row.checked_in_count ?? 0,
 	};
 }
 

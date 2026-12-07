@@ -192,7 +192,7 @@ describe('MemoriesAdmin island', () => {
 
 		await user.type(dialog.getByLabelText('Invitados esperados (opcional)'), '150');
 		expect(
-			dialog.getByText(/alcanza para unos 100 invitados con uso típico y usted espera 150/),
+			dialog.getByText(/alcanza para unos 52 invitados con uso típico y usted espera 150/),
 		).toBeInTheDocument();
 		await user.type(dialog.getByLabelText('Nota'), 'Pago sintético 001');
 

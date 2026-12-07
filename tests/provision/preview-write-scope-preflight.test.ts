@@ -112,9 +112,9 @@ describe('invitation:release Preview write scope preflight wiring', () => {
 	});
 
 	it('documents the requirement in --help', () => {
-		const help = source.slice(
-			source.indexOf('export function printHelp'),
-			source.indexOf('async function executeLocalTargetPlan'),
+		const help = readFileSync(
+			resolve(process.cwd(), 'scripts/provision/invitation-release-help.ts'),
+			'utf8',
 		);
 		expect(help).toContain('CELEBRA_TASK_SCOPE=preview:<slug>:<operation>');
 		expect(help).toContain('Preview write scope: present | missing | invalid');

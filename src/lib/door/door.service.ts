@@ -1,12 +1,16 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { findEventById } from '@/lib/rsvp/repositories/event.repository';
+import { getGuestAccessOrThrow } from '@/lib/rsvp/services/shared/dashboard-guest-context';
 import {
 	doorCheckInRpc,
+	doorVoidCheckInRpc,
+	findCheckInRow,
 	findDoorGuest,
 	findEventByDoorHash,
 	getEventDoorAccess,
 	listDoorGuestRows,
 	listDoorStatsRows,
+	listGuestCheckInRows,
 	setEventDoorAccessHash,
 	type DoorGuestRow,
 	type DoorStatsRow,
@@ -14,18 +18,29 @@ import {
 import { generateDoorToken, hashDoorToken, isWellFormedDoorToken } from '@/lib/door/door-token';
 import type {
 	DoorAccessStatus,
+	DoorCheckInEntry,
 	DoorCheckInResult,
 	DoorEvent,
 	DoorGuest,
 	DoorStats,
+	DoorVoidResult,
+	DoorVoidRpcResult,
 } from '@/lib/door/door.types';
 
 const DOOR_MAX_PEOPLE = 20;
 
+/** The door may take back its own entry for 2 minutes; 30 s of slack covers a slow network. */
+const DOOR_UNDO_WINDOW_MS = 2 * 60 * 1000;
+const DOOR_UNDO_SLACK_MS = 30 * 1000;
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function isDoorInviteId(value: unknown): value is string {
+function isUuid(value: unknown): value is string {
 	return typeof value === 'string' && UUID_PATTERN.test(value);
+}
+
+export function isDoorInviteId(value: unknown): value is string {
+	return isUuid(value);
 }
 
 function toDoorGuest(row: DoorGuestRow): DoorGuest {
@@ -133,6 +148,7 @@ export async function checkInGuest(
 	if (result.status === 'not_found') return { status: 'not_found' };
 	return {
 		status: result.status,
+		checkInId: result.checkInId ?? null,
 		inviteId,
 		fullName: result.fullName ?? '',
 		maxAllowedAttendees: result.maxAllowedAttendees ?? 0,
@@ -142,4 +158,88 @@ export async function checkInGuest(
 		firstCheckedInAt: result.firstCheckedInAt ?? null,
 		lastCheckedInAt: result.lastCheckedInAt ?? null,
 	};
+}
+
+function toVoidResult(result: DoorVoidRpcResult, checkInId: string): DoorVoidResult {
+	if (result.status === 'not_found') return { status: 'not_found' };
+	return {
+		status: result.status,
+		checkInId,
+		inviteId: result.inviteId ?? '',
+		fullName: result.fullName ?? '',
+		maxAllowedAttendees: result.maxAllowedAttendees ?? 0,
+		checkedInCount: result.checkedInCount ?? 0,
+		attendanceStatus: result.attendanceStatus ?? 'pending',
+		attendeeCount: result.attendeeCount ?? 0,
+		firstCheckedInAt: result.firstCheckedInAt ?? null,
+		lastCheckedInAt: result.lastCheckedInAt ?? null,
+	};
+}
+
+/**
+ * The door takes back an entry it just recorded. Only entries younger than the undo window
+ * qualify, so a door link cannot rewrite the night's log; older ones are the host's to void.
+ */
+export async function undoDoorCheckIn(
+	eventId: string,
+	checkInId: string,
+	now: Date = new Date(),
+): Promise<DoorVoidResult> {
+	if (!isUuid(checkInId)) {
+		throw new ApiError(400, 'bad_request', 'checkInId is invalid.');
+	}
+	const row = await findCheckInRow(eventId, checkInId);
+	if (!row) return { status: 'not_found' };
+	const ageMs = now.getTime() - Date.parse(row.created_at);
+	if (!(ageMs <= DOOR_UNDO_WINDOW_MS + DOOR_UNDO_SLACK_MS)) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'Ya pasó el tiempo para deshacer. La anfitriona puede quitarla desde su panel.',
+		);
+	}
+	return toVoidResult(await doorVoidCheckInRpc(eventId, checkInId), checkInId);
+}
+
+/** Every entry of a host's guest, newest first; the guest must be visible to the host. */
+export async function listHostGuestCheckIns(input: {
+	guestId: string;
+	hostAccessToken: string;
+}): Promise<{ entries: DoorCheckInEntry[]; checkedInCount: number; maxAllowedAttendees: number }> {
+	const guest = await getGuestAccessOrThrow(input.guestId, input.hostAccessToken);
+	const rows = await listGuestCheckInRows(guest.eventId, guest.id);
+	return {
+		entries: rows.map((row) => ({
+			checkInId: row.id,
+			people: row.people,
+			createdAt: row.created_at,
+			voidedAt: row.voided_at,
+		})),
+		checkedInCount: guest.checkedInCount ?? 0,
+		maxAllowedAttendees: guest.maxAllowedAttendees,
+	};
+}
+
+/** The host takes back one entry of their guest, at any time. */
+export async function voidHostGuestCheckIn(input: {
+	guestId: string;
+	checkInId: string;
+	hostAccessToken: string;
+}): Promise<DoorVoidResult> {
+	if (!isUuid(input.checkInId)) {
+		throw new ApiError(400, 'bad_request', 'checkInId is invalid.');
+	}
+	const guest = await getGuestAccessOrThrow(input.guestId, input.hostAccessToken);
+	const row = await findCheckInRow(guest.eventId, input.checkInId);
+	if (!row || row.guest_invitation_id !== guest.id) {
+		throw new ApiError(404, 'not_found', 'Entrada no encontrada.');
+	}
+	const result = toVoidResult(
+		await doorVoidCheckInRpc(guest.eventId, input.checkInId),
+		input.checkInId,
+	);
+	if (result.status === 'not_found') {
+		throw new ApiError(404, 'not_found', 'Entrada no encontrada.');
+	}
+	return result;
 }

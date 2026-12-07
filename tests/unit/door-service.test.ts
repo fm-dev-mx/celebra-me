@@ -5,20 +5,30 @@ import {
 	getDoorAccessStatus,
 	getDoorStats,
 	isDoorInviteId,
+	listHostGuestCheckIns,
 	lookupDoorGuest,
 	listDoorGuests,
 	resolveDoorEvent,
+	undoDoorCheckIn,
+	voidHostGuestCheckIn,
 } from '@/lib/door/door.service';
 import * as repo from '@/lib/door/door.repository';
 import { findEventById } from '@/lib/rsvp/repositories/event.repository';
+import { getGuestAccessOrThrow } from '@/lib/rsvp/services/shared/dashboard-guest-context';
+import { ApiError } from '@/lib/rsvp/core/errors';
 import { generateDoorToken, hashDoorToken } from '@/lib/door/door-token';
 
 jest.mock('@/lib/door/door.repository');
 jest.mock('@/lib/rsvp/repositories/event.repository', () => ({ findEventById: jest.fn() }));
+jest.mock('@/lib/rsvp/services/shared/dashboard-guest-context', () => ({
+	getGuestAccessOrThrow: jest.fn(),
+}));
 
 const repoMock = jest.mocked(repo);
 const findEventByIdMock = jest.mocked(findEventById);
+const guestAccessMock = jest.mocked(getGuestAccessOrThrow);
 const INVITE = '11111111-1111-4111-8111-111111111111';
+const CHECK_IN = '22222222-2222-4222-8222-222222222222';
 
 beforeEach(() => {
 	jest.resetAllMocks();
@@ -178,6 +188,7 @@ describe('checkInGuest', () => {
 	it.each(['ok', 'full', 'over_capacity'] as const)('maps the %s RPC result', async (status) => {
 		repoMock.doorCheckInRpc.mockResolvedValue({
 			status,
+			checkInId: status === 'ok' ? CHECK_IN : null,
 			fullName: 'Ana',
 			maxAllowedAttendees: 4,
 			checkedInCount: 2,
@@ -188,6 +199,7 @@ describe('checkInGuest', () => {
 		});
 		expect(await checkInGuest('e1', INVITE, 2)).toEqual({
 			status,
+			checkInId: status === 'ok' ? CHECK_IN : null,
 			inviteId: INVITE,
 			fullName: 'Ana',
 			maxAllowedAttendees: 4,
@@ -242,5 +254,114 @@ describe('checkInGuest limits', () => {
 	it.each([-1, NaN, Infinity])('refuses %s people', async (people) => {
 		await expect(checkInGuest('e1', INVITE, people)).rejects.toMatchObject({ status: 400 });
 		expect(repoMock.doorCheckInRpc).not.toHaveBeenCalled();
+	});
+});
+
+const VOIDED = {
+	status: 'ok' as const,
+	checkInId: CHECK_IN,
+	inviteId: INVITE,
+	fullName: 'Fam. Prueba',
+	maxAllowedAttendees: 2,
+	checkedInCount: 0,
+	attendanceStatus: 'confirmed' as const,
+	attendeeCount: 2,
+	firstCheckedInAt: null,
+	lastCheckedInAt: null,
+};
+
+function checkInRow(createdAt: string, guestId = 'g1') {
+	return {
+		id: CHECK_IN,
+		guest_invitation_id: guestId,
+		people: 2,
+		created_at: createdAt,
+		voided_at: null,
+	};
+}
+
+describe('undoDoorCheckIn (the door, last 2 minutes)', () => {
+	const NOW = new Date('2026-12-18T20:00:00Z');
+
+	it('voids an entry recorded a moment ago', async () => {
+		repoMock.findCheckInRow.mockResolvedValue(checkInRow('2026-12-18T19:59:00Z'));
+		repoMock.doorVoidCheckInRpc.mockResolvedValue(VOIDED);
+		expect(await undoDoorCheckIn('e1', CHECK_IN, NOW)).toEqual(VOIDED);
+		expect(repoMock.findCheckInRow).toHaveBeenCalledWith('e1', CHECK_IN);
+		expect(repoMock.doorVoidCheckInRpc).toHaveBeenCalledWith('e1', CHECK_IN);
+	});
+
+	it('refuses an entry older than the window, leaving it to the host', async () => {
+		repoMock.findCheckInRow.mockResolvedValue(checkInRow('2026-12-18T19:55:00Z'));
+		await expect(undoDoorCheckIn('e1', CHECK_IN, NOW)).rejects.toMatchObject({ status: 409 });
+		expect(repoMock.doorVoidCheckInRpc).not.toHaveBeenCalled();
+	});
+
+	it('does not find an entry of another event', async () => {
+		repoMock.findCheckInRow.mockResolvedValue(null);
+		expect(await undoDoorCheckIn('e2', CHECK_IN, NOW)).toEqual({ status: 'not_found' });
+		expect(repoMock.doorVoidCheckInRpc).not.toHaveBeenCalled();
+	});
+
+	it('rejects a malformed id before reading', async () => {
+		await expect(undoDoorCheckIn('e1', 'nope', NOW)).rejects.toMatchObject({ status: 400 });
+		expect(repoMock.findCheckInRow).not.toHaveBeenCalled();
+	});
+});
+
+describe('host check-ins', () => {
+	const GUEST = { id: 'g1', eventId: 'e1', checkedInCount: 2, maxAllowedAttendees: 2 };
+
+	it('lists the entries of a guest the host can see', async () => {
+		guestAccessMock.mockResolvedValue(GUEST as never);
+		repoMock.listGuestCheckInRows.mockResolvedValue([checkInRow('2026-12-05T22:21:00Z')]);
+		expect(await listHostGuestCheckIns({ guestId: 'g1', hostAccessToken: 't' })).toEqual({
+			entries: [
+				{
+					checkInId: CHECK_IN,
+					people: 2,
+					createdAt: '2026-12-05T22:21:00Z',
+					voidedAt: null,
+				},
+			],
+			checkedInCount: 2,
+			maxAllowedAttendees: 2,
+		});
+		expect(repoMock.listGuestCheckInRows).toHaveBeenCalledWith('e1', 'g1');
+	});
+
+	it('voids an entry of that guest at any time', async () => {
+		guestAccessMock.mockResolvedValue(GUEST as never);
+		repoMock.findCheckInRow.mockResolvedValue(checkInRow('2026-12-05T22:21:00Z'));
+		repoMock.doorVoidCheckInRpc.mockResolvedValue(VOIDED);
+		expect(
+			await voidHostGuestCheckIn({
+				guestId: 'g1',
+				checkInId: CHECK_IN,
+				hostAccessToken: 't',
+			}),
+		).toEqual(VOIDED);
+		expect(repoMock.doorVoidCheckInRpc).toHaveBeenCalledWith('e1', CHECK_IN);
+	});
+
+	it('refuses an entry that belongs to another guest', async () => {
+		guestAccessMock.mockResolvedValue(GUEST as never);
+		repoMock.findCheckInRow.mockResolvedValue(checkInRow('2026-12-05T22:21:00Z', 'g2'));
+		await expect(
+			voidHostGuestCheckIn({ guestId: 'g1', checkInId: CHECK_IN, hostAccessToken: 't' }),
+		).rejects.toMatchObject({ status: 404 });
+		expect(repoMock.doorVoidCheckInRpc).not.toHaveBeenCalled();
+	});
+
+	it('stops before any read when the guest is not the host’s', async () => {
+		guestAccessMock.mockRejectedValue(new ApiError(403, 'forbidden', 'denied'));
+		await expect(
+			voidHostGuestCheckIn({ guestId: 'g9', checkInId: CHECK_IN, hostAccessToken: 't' }),
+		).rejects.toMatchObject({ status: 403 });
+		await expect(
+			listHostGuestCheckIns({ guestId: 'g9', hostAccessToken: 't' }),
+		).rejects.toMatchObject({ status: 403 });
+		expect(repoMock.findCheckInRow).not.toHaveBeenCalled();
+		expect(repoMock.listGuestCheckInRows).not.toHaveBeenCalled();
 	});
 });
