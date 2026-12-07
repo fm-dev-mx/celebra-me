@@ -147,7 +147,7 @@ function guestUpdate(slug: string, guest: QaSeedGuest): QaResetStatement {
 			'last_previewed_at = null, max_progress_milestone = 0, rsvp_form_viewed_at = null, rsvp_form_started_at = null,',
 			`is_test = true, deleted_at = null, checked_in_count = ${guest.checkedIn},`,
 			`first_checked_in_at = ${checkedInAt}, last_checked_in_at = ${checkedInAt}`,
-			`where event_id = ${eventIdExpr(slug)} and full_name = ${lit(guest.fullName)};`,
+			`where event_id = ${eventIdExpr(slug)} and full_name = ${lit(guest.fullName)} and deleted_at is null;`,
 		].join('\n'),
 	};
 }

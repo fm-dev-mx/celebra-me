@@ -9,7 +9,7 @@
  *    or interactive YES), using the Preview-only target resolver.
  *  - production: never writes directly. --dry-run prints the plan; --apply needs a TTY and a typed
  *    confirmation, then spawns `pnpm prod:apply -- --patch <file> --apply` per patch file.
- * Non-Production targets also write PLAYWRIGHT_QA_DOOR_TOKEN and PLAYWRIGHT_QA_GUEST_INVITE_ID to
+ * The preview target also writes PLAYWRIGHT_QA_DOOR_TOKEN and PLAYWRIGHT_QA_GUEST_INVITE_ID to
  * the gitignored .env.e2e.local (only those keys; values are never printed).
  */
 
@@ -106,7 +106,7 @@ async function applyProduction(plan: QaResetPlan, deps: ResetDeps): Promise<void
 		const status = deps.spawnProdApply(patch.file);
 		if (status !== 0) {
 			throw new Error(
-				`QA_RESET_PATCH_FAILED: prod:apply exited ${status} on ${patch.file}; later patches were not run.`,
+				`QA_RESET_PATCH_FAILED: prod:apply exited ${status} on ${patch.file}; later patches were not run. Earlier patches may already be applied; re-run the whole reset to converge.`,
 			);
 		}
 	}
@@ -164,6 +164,12 @@ async function applyDatabase(
 		throw new Error(
 			'QA_RESET_INVITE_ID_MISSING: the four-seat guest was not found after reset.',
 		);
+	}
+	if (target !== 'preview') {
+		deps.log(
+			`Reset applied to ${target}. ${QA_ENV_FILE} untouched (Preview canary keys only).`,
+		);
+		return;
 	}
 	deps.writeEnvFile({
 		[QA_DOOR_TOKEN_ENV_KEY]: token,
