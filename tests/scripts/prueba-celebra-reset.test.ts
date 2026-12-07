@@ -144,6 +144,12 @@ describe('prueba-celebra reset: production never writes directly', () => {
 			'QA_RESET_PATCH_FAILED',
 		);
 		expect(failing.spawned).toHaveLength(1);
+		await expect(
+			runReset(['--target', 'production', '--apply'], {
+				...failing.deps,
+				spawnProdApply: () => 1,
+			}),
+		).rejects.toThrow('re-run the whole reset to converge');
 	});
 });
 
@@ -162,16 +168,14 @@ describe('prueba-celebra reset: seed is idempotent', () => {
 				),
 			);
 		expect(strip(first.sqlCalls)).toEqual(strip(second.sqlCalls));
-		expect(first.envWrites[0]!.PLAYWRIGHT_QA_GUEST_INVITE_ID).toBe(INVITE_ID);
-		expect(second.envWrites[0]!.PLAYWRIGHT_QA_GUEST_INVITE_ID).toBe(INVITE_ID);
-		expect(first.envWrites[0]!.PLAYWRIGHT_QA_DOOR_TOKEN).not.toBe(
-			second.envWrites[0]!.PLAYWRIGHT_QA_DOOR_TOKEN,
-		);
+		// Non-preview targets never touch .env.e2e.local.
+		expect(first.envWrites).toHaveLength(0);
+		expect(second.envWrites).toHaveLength(0);
 		const reset = first.sqlCalls.find((sql) => sql.startsWith('begin;'))!;
 		expect(reset).toContain('door_access_token_hash');
 		// Seed guests are updated in place (invite_id untouched) and only inserted when missing.
 		expect(reset).not.toMatch(/invite_id\s*=/);
-		expect(first.logs.join('\n')).not.toContain(first.envWrites[0]!.PLAYWRIGHT_QA_DOOR_TOKEN!);
+		expect(first.logs.join('\n')).toContain('untouched');
 	});
 
 	it('does nothing when the event is missing', async () => {

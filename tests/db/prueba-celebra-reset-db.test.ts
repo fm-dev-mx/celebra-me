@@ -1,7 +1,6 @@
 import { DISPOSABLE_TEST, resolveDbUrl } from '../../scripts/db/db-target-config.ts';
 import { runCommand } from '../../scripts/db/db-workflow-lib.ts';
 import { runReset, type ResetDeps } from '../../scripts/qa/prueba-celebra-reset.ts';
-import { hashDoorToken } from '../../src/lib/door/door-token.ts';
 
 /**
  * QA event reset against the disposable database: seed, dirty, reset, assert the seed state and
@@ -131,16 +130,11 @@ describe('prueba-celebra QA reset (disposable DB)', () => {
 				`select max_event_objects || ':' || max_session_files || ':' || enabled from public.event_memory_settings where event_id = ${eventOf('prueba-celebra')};`,
 			),
 		).toBe('3000:30:true');
-		const written = envWrites.at(-1)!;
+		expect(envWrites).toHaveLength(0);
 		const storedHash = scalar(
 			`select door_access_token_hash from public.events where slug = 'prueba-celebra';`,
 		);
-		expect(storedHash).toBe(await hashDoorToken(written.PLAYWRIGHT_QA_DOOR_TOKEN!));
-		expect(
-			scalar(
-				`select invite_id from public.guest_invitations where event_id = ${eventOf('prueba-celebra')} and full_name = 'QA 4 lugares';`,
-			),
-		).toBe(written.PLAYWRIGHT_QA_GUEST_INVITE_ID);
+		expect(storedHash).toMatch(/^[0-9a-f]{64}$/);
 	});
 
 	it('returns dirtied QA data to the seed state, keeps guest ids and leaves another event untouched', async () => {
@@ -199,7 +193,7 @@ describe('prueba-celebra QA reset (disposable DB)', () => {
 				`select invite_id from public.guest_invitations where event_id = ${qa} and full_name = 'QA 4 lugares';`,
 			),
 		).toBe(inviteBefore);
-		expect(envWrites.at(-1)!.PLAYWRIGHT_QA_GUEST_INVITE_ID).toBe(inviteBefore);
+		expect(envWrites).toHaveLength(0);
 		expect(
 			scalar(
 				`select count(*) from public.guest_invitations where event_id = ${qa} and full_name = 'Invitado extra' and deleted_at is null;`,
