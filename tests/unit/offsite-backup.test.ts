@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { generateIdentity, identityToRecipient } from 'age-encryption';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -123,6 +124,44 @@ describe('off-site backup bundle', () => {
 		const stranger = await generateOffsiteKeyPair();
 		const encrypted = await encryptForRecipient(bundle, owner.recipient);
 		await expect(decryptWithIdentity(encrypted, stranger.identity)).rejects.toThrow();
+	});
+
+	it('generates post-quantum hybrid key pairs', async () => {
+		const { identity, recipient } = await generateOffsiteKeyPair();
+		expect(identity.startsWith('AGE-SECRET-KEY-PQ-1')).toBe(true);
+		expect(recipient.startsWith('age1pq1')).toBe(true);
+	});
+
+	it('accepts hybrid and classic keys in configuration and identity files', async () => {
+		const hybrid = await generateOffsiteKeyPair();
+		const classic = await generateIdentity();
+		const classicRecipient = await identityToRecipient(classic);
+		for (const recipient of [hybrid.recipient, classicRecipient]) {
+			const values: Record<string, string> = {
+				[OFFSITE_ENV.accountId]: config.accountId,
+				[OFFSITE_ENV.bucket]: config.bucket,
+				[OFFSITE_ENV.accessKeyId]: 'key',
+				[OFFSITE_ENV.secretAccessKey]: 'secret',
+				[OFFSITE_ENV.recipient]: recipient,
+			};
+			expect(readOffsiteConfig((name) => values[name] ?? '')?.recipient).toBe(recipient);
+		}
+		for (const identity of [hybrid.identity, classic]) {
+			const path = join(root, 'key.txt');
+			writeFileSync(path, `# comment\n${identity}\n`);
+			expect(readIdentityFile(path)).toBe(identity);
+		}
+	});
+
+	it('round-trips with a hybrid key and with a classic X25519 key', async () => {
+		const { bundle } = createOffsiteBundle(writeBackup());
+		const hybrid = await generateOffsiteKeyPair();
+		const classic = await generateIdentity();
+		const classicRecipient = await identityToRecipient(classic);
+		const viaHybrid = await encryptForRecipient(bundle, hybrid.recipient);
+		const viaClassic = await encryptForRecipient(bundle, classicRecipient);
+		expect(await decryptWithIdentity(viaHybrid, hybrid.identity)).toEqual(bundle);
+		expect(await decryptWithIdentity(viaClassic, classic)).toEqual(bundle);
 	});
 
 	it('refuses an artifact that changed after the manifest was written', () => {
