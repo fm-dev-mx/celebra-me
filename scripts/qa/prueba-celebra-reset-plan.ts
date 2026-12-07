@@ -12,7 +12,7 @@
  *  2. delete: door check-ins, RSVP records and logs, guest audit, engagement events, memory items,
  *     sessions and audit.
  *  3. insert (guarded by `where not exists`, so repeated runs change nothing): missing seed
- *     guests, the door check-in of the checked-in guest, and the memory space when missing.
+ *     guests (a soft-deleted seed guest is re-created, not revived), the door check-in of the checked-in guest, and the memory space when missing.
  *
  * Retos progress lives only on the guest's device (no database table), so it cannot be reset here.
  */
@@ -145,7 +145,7 @@ function guestUpdate(slug: string, guest: QaSeedGuest): QaResetStatement {
 			'first_shared_at = null, last_reminder_sent_at = null, last_memories_reminder_sent_at = null,',
 			'is_viewed = false, view_percentage = 0, open_count = 0, first_opened_at = null, last_opened_at = null,',
 			'last_previewed_at = null, max_progress_milestone = 0, rsvp_form_viewed_at = null, rsvp_form_started_at = null,',
-			`is_test = true, deleted_at = null, checked_in_count = ${guest.checkedIn},`,
+			`is_test = true, checked_in_count = ${guest.checkedIn},`,
 			`first_checked_in_at = ${checkedInAt}, last_checked_in_at = ${checkedInAt}`,
 			`where event_id = ${eventIdExpr(slug)} and full_name = ${lit(guest.fullName)} and deleted_at is null;`,
 		].join('\n'),

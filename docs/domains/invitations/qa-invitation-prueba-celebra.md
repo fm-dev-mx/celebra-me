@@ -50,9 +50,9 @@ and enabled, its memory space is empty and a door link is active.
   audit and the payment state to the seed. Other events are never touched.
 - `--dry-run` writes nothing. Preview `--apply` needs
   `CELEBRA_TASK_SCOPE=preview:prueba-celebra:qa-reset` or an interactive confirmation.
-- Local and Preview: the reset issues a new door token and writes it, with the 4-seat guest's invite
-  id, to the gitignored `.env.e2e.local` (`PLAYWRIGHT_QA_DOOR_TOKEN`,
-  `PLAYWRIGHT_QA_GUEST_INVITE_ID`). Nothing is printed.
+- Preview: the reset issues a new door token and writes it, with the 4-seat guest's invite id, to
+  the gitignored `.env.e2e.local` (`PLAYWRIGHT_QA_DOOR_TOKEN`, `PLAYWRIGHT_QA_GUEST_INVITE_ID`).
+  Nothing is printed. Local and disposable targets leave the file untouched.
 - Production never writes directly: `--apply` asks for a TTY and the phrase
   `RESET PRODUCTION prueba-celebra`, then runs the three reviewed patches in
   `scripts/manual/production-patches/20261207_prueba_celebra_qa_reset_*.sql` through

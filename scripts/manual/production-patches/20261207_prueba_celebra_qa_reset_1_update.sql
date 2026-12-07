@@ -19,7 +19,7 @@ last_response_source = 'link', responded_at = null, first_viewed_at = null, last
 first_shared_at = null, last_reminder_sent_at = null, last_memories_reminder_sent_at = null,
 is_viewed = false, view_percentage = 0, open_count = 0, first_opened_at = null, last_opened_at = null,
 last_previewed_at = null, max_progress_milestone = 0, rsvp_form_viewed_at = null, rsvp_form_started_at = null,
-is_test = true, deleted_at = null, checked_in_count = 0,
+is_test = true, checked_in_count = 0,
 first_checked_in_at = null, last_checked_in_at = null
 where event_id = (select e.id from public.events e where e.slug = 'prueba-celebra' and e.deleted_at is null) and full_name = 'QA 1 lugar' and deleted_at is null;
 
@@ -30,7 +30,7 @@ last_response_source = 'link', responded_at = null, first_viewed_at = null, last
 first_shared_at = null, last_reminder_sent_at = null, last_memories_reminder_sent_at = null,
 is_viewed = false, view_percentage = 0, open_count = 0, first_opened_at = null, last_opened_at = null,
 last_previewed_at = null, max_progress_milestone = 0, rsvp_form_viewed_at = null, rsvp_form_started_at = null,
-is_test = true, deleted_at = null, checked_in_count = 0,
+is_test = true, checked_in_count = 0,
 first_checked_in_at = null, last_checked_in_at = null
 where event_id = (select e.id from public.events e where e.slug = 'prueba-celebra' and e.deleted_at is null) and full_name = 'QA 4 lugares' and deleted_at is null;
 
@@ -41,7 +41,7 @@ last_response_source = 'link', responded_at = now(), first_viewed_at = null, las
 first_shared_at = null, last_reminder_sent_at = null, last_memories_reminder_sent_at = null,
 is_viewed = false, view_percentage = 0, open_count = 0, first_opened_at = null, last_opened_at = null,
 last_previewed_at = null, max_progress_milestone = 0, rsvp_form_viewed_at = null, rsvp_form_started_at = null,
-is_test = true, deleted_at = null, checked_in_count = 2,
+is_test = true, checked_in_count = 2,
 first_checked_in_at = now(), last_checked_in_at = now()
 where event_id = (select e.id from public.events e where e.slug = 'prueba-celebra' and e.deleted_at is null) and full_name = 'QA Ya en puerta' and deleted_at is null;
 
@@ -52,7 +52,7 @@ last_response_source = 'link', responded_at = null, first_viewed_at = null, last
 first_shared_at = null, last_reminder_sent_at = null, last_memories_reminder_sent_at = null,
 is_viewed = false, view_percentage = 0, open_count = 0, first_opened_at = null, last_opened_at = null,
 last_previewed_at = null, max_progress_milestone = 0, rsvp_form_viewed_at = null, rsvp_form_started_at = null,
-is_test = true, deleted_at = null, checked_in_count = 0,
+is_test = true, checked_in_count = 0,
 first_checked_in_at = null, last_checked_in_at = null
 where event_id = (select e.id from public.events e where e.slug = 'prueba-celebra' and e.deleted_at is null) and full_name = 'QA Sin confirmar' and deleted_at is null;
 
