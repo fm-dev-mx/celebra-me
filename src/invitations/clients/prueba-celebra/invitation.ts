@@ -16,6 +16,11 @@ const TIMING = {
 	startsAtUtc: '2030-06-16T02:00:00.000Z',
 } as const;
 
+// A first publication cannot carry `memories.publicSlug`: the release gate needs the memory space,
+// and the space needs the published event (docs/core/memories-first-publication-spec.md). Turn this
+// on in a later release, once `pnpm qa:prueba-celebra:reset` has created the space in each target.
+const MEMORIES_SPACE_READY = false;
+
 const CELEBRANT_NAME = 'Celebra Prueba';
 const EVENT_DATE_LABEL = '15 de junio de 2030';
 
@@ -37,12 +42,12 @@ const content: CanonicalEventContentInput = {
 		'gifts',
 		'personalizedAccess',
 		'rsvp',
-		'memories',
+		...(MEMORIES_SPACE_READY ? (['memories'] as const) : []),
 		'thankYou',
 	],
 	composition: {
 		intersections: {
-			thankYou: { family: 'arch', source: 'memories' },
+			thankYou: { family: 'arch', source: MEMORIES_SPACE_READY ? 'memories' : 'rsvp' },
 			quote: { family: 'atmospheric-blend', source: 'hero' },
 		},
 	},
@@ -269,15 +274,19 @@ const content: CanonicalEventContentInput = {
 			},
 		},
 	},
-	memories: {
-		variant: 'card',
-		publicSlug: PRUEBA_CELEBRA.slug,
-		title: 'Comparta sus fotos de prueba',
-		description:
-			'Suba aquí fotos y videos de prueba; solo quien organiza y usted podrán verlos.',
-		actionLabel: 'Subir fotos y videos',
-		footerText: 'Álbum QR · invitación de prueba',
-	},
+	...(MEMORIES_SPACE_READY
+		? {
+				memories: {
+					variant: 'card',
+					publicSlug: PRUEBA_CELEBRA.slug,
+					title: 'Comparta sus fotos de prueba',
+					description:
+						'Suba aquí fotos y videos de prueba; solo quien organiza y usted podrán verlos.',
+					actionLabel: 'Subir fotos y videos',
+					footerText: 'Álbum QR · invitación de prueba',
+				},
+			}
+		: {}),
 	thankYou: {
 		variant: 'portrait-keepsake',
 		image: 'thankYouPortrait',

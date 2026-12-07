@@ -22,6 +22,10 @@ feature or change without touching a client invitation.
 - Every sellable feature is on: personalized RSVP with names per attendee, pass QR and door
   (`/puerta`), memories album with the extended quota, challenges `/r/prueba-celebra`, music, gifts,
   and the payment handover («Marcar como pagada» → new credentials).
+- The memories card waits on `MEMORIES_SPACE_READY` in the definition: a first publication cannot
+  carry `memories.publicSlug` ([spec](../../core/memories-first-publication-spec.md)). After the
+  first release, the reset creates the `prueba-celebra` space in each target; a later release turns
+  the flag on. `/r/prueba-celebra` works as soon as the space exists.
 - The event date is in 2030, so RSVP, memories and challenges never expire. Photos are Celebra-me
   demo photos; no client asset is used.
 
