@@ -293,7 +293,7 @@ describe('classifyImportedRows', () => {
 		expect(result[0].matchedGuestId).toBe('ex-1');
 	});
 
-	it('same name + local phone without country code → possible_duplicate, hidden, error preserved', () => {
+	it('same name + invalid local phone → possible_duplicate, hidden, error preserved', () => {
 		const existing = [
 			makeDashboardGuestItem({
 				guestId: 'ex-1',
@@ -302,14 +302,14 @@ describe('classifyImportedRows', () => {
 				countryCode: '+52',
 			}),
 		];
-		// CSV: phone without country code → validation error + name match
+		// CSV: 9-digit phone → validation error + name match
 		const result = classifyImportedRows(
 			[
 				mkGuest({
 					fullName: 'tist',
-					phone: '1000000003',
+					phone: '100000003',
 					phoneCountryCode: '',
-					error: 'Agrega el código de país',
+					error: 'El teléfono debe tener exactamente 10 dígitos.',
 				}),
 			],
 			existing,
@@ -320,7 +320,7 @@ describe('classifyImportedRows', () => {
 		expect(result[0].error).toBeDefined(); // error preserved on the row
 	});
 
-	it('same name + local phone without country code, user action create → still skip because exact duplicate', () => {
+	it('same name + invalid local phone, user action create → still skip because exact duplicate', () => {
 		const existing = [
 			makeDashboardGuestItem({
 				guestId: 'ex-1',
@@ -334,7 +334,7 @@ describe('classifyImportedRows', () => {
 				{
 					...mkGuest({
 						fullName: 'tist',
-						phone: '1000000003',
+						phone: '100000003',
 						phoneCountryCode: '',
 						error: 'Agrega el código de país',
 					}),
@@ -429,9 +429,9 @@ describe('classifyImportedRows', () => {
 			[
 				mkGuest({
 					fullName: 'tist',
-					phone: '1000000003',
+					phone: '100000003',
 					phoneCountryCode: '',
-					error: 'Agrega el código de país',
+					error: 'El teléfono debe tener exactamente 10 dígitos.',
 				}),
 			],
 			existing,
@@ -476,7 +476,7 @@ describe('classifyImportedRows', () => {
 			[mkGuest({ fullName: 'Juan Perez', phone: '1000000013', phoneCountryCode: '' })],
 			existing,
 		);
-		expect(result[0]._status).toBe('probable_duplicate');
+		expect(result[0]._status).toBe('exact_duplicate');
 		expect(result[0].hiddenByDefault).toBe(true);
 		expect(result[0].action).toBe('skip');
 	});
@@ -523,9 +523,9 @@ describe('classifyImportedRows', () => {
 		const row: ParsedGuest = {
 			...mkGuest({
 				fullName: 'tist',
-				phone: '1000000003',
+				phone: '100000003',
 				phoneCountryCode: '',
-				error: 'Agrega el código de país',
+				error: 'El teléfono debe tener exactamente 10 dígitos.',
 			}),
 			action: 'create',
 			actionTouched: true,

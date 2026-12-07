@@ -190,6 +190,21 @@ describe('CI visual parity scope', () => {
 		expect(decision.reason).toContain('src/styles/invitation/_demo-conversion.scss');
 	});
 
+	it('runs complete parity for a pull request that changes a guest dashboard flow', () => {
+		for (const path of [
+			'src/components/dashboard/guests/ImportMagic.tsx',
+			'tests/e2e/guest-import-flow.spec.ts',
+			'tests/e2e/guest-dashboard-mobile-walkthrough.spec.ts',
+		]) {
+			const decision = assessVisualParity({
+				eventName: 'pull_request',
+				refName: 'develop',
+				changedPaths: [path],
+			});
+			expect(decision.visual).toBe('full');
+		}
+	});
+
 	it('runs complete parity when the pull request diff is unavailable', () => {
 		const decision = assessVisualParity({
 			eventName: 'pull_request',

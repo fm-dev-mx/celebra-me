@@ -7,6 +7,9 @@ import {
 } from '@/components/dashboard/guests/ImportMagic';
 import {
 	validateGuestRow,
+	normalizeImportPhone,
+	lookupImportHeader,
+	parseCsvLikeContent,
 	KNOWN_IMPORT_HEADERS as KNOWN_HEADERS,
 } from '@/components/dashboard/guests/ImportMagic.utils';
 import type { ParsedGuest } from '@/components/dashboard/guests/ImportMagic.utils';
@@ -85,6 +88,54 @@ describe('KNOWN_HEADERS', () => {
 		['correo', 'email'],
 	])('maps %s to %s', (header, target) => {
 		expect(KNOWN_HEADERS[header]).toBe(target);
+	});
+});
+
+describe('plain Spanish headers', () => {
+	it.each([
+		['Nombre', 'fullName'],
+		['Nombre del invitado', 'fullName'],
+		['Teléfono', 'phone'],
+		['Teléfono (WhatsApp)', 'phone'],
+		['TELEFONO', 'phone'],
+		['País', 'phoneCountryCode'],
+		['Clave del país', 'phoneCountryCode'],
+		['Personas', 'maxAllowedAttendees'],
+		['¿Cuántas personas?', 'maxAllowedAttendees'],
+		['Pases', 'maxAllowedAttendees'],
+		['Niños', 'maxAllowedChildren'],
+		['Grupo', 'tags'],
+		['\uFEFFNombre', 'fullName'],
+	])('maps %s to %s', (header, target) => {
+		expect(lookupImportHeader(header)).toBe(target);
+	});
+
+	it('imports the host template pasted from a spreadsheet', () => {
+		const pasted = [
+			['Nombre', 'Teléfono', 'Personas', 'Niños'],
+			['Familia Ramírez Soto', '6565550101', '5', '2'],
+			['Andrés Vega', '+19155550103', '1', '0'],
+			['Abuela Rosa', '', '2', '0'],
+		]
+			.map((cells) => cells.join('\t'))
+			.join('\n');
+		const { rows } = parseCsvLikeContent(pasted);
+		expect(rows).toHaveLength(3);
+		expect(rows.map((r) => r.error)).toEqual([undefined, undefined, undefined]);
+		expect(rows[0]).toMatchObject({
+			fullName: 'Familia Ramírez Soto',
+			maxAllowedAttendees: 5,
+			maxAllowedChildren: 2,
+		});
+		expect(normalizeImportPhone(rows[0].phone, rows[0].phoneCountryCode)).toMatchObject({
+			phone: '6565550101',
+			countryCode: '+52',
+		});
+		expect(normalizeImportPhone(rows[1].phone, rows[1].phoneCountryCode)).toMatchObject({
+			phone: '9155550103',
+			countryCode: '+1',
+		});
+		expect(rows[2].phone).toBe('');
 	});
 });
 
@@ -226,14 +277,27 @@ describe('parseLine with column mapping', () => {
 		expect(result.error).toBeUndefined();
 	});
 
-	it('validates local phone without country code', () => {
+	it('accepts a local phone without country code as Mexican (+52)', () => {
 		const result = parseLine(
 			['Ana López', '1000000001', '', 'pending', '0', '2', 'generated', '', ''],
 			exportMapping,
 		);
 		expect(result.fullName).toBe('Ana López');
 		expect(result.phone).toBe('1000000001');
-		expect(result.error).toContain('clave país');
+		expect(result.error).toBeUndefined();
+		expect(normalizeImportPhone('1000000001', '')).toEqual({
+			ok: true,
+			phone: '1000000001',
+			countryCode: '+52',
+		});
+	});
+
+	it('still rejects a local phone that is not 10 digits', () => {
+		const result = parseLine(
+			['Ana López', '100000001', '', 'pending', '0', '2', 'generated', '', ''],
+			exportMapping,
+		);
+		expect(result.error).toContain('10 dígitos');
 	});
 
 	it('accepts international phone without country code', () => {
@@ -288,9 +352,9 @@ describe('parseLine without column mapping (positional fallback)', () => {
 		expect(result.phoneCountryCode).toBe('');
 	});
 
-	it('validates local phone without country code', () => {
+	it('accepts a positional local phone without country code', () => {
 		const result = parseLine(['Ana López', '1000000001'], null);
-		expect(result.error).toContain('clave país');
+		expect(result.error).toBeUndefined();
 	});
 });
 
@@ -348,7 +412,7 @@ describe('validateGuestRow', () => {
 		expect(result.fieldErrors).toBeUndefined();
 	});
 
-	it('local phone + empty country code is invalid', () => {
+	it('local phone + empty country code is valid (defaults to +52)', () => {
 		const guest: ParsedGuest = {
 			fullName: 'Ana',
 			phone: '1000000001',
@@ -356,8 +420,8 @@ describe('validateGuestRow', () => {
 			email: null,
 		};
 		const result = validateGuestRow(guest);
-		expect(result.rowError).toContain('clave país');
-		expect(result.fieldErrors?.phoneCountryCode).toBeDefined();
+		expect(result.rowError).toBeUndefined();
+		expect(result.fieldErrors).toBeUndefined();
 	});
 
 	it('phone starting with + + empty country code is valid', () => {
@@ -499,10 +563,10 @@ describe('column mapping', () => {
 	});
 
 	it('changing mapping rebuilds preview and recalculates errors', () => {
-		importCsv('name,phone\nAna,1000000001');
+		importCsv('name,phone\nAna,100000001');
 		expect(screen.queryByText(/No pudimos identificar/i)).toBeNull();
 		// Error row appears in editable table with cell-level error message
-		expect(screen.getByText(/clave país es obligatoria/i)).toBeInTheDocument();
+		expect(screen.getByText(/exactamente 10 dígitos/i)).toBeInTheDocument();
 	});
 });
 
@@ -513,8 +577,8 @@ describe('editable preview', () => {
 	});
 
 	it('error row appears in editable table with status badge and cell-level error', () => {
-		importCsv('full_name,phone,country_code\nAna,1000000001,');
-		expect(screen.getByText(/clave país es obligatoria/i)).toBeInTheDocument();
+		importCsv('full_name,phone,country_code\nAna,100000001,');
+		expect(screen.getByText(/exactamente 10 dígitos/i)).toBeInTheDocument();
 		expect(screen.getByText('Con errores')).toBeInTheDocument();
 	});
 
@@ -525,19 +589,19 @@ describe('editable preview', () => {
 	});
 
 	it('error row is editable and fixable inline', () => {
-		importCsv('full_name,phone,country_code\nAna,1000000001,');
-		// Country code input should be empty and show error
+		importCsv('full_name,phone,country_code\nAna,100000001,');
+		// Phone input keeps the 9-digit value and shows the error
 		const inputs = screen.getAllByRole('textbox');
 		expect(inputs[1]).toHaveValue('Ana');
-		expect(inputs[3]).toHaveValue('');
-		// Fix by adding country code
-		fireEvent.change(inputs[3], { target: { value: '+52' } });
+		expect(inputs[2]).toHaveValue('100000001');
+		// Fix by completing the 10 digits
+		fireEvent.change(inputs[2], { target: { value: '1000000001' } });
 		// Error should clear and button should become enabled
 		expect(getImportButton().disabled).toBe(false);
 	});
 
 	it('import is disabled when only error rows exist', () => {
-		importCsv('full_name,phone,country_code\nAna,1000000001,');
+		importCsv('full_name,phone,country_code\nAna,100000001,');
 		expect(getImportButton().disabled).toBe(true);
 	});
 
@@ -547,16 +611,16 @@ describe('editable preview', () => {
 	});
 
 	it('mixed valid and invalid rows: import enabled when valid rows exist', async () => {
-		importCsv('full_name,phone,country_code\nAna,+521000000001,\nLuis,1000000001,');
+		importCsv('full_name,phone,country_code\nAna,+521000000001,\nLuis,100000001,');
 		expect(screen.getAllByText('Nuevo')).toHaveLength(1);
 		expect(getImportButton().disabled).toBe(false);
 		expect(getImportButton().textContent).toContain('Importar 1 cambio');
 	});
 
 	it('fixing error row enables import button', () => {
-		importCsv('full_name,phone,country_code\nAna,+521000000001,\nLuis,1000000001,');
+		importCsv('full_name,phone,country_code\nAna,+521000000001,\nLuis,100000001,');
 		const inputs = screen.getAllByRole('textbox');
-		fireEvent.change(inputs[7], { target: { value: '+52' } });
+		fireEvent.change(inputs[6], { target: { value: '1000000001' } });
 		expect(getImportButton().disabled).toBe(false);
 	});
 });
@@ -759,8 +823,8 @@ describe('action-aware duplicate review', () => {
 		);
 		await screen.findByPlaceholderText(/Ejemplo:/i);
 
-		// CSV row: same name, local phone, no country code -> error + name match
-		importCsv('full_name,phone,country_code\ntist,1000000003,');
+		// CSV row: same name, 9-digit phone -> error + name match
+		importCsv('full_name,phone,country_code\ntist,100000003,');
 
 		// Row is hidden by default (possible_duplicate)
 		expect(screen.queryByDisplayValue('tist')).toBeNull();
@@ -772,7 +836,7 @@ describe('action-aware duplicate review', () => {
 		// The row shows the duplicate status, not "Con errores"
 		expect(screen.getByText('Posible duplicado')).toBeInTheDocument();
 		// Error message is still shown on the row
-		expect(screen.getByText(/clave país es obligatoria/i)).toBeInTheDocument();
+		expect(screen.getByText(/exactamente 10 dígitos/i)).toBeInTheDocument();
 		// Action defaults to skip, and the validation error still blocks import.
 		expect(screen.getByRole('combobox')).toHaveValue('skip');
 		expect(getImportButton()).toBeDisabled();
@@ -791,7 +855,7 @@ describe('action-aware duplicate review', () => {
 		);
 		await screen.findByPlaceholderText(/Ejemplo:/i);
 
-		importCsv('full_name,phone,country_code\ntist,1000000003,');
+		importCsv('full_name,phone,country_code\ntist,100000003,');
 
 		// Reveal row
 		fireEvent.click(screen.getByLabelText(/Mostrar posibles duplicados/i));
@@ -817,15 +881,15 @@ describe('action-aware duplicate review', () => {
 		);
 		await screen.findByPlaceholderText(/Ejemplo:/i);
 
-		importCsv('full_name,phone,country_code\ntist,1000000003,');
+		importCsv('full_name,phone,country_code\ntist,100000003,');
 
 		// Reveal row
 		fireEvent.click(screen.getByLabelText(/Mostrar posibles duplicados/i));
 
-		// Fix the error by adding country code
+		// Fix the error by completing the phone
 		// Textbox order: 0=textarea, 1=name, 2=phone, 3=countryCode, 4=email
 		const inputs = screen.getAllByRole('textbox');
-		fireEvent.change(inputs[3], { target: { value: '+52' } });
+		fireEvent.change(inputs[2], { target: { value: '1000000003' } });
 
 		// After fix, the row becomes exact_duplicate (full match), hidden again.
 		// Since showPossibleDuplicates is still true, the row remains visible.

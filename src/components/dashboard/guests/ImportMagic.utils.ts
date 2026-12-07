@@ -83,7 +83,38 @@ export const KNOWN_IMPORT_HEADERS: Record<string, keyof ParsedGuest> = {
 	niños: 'maxAllowedChildren',
 	ninos: 'maxAllowedChildren',
 	tags: 'tags',
+	// Plain Spanish headers a host can type (matched after normalizeImportHeader).
+	nombre_del_invitado: 'fullName',
+	invitado: 'fullName',
+	whatsapp: 'phone',
+	celular: 'phone',
+	pais: 'phoneCountryCode',
+	clave_del_pais: 'phoneCountryCode',
+	personas: 'maxAllowedAttendees',
+	cuantas_personas: 'maxAllowedAttendees',
+	pases: 'maxAllowedAttendees',
+	lugares: 'maxAllowedAttendees',
+	grupo: 'tags',
 };
+
+/** Country code a 10-digit national phone takes when the row has none (same default as «Agregar»). */
+export const DEFAULT_IMPORT_COUNTRY_CODE = '+52';
+
+/**
+ * Header text as the lookup sees it: no BOM, no notes in parentheses, no accents or ¿?¡!.:,
+ * lower case, spaces and hyphens as underscores. «Teléfono (WhatsApp)» → «telefono».
+ */
+export function normalizeImportHeader(raw: string): string {
+	return raw
+		.replace(/^\uFEFF/, '')
+		.replace(/\([^)]*\)/g, '')
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.replace(/[¿?¡!.:]/g, '')
+		.trim()
+		.toLowerCase()
+		.replace(/[\s-]+/g, '_');
+}
 
 export const IGNORED_EXPORT_HEADERS = new Set([
 	'guest_id',
@@ -97,6 +128,16 @@ export const IGNORED_EXPORT_HEADERS = new Set([
 	'updated_at',
 	'guest_comment',
 ]);
+
+/** Guest field a header names, if any. */
+export function lookupImportHeader(raw: string): keyof ParsedGuest | undefined {
+	return KNOWN_IMPORT_HEADERS[normalizeImportHeader(raw)];
+}
+
+/** Whether a header is a column of our own export that the import skips. */
+export function isIgnoredExportHeader(raw: string): boolean {
+	return IGNORED_EXPORT_HEADERS.has(normalizeImportHeader(raw));
+}
 
 interface NormalizedPhone {
 	phone: string | undefined;
@@ -114,7 +155,7 @@ export type PhoneNormResult =
  *  - international phone (+) + empty countryCode → split via known prefixes
  *  - international phone (+) + matching countryCode → prefix stripped
  *  - international phone (+) + mismatched countryCode → error
- *  - national phone without countryCode → error
+ *  - national phone without countryCode → DEFAULT_IMPORT_COUNTRY_CODE
  *  - non‑10‑digit national phone with countryCode → error
  */
 export function normalizeImportPhone(phone: string, countryCode: string): PhoneNormResult {
@@ -181,15 +222,8 @@ function normalizeInternationalPhone(phone: string, countryCode: string): PhoneN
 }
 
 function normalizeNationalPhone(phone: string, countryCode: string): PhoneNormResult {
-	if (!countryCode) {
-		return {
-			ok: false,
-			field: 'phoneCountryCode',
-			message: 'La clave país es obligatoria cuando el teléfono no empieza con +.',
-		};
-	}
-
-	const cc = countryCode.startsWith('+') ? countryCode : '+' + countryCode;
+	const code = countryCode || DEFAULT_IMPORT_COUNTRY_CODE;
+	const cc = code.startsWith('+') ? code : '+' + code;
 	const digits = phone.replace(/[^\d]/g, '');
 
 	if (digits.length !== 10) {
@@ -412,18 +446,12 @@ function applyValidation(guest: ParsedGuest): ParsedGuest {
 }
 
 function detectHeaderMapping(parts: string[]): Map<string, keyof ParsedGuest> | null {
-	const headers = parts.map((part) =>
-		part
-			.trim()
-			.toLowerCase()
-			.replace(/^\uFEFF/, ''),
-	);
-	const knownHeaderCount = headers.filter((header) => KNOWN_IMPORT_HEADERS[header]).length;
+	const knownHeaderCount = parts.filter((part) => lookupImportHeader(part)).length;
 	if (knownHeaderCount < 2) return null;
 
 	const mapping = new Map<string, keyof ParsedGuest>();
-	headers.forEach((header, index) => {
-		const target = KNOWN_IMPORT_HEADERS[header];
+	parts.forEach((part, index) => {
+		const target = lookupImportHeader(part);
 		if (target) mapping.set(String(index), target);
 	});
 	return mapping;
@@ -439,17 +467,7 @@ export function looksLikeDataValue(value: string): boolean {
 }
 
 function isProbablyHeaderRow(parts: string[]): boolean {
-	const headers = parts.map((part) =>
-		part
-			.trim()
-			.toLowerCase()
-			.replace(/^\uFEFF/, ''),
-	);
-	if (
-		headers.some((header) => KNOWN_IMPORT_HEADERS[header] || IGNORED_EXPORT_HEADERS.has(header))
-	) {
-		return true;
-	}
+	if (parts.some((part) => lookupImportHeader(part) || isIgnoredExportHeader(part))) return true;
 	return parts.every((part) => !looksLikeDataValue(part));
 }
 
