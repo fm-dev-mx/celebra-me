@@ -17,10 +17,7 @@ export interface InvitationStylesheetHeadLink {
 }
 
 /** Determine whether the RSVP section renders in locked mode. */
-export function isLockedRsvpPage(
-	page: InvitationPageContext,
-	viewModel: InvitationViewModel,
-): boolean {
+function isLockedRsvpPage(page: InvitationPageContext, viewModel: InvitationViewModel): boolean {
 	const rsvp = viewModel.sections.rsvp;
 	if (!rsvp) return false;
 	return (

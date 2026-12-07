@@ -242,7 +242,7 @@ export function evaluateSupabaseInvocation(
 export const SUPABASE_REMOTE_MUTATION_MESSAGE =
 	'Raw Supabase CLI commands that may write to a remote project are blocked unless recognized as read-only. Use the canonical `pnpm` workflows.';
 
-export function isSupabaseExecutable(token: string): boolean {
+function isSupabaseExecutable(token: string): boolean {
 	const base = token.split(/[\\/]/).pop() ?? '';
 	return /^supabase(?:\.(?:exe|cmd|ps1))?(?:@[\w.^~-]+)?$/i.test(base);
 }

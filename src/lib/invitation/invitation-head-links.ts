@@ -92,9 +92,7 @@ export function resolvePresetCssUrl(preset: string): string {
 	return url;
 }
 
-export function resolveInvitationCssLoadPlan(
-	input: InvitationCssResolverInput,
-): InvitationCssLoadItem[] {
+function resolveInvitationCssLoadPlan(input: InvitationCssResolverInput): InvitationCssLoadItem[] {
 	return resolveInvitationCssLoadPlanFromMaps(
 		sectionBundleUrlMap,
 		sectionVariantUrlMap,

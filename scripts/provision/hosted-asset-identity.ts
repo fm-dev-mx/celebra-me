@@ -16,19 +16,19 @@ export interface HostedAssetIdentityRow {
 	managed_source_key?: string | null;
 }
 
-export function uniqueHostedAssetIdentityRows(
+function uniqueHostedAssetIdentityRows(
 	candidateRows: readonly HostedAssetIdentityRow[],
 ): HostedAssetIdentityRow[] {
 	return [...new Map(candidateRows.map((row) => [row.id, row])).values()];
 }
 
-export function throwAmbiguousHostedAssetIdentity(displayName: string): never {
+function throwAmbiguousHostedAssetIdentity(displayName: string): never {
 	throw new Error(
 		`La identidad del archivo "${displayName}" no se puede resolver de forma unívoca en el destino; no se reutilizará una fila arbitraria.`,
 	);
 }
 
-export function hasHostedAssetBucketParity(
+function hasHostedAssetBucketParity(
 	row: HostedAssetIdentityRow,
 	asset: Pick<InvitationPackageAsset, 'bucket'>,
 ): boolean {
@@ -97,7 +97,7 @@ export function selectHostedAssetIdentityRow(input: {
 	return deletedPathMatches[0] ?? null;
 }
 
-export function isHttpUrl(value: string): boolean {
+function isHttpUrl(value: string): boolean {
 	return /^https?:\/\//i.test(value.trim());
 }
 
