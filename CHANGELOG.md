@@ -10,6 +10,19 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.86.0] - 2026-12-06
+
+Makes the guest import accept the simple headers a host types (Nombre, Teléfono, Personas, Niños)
+and defaults phones without a country code to +52. No database migrations.
+
+### Changed
+
+- Guests: the import recognizes simple headers and uses +52 when a phone has no country code; the
+  example in the paste box shows the new columns (#1289).
+- CI: pull requests that change the guest dashboard run the guest import and mobile walkthrough
+  flows (#1294).
+- Docs: the agent guide states the canonical Production domain (#1293).
+
 ## [0.85.0] - 2026-12-06
 
 Lets the host take back a recorded door entry, adds a printable guest list for the door and fixes
