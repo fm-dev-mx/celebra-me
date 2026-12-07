@@ -113,6 +113,9 @@ export const VISUAL_PARITY_INPUT_PATTERNS = [
 	/^scripts\/(?:playwright|screenshot)\//u,
 	/^tests\/e2e\/(?:harness|visual-baselines)\//u,
 	/^tests\/e2e\/(?:canonical-invitation-page-parity|structural-variant-portability)\.spec\.ts$/u,
+	// The guest dashboard flows run only with complete parity, so their inputs must request it.
+	/^src\/components\/dashboard\/guests\//u,
+	/^tests\/e2e\/(?:guest-import-flow|guest-dashboard-mobile-walkthrough)\.spec\.ts$/u,
 	/^tests\/fixtures\//u,
 	/^scripts\/ops\/(?:ci-browser-jobs|ci-browser-scope)\.ts$/u,
 	/^\.github\/workflows\/commit-validation\.yml$/u,

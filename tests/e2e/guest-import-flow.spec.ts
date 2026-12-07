@@ -7,11 +7,12 @@ import { isVisualParityDeferred } from './harness/visual-baseline-policy';
 const EVENT_ID = 'eeeeeeee-0000-4000-8000-000000000101';
 const ROUTE = `/dashboard/invitados?eventId=${EVENT_ID}`;
 
+// Simple headers as a host types them; no country code column, so every phone defaults to +52.
 const PASTED_LIST = [
-	'nombre,telefono,clave_pais',
-	'Ana López,6691234567,+52',
-	'Luis Pérez,6699876543,+52',
-	'María Ruiz,6691112233,+52',
+	'Nombre\tTeléfono\tPersonas\tNiños',
+	'Ana López\t6691234567\t1\t0',
+	'Luis Pérez\t6699876543\t1\t0',
+	'María Ruiz\t6691112233\t1\t0',
 ].join('\n');
 
 type ImportedGuest = { full_name: string; phone: string | null; country_code: string | null };
@@ -156,7 +157,7 @@ test.describe('Guest import flow', () => {
 		const dialog = page.getByRole('dialog').filter({ hasText: 'Importación de invitados' });
 		await expect(dialog).toBeVisible();
 
-		await dialog.getByPlaceholder(/Ejemplo: Juan/).fill(PASTED_LIST);
+		await dialog.getByPlaceholder(/^Ejemplo:/).fill(PASTED_LIST);
 		for (const name of ['Ana López', 'Luis Pérez', 'María Ruiz']) {
 			await expect(dialog.getByRole('cell', { name })).toBeVisible();
 		}
