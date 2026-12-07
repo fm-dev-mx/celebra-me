@@ -32,15 +32,6 @@ $gold-edge: linear-gradient(
 	rgb(155 119 51) 78%,
 	rgb(220 192 122)
 );
-$foil-silver: linear-gradient(
-	100deg,
-	rgb(141 150 163),
-	rgb(244 246 248) 25%,
-	rgb(166 175 187) 45%,
-	rgb(255 255 255) 58%,
-	rgb(142 151 164) 78%,
-	rgb(214 219 225)
-);
 $fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 $guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22'%3E%3Cpath d='M0 11 C 15 0, 15 22, 30 11 S 45 0, 60 11' fill='none' stroke='rgb(184,149,95)' stroke-opacity='.2'/%3E%3Cpath d='M0 11 C 15 22, 15 0, 30 11 S 45 22, 60 11' fill='none' stroke='rgb(201,171,122)' stroke-opacity='.15'/%3E%3C/svg%3E");
 $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='rgb(107,124,84)' fill-opacity='.35'%3E%3Cpath d='M14 26c-7-3-9-10-6-15 6 2 8 9 6 15z'/%3E%3Cpath d='M42 54c-7-3-9-10-6-15 6 2 8 9 6 15z'/%3E%3Cpath d='M44 18c6-4 8-11 5-15-6 3-7 10-5 15z'/%3E%3C/g%3E%3C/svg%3E");

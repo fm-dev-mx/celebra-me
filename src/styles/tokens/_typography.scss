@@ -1,17 +1,8 @@
 @forward 'type-scale' show $authoring-scale;
 @use 'semantic/type' as semantic-type;
 
-$font-size-h1: semantic-type.size(h1);
-$font-size-h2: semantic-type.size(h2);
 $font-size-h3: semantic-type.size(h3);
-$font-size-body: semantic-type.size(body);
 $font-size-ui: semantic-type.size(ui);
-$font-weight-light: semantic-type.weight(light);
 $font-weight-regular: semantic-type.weight(regular);
-$font-weight-medium: semantic-type.weight(medium);
-$font-weight-semibold: semantic-type.weight(semibold);
-$font-weight-bold: semantic-type.weight(bold);
 $letter-spacing-tight: semantic-type.tracking(tight);
 $letter-spacing-normal: semantic-type.tracking(normal);
-$letter-spacing-wide: semantic-type.tracking(wide);
-$letter-spacing-extra-wide: semantic-type.tracking(extra-wide);
