@@ -1,33 +1,33 @@
 {
-    "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73",
-    "acceptedAt": "2026-12-05T17:04:04.237Z",
-    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
-    "candidateManifestSha256": "9c304c6aef1d017ef8578699c0ac318ed5bc164a87b11b61ec34a5c10a21121b",
-    "acceptedManifestSha256": "bc6c9dd96d12cc2d45256582217e31f75a9c9984ac80f4d5d843bd55cf19a253",
+    "referenceSha": "14eca2c8c2d8bf6a2ee6c4013d65b94c338a04fa",
+    "acceptedAt": "2026-12-07T23:24:24.432Z",
+    "matrixHash": "3a99ab7cd8598547ea9abd38ccbc2e278b025ece2d413cb7f448a36366189de7",
+    "candidateManifestSha256": "7359d4e75f5740d4065c17fdafd53920372505a9eb3e02b2763940e183b6d9c1",
+    "acceptedManifestSha256": "06577b21a3c4b19dd61a22a1e7624b8c3a7c6c3ddc130f9b5eb43ee6e02ec645",
     "reviewedPaths": [
-        "pages/invitation-xv-naomi-huerta-desktop.png",
-        "pages/invitation-xv-naomi-huerta-mobile.png"
+        "pages/invitation-xv-prueba-celebra-mobile.png",
+        "pages/invitation-xv-prueba-celebra-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-xv-naomi-huerta-desktop.png",
+            "file": "pages/invitation-xv-prueba-celebra-desktop.png",
             "status": "changed",
-            "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
-            "previousSha256": "4978dac25328e2eebbbaeddd0a02d0ac6b5911c3d43a42d62794b6af35a3d6a4",
-            "differentPixels": 110067,
-            "pixelRatio": 0.004410329275094724,
-            "heightDelta": 947
+            "sha256": "381b800488bf2799910ba9a83d9381a90c16405a4fd85724467c545265113594",
+            "previousSha256": "ced69449bdc45b0c9df1465b674002c55205346b7613972e6d6c6e506adbaa60",
+            "differentPixels": 2520973,
+            "pixelRatio": 0.12171839633208958,
+            "heightDelta": -896
         },
         {
-            "file": "pages/invitation-xv-naomi-huerta-mobile.png",
+            "file": "pages/invitation-xv-prueba-celebra-mobile.png",
             "status": "changed",
-            "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
-            "previousSha256": "1dc30cda0ec7e72d64e860d32256e2ad4b5685b538b83df0cdb34d598bd073fa",
-            "differentPixels": 520988,
-            "pixelRatio": 0.0861349324048402,
-            "heightDelta": 776
+            "sha256": "088d5e7dc2c3891bd2ee8462efb521f1740c40a132995aeb838a65022daaae2c",
+            "previousSha256": "59d5fd537cc6fc3951fce8fd9aa32991fe01614339dbf846559209d0339d2c81",
+            "differentPixels": 580047,
+            "pixelRatio": 0.11717482076735208,
+            "heightDelta": -729
         }
     ],
-    "renderNoise": 135,
+    "renderNoise": 137,
     "removed": []
 }
