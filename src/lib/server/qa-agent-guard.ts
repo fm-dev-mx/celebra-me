@@ -28,6 +28,14 @@ const GUEST_WRITE_ROUTES: readonly RegExp[] = [
 	/^\/api\/memories\/(?<slug>[^/]+)\/(?:session|session\/recovery-code|items|items\/[^/]+|items\/[^/]+\/thumbnail)$/,
 ];
 
+function safeDecode(value: string): string | null {
+	try {
+		return decodeURIComponent(value);
+	} catch {
+		return null;
+	}
+}
+
 export function isQaAgentRequest(request: Request): boolean {
 	return (request.headers.get(QA_AGENT_HEADER) ?? '').trim() !== '';
 }
@@ -46,7 +54,7 @@ export function decideQaAgentRoute(method: string, pathname: string): QaAgentRou
 		const match = route.exec(path);
 		if (!match) continue;
 		const slug = match.groups?.slug;
-		if (slug !== undefined && !isQaInvitationSlug(decodeURIComponent(slug))) return 'forbid';
+		if (slug !== undefined && !isQaInvitationSlug(safeDecode(slug))) return 'forbid';
 		return 'allow';
 	}
 	return 'forbid';
@@ -56,7 +64,7 @@ export function qaAgentForbiddenError(): ApiError {
 	return new ApiError(
 		403,
 		'forbidden',
-		'Las solicitudes de agentes de QA solo pueden escribir en la invitación de prueba.',
+		'Las solicitudes de agentes de QA solo pueden operar en la invitación de prueba.',
 	);
 }
 

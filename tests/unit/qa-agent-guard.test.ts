@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { QA_INVITATIONS } from '@/lib/invitation/qa-invitations';
 import {
 	QA_AGENT_HEADER,
@@ -67,6 +70,10 @@ describe('QA agent guard', () => {
 			expect(decideQaAgentRoute(method, path)).toBe('forbid');
 		});
 
+		it('forbids a memories write with a malformed slug instead of throwing', () => {
+			expect(decideQaAgentRoute('POST', '/api/memories/%E0%A4%A/items')).toBe('forbid');
+		});
+
 		it('only fences tagged requests in the middleware', () => {
 			expect(isQaAgentRequestForbidden(tagged(), '/api/dashboard/guests')).toBe(true);
 			expect(isQaAgentRequestForbidden(untagged(), '/api/dashboard/guests')).toBe(false);
@@ -116,6 +123,23 @@ describe('QA agent guard', () => {
 					guest: { isTest: false },
 				}),
 			).not.toThrow();
+		});
+	});
+
+	describe('wiring', () => {
+		// Removing a call site would silently open the fence; keep each one in place.
+		it.each([
+			['src/middleware.ts', 'isQaAgentRequestForbidden(request, url.pathname)'],
+			['src/pages/api/invitacion/[inviteId]/rsvp.ts', 'await assertQaAgentInviteWrite('],
+			['src/pages/api/puerta/check-in.ts', 'await assertQaAgentDoorCheckIn('],
+			['src/pages/api/puerta/undo.ts', 'await assertQaAgentDoorUndo('],
+			['src/lib/memories/server/route-guards.ts', 'assertQaAgentMemorySpace(request, space)'],
+			[
+				'src/pages/api/memories/[slug]/session.ts',
+				'assertQaAgentMemorySpace(request, space)',
+			],
+		])('%s calls the QA agent fence', (file, call) => {
+			expect(readFileSync(join(process.cwd(), file), 'utf8')).toContain(call);
 		});
 	});
 });
