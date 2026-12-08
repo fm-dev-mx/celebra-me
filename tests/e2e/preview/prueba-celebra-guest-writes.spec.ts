@@ -21,6 +21,8 @@ const origin = new URL(qa.runtime.baseURL).origin;
 const invitationPath = `/${PRUEBA_CELEBRA.eventType}/${PRUEBA_CELEBRA.slug}`;
 const memoriesBase = `/api/memories/${encodeURIComponent(PRUEBA_CELEBRA.slug)}`;
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+/** Browser beacons the fence aborts on purpose: tracking, engagement and CSP reports. */
+const BEACON_WRITE = /\/api\/(?:tracking\/|invitacion\/[^/]+\/events$|security\/csp-report$)/;
 const PNG_1X1 = Buffer.from(
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
 	'base64',
@@ -96,11 +98,7 @@ test.describe(`QA guest writes · ${qa.target}`, () => {
 	});
 
 	test.afterEach(() => {
-		expect(
-			fence.blocked.filter(
-				(entry) => !/\/api\/(?:tracking|invitacion\/[^/]+\/events)/.test(entry),
-			),
-		).toEqual([]);
+		expect(fence.blocked.filter((entry) => !BEACON_WRITE.test(entry))).toEqual([]);
 	});
 
 	test('the server refuses a tagged write outside the QA guest flows', async ({ page }) => {
@@ -135,7 +133,10 @@ test.describe(`QA guest writes · ${qa.target}`, () => {
 			},
 		);
 		expect(result.status).toBe(200);
-		expect(result.json).toMatchObject({ attendanceStatus: 'confirmed', attendeeCount: 2 });
+		expect(result.json).toMatchObject({
+			success: true,
+			data: { attendanceStatus: 'confirmed', attendeeCount: 2 },
+		});
 	});
 
 	test('the door link checks in an is_test guest and undoes it', async ({ page }) => {
