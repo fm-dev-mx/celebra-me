@@ -17,9 +17,10 @@ const TIMING = {
 } as const;
 
 // A first publication cannot carry `memories.publicSlug`: the release gate needs the memory space,
-// and the space needs the published event (docs/core/memories-first-publication-spec.md). On now:
-// each target publishes first, `pnpm qa:prueba-celebra:reset` creates the space, then this releases.
-const MEMORIES_SPACE_READY = true;
+// and the space needs the published event (docs/core/memories-first-publication-spec.md). Off until
+// Production has published the event and `prod:apply` patches (the reset) created the space; a later
+// PR turns it on and `prod:apply` runs again. Preview already has its space and runs it off too.
+const MEMORIES_SPACE_READY = false;
 
 const CELEBRANT_NAME = 'Celebra Prueba';
 const EVENT_DATE_LABEL = '15 de junio de 2030';
