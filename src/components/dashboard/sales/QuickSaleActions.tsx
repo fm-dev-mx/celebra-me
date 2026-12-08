@@ -35,7 +35,7 @@ function errorText(error: unknown): string {
 	return 'No se pudo guardar por un problema de conexión. Intente de nuevo.';
 }
 
-export function editChanges(
+function editChanges(
 	sale: QuickSaleRecord,
 	values: {
 		customerName: string;

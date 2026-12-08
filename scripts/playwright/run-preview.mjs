@@ -2,7 +2,7 @@
 /**
  * Runs one Preview Playwright suite through `playwright.preview.config.ts`.
  *
- * Usage: node scripts/playwright/run-preview.mjs <authenticated|public|provision|publication> [playwright args]
+ * Usage: node scripts/playwright/run-preview.mjs <authenticated|public|provision|publication|qa> [playwright args]
  *
  * Sets PLAYWRIGHT_PREVIEW_SUITE for every platform (no shell-specific env prefix), then forwards
  * the remaining arguments to `playwright test`.
@@ -10,7 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
-const SUITES = ['authenticated', 'public', 'provision', 'publication'];
+const SUITES = ['authenticated', 'public', 'provision', 'publication', 'qa'];
 const [suite, ...rest] = process.argv.slice(2);
 
 if (!SUITES.includes(suite)) {

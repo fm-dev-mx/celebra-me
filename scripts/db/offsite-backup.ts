@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { Decrypter, Encrypter, generateIdentity, identityToRecipient } from 'age-encryption';
+import { Decrypter, Encrypter, generateHybridIdentity, identityToRecipient } from 'age-encryption';
 import { AwsClient } from 'aws4fetch';
 import {
 	CRITICAL_BACKUP_KINDS,
@@ -227,8 +227,12 @@ export function readIdentityFile(path: string): string {
 	return identity;
 }
 
+/**
+ * Generates a post-quantum hybrid pair (X25519 + ML-KEM-768): `AGE-SECRET-KEY-PQ-1...` and
+ * `age1pq1...`. Classic `age1...` recipients and identities stay readable and usable.
+ */
 export async function generateOffsiteKeyPair(): Promise<{ identity: string; recipient: string }> {
-	const identity = await generateIdentity();
+	const identity = await generateHybridIdentity();
 	return { identity, recipient: await identityToRecipient(identity) };
 }
 

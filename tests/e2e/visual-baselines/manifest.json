@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-05T17:03:09.428Z",
+    "generatedAt": "2026-12-08T16:56:53.961Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -11,16 +11,16 @@
         "locale": "en-US",
         "timezone": "UTC",
         "deviceScaleFactor": 1,
-        "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
-        "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
+        "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
+        "cssSha256": "7e89226e48bb3ac8aa12e6e54d3d3682d581e2899735447b5bba57a1d02135a6",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
     "status": "ACCEPTED",
     "mode": "accepted",
-    "totalCaptures": 254,
-    "matrixHash": "60c07b6dc046338e33f9f84a9cf0f0eed44e3764bc8f3523c21a69f54e2f9c30",
+    "totalCaptures": 256,
+    "matrixHash": "3a99ab7cd8598547ea9abd38ccbc2e278b025ece2d413cb7f448a36366189de7",
     "baselinePreset": "jewelry-box",
     "crossPreset": "celestial-blue",
     "captures": [
@@ -3116,7 +3116,7 @@
             "viewport": "mobile",
             "file": "pages/invitation-xv-naomi-huerta-mobile.png",
             "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
-            "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
+            "contentHash": "595afaae60625993adbbe4e070bd2d3a40c84048dc4a81c3f02c32c5763aef4c",
             "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
             "comparisonResult": "ACCEPTED"
         },
@@ -3128,8 +3128,32 @@
             "viewport": "desktop",
             "file": "pages/invitation-xv-naomi-huerta-desktop.png",
             "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
-            "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
+            "contentHash": "595afaae60625993adbbe4e070bd2d3a40c84048dc4a81c3f02c32c5763aef4c",
             "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "invitation",
+            "slug": "prueba-celebra",
+            "eventType": "xv",
+            "preset": "sage-champagne",
+            "viewport": "mobile",
+            "file": "pages/invitation-xv-prueba-celebra-mobile.png",
+            "sha256": "553e1a29c04935630cd02d4cdc3371be20109c91e096fcba48b07c5e5cbc8eb4",
+            "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
+            "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "invitation",
+            "slug": "prueba-celebra",
+            "eventType": "xv",
+            "preset": "sage-champagne",
+            "viewport": "desktop",
+            "file": "pages/invitation-xv-prueba-celebra-desktop.png",
+            "sha256": "00a16fb123e7e968d23a45d921a8fceaaa68bf00f0da041f7f50de78e64d9ff7",
+            "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
+            "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -3181,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73",
+    "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
     "variantManifest": {
-        "generatedAt": "2026-12-05T17:03:09.428Z",
+        "generatedAt": "2026-12-08T16:56:53.961Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3195,8 +3219,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
-            "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
+            "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
+            "cssSha256": "7e89226e48bb3ac8aa12e6e54d3d3682d581e2899735447b5bba57a1d02135a6",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5813,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73"
+        "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-05T17:03:09.441Z",
+        "generatedAt": "2026-12-08T16:56:53.977Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5828,17 +5852,17 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "c352f5494fd69beaf228c1556d75cf1fab9f17e8c7a603d2ff75ce0ebe004f14",
-            "cssSha256": "39d5979e1cf9506455ced2cdb8a0f51890fc9264b6aed1f4aac790607283b15c",
+            "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
+            "cssSha256": "7e89226e48bb3ac8aa12e6e54d3d3682d581e2899735447b5bba57a1d02135a6",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
         "status": "CANDIDATE",
         "mode": "candidate",
-        "totalCaptures": 68,
-        "matrixHash": "5422d3f88bfdbb281e6e68b83866e7e60e649cdc25bb6682f0526374ed5bbf41",
-        "cases": 34,
+        "totalCaptures": 70,
+        "matrixHash": "0842f7b99758f571e43c3abff22077981e4a86f5377d385ce9d4bbf9865eec97",
+        "cases": 35,
         "captures": [
             {
                 "kind": "invitation",
@@ -6328,7 +6352,7 @@
                 "viewport": "mobile",
                 "file": "pages/invitation-xv-naomi-huerta-mobile.png",
                 "sha256": "07405e7396a9ddaef9d654e6dbb6bcd4743225a02301176df33972c585f2a4bf",
-                "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
+                "contentHash": "595afaae60625993adbbe4e070bd2d3a40c84048dc4a81c3f02c32c5763aef4c",
                 "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6340,8 +6364,32 @@
                 "viewport": "desktop",
                 "file": "pages/invitation-xv-naomi-huerta-desktop.png",
                 "sha256": "d30ab478ce21cdb9daf9e6d641c95b460e402d6e1a10644b6a85262b3be103aa",
-                "contentHash": "eec9090594b049d0eac316557ac058f2731ba93064926a27c3ca7c7b9aa5754c",
+                "contentHash": "595afaae60625993adbbe4e070bd2d3a40c84048dc4a81c3f02c32c5763aef4c",
                 "assetHash": "397cb4df3a7cc282903e826a44059f4b8fe66b6192baa5ab591f9b3b6b24629f",
+                "comparisonResult": "CANDIDATE"
+            },
+            {
+                "kind": "invitation",
+                "slug": "prueba-celebra",
+                "eventType": "xv",
+                "preset": "sage-champagne",
+                "viewport": "mobile",
+                "file": "pages/invitation-xv-prueba-celebra-mobile.png",
+                "sha256": "553e1a29c04935630cd02d4cdc3371be20109c91e096fcba48b07c5e5cbc8eb4",
+                "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
+                "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
+                "comparisonResult": "CANDIDATE"
+            },
+            {
+                "kind": "invitation",
+                "slug": "prueba-celebra",
+                "eventType": "xv",
+                "preset": "sage-champagne",
+                "viewport": "desktop",
+                "file": "pages/invitation-xv-prueba-celebra-desktop.png",
+                "sha256": "00a16fb123e7e968d23a45d921a8fceaaa68bf00f0da041f7f50de78e64d9ff7",
+                "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
+                "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
                 "comparisonResult": "CANDIDATE"
             },
             {
@@ -6393,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "070bf41198b7a3645cf36d2d417fbab7315abd73"
+        "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a"
     },
-    "candidateManifestSha256": "9c304c6aef1d017ef8578699c0ac318ed5bc164a87b11b61ec34a5c10a21121b",
-    "acceptedFromCommit": "070bf41198b7a3645cf36d2d417fbab7315abd73",
-    "acceptedAt": "2026-12-05T17:04:04.237Z"
+    "candidateManifestSha256": "ee01051f477b5d10b8f4fe73e4f91cd23fa4ca7250528b44427f87ced45cc08e",
+    "acceptedFromCommit": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
+    "acceptedAt": "2026-12-08T16:57:26.715Z"
 }

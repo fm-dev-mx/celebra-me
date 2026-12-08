@@ -10,6 +10,27 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.87.0] - 2026-12-08
+
+Adds the permanent QA invitation /xv/prueba-celebra with its reset, read-only canary and fenced
+guest-flow write mode, and drops unused styles and exports. No database migrations.
+
+### Added
+
+- QA: permanent test invitation /xv/prueba-celebra with a managed test host, an is_test seed and a
+  reset script that runs in Production only through reviewed prod:apply patches (#1306, #1307).
+- QA: the invitation pass shows its QR; the memories card stays off until the Production memory
+  space exists (#1308, #1312).
+- QA: agent writes are fenced to the QA invitation's guest flows, with a write suite that matches
+  the RSVP envelope (#1310, #1311); the read-only canary locators are fixed (#1309).
+- Scripts: generate hybrid post-quantum keys for offsite backups (#1285).
+
+### Changed
+
+- Styles: remove 18 unused SCSS token variables (#1297).
+- Lib: drop exports without importers flagged by knip (#1298).
+- Dependencies: testing, tooling, typescript-eslint and @inquirer/prompts updates (#1300–#1303).
+
 ## [0.86.0] - 2026-12-06
 
 Makes the guest import accept the simple headers a host types (Nombre, Teléfono, Personas, Niños)

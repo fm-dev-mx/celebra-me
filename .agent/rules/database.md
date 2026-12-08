@@ -74,6 +74,18 @@ authorization is task scope + target environment + operation risk + existing rep
   and reject `false`/`0`/empty overrides; do not assume other hosts provide these hooks. Agent
   Production writes remain prohibited regardless of host enforcement. Read-only Production MCP/SQL
   remains allowed within task authorization.
+- **QA guest-flow exception (owner decision 2026-12-08, narrow)**: the one exception to the rule
+  above. Agents may write in Production only on the QA invitations listed in
+  `src/lib/invitation/qa-invitations.ts` (today `prueba-celebra`), only through the guest flows that
+  need no password (guest-link RSVP, door check-in and undo through the door link, memories upload,
+  challenges), only with that event's `is_test` guests, and only through
+  `pnpm test:e2e:qa-write -- --target production` with
+  `CELEBRA_TASK_SCOPE=production:prueba-celebra:qa-guest-writes`. That suite tags every request with
+  the QA agent header, and the server (`src/lib/server/qa-agent-guard.ts`) refuses tagged requests
+  that reach sign-in, dashboard or admin paths, write outside those guest routes, or resolve to
+  another event or a guest that is not `is_test`. Sign-ins, dashboard and admin actions, «Marcar
+  como pagada», `prod:apply`, SQL and any other Production write stay the owner's. Nothing else in
+  this section changes.
 - **Hosted identity vs environment selection**: Selecting Preview/Production and having credentials
   is not authorization. Hosted migrate derives release identity from clean `HEAD`, the Preview URL
   must match the canonical project ref, and contract-phase migrations need the smoke-checked

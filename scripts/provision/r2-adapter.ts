@@ -29,8 +29,6 @@ import {
 import { sharpImageTransformer } from '../../src/lib/images/sharp-image-transformer.ts';
 import { sha256Hex } from '../shared/hash.ts';
 
-export { buildR2SocialImageUrl } from '../../src/lib/intake/services/r2-invitation-media.ts';
-
 const SOCIAL_CARD = { width: 1200, height: 630, quality: 82 } as const;
 
 // Provisioning CLIs run from the repository root (pnpm scripts).

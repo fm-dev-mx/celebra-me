@@ -1,10 +1,12 @@
 import { findDemoByRouteSlug } from '@/lib/invitation/demo-routes';
+import { isQaInvitationPath } from '@/lib/invitation/qa-invitations';
 import { isReservedInvitationSlug } from '@/lib/invitation/slug-policy';
 
 export type TrackingRouteClass =
 	| 'commercial'
 	| 'demo'
 	| 'real_invitation'
+	| 'qa_invitation'
 	| 'personalized_invitation'
 	| 'rsvp_guest_api'
 	| 'dashboard_admin_auth'
@@ -103,6 +105,16 @@ export function classifyTrackingRoute(input: string | URL): TrackingRoutePolicy 
 			gaAllowed: false,
 			metaAllowed: false,
 			reason: 'generic_api',
+		};
+	}
+
+	if (isQaInvitationPath(pathname)) {
+		return {
+			routeClass: 'qa_invitation',
+			internalAllowed: false,
+			gaAllowed: false,
+			metaAllowed: false,
+			reason: 'qa_invitation_route',
 		};
 	}
 

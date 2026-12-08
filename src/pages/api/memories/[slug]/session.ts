@@ -19,6 +19,7 @@ import {
 } from '@/lib/memories/server/guest-session.service';
 import { requireMemoriesRateLimit } from '@/lib/memories/server/rate-limit';
 import { requireGuestContext } from '@/lib/memories/server/route-guards';
+import { assertQaAgentMemorySpace } from '@/lib/server/qa-agent-guard';
 import {
 	assertMemorySpaceAcceptsGuests,
 	requirePublicMemorySpace,
@@ -50,6 +51,7 @@ export const POST: APIRoute = async ({ request, params, cookies }) => {
 		const bodyResult = await parseJsonBody(request);
 		if (bodyResult instanceof Response) return bodyResult;
 		const space = await requirePublicMemorySpace(params.slug);
+		assertQaAgentMemorySpace(request, space);
 		assertMemorySpaceAcceptsGuests(space);
 		if (bodyResult.action === 'recover') {
 			await requireMemoriesRateLimit(request, 'recover');

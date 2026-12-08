@@ -17,7 +17,7 @@ import { collectFontKeys } from '@/lib/invitation/font-preload-keys';
  * `@fontsource` stylesheet it imports. Italics and the other Unicode subsets are left out on
  * purpose: Spanish text is fully covered by `latin`, and the rest download on demand.
  */
-export const FONT_PRELOAD_REGISTRY: Readonly<Record<string, readonly string[]>> = {
+const FONT_PRELOAD_REGISTRY: Readonly<Record<string, readonly string[]>> = {
 	'@fontsource-variable/cinzel/index.css': [cinzel],
 	'@fontsource-variable/bodoni-moda/index.css': [bodoniModa],
 	'@fontsource-variable/bodoni-moda/opsz.css': [bodoniModaOpsz],
@@ -39,7 +39,7 @@ export const FONT_PRELOAD_REGISTRY: Readonly<Record<string, readonly string[]>> 
 };
 
 /** Italic sheets and unknown keys resolve to nothing; duplicates collapse. */
-export function resolveFontUrls(keys: readonly string[]): string[] {
+function resolveFontUrls(keys: readonly string[]): string[] {
 	const urls = new Set<string>();
 	for (const key of keys) for (const url of FONT_PRELOAD_REGISTRY[key] ?? []) urls.add(url);
 	return [...urls];

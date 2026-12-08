@@ -46,7 +46,10 @@ byte copy of a client photograph unless the client folder is approved; the execu
 `APPROVED_SHARED_CLIENT_FOLDERS` in `scripts/validate-no-real-pii-in-content.mjs`. An approval needs
 an owner decision recorded here, and leaves together with the client folder.
 
-No client folder is approved at present: every demo image must differ from client photographs.
+No client's folder is approved: every demo image must differ from client photographs. The QA
+invitations in `src/lib/invitation/qa-invitations.ts` are approved because they hold Celebra-me demo
+photographs, not a client's (owner decision 2026-12-07,
+[QA invitation](../domains/invitations/qa-invitation-prueba-celebra.md)).
 
 ## Before committing
 

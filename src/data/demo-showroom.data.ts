@@ -5,6 +5,7 @@ import type {
 } from '@/interfaces/ui/sections/demo-showroom.interface';
 import type { EventType } from '@/lib/theme/theme-contract';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
+import { isQaInvitationSlug } from '@/lib/invitation/qa-invitations';
 import { buildPublicInvitationPath } from '@/utils/invitation-link';
 
 export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
@@ -123,9 +124,20 @@ export function getDemoShowroomByPublicSlug(publicSlug: string): DemoShowroomEve
 	);
 }
 
+/** Featured, approved cards; QA invitations never appear in showroom or landing listings. */
+export function selectFeaturedShowroomItems(
+	items: readonly DemoShowroomItem[],
+	eventType?: EventType,
+): DemoShowroomItem[] {
+	return items
+		.filter((item) => {
+			if (isQaInvitationSlug(item.slug)) return false;
+			if (eventType && item.eventType !== eventType) return false;
+			return item.visibility === 'featured' && item.reviewStatus === 'approved';
+		})
+		.sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || a.sortOrder - b.sortOrder);
+}
+
 export function getFeaturedDemoShowroomItems(eventType?: EventType): DemoShowroomItem[] {
-	return DEMO_SHOWROOM_ITEMS.filter((item) => {
-		if (eventType && item.eventType !== eventType) return false;
-		return item.visibility === 'featured' && item.reviewStatus === 'approved';
-	}).sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || a.sortOrder - b.sortOrder);
+	return selectFeaturedShowroomItems(DEMO_SHOWROOM_ITEMS, eventType);
 }

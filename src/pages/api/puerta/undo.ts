@@ -10,6 +10,7 @@ import {
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { requireDoorRateLimit, requireDoorSession } from '@/lib/door/door-session';
 import { undoDoorCheckIn } from '@/lib/door/door.service';
+import { assertQaAgentDoorUndo } from '@/lib/server/qa-agent-targets';
 
 /** Takes back an entry this door recorded in the last 2 minutes. */
 export const POST: APIRoute = async ({ request, cookies }) => {
@@ -21,6 +22,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 		if (body instanceof Response) return body;
 		const checkInId = typeof body.checkInId === 'string' ? body.checkInId.trim() : '';
 		if (!checkInId) return badRequest('checkInId is required.');
+		await assertQaAgentDoorUndo(request, door, checkInId);
 
 		const result = await undoDoorCheckIn(door.eventId, checkInId);
 		if (result.status === 'not_found') {
