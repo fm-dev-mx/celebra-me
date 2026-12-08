@@ -49,7 +49,7 @@ test.describe(`QA canary · ${canary.target}`, () => {
 		const response = await page.goto(invitationPath, { waitUntil: 'domcontentloaded' });
 		expect(response?.status()).toBe(200);
 		expect(response?.headers()['x-robots-tag'] ?? '').toContain('noindex');
-		await expect(page.locator('main[data-page="memories"]')).toBeVisible();
+		await expect(page.locator('main')).toBeVisible();
 		for (const anchor of ['#rsvp', '#regalos', '#galeria']) {
 			await expect(page.locator(anchor).first()).toBeAttached();
 		}
@@ -57,7 +57,7 @@ test.describe(`QA canary · ${canary.target}`, () => {
 
 	test('a seeded guest sees a personal pass with its door QR', async ({ page }) => {
 		const response = await page.goto(
-			`${invitationPath}?invite=${encodeURIComponent(canary.guestInviteId)}`,
+			`${invitationPath}?invite=${encodeURIComponent(canary.guestInviteId)}&skipEnvelope=true`,
 			{ waitUntil: 'domcontentloaded' },
 		);
 		expect(response?.status()).toBe(200);
@@ -85,6 +85,6 @@ test.describe(`QA canary · ${canary.target}`, () => {
 			waitUntil: 'domcontentloaded',
 		});
 		expect(response?.status()).toBe(200);
-		await expect(page.locator('main')).toBeVisible();
+		await expect(page.locator('main[data-page="memories"]')).toBeVisible();
 	});
 });
