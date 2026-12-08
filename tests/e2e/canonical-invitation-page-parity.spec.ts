@@ -87,6 +87,27 @@ test.describe('Canonical invitation complete-page visual parity', () => {
 	test.describe.configure({ mode: 'parallel', retries: 0 });
 	test.skip(isVisualParityDeferred(), VISUAL_PARITY_DEFERRED_REASON);
 	test.beforeAll(() => markVisualSuiteStarted(resolveVisualOutputRoot(), 'pages'));
+	// The dev server compiles each route's styles and scripts on its first request, and several
+	// workers hit a cold server at once. Whichever capture ran first on a worker (the hacienda
+	// demo on 2026-12-08) paid that cost inside its 60 s budget: 48.6 s on a passing run, past
+	// the limit on three of five. Warm every route here, where the cost is not timed per capture.
+	// A failed visit is ignored on purpose: the capture itself reports a broken route.
+	test.beforeAll(async ({ browser }, testInfo) => {
+		test.setTimeout(240_000);
+		const baseURL = String(testInfo.project.use.baseURL);
+		const context = await browser.newContext({ baseURL });
+		const warmPage = await context.newPage();
+		const query = new URLSearchParams({ skipEnvelope: 'true', screenshot: 'true' });
+		for (const entry of PAGE_CASES) {
+			await warmPage
+				.goto(`${visualPageRoute(entry)}?${query.toString()}`, {
+					waitUntil: 'load',
+					timeout: 90_000,
+				})
+				.catch(() => undefined);
+		}
+		await context.close();
+	});
 	for (const entry of PAGE_CASES) {
 		for (const viewport of VIEWPORTS) {
 			test(`capture ${entry.kind}: ${entry.eventType}/${entry.slug} @ ${viewport.name}`, async ({
