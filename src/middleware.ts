@@ -12,6 +12,7 @@ import {
 	shouldHandleAuth,
 } from '@/lib/server/middleware/route-guards';
 import { resolvePermanentRedirect, withSecurityHeaders } from '@/lib/server/security-headers';
+import { isQaAgentRequestForbidden, qaAgentForbiddenError } from '@/lib/server/qa-agent-guard';
 
 type MiddlewareContext = Parameters<Parameters<typeof defineMiddleware>[0]>[0];
 type MiddlewareNext = Parameters<Parameters<typeof defineMiddleware>[0]>[1];
@@ -22,6 +23,10 @@ async function handleRequest(
 ): Promise<Response> {
 	if (isScannerRequest(url.pathname)) {
 		return new Response(null, { status: 404 });
+	}
+
+	if (isQaAgentRequestForbidden(request, url.pathname)) {
+		return finalizeMiddlewareResponse(url.pathname, errorResponse(qaAgentForbiddenError()));
 	}
 
 	const markerRedirect = handleInternalTrafficMarker(url, request.method, cookies);

@@ -85,3 +85,35 @@ export function validateQaCanaryEnvironment(
 		guestInviteId: requireSecret(env, keys.guestInviteId),
 	};
 }
+
+/**
+ * The `qa` suite runs in one of two modes. `canary` (default) aborts every write. `write` drives
+ * the guest flows of the QA invitation that need no password (guest-link RSVP, door check-in and
+ * undo, memories upload) with its `is_test` guests only, under the narrow exception in
+ * `.agent/rules/database.md` (Agent boundary). Production write runs also need the task scope below.
+ */
+export type QaSuiteMode = 'canary' | 'write';
+
+export const QA_WRITE_PRODUCTION_SCOPE = 'production:prueba-celebra:qa-guest-writes';
+
+export function resolveQaSuiteMode(raw: string | undefined): QaSuiteMode {
+	const value = raw?.trim();
+	if (!value || value === 'canary') return 'canary';
+	if (value === 'write') return 'write';
+	throw new Error('PLAYWRIGHT_QA_MODE must be "canary" or "write".');
+}
+
+export function validateQaWriteEnvironment(
+	env: NodeJS.ProcessEnv = process.env,
+): QaCanaryEnvironment {
+	const canary = validateQaCanaryEnvironment(env);
+	if (
+		canary.target === 'production' &&
+		env.CELEBRA_TASK_SCOPE?.trim() !== QA_WRITE_PRODUCTION_SCOPE
+	) {
+		throw new Error(
+			`Production QA writes require CELEBRA_TASK_SCOPE=${QA_WRITE_PRODUCTION_SCOPE}.`,
+		);
+	}
+	return canary;
+}

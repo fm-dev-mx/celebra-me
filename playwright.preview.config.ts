@@ -5,13 +5,18 @@ import {
 	validateAuthenticatedPreviewEnvironment,
 	validateReadOnlyPreviewEnvironment,
 } from './scripts/playwright/preview-environment';
-import { validateQaCanaryEnvironment } from './scripts/playwright/qa-canary-environment';
+import {
+	resolveQaSuiteMode,
+	validateQaCanaryEnvironment,
+	validateQaWriteEnvironment,
+} from './scripts/playwright/qa-canary-environment';
 
 /**
  * One external Preview config, five suites chosen by `PLAYWRIGHT_PREVIEW_SUITE`
  * (`pnpm test:e2e:preview*` sets it through `scripts/playwright/run-preview.mjs`).
- * `authenticated` is the default and stays read-only. `qa` is the read-only canary of the QA
- * invitation; it alone may target Production (`scripts/playwright/run-qa-canary.mjs`).
+ * `authenticated` is the default and stays read-only. `qa` targets the QA invitation and alone may
+ * target Production (`scripts/playwright/run-qa-canary.mjs`): its default `canary` mode is read-only;
+ * `PLAYWRIGHT_QA_MODE=write` drives the QA guest flows and allows only writes to that event.
  */
 const SUITES = ['authenticated', 'public', 'provision', 'publication', 'qa'] as const;
 type PreviewSuite = (typeof SUITES)[number];
@@ -45,12 +50,18 @@ function buildConfig() {
 			});
 		}
 		case 'qa': {
-			const canary = validateQaCanaryEnvironment();
+			const mode = resolveQaSuiteMode(process.env.PLAYWRIGHT_QA_MODE);
+			const qa =
+				mode === 'write' ? validateQaWriteEnvironment() : validateQaCanaryEnvironment();
 			return definePreviewPlaywrightConfig({
-				baseURL: canary.runtime.baseURL,
-				testMatch: ['prueba-celebra-canary.spec.ts'],
-				outputName: `qa-canary-${canary.target}`,
-				projectName: `qa-canary-${canary.target}`,
+				baseURL: qa.runtime.baseURL,
+				testMatch: [
+					mode === 'write'
+						? 'prueba-celebra-guest-writes.spec.ts'
+						: 'prueba-celebra-canary.spec.ts',
+				],
+				outputName: `qa-${mode}-${qa.target}`,
+				projectName: `qa-${mode}-${qa.target}`,
 			});
 		}
 		case 'provision': {

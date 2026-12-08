@@ -12,11 +12,14 @@ import { checkRateLimit } from '@/lib/rsvp/security/rate-limit-provider';
 import { submitGuestRsvpByInviteId } from '@/lib/rsvp/services/rsvp-submission.service';
 import { sanitize } from '@/lib/rsvp/core/utils';
 import { recordServerEngagementEvent } from '@/lib/rsvp/engagement/engagement.service';
+import { assertQaAgentInviteWrite } from '@/lib/server/qa-agent-targets';
 
 export const POST: APIRoute = async ({ params, request }) => {
 	try {
 		const inviteId = sanitize(params.inviteId, 100);
 		if (!inviteId) return withPrivateCache(badRequest('inviteId is required.'));
+
+		await assertQaAgentInviteWrite(request, inviteId);
 
 		const payload = await parseInviteGuestRsvpRequest(request);
 		if (payload instanceof Response) return withPrivateCache(payload);

@@ -3,6 +3,7 @@ import { isMemoriesUuid, type MemoriesSpaceRecord } from '@/lib/memories/contrac
 import { type MemoriesGuestSession, getGuestSessionFromRequest } from './guest-session.service';
 import { requireMemoriesRateLimit } from './rate-limit';
 import { assertMemorySpaceAcceptsGuests, requirePublicMemorySpace } from './space.service';
+import { assertQaAgentMemorySpace } from '@/lib/server/qa-agent-guard';
 
 export interface MemoriesGuestContext {
 	space: MemoriesSpaceRecord;
@@ -30,6 +31,7 @@ export async function requireGuestContext(
 	operation: 'read' | 'mutate' | 'register' | 'thumbnail',
 ): Promise<MemoriesGuestContext> {
 	const space = await requirePublicMemorySpace(params.slug);
+	assertQaAgentMemorySpace(request, space);
 	assertMemorySpaceAcceptsGuests(space);
 	const session = await getGuestSessionFromRequest(space, request);
 	if (!session) throw new ApiError(401, 'unauthorized', 'Inicie una sesión de recuerdos.');
