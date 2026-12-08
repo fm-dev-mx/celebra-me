@@ -17,9 +17,9 @@ const TIMING = {
 } as const;
 
 // A first publication cannot carry `memories.publicSlug`: the release gate needs the memory space,
-// and the space needs the published event (docs/core/memories-first-publication-spec.md). Turn this
-// on in a later release, once `pnpm qa:prueba-celebra:reset` has created the space in each target.
-const MEMORIES_SPACE_READY = false;
+// and the space needs the published event (docs/core/memories-first-publication-spec.md). On now:
+// each target publishes first, `pnpm qa:prueba-celebra:reset` creates the space, then this releases.
+const MEMORIES_SPACE_READY = true;
 
 const CELEBRANT_NAME = 'Celebra Prueba';
 const EVENT_DATE_LABEL = '15 de junio de 2030';
@@ -248,11 +248,11 @@ const content: CanonicalEventContentInput = {
 		confirmationMode: 'api',
 		flow: 'steps',
 		personalizedAccess: {
-			variant: 'keepsake-pass',
+			variant: 'reply-card',
 			title: 'Su lugar de prueba ya está apartado',
 			subtitle: 'Lleva su nombre.',
 			footerText: 'Confírmelo abajo.',
-			presentationOptions: { passStyle: 'serenata', checkInQr: true },
+			presentationOptions: { checkInQr: true },
 		},
 		labels: {
 			name: 'Su nombre',
