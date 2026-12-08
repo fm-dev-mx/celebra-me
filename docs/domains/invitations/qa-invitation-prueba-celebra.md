@@ -22,11 +22,12 @@ feature or change without touching a client invitation.
 - Every sellable feature is on: personalized RSVP with names per attendee, pass QR and door
   (`/puerta`), memories album with the extended quota, challenges `/r/prueba-celebra`, music, gifts,
   and the payment handover («Marcar como pagada» → new credentials).
-- `MEMORIES_SPACE_READY` in the definition is on: the memories card carries `memories.publicSlug`. A
-  first publication cannot carry it ([spec](../../core/memories-first-publication-spec.md)), so in
-  each target publish the event, run the reset to create the `prueba-celebra` space, then release
-  the definition that has the flag on (Preview did it in that order; Production follows the same
-  order). `/r/prueba-celebra` works as soon as the space exists.
+- `MEMORIES_SPACE_READY` in the definition is **off** (no memories card). A first publication cannot
+  carry `memories.publicSlug` ([spec](../../core/memories-first-publication-spec.md)), so Production
+  goes in this order: release with the flag off → `pnpm prod:apply -- --slug prueba-celebra` → the
+  Production reset (`prod:apply` patches) creates the `prueba-celebra` space → a later PR turns the
+  flag on → `prod:apply` again. `/r/prueba-celebra` works as soon as the space exists, with or
+  without the card.
 - The event date is in 2030, so RSVP, memories and challenges never expire. Photos are Celebra-me
   demo photos; no client asset is used.
 
