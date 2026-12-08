@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-08T00:30:53.393Z",
+    "generatedAt": "2026-12-08T16:56:53.961Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -3139,8 +3139,8 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/invitation-xv-prueba-celebra-mobile.png",
-            "sha256": "8cce7dc3654082760ca53ac80968944daab0a8ea50c5dedc2ee34c634ef83a02",
-            "contentHash": "9a231d00df5349135e9116bd5325656b434a70250b3f858e5c95242d4ab1d619",
+            "sha256": "553e1a29c04935630cd02d4cdc3371be20109c91e096fcba48b07c5e5cbc8eb4",
+            "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
             "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
             "comparisonResult": "ACCEPTED"
         },
@@ -3151,8 +3151,8 @@
             "preset": "sage-champagne",
             "viewport": "desktop",
             "file": "pages/invitation-xv-prueba-celebra-desktop.png",
-            "sha256": "f071ca5d90ba3fdb34ad3925e39c407e790d45195588ae7a40c4ed50432bc92b",
-            "contentHash": "9a231d00df5349135e9116bd5325656b434a70250b3f858e5c95242d4ab1d619",
+            "sha256": "00a16fb123e7e968d23a45d921a8fceaaa68bf00f0da041f7f50de78e64d9ff7",
+            "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
             "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
             "comparisonResult": "ACCEPTED"
         },
@@ -3205,9 +3205,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "13bdea14cd3004bbb4740b66be2dd09df5c76220",
+    "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
     "variantManifest": {
-        "generatedAt": "2026-12-08T00:30:53.393Z",
+        "generatedAt": "2026-12-08T16:56:53.961Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5837,10 +5837,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "13bdea14cd3004bbb4740b66be2dd09df5c76220"
+        "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-08T00:30:53.398Z",
+        "generatedAt": "2026-12-08T16:56:53.977Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -6375,8 +6375,8 @@
                 "preset": "sage-champagne",
                 "viewport": "mobile",
                 "file": "pages/invitation-xv-prueba-celebra-mobile.png",
-                "sha256": "8cce7dc3654082760ca53ac80968944daab0a8ea50c5dedc2ee34c634ef83a02",
-                "contentHash": "9a231d00df5349135e9116bd5325656b434a70250b3f858e5c95242d4ab1d619",
+                "sha256": "553e1a29c04935630cd02d4cdc3371be20109c91e096fcba48b07c5e5cbc8eb4",
+                "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
                 "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6387,8 +6387,8 @@
                 "preset": "sage-champagne",
                 "viewport": "desktop",
                 "file": "pages/invitation-xv-prueba-celebra-desktop.png",
-                "sha256": "f071ca5d90ba3fdb34ad3925e39c407e790d45195588ae7a40c4ed50432bc92b",
-                "contentHash": "9a231d00df5349135e9116bd5325656b434a70250b3f858e5c95242d4ab1d619",
+                "sha256": "00a16fb123e7e968d23a45d921a8fceaaa68bf00f0da041f7f50de78e64d9ff7",
+                "contentHash": "deedeafbfb6645ed60595c13609692c0d86841449b40615b64b77c74d8fce092",
                 "assetHash": "f6b6d1086200d88cb91457d666c99929c0f340daf3504206c04c5c1e7155404c",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6441,9 +6441,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "13bdea14cd3004bbb4740b66be2dd09df5c76220"
+        "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a"
     },
-    "candidateManifestSha256": "0d0fa557d98e1372be9b990c09f75a442837e08b232c1b137fde43dc40895420",
-    "acceptedFromCommit": "13bdea14cd3004bbb4740b66be2dd09df5c76220",
-    "acceptedAt": "2026-12-08T00:33:25.222Z"
+    "candidateManifestSha256": "ee01051f477b5d10b8f4fe73e4f91cd23fa4ca7250528b44427f87ced45cc08e",
+    "acceptedFromCommit": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
+    "acceptedAt": "2026-12-08T16:57:26.715Z"
 }
