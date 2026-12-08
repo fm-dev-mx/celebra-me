@@ -10,6 +10,7 @@ import {
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { requireDoorRateLimit, requireDoorSession } from '@/lib/door/door-session';
 import { checkInGuest, isDoorInviteId } from '@/lib/door/door.service';
+import { assertQaAgentDoorCheckIn } from '@/lib/server/qa-agent-targets';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
 	try {
@@ -21,6 +22,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 		const inviteId = typeof body.inviteId === 'string' ? body.inviteId.trim() : '';
 		if (!isDoorInviteId(inviteId)) return badRequest('inviteId is invalid.');
 		if (typeof body.people !== 'number') return badRequest('people is required.');
+		await assertQaAgentDoorCheckIn(request, door, inviteId);
 
 		const result = await checkInGuest(door.eventId, inviteId, body.people);
 		if (result.status === 'not_found') {

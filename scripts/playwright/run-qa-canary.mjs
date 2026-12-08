@@ -1,27 +1,47 @@
 #!/usr/bin/env node
 /**
- * Read-only canary against the QA invitation `/xv/prueba-celebra`.
+ * QA suite against the QA invitation `/xv/prueba-celebra`.
  *
- * Usage: node scripts/playwright/run-qa-canary.mjs --target preview|production [playwright args]
+ * Usage: node scripts/playwright/run-qa-canary.mjs --target preview|production [--mode canary|write]
+ *        [playwright args]
  *
  * Preview takes PLAYWRIGHT_BASE_URL and the Access token from `.env.e2e.local`; Production always
- * targets the public origin. The spec blocks every non-GET request, so neither target is written.
+ * targets the public origin. `canary` (default) blocks every non-GET request, so neither target is
+ * written. `write` drives the QA guest flows and lets through only writes to that event's guest
+ * endpoints, tagged with the QA agent header the server fences (`src/lib/server/qa-agent-guard.ts`);
+ * in Production it also needs CELEBRA_TASK_SCOPE=production:prueba-celebra:qa-guest-writes.
  */
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const PRODUCTION_ORIGIN = 'https://celebra-me.com';
-const args = process.argv.slice(2);
-const targetIndex = args.indexOf('--target');
-const target = targetIndex >= 0 ? args[targetIndex + 1] : undefined;
+const USAGE =
+	'Usage: run-qa-canary.mjs --target <preview|production> [--mode canary|write] [playwright args]';
+let args = process.argv.slice(2);
 
-if (target !== 'preview' && target !== 'production') {
-	console.error('Usage: run-qa-canary.mjs --target <preview|production> [playwright args]');
+function takeOption(name) {
+	const index = args.indexOf(name);
+	if (index < 0) return undefined;
+	const value = args[index + 1];
+	args = args.filter((_, position) => position !== index && position !== index + 1);
+	return value;
+}
+
+const target = takeOption('--target');
+const mode = takeOption('--mode') ?? 'canary';
+
+if ((target !== 'preview' && target !== 'production') || (mode !== 'canary' && mode !== 'write')) {
+	console.error(USAGE);
 	process.exit(1);
 }
 
-const rest = args.filter((_, index) => index !== targetIndex && index !== targetIndex + 1);
-const env = { ...process.env, PLAYWRIGHT_PREVIEW_SUITE: 'qa', PLAYWRIGHT_QA_TARGET: target };
+const rest = args;
+const env = {
+	...process.env,
+	PLAYWRIGHT_PREVIEW_SUITE: 'qa',
+	PLAYWRIGHT_QA_TARGET: target,
+	PLAYWRIGHT_QA_MODE: mode,
+};
 if (target === 'production') env.PLAYWRIGHT_BASE_URL = PRODUCTION_ORIGIN;
 
 const require = createRequire(import.meta.url);

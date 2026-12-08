@@ -34,8 +34,21 @@ feature or change without touching a client invitation.
 
 | Environment | Host                                                                                |
 | ----------- | ----------------------------------------------------------------------------------- |
-| Preview     | `preview@preview.com` (sign in with `pnpm preview:admin:session`)                   |
+| Preview     | Managed host `prueba_celebra` (see below); the admin still signs in as usual.       |
 | Production  | Its own test account, created by the owner; the password lives only with the owner. |
+
+Preview was first released under `preview@preview.com`. `invitation:release` preserves an existing
+owner, so a re-release cannot move it; run once (and again to rotate the password):
+
+`pnpm qa:prueba-celebra:preview-host -- --dry-run|--apply`
+
+It ensures the managed host from the definition's `hostLoginAlias`, makes it the owner of the QA
+invitation and event (other owner memberships of that event are removed), sets a new random password
+and writes `PLAYWRIGHT_QA_HOST_LOGIN` and `PLAYWRIGHT_QA_HOST_PASSWORD` to the gitignored
+`.env.e2e.local`; the password is never printed. Preview `--apply` needs
+`CELEBRA_TASK_SCOPE=preview:prueba-celebra:qa-host` or an interactive confirmation. Later releases
+keep the managed host, so «Marcar como pagada» → «Entregar credenciales nuevas» can be tested in
+Preview.
 
 ## Seed state
 
@@ -71,3 +84,25 @@ It opens the invitation, a guest's pass QR, `/puerta` with the door link and `/r
 and aborts every non-GET request, so it never writes. Preview reads the keys above; Production reads
 `PLAYWRIGHT_QA_PROD_DOOR_TOKEN` and `PLAYWRIGHT_QA_PROD_GUEST_INVITE_ID` from `.env.e2e.local`,
 stored there by the owner. Run it after each Production release.
+
+## Agent writes (QA write mode)
+
+Owner decision 2026-12-08, recorded in [the database rule](../../../.agent/rules/database.md) (Agent
+boundary, QA guest-flow exception). Agents may write in Production only here, only through guest
+flows that need no password, and only with the `is_test` guests. Sign-ins, dashboard and admin
+actions and «Marcar como pagada» in Production stay the owner's.
+
+`pnpm test:e2e:qa-write -- --target preview|production`
+
+- Production also needs `CELEBRA_TASK_SCOPE=production:prueba-celebra:qa-guest-writes`; it reads the
+  same `.env.e2e.local` keys as the canary.
+- Every same-origin request carries the header `x-celebra-qa-agent`. The server
+  (`src/lib/server/qa-agent-guard.ts`, checks in `qa-agent-targets.ts`) refuses a tagged request
+  that reaches `/login`, `/dashboard`, `/admin` or their APIs, writes outside guest-link RSVP, door
+  check-in and undo, and memories, or resolves to an event outside `QA_INVITATIONS` or a guest that
+  is not `is_test`. Removing the slug from the marker refuses every agent write here as well.
+- The browser also aborts any write except to this event's guest endpoints and the signed upload
+  URLs they return. The suite's first test checks that the server refuses a tagged dashboard write;
+  the suite runs in serial mode, so without the server fence nothing else runs.
+- It answers the RSVP of the four-seat guest, checks one person in at the door and undoes it, and
+  uploads a 1×1 photo to memories and deletes it. Run the reset afterwards to return to the seed.
