@@ -49,7 +49,7 @@ test.describe(`QA canary · ${canary.target}`, () => {
 		const response = await page.goto(invitationPath, { waitUntil: 'domcontentloaded' });
 		expect(response?.status()).toBe(200);
 		expect(response?.headers()['x-robots-tag'] ?? '').toContain('noindex');
-		await expect(page.locator('main')).toBeVisible();
+		await expect(page.locator('main[data-page="memories"]')).toBeVisible();
 		for (const anchor of ['#rsvp', '#regalos', '#galeria']) {
 			await expect(page.locator(anchor).first()).toBeAttached();
 		}
