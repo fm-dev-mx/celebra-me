@@ -21,8 +21,12 @@ const origin = new URL(qa.runtime.baseURL).origin;
 const invitationPath = `/${PRUEBA_CELEBRA.eventType}/${PRUEBA_CELEBRA.slug}`;
 const memoriesBase = `/api/memories/${encodeURIComponent(PRUEBA_CELEBRA.slug)}`;
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-/** Browser beacons the fence aborts on purpose: tracking, engagement and CSP reports. */
-const BEACON_WRITE = /\/api\/(?:tracking\/|invitacion\/[^/]+\/events$|security\/csp-report$)/;
+/**
+ * Browser beacons the fence aborts on purpose: tracking, engagement and CSP reports on the site,
+ * and the Cloudflare Web Analytics report that Production pages send (Preview has none).
+ */
+const BEACON_WRITE =
+	/^[A-Z]+ (?:\/api\/(?:tracking\/|invitacion\/[^/]+\/events$|security\/csp-report$)|https:\/\/cloudflareinsights\.com\/cdn-cgi\/rum$)/;
 const PNG_1X1 = Buffer.from(
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
 	'base64',
