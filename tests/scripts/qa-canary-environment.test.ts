@@ -86,4 +86,12 @@ describe('QA canary Production origin', () => {
 		);
 		expect(runner).toContain(`const PRODUCTION_ORIGIN = '${QA_CANARY_PRODUCTION_ORIGIN}';`);
 	});
+
+	it('drops the literal -- that pnpm forwards, so Playwright options such as -g still apply', () => {
+		const runner = readFileSync(
+			join(process.cwd(), 'scripts/playwright/run-qa-canary.mjs'),
+			'utf8',
+		);
+		expect(runner).toContain("const rest = args.filter((arg) => arg !== '--');");
+	});
 });
