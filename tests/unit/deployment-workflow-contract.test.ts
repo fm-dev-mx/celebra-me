@@ -104,9 +104,23 @@ describe('Cloudflare Production upload workflow contract', () => {
 		expect(workflow).toContain(
 			"if: github.ref == 'refs/heads/main' && inputs.step == 'upload'",
 		);
-		expect(workflow).toContain(
-			"if: github.ref == 'refs/heads/main' && inputs.step == 'domain-smoke'",
-		);
+		expect(workflow).toContain('options: [upload]\n');
+		// The domain smoke lives in its own workflow (below).
+		expect(workflow).not.toContain('    domain-smoke:');
+		expect(workflow).not.toContain(CLOUDFLARE_PRODUCTION_DEPLOYMENT_SMOKE);
+	});
+});
+
+describe('Domain smoke workflow contract', () => {
+	const fileName = 'domain-smoke.yml';
+	const workflow = readFileSync(resolve('.github/workflows', fileName), 'utf8');
+
+	it('runs only by hand, from main, under a file name agents may dispatch', () => {
+		expect(workflow).toMatch(/^on:\n {4}workflow_dispatch:\n\n/mu);
+		expect(workflow).not.toMatch(/^ {4}(?:push|pull_request|schedule|workflow_run):/mu);
+		expect(workflow).toContain("if: github.ref == 'refs/heads/main'\n");
+		// Agent settings deny `gh workflow run *production*`.
+		expect(fileName).not.toMatch(/production/iu);
 	});
 
 	it('publishes the Production smoke only once the domain serves this exact commit', () => {
@@ -115,8 +129,10 @@ describe('Cloudflare Production upload workflow contract', () => {
 			`DOMAIN_SMOKE_CONTEXT: ${CLOUDFLARE_PRODUCTION_DEPLOYMENT_SMOKE}\n`,
 		);
 		expect(PRODUCTION_DEPLOYMENT_SMOKES).toContain(CLOUDFLARE_PRODUCTION_DEPLOYMENT_SMOKE);
-		// No secrets: the job reads only the public domain.
-		expect(job).not.toMatch(/secrets\.|environment:/u);
+		// No secrets, no environment, no deploy: it reads only the public domain.
+		expect(workflow).not.toMatch(
+			/\$\{\{\s*secrets\b|secrets:\s*inherit|environment:|wrangler/u,
+		);
 		const identity = job.indexOf('- name: Require the domain to serve this commit');
 		const smoke = job.indexOf('- name: Smoke the domain');
 		const success = job.indexOf('- name: Record success');
@@ -129,6 +145,10 @@ describe('Cloudflare Production upload workflow contract', () => {
 		expect(failure).toContain('if: failure() || cancelled()');
 		expect(failure).toContain('-f context="$DOMAIN_SMOKE_CONTEXT"');
 	});
+});
+
+describe('Cloudflare Production upload workflow safety', () => {
+	const workflow = readFileSync(resolve('.github/workflows/deploy-production.yml'), 'utf8');
 
 	it('never routes traffic, deploys triggers or touches routes', () => {
 		expect(workflow).not.toMatch(/versions\s+deploy/u);
@@ -167,10 +187,7 @@ describe('Cloudflare Production upload workflow contract', () => {
 	});
 
 	it('requires release checks before creating or uploading the Worker version', () => {
-		const uploadJob = workflow.slice(
-			workflow.indexOf('    production:'),
-			workflow.indexOf('    domain-smoke:'),
-		);
+		const uploadJob = workflow.slice(workflow.indexOf('    production:'));
 		const releaseChecks = uploadJob.indexOf('- name: Run release checks');
 		const createWorker = uploadJob.indexOf('- name: Create the Worker on the first run');
 		const upload = uploadJob.indexOf('- name: Upload Worker version');

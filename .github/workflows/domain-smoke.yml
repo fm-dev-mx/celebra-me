@@ -1,0 +1,80 @@
+name: Domain Smoke
+
+# Manual only, from main, after the owner activated the release's Worker version
+# (docs/operations/cloudflare-platform.md, section 8). It requires the public domain to report this
+# exact commit, runs the domain smoke and publishes the commit status
+# `Cloudflare - celebra-me production smoke` that `pnpm ops:release-status` requires. It reads only
+# the public domain: no environment, no secrets, no deploy, so an agent may dispatch it. Keep
+# "production" out of this file name: agent settings deny `gh workflow run *production*`.
+
+permissions:
+    contents: read
+    statuses: write
+
+on:
+    workflow_dispatch:
+
+concurrency:
+    group: domain-smoke
+    cancel-in-progress: false
+
+env:
+    DOMAIN_SMOKE_CONTEXT: Cloudflare - celebra-me production smoke
+    PRODUCTION_BASE_URL: https://www.celebra-me.com
+
+jobs:
+    domain-smoke:
+        name: Production domain smoke
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            GH_TOKEN: ${{ github.token }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '24.14.1'
+                  cache: 'pnpm'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Publish pending smoke status
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"                       -f state=pending                       -f context="$DOMAIN_SMOKE_CONTEXT"                       -f description="Production domain smoke pending"                       -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+            # The smoke proves nothing about this commit unless the domain serves it; the edge can take
+            # a few minutes to pick up a newly active version.
+            - name: Require the domain to serve this commit
+              run: |
+                  for attempt in $(seq 1 10); do
+                      body=$(curl -fsS --max-time 20 "$PRODUCTION_BASE_URL/api/health" || true)
+                      served=$(printf '%s' "$body" | jq -r '[.status, .build.commitSha, .build.environment] | join(" ")' 2>/dev/null || true)
+                      echo "Attempt $attempt: $served"
+                      if [ "$served" = "healthy $GITHUB_SHA production" ]; then
+                          exit 0
+                      fi
+                      sleep 30
+                  done
+                  echo "$PRODUCTION_BASE_URL does not serve $GITHUB_SHA in production. Activate its version first." >&2
+                  exit 1
+
+            - name: Smoke the domain
+              run: pnpm ops:post-deploy -- check --base-url="$PRODUCTION_BASE_URL"
+
+            - name: Record success
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"                       -f state=success                       -f context="$DOMAIN_SMOKE_CONTEXT"                       -f description="Production domain serves this commit and its smoke passed"                       -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+            - name: Record failure
+              if: failure() || cancelled()
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"                       -f state=failure                       -f context="$DOMAIN_SMOKE_CONTEXT"                       -f description="Production domain smoke failed"                       -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null || true

@@ -33,16 +33,18 @@ implementing these skills is never a live-release invocation.
   owner the exact commands with their verification and rollback; they never run them. Read-only
   inspection (`ops:release-status`, dry runs with zero mutations) is fine.
 - **Daily window = one session per gate.** Each Production gate runs in its own session, and the
-  next one does not open until the previous one is verified read-only. The gates, in order: merge to
-  `main`, upload (`deploy-production.yml` `step=upload`), GitHub approval (environment
-  `Cloudflare Production`), Worker activation, domain smoke (`step=domain-smoke`), backup
-  (`pnpm db:prod:backup`, only with migrations) and
+  next one does not open until the previous one is verified read-only. The owner's gates, in order:
+  merge to `main`, upload (`deploy-production.yml` `step=upload`) together with its GitHub approval
+  (environment `Cloudflare Production`, approved only when the waiting run's SHA equals `main`),
+  Worker activation, backup (`pnpm db:prod:backup`, only with migrations) and
   `pnpm prod:apply -- --schema --slugs <chosen> --apply` (never `--all-ready`; with no slugs,
-  `pnpm prod:apply -- --schema --apply`). Hand the owner each gate's exact command with its
-  verification and rollback, one at a time. Do not hand over `pnpm prod:window` as a single step: it
-  chains several gates with no pause to verify. The script
-  (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery path. Before
-  activating, the Worker version comes only from a successful `step=upload` run of
+  `pnpm prod:apply -- --schema --apply`). The domain smoke after activation (`domain-smoke.yml`)
+  reads only the public domain, so the agent dispatches it. With no migrations and no slugs, the
+  agent runs the `prod:apply` plan (no `--apply`); when it reports 0 changes, that gate is skipped.
+  Hand the owner each gate's exact command with its verification and rollback, one at a time. Do not
+  hand over `pnpm prod:window` as a single step: it chains several gates with no pause to verify.
+  The script (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery
+  path. Before activating, the Worker version comes only from a successful `step=upload` run of
   `deploy-production.yml` on `main` for the release SHA. This is the single place the window is
   defined; other docs and skills point here instead of listing the steps.
 - `Post-deploy Smoke` validates the correlated deployment, SHA, approved host and critical HTTP
@@ -181,7 +183,7 @@ gh workflow run deploy.yml --ref <pr-branch> -f solo_subir=true
 5. Verify the Production Worker, actual main SHA/ref, Production environment, the uploaded and
    activated version, and production alias routing. Require the trusted
    `Cloudflare - celebra-me production smoke` result for this deployed SHA, published by the
-   `domain-smoke` step of `deploy-production.yml` after activation
+   `domain-smoke.yml` workflow after activation
    ([steps](../operations/cloudflare-platform.md#8-activate-an-uploaded-version-every-production-release)).
    `pnpm ops:post-deploy` owns HTTP and image-delivery checks; inspect all required steps, not just
    the push or build. An old successful smoke on a different version of the same SHA is

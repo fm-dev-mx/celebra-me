@@ -5,6 +5,7 @@ import {
 	getProdDbUrl,
 	timestamp,
 } from './db-workflow-lib.ts';
+import { writeBackupReceipt } from './backup-receipt.ts';
 import { redactDbUrl } from './db-target-config.ts';
 
 const schemaOnly = process.argv.includes('--schema-only');
@@ -26,6 +27,10 @@ console.info('- Warning: backups contain real customer data and must never be co
 
 createProdBackup(prodDbUrl, backupPath, schemaOnly);
 
+const { receipt, receiptPath } = writeBackupReceipt(backupPath);
+
 console.info('Backup complete');
 console.info(`- File: ${backupPath}`);
+console.info(`- Size: ${receipt.sizeBytes} bytes, SHA-256 ${receipt.sha256}`);
+console.info(`- Receipt: ${receiptPath}`);
 console.info('- Keep this file in gitignored storage only');

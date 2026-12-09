@@ -172,10 +172,9 @@ separate step, run by the agent after the owner approves the release.
    `pnpm exec wrangler deployments status --config wrangler.jsonc --env production`.
 5. Confirm the domain serves it: `curl -s https://www.celebra-me.com/api/health` reports
    `build.commitSha` equal to the release SHA and environment `production`.
-6. Run the domain smoke on GitHub so it becomes release evidence: dispatch the upload workflow again
-   from `main` with step `domain-smoke`
-   (`gh workflow run deploy-production.yml --ref main -f step=domain-smoke`). It waits until the
-   domain reports the release SHA, runs
+6. Run the domain smoke on GitHub so it becomes release evidence: dispatch `domain-smoke.yml` from
+   `main` (`gh workflow run domain-smoke.yml --ref main`). It has no environment and no secrets, so
+   the release agent may dispatch it. It waits until the domain reports the release SHA, runs
    `pnpm ops:post-deploy -- check --base-url=https://www.celebra-me.com` and publishes the commit
    status `Cloudflare - celebra-me production smoke` on that SHA.
 7. Confirm the release: `pnpm ops:release-status -- --sha <sha> --target production --wait` reports
