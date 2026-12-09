@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 /**
@@ -18,6 +18,21 @@ export interface BackupReceipt {
 /** Gitignored folder for receipts, relative to the checkout that ran the backup. */
 export const BACKUP_RECEIPT_DIR = join('.agent', 'tmp', 'backup-receipts');
 
+/** Hashes in 1 MiB chunks: a Production dump can be larger than one Buffer. */
+function sha256OfFile(path: string): string {
+	const hash = createHash('sha256');
+	const chunk = Buffer.alloc(1024 * 1024);
+	const fd = openSync(path, 'r');
+	try {
+		for (let read = readSync(fd, chunk); read > 0; read = readSync(fd, chunk)) {
+			hash.update(chunk.subarray(0, read));
+		}
+	} finally {
+		closeSync(fd);
+	}
+	return hash.digest('hex');
+}
+
 export function createBackupReceipt(backupPath: string, now: Date = new Date()): BackupReceipt {
 	const { size } = statSync(backupPath);
 	if (size === 0) throw new Error(`Backup ${basename(backupPath)} is empty; no receipt written.`);
@@ -26,7 +41,7 @@ export function createBackupReceipt(backupPath: string, now: Date = new Date()):
 		file: basename(backupPath),
 		sizeBytes: size,
 		createdAt: now.toISOString(),
-		sha256: createHash('sha256').update(readFileSync(backupPath)).digest('hex'),
+		sha256: sha256OfFile(backupPath),
 	};
 }
 

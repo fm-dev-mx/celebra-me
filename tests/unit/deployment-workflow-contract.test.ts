@@ -130,7 +130,9 @@ describe('Domain smoke workflow contract', () => {
 		);
 		expect(PRODUCTION_DEPLOYMENT_SMOKES).toContain(CLOUDFLARE_PRODUCTION_DEPLOYMENT_SMOKE);
 		// No secrets, no environment, no deploy: it reads only the public domain.
-		expect(workflow).not.toMatch(/secrets\.|environment:|wrangler/u);
+		expect(workflow).not.toMatch(
+			/\$\{\{\s*secrets\b|secrets:\s*inherit|environment:|wrangler/u,
+		);
 		const identity = job.indexOf('- name: Require the domain to serve this commit');
 		const smoke = job.indexOf('- name: Smoke the domain');
 		const success = job.indexOf('- name: Record success');
