@@ -10,6 +10,21 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.87.2] - 2026-12-09
+
+Lets the Production QA guest-write suite finish and lets agents run the post-release domain smoke.
+Test tooling and CI only. No database migrations.
+
+### Fixed
+
+- QA: the Production write fence tolerates the Cloudflare Web Analytics beacon, and
+  `run-qa-canary.mjs` drops the literal `--` so `-g` filters work (#1322).
+
+### Changed
+
+- CI: the Production domain smoke runs from its own `domain-smoke.yml` workflow, and
+  `db:prod:backup` writes a receipt without backup content (#1323).
+
 ## [0.87.1] - 2026-12-09
 
 Points the Production QA harness at the www origin so the fenced prueba-celebra guest-write suite
