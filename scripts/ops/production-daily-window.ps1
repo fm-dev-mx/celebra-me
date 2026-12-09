@@ -12,9 +12,9 @@ $repo = 'fm-dev-mx/celebra-me'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..\..'))
 fnm env --shell powershell | Out-String | Invoke-Expression
 
-function Runs-Dispatch {
-    # Newest workflow_dispatch runs of the deploy workflow on main.
-    @(gh run list --repo $repo --workflow deploy-production.yml --branch main --event workflow_dispatch --limit 20 --json databaseId,headSha | ConvertFrom-Json)
+function Runs-Dispatch([string]$workflow = 'deploy-production.yml') {
+    # Newest workflow_dispatch runs of a workflow on main (the upload one by default).
+    @(gh run list --repo $repo --workflow $workflow --branch main --event workflow_dispatch --limit 20 --json databaseId,headSha | ConvertFrom-Json)
 }
 
 function Wait-CiEvidence([string]$headSha) {
@@ -40,12 +40,12 @@ function Wait-CiEvidence([string]$headSha) {
     throw "Se agotó la espera de CI ($CiTimeoutSeconds s) para $headSha; no se despachó ni activó el Worker."
 }
 
-function Nuevo-Run([string[]]$previos, [string]$headSha) {
+function Nuevo-Run([string[]]$previos, [string]$headSha, [string]$workflow = 'deploy-production.yml') {
     # Returns the id of the first run for $headSha that was not listed before the dispatch.
     # It compares run ids, not timestamps: the local clock can differ from GitHub's by
     # seconds (a run created right after dispatch then looks older) or by the UTC offset.
     for ($i = 0; $i -lt 30; $i++) {
-        $run = Runs-Dispatch | Where-Object { $_.headSha -eq $headSha -and [string]$_.databaseId -notin $previos } | Select-Object -First 1
+        $run = Runs-Dispatch $workflow | Where-Object { $_.headSha -eq $headSha -and [string]$_.databaseId -notin $previos } | Select-Object -First 1
         if ($run) { return [string]$run.databaseId }
         Start-Sleep 5
     }
@@ -126,9 +126,9 @@ if ($h.build.commitSha -ne $sha) { throw "El dominio sirve $($h.build.commitSha)
 Write-Host 'El dominio ya sirve la main nueva.'
 
 # 4. Smoke del dominio en GitHub y estado del release.
-$previos = @(Runs-Dispatch | ForEach-Object { [string]$_.databaseId })
-gh workflow run deploy-production.yml --repo $repo --ref main -f step=domain-smoke
-Esperar-Run (Nuevo-Run $previos $sha)
+$previos = @(Runs-Dispatch 'domain-smoke.yml' | ForEach-Object { [string]$_.databaseId })
+gh workflow run domain-smoke.yml --repo $repo --ref main
+Esperar-Run (Nuevo-Run $previos $sha 'domain-smoke.yml')
 pnpm ops:release-status --target production --sha $sha --wait
 if ($LASTEXITCODE) { throw 'ops:release-status no quedó en verde.' }
 Write-Host 'Worker verificado. Sigue prod:apply (te pedirá tus confirmaciones).'
