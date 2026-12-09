@@ -73,10 +73,10 @@ and enabled, its memory space is empty and a door link is active.
   `scripts/manual/production-patches/20261207_prueba_celebra_qa_reset_*.sql` through
   `pnpm prod:apply -- --patch <file> --apply`, each with its own owner code. One command runs all
   three: the phrase is read in a short-lived child process, so each `prod:apply` menu gets the
-  keyboard (Windows froze when the wrapper read the phrase itself). Patch 1 ends with «no quedó
-  verificado» (`PATCH_POST_APPLY_ROWS_REMAIN`): an `update` patch leaves its rows in place, so this
-  is expected; patches 2 and 3 end `APPLIED_AND_VERIFIED`. The door link in Production is enabled by
-  the owner from the dashboard.
+  keyboard (Windows froze when the wrapper read the phrase itself). Each patch previews only rows
+  that still differ from the seed: a patch with work ends `APPLIED_AND_VERIFIED`, and one with
+  nothing to change reports `already_applied` and exits 0, so the command goes on to the next patch.
+  The door link in Production is enabled by the owner from the dashboard.
 - Challenge progress lives only on the guest's phone; clear it by clearing the site data there.
 - A renamed host login from the payment handover is not reverted; untick «Nuevo usuario» when
   testing.
