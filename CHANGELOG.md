@@ -10,6 +10,17 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.87.1] - 2026-12-09
+
+Points the Production QA harness at the www origin so the fenced prueba-celebra guest-write suite
+can run in Production. Test tooling only. No database migrations.
+
+### Fixed
+
+- QA: the Production target of the QA harness uses https://www.celebra-me.com, and
+  `pnpm qa:prueba-celebra:prod-env` sets up its local keys (#1318).
+- Tests: visual parity warms every route before timed captures to avoid timeouts (#1315).
+
 ## [0.87.0] - 2026-12-08
 
 Adds the permanent QA invitation /xv/prueba-celebra with its reset, read-only canary and fenced
