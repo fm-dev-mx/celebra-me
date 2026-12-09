@@ -14,7 +14,8 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
-const PRODUCTION_ORIGIN = 'https://celebra-me.com';
+// Keep in sync with QA_CANARY_PRODUCTION_ORIGIN in qa-canary-environment.ts (canonical www host).
+const PRODUCTION_ORIGIN = 'https://www.celebra-me.com';
 const USAGE =
 	'Usage: run-qa-canary.mjs --target <preview|production> [--mode canary|write] [playwright args]';
 let args = process.argv.slice(2);

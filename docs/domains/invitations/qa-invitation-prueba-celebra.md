@@ -86,6 +86,26 @@ and aborts every non-GET request, so it never writes. Preview reads the keys abo
 `PLAYWRIGHT_QA_PROD_DOOR_TOKEN` and `PLAYWRIGHT_QA_PROD_GUEST_INVITE_ID` from `.env.e2e.local`,
 stored there by the owner. Run it after each Production release.
 
+### Storing the Production keys (owner)
+
+1. In the dashboard (`/dashboard/invitados`, event `prueba-celebra`), create the door link in
+   «Acceso para la entrada». It is shown once (`https://www.celebra-me.com/puerta/<token>`,
+   43-character token); creating it again voids the previous one. Then copy the link of the guest
+   «QA 4 lugares»: the short link the dashboard copies (`/prueba-celebra/<code>` or `/i/<id>`) is
+   fine.
+2. Run `pnpm qa:prueba-celebra:prod-env` from a checkout that has the script, with one
+   `--env-file <worktree>/.env.e2e.local` per worktree that runs the Production canary (the canary
+   loads `.env.e2e.local` from its working directory; today that is the `prod-release` worktree). It
+   asks for both values with hidden input and upserts only `PLAYWRIGHT_QA_PROD_DOOR_TOKEN` and
+   `PLAYWRIGHT_QA_PROD_GUEST_INVITE_ID`. Links on `www` or the apex are accepted; a short guest link
+   is resolved with one GET to `https://www.celebra-me.com` (redirect not followed, so the apex
+   redirect never hides the invite id); no other origin is contacted. It refuses any file not named
+   `.env.e2e.local` and prints no value.
+3. A variable already set in the shell wins over the file; the command warns about it.
+4. The Production reset keeps both values: it leaves the door link alone and updates the seed guests
+   in place. Run the command again only after creating a new door link, or if the guest «QA 4
+   lugares» had to be inserted again (its invite id is new then).
+
 ## Agent writes (QA write mode)
 
 Owner decision 2026-12-08, recorded in [the database rule](../../../.agent/rules/database.md) (Agent
