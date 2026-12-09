@@ -1,7 +1,7 @@
 {
     "name": "celebra-me.com",
     "type": "module",
-    "version": "0.87.0",
+    "version": "0.87.1",
     "engines": {
         "node": ">=22.23.4 <25"
     },
@@ -113,6 +113,7 @@
         "db:prod:patch": "tsx scripts/db/run-prod-patch.ts",
         "qa:prueba-celebra:preview-host": "tsx scripts/qa/prueba-celebra-preview-host.ts",
         "qa:prueba-celebra:reset": "tsx scripts/qa/prueba-celebra-reset.ts",
+        "qa:prueba-celebra:prod-env": "tsx scripts/qa/prueba-celebra-prod-env.ts",
         "db:sql:lint": "tsx scripts/db/lint-sql.ts",
         "ops:monitor": "tsx scripts/ops/scheduled-monitors.ts",
         "ops:promo-runway": "tsx scripts/ops/promo-calendar-runway.ts",

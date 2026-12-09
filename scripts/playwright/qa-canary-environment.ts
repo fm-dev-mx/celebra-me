@@ -14,7 +14,8 @@ import {
  */
 export type QaCanaryTarget = 'preview' | 'production';
 
-export const QA_CANARY_PRODUCTION_ORIGIN = 'https://celebra-me.com';
+/** Canonical public origin: the apex answers 307 to it, which a no-redirect request would see. */
+export const QA_CANARY_PRODUCTION_ORIGIN = 'https://www.celebra-me.com';
 
 const SECRET_KEYS: Record<QaCanaryTarget, { doorToken: string; guestInviteId: string }> = {
 	preview: {

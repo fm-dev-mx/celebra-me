@@ -93,7 +93,14 @@ test.describe('Canonical invitation complete-page visual parity', () => {
 				page,
 			}, testInfo) => {
 				// Complete-page decoding and stabilization need headroom on shared CI runners.
-				test.setTimeout(60_000);
+				// The hacienda demo at desktop width took 48-52 s on passing CI runs (every other
+				// capture takes 5-26 s) and passed 60 s on 3 of 5 runs, while it takes 13 s on a
+				// local machine. The budget grows for that case only; the comparison is unchanged.
+				test.setTimeout(
+					entry.slug === 'demo-cumple-luxury-hacienda' && viewport.name === 'desktop'
+						? 150_000
+						: 60_000,
+				);
 				await initializeVisualCapture(page);
 				const externalRequests: string[] = [];
 				const failedResponses: string[] = [];
