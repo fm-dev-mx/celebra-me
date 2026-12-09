@@ -13,10 +13,13 @@
  * the gitignored .env.e2e.local (only those keys; values are never printed).
  */
 
-import { spawnSync } from 'node:child_process';
+import {
+	spawnSync,
+	type SpawnSyncOptionsWithStringEncoding,
+	type SpawnSyncReturns,
+} from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline/promises';
 import { classifyDbTarget, resolveTargetDbUrl } from '../db/db-target-config.ts';
 import { runPsql } from '../db/db-psql.ts';
 import {
@@ -200,19 +203,42 @@ export async function runReset(argv: readonly string[], deps: ResetDeps): Promis
 	return plan;
 }
 
+const READ_LINE_CHILD_SCRIPT = [
+	"const rl = require('node:readline').createInterface({ input: process.stdin, output: process.stderr });",
+	'rl.question(process.argv[1], (answer) => { process.stdout.write(answer); rl.close(); });',
+].join(' ');
+
+type SpawnSyncLike = (
+	command: string,
+	args: readonly string[],
+	options: SpawnSyncOptionsWithStringEncoding,
+) => Pick<SpawnSyncReturns<string>, 'status' | 'stdout'>;
+
+/**
+ * Reads one line in a short-lived child process and returns it. A readline interface on this
+ * process's stdin kept the Windows console busy after close(), so the `prod:apply` menus spawned
+ * next never got the arrow keys and the single-command reset froze. A child that has exited holds
+ * nothing, so every `prod:apply` that follows owns the terminal.
+ */
+export function readLineInChild(prompt: string, run: SpawnSyncLike = spawnSync): string {
+	const result = run(process.execPath, ['-e', READ_LINE_CHILD_SCRIPT, prompt], {
+		stdio: ['inherit', 'pipe', 'inherit'],
+		encoding: 'utf8',
+	});
+	if (result.status !== 0) {
+		throw new Error(
+			'QA_RESET_CANCELLED: the confirmation prompt did not finish; nothing was written.',
+		);
+	}
+	return result.stdout ?? '';
+}
+
 function defaultDeps(): ResetDeps {
 	const env = process.env;
 	return {
 		env,
 		isInteractive: Boolean(process.stdin.isTTY && process.stdout.isTTY) && !env.CI,
-		readLine: async (prompt) => {
-			const rl = createInterface({ input: process.stdin, output: process.stderr });
-			try {
-				return await rl.question(prompt);
-			} finally {
-				rl.close();
-			}
-		},
+		readLine: async (prompt) => readLineInChild(prompt),
 		log: (line) => console.log(line),
 		resolveDbUrl: (target) =>
 			resolveTargetDbUrl(target === 'local' ? 'persistent-local' : target, env),
