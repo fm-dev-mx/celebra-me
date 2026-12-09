@@ -188,7 +188,7 @@ function runWindow({
 }
 
 const TRAFFIC =
-	/wrangler versions deploy|wrangler deployments|step=domain-smoke|prod:apply|^health$/;
+	/wrangler versions deploy|wrangler deployments|domain-smoke\.yml|prod:apply|^health$/;
 
 function expectRejected(result: ReturnType<typeof runWindow>, message: RegExp) {
 	expect(result.status).not.toBe(0);

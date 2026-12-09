@@ -36,7 +36,8 @@ if ((target !== 'preview' && target !== 'production') || (mode !== 'canary' && m
 	process.exit(1);
 }
 
-const rest = args;
+// pnpm forwards a literal `--`; Playwright would read every argument after it as a file filter.
+const rest = args.filter((arg) => arg !== '--');
 const env = {
 	...process.env,
 	PLAYWRIGHT_PREVIEW_SUITE: 'qa',
