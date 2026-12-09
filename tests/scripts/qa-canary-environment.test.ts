@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PREVIEW_SUPABASE_PROJECT_REF } from '../../scripts/playwright/preview-environment';
 import {
 	QA_CANARY_PRODUCTION_ORIGIN,
@@ -69,5 +71,19 @@ describe('QA canary environment', () => {
 			PLAYWRIGHT_QA_DOOR_TOKEN: 'preview-only',
 		};
 		expect(() => validateQaCanaryEnvironment(env)).toThrow('PLAYWRIGHT_QA_PROD_DOOR_TOKEN');
+	});
+});
+
+describe('QA canary Production origin', () => {
+	it('targets the canonical www host, which answers without the apex 307', () => {
+		expect(QA_CANARY_PRODUCTION_ORIGIN).toBe('https://www.celebra-me.com');
+	});
+
+	it('keeps the runner origin in sync with the environment check', () => {
+		const runner = readFileSync(
+			join(process.cwd(), 'scripts/playwright/run-qa-canary.mjs'),
+			'utf8',
+		);
+		expect(runner).toContain(`const PRODUCTION_ORIGIN = '${QA_CANARY_PRODUCTION_ORIGIN}';`);
 	});
 });
