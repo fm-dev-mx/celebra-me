@@ -339,7 +339,12 @@ recorded in the Design Direction table of `docs/invitations/<slug>.md`:
 
 1. **Three references.** Three images or published pages that show the intended look (a demo, a
    previous invitation, an external reference), each with one line on what to take from it (palette,
-   typography, hero framing, ornament).
+   typography, hero framing, ornament). Each reference carries one role (Composition/Layout,
+   Motion/Rhythm or Palette/Type) and a 5-line extraction card (target section and nearest canonical
+   `section.variant`, what is taken, what is never copied, behavior kept, observable pass rule),
+   adapted from the Micro-Brief in
+   [`design-reference-brief.md`](../../.agent/templates/creative/design-reference-brief.md). A
+   motion reference comes from the Approved High-End Motion Benchmarks list in `animation-motion`.
 2. **Hero decisions.** Photo or illustration, the focal crop, and the size of the celebrant's name
    relative to the viewport (for example "name fills about 60 % of the mobile width").
 3. **One accepted viewport.** A single capture or mock-up of the first mobile screen (390 × 844)
@@ -600,6 +605,19 @@ Promotion to the shared library is a **separate PR** after the invitation is acc
 
 The originating invitation then swaps its experimental rules for the promoted variant in the same PR
 or a later one; until then its composition stays as it is.
+
+These rules also apply when a variant starts from a reference (§2):
+
+- **Catalog branch.** A reference that needs new DOM, a new `section.variant` or a shared motion
+  primitive is not experimental: it gets its own task and PR, with a named first consumer before
+  work starts. `animation-motion` is the source of the approved motion catalog; sections own no
+  observers.
+- **Demos.** A demo has no `docs/invitations/<slug>.md`; the owner records the accepted viewport and
+  the acceptance in the demo's board task.
+- **Same variant twice.** A second invitation never copies an experimental variant: promote it first
+  from the accepted one, or open a catalog task naming both as consumers.
+- **Composition limit.** `tests/unit/invitation-profile-boundary.test.ts` enforces the 660-line cap
+  of `composition.scss`; with under ~80 lines free, extract or defer before building.
 
 ### Presets and derived presets
 
