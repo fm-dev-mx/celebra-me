@@ -65,8 +65,16 @@
 
 // Held at the end of the invitation: out of view but still in the reading and focus order, so a
 // tab into its links opens it (Footer.astro sets the state only when the token asks for it).
+// Kept apart from the visually-hidden mixin: its -1px margin and zero border make the page 1px
+// shorter, and published invitations must stay pixel-identical.
 .invitation-footer[data-footer-reveal='held'] {
-	@include mixins.visually-hidden;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 @include mixins.motion-safe {
