@@ -1,11 +1,12 @@
 import type { APIContext } from 'astro';
 import { onRequest as middleware } from '../../src/middleware';
 import {
-	CSP_REPORT_ONLY_VALUE,
+	CSP_PREVIEW_VALUE,
+	CSP_VALUE,
 	INVITATION_PREVIEW_SECURITY_HEADERS,
 	PERMANENT_REDIRECTS,
 	SECURITY_HEADERS,
-	buildCspReportOnlyValue,
+	buildCspValue,
 	resolvePermanentRedirectPath,
 	resolveSecurityHeaders,
 } from '../../src/lib/server/security-headers';
@@ -23,13 +24,13 @@ const EXPECTED_GLOBAL_HEADERS: Record<string, string> = {
 	'referrer-policy': 'strict-origin-when-cross-origin',
 	'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 	'strict-transport-security': 'max-age=31536000; includeSubDomains',
-	'content-security-policy-report-only': CSP_REPORT_ONLY_VALUE,
+	'content-security-policy': CSP_VALUE,
 };
 
 const EXPECTED_PREVIEW_HEADERS: Record<string, string> = {
 	...EXPECTED_GLOBAL_HEADERS,
 	'x-frame-options': 'SAMEORIGIN',
-	'content-security-policy': "frame-ancestors 'self'",
+	'content-security-policy': CSP_PREVIEW_VALUE,
 };
 
 const EXPECTED_REDIRECTS = [
@@ -202,7 +203,7 @@ describe('Middleware security headers', () => {
 		if (!(response instanceof Response)) throw new Error('Expected a redirect Response.');
 		expect(response.status).toBe(302);
 		expect(response.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
-		expect(response.headers.get('Content-Security-Policy')).toBe("frame-ancestors 'self'");
+		expect(response.headers.get('Content-Security-Policy')).toBe(CSP_PREVIEW_VALUE);
 		for (const [name, value] of Object.entries(expectedHeaders(path))) {
 			expect(response.headers.get(name)).toBe(value);
 		}
@@ -294,7 +295,25 @@ describe('Middleware permanent redirects', () => {
 	});
 });
 
-describe('Report-only CSP for Local Supabase', () => {
+describe('Enforced CSP', () => {
+	it('carries frame-ancestors inside a single Content-Security-Policy header per profile', () => {
+		const profiles = [
+			[SECURITY_HEADERS, "frame-ancestors 'none'"],
+			[INVITATION_PREVIEW_SECURITY_HEADERS, "frame-ancestors 'self'"],
+			[resolveSecurityHeaders('/puerta'), "frame-ancestors 'none'"],
+		] as const;
+		for (const [entries, frameAncestors] of profiles) {
+			const names = entries.map(([name]) => name.toLowerCase());
+			expect(names.filter((name) => name === 'content-security-policy')).toHaveLength(1);
+			expect(names).not.toContain('content-security-policy-report-only');
+			expect(new Map(entries).get('Content-Security-Policy')?.split('; ')).toContain(
+				frameAncestors,
+			);
+		}
+	});
+});
+
+describe('CSP for Local Supabase', () => {
 	const LOCAL_ORIGIN = 'http://127.0.0.1:54321';
 
 	function directive(policy: string, name: string): string | undefined {
@@ -302,27 +321,32 @@ describe('Report-only CSP for Local Supabase', () => {
 	}
 
 	it('keeps the hosted policy when no local origin is given', () => {
-		expect(buildCspReportOnlyValue()).toBe(CSP_REPORT_ONLY_VALUE);
+		expect(buildCspValue()).toBe(CSP_VALUE);
 		expect(resolveSecurityHeaders('/', {})).toBe(SECURITY_HEADERS);
 	});
 
 	it('allows the local origin only for Supabase resource directives', () => {
-		const policy = buildCspReportOnlyValue(LOCAL_ORIGIN);
+		const policy = buildCspValue("'none'", LOCAL_ORIGIN);
 
 		for (const name of ['img-src', 'connect-src', 'media-src']) {
 			expect(directive(policy, name)?.endsWith(` ${LOCAL_ORIGIN}`)).toBe(true);
 		}
 		for (const name of ['script-src', 'default-src', 'frame-src']) {
-			expect(directive(policy, name)).toBe(directive(CSP_REPORT_ONLY_VALUE, name));
+			expect(directive(policy, name)).toBe(directive(CSP_VALUE, name));
 		}
 	});
 
-	it('serves the local policy on global and preview routes', () => {
+	it('serves the local policy with the framing profile of each route', () => {
 		const options = { localSupabaseOrigin: LOCAL_ORIGIN };
-		for (const pathname of ['/', '/dashboard/invitaciones/abc/preview']) {
+		const routes = [
+			['/', "'none'"],
+			['/puerta', "'none'"],
+			['/dashboard/invitaciones/abc/preview', "'self'"],
+		] as const;
+		for (const [pathname, frameAncestors] of routes) {
 			const headers = new Map(resolveSecurityHeaders(pathname, options));
-			expect(headers.get('Content-Security-Policy-Report-Only')).toBe(
-				buildCspReportOnlyValue(LOCAL_ORIGIN),
+			expect(headers.get('Content-Security-Policy')).toBe(
+				buildCspValue(frameAncestors, LOCAL_ORIGIN),
 			);
 		}
 	});
