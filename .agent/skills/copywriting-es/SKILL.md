@@ -42,7 +42,8 @@ warm tone appropriate for celebrations and family events.
 
 - Use implicit "usted" (formal you) when addressing guests
 - Avoid explicit pronouns when possible for elegance
-- Never use "tú" in invitation copy
+- Never use "tú" in invitation copy unless the definition sets `voice: 'tu'` on explicit client
+  request (contract §3, Voice)
 
 ## Event-Specific Vocabulary
 

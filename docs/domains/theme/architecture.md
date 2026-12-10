@@ -541,7 +541,7 @@ Bounded controls retain their canonical section owner:
   compose multiple canonical modules when a variant depends on both. Over time these bundles must
   shrink to atmosphere/component-token modules; layout/skin must move to semantic variant
   entrypoints.
-- `src/lib/invitation/section-css-resolver.ts` emits, in this document order (load owners in
+- `src/lib/invitation/invitation-head-links.ts` emits, in this document order (load owners in
   `section-css-resolver-map.ts`; head links built once by `buildInvitationHeadLinks()` in
   `src/lib/invitation/invitation-head-links.ts` for the public, preview and harness routes):
   1. the preset entrypoint (`invitation-presets/{preset}.scss`) — render-blocking;

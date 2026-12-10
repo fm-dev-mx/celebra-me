@@ -286,10 +286,10 @@ are not a temporary fallback for real/client invitations.
   preset-specific font packages.
 - `src/styles/invitation-sections-by-preset/*.scss` are runtime section-bundle entrypoints. They
   import canonical `src/styles/themes/sections/**` modules directly in cascade order.
-- `src/lib/invitation/section-css-resolver.ts` resolves one preset bundle, envelope reveal CSS when
-  the variant has a dedicated partial, an optional visual profile, and only the requested canonical
-  footer/gallery/structural overrides. It does not discover every section variant as an independent
-  asset.
+- `src/lib/invitation/invitation-head-links.ts` (with the maps in `section-css-resolver-map.ts`)
+  resolves one preset bundle, envelope reveal CSS when the variant has a dedicated partial, an
+  optional visual profile, and only the requested canonical footer/gallery/structural overrides. It
+  does not discover every section variant as an independent asset.
 - Public invitation and dashboard preview routes use the same resolver and preserve stylesheet
   document order: preset, section bundle, optional footer/gallery override, envelope reveal,
   optional structural partials, optional visual profile, then the page's feature sheets (editorial

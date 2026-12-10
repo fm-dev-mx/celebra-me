@@ -42,6 +42,9 @@ execution, not a reason to commit everything. A task-branch push is not a substi
 pull request and on `develop` after the merge. Do not operate in another checkout or silently change
 an assigned lane.
 
+Smoke-test features on the QA invitation `/xv/prueba-celebra`, never on a client invitation
+([QA invitation](../../../docs/domains/invitations/qa-invitation-prueba-celebra.md)).
+
 ## Exclusions and completion
 
 No Production promotion, tags, destructive cleanup, history rewrites, hook bypasses, or remote

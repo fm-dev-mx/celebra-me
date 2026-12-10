@@ -47,6 +47,28 @@ Every new invitation follows these steps in order. A step may be revisited, but 
 
 Conceptual lifecycle: **Preparation → Implementation → Managed lifecycle / publication**.
 
+### Tooling per step
+
+Skills guide the work; scripts check it; human gates stay with a person.
+
+| Step               | Skill                                                                  | Script (`pnpm …`)                                                                            | Gate                                                   |
+| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1. Preparation     | `invitation-preparation`, `client-invitation-audit`                    | `validate:invitation-preparation` (in `ci:static`)                                           | Automatic; intake is human                             |
+| 2. Aesthetic brief | `design-reference-to-build`                                            | —                                                                                            | Human                                                  |
+| 3. Definition      | `theme-architecture`, `copywriting-es`                                 | `invitation:registry --check`, `invitation:local-corpus --dry-run --slug <slug>`             | Automatic                                              |
+| 4. Styling         | `theme-architecture`, `invitation-rhythm`, `design-reference-to-build` | `validate:changed`                                                                           | Automatic and human                                    |
+| 5. Pre-push        | `invitation-visual-iteration`                                          | The [Pre-push](#5-pre-push) list, `visual:parity:affected:certified`                         | Automatic                                              |
+| 6. Acceptance      | `invitation-visual-iteration`                                          | `screenshot:invite --url=/<eventType>/<slug>`, `validate:invitation-publication-transitions` | Human; the transition script blocks release without it |
+| 7. Release         | `publish-preview`, `publish-production`                                | `invitation:release`, `invitation:media:verify`                                              | Human OK and preflight                                 |
+
+Operator audits outside the creation path, run on demand: `invitation:inventory-audit` (environment
+parity, read-only), `invitation:draft-audit` (persisted drafts, read-only),
+`invitation:published-audit` (published content shapes, read-only), `invitation:preview-fixture`
+(Preview E2E fixture) and `demos:previews` (demo catalog previews, never client content).
+
+Test any feature on the permanent QA invitation `/xv/prueba-celebra`, never on a client invitation
+([QA invitation](../domains/invitations/qa-invitation-prueba-celebra.md)).
+
 ---
 
 ## 1. Preparation
@@ -165,7 +187,8 @@ chat-title dumps as durable identity; human-resources/payroll/internal portal UR
 credential-bearing links.
 
 **Demo crossover:** never point a demo `_assetSlug` at a real client asset directory (see skill
-content-profile invariants).
+content-profile invariants). Demos greet the fictional guest `DEMO_GUEST_NAME` («María Fernanda
+Solís», `src/components/invitation/rsvp-logic.ts`); never hard-code another name in a demo.
 
 ### 1.5 Missing-information semantics
 
@@ -411,7 +434,10 @@ Every managed digital invitation must define:
   `seaside-lineart`, `silver-thread`, `storybook-lanterns`, `storybook-butterflies`) replaces the
   preset-driven `data-variant` and its stylesheet. Otherwise `envelope.variant` (a theme preset
   name) selects the skin, falling back to `theme.preset` when omitted;
-  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`).
+  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`). For new
+  invitations a modern `revealVariant` is required and the base `storybook-blush` envelope skin is
+  not used; the fallback above remains for existing definitions. No validator enforces this yet, so
+  review checks it.
 - **Lifecycle** (`lifecycle`, required, no default): `in_progress` while the definition is
   intentionally absent or not yet aligned through Production; `published` once Production alignment
   is expected. This metadata is explicit and is not inferred from timestamps or environment
@@ -528,6 +554,9 @@ New managed content must follow the canonical
   not import another invitation's files from reusable code or styles.
 - Author non-neutral boundary choices in typed `composition.intersections`; do not derive them from
   slug or profile identity.
+- Style with SCSS only; Tailwind must not be introduced (`.agent/rules/gatekeeper.md`).
+- Render the Celebra-me logo only through `src/components/ui/Logo.astro`;
+  `scripts/check-brand-logo.mjs` blocks direct logo file paths.
 
 ### Profile in two levels
 
