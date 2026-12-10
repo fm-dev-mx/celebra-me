@@ -51,15 +51,15 @@ Conceptual lifecycle: **Preparation → Implementation → Managed lifecycle / p
 
 Skills guide the work; scripts check it; human gates stay with a person.
 
-| Step               | Skill                                                                  | Script (`pnpm …`)                                                                            | Gate                          |
-| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1. Preparation     | `invitation-preparation`, `client-invitation-audit`                    | `validate:invitation-preparation` (in `ci:static`)                                           | Automatic; intake is human    |
-| 2. Aesthetic brief | `design-reference-to-build`                                            | —                                                                                            | Human                         |
-| 3. Definition      | `theme-architecture`, `copywriting-es`                                 | `invitation:registry --check`, `invitation:local-corpus --dry-run --slug <slug>`             | Automatic                     |
-| 4. Styling         | `theme-architecture`, `invitation-rhythm`, `design-reference-to-build` | `validate:changed`                                                                           | Automatic and human           |
-| 5. Pre-push        | `invitation-visual-iteration`                                          | The [Pre-push](#5-pre-push) list, `visual:parity:candidate`                                  | Automatic                     |
-| 6. Acceptance      | `invitation-visual-iteration`                                          | `screenshot:invite --url=/<eventType>/<slug>`, `validate:invitation-publication-transitions` | Human, enforced by the script |
-| 7. Release         | `publish-preview`, `publish-production`                                | `invitation:release`, `invitation:media:verify`                                              | Human OK and preflight        |
+| Step               | Skill                                                                  | Script (`pnpm …`)                                                                            | Gate                                                   |
+| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1. Preparation     | `invitation-preparation`, `client-invitation-audit`                    | `validate:invitation-preparation` (in `ci:static`)                                           | Automatic; intake is human                             |
+| 2. Aesthetic brief | `design-reference-to-build`                                            | —                                                                                            | Human                                                  |
+| 3. Definition      | `theme-architecture`, `copywriting-es`                                 | `invitation:registry --check`, `invitation:local-corpus --dry-run --slug <slug>`             | Automatic                                              |
+| 4. Styling         | `theme-architecture`, `invitation-rhythm`, `design-reference-to-build` | `validate:changed`                                                                           | Automatic and human                                    |
+| 5. Pre-push        | `invitation-visual-iteration`                                          | The [Pre-push](#5-pre-push) list, `visual:parity:affected:certified`                         | Automatic                                              |
+| 6. Acceptance      | `invitation-visual-iteration`                                          | `screenshot:invite --url=/<eventType>/<slug>`, `validate:invitation-publication-transitions` | Human; the transition script blocks release without it |
+| 7. Release         | `publish-preview`, `publish-production`                                | `invitation:release`, `invitation:media:verify`                                              | Human OK and preflight                                 |
 
 Operator audits outside the creation path, run on demand: `invitation:inventory-audit` (environment
 parity, read-only), `invitation:draft-audit` (persisted drafts, read-only),
@@ -434,9 +434,10 @@ Every managed digital invitation must define:
   `seaside-lineart`, `silver-thread`, `storybook-lanterns`, `storybook-butterflies`) replaces the
   preset-driven `data-variant` and its stylesheet. Otherwise `envelope.variant` (a theme preset
   name) selects the skin, falling back to `theme.preset` when omitted;
-  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`). A new
-  definition sets a modern `revealVariant`; the base `storybook-blush` envelope skin is not used for
-  new invitations. No validator enforces this yet, so review checks it.
+  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`). For new
+  invitations a modern `revealVariant` is required and the base `storybook-blush` envelope skin is
+  not used; the fallback above remains for existing definitions. No validator enforces this yet, so
+  review checks it.
 - **Lifecycle** (`lifecycle`, required, no default): `in_progress` while the definition is
   intentionally absent or not yet aligned through Production; `published` once Production alignment
   is expected. This metadata is explicit and is not inferred from timestamps or environment

@@ -21,8 +21,8 @@ Helper outcome: every required `cumple` field is resolved, the theme preset is o
 the music track is hosted ("Life Is a Highway"). All published photographs are messaging-app JPEGs,
 which the owner accepted as the definitive set and remain labelled `provisional-whatsapp`; the
 original motif assets are `production-ready`, but `summarizeAssetQuality` keeps the provisional
-ceiling while any assignable image is non-production (contract §9.1, hygiene A4), so readiness stays
-below `READY_FOR_IMPLEMENTATION`. Implementation may proceed.
+ceiling while any assignable image is non-production (contract §1.9.1, hygiene A4), so readiness
+stays below `READY_FOR_IMPLEMENTATION`. Implementation may proceed.
 
 Technical Local/Preview/Production readiness (**envReadiness**) is **out of scope** for this
 document.
@@ -737,8 +737,8 @@ reintroduces a repetition.
   - **notes:** Fact Register rewritten as the contract table so `parseFactRegisterFromMarkdown`
     reads it (the bullet list parsed as zero facts and Repository CI reported `NOT_READY`).
     `summarizeAssetQuality` now keeps the provisional ceiling for mixed inventories
-    (production-ready motifs next to `provisional-whatsapp` photographs), matching contract §9.1 and
-    hygiene A4.
+    (production-ready motifs next to `provisional-whatsapp` photographs), matching contract §1.9.1
+    and hygiene A4.
 - **date:** 2026-10-08
   - **readiness:** `READY_WITH_PLACEHOLDERS`
   - **helper basis:** `evaluatePreparationReadiness` + `summarizeAssetQuality`
