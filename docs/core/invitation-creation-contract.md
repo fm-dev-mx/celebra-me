@@ -636,6 +636,19 @@ that would otherwise push hundreds of token lines into a profile. Its rules:
 
 `jewelry-box-wedding` (base `jewelry-box`) is the existing example of the pattern.
 
+### Shared accessibility mixins
+
+New invitations and demos use the shared mixins from `src/styles/global/_a11y.scss` instead of
+hand-written copies:
+
+- **Focus.** `@include a11y.focus-ring($design-color)` (width as the second argument) replaces a
+  hand-written `outline: … solid …`. Pass the design's own color; the mixin's default is the
+  dashboard color. Published invitations and existing demos keep their current `outline` rules until
+  the owner decides otherwise.
+- **Hidden text.** `@include a11y.visually-hidden` replaces the
+  `position: absolute; clip-path: inset(50%)` block for text that stays available to assistive
+  technology.
+
 ---
 
 ## 5. Pre-push

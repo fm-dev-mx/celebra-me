@@ -451,7 +451,8 @@
 
 .status-page__file-input:focus-visible + .memories-guest-picker,
 .status-page__file-input:focus-visible + .memories-guest-preview__add {
-	outline: 2px solid var(--color-text-emphasis);
+	@include a11y.focus-ring(var(--color-text-emphasis));
+
 	outline-offset: 3px;
 }
 
@@ -495,12 +496,7 @@
 	}
 
 	&__name {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		@include a11y.visually-hidden;
 	}
 
 	&__issue {
