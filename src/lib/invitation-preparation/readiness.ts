@@ -27,7 +27,7 @@ export interface AssetPreparationSummary {
 	hasAssignableImages: boolean;
 	/**
 	 * True while any assignable image still relies on provisional material. Production roles must be
-	 * fully production-authoritative before READY_FOR_IMPLEMENTATION (contract §9.1, hygiene A4), so
+	 * fully production-authoritative before READY_FOR_IMPLEMENTATION (contract §1.9.1, hygiene A4), so
 	 * a mixed inventory (production-ready motifs plus provisional photographs) keeps this flag set.
 	 */
 	onlyNonProductionImages: boolean;

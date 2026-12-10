@@ -12,7 +12,7 @@ Session checklist:
 - Record one quality state per image: `production-ready`, `provisional-whatsapp`,
   `temporary-placeholder`, `missing`, or `unusable`.
 - Record the uniqueness table (role → source → derivative) before any `READY_*` claim.
-- Feed the states into `summarizeAssetQuality` / `evaluatePreparationReadiness` (contract §9.1).
+- Feed the states into `summarizeAssetQuality` / `evaluatePreparationReadiness` (contract §1.9.1).
 
 Output: Photograph Inventory, uniqueness table, and optimization notes in
 `docs/invitations/<slug>.md`, following the hygiene rules in contract §4.1.

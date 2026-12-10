@@ -93,14 +93,14 @@ checkpoints (do not invent a third phase numbering scheme).
 
 Hard stops from the script: refuse asset inventory without an HR URL or asset root (C2), present one
 consolidated owner decision pack (C6), and write prepReadiness only as the helper outcome (C7;
-contract §9.1).
+contract §1.9.1).
 
 ### Post-implementation creative acceptance handoff
 
 When implementation is authorized and complete, return to the same canonical
 `docs/invitations/<slug>.md` record and complete its Creative Direction & Acceptance section per the
-creative acceptance gate in contract §9.2 (optionally backed by `creative-qa-report`). Do not create
-a second per-invitation design specification.
+creative acceptance gate in contract §1.9.2 (optionally backed by `creative-qa-report`). Do not
+create a second per-invitation design specification.
 
 ## Outputs
 

@@ -152,7 +152,7 @@ Record recommendations only under Agent Recommendations.
 - Controlled tokens via `createPlaceholderToken` / `[[PENDIENTE:FIELD]]`.
 - Build **one** consolidated pack with `buildOwnerDecisionPack` / `formatOwnerDecisionPackMarkdown`.
 - Evaluate `evaluatePreparationReadiness` + `summarizeAssetQuality`.
-- Write Markdown prepReadiness to **match the helper** (contract §9.1, including the
+- Write Markdown prepReadiness to **match the helper** (contract §1.9.1, including the
   provisional-asset ceiling).
 - **Hard stop:** if prepReadiness is `NOT_READY`, do not begin payload or invitation-specific SCSS
   (`assertImplementationAllowed`).

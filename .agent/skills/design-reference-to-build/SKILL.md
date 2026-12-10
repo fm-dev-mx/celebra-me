@@ -101,6 +101,10 @@ Classify the target before visual work:
 | Dashboard        | Brand brief when brand-facing, `frontend-design`, `dashboard-styling.md`              |
 | Token or variant | `frontend-design`, `theme-architecture`                                               |
 
+For a real invitation, finish the aesthetic brief of the
+[creation contract §2](../../../docs/core/invitation-creation-contract.md#2-aesthetic-brief) first:
+three references, hero decisions and one owner-accepted viewport. No script checks it.
+
 For reference-driven redesigns, complete
 [`design-reference-brief.md`](../../templates/creative/design-reference-brief.md). Keep it in the
 conversation unless a structured handoff or tracked plan is already justified.
