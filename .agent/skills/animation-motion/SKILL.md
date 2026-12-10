@@ -76,6 +76,8 @@ choreography (never flat e-cards or static template catalogs):
 - [Boutique Weddings — Praga](https://www.boutiqueweddings.cz/) — Monumental serif headings over
   large-format photography with depth between chapters → `editorial` (`SplitWords.astro` + `folio`
   intersection)
+- [Rohit & Anita — Save The Date](https://rohitbind.com/invitation/) — Illustrated scroll-led story
+  chapters, one scene per chapter → `editorial` (`ScrollScene.astro` driven by `--scroll-scene`)
 
 ### Promoting a radar reference
 
