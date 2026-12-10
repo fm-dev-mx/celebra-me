@@ -26,6 +26,7 @@ import {
 import type { UploadedAssetMap } from '../../scripts/provision/invitations/invitation-definition.ts';
 import {
 	LEGACY_REVEAL_EXEMPT_SLUGS,
+	defineCanonicalInvitation,
 	findLegacyRevealViolation,
 } from '../../scripts/provision/invitations/canonical-definition.ts';
 
@@ -518,7 +519,12 @@ describe('Modern reveal rule for new canonical invitations', () => {
 		}
 	});
 
-	it('keeps every registered definition loadable under the rule', () => {
-		expect(listInvitationDefinitions().length).toBeGreaterThan(0);
+	it('makes defineCanonicalInvitation throw before building a legacy-reveal definition', () => {
+		const options = {
+			slug: 'nueva-invitacion',
+			lifecycle: 'in_progress',
+			content: content({ variant: 'jewelry-box' }),
+		} as unknown as Parameters<typeof defineCanonicalInvitation>[0];
+		expect(() => defineCanonicalInvitation(options)).toThrow(/without envelope\.revealVariant/);
 	});
 });

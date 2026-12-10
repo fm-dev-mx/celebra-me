@@ -98,7 +98,7 @@ export const LEGACY_REVEAL_EXEMPT_SLUGS: ReadonlySet<string> = new Set(['naydeli
 
 /**
  * New invitations must open with a modern reveal: an enabled envelope needs an explicit
- * `revealVariant`, otherwise the page falls back to the base storybook-blush reveal. Published
+ * `revealVariant`, otherwise the page draws the legacy base envelope of its theme preset. Published
  * definitions are frozen and keep their stored look, so only `in_progress` ones are checked.
  */
 export function findLegacyRevealViolation(
@@ -110,7 +110,7 @@ export function findLegacyRevealViolation(
 	if (!envelope || envelope.disabled === true) return null;
 	if (typeof envelope.revealVariant === 'string' && envelope.revealVariant.length > 0)
 		return null;
-	return `Invitation "${options.slug}" has an enabled envelope without envelope.revealVariant; new invitations must use a modern reveal, never the base storybook-blush envelope.`;
+	return `Invitation "${options.slug}" has an enabled envelope without envelope.revealVariant; new invitations must use a modern reveal, never the legacy base envelope (e.g. storybook-blush).`;
 }
 
 export function defineCanonicalInvitation(
