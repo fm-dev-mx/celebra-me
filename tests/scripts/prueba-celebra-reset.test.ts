@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { lintProductionPatchSql } from '../../scripts/db/sql-safety.ts';
 import { LOCAL_DB_URL } from '../../scripts/db/db-target-config.ts';
-import { runReset, type ResetDeps } from '../../scripts/qa/prueba-celebra-reset.ts';
+import {
+	readLineInChild,
+	runReset,
+	type ResetDeps,
+} from '../../scripts/qa/prueba-celebra-reset.ts';
 import {
 	QA_PRODUCTION_PATCHES,
 	QA_SEED_GUESTS,
@@ -228,5 +232,26 @@ describe('upsertEnvKeys', () => {
 			'A=1\nPLAYWRIGHT_QA_DOOR_TOKEN=new\nB=2\nPLAYWRIGHT_QA_GUEST_INVITE_ID=id\n',
 		);
 		expect(upsertEnvKeys('', { K: 'v' })).toBe('K=v\n');
+	});
+});
+
+describe('prueba-celebra reset: confirmation prompt', () => {
+	it('reads the phrase in a child that inherits only stdin, so this process never reads it', () => {
+		const calls: { args: readonly string[]; stdio: unknown }[] = [];
+		const answer = readLineInChild('Type it: ', (_command, args, options) => {
+			calls.push({ args, stdio: options.stdio });
+			return { status: 0, stdout: 'RESET PRODUCTION prueba-celebra' };
+		});
+		expect(answer).toBe('RESET PRODUCTION prueba-celebra');
+		expect(calls).toHaveLength(1);
+		expect(calls[0].args[0]).toBe('-e');
+		expect(calls[0].args[2]).toBe('Type it: ');
+		expect(calls[0].stdio).toEqual(['inherit', 'pipe', 'inherit']);
+	});
+
+	it('cancels when the prompt child does not exit cleanly', () => {
+		expect(() => readLineInChild('Type it: ', () => ({ status: null, stdout: '' }))).toThrow(
+			'QA_RESET_CANCELLED',
+		);
 	});
 });
