@@ -340,10 +340,10 @@ recorded in the Design Direction table of `docs/invitations/<slug>.md`:
 1. **Three references.** Three images or published pages that show the intended look (a demo, a
    previous invitation, an external reference), each with one line on what to take from it (palette,
    typography, hero framing, ornament). Each reference carries one role (Composition/Layout,
-   Motion/Rhythm or Palette/Type) and an extraction card (target section and nearest canonical
-   `section.variant`, what is taken, what is never copied, behavior kept), as in
-   [`design-reference-brief.md`](../../.agent/templates/creative/design-reference-brief.md). A
-   motion reference comes from the approved catalog in `animation-motion`.
+   Motion/Rhythm or Palette/Type) and a 5-line extraction card (target section and nearest canonical
+   `section.variant`, what is taken, what is never copied, behavior kept, observable pass rule), as
+   in [`design-reference-brief.md`](../../.agent/templates/creative/design-reference-brief.md). A
+   motion reference comes from the «Approved High-End Motion Benchmarks» list in `animation-motion`.
 2. **Hero decisions.** Photo or illustration, the focal crop, and the size of the celebrant's name
    relative to the viewport (for example "name fills about 60 % of the mobile width").
 3. **One accepted viewport.** A single capture or mock-up of the first mobile screen (390 × 844)
@@ -615,8 +615,8 @@ From a reference (§2), the same path applies, plus these rules:
   the acceptance in the demo's board task.
 - **Same variant twice.** A second invitation never copies an experimental variant: promote it first
   from the accepted one, or open a catalog task naming both as consumers.
-- **Composition limit.** With under ~80 free lines left in `composition.scss`, extract or defer
-  before building.
+- **Composition limit.** With under ~80 of its 660 lines free in `composition.scss` (enforced by
+  `tests/unit/invitation-profile-boundary.test.ts`), extract or defer before building.
 
 ### Presets and derived presets
 
