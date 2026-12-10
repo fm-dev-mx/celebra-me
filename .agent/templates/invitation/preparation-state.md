@@ -231,8 +231,8 @@ upscale of managed-release WebPs.
 
 ## Implementation Constraints
 
-- prepReadiness must be `READY_WITH_PLACEHOLDERS` or `READY_FOR_IMPLEMENTATION` (helper-aligned)
-  before payload / invitation-specific SCSS work.
+- prepReadiness must allow implementation (states in `docs/core/invitation-creation-contract.md`
+  §1.9, helper-aligned) before payload / invitation-specific SCSS work.
 - Lane A inheritance resets (list properties to clear from preset):
 - Lane B notes (only if client **and** demo benefit):
 - Music omit / include:
