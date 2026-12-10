@@ -191,7 +191,7 @@ Read target preset tokens and section variants. For each visual gap, classify:
 
 - **Lane A** — client data, assets, typed `composition`, variant selection, profile custom
   properties (palette and rhythm tokens only), and optional client-scoped `composition.scss` (up to
-  600 lines under `.event--<slug>` per `docs/domains/theme/architecture.md`)
+  660 lines under `.event--<slug>` per `docs/domains/theme/architecture.md`)
 - **Lane B** — reusable change: preset tokens or a registered section variant proven on a demo
 
 A profile never resets inherited layout, positioning, or filters

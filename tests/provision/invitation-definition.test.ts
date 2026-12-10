@@ -24,6 +24,11 @@ import {
 	type RominaAssetKey,
 } from '../../scripts/provision/invitations/romina-rios-chaparro.ts';
 import type { UploadedAssetMap } from '../../scripts/provision/invitations/invitation-definition.ts';
+import {
+	LEGACY_REVEAL_EXEMPT_SLUGS,
+	defineCanonicalInvitation,
+	findLegacyRevealViolation,
+} from '../../scripts/provision/invitations/canonical-definition.ts';
 
 function buildMockAssets(): UploadedAssetMap<RominaAssetKey> {
 	return Object.fromEntries(
@@ -473,5 +478,53 @@ describe('Single-File Invitation Definition Contract & Registry', () => {
 					.backgroundImageMobile.assetId,
 			);
 		});
+	});
+});
+
+describe('Modern reveal rule for new canonical invitations', () => {
+	const content = (envelope: Record<string, unknown> | undefined) =>
+		({ envelope }) as unknown as Parameters<typeof findLegacyRevealViolation>[0]['content'];
+	const check = (
+		envelope: Record<string, unknown> | undefined,
+		overrides: { slug?: string; lifecycle?: 'in_progress' | 'published' } = {},
+	) =>
+		findLegacyRevealViolation({
+			slug: overrides.slug ?? 'nueva-invitacion',
+			lifecycle: overrides.lifecycle ?? 'in_progress',
+			content: content(envelope),
+		});
+
+	it('accepts an in-progress invitation with a modern revealVariant', () => {
+		expect(check({ disabled: false, revealVariant: 'pocket-fold' })).toBeNull();
+	});
+
+	it('accepts an in-progress invitation whose envelope is disabled', () => {
+		expect(check({ disabled: true })).toBeNull();
+	});
+
+	it('rejects an enabled envelope without revealVariant', () => {
+		expect(check({ disabled: false, variant: 'jewelry-box' })).toMatch(
+			/without envelope\.revealVariant/,
+		);
+	});
+
+	it('rejects the base storybook-blush envelope', () => {
+		expect(check({ variant: 'storybook-blush' })).toMatch(/storybook-blush/);
+	});
+
+	it('leaves published definitions and listed legacy slugs untouched', () => {
+		expect(check({ variant: 'storybook-blush' }, { lifecycle: 'published' })).toBeNull();
+		for (const slug of LEGACY_REVEAL_EXEMPT_SLUGS) {
+			expect(check({ variant: 'jewelry-box' }, { slug })).toBeNull();
+		}
+	});
+
+	it('makes defineCanonicalInvitation throw before building a legacy-reveal definition', () => {
+		const options = {
+			slug: 'nueva-invitacion',
+			lifecycle: 'in_progress',
+			content: content({ variant: 'jewelry-box' }),
+		} as unknown as Parameters<typeof defineCanonicalInvitation>[0];
+		expect(() => defineCanonicalInvitation(options)).toThrow(/without envelope\.revealVariant/);
 	});
 });
