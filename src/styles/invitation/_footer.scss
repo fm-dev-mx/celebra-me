@@ -66,13 +66,7 @@
 // Held at the end of the invitation: out of view but still in the reading and focus order, so a
 // tab into its links opens it (Footer.astro sets the state only when the token asks for it).
 .invitation-footer[data-footer-reveal='held'] {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	@include mixins.visually-hidden;
 }
 
 @include mixins.motion-safe {

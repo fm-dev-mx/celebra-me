@@ -652,12 +652,7 @@
 	// readers only.
 	.rsvp__legend,
 	.rsvp__notes-label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		@include a11y.visually-hidden;
 	}
 
 	.rsvp-steps__heading {
