@@ -73,6 +73,9 @@ choreography (never flat e-cards or static template catalogs):
 - [Le Borrel — Shine · Dance · Enjoy](https://www.leborrel.nl/) — Pinned scroll scenes with
   progressive `clip-path` reveals and reduced-motion discipline → `editorial` (`ScrollScene.astro` +
   `animation-timeline: view()`)
+- [Boutique Weddings — Praga](https://www.boutiqueweddings.cz/) — Monumental serif headings over
+  large-format photography with depth between chapters → `editorial` (`SplitWords.astro` + `folio`
+  intersection)
 
 ### Promoting a radar reference
 
