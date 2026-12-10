@@ -151,6 +151,28 @@ describe('Single-File Invitation Definition Contract & Registry', () => {
 			).toThrow(/must not include eventType/);
 		});
 
+		it('throws when slug equals eventType', () => {
+			expect(() =>
+				defineInvitation({
+					slug: 'boda',
+					managedIdentityId: TEST_MANAGED_IDENTITY_ID,
+					managedIdentityProvenance: 'persisted',
+					createdAt: '2026-07-20T00:00:00.000Z',
+					lifecycle: 'in_progress',
+					deliveryScope: 'content-and-assets',
+					eventType: 'boda',
+					title: 'Title',
+					clientName: 'Client',
+					hostLoginAlias: 'daniela_medina',
+					themeId: 'theme',
+					visualProfileId: 'profile',
+					eventTiming: { localDateTime: '', timeZone: '', startsAtUtc: '' },
+					assets: [],
+					buildPublishedContent: () => ({}),
+				}),
+			).toThrow(/must not include eventType/);
+		});
+
 		it('throws on invalid hostLoginAlias', () => {
 			expect(() =>
 				defineInvitation({

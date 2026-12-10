@@ -236,7 +236,7 @@ For large inventories, group phases with `.agent/rules/agent-routing.md`. Otherw
 - SQL/payload existence ≠ live invitation (placeholders → 404)
 - Using a real client slug as `templateId`
 - Assuming preset equality means visual parity under custom SCSS
-- Starting implementation while prepReadiness is `NOT_READY`
+- Starting implementation while prepReadiness is `NOT_READY` (states: contract §1.9)
 - Hand-writing `READY_FOR_IMPLEMENTATION` while assets are still provisional
 - Treating WhatsApp images as production-ready assets
 - Recording agent recommendations as `verified` client facts
