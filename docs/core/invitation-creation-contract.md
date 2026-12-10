@@ -343,7 +343,7 @@ recorded in the Design Direction table of `docs/invitations/<slug>.md`:
    Motion/Rhythm or Palette/Type) and a 5-line extraction card (target section and nearest canonical
    `section.variant`, what is taken, what is never copied, behavior kept, observable pass rule), as
    in [`design-reference-brief.md`](../../.agent/templates/creative/design-reference-brief.md). A
-   motion reference comes from the «Approved High-End Motion Benchmarks» list in `animation-motion`.
+   motion reference comes from the Approved High-End Motion Benchmarks list in `animation-motion`.
 2. **Hero decisions.** Photo or illustration, the focal crop, and the size of the celebrant's name
    relative to the viewport (for example "name fills about 60 % of the mobile width").
 3. **One accepted viewport.** A single capture or mock-up of the first mobile screen (390 × 844)
