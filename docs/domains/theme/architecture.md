@@ -43,7 +43,7 @@ Three homes. Exclusive ownership. Do not collapse looks into one SCSS file per i
   token overrides that differ from the preset.
 - **Slug composition:** A client or demo profile in `src/invitations/{clients,demos}/<slug>/` may
   load an optional `composition.scss` that declares real properties under `.event--<slug>`, at most
-  600 lines and never touching `src/styles/invitation/scenes/**`
+  660 lines and never touching `src/styles/invitation/scenes/**`
   ([profile in two levels](../../core/invitation-creation-contract.md#profile-in-two-levels)). The
   rules below apply to the profile file itself.
 - **Must not:** Declare any non-custom property; re-declare section layout; style one section
