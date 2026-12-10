@@ -90,9 +90,34 @@ const ASSET_REFERENCE_FIELDS = new Set([
 	'portrait',
 ]);
 
+/**
+ * In-progress definitions that predate the modern reveal rule and still open with the base envelope.
+ * The list only shrinks: an entry leaves when its invitation gets a revealVariant or is retired.
+ */
+export const LEGACY_REVEAL_EXEMPT_SLUGS: ReadonlySet<string> = new Set(['naydelin-paredes']);
+
+/**
+ * New invitations must open with a modern reveal: an enabled envelope needs an explicit
+ * `revealVariant`, otherwise the page falls back to the base storybook-blush reveal. Published
+ * definitions are frozen and keep their stored look, so only `in_progress` ones are checked.
+ */
+export function findLegacyRevealViolation(
+	options: Pick<CanonicalInvitationOptions, 'slug' | 'lifecycle' | 'content'>,
+): string | null {
+	if (options.lifecycle !== 'in_progress') return null;
+	if (LEGACY_REVEAL_EXEMPT_SLUGS.has(options.slug)) return null;
+	const envelope = (options.content as { envelope?: Record<string, unknown> }).envelope;
+	if (!envelope || envelope.disabled === true) return null;
+	if (typeof envelope.revealVariant === 'string' && envelope.revealVariant.length > 0)
+		return null;
+	return `Invitation "${options.slug}" has an enabled envelope without envelope.revealVariant; new invitations must use a modern reveal, never the base storybook-blush envelope.`;
+}
+
 export function defineCanonicalInvitation(
 	options: CanonicalInvitationOptions,
 ): InvitationDefinition {
+	const revealViolation = findLegacyRevealViolation(options);
+	if (revealViolation) throw new Error(revealViolation);
 	const assetKeys = new Set(Object.keys(options.assetFiles));
 	return defineInvitation({
 		slug: options.slug,
