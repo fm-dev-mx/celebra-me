@@ -3,7 +3,7 @@ name: publish-preview
 description:
   Publish an identified code release to Preview through develop and verify its deployment.
 domain: workflow
-version: 1.0.1
+version: 1.0.2
 when_to_use:
   - User explicitly invokes publish-preview to execute a code release
 preconditions:
@@ -41,6 +41,10 @@ Inspect and state the commit/file boundary first. Ambiguous scope or unrelated s
 execution, not a reason to commit everything. A task-branch push is not a substitute for CI on the
 pull request and on `develop` after the merge. Do not operate in another checkout or silently change
 an assigned lane.
+
+Hash baseline: before the version bump run `pnpm invitation:hash-baseline -- --strict`; after each
+Preview apply of a moved slug run `pnpm invitation:hash-baseline -- --update` and integrate the
+refreshed baseline through a task branch (see the shared procedure, «Checks and evidence reuse»).
 
 Smoke-test features on the QA invitation `/xv/prueba-celebra`, never on a client invitation
 ([QA invitation](../../../docs/domains/invitations/qa-invitation-prueba-celebra.md)).
