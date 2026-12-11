@@ -1,6 +1,52 @@
 /* src/styles/invitation/_rsvp.scss — Unified RSVP Premium Style System */
 @use '../global/mixins' as mixins;
 
+@keyframes rsvp-state-enter-success {
+	from {
+		opacity: 0%;
+		transform: translateY(15px);
+	}
+
+	to {
+		opacity: 100%;
+		transform: translateY(0);
+	}
+}
+
+@keyframes rsvp-state-enter-form {
+	from {
+		opacity: 0%;
+	}
+
+	to {
+		opacity: 100%;
+	}
+}
+
+@keyframes rsvp-field-enter {
+	from {
+		opacity: 0%;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 100%;
+		transform: translateY(0);
+	}
+}
+
+@keyframes rsvp-actions-enter {
+	from {
+		opacity: 0%;
+		transform: translateY(8px);
+	}
+
+	to {
+		opacity: 100%;
+		transform: translateY(0);
+	}
+}
+
 // ------------------------------------------------------------------
 // RSVP Viewport Section
 // Full-screen wrapper that centers the card and fills the viewport.
@@ -26,6 +72,23 @@
 
 	.rsvp {
 		padding-bottom: 3rem;
+	}
+
+	.rsvp__state {
+		&--enter-success {
+			animation: rsvp-state-enter-success 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+		}
+
+		&--enter-form {
+			animation: rsvp-state-enter-form 0.2s ease both;
+		}
+	}
+
+	@include mixins.reduced-motion {
+		.rsvp__state--enter-success,
+		.rsvp__state--enter-form {
+			animation: none;
+		}
 	}
 
 	@media (height <= 760px) {
@@ -279,6 +342,15 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rsvp-field-gap);
+
+		&--enter {
+			animation: rsvp-field-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+		}
+
+		&--phone.rsvp__field--enter,
+		&.rsvp__fieldset.rsvp__field--enter {
+			animation-delay: 0.1s;
+		}
 
 		// Error state — highlights the field border and decorative line
 		&--error {
@@ -844,12 +916,9 @@
 	}
 
 	@include mixins.reduced-motion {
-		// Reduced-motion hydration must not preserve the server's hidden field state.
-		.rsvp__fieldset {
-			/* stylelint-disable-next-line declaration-no-important */
-			opacity: 100% !important;
-			/* stylelint-disable-next-line declaration-no-important */
-			transform: none !important;
+		.rsvp__field--enter,
+		.rsvp__actions--enter {
+			animation: none;
 		}
 
 		.rsvp__button,
@@ -898,6 +967,10 @@
 		flex-direction: column;
 		gap: 0.35rem;
 		margin-top: 0.25rem;
+
+		&--enter {
+			animation: rsvp-actions-enter 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+		}
 	}
 
 	&__field--phone .rsvp__phone-group {

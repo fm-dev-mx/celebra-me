@@ -1,16 +1,7 @@
-import {
-	useReducedMotion,
-	AnimatePresence,
-	LazyMotion,
-	domAnimation,
-	m,
-	MotionGlobalConfig,
-} from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRsvpSubmission } from '@/hooks/use-rsvp-submission';
 import { useGatedLocation } from '@/hooks/use-gated-location';
 import { getCardAwareScrollTop, doubleRaf } from '@/lib/dom/viewport';
-import { isVisualCaptureMode } from '@/lib/invitation/visual-capture-mode';
 import '@/styles/invitation/_rsvp.scss';
 
 import type { EventRecord } from '@/interfaces/rsvp/domain.interface';
@@ -34,9 +25,20 @@ import { RsvpStepsFormView } from '@/components/invitation/RSVPSteps';
 import type { RsvpFlow } from '@/lib/invitation/rsvp-flow';
 import type { RsvpVariant } from '@/lib/invitation/section-variants';
 
-// Reference captures need entrance motion settled; skipping it completes animations instantly
-// without changing server-rendered markup, so hydration stays identical.
-if (isVisualCaptureMode()) MotionGlobalConfig.skipAnimations = true;
+function usePrefersReducedMotion(): boolean {
+	const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+	useEffect(() => {
+		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+		const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		setPrefersReducedMotion(mediaQuery.matches);
+		const onChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
+		mediaQuery.addEventListener('change', onChange);
+		return () => mediaQuery.removeEventListener('change', onChange);
+	}, []);
+
+	return prefersReducedMotion;
+}
 
 interface RSVPProps {
 	eventType: EventRecord['eventType'];
@@ -173,7 +175,7 @@ const RSVP: React.FC<RSVPProps> = ({
 	calendarTitle,
 	calendarDescription,
 }) => {
-	const prefersReducedMotion = useReducedMotion();
+	const prefersReducedMotion = usePrefersReducedMotion();
 	const successRef = useRef<HTMLDivElement>(null);
 	const sectionRef = useRef<HTMLElement>(null);
 	const [isEditingResponse, setIsEditingResponse] = useState(false);
@@ -340,6 +342,13 @@ const RSVP: React.FC<RSVPProps> = ({
 		restoreInitialResponse();
 	}, [restoreInitialResponse]);
 
+	const [prevSubmitted, setPrevSubmitted] = useState(submitted);
+	const [animateState, setAnimateState] = useState(false);
+	if (prevSubmitted !== submitted) {
+		setPrevSubmitted(submitted);
+		setAnimateState(true);
+	}
+
 	// Steps keep the same fields and submission; only the presentation changes.
 	const FormView = flow === 'steps' ? RsvpStepsFormView : RsvpFormView;
 
@@ -367,125 +376,119 @@ const RSVP: React.FC<RSVPProps> = ({
 				}}
 			>
 				{/* Keep the first server/client render visible regardless of motion preference. */}
-				<LazyMotion features={domAnimation} strict>
-					<AnimatePresence initial={false} mode="wait">
-						{rsvpClosed && !submitted ? (
-							<m.div key="rsvp-closed">
-								<RsvpClosedState title={title} variant={variant} />
-							</m.div>
-						) : submitted ? (
-							<m.div
-								key="rsvp-success"
-								initial={prefersReducedMotion ? undefined : { opacity: 0, y: 15 }}
-								animate={{ opacity: 1, y: 0 }}
-								exit={
-									prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }
-								}
-								transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-							>
-								<SubmittedState
-									ref={successRef}
-									title={title}
-									variant={variant}
-									onFocusCapture={scheduleRsvpRecenter}
-									name={name}
-									attendanceStatus={attendanceStatus}
-									confirmationMessage={confirmationMessage}
-									celebrantName={celebrantName}
-									responseMessages={responseMessages}
-									revealedLocation={resolvedLocation}
-									locationError={locationError}
-									allowResponseEditing={allowResponseEditing && !rsvpClosed}
-									onChangeResponse={handleChangeResponse}
-									showWhatsAppCta={showWhatsAppCta}
-									whatsAppUrl={buildWhatsAppUrl({
-										whatsappConfig,
-										attendanceStatus,
-										attendeeCount,
-										childrenCount: Number(childrenCount) || 0,
-										name,
-										title,
-									})}
-									eventStartsAt={eventStartsAt}
-									eventTimeZone={eventTimeZone}
-									eventSlug={eventSlug}
-									calendarTitle={calendarTitle}
-									calendarDescription={calendarDescription}
-								/>
-							</m.div>
-						) : (
-							<m.div
-								key="rsvp-form"
-								initial={prefersReducedMotion ? undefined : { opacity: 0 }}
-								animate={{ opacity: 1 }}
-								exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-								transition={{ duration: 0.2 }}
-							>
-								<FormView
-									ref={sectionRef}
-									onValidate={validate}
-									title={title}
-									subcopy={resolvedSubcopy}
-									variant={variant}
-									onFocusCapture={scheduleRsvpRecenter}
-									prefersReducedMotion={!!prefersReducedMotion}
-									nameLocked={nameLocked}
-									nameLabel={labelsResolved.nameLabel}
-									guestCountLabel={labelsResolved.guestCountLabel}
-									attendanceLabel={labelsResolved.attendanceLabel}
-									buttonLabel={labelsResolved.buttonLabel}
-									phoneLabel={labelsResolved.phoneLabel}
-									notesLabel={labelsResolved.notesLabel}
-									notesPlaceholder={labelsResolved.notesPlaceholder}
-									guestHint={labels?.guestHint}
-									stepAttendance={labels?.stepAttendance}
-									stepDetails={labels?.stepDetails}
-									name={name}
-									phone={phone}
-									countryCode={countryCode}
-									showPhoneField={showPhoneField}
-									showIdentityFields={showIdentityFields}
-									touched={touched}
-									errors={errors}
-									attendanceStatus={attendanceStatus}
-									supportsPlusOnes={supportsPlusOnes}
-									effectiveGuestCap={effectiveGuestCap}
-									attendeeCount={attendeeCount}
-									notes={notes}
-									isSubmitting={isSubmitting}
-									submitStatus={submitStatus}
-									nameRef={nameRef}
-									phoneRef={phoneRef}
-									attendanceRef={attendanceRef}
-									guestCountRef={guestCountRef}
-									isDemoPreview={isDemoPreview}
-									showCancelEdit={isEditingResponse}
-									onSubmit={handleSubmit}
-									onCancelEdit={handleCancelEdit}
-									onNameChange={(value) => {
-										setName(value);
-										if (touched.name) validate();
-									}}
-									onPhoneChange={(value) => {
-										handlePhoneChange(value);
-										if (touched.phone) validate();
-									}}
-									onCountryCodeChange={(value) => {
-										setCountryCode(value);
-										if (touched.phone) validate();
-									}}
-									onAttendanceChange={handleAttendanceChange}
-									onGuestCountChange={(value) => {
-										setAttendeeCount(value);
-										if (touched.guestCount) validate();
-									}}
-									onNotesChange={setNotes}
-									onBlur={handleBlur}
-								/>
-							</m.div>
-						)}
-					</AnimatePresence>
-				</LazyMotion>
+				{rsvpClosed && !submitted ? (
+					<div key="rsvp-closed" className="rsvp__state">
+						<RsvpClosedState title={title} variant={variant} />
+					</div>
+				) : submitted ? (
+					<div
+						key="rsvp-success"
+						className={`rsvp__state${
+							animateState && !prefersReducedMotion
+								? ' rsvp__state--enter-success'
+								: ''
+						}`}
+					>
+						<SubmittedState
+							ref={successRef}
+							title={title}
+							variant={variant}
+							onFocusCapture={scheduleRsvpRecenter}
+							name={name}
+							attendanceStatus={attendanceStatus}
+							confirmationMessage={confirmationMessage}
+							celebrantName={celebrantName}
+							responseMessages={responseMessages}
+							revealedLocation={resolvedLocation}
+							locationError={locationError}
+							allowResponseEditing={allowResponseEditing && !rsvpClosed}
+							onChangeResponse={handleChangeResponse}
+							showWhatsAppCta={showWhatsAppCta}
+							whatsAppUrl={buildWhatsAppUrl({
+								whatsappConfig,
+								attendanceStatus,
+								attendeeCount,
+								childrenCount: Number(childrenCount) || 0,
+								name,
+								title,
+							})}
+							eventStartsAt={eventStartsAt}
+							eventTimeZone={eventTimeZone}
+							eventSlug={eventSlug}
+							calendarTitle={calendarTitle}
+							calendarDescription={calendarDescription}
+						/>
+					</div>
+				) : (
+					<div
+						key="rsvp-form"
+						className={`rsvp__state${
+							animateState && !prefersReducedMotion ? ' rsvp__state--enter-form' : ''
+						}`}
+					>
+						<FormView
+							ref={sectionRef}
+							onValidate={validate}
+							title={title}
+							subcopy={resolvedSubcopy}
+							variant={variant}
+							onFocusCapture={scheduleRsvpRecenter}
+							prefersReducedMotion={prefersReducedMotion}
+							nameLocked={nameLocked}
+							nameLabel={labelsResolved.nameLabel}
+							guestCountLabel={labelsResolved.guestCountLabel}
+							attendanceLabel={labelsResolved.attendanceLabel}
+							buttonLabel={labelsResolved.buttonLabel}
+							phoneLabel={labelsResolved.phoneLabel}
+							notesLabel={labelsResolved.notesLabel}
+							notesPlaceholder={labelsResolved.notesPlaceholder}
+							guestHint={labels?.guestHint}
+							stepAttendance={labels?.stepAttendance}
+							stepDetails={labels?.stepDetails}
+							name={name}
+							phone={phone}
+							countryCode={countryCode}
+							showPhoneField={showPhoneField}
+							showIdentityFields={showIdentityFields}
+							touched={touched}
+							errors={errors}
+							attendanceStatus={attendanceStatus}
+							supportsPlusOnes={supportsPlusOnes}
+							effectiveGuestCap={effectiveGuestCap}
+							attendeeCount={attendeeCount}
+							notes={notes}
+							isSubmitting={isSubmitting}
+							submitStatus={submitStatus}
+							nameRef={nameRef}
+							phoneRef={phoneRef}
+							attendanceRef={attendanceRef}
+							guestCountRef={guestCountRef}
+							isDemoPreview={isDemoPreview}
+							showCancelEdit={isEditingResponse}
+							onSubmit={handleSubmit}
+							onCancelEdit={handleCancelEdit}
+							onNameChange={(value) => {
+								setName(value);
+								if (touched.name) validate();
+							}}
+							onPhoneChange={(value) => {
+								handlePhoneChange(value);
+								if (touched.phone) validate();
+							}}
+							onCountryCodeChange={(value) => {
+								setCountryCode(value);
+								if (touched.phone) validate();
+							}}
+							onAttendanceChange={handleAttendanceChange}
+							onGuestCountChange={(value) => {
+								setAttendeeCount(value);
+								if (touched.guestCount) validate();
+							}}
+							onNotesChange={setNotes}
+							onBlur={handleBlur}
+						/>
+					</div>
+				)}
 			</RsvpContext.Provider>
 		</section>
 	);

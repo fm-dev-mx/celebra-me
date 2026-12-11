@@ -1,4 +1,3 @@
-import { m } from 'framer-motion';
 import { forwardRef, useState } from 'react';
 import type { FocusEventHandler, ReactNode, RefObject, SyntheticEvent } from 'react';
 import { useRsvpContext } from '@/components/invitation/rsvp-context';
@@ -583,19 +582,15 @@ export const RsvpFormView = forwardRef<HTMLElement, RsvpFormViewProps>((props, r
 					)}
 				</div>
 				{attendanceStatus !== null && (
-					<m.div
-						className="rsvp__actions"
-						initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+					<div
+						className={`rsvp__actions${
+							prefersReducedMotion ? '' : ' rsvp__actions--enter'
+						}`}
 					>
-						<m.button
+						<button
 							type="submit"
 							disabled={isSubmitting}
 							className={`rsvp__button rsvp__button--${submitStatus}`}
-							initial={prefersReducedMotion ? false : { opacity: 0 }}
-							animate={{ opacity: 1 }}
-							transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
 						>
 							<span className="rsvp__button-text">
 								<SubmitButtonText
@@ -604,7 +599,7 @@ export const RsvpFormView = forwardRef<HTMLElement, RsvpFormViewProps>((props, r
 									attendanceStatus={attendanceStatus}
 								/>
 							</span>
-						</m.button>
+						</button>
 						{showCancelEdit && onCancelEdit && (
 							<button
 								type="button"
@@ -614,7 +609,7 @@ export const RsvpFormView = forwardRef<HTMLElement, RsvpFormViewProps>((props, r
 								Cancelar
 							</button>
 						)}
-					</m.div>
+					</div>
 				)}
 			</form>
 		</RsvpShell>

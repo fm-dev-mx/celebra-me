@@ -196,7 +196,6 @@
         "@zip.js/zip.js": "^2.24.0",
         "date-fns": "4.4.0",
         "date-fns-tz": "3.2.0",
-        "framer-motion": "^14.7.1",
         "lenis": "1.3.27",
         "qrcode": "^1.5.4",
         "react": "^19.3.1",
@@ -262,14 +261,25 @@
         "wrangler": "4.166.0"
     },
     "lint-staged": {
-        "*.{ts,tsx,js,jsx,mjs,cjs}": ["eslint --fix --cache", "prettier --write"],
-        "*.astro": ["eslint --fix --cache", "prettier --write"],
-        "*.{scss,css}": ["stylelint --fix --cache", "prettier --write"],
+        "*.{ts,tsx,js,jsx,mjs,cjs}": [
+            "eslint --fix --cache",
+            "prettier --write"
+        ],
+        "*.astro": [
+            "eslint --fix --cache",
+            "prettier --write"
+        ],
+        "*.{scss,css}": [
+            "stylelint --fix --cache",
+            "prettier --write"
+        ],
         "*.md": [
             "node scripts/validate-markdown-tables.mjs --fix --files",
             "prettier --write",
             "node scripts/validate-markdown-tables.mjs --files"
         ],
-        "*.{json,yml,yaml}": ["prettier --write"]
+        "*.{json,yml,yaml}": [
+            "prettier --write"
+        ]
     }
 }
