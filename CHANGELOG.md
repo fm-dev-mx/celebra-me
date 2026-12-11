@@ -10,6 +10,27 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.89.0] - 2026-12-11
+
+Opens the Nancy y Jacobo memories album, fixes the framed-scene countdown and refreshes its WhatsApp
+preview. No database migrations.
+
+### Added
+
+- Invitations: `nancy-y-jacobo` shows its «Álbum de recuerdos» section (#1346).
+
+### Fixed
+
+- Invitations: the framed-scene countdown fills as it scrolls in, and `nancy-y-jacobo` gets a
+  lighter WhatsApp share image (#1347).
+- Invitations: the venue map plate follows the address in DOM order, so «Copiar» gets focus before
+  «Ver mapa» (#1344).
+
+### Changed
+
+- Provision: the release hash baseline records the new `nancy-y-jacobo` package hash (#1348).
+- Docs: the release checklist runs the hash baseline check and refresh (#1345).
+
 ## [0.88.0] - 2026-12-11
 
 Publishes the Nancy y Jacobo wedding invitation and requires a modern reveal for new invitations. No

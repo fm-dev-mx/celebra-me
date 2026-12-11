@@ -179,12 +179,12 @@ Maps search for the venue until the client's pin arrives). The definition is `pu
 Source: `source:owner-art` (opaque). No photographs of the couple. Each derivative is cropped for
 its role and encoded as WebP.
 
-| source     | quality            | orientation | role        | processing                       | derivative              |
-| ---------- | ------------------ | ----------- | ----------- | -------------------------------- | ----------------------- |
-| parish art | `production-ready` | portrait    | interlude 1 | full-bleed, focal 50% 34%        | `interlude-parish.webp` |
-| garden art | `production-ready` | portrait    | interlude 2 | full-bleed, focal 50% 55%        | `interlude-garden.webp` |
-| garden art | `production-ready` | portrait    | thank-you   | closer crop on the lights        | `thank-you-garden.webp` |
-| parish art | `production-ready` | landscape   | OG card     | crop 1.9:1; hero schema fallback | `og-share.webp`         |
+| source     | quality            | orientation | role        | processing                      | derivative              |
+| ---------- | ------------------ | ----------- | ----------- | ------------------------------- | ----------------------- |
+| parish art | `production-ready` | portrait    | interlude 1 | full-bleed, focal 50% 34%       | `interlude-parish.webp` |
+| garden art | `production-ready` | portrait    | interlude 2 | full-bleed, focal 50% 55%       | `interlude-garden.webp` |
+| garden art | `production-ready` | portrait    | thank-you   | closer crop on the lights       | `thank-you-garden.webp` |
+| stationery | `production-ready` | landscape   | OG card     | typeset 1200×630; hero fallback | `og-share.webp`         |
 
 ### Uniqueness table (required before READY_*)
 
@@ -193,7 +193,7 @@ its role and encoded as WebP.
 | interlude 1 | parish art | `interlude-parish.webp` | no                                       |
 | interlude 2 | garden art | `interlude-garden.webp` | no                                       |
 | thank-you   | garden art | `thank-you-garden.webp` | no                                       |
-| OG share    | parish art | `og-share.webp`         | yes — hero fallback, never shown (cover) |
+| OG share    | stationery | `og-share.webp`         | yes — hero fallback, never shown (cover) |
 
 ---
 
