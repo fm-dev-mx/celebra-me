@@ -161,6 +161,7 @@ const content: CanonicalEventContentInput = {
 		presentationOptions: {
 			showFlourishes: true,
 			showNavigationButtons: false,
+			venueCard: 'plate-last',
 		},
 		introEyebrow: CITY,
 		introHeading: EVENT_DATE_HEADING,
