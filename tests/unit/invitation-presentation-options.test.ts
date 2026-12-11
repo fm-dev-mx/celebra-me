@@ -73,6 +73,15 @@ describe('location.presentationOptions.venueCard', () => {
 		expect(locationSchema.safeParse(location).success).toBe(true);
 	});
 
+	it('accepts the plate-last card on stacked venue plates', () => {
+		expect(
+			locationSchema.safeParse({
+				...location,
+				presentationOptions: { ...location.presentationOptions, venueCard: 'plate-last' },
+			}).success,
+		).toBe(true);
+	});
+
 	it('rejects the compact card on any other variant', () => {
 		const result = locationSchema.safeParse({ ...location, variant: 'split-map' });
 
