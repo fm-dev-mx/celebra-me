@@ -1,0 +1,3 @@
+// Shared accessibility mixins for slug compositions, which may load only `styles/tools/**` and
+// font modules. Emits no CSS.
+@forward '../global/a11y';

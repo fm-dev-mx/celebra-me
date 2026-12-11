@@ -1,0 +1,380 @@
+@use 'a11y';
+
+// Pearl stationery cover: the cotton-stock letter of the ivory-medallion reveal and the typographic
+// ceremonial-portrait hero on pearl paper. Included inside the invitation scope rule; reads the
+// `--pearl-*` tokens.
+
+// Letter: a dedication set flush left. With a personal link the guest's name leads in script and
+// the couple signs below in Cinzel; without one the couple's names take the script. One foil
+// frame, and the seal's N·J medallion moves to the top-right corner.
+@mixin ivory-medallion-reveal {
+	& .envelope-wrapper[data-variant='ivory-medallion'] {
+		// Cotton stock: a fine tooth, long fibres and soft mottling under a raking light from the top
+		// left, with the edges a shade darker and a stacked lift shadow.
+		.invitation-reveal-card {
+			--reveal-card-bg:
+				var(--pearl-cotton-tooth), var(--pearl-cotton-fibres),
+				radial-gradient(
+					ellipse 85% 45% at 25% 0%,
+					rgb(var(--vellum-foil-hi-rgb) / 30%),
+					transparent
+				),
+				linear-gradient(
+					135deg,
+					rgb(255 255 255 / 55%) 0%,
+					transparent 42%,
+					rgb(var(--pearl-ink-rgb) / 5%) 100%
+				),
+				var(--pearl-cotton-mottle),
+				linear-gradient(168deg, var(--pearl-pearl) 0%, var(--pearl-paper) 100%);
+			--reveal-card-shadow:
+				inset 0 0 1.75rem rgb(var(--pearl-ink-rgb) / 5%),
+				inset 0 1px 0 rgb(255 255 255 / 90%), 0 1px 1px rgb(var(--pearl-ink-rgb) / 12%),
+				0 6px 12px rgb(var(--pearl-ink-rgb) / 7%),
+				0 24px 48px rgb(var(--vellum-berry-rgb) / 12%);
+		}
+
+		// The frame and the inked lines are pressed into the stock: a lit lip under each.
+		.invitation-reveal-card::after {
+			inset: 0.7rem;
+			outline: none;
+			background: none;
+			box-shadow:
+				0 1px 0 rgb(255 255 255 / 80%),
+				inset 0 1px 0 rgb(255 255 255 / 80%);
+		}
+
+		.invitation-reveal-card__guest-name,
+		.invitation-reveal-card__label,
+		.invitation-reveal-card__guest-label,
+		.invitation-reveal-card__tagline {
+			text-shadow: 0 1px 0 rgb(255 255 255 / 75%);
+		}
+
+		.invitation-reveal-card__name {
+			filter: drop-shadow(0 1px 0 rgb(255 255 255 / 80%));
+		}
+
+		.invitation-reveal-card__inner {
+			position: relative;
+			align-items: flex-start;
+			justify-content: center;
+			padding: 3.4rem 2rem 2.4rem 2.1rem;
+			text-align: left;
+
+			&::before {
+				content: 'N·J';
+				position: absolute;
+				top: 1.6rem;
+				right: 1.6rem;
+				width: 3rem;
+				margin: 0;
+				font-family: 'Cinzel Variable', serif;
+				font-size: 0.8rem;
+				font-style: normal;
+				letter-spacing: 0.1em;
+			}
+		}
+
+		.invitation-reveal-card__guest {
+			display: block;
+			order: 0;
+			margin: 0;
+			text-align: left;
+		}
+
+		.invitation-reveal-card__guest-label,
+		.invitation-reveal-card__label {
+			justify-content: flex-start;
+			margin: 0 0 0.45rem;
+			font-family: 'Cinzel Variable', serif;
+			font-size: 0.75rem;
+			letter-spacing: 0.3em;
+			text-transform: uppercase;
+
+			&::before,
+			&::after {
+				display: none;
+			}
+		}
+
+		// stylelint-disable-next-line no-duplicate-selectors
+		.invitation-reveal-card__name {
+			font-family: 'Pinyon Script', var(--font-display);
+			font-weight: 400;
+			line-height: 1.08;
+			letter-spacing: 0;
+			background: linear-gradient(
+				110deg,
+				rgb(var(--vellum-rose-deep-rgb)) 0%,
+				rgb(var(--vellum-foil-deep-rgb)) 50%,
+				rgb(var(--vellum-rose-deep-rgb)) 100%
+			);
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		// The guest's name leads in spaced Cinzel capitals, in ink.
+		.invitation-reveal-card__guest-name {
+			display: block;
+			font-family: 'Cinzel Variable', serif;
+			font-size: 2.15rem;
+			font-style: normal;
+			line-height: 1.2;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			background: none;
+			-webkit-text-fill-color: rgb(var(--vellum-ink-rgb));
+		}
+
+		.invitation-reveal-card__divider {
+			order: 1;
+			width: 2.75rem;
+			margin: 1.4rem 0 1.2rem;
+
+			&::after {
+				display: none;
+			}
+		}
+
+		.invitation-reveal-card__label {
+			order: 2;
+		}
+
+		// stylelint-disable-next-line no-duplicate-selectors
+		.invitation-reveal-card__name {
+			order: 3;
+			margin: 0;
+			font-size: 4.2rem;
+			text-align: left;
+
+			span {
+				display: block;
+			}
+		}
+
+		.invitation-reveal-card__ampersand {
+			margin-left: 0.9em;
+		}
+
+		.invitation-reveal-card__tagline {
+			order: 4;
+			margin-top: 0.45rem;
+			font-size: 1.05rem;
+			text-align: left;
+			color: rgb(var(--vellum-ink-rgb) / 80%);
+		}
+
+		.invitation-reveal-card__inner:not(:has(.invitation-reveal-card__guest))
+			.invitation-reveal-card__divider {
+			order: 5;
+			margin: 1.3rem 0 0;
+		}
+
+		// The guest leads: the couple signs below on one line of script.
+		.invitation-reveal-card__inner:has(.invitation-reveal-card__guest) {
+			.invitation-reveal-card__name {
+				display: block;
+				padding-block: 0.1em;
+				font-size: 2.6rem;
+
+				span {
+					display: inline;
+				}
+			}
+
+			.invitation-reveal-card__ampersand {
+				margin: 0 0.3em;
+			}
+		}
+	}
+}
+
+// Cover: set flush left like the letter. The names in large Cinzel capitals with a script
+// ampersand, a champagne rule along the left edge, and the date in italic Cormorant over the city.
+@mixin ceremonial-portrait-hero {
+	&.theme-preset--jewelry-box-wedding .ceremonial-portrait-hero {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: center;
+		min-height: 100svh;
+		box-sizing: border-box;
+		padding: clamp(4.5rem, 9svh, 6rem) 1.375rem 1.5rem;
+		background:
+			radial-gradient(120% 70% at 50% 30%, var(--pearl-pearl), transparent 70%),
+			var(--pearl-paper-grain), var(--pearl-paper);
+		overflow: hidden;
+
+		&::after {
+			content: none;
+		}
+
+		.ceremonial-portrait-hero__paper {
+			position: relative;
+			z-index: 2;
+			box-sizing: border-box;
+			width: auto;
+			max-width: 34rem;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			margin: auto 0 auto 0.6rem;
+			padding: 0 0 0 1.4rem;
+			border: 0;
+			border-left: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+			border-radius: 0;
+			background: none;
+			backdrop-filter: none;
+			box-shadow: none;
+			overflow: visible;
+
+			&::before,
+			&::after {
+				content: none;
+			}
+
+			// On wide screens the flush-left block sits on the page's centre line.
+			@media (width >= 48rem) {
+				width: 36rem;
+				margin-inline: auto;
+			}
+		}
+
+		.ceremonial-portrait-hero__content {
+			position: relative;
+			z-index: 2;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			width: 100%;
+			min-width: 0;
+			text-align: left;
+
+			&::after {
+				content: 'Los Mochis · Sinaloa';
+				margin-top: 0.5rem;
+				font-family: var(--font-display-formal);
+				font-size: 0.75rem;
+				letter-spacing: 0.32em;
+				text-transform: uppercase;
+				color: var(--pearl-taupe);
+			}
+		}
+
+		.ceremonial-portrait-hero__crest,
+		.ceremonial-portrait-hero__side,
+		.ceremonial-portrait-hero__photograph {
+			display: none;
+		}
+
+		.ceremonial-portrait-hero__label {
+			order: -1;
+			margin: 0 0 2.2rem;
+			font-family: var(--font-display-formal);
+			font-size: 0.75rem;
+			font-weight: 500;
+			letter-spacing: 0.34em;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+		}
+
+		.ceremonial-portrait-hero__name {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			margin: 0;
+			font-family: 'Pinyon Ampersand', var(--font-display-formal);
+			font-size: clamp(2.6rem, 12vw, 4.5rem);
+			font-weight: 500;
+			line-height: 1.05;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--pearl-ink);
+
+			span {
+				display: block;
+			}
+
+			// "& Jacobo" wraps word by word, so the script ampersand sits on its own line.
+			span + span {
+				inline-size: min-content;
+				margin-top: 0.1em;
+				overflow-wrap: normal;
+				word-break: normal;
+				hyphens: none;
+			}
+		}
+
+		.ceremonial-portrait-hero__date {
+			min-width: 12rem;
+			margin: 2.4rem 0 0;
+			padding: 1rem 0 0;
+			border-top: 1px solid rgb(var(--pearl-champagne-rgb) / 55%);
+			font-family: var(--font-display);
+			font-size: 1.35rem;
+			font-style: italic;
+			font-weight: 400;
+			line-height: 1.3;
+			letter-spacing: 0.02em;
+			color: var(--pearl-ink);
+		}
+
+		// Scroll cue: an engraved caption over a champagne hairline that a small diamond descends.
+		.ceremonial-portrait-hero__scroll-indicator {
+			position: static;
+			z-index: 3;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			align-self: flex-start;
+			gap: 0.75rem;
+			margin: 1.5rem 0 0 0.6rem;
+			transform: none;
+			pointer-events: none;
+
+			@media (width >= 48rem) {
+				align-self: center;
+				margin-left: 0;
+			}
+		}
+
+		.invitation-hero__scroll-text {
+			font-family: var(--font-display-formal);
+			font-size: 0.625rem;
+			font-weight: 500;
+			letter-spacing: 0.42em;
+			text-indent: 0.42em;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+		}
+
+		.invitation-hero__scroll-chevron {
+			position: relative;
+			width: 1px;
+			height: 3rem;
+			background: linear-gradient(
+				180deg,
+				rgb(var(--pearl-champagne-rgb) / 75%),
+				rgb(var(--pearl-champagne-rgb) / 0%)
+			);
+			animation: none;
+
+			svg {
+				display: none;
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				top: 0;
+				left: 50%;
+				width: 5px;
+				height: 5px;
+				background: var(--pearl-champagne);
+				transform: translate(-50%, 0) rotate(45deg);
+			}
+		}
+	}
+}
