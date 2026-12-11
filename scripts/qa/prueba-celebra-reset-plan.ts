@@ -152,6 +152,48 @@ function guestUpdate(slug: string, guest: QaSeedGuest): QaResetStatement {
 	};
 }
 
+/** SQL condition (alias `g`) true while a seed guest row differs from what `guestUpdate` writes. */
+function guestDrift(guest: QaSeedGuest): string {
+	const status = guest.confirmed ? 'confirmed' : 'pending';
+	const attendees = guest.confirmed ? guest.seats : 0;
+	const values: [string, string][] = [
+		['max_allowed_attendees', String(guest.seats)],
+		['attendance_status', lit(status)],
+		['attendee_count', String(attendees)],
+		['max_allowed_children', '0'],
+		['children_count', '0'],
+		['guest_comment', "''"],
+		['delivery_status', "'generated'"],
+		['last_response_source', "'link'"],
+		['is_viewed', 'false'],
+		['view_percentage', '0'],
+		['open_count', '0'],
+		['max_progress_milestone', '0'],
+		['is_test', 'true'],
+		['checked_in_count', String(guest.checkedIn)],
+	];
+	const nulls = [
+		'first_viewed_at',
+		'last_viewed_at',
+		'first_shared_at',
+		'last_reminder_sent_at',
+		'last_memories_reminder_sent_at',
+		'first_opened_at',
+		'last_opened_at',
+		'last_previewed_at',
+		'rsvp_form_viewed_at',
+		'rsvp_form_started_at',
+	];
+	const stamped = guest.confirmed ? ['responded_at'] : [];
+	(guest.checkedIn > 0 ? stamped : nulls).push('first_checked_in_at', 'last_checked_in_at');
+	if (!guest.confirmed) nulls.push('responded_at');
+	return [
+		...values.map(([column, value]) => `g.${column} is distinct from ${value}`),
+		...nulls.map((column) => `g.${column} is not null`),
+		...stamped.map((column) => `g.${column} is null`),
+	].join(' or ');
+}
+
 function guestInsert(slug: string, guest: QaSeedGuest): QaResetStatement {
 	const status = guest.confirmed ? 'confirmed' : 'pending';
 	const attendees = guest.confirmed ? guest.seats : 0;
@@ -366,10 +408,17 @@ function previewSelects(slug: string, verb: QaResetVerb): string {
 	const eventId = eventIdExpr(slug);
 	const slugLit = lit(slug);
 	if (verb === 'update') {
+		// Only rows that still differ from the seed: after the patch the preview is empty, so
+		// prod:apply can verify it, and an event already at the seed skips the patch.
+		const limits = MEMORIES_LIMIT_PROFILES.extended;
 		return [
-			`select g.id::text from public.guest_invitations g where g.event_id = ${eventId} and g.deleted_at is null`,
-			`select a.invitation_id::text from public.invitation_access_controls a where a.invitation_id = (select e.invitation_project_id from public.events e where e.slug = ${slugLit} and e.deleted_at is null)`,
-			`select s.event_id::text from public.event_memory_settings s where s.event_id = ${eventId}`,
+			...QA_SEED_GUESTS.map(
+				(guest) =>
+					`select g.id::text from public.guest_invitations g where g.event_id = ${eventId} and g.full_name = ${lit(guest.fullName)} and g.deleted_at is null and (${guestDrift(guest)})`,
+			),
+			`select g.id::text from public.guest_invitations g where g.event_id = ${eventId} and g.deleted_at is null and g.full_name not in (${seedNames()})`,
+			`select a.invitation_id::text from public.invitation_access_controls a where a.invitation_id = (select e.invitation_project_id from public.events e where e.slug = ${slugLit} and e.deleted_at is null) and (a.payment_status is distinct from 'unpaid' or a.public_access is distinct from 'enabled')`,
+			`select s.event_id::text from public.event_memory_settings s where s.event_id = ${eventId} and (s.enabled is not true or s.max_event_objects is distinct from ${limits.maxEventObjects} or s.max_event_bytes is distinct from ${limits.maxEventBytes} or s.max_session_files is distinct from ${limits.maxSessionFiles} or s.max_session_videos is distinct from ${limits.maxSessionVideos} or s.max_session_bytes is distinct from ${limits.maxSessionBytes} or s.upload_ends_at < now() + interval '30 days')`,
 		].join(' union all ');
 	}
 	if (verb === 'delete') {

@@ -69,6 +69,18 @@ describe('check-brand-logo script', () => {
 		).toEqual([expect.stringContaining('points at a logo file')]);
 	});
 
+	it('rejects a logo drawn as an inline SVG', () => {
+		expect(
+			check({ 'src/components/Header.astro': '<svg class="site-logo" viewBox="0 0 10 10">' }),
+		).toEqual([expect.stringContaining('inline SVG')]);
+	});
+
+	it('allows inline SVG icons that are not logos', () => {
+		expect(
+			check({ 'src/components/Icon.astro': '<svg class="icon-arrow" viewBox="0 0 10 10">' }),
+		).toEqual([]);
+	});
+
 	it.each([
 		'filter: brightness(0) invert(1);',
 		'box-shadow: 0 0 4px gold;',

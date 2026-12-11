@@ -73,6 +73,11 @@ choreography (never flat e-cards or static template catalogs):
 - [Le Borrel — Shine · Dance · Enjoy](https://www.leborrel.nl/) — Pinned scroll scenes with
   progressive `clip-path` reveals and reduced-motion discipline → `editorial` (`ScrollScene.astro` +
   `animation-timeline: view()`)
+- [Boutique Weddings — Praga](https://www.boutiqueweddings.cz/) — Monumental serif headings over
+  large-format photography with depth between chapters → `editorial` (`SplitWords.astro` + `folio`
+  intersection)
+- [Rohit & Anita — Save The Date](https://rohitbind.com/invitation/) — Illustrated scroll-led story
+  chapters, one scene per chapter → `editorial` (`ScrollScene.astro` driven by `--scroll-scene`)
 
 ### Promoting a radar reference
 

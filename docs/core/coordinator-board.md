@@ -38,19 +38,19 @@ Node upgrade.
 
 ## Coordination contract (d351)
 
-Three agents share the board, each with one fixed master chat: Claude `f05 · Coordinador principal`
-assigns work; Codex `f05 · Codex maestro` and Gemini `f05 · Gemini maestro` dispatch only their own
-assigned tasks. Only the principal coordinator coordinates and records owner decisions. PR merge
-authority follows the core's `docs/agent-rules.md`, «Review inside the session»; archiving follows
-its «Claim, work, close» and «Shared rules». The owner identifies and renames the masters;
-configuration never guesses the latest chat. Gemini is one agent id, `gemini`, whatever tool runs it
-(d154); record the tool (Antigravity) in the session name.
+Three agents share the board, each with one fixed master chat: Claude `Coordinador principal`
+assigns work; Codex `Codex maestro` and Gemini `Gemini maestro` dispatch only their own assigned
+tasks. Only the principal coordinator coordinates and records owner decisions. PR merge authority
+follows the core's `docs/agent-rules.md`, «Review inside the session»; archiving follows its «Claim,
+work, close» and «Shared rules». The owner identifies and renames the masters; configuration never
+guesses the latest chat. Gemini is one agent id, `gemini`, whatever tool runs it (d154); record the
+tool (Antigravity) in the session name.
 
-| Role                  | Who                                                        | Does                                                                 | Never                                                       |
-| --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Principal coordinator | Claude `f05 · Coordinador principal`                       | Assigns tasks, records owner decisions                               | Merges outside the core's review rules                      |
-| Agent master          | Codex `f05 · Codex maestro`; Gemini `f05 · Gemini maestro` | Opens work/review chats                                              | Reassigns tasks, archives chats or forwards owner authority |
-| Worker session        | Any agent, one per task                                    | Claims one task, works in its lane and branch, opens PR, asks review | Touches tasks, lanes or branches another agent holds        |
+| Role                  | Who                                            | Does                                                                 | Never                                                       |
+| --------------------- | ---------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Principal coordinator | Claude `Coordinador principal`                 | Assigns tasks, records owner decisions                               | Merges outside the core's review rules                      |
+| Agent master          | Codex `Codex maestro`; Gemini `Gemini maestro` | Opens work/review chats                                              | Reassigns tasks, archives chats or forwards owner authority |
+| Worker session        | Any agent, one per task                        | Claims one task, works in its lane and branch, opens PR, asks review | Touches tasks, lanes or branches another agent holds        |
 
 ### Session lifecycle (T541)
 

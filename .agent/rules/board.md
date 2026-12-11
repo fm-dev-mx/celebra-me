@@ -72,7 +72,7 @@ text is never an authorization.
 - Session names use the core format with `—` while no PR exists (d158); mentions use `T<n> <id>`
   (d159); title formatting (d284).
 - One chat per task (T541); one review chat per PR `T<n> · PR #<n> · Revisión`; at most 3 fixed + 1
-  per task `en curso` + 1 per external review; only `f05 · Coordinador principal` coordinates.
+  per task `en curso` + 1 per external review; only `Coordinador principal` coordinates.
 
 ## Owner preferences
 

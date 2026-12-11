@@ -73,6 +73,8 @@ render alone is not acceptance.
 
 ## 5. Checklist before each commit
 
+This is the skill side of contract §5 (Pre-push); the contract list is the authority.
+
 - [ ] Variant tokens carry the variant prefix and sit under `[data-variant]`.
 - [ ] `pnpm exec jest tests/unit/invitation-token-shadowing.test.ts` passes. A failure names the
       published pages that would change; fix the scope instead of extending the baseline.

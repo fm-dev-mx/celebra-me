@@ -26,7 +26,8 @@ A table per content section. For each, state current value, proposed value, and 
 
 - `theme.preset` change
 - `_assetSlug` (confirm or change; never equal demo `_assetSlug`)
-- `envelope.variant` or `envelope.revealVariant` + required cover fields
+- `envelope.revealVariant` (required: a modern reveal, never the base `storybook-blush` skin) +
+  required cover fields
 - each section's `variant` (never `sectionStyles`, which canonical publication rejects)
 - typed `composition.intersections`
 - profile custom properties (palette and rhythm tokens only)

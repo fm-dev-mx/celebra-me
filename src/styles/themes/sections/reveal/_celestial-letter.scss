@@ -469,9 +469,6 @@ $cl-fold-ease: cubic-bezier(0.55, 0, 0.25, 1);
 		--cf-serif: var(--font-display);
 		--cf-label: var(--font-label, var(--font-body));
 
-		// The second column of the asymmetric layout: names hang left, details start here.
-		--cf-indent: calc(58 * var(--u));
-
 		// Anchored to the bottom: on wide envelopes the sheet is taller than the pocket, and a
 		// top anchor let its lower edge peek out under the envelope as the flap started to open.
 		position: absolute;

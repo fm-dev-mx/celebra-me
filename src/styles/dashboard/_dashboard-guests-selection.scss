@@ -10,7 +10,8 @@
 	user-select: none;
 
 	&:focus-within {
-		outline: 2px solid var(--dashboard-focus-ring);
+		@include mixins.focus-ring;
+
 		outline-offset: -2px;
 	}
 }

@@ -47,6 +47,28 @@ Every new invitation follows these steps in order. A step may be revisited, but 
 
 Conceptual lifecycle: **Preparation → Implementation → Managed lifecycle / publication**.
 
+### Tooling per step
+
+Skills guide the work; scripts check it; human gates stay with a person.
+
+| Step               | Skill                                                                  | Script (`pnpm …`)                                                                            | Gate                                                   |
+| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1. Preparation     | `invitation-preparation`, `client-invitation-audit`                    | `validate:invitation-preparation` (in `ci:static`)                                           | Automatic; intake is human                             |
+| 2. Aesthetic brief | `design-reference-to-build`                                            | —                                                                                            | Human                                                  |
+| 3. Definition      | `theme-architecture`, `copywriting-es`                                 | `invitation:registry --check`, `invitation:local-corpus --dry-run --slug <slug>`             | Automatic                                              |
+| 4. Styling         | `theme-architecture`, `invitation-rhythm`, `design-reference-to-build` | `validate:changed`                                                                           | Automatic and human                                    |
+| 5. Pre-push        | `invitation-visual-iteration`                                          | The [Pre-push](#5-pre-push) list, `visual:parity:affected:certified`                         | Automatic                                              |
+| 6. Acceptance      | `invitation-visual-iteration`                                          | `screenshot:invite --url=/<eventType>/<slug>`, `validate:invitation-publication-transitions` | Human; the transition script blocks release without it |
+| 7. Release         | `publish-preview`, `publish-production`                                | `invitation:release`, `invitation:media:verify`                                              | Human OK and preflight                                 |
+
+Operator audits outside the creation path, run on demand: `invitation:inventory-audit` (environment
+parity, read-only), `invitation:draft-audit` (persisted drafts, read-only),
+`invitation:published-audit` (published content shapes, read-only), `invitation:preview-fixture`
+(Preview E2E fixture) and `demos:previews` (demo catalog previews, never client content).
+
+Test any feature on the permanent QA invitation `/xv/prueba-celebra`, never on a client invitation
+([QA invitation](../domains/invitations/qa-invitation-prueba-celebra.md)).
+
 ---
 
 ## 1. Preparation
@@ -165,7 +187,8 @@ chat-title dumps as durable identity; human-resources/payroll/internal portal UR
 credential-bearing links.
 
 **Demo crossover:** never point a demo `_assetSlug` at a real client asset directory (see skill
-content-profile invariants).
+content-profile invariants). Demos greet the fictional guest `DEMO_GUEST_NAME` («María Fernanda
+Solís», `src/components/invitation/rsvp-logic.ts`); never hard-code another name in a demo.
 
 ### 1.5 Missing-information semantics
 
@@ -316,7 +339,12 @@ recorded in the Design Direction table of `docs/invitations/<slug>.md`:
 
 1. **Three references.** Three images or published pages that show the intended look (a demo, a
    previous invitation, an external reference), each with one line on what to take from it (palette,
-   typography, hero framing, ornament).
+   typography, hero framing, ornament). Each reference carries one role (Composition/Layout,
+   Motion/Rhythm or Palette/Type) and a 5-line extraction card (target section and nearest canonical
+   `section.variant`, what is taken, what is never copied, behavior kept, observable pass rule),
+   adapted from the Micro-Brief in
+   [`design-reference-brief.md`](../../.agent/templates/creative/design-reference-brief.md). A
+   motion reference comes from the Approved High-End Motion Benchmarks list in `animation-motion`.
 2. **Hero decisions.** Photo or illustration, the focal crop, and the size of the celebrant's name
    relative to the viewport (for example "name fills about 60 % of the mobile width").
 3. **One accepted viewport.** A single capture or mock-up of the first mobile screen (390 × 844)
@@ -411,7 +439,10 @@ Every managed digital invitation must define:
   `seaside-lineart`, `silver-thread`, `storybook-lanterns`, `storybook-butterflies`) replaces the
   preset-driven `data-variant` and its stylesheet. Otherwise `envelope.variant` (a theme preset
   name) selects the skin, falling back to `theme.preset` when omitted;
-  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`).
+  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`). For new
+  invitations a modern `revealVariant` is required and the base `storybook-blush` envelope skin is
+  not used; the fallback above remains for existing definitions. No validator enforces this yet, so
+  review checks it.
 - **Lifecycle** (`lifecycle`, required, no default): `in_progress` while the definition is
   intentionally absent or not yet aligned through Production; `published` once Production alignment
   is expected. This metadata is explicit and is not inferred from timestamps or environment
@@ -528,6 +559,9 @@ New managed content must follow the canonical
   not import another invitation's files from reusable code or styles.
 - Author non-neutral boundary choices in typed `composition.intersections`; do not derive them from
   slug or profile identity.
+- Style with SCSS only; Tailwind must not be introduced (`.agent/rules/gatekeeper.md`).
+- Render the Celebra-me logo only through `src/components/ui/Logo.astro`;
+  `scripts/check-brand-logo.mjs` blocks direct logo file paths.
 
 ### Profile in two levels
 
@@ -572,6 +606,19 @@ Promotion to the shared library is a **separate PR** after the invitation is acc
 The originating invitation then swaps its experimental rules for the promoted variant in the same PR
 or a later one; until then its composition stays as it is.
 
+These rules also apply when a variant starts from a reference (§2):
+
+- **Catalog branch.** A reference that needs new DOM, a new `section.variant` or a shared motion
+  primitive is not experimental: it gets its own task and PR, with a named first consumer before
+  work starts. `animation-motion` is the source of the approved motion catalog; sections own no
+  observers.
+- **Demos.** A demo has no `docs/invitations/<slug>.md`; the owner records the accepted viewport and
+  the acceptance in the demo's board task.
+- **Same variant twice.** A second invitation never copies an experimental variant: promote it first
+  from the accepted one, or open a catalog task naming both as consumers.
+- **Composition limit.** `tests/unit/invitation-profile-boundary.test.ts` enforces the 660-line cap
+  of `composition.scss`; with under ~80 lines free, extract or defer before building.
+
 ### Presets and derived presets
 
 A **preset** is a reusable atmosphere (semantic color, type, radius, motion and public component
@@ -588,6 +635,19 @@ that would otherwise push hundreds of token lines into a profile. Its rules:
 - it leaves with its last consumer, like any preset.
 
 `jewelry-box-wedding` (base `jewelry-box`) is the existing example of the pattern.
+
+### Shared accessibility mixins
+
+New invitations and demos use the shared mixins from `src/styles/global/_a11y.scss` instead of
+hand-written copies:
+
+- **Focus.** `@include a11y.focus-ring($design-color)` (width as the second argument) replaces a
+  hand-written `outline: … solid …`. Pass the design's own color; the mixin's default is the
+  dashboard color. Published invitations and existing demos keep their current `outline` rules until
+  the owner decides otherwise.
+- **Hidden text.** `@include a11y.visually-hidden` replaces the
+  `position: absolute; clip-path: inset(50%)` block for text that stays available to assistive
+  technology.
 
 ---
 

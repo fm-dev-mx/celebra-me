@@ -1,33 +1,25 @@
 {
-    "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
-    "acceptedAt": "2026-12-08T16:57:26.715Z",
-    "matrixHash": "3a99ab7cd8598547ea9abd38ccbc2e278b025ece2d413cb7f448a36366189de7",
-    "candidateManifestSha256": "ee01051f477b5d10b8f4fe73e4f91cd23fa4ca7250528b44427f87ced45cc08e",
-    "acceptedManifestSha256": "28c6e82a9262d9d961b04ba1971f446c83dee95d73574df9b2777fa280893f08",
+    "referenceSha": "4d0a94d20daafcab8453931f548aa01fcaa4aaf7",
+    "acceptedAt": "2026-12-11T16:33:05.569Z",
+    "matrixHash": "de140a558747f61ffe7fa86b25ece0c64c27d75895c5f771e3f44868c2af5352",
+    "candidateManifestSha256": "25025f6c19430c5935dafd1584a4de267ee56cd9feb6eb8031419c5cecd5f383",
+    "acceptedManifestSha256": "1d2ad1bde64c78f387d55ddddf48254def8dbd34f859274f317ec932e6f57589",
     "reviewedPaths": [
-        "pages/invitation-xv-prueba-celebra-desktop.png",
-        "pages/invitation-xv-prueba-celebra-mobile.png"
+        "pages/invitation-boda-nancy-y-jacobo-mobile.png",
+        "pages/invitation-boda-nancy-y-jacobo-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-xv-prueba-celebra-desktop.png",
-            "status": "changed",
-            "sha256": "00a16fb123e7e968d23a45d921a8fceaaa68bf00f0da041f7f50de78e64d9ff7",
-            "previousSha256": "f071ca5d90ba3fdb34ad3925e39c407e790d45195588ae7a40c4ed50432bc92b",
-            "differentPixels": 2520515,
-            "pixelRatio": 0.1283535703519021,
-            "heightDelta": -897
+            "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
+            "status": "new",
+            "sha256": "6a387b174bd245575beab81483c9a5d9aeb843d1927ddb9bcbb9613b3897d13d"
         },
         {
-            "file": "pages/invitation-xv-prueba-celebra-mobile.png",
-            "status": "changed",
-            "sha256": "553e1a29c04935630cd02d4cdc3371be20109c91e096fcba48b07c5e5cbc8eb4",
-            "previousSha256": "8cce7dc3654082760ca53ac80968944daab0a8ea50c5dedc2ee34c634ef83a02",
-            "differentPixels": 579756,
-            "pixelRatio": 0.11974817513725199,
-            "heightDelta": -728
+            "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
+            "status": "new",
+            "sha256": "e7846c0a7e227083235ff1f2e3a848e1efc53d659342597a837e0db21690fa6d"
         }
     ],
-    "renderNoise": 135,
+    "renderNoise": 137,
     "removed": []
 }

@@ -43,7 +43,7 @@ Three homes. Exclusive ownership. Do not collapse looks into one SCSS file per i
   token overrides that differ from the preset.
 - **Slug composition:** A client or demo profile in `src/invitations/{clients,demos}/<slug>/` may
   load an optional `composition.scss` that declares real properties under `.event--<slug>`, at most
-  600 lines and never touching `src/styles/invitation/scenes/**`
+  660 lines and never touching `src/styles/invitation/scenes/**`
   ([profile in two levels](../../core/invitation-creation-contract.md#profile-in-two-levels)). The
   rules below apply to the profile file itself.
 - **Must not:** Declare any non-custom property; re-declare section layout; style one section
@@ -541,7 +541,7 @@ Bounded controls retain their canonical section owner:
   compose multiple canonical modules when a variant depends on both. Over time these bundles must
   shrink to atmosphere/component-token modules; layout/skin must move to semantic variant
   entrypoints.
-- `src/lib/invitation/section-css-resolver.ts` emits, in this document order (load owners in
+- `src/lib/invitation/invitation-head-links.ts` emits, in this document order (load owners in
   `section-css-resolver-map.ts`; head links built once by `buildInvitationHeadLinks()` in
   `src/lib/invitation/invitation-head-links.ts` for the public, preview and harness routes):
   1. the preset entrypoint (`invitation-presets/{preset}.scss`) — render-blocking;

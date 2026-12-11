@@ -1,0 +1,433 @@
+@use 'a11y';
+
+// Pearl stationery sections: family groups, venue plates, dress code and the editorial ledger set
+// on pearl paper with foil hairlines. Included inside the invitation scope rule; reads the
+// `--pearl-*` tokens.
+
+// Families: header and the three groups set flush left along the cover's champagne rule, each
+// group title in bronze Cinzel and a short hairline between groups.
+@mixin asymmetric-groups-family {
+	&.theme-preset--jewelry-box-wedding .family {
+		--family-name-max-width: none;
+		--family-title-max-width: 18ch;
+
+		.family__header {
+			max-width: none;
+			margin-inline: 2rem 1.5rem;
+			text-align: left;
+		}
+
+		.family__header-inner {
+			align-items: flex-start;
+		}
+
+		.family__eyebrow,
+		.family__message {
+			padding-left: 0;
+		}
+
+		.family__title,
+		.family__message {
+			margin-inline: 0;
+			text-align: left;
+		}
+
+		.family__eyebrow,
+		.family__group-title {
+			font-family: var(--font-display-formal);
+			font-weight: 500;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+		}
+
+		.family__eyebrow {
+			font-size: 0.6875rem;
+			letter-spacing: 0.34em;
+		}
+
+		.family__message {
+			font-style: italic;
+			color: var(--pearl-taupe);
+		}
+
+		.family__content {
+			display: block;
+			margin-left: 2rem;
+			padding-inline: 1.4rem clamp(0.5rem, 4vw, 1.5rem);
+			border-left: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+		}
+
+		.family__group {
+			margin-top: 0;
+			padding-top: 0;
+			border-top: 0;
+			text-align: left;
+
+			& + .family__group::before {
+				content: '';
+				position: static;
+				display: block;
+				width: 3rem;
+				height: 1px;
+				margin: 1.6rem 0;
+				background: rgb(var(--pearl-champagne-rgb) / 60%);
+				transform: none;
+			}
+		}
+
+		.family__group-title {
+			margin-bottom: 0.5rem;
+			font-size: 0.6563rem;
+			letter-spacing: 0.3em;
+		}
+
+		.family__group .family__name {
+			font-weight: 400;
+			font-size: 1.3rem;
+			line-height: 1.3;
+		}
+
+		// On wide screens the title stands on the left and the three groups run down the right column.
+		@media (width >= 48rem) {
+			.w-full {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				column-gap: 4rem;
+				align-items: start;
+				max-width: 62rem;
+				margin-inline: auto;
+			}
+
+			.family__header {
+				margin-inline: 0;
+			}
+
+			.family__content {
+				margin-left: 0;
+			}
+		}
+
+		// The shared variant sends the godparents to the right edge on wide screens; here every group
+		// stays on the rule.
+		.family__group--godparents {
+			margin-top: 0;
+			padding-top: 0;
+			border-top: 0;
+
+			.family__group-title,
+			.family__name {
+				justify-content: flex-start;
+				text-align: left;
+			}
+
+			.family__list,
+			.family__item {
+				align-items: flex-start;
+			}
+		}
+	}
+}
+
+// Venues: each time held in a round seal like the days, the two seals joined by a hairline; the
+// map drawing gives way to an underlined «Ver mapa» link. The pearl light fades into the paper so
+// the considerations and the programme continue on one ground.
+@mixin venue-plates-location {
+	&.theme-preset--jewelry-box-wedding .event-location {
+		--pearl-seal: 5.25rem;
+
+		background: linear-gradient(var(--pearl-pearl), var(--pearl-paper) 60%);
+
+		&.event-location--dress-code {
+			background: var(--pearl-paper);
+		}
+
+		.event-location__eyebrow,
+		.event-location__card-title,
+		.event-location__card-map-preview-foot {
+			font-family: var(--font-display-formal);
+			font-weight: 500;
+			text-transform: uppercase;
+		}
+
+		.event-location__eyebrow {
+			font-size: 0.6875rem;
+			letter-spacing: 0.34em;
+			color: var(--pearl-taupe);
+		}
+
+		.event-location__heading {
+			font-weight: 400;
+		}
+
+		.event-location__lede {
+			font-style: italic;
+			color: var(--pearl-taupe);
+		}
+
+		.event-location__container {
+			gap: 3rem;
+		}
+
+		.event-location__card-wrapper {
+			position: relative;
+			padding-top: calc(var(--pearl-seal) + 0.75rem);
+
+			& + .event-location__card-wrapper::before {
+				content: '';
+				position: absolute;
+				top: -2.75rem;
+				left: 50%;
+				width: 1px;
+				height: 2.5rem;
+				background: rgb(var(--pearl-champagne-rgb) / 60%);
+			}
+		}
+
+		.event-location__card-title {
+			padding: 0;
+			font-size: 0.6563rem;
+			letter-spacing: 0.32em;
+			color: var(--pearl-bronze);
+		}
+
+		.event-location__card {
+			position: static;
+			border: 0;
+			background: none;
+			box-shadow: none;
+		}
+
+		.event-location__card-content {
+			padding: 0.5rem 0 0;
+		}
+
+		.event-location__card-content-place {
+			font-weight: 400;
+			font-size: clamp(1.375rem, 6vw, 1.5rem);
+		}
+
+		.event-location__card-content-date {
+			display: none;
+		}
+
+		.event-location__card-content-hour {
+			position: absolute;
+			top: 0;
+			left: calc(50% - var(--pearl-seal) / 2);
+			box-sizing: border-box;
+			width: var(--pearl-seal);
+			height: var(--pearl-seal);
+			padding: 1.4rem 0.75rem 0;
+			border: 1px solid var(--pearl-champagne);
+			border-radius: 50%;
+			font-family: var(--font-display-formal);
+			font-size: 0.5625rem;
+			line-height: 1.5;
+			letter-spacing: 0.2em;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+
+			&::first-line {
+				font-size: 1.375rem;
+				letter-spacing: 0;
+				color: var(--pearl-ink);
+			}
+		}
+
+		.event-location__card-content-address {
+			flex-direction: column;
+			align-items: center;
+			gap: 0.5rem;
+			padding-top: 0.5rem;
+			border-top: 0;
+			font-style: italic;
+			color: var(--pearl-taupe);
+
+			.event-location__card-content-address-text {
+				text-align: center;
+			}
+
+			.copy-button {
+				gap: 0.4rem;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--pearl-bronze);
+			}
+
+			.event-location__card-content-copy-label {
+				display: inline;
+				font: 500 0.5625rem var(--font-display-formal);
+				letter-spacing: 0.24em;
+				text-transform: uppercase;
+			}
+		}
+
+		.event-location__card-map-preview {
+			order: 2;
+			min-height: 0;
+			grid-template-rows: auto;
+			margin-top: 0.5rem;
+			padding-block: 0.5rem;
+			background: none;
+		}
+
+		.event-location__card-map-preview-art {
+			display: none;
+		}
+
+		.event-location__card-map-preview-foot {
+			justify-self: center;
+			height: auto;
+			padding: 0 0 0.2rem;
+			border-top: 0;
+			border-bottom: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+			background: none;
+			font-size: 0.625rem;
+			letter-spacing: 0.3em;
+			color: var(--pearl-bronze);
+
+			.event-location__card-map-preview-label {
+				font: inherit;
+			}
+		}
+	}
+}
+
+// Considerations: one note under the venues, set flush left on the champagne rule with a bronze
+// Cinzel label; the card, its icon and the «Itinerario» cue step aside.
+@mixin dress-code-location {
+	&.theme-preset--jewelry-box-wedding .event-location--dress-code {
+		.event-location__indications-container {
+			max-width: 30rem;
+			margin: 2.5rem 1.5rem 0 2rem;
+			padding: 0 0 0 1.4rem;
+			border: 0;
+			border-left: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+			background: none;
+			box-shadow: none;
+			text-align: left;
+		}
+
+		.event-location__divider,
+		.event-location__indication-icon,
+		.event-location__indication-title,
+		.nav-button-container {
+			display: none;
+		}
+
+		.event-location__indications-heading {
+			margin: 0 0 0.5rem;
+			padding: 0;
+			border: 0;
+			font: 500 0.6563rem var(--font-display-formal);
+			letter-spacing: 0.3em;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+			text-align: left;
+		}
+
+		.event-location__indications,
+		.event-location__indication-item {
+			display: block;
+			padding: 0;
+			border: 0;
+			background: none;
+			box-shadow: none;
+		}
+
+		.event-location__indication-text {
+			margin: 0;
+			font: italic 400 1.15rem/1.5 var(--font-display);
+			color: var(--pearl-ink);
+		}
+
+		@media (width >= 48rem) {
+			.event-location__indications-container {
+				margin-inline: auto;
+			}
+		}
+	}
+}
+
+// Programme in two columns: the times in bronze Cinzel set right against a champagne rule, each
+// moment beside it in Cormorant; the ledger's line, icons and notes step aside.
+@mixin editorial-ledger-itinerary {
+	&.theme-preset--jewelry-box-wedding .itinerary {
+		.itinerary__header {
+			margin-inline: auto;
+			margin-bottom: 2.5rem;
+			text-align: center;
+		}
+
+		.itinerary__title {
+			font-weight: 400;
+			letter-spacing: 0;
+		}
+
+		.itinerary__subtitle {
+			font-family: var(--font-display);
+			font-style: italic;
+			color: var(--pearl-taupe);
+		}
+
+		.itinerary__line-start,
+		.itinerary__animated-line-container,
+		.itinerary__item-icon-wrapper,
+		.itinerary__item-dot,
+		.itinerary__item-description {
+			display: none;
+		}
+
+		.itinerary__items {
+			display: block;
+			max-width: 22rem;
+			margin-inline: auto;
+			padding: 0;
+			border: 0;
+		}
+
+		.itinerary__item {
+			display: block;
+			width: auto;
+			margin: 0;
+			padding: 0;
+			border: 0;
+		}
+
+		.itinerary__item-content {
+			display: flex;
+			align-items: baseline;
+			padding: 0;
+			border: 0;
+			background: none;
+			box-shadow: none;
+			text-align: left;
+		}
+
+		.itinerary__item-time {
+			flex: 0 0 5.5rem;
+			margin: 0;
+			padding: 0.7rem 1rem 0.7rem 0;
+			border-right: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+			font: 500 0.625rem var(--font-display-formal);
+			letter-spacing: 0.14em;
+			white-space: nowrap;
+			text-align: right;
+			color: var(--pearl-bronze);
+		}
+
+		.itinerary__item-label {
+			margin: 0;
+			padding: 0.7rem 0 0.7rem 1rem;
+			font-family: var(--font-display);
+			font-weight: 400;
+			font-size: 1.2rem;
+			line-height: 1.25;
+			letter-spacing: 0;
+			text-align: left;
+			text-transform: none;
+			color: var(--pearl-ink);
+		}
+	}
+}

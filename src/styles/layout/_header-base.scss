@@ -317,7 +317,8 @@
 		}
 
 		&:focus-visible {
-			outline: 2px solid currentcolor;
+			@include mixins.focus-ring(currentcolor);
+
 			outline-offset: 3px;
 		}
 	}

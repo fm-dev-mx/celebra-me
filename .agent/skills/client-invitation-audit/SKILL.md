@@ -152,7 +152,7 @@ Record recommendations only under Agent Recommendations.
 - Controlled tokens via `createPlaceholderToken` / `[[PENDIENTE:FIELD]]`.
 - Build **one** consolidated pack with `buildOwnerDecisionPack` / `formatOwnerDecisionPackMarkdown`.
 - Evaluate `evaluatePreparationReadiness` + `summarizeAssetQuality`.
-- Write Markdown prepReadiness to **match the helper** (contract §9.1, including the
+- Write Markdown prepReadiness to **match the helper** (contract §1.9.1, including the
   provisional-asset ceiling).
 - **Hard stop:** if prepReadiness is `NOT_READY`, do not begin payload or invitation-specific SCSS
   (`assertImplementationAllowed`).
@@ -191,7 +191,7 @@ Read target preset tokens and section variants. For each visual gap, classify:
 
 - **Lane A** — client data, assets, typed `composition`, variant selection, profile custom
   properties (palette and rhythm tokens only), and optional client-scoped `composition.scss` (up to
-  600 lines under `.event--<slug>` per `docs/domains/theme/architecture.md`)
+  660 lines under `.event--<slug>` per `docs/domains/theme/architecture.md`)
 - **Lane B** — reusable change: preset tokens or a registered section variant proven on a demo
 
 A profile never resets inherited layout, positioning, or filters
@@ -236,7 +236,7 @@ For large inventories, group phases with `.agent/rules/agent-routing.md`. Otherw
 - SQL/payload existence ≠ live invitation (placeholders → 404)
 - Using a real client slug as `templateId`
 - Assuming preset equality means visual parity under custom SCSS
-- Starting implementation while prepReadiness is `NOT_READY`
+- Starting implementation while prepReadiness is `NOT_READY` (states: contract §1.9)
 - Hand-writing `READY_FOR_IMPLEMENTATION` while assets are still provisional
 - Treating WhatsApp images as production-ready assets
 - Recording agent recommendations as `verified` client facts
