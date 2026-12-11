@@ -1,4 +1,8 @@
-import { getRoutableEventEntry, contentDocumentFromEntry } from '@/lib/content/events';
+import {
+	getRoutableEventEntry,
+	contentDocumentFromEntry,
+	type EventContentEntry,
+} from '@/lib/content/events';
 import {
 	findPublishedWithAccessBySlugAndEventType,
 	type PublicPublishedInvitationContent,
@@ -18,7 +22,7 @@ import {
 } from '@/lib/intake/invitation-validity';
 
 export type ContentResolution =
-	| { source: 'static'; viewModel: InvitationViewModel }
+	| { source: 'static'; viewModel: InvitationViewModel; entry: EventContentEntry }
 	| {
 			source: 'published';
 			invitationId: string;
@@ -48,7 +52,7 @@ async function resolveStaticDemo(
 ): Promise<ContentResolution | null> {
 	const entry = await getRoutableEventEntry(slug, eventType);
 	if (entry?.data?.isDemo !== true) return null;
-	return { source: 'static', viewModel: adaptEvent(contentDocumentFromEntry(entry)) };
+	return { source: 'static', viewModel: adaptEvent(contentDocumentFromEntry(entry)), entry };
 }
 
 /**
@@ -205,6 +209,11 @@ export async function resolvePublicInvitation(
 	slug: string,
 	eventType?: string,
 ): Promise<PublicInvitationResolution | null> {
+	// Bundled catalog demos never live in the database (a published `isDemo` row is ignored
+	// below anyway), so they short-circuit before any Supabase round trip.
+	const staticDemo = await resolveStaticDemo(slug, eventType);
+	if (staticDemo) return staticDemo;
+
 	// DB-published content first — this is the source of truth for real invitations.
 	// If Supabase credentials are not configured (CI, local without .env), skip DB
 	// and fall through to the static fallback so demos still render.
@@ -225,5 +234,5 @@ export async function resolvePublicInvitation(
 		if (!staticFallbackReason(error) && !isMissingInvitationsTableError(error)) throw error;
 	}
 
-	return resolveStaticDemo(slug, eventType);
+	return null;
 }

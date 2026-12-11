@@ -85,16 +85,27 @@ beforeEach(() => {
 });
 
 describe('resolveInvitationContent', () => {
-	it('prefers DB-published content over static', async () => {
+	it('serves a bundled demo without any database read', async () => {
+		mockGetRoutable.mockResolvedValue({
+			id: 'event-demos/xv/demo-xv',
+			data: { isDemo: true },
+		} as any);
+
+		const result = await resolveInvitationContent('demo-xv', 'xv');
+
+		expect(result!.source).toBe('static');
+		expect(result).toHaveProperty('entry.id', 'event-demos/xv/demo-xv');
+		expect(mockFindPublishedWithAccess).not.toHaveBeenCalled();
+		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
+	});
+
+	it('reads DB-published content when the slug is not a bundled demo', async () => {
+		mockGetRoutable.mockResolvedValue(null);
 		mockFindPublishedWithAccess.mockResolvedValue({
 			slug: 'my-invitation',
 			eventType: 'xv',
 			isDemo: false,
 			content: validPublishedContent,
-		} as any);
-		mockGetRoutable.mockResolvedValue({
-			id: 'event-demos/xv/demo-xv',
-			data: { isDemo: true },
 		} as any);
 
 		const result = await resolveInvitationContent('my-invitation', 'xv');
@@ -105,7 +116,6 @@ describe('resolveInvitationContent', () => {
 			slug: 'my-invitation',
 			content: expect.objectContaining({ title: validPublishedContent.title }),
 		});
-		expect(mockGetRoutable).not.toHaveBeenCalled();
 		assertObservedOperationCount(
 			mockFindPublishedWithAccess.mock.calls.length,
 			ANONYMOUS_PUBLISHED_CONTENT_READS,
@@ -204,7 +214,6 @@ describe('resolveInvitationContent', () => {
 		expect(result!.source).toBe('published');
 		expect(result!.viewModel.title).toBe('Published Event');
 		expect(mockAdaptEvent).toHaveBeenCalled();
-		expect(mockGetRoutable).not.toHaveBeenCalled();
 	});
 
 	it('returns null when eventType is not provided (published skip)', async () => {
@@ -413,7 +422,6 @@ describe('resolvePublicInvitation access state', () => {
 			const result = await resolvePublicInvitation('my-invitation', 'xv');
 			expect(result).toBeNull();
 			expect(mockAdaptEvent).not.toHaveBeenCalled();
-			expect(mockGetRoutable).not.toHaveBeenCalled();
 			expect(JSON.stringify(result)).not.toContain('orderSource');
 			expect(JSON.stringify(log.mock.calls)).not.toContain('Private instructions');
 		} finally {
@@ -457,7 +465,6 @@ describe('resolvePublicInvitation access state', () => {
 
 		expect(result).toEqual({ source: 'unavailable' });
 		expect(mockAdaptEvent).not.toHaveBeenCalled();
-		expect(mockGetRoutable).not.toHaveBeenCalled();
 		expect(mockIsInvitationArchivedBySlug).not.toHaveBeenCalled();
 	});
 

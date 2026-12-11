@@ -121,13 +121,16 @@ test.describe('Demo Routing Parity', () => {
 		expect(response.status()).toBe(404);
 		expect(response.headers()['cache-control']).toBe('no-store, private');
 	});
-	test('uses correctness-first caching for public content and private caching for invalid routes', async ({
+	test('caches static demos at the edge and keeps guest links and invalid routes private', async ({
 		request,
 	}) => {
 		const publicResponse = await request.get('/xv/demo-xv-enchanted-rose?skipEnvelope=true');
 		expect(publicResponse?.headers()['cache-control']).toBe(
-			'public, max-age=0, s-maxage=0, must-revalidate',
+			'public, max-age=60, s-maxage=300, stale-while-revalidate=3600',
 		);
+
+		const guestResponse = await request.get('/xv/demo-xv-enchanted-rose?invite=e2e-guest');
+		expect(guestResponse?.headers()['cache-control']).toBe('no-store, private');
 
 		const invalidResponse = await request.get('/not-an-event/demo-xv-enchanted-rose');
 		expect(invalidResponse?.status()).toBe(404);

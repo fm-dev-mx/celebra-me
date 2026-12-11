@@ -35,12 +35,17 @@ The public route reads the invitation's access state (`invitation_access_control
 single published-content read, on every request; there is no cache to invalidate when the
 administrator changes it.
 
-| Invitation state                   | Status | Body                     | `Cache-Control`                                  | `X-Robots-Tag`                               |
-| ---------------------------------- | ------ | ------------------------ | ------------------------------------------------ | -------------------------------------------- |
-| Client invitation (paid or unpaid) | 200    | Invitation               | `public, max-age=0, s-maxage=0, must-revalidate` | `noindex, nofollow, noarchive, noimageindex` |
-| Disabled by the administrator      | 403    | Neutral unavailable page | `no-store, private`                              | `noindex, nofollow, noarchive`               |
-| Archived or nonexistent            | 404    | Same neutral page        | `no-store, private`                              | `noindex, nofollow, noarchive`               |
-| Static demo                        | 200    | Demo                     | `public, max-age=0, s-maxage=0, must-revalidate` | none (indexable)                             |
+| Invitation state                   | Status | Body                     | `Cache-Control`                                                 | `X-Robots-Tag`                               |
+| ---------------------------------- | ------ | ------------------------ | --------------------------------------------------------------- | -------------------------------------------- |
+| Client invitation (paid or unpaid) | 200    | Invitation               | `public, max-age=0, s-maxage=0, must-revalidate`                | `noindex, nofollow, noarchive, noimageindex` |
+| Disabled by the administrator      | 403    | Neutral unavailable page | `no-store, private`                                             | `noindex, nofollow, noarchive`               |
+| Archived or nonexistent            | 404    | Same neutral page        | `no-store, private`                                             | `noindex, nofollow, noarchive`               |
+| Static demo                        | 200    | Demo                     | `public, max-age=60, s-maxage=300, stale-while-revalidate=3600` | none (indexable)                             |
+
+Static demos are the one exception to the revalidate-always rule: they ship in the bundle, hold no
+guest or client data, and change only with a deploy, so the edge may serve them for up to five
+minutes. The route resolves a bundled demo before any database read. A demo URL with `?invite=`
+stays `no-store, private`, and client invitations keep the revalidate-always header.
 
 The neutral page carries no event data and no canonical or social URL (the path usually contains
 names). Short links of a disabled invitation answer crawlers with an empty `403` (no metadata) and
@@ -71,7 +76,8 @@ dashboard preview, an invalid route, and a canonical redirect. Record status and
 `Cache-Control`, `Age`, and Cloudflare cache headers. Local tests do not prove CDN behavior.
 
 Do not introduce a positive `s-maxage`, stale-while-revalidate policy, ISR, or a new shared cache
-without a separate freshness decision and validation plan.
+for client invitations without a separate freshness decision and validation plan. Static demos are
+the only documented exception.
 
 ## Related planning
 
