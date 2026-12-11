@@ -1,25 +1,33 @@
 {
-    "referenceSha": "4d0a94d20daafcab8453931f548aa01fcaa4aaf7",
-    "acceptedAt": "2026-12-11T16:33:05.569Z",
+    "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad",
+    "acceptedAt": "2026-12-11T18:32:33.292Z",
     "matrixHash": "de140a558747f61ffe7fa86b25ece0c64c27d75895c5f771e3f44868c2af5352",
-    "candidateManifestSha256": "25025f6c19430c5935dafd1584a4de267ee56cd9feb6eb8031419c5cecd5f383",
-    "acceptedManifestSha256": "1d2ad1bde64c78f387d55ddddf48254def8dbd34f859274f317ec932e6f57589",
+    "candidateManifestSha256": "e341af733ae5863772cb045835416140ca1ab28e3c5495aec29b950d8863f426",
+    "acceptedManifestSha256": "d68608f1d03a77837595b790a852b326efd54112f64e664cdd1bb3db9542aeee",
     "reviewedPaths": [
-        "pages/invitation-boda-nancy-y-jacobo-mobile.png",
-        "pages/invitation-boda-nancy-y-jacobo-desktop.png"
+        "pages/invitation-boda-nancy-y-jacobo-desktop.png",
+        "pages/invitation-boda-nancy-y-jacobo-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
-            "status": "new",
-            "sha256": "6a387b174bd245575beab81483c9a5d9aeb843d1927ddb9bcbb9613b3897d13d"
+            "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
+            "status": "changed",
+            "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
+            "previousSha256": "e7846c0a7e227083235ff1f2e3a848e1efc53d659342597a837e0db21690fa6d",
+            "differentPixels": 1628941,
+            "pixelRatio": 0.12859031803771487,
+            "heightDelta": 595
         },
         {
-            "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
-            "status": "new",
-            "sha256": "e7846c0a7e227083235ff1f2e3a848e1efc53d659342597a837e0db21690fa6d"
+            "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
+            "status": "changed",
+            "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
+            "previousSha256": "6a387b174bd245575beab81483c9a5d9aeb843d1927ddb9bcbb9613b3897d13d",
+            "differentPixels": 407851,
+            "pixelRatio": 0.11759493926366747,
+            "heightDelta": 576
         }
     ],
-    "renderNoise": 137,
+    "renderNoise": 140,
     "removed": []
 }
