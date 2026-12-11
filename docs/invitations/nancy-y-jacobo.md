@@ -164,6 +164,9 @@ References:
 
 **Human creative outcome:** `ACCEPTED` (Paco, the owner, 2026-12-11, piece 24/24)
 
+**Publication:** the owner authorized Production on 2026-12-11 with the provisional reception map (a
+Maps search for the venue until the client's pin arrives). The definition is `published`.
+
 - **concern:** Surface hierarchy — pearl paper sections, cocoa countdown, pass and closing.
   **status:** accepted
 - **concern:** Imagery — two interpretive architectural artworks, cropped per role. **status:**
