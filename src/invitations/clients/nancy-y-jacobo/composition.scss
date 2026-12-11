@@ -1,0 +1,424 @@
+@use '../../../styles/fonts/cinzel';
+@use '../../../styles/fonts/cormorant-garamond';
+@use '../../../styles/fonts/instrument-sans';
+@use '../../../styles/fonts/pinyon-ampersand';
+@use '../../../styles/tools/a11y';
+@use '../../../styles/tools/pearl-stationery-cover';
+@use '../../../styles/tools/pearl-stationery-register';
+@use '../../../styles/tools/pearl-stationery-sections';
+
+// Nancy y Jacobo: every section renders through a shared variant (hero ceremonial-portrait without
+// its portrait, reveal ivory-medallion, countdown framed-scene, family asymmetric-groups, location
+// stacked-venue-plates, itinerary editorial-ledger, personalized-access formal-pass, rsvp
+// formal-register, thank-you veiled-photo). The shared pearl-stationery tools draw the cover, the
+// sections and the register from the `--pearl-*` tokens; this file keeps the paper ground, the
+// header, the quote-and-countdown opening chapter, the boundary bridges and the interludes.
+
+// Paper ground for the whole invitation.
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding {
+	background-color: var(--pearl-paper);
+	background-image: var(--pearl-paper-grain);
+	color: var(--pearl-ink);
+	overflow-wrap: anywhere;
+
+	button,
+	a,
+	[role='button'] {
+		&:focus-visible {
+			@include a11y.focus-ring(currentcolor);
+
+			outline-offset: 4px;
+		}
+	}
+
+	@media (width <= 30rem) {
+		.music-player__prompt {
+			display: none;
+		}
+	}
+
+	@keyframes pearl-scroll-cue {
+		0% {
+			opacity: 0%;
+			transform: translate(-50%, 0) rotate(45deg);
+		}
+
+		20% {
+			opacity: 100%;
+		}
+
+		80% {
+			opacity: 100%;
+		}
+
+		100% {
+			opacity: 0%;
+			transform: translate(-50%, 2.6rem) rotate(45deg);
+		}
+	}
+
+	@include a11y.motion-safe {
+		.invitation-hero__scroll-chevron::after {
+			animation: pearl-scroll-cue 2.4s var(--ease-standard) infinite;
+		}
+	}
+
+	@keyframes pearl-media-arrival {
+		from {
+			transform: scale(1.012);
+		}
+
+		to {
+			transform: scale(1);
+		}
+	}
+
+	@include a11y.motion-safe {
+		#invitation-sections-container
+			> .invitation-section-wrapper[data-reveal='media-scale'].is-visible
+			.invitation-interlude__image {
+			animation: pearl-media-arrival var(--motion-reveal-duration) var(--motion-reveal-ease)
+				both;
+		}
+	}
+
+	// Ornaments the variants print twice are removed; hairlines carry the rhythm instead.
+	.quote-ornament,
+	.family__header-divider,
+	.event-location__card-flourish,
+	.itinerary__header-flourish,
+	.gifts-section__flourish,
+	.gifts-section__separator {
+		display: none;
+	}
+}
+
+.event--nancy-y-jacobo {
+	@include pearl-stationery-cover.ivory-medallion-reveal;
+	@include pearl-stationery-cover.ceremonial-portrait-hero;
+}
+
+// Header and menu, set flush left like the cover: the couple's full names in spaced Cinzel, the
+// links in italic Cormorant along a champagne rule and «Confirmar →» as an engraved line. The
+// shared menu prints only the bride's name, so the couple's names are drawn here.
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding #event-header {
+	.event-header__title-initials,
+	.mobile-nav-header__name {
+		font-size: 0;
+	}
+
+	.event-header__title-initials::after {
+		content: 'Nancy & Jacobo';
+		font-family: var(--font-display-formal);
+		font-size: 0.8rem;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: var(--pearl-cocoa);
+	}
+
+	.event-header__action-btn {
+		font-family: var(--font-display-formal);
+		letter-spacing: 0.24em;
+	}
+
+	.mobile-nav-header {
+		border: 0;
+	}
+
+	.mobile-nav-header__name::after {
+		content: 'Nancy y Jacobo';
+		font-family: var(--font-display-formal);
+		font-size: 1.5rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--pearl-ink);
+	}
+
+	.mobile-nav-header__subtitle {
+		font-family: var(--font-display-formal);
+		letter-spacing: 0.3em;
+		color: var(--pearl-bronze);
+	}
+
+	.mobile-nav-links {
+		align-items: flex-start;
+		margin-left: 1.5rem;
+		padding-left: 1.4rem;
+		border-left: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+	}
+
+	.mobile-nav-links__link {
+		font-family: var(--font-display);
+		font-size: 2rem;
+		font-style: italic;
+		letter-spacing: 0.01em;
+		text-align: left;
+		text-transform: none;
+	}
+
+	.mobile-nav-actions__cta {
+		justify-content: flex-start;
+		padding-inline: 0;
+		border: 0;
+		border-top: 1px solid rgb(var(--pearl-champagne-rgb) / 55%);
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		font-family: var(--font-display-formal);
+		font-size: 0.8rem;
+		letter-spacing: 0.3em;
+		color: var(--pearl-cocoa);
+
+		&::after {
+			content: ' →';
+		}
+	}
+}
+
+// Boundary bridges: champagne light that drifts across each seam.
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding .invitation-section-wrapper {
+	&[data-section-kind='quote'][data-intersection='atmospheric-blend'] {
+		--intersection-depth: clamp(2.5rem, 5vw, 4rem);
+		--intersection-blend: radial-gradient(
+			ellipse 140% 100% at 72% 0%,
+			rgb(var(--pearl-champagne-rgb) / 22%) 0%,
+			rgb(var(--pearl-champagne-rgb) / 6%) 50%,
+			transparent 85%
+		);
+	}
+
+	&[data-section-kind='interlude'][data-intersection='overlap'] {
+		--intersection-depth: calc(1px - 1px);
+		--intersection-surface: var(--pearl-paper);
+
+		clip-path: none;
+	}
+
+	&[data-section-kind='location'][data-intersection='atmospheric-blend'],
+	&[data-section-kind='gifts'][data-intersection='atmospheric-blend'] {
+		--intersection-depth: clamp(2.5rem, 5vw, 4.5rem);
+		--intersection-blend: radial-gradient(
+			ellipse 135% 85% at 32% 0%,
+			rgb(var(--pearl-champagne-rgb) / 20%) 0%,
+			rgb(var(--pearl-cocoa-rgb) / 6%) 52%,
+			transparent 88%
+		);
+	}
+
+	&[data-section-kind='itinerary'][data-intersection='atmospheric-blend'] {
+		--intersection-depth: clamp(2.5rem, 5vw, 4rem);
+		--intersection-blend: radial-gradient(
+			ellipse 120% 90% at 68% 0%,
+			rgb(var(--pearl-champagne-rgb) / 18%) 0%,
+			transparent 75%
+		);
+	}
+
+	&[data-section-kind='personalized-access'][data-intersection='arch'] {
+		--intersection-surface: transparent;
+		--intersection-arch-height: calc(1px - 1px);
+		--pa-section-bg: var(--pearl-cocoa);
+
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--pearl-paper) 80%, var(--pearl-stationery-taupe)) 0,
+			color-mix(in srgb, var(--pearl-paper) 90%, var(--pa-section-bg)) 0.5rem,
+			color-mix(in srgb, var(--pearl-paper) 68%, var(--pa-section-bg)) 1.5rem,
+			color-mix(in srgb, var(--pearl-paper) 35%, var(--pa-section-bg)) 2.75rem,
+			color-mix(in srgb, var(--pearl-paper) 10%, var(--pa-section-bg)) 4rem,
+			var(--pa-section-bg) 5rem
+		);
+	}
+
+	&[data-section-kind='thankYou'][data-intersection='atmospheric-blend'] {
+		--intersection-depth: clamp(2.5rem, 5vw, 4.5rem);
+		--intersection-blend: radial-gradient(
+			ellipse 140% 90% at 40% 0%,
+			rgb(var(--pearl-cocoa-rgb) / 18%) 0%,
+			rgb(var(--pearl-champagne-rgb) / 10%) 50%,
+			transparent 82%
+		);
+	}
+}
+
+// Opening chapter: the verse set large and flush left with a script quotation mark hanging in
+// the margin and the reference signing on the right; then an italic title over the days held in a
+// round seal, with hours, minutes and seconds on one engraved line beneath it.
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding .quote-section {
+	min-height: 42svh;
+	box-sizing: border-box;
+	align-items: center;
+
+	.quote-container {
+		position: relative;
+		align-items: flex-start;
+		max-width: 30rem;
+		margin-inline: 2.6rem 1.5rem;
+		text-align: left;
+
+		@media (width >= 48rem) {
+			margin-inline: auto;
+		}
+	}
+
+	.quote-top-art {
+		position: absolute;
+		top: -1.2rem;
+		left: -2.3rem;
+		display: block;
+		height: auto;
+		margin: 0;
+		background: none;
+
+		&::before {
+			content: '\201C';
+			display: block;
+			font: 400 8.5rem / 1 var(--pearl-script);
+			color: var(--pearl-champagne);
+		}
+	}
+
+	.quote-content {
+		margin: 0;
+		text-align: left;
+	}
+
+	.quote-line {
+		font-size: clamp(2.1rem, 9vw, 2.9rem);
+		font-weight: 400;
+		line-height: 1.18;
+		text-align: left;
+		text-wrap: pretty;
+		color: var(--pearl-ink);
+	}
+
+	.quote-author-container {
+		align-self: flex-end;
+		margin-top: 1.8rem;
+	}
+
+	.quote-ornament,
+	.quote-divider-bottom {
+		display: none;
+	}
+
+	.quote-author {
+		font: 500 0.72rem / 1.6 var(--font-display-formal);
+		font-style: normal;
+		letter-spacing: 0.26em;
+		white-space: nowrap;
+		text-transform: uppercase;
+		color: var(--pearl-bronze);
+
+		&::before {
+			content: '—\00a0\00a0';
+			letter-spacing: 0;
+		}
+	}
+}
+
+// Countdown framed-scene: a cocoa night under a champagne double frame, pearl figures and the
+// city in italic. Pinned two screens; the family card rises over the last one like a sheet.
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding
+	.countdown-section[data-variant='framed-scene'] {
+	--framed-scene-accent: rgb(var(--pearl-cocoa-rgb) / 88%);
+	--framed-scene-ink: var(--pearl-ink);
+	--framed-scene-light: var(--pearl-pearl);
+	--framed-scene-light-rgb: var(--vellum-foil-hi-rgb);
+	--framed-scene-rule: var(--pearl-champagne);
+	--framed-scene-rule-rgb: var(--pearl-champagne-rgb);
+
+	.countdown-title {
+		font-family: var(--pearl-script);
+		color: transparent;
+		background: var(--pearl-foil);
+		background-clip: text;
+	}
+
+	.countdown__label {
+		font-family: var(--font-display-formal);
+		color: rgb(var(--pearl-champagne-rgb) / 90%);
+		opacity: 100%;
+	}
+
+	.countdown-container::before {
+		background: rgb(var(--pearl-champagne-rgb) / 70%);
+	}
+
+	.countdown-invitation-text {
+		font: italic 400 1.15rem / 1.5 var(--font-display);
+		color: rgb(var(--pearl-champagne-rgb) / 85%);
+	}
+}
+
+@include a11y.motion-safe {
+	@supports (animation-timeline: view()) {
+		.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding:not([data-scroll-scenes='static'])
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-reveal='editorial'][data-section-kind='countdown']
+			+ .invitation-section-wrapper[data-section-kind='family'] {
+			position: relative;
+			z-index: 1;
+			margin-top: -100svh;
+			box-shadow: 0 -1.5rem 3rem rgb(var(--pearl-ink-rgb) / 22%);
+		}
+
+		// The city line comes in with the date instead of standing alone on the empty frame.
+		.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding:not([data-scroll-scenes='static'])
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-reveal='editorial'][data-section-kind='countdown']
+			.countdown-invitation-text {
+			animation: framed-scene-step-2 linear both;
+			animation-range: contain 0% contain 100%;
+			animation-timeline: --framed-scene-stage;
+		}
+	}
+}
+
+// Interludes: the parish at golden hour and the garden at night, each one tall screen.
+// Both photographs run edge to edge with a single white hairline drawn over the picture.
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding .invitation-interlude {
+	max-height: 75vh;
+	background: var(--pearl-pearl);
+
+	&::after {
+		display: none;
+	}
+
+	.invitation-interlude__media {
+		inset: 0;
+		width: auto;
+		height: auto;
+		border: 0;
+		background: transparent;
+
+		&::before {
+			content: '';
+			position: absolute;
+			z-index: 2;
+			inset: 1.1rem;
+			border: 1px solid rgb(255 255 255 / 60%);
+			pointer-events: none;
+		}
+	}
+
+	.invitation-interlude__image {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+}
+
+// stylelint-disable-next-line no-duplicate-selectors
+.event--nancy-y-jacobo {
+	@include pearl-stationery-sections.asymmetric-groups-family;
+	@include pearl-stationery-sections.venue-plates-location;
+	@include pearl-stationery-sections.dress-code-location;
+	@include pearl-stationery-sections.editorial-ledger-itinerary;
+	@include pearl-stationery-register.framed-gifts;
+	@include pearl-stationery-register.formal-pass-access;
+	@include pearl-stationery-register.formal-register-rsvp;
+	@include pearl-stationery-register.card-memories;
+	@include pearl-stationery-register.veiled-photo-thank-you;
+	@include pearl-stationery-register.colophon-footer;
+}
