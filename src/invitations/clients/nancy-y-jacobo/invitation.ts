@@ -37,9 +37,9 @@ const SCHEDULE = {
 } as const;
 
 // A first publication cannot carry `memories.publicSlug`: the release gate needs the memory space,
-// and the space needs the published event (docs/core/memories-first-publication-spec.md). Off until
-// Production has published the event and created the space; a later PR turns it on.
-const MEMORIES_SPACE_READY = false;
+// and the space needs the published event (docs/core/memories-first-publication-spec.md). Production
+// published the event (v0.88.0) and created the space, so the card is on.
+const MEMORIES_SPACE_READY = true;
 const SLUG = 'nancy-y-jacobo';
 
 const content: CanonicalEventContentInput = {

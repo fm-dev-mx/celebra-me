@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-11T16:32:30.379Z",
+    "generatedAt": "2026-12-11T18:31:56.772Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -3115,8 +3115,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
-            "sha256": "6a387b174bd245575beab81483c9a5d9aeb843d1927ddb9bcbb9613b3897d13d",
-            "contentHash": "5fb184aa58381c47a79c7ef179f5b2ed1a415e0457501ae715aa3dfd223f1e6b",
+            "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
+            "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
             "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
             "comparisonResult": "ACCEPTED"
         },
@@ -3127,8 +3127,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
-            "sha256": "e7846c0a7e227083235ff1f2e3a848e1efc53d659342597a837e0db21690fa6d",
-            "contentHash": "5fb184aa58381c47a79c7ef179f5b2ed1a415e0457501ae715aa3dfd223f1e6b",
+            "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
+            "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
             "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
             "comparisonResult": "ACCEPTED"
         },
@@ -3229,9 +3229,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "4d0a94d20daafcab8453931f548aa01fcaa4aaf7",
+    "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad",
     "variantManifest": {
-        "generatedAt": "2026-12-11T16:32:30.379Z",
+        "generatedAt": "2026-12-11T18:31:56.772Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5861,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "4d0a94d20daafcab8453931f548aa01fcaa4aaf7"
+        "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-11T16:32:30.394Z",
+        "generatedAt": "2026-12-11T18:31:56.779Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -6375,8 +6375,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
-                "sha256": "6a387b174bd245575beab81483c9a5d9aeb843d1927ddb9bcbb9613b3897d13d",
-                "contentHash": "5fb184aa58381c47a79c7ef179f5b2ed1a415e0457501ae715aa3dfd223f1e6b",
+                "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
+                "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
                 "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6387,8 +6387,8 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
-                "sha256": "e7846c0a7e227083235ff1f2e3a848e1efc53d659342597a837e0db21690fa6d",
-                "contentHash": "5fb184aa58381c47a79c7ef179f5b2ed1a415e0457501ae715aa3dfd223f1e6b",
+                "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
+                "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
                 "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6489,9 +6489,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "4d0a94d20daafcab8453931f548aa01fcaa4aaf7"
+        "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad"
     },
-    "candidateManifestSha256": "25025f6c19430c5935dafd1584a4de267ee56cd9feb6eb8031419c5cecd5f383",
-    "acceptedFromCommit": "4d0a94d20daafcab8453931f548aa01fcaa4aaf7",
-    "acceptedAt": "2026-12-11T16:33:05.569Z"
+    "candidateManifestSha256": "e341af733ae5863772cb045835416140ca1ab28e3c5495aec29b950d8863f426",
+    "acceptedFromCommit": "37958f28e91228599d21d70d388dc6f3825f22ad",
+    "acceptedAt": "2026-12-11T18:32:33.292Z"
 }
