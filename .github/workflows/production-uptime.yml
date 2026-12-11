@@ -28,21 +28,14 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v7
 
-            - name: Install pnpm
-              uses: pnpm/action-setup@v6
-
             - name: Setup Node.js
               uses: actions/setup-node@v7
               with:
                   node-version: '24.14.1'
-                  cache: 'pnpm'
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
 
             - name: Run Production URL smoke
               id: smoke
-              run: pnpm ops:post-deploy -- check --base-url=https://www.celebra-me.com
+              run: node scripts/ops/post-deploy-smoke.ts check --base-url=https://www.celebra-me.com
 
             # One failure can be a blip; the alert waits for the previous completed run to have
             # failed too, and then opens one issue (GitHub e-mails the repository watchers).

@@ -18,32 +18,10 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    monitor:
-        name: ${{ matrix.title }}
+    monitors:
+        name: Production Scheduled Monitors
         runs-on: ubuntu-latest
         timeout-minutes: 10
-        strategy:
-            fail-fast: false
-            matrix:
-                include:
-                    - monitor: cleanup-heartbeat
-                      title: Memories cleanup heartbeat
-                      alert: 'Monitor de Producción: la limpieza de recuerdos no cerró'
-                    - monitor: backup-freshness
-                      title: Off-site backup freshness
-                      alert: 'Monitor de Producción: el respaldo externo no está al día'
-                    - monitor: worker-errors
-                      title: Worker 5xx and exceptions
-                      alert: 'Monitor de Producción: demasiados errores 5xx en el Worker'
-                    - monitor: worker-limits
-                      title: Worker CPU and memory limits
-                      alert: 'Monitor de Producción: requests cortadas por límite de CPU o memoria'
-                    - monitor: platform-quotas
-                      title: Platform quotas
-                      alert: 'Monitor de Producción: una cuota llegó al 80 % o el collector no corrió'
-                    - monitor: security-events
-                      title: Security events
-                      alert: 'Monitor de Producción: demasiados rechazos, logins fallidos o fallos de MFA'
         steps:
             - name: Checkout
               uses: actions/checkout@v7
@@ -60,42 +38,46 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
-            - name: Run monitor
-              id: monitor
+            # Daily checks: one missed day is already an incident, so each monitor runs
+            # independently and opens, comments on, or closes its own GitHub issue.
+            - name: Run monitors and update alerts
               env:
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
                   MONITOR_CLOUDFLARE_API_TOKEN: ${{ secrets.MONITOR_CLOUDFLARE_API_TOKEN }}
                   MONITOR_OFFSITE_R2_ACCESS_KEY_ID: ${{ secrets.MONITOR_OFFSITE_R2_ACCESS_KEY_ID }}
                   MONITOR_OFFSITE_R2_SECRET_ACCESS_KEY: ${{ secrets.MONITOR_OFFSITE_R2_SECRET_ACCESS_KEY }}
-              run: pnpm ops:monitor ${{ matrix.monitor }}
-
-            # Daily jobs: one missed day is already an incident, so the first failure opens the
-            # issue (GitHub e-mails the repository watchers) and later failures comment on it.
-            - name: Alert
-              if: failure() && steps.monitor.outcome == 'failure'
-              env:
                   GH_TOKEN: ${{ github.token }}
-                  ALERT_TITLE: ${{ matrix.alert }}
                   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
               run: |
-                  open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-                      --search "\"$ALERT_TITLE\" in:title" --json number --jq '.[0].number // empty')
-                  if [ -n "$open" ]; then
-                      gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Sigue fallando: $RUN_URL"
-                  else
-                      gh issue create --repo "$GITHUB_REPOSITORY" --title "$ALERT_TITLE" --body \
-                          "El monitor diario falló. Revise el Job Summary: $RUN_URL"
-                  fi
+                  failed=0
 
-            - name: Close the alert after recovery
-              if: success()
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  ALERT_TITLE: ${{ matrix.alert }}
-                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-              run: |
-                  open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-                      --search "\"$ALERT_TITLE\" in:title" --json number --jq '.[0].number // empty')
-                  if [ -n "$open" ]; then
-                      gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "Recuperado: $RUN_URL"
-                  fi
+                  run_monitor() {
+                      local monitor="$1"
+                      local alert_title="$2"
+                      if pnpm ops:monitor "$monitor"; then
+                          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+                              --search "\"$alert_title\" in:title" --json number --jq '.[0].number // empty')
+                          if [ -n "$open" ]; then
+                              gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "Recuperado: $RUN_URL"
+                          fi
+                      else
+                          failed=1
+                          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+                              --search "\"$alert_title\" in:title" --json number --jq '.[0].number // empty')
+                          if [ -n "$open" ]; then
+                              gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Sigue fallando: $RUN_URL"
+                          else
+                              gh issue create --repo "$GITHUB_REPOSITORY" --title "$alert_title" --body \
+                                  "El monitor diario falló. Revise el Job Summary: $RUN_URL"
+                          fi
+                      fi
+                  }
+
+                  run_monitor cleanup-heartbeat 'Monitor de Producción: la limpieza de recuerdos no cerró'
+                  run_monitor backup-freshness 'Monitor de Producción: el respaldo externo no está al día'
+                  run_monitor worker-errors 'Monitor de Producción: demasiados errores 5xx en el Worker'
+                  run_monitor worker-limits 'Monitor de Producción: requests cortadas por límite de CPU o memoria'
+                  run_monitor platform-quotas 'Monitor de Producción: una cuota llegó al 80 % o el collector no corrió'
+                  run_monitor security-events 'Monitor de Producción: demasiados rechazos, logins fallidos o fallos de MFA'
+
+                  exit "$failed"

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -10,7 +11,11 @@ import {
 	toPostDeployPayload,
 	type PostDeployEvidence,
 } from '../../scripts/ops/post-deploy-smoke';
-import { visualPageRoute } from '../../scripts/screenshot/visual-coverage-contract';
+import { listPublishedInvitationDefinitions } from '../../scripts/provision/invitations/registry';
+import {
+	discoverDemoCases,
+	visualPageRoute,
+} from '../../scripts/screenshot/visual-coverage-contract';
 
 function response(status: number, body = '', headers: Record<string, string> = {}): Response {
 	return {
@@ -607,15 +612,43 @@ describe('post-deploy smoke', () => {
 		expect(workflow).not.toMatch(/\$\{\{\s*secrets\.|prod:apply|--apply/);
 	});
 
-	it('runs a read-only Production smoke every 15 minutes and alerts after two failures', () => {
+	it('matches the canonical invitation registry and demo catalog without importing Zod schemas', () => {
+		const now = new Date('2026-10-27T12:00:00Z');
+		const expected = [
+			...listPublishedInvitationDefinitions(now).map((definition) => ({
+				kind: 'invitation' as const,
+				eventType: definition.eventType,
+				slug: definition.slug,
+			})),
+			...discoverDemoCases().map((demo) => ({
+				kind: 'demo' as const,
+				eventType: demo.eventType,
+				slug: demo.slug,
+			})),
+		];
+		expect(listSmokePageRoutes(now, 'production')).toEqual(expected);
+	});
+
+	it('prints usage and exits cleanly on --help in native Node', () => {
+		const result = spawnSync(
+			process.execPath,
+			[resolve('scripts/ops/post-deploy-smoke.ts'), '--help'],
+			{ encoding: 'utf8' },
+		);
+		expect(result.status).toBe(0);
+		expect(result.stdout).toContain('Usage: post-deploy-smoke.ts check [--base-url=<origin>]');
+	});
+
+	it('runs a read-only Production smoke every 15 minutes in native Node and alerts after two failures', () => {
 		const workflow = readFileSync(
 			resolve('.github', 'workflows', 'production-uptime.yml'),
 			'utf8',
 		);
 		expect(workflow).toContain("- cron: '*/15 * * * *'");
 		expect(workflow).toContain(
-			'pnpm ops:post-deploy -- check --base-url=https://www.celebra-me.com',
+			'node scripts/ops/post-deploy-smoke.ts check --base-url=https://www.celebra-me.com',
 		);
+		expect(workflow).not.toMatch(/pnpm\/action-setup|pnpm install|cache:\s*'pnpm'/u);
 		expect(workflow).toMatch(/permissions:\s+contents: read\s+actions: read\s+issues: write/u);
 		expect(workflow).toContain('select(.databaseId != $GITHUB_RUN_ID)');
 		expect(workflow).toContain('if [ "$previous" != "failure" ]; then');
