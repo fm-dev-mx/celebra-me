@@ -318,8 +318,8 @@ export default defineCanonicalInvitation({
 	eventTiming: WEDDING_TIMING,
 	content,
 	managedIdentityId: '869057e5-a9d8-4286-8b6b-ca3af0ba6b94',
-	managedIdentityProvenance: 'owner-approved',
-	lifecycle: 'in_progress',
+	managedIdentityProvenance: 'persisted',
+	lifecycle: 'published',
 	hostLoginAlias: 'nancy_osuna',
 	assetDir: 'src/invitations/clients/nancy-y-jacobo/assets',
 	assetFiles: {
