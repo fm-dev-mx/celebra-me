@@ -236,7 +236,7 @@ const content: CanonicalEventContentInput = {
 		items: [
 			{
 				type: 'cash',
-				title: 'Lluvia de sobres',
+				title: 'Sobres',
 				text: 'Podrá entregarnos su obsequio en un sobre durante la recepción.',
 				iconName: 'Enveloped',
 			},
