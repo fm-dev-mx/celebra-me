@@ -3,8 +3,9 @@
 // Framed scene (countdown): one screen of dark ground, a double hairline frame, a script title
 // under a foil-stamped sprig, the days set large on their own line over hours, minutes and
 // seconds parted by hairlines, and the date written once between rules. Scroll-linked motion is
-// a pinned scene: the frame opens and the content comes in turn, then it settles under the next
-// card (which the section after it must pull up by one screen, see the location sheet).
+// a pinned scene: the frame opens and the content comes in turn while it scrolls into view, then
+// it settles under the next card (which the section after it must pull up by one screen, see the
+// location sheet).
 // The base countdown styles are not keyed on a variant, so nothing is carried over. Profiles map
 // the `--framed-scene-*` tokens: `-accent` / `-ink` (the ground's centre and edge, with
 // `-ink` also its fallback), `-light` and `-light-rgb` (type), `-rule` and `-rule-rgb` (frame and
@@ -195,7 +196,7 @@
 			> .invitation-section-wrapper.has-motion[data-reveal='editorial'][data-section-kind='countdown']:has(
 				.countdown-section[data-variant='framed-scene']
 			) {
-			height: 300svh;
+			height: 200svh;
 			view-timeline-name: --framed-scene-stage;
 
 			// The timed reveal of the preset gives way to the scroll position.
@@ -204,11 +205,12 @@
 				animation: none;
 			}
 
-			// A pinned scene. The wrapper is taller than the screen and the section sticks to the top, so
-			// the timeline's `contain` range is the stretch where the scene stands still: the frame opens
-			// and title, days, the smaller figures and the date come in turn in the first half. In the
-			// second half the next card slides up over it like a sheet of paper while the scene settles
-			// back a little.
+			// A pinned scene. The wrapper is one screen taller than the scene, which sticks to the top.
+			// Everything comes in while the scene scrolls up into view (the `entry` range): the frame
+			// opens, then the title, the days, the smaller figures and the date, so the scene is
+			// complete by the time it pins and never shows an empty frame. While it is pinned (the
+			// `contain` range) the next card slides up over it like a sheet of paper and the scene
+			// settles back a little.
 			.countdown-section {
 				position: sticky;
 				top: 0;
@@ -219,84 +221,77 @@
 
 			.countdown-section::before {
 				animation: framed-scene-frame linear both;
-				animation-range: contain 0% contain 100%;
+				animation-range: entry 0% entry 45%;
 				animation-timeline: --framed-scene-stage;
 			}
 
 			.countdown-section :is(.countdown-title, .countdown__segment, .countdown-date) {
-				animation: framed-scene-step-1 linear both;
-				animation-range: contain 0% contain 100%;
+				animation: framed-scene-rise linear both;
+				animation-range: entry 55% entry 95%;
 				animation-timeline: --framed-scene-stage;
 			}
 
 			.countdown-section .countdown-title {
-				animation-name: framed-scene-step-0;
-			}
-
-			.countdown-section .countdown-date {
-				animation-name: framed-scene-step-2;
+				animation-range: entry 20% entry 60%;
 			}
 
 			.countdown-section .countdown__segment[data-unit='days'] {
 				animation-name: framed-scene-days;
+				animation-range: entry 35% entry 80%;
+			}
+
+			.countdown-section .countdown-date {
+				animation-range: entry 65% entry 100%;
 			}
 		}
 	}
 }
 
-// Countdown scene, over the pinned stretch. The frame opens first and the content rises in one
-// piece after another; all of it then stays, and the scene only settles back under the next card.
+// Countdown scene. Each piece runs over its own stretch of the entry range and then stays; the
+// scene only settles back while the next card covers it.
 @keyframes framed-scene-frame {
-	0% {
+	from {
 		opacity: 0%;
 		scale: 0.94;
 	}
 
-	16%,
-	100% {
+	to {
 		opacity: 100%;
 		scale: 1;
 	}
 }
 
 @keyframes framed-scene-days {
-	0%,
-	16% {
+	from {
 		opacity: 0%;
 		scale: 0.86;
 	}
 
-	30%,
-	100% {
+	to {
 		opacity: 100%;
 		scale: 1;
 	}
 }
 
-@each $step, $in in (0 8%, 1 26%, 2 34%) {
-	@keyframes framed-scene-step-#{$step} {
-		0%,
-		#{$in} {
-			opacity: 0%;
-			translate: 0 1rem;
-		}
+@keyframes framed-scene-rise {
+	from {
+		opacity: 0%;
+		translate: 0 1rem;
+	}
 
-		#{$in + 12%},
-		100% {
-			opacity: 100%;
-			translate: 0 0;
-		}
+	to {
+		opacity: 100%;
+		translate: 0 0;
 	}
 }
 
 @keyframes framed-scene-settle {
-	0%,
-	50% {
+	from {
 		filter: brightness(1);
 		scale: 1;
 	}
 
-	100% {
+	to {
 		filter: brightness(0.82);
 		scale: 0.94;
 	}
