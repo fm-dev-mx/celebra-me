@@ -10,6 +10,29 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.88.0] - 2026-12-11
+
+Publishes the Nancy y Jacobo wedding invitation and requires a modern reveal for new invitations. No
+database migrations.
+
+### Added
+
+- Invitations: the `nancy-y-jacobo` wedding invitation at `/boda/nancy-y-jacobo`, published with a
+  provisional reception map (#1338, #1339, #1340).
+- Invitations: `defineCanonicalInvitation` rejects a legacy reveal in new canonical invitations
+  (#1337).
+
+### Changed
+
+- Styles: shared a11y mixins and removal of unused SCSS; published invitations keep their look
+  (#1335).
+- Scripts: preparation checks detect inline SVG logos and link prepReadiness states (#1333).
+- Testing: the prueba-celebra Production reset runs as one command (#1327).
+- Provision: the release hash baseline records the hashes already released to Preview and Production
+  (#1340).
+- Docs: invitation creation contract, reference-to-variant step, no-copy rule and motion benchmarks
+  (#1328, #1330, #1331, #1332, #1336).
+
 ## [0.87.2] - 2026-12-09
 
 Lets the Production QA guest-write suite finish and lets agents run the post-release domain smoke.
