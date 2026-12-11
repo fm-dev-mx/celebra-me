@@ -318,7 +318,8 @@
 }
 
 // Countdown framed-scene: a cocoa night under a champagne double frame, pearl figures and the
-// city in italic. Pinned two screens; the family card rises over the last one like a sheet.
+// city in italic. It fills in as it scrolls up and pins for one screen while the family card rises
+// over it like a sheet.
 .event--nancy-y-jacobo.theme-preset--jewelry-box-wedding
 	.countdown-section[data-variant='framed-scene'] {
 	--framed-scene-accent: rgb(var(--pearl-cocoa-rgb) / 88%);
@@ -363,13 +364,15 @@
 			box-shadow: 0 -1.5rem 3rem rgb(var(--pearl-ink-rgb) / 22%);
 		}
 
-		// The city line comes in with the date instead of standing alone on the empty frame.
+		// The city line comes in with the date instead of standing alone on the empty frame. The
+		// variant and role qualifiers outrank the shared rule that drops timed reveals in the scene.
 		.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding:not([data-scroll-scenes='static'])
 			#invitation-sections-container
 			> .invitation-section-wrapper.has-motion[data-reveal='editorial'][data-section-kind='countdown']
-			.countdown-invitation-text {
-			animation: framed-scene-step-2 linear both;
-			animation-range: contain 0% contain 100%;
+			.countdown-section[data-variant='framed-scene']
+			.countdown-invitation-text[data-reveal-role] {
+			animation: framed-scene-rise linear both;
+			animation-range: entry 65% entry 100%;
 			animation-timeline: --framed-scene-stage;
 		}
 	}
