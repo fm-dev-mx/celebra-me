@@ -37,7 +37,7 @@ describe('demo showroom public metadata', () => {
 	it('renders only demos explicitly approved for public showroom exposure', () => {
 		const featuredItems = getFeaturedDemoShowroomItems();
 
-		expect(featuredItems).toHaveLength(9);
+		expect(featuredItems).toHaveLength(10);
 		expect(featuredItems.every((item) => item.visibility === 'featured')).toBe(true);
 		expect(featuredItems.every((item) => item.reviewStatus === 'approved')).toBe(true);
 		expect(getFeaturedDemoShowroomItems('primera-comunion').map((item) => item.href)).toEqual([
@@ -70,6 +70,10 @@ describe('demo showroom public metadata', () => {
 		]);
 		expect(getFeaturedDemoShowroomItems('cumple').map((item) => item.href)).toEqual([
 			'/hacienda',
+		]);
+		expect(getFeaturedDemoShowroomItems('boda').map((item) => item.href)).toEqual([
+			'/brisa',
+			'/anil',
 		]);
 	});
 
@@ -128,8 +132,8 @@ describe('showroom interaction model', () => {
 	});
 
 	it('single-demo event types expose exactly one item (no selector)', () => {
-		const bodaItems = getFeaturedDemoShowroomItems('boda');
-		expect(bodaItems).toHaveLength(1);
+		const cumpleItems = getFeaturedDemoShowroomItems('cumple');
+		expect(cumpleItems).toHaveLength(1);
 	});
 
 	it('no public demo descriptor uses standalone color names (Azul, Rosa, etc.)', () => {
@@ -147,6 +151,6 @@ describe('showroom interaction model', () => {
 	});
 
 	it('single-demo customization copy is accurate', () => {
-		expect(getFeaturedDemoShowroomItems('boda').length).toBe(1);
+		expect(getFeaturedDemoShowroomItems('cumple').length).toBe(1);
 	});
 });
