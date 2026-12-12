@@ -162,7 +162,8 @@ an RSVP rising over a personal pass.
   An override that turns the pin off (`position: relative`) must also set `top: auto`, or the
   negative offset shifts the section up over the one before it. When it turns the pin off for every
   viewport (the keepsake pass), it also restores the later wrappers' default tokens
-  (`--section-wrapper-position: static`, `--section-wrapper-z: auto`) at zero specificity.
+  (`--section-wrapper-position: static`, `--section-wrapper-z: auto`) with a real selector, since
+  bundled sheets load in no fixed order.
 - The incoming sheet can draw a top edge (`--intersection-stack-edge`), round its shoulders
   (`--intersection-stack-radius`) and cast `--intersection-stack-shadow` upward.
 - While it is covered, the pinned source recedes with `--intersection-stack-recede-scale`,
