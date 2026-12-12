@@ -62,6 +62,18 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 			animation: none;
 		}
 	}
+
+	// With no pin, the sections after the stack need no layer above it: restore the wrapper default.
+	// Bundled sheets load in no fixed order, so this beats the zero-specificity follower tokens by
+	// specificity; a profile that layers these sections itself must match it.
+	.invitation-section-wrapper[data-intersection-anchor='stack']:has(
+			.personalized-access[data-variant='keepsake-pass']
+		)
+		+ .invitation-section-wrapper[data-intersection='stack']
+		~ .invitation-section-wrapper {
+		--section-wrapper-position: static;
+		--section-wrapper-z: auto;
+	}
 }
 
 .kp {

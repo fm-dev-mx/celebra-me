@@ -313,6 +313,19 @@
 		}
 	}
 
+	// The pin holds until the container ends, so every wrapper after the incoming section takes a
+	// layer above it; a static one (a memories card) would otherwise paint under the pinned source.
+	// `:where()` keeps the tokens at zero specificity, so a family or profile that sets its own
+	// position, z-index or these tokens (a source pinned above z 1 needs higher followers) still wins.
+	:where(
+		.invitation-section-wrapper[data-intersection-anchor='stack']
+			+ .invitation-section-wrapper[data-intersection='stack']
+			~ .invitation-section-wrapper
+	) {
+		--section-wrapper-position: relative;
+		--section-wrapper-z: 1;
+	}
+
 	@include a11y.reduced-motion {
 		.invitation-section-wrapper[data-intersection-anchor='stack'] > * {
 			animation-name: intersection-stack-fade;
