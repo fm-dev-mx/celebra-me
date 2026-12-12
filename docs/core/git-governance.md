@@ -560,6 +560,8 @@ this repo keeps no copy. They follow this document for everything specific to Ce
 - Review is read-only and does nothing when `git diff --cached` is empty. Apply never stages or
   commits; it leaves the working tree for the user.
 - Findings on `docs/**` and `.agent/**` are always `manual`.
+- Also check Celebra conventions when relevant: `@/*` imports in TSX, Spanish UI copy, English
+  identifiers, and SCSS instead of Tailwind (see `docs/core/project-conventions.md`).
 - Protected paths:
   - `src/content/**`, `src/pages/**` and `public/**`: no auto-delete.
   - `src/layouts/**`: manual review only.
