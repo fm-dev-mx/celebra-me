@@ -33,7 +33,7 @@ const SCHEDULE = {
 	firstDance: '21:00',
 	dinner: '21:30',
 	dance: '22:30',
-	farewell: '02:00',
+	farewell: '01:00',
 } as const;
 
 // A first publication cannot carry `memories.publicSlug`: the release gate needs the memory space,
@@ -123,7 +123,10 @@ const content: CanonicalEventContentInput = {
 			},
 			{
 				title: 'Padres del novio',
-				items: [{ name: 'Omar Talik Cedano Ponce' }, { name: 'Mayte Rojo Carranza' }],
+				items: [
+					{ name: 'Omar Talik Cedano Ponce' },
+					{ name: 'Mayte Yadira Rojo Carranza' },
+				],
 			},
 		],
 		godparents: [

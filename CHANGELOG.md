@@ -10,6 +10,24 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.89.1] - 2026-12-11
+
+Fixes stacked sections in invitations so tall pinned sources stay fully visible and later sections
+paint above them, and corrects two `nancy-y-jacobo` details. No database migrations.
+
+### Fixed
+
+- Invitations: a stack source taller than the viewport pins by its bottom edge, so its end is never
+  hidden (#1354).
+- Invitations: sections after a stack pair paint above the pinned source, so the photos QR of
+  `nancy-y-jacobo` shows when a guest link renders the personalized pass (#1355).
+- Invitations: `nancy-y-jacobo` shows the corrected farewell time and groom's mother name (#1353).
+- CI: the production smoke retries GitHub status calls after it passes (#1352).
+
+### Changed
+
+- Provision: the release hash baseline records the new `nancy-y-jacobo` package hash.
+
 ## [0.89.0] - 2026-12-11
 
 Opens the Nancy y Jacobo memories album, fixes the framed-scene countdown and refreshes its WhatsApp
