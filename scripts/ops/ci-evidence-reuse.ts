@@ -1,7 +1,9 @@
 import { appendFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { basename } from 'node:path';
 import { githubApi } from '../lib/github-api.ts';
 import { BROWSER_JOB_NAME, jobPassed } from './ci-browser-jobs.ts';
+import { diffPaths, isVersionOnlyBump, readPackageAtRef } from './version-bump-scope.ts';
 
 export const EVIDENCE_WORKFLOW_FILE = 'commit-validation.yml';
 export const EVIDENCE_SOURCE_BRANCH = 'develop';
@@ -80,7 +82,10 @@ export function ineligibilityReason(
 	return null;
 }
 
-function isCompleteSourceRun(run: SourceRun, request: EvidenceRequest): boolean {
+function isCompleteSourceRun(
+	run: SourceRun,
+	request: { headSha: string; repository: string },
+): boolean {
 	return (
 		run.event === 'push' &&
 		run.headBranch === EVIDENCE_SOURCE_BRANCH &&
@@ -111,6 +116,49 @@ export function assessEvidenceReuse(request: EvidenceRequest, runs: SourceRun[])
 	return {
 		reuse: true,
 		reason: `Tree ${request.headTreeSha} was validated by integration run ${source.id}.`,
+		sourceRunId: source.id,
+	};
+}
+
+export interface BumpEvidenceRequest {
+	eventName: string;
+	repository: string;
+	/** Branch the run validates: the pushed branch, or the base branch of a pull request. */
+	refName: string;
+	headRepository: string;
+	/** First parent of the validated commit: the develop tip the bump applies to. */
+	parentSha: string;
+	/** The diff against that parent is only a version bump (see version-bump-scope.ts). */
+	versionOnly: boolean;
+}
+
+/**
+ * A release bump (version, changelog, hash baseline) that lands on develop, as a pull request or as
+ * the push of its merge, inherits the complete develop push run of the commit it applies to. Any
+ * other diff, or a parent without a complete successful run, declines and every tier executes.
+ */
+export function assessBumpEvidence(
+	request: BumpEvidenceRequest,
+	runs: SourceRun[],
+): EvidenceDecision {
+	if (request.eventName !== 'pull_request' && request.eventName !== 'push')
+		return declined('Event is neither a pull request nor a push.');
+	if (request.refName !== EVIDENCE_SOURCE_BRANCH)
+		return declined(`Only changes into ${EVIDENCE_SOURCE_BRANCH} may reuse bump evidence.`);
+	if (
+		request.eventName === 'pull_request' &&
+		(!request.repository || request.headRepository !== request.repository)
+	)
+		return declined('Pull request head is outside this repository.');
+	if (!request.versionOnly) return declined('The diff is not only a version bump.');
+	if (!EXACT_SHA.test(request.parentSha)) return declined('Parent commit SHA is not exact.');
+	const source = runs
+		.filter((run) => isCompleteSourceRun(run, { ...request, headSha: request.parentSha }))
+		.sort((a, b) => b.id - a.id)[0];
+	if (!source) return declined('No complete successful integration run exists for the parent.');
+	return {
+		reuse: true,
+		reason: `Version-only bump on ${request.parentSha}, validated by integration run ${source.id}.`,
 		sourceRunId: source.id,
 	};
 }
@@ -168,6 +216,40 @@ async function loadSourceRuns(
 	return runs;
 }
 
+/** Version-only bumps: a pull request into develop, or the push of its merge. */
+async function decideBump(
+	eligibility: { eventName: string; headRepository: string },
+	sha: string,
+	repository: string,
+	token: string,
+): Promise<EvidenceDecision> {
+	const eventName = eligibility.eventName;
+	const refName =
+		(eventName === 'pull_request'
+			? process.env.GITHUB_BASE_REF
+			: process.env.GITHUB_REF_NAME) ?? '';
+	if (!token || !repository || !EXACT_SHA.test(sha))
+		return declined('Evidence inputs are incomplete.');
+	const parentSha = execFileSync('git', ['rev-parse', `${sha}^1`], { encoding: 'utf8' }).trim();
+	const versionOnly = isVersionOnlyBump(
+		diffPaths(parentSha, sha),
+		readPackageAtRef,
+		parentSha,
+		sha,
+	);
+	const request: BumpEvidenceRequest = {
+		eventName,
+		repository,
+		refName,
+		headRepository: eligibility.headRepository,
+		parentSha,
+		versionOnly,
+	};
+	// Skip the run lookup when the diff already fails; the assessment reports the reason.
+	const runs = versionOnly ? await loadSourceRuns(parentSha, repository, token) : [];
+	return assessBumpEvidence(request, runs);
+}
+
 async function decide(): Promise<EvidenceDecision> {
 	const repository = process.env.GITHUB_REPOSITORY ?? '';
 	const token = process.env.GH_TOKEN ?? '';
@@ -180,7 +262,7 @@ async function decide(): Promise<EvidenceDecision> {
 	};
 	const headSha = process.env.PR_HEAD_SHA ?? '';
 	const ineligible = ineligibilityReason(eligibility);
-	if (ineligible) return declined(ineligible);
+	if (ineligible) return decideBump(eligibility, mergeSha, repository, token);
 	if (!token || !EXACT_SHA.test(headSha) || !EXACT_SHA.test(mergeSha))
 		return declined('Evidence inputs are incomplete.');
 	const [headTreeSha, mergeTreeSha] = await Promise.all([
