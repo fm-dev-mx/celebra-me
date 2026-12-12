@@ -266,7 +266,8 @@
 // (a card) rises; set the fade to 0 then, so the source never shows again once the card has passed,
 // and `--intersection-stack-floor` to the source's ground.
 // The pin needs scroll timelines, so browsers without them keep both sections in normal flow;
-// reduced motion keeps the fade and drops the scale.
+// reduced motion keeps the fade and drops the scale. A source taller than the viewport pins by its
+// bottom edge, so it is read to the end before it is covered.
 #invitation-sections-container:has(> [data-intersection-anchor='stack']) {
 	timeline-scope: --intersection-stack;
 }
@@ -288,7 +289,15 @@
 @supports (animation-timeline: view()) {
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		position: sticky;
-		top: var(--intersection-stack-top, 0);
+
+		// A source taller than the viewport pins by its bottom edge instead, so every part of it is
+		// read before the incoming section covers it. `--intersection-stack-height` is the measured
+		// border-box height (`stack-pin.ts`); without it the source pins at the top as before. The
+		// small viewport keeps the bottom in view while a mobile browser toolbar shows.
+		top: min(
+			var(--intersection-stack-top, 0px),
+			100svh - var(--intersection-stack-height, 0px)
+		);
 		z-index: 0;
 
 		// A source shorter than the viewport leaves a strip below it once pinned; a clear surface

@@ -85,6 +85,7 @@ const jsdomTestTsSuites = [
 	'unit/scroll-scene',
 	'unit/section-visual-diff',
 	'unit/smooth-scroll',
+	'unit/stack-pin',
 	'unit/tracking-client',
 	'unit/tracking-demo-conversion',
 	'unit/use-gated-location',
