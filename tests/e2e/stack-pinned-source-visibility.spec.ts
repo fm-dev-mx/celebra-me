@@ -106,6 +106,97 @@ for (const route of ROUTES) {
 	}
 }
 
+interface FollowerReading {
+	kind: string;
+	samples: number;
+	coveredBy: string[];
+}
+
+// Every section after the incoming one scrolls past the pinned source, which holds until the
+// sections container ends; no sampled point of a later section may resolve to a pinned wrapper.
+async function measureFollowers(page: Page): Promise<FollowerReading[]> {
+	return page.evaluate(async (step) => {
+		const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+		const wrappers = [
+			...document.querySelectorAll<HTMLElement>(
+				'#invitation-sections-container > .invitation-section-wrapper',
+			),
+		];
+		const anchor = wrappers.findIndex(
+			(wrapper) => wrapper.dataset.intersectionAnchor === 'stack',
+		);
+		const pinned = new Set(
+			wrappers.filter((wrapper) => getComputedStyle(wrapper).position === 'sticky'),
+		);
+		const readings = [];
+		for (const follower of wrappers.slice(anchor + 2)) {
+			if (pinned.has(follower)) continue;
+			const top = follower.getBoundingClientRect().top + window.scrollY;
+			const coveredBy = new Set<string>();
+			let samples = 0;
+			for (
+				let y = top - window.innerHeight / 2;
+				y < top + follower.offsetHeight;
+				y += step * 8
+			) {
+				window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+				await frame();
+				await frame();
+				const box = follower.getBoundingClientRect();
+				for (
+					let py = Math.max(box.top, 0) + 2;
+					py < Math.min(box.bottom, window.innerHeight) - 2;
+					py += step * 2
+				) {
+					for (const px of [0.25, 0.5, 0.75].map((f) => box.left + box.width * f)) {
+						const hit = document.elementFromPoint(px, py);
+						const owner = hit?.closest<HTMLElement>(
+							'#invitation-sections-container > .invitation-section-wrapper',
+						);
+						if (!owner) continue;
+						samples += 1;
+						if (owner !== follower && pinned.has(owner)) {
+							coveredBy.add(owner.dataset.sectionKind ?? '');
+						}
+					}
+				}
+			}
+			readings.push({
+				kind: follower.dataset.sectionKind ?? '',
+				samples,
+				coveredBy: [...coveredBy],
+			});
+		}
+		return readings;
+	}, STEP_PX);
+}
+
+for (const route of ROUTES) {
+	for (const viewport of VIEWPORTS) {
+		test(`paints every later section of ${route.name} over the pin on ${viewport.name}`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			await page.emulateMedia({ reducedMotion: 'no-preference' });
+			await page.goto(route.path);
+			await page.evaluate(() =>
+				window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+			);
+			await waitForSettledAnimations(page);
+
+			const readings = await measureFollowers(page);
+			expect(readings.length).toBeGreaterThan(0);
+			for (const reading of readings) {
+				expect(reading.samples, `${reading.kind} was sampled`).toBeGreaterThan(0);
+				expect(
+					reading.coveredBy,
+					`${reading.kind} paints over every pinned section`,
+				).toEqual([]);
+			}
+		});
+	}
+}
+
 // A source whose pin is turned off (a mobile composition override, the keepsake pass) must not keep
 // the bottom-pin offset: on a relatively positioned box a negative `top` shifts the section up over
 // the one before it.

@@ -177,8 +177,13 @@ an RSVP rising over a personal pass.
   marks that source with `data-intersection-anchor="stack"`. When the source is absent (a pass that
   only invited guests see), both sections stay in normal flow.
 - Every section after the stack must paint an opaque ground, since the pinned source stays behind
-  them until the sections container ends. `tests/e2e/stack-pinned-source-visibility.spec.ts` checks
-  that each pinned section is seen down to its height minus 24 px on mobile and desktop.
+  them until the sections container ends. Each of those wrappers also takes a layer above the pin
+  (`--section-wrapper-position: relative`, `--section-wrapper-z: 1`, set at zero specificity), so a
+  static section such as the memories card never paints under it. A profile that pins a section
+  above `z-index: 1` sets higher `--section-wrapper-z` values on the sections after it.
+  `tests/e2e/stack-pinned-source-visibility.spec.ts` checks that each pinned section is seen down to
+  its height minus 24 px and that no later section is covered by a pinned one, on mobile and
+  desktop.
 
 #### Pinned sheet with recede (reusable recipe)
 
