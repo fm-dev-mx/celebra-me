@@ -54,7 +54,7 @@ Canonical route (creation contract): `/boda/nancy-y-jacobo` — slug must not in
 | receptionVenueAddress | Blvd. Rosales Sur, frente al CUM, Ejido 9 de Diciembre       | verified       | wa-export     |                                                         |
 | receptionVenueMapsUrl | [[PENDIENTE:RECEPTION_PIN]]                                  | pending        | wa-export     | A Maps search link stands in until the client's pin     |
 | brideParents          | Lucio Osuna Miranda; María Tonantzin Villalobos Soto         | verified       | wa-export     |                                                         |
-| groomParents          | Omar Talik Cedano Ponce; Mayte Rojo Carranza                 | verified       | wa-export     |                                                         |
+| groomParents          | Omar Talik Cedano Ponce; Mayte Yadira Rojo Carranza          | verified       | wa-export     |                                                         |
 | godparents            | Yesika Dunely Villalobos Soto; Jesús Enrique Soto Vega       | verified       | wa-export     |                                                         |
 | clientColors          | Ivory, pearl, cocoa and champagne                            | inferred       | owner-session | Melissa's tones as the base, per the task               |
 | dressCode             | —                                                            | not_applicable | wa-export     | Not stated; no dress-code block                         |
@@ -68,7 +68,7 @@ Canonical route (creation contract): `/boda/nancy-y-jacobo` — slug must not in
 | musicUrl              | —                                                            | not_applicable | wa-export     | No song supplied                                        |
 | giftsMode             | Lluvia de sobres                                             | verified       | wa-export     |                                                         |
 | thankYouText          | Gracias por acompañarnos en el comienzo de esta nueva etapa… | inferred       | owner-session | Agent draft in «usted»                                  |
-| itinerary             | Seven moments, 17:00 to 02:00                                | verified       | wa-export     | Misa, recepción, entrada, primer baile, cena, baile     |
+| itinerary             | Seven moments, 17:00 to 01:00                                | verified       | wa-export     | Misa, recepción, entrada, primer baile, cena, baile     |
 
 ---
 
