@@ -251,3 +251,31 @@ Six wardrobe references for the «Ver inspiración» gallery of the dress-code s
 | `inspiracion-dama-oro.webp`       | `hacienda-04-dama-oro.png`       | 7310 |
 | `inspiracion-senora.webp`         | `hacienda-05-senora.png`         | 7310 |
 | `inspiracion-detalle.webp`        | `hacienda-06-detalle.png`        | 9001 |
+
+## Natalia Ibarra Luján and Emilio Cordero Villaseñor
+
+- Model identifier: `natalia-emilio-v1`.
+- Full names: Natalia Ibarra Luján and Emilio Cordero Villaseñor. Cover, envelope and signature:
+  Natalia y Emilio.
+- Persona monogram: N·E (the `silver-thread` opening draws it as one stroke, «N & E»).
+- Hometown and wedding city: Puebla, Puebla, México. Fictional wedding date: Saturday 13 November
+  2027 (internal consistency only).
+- Bride's parents: Ernesto Ibarra Quintana and Patricia Luján de Ibarra. Groom's parents: Arturo
+  Cordero Medina and Gabriela Villaseñor Ruiz. Godparents: Julián Rentería Ochoa and Mónica Esparza
+  de Rentería (text only).
+- Visual anchors: one couple in every shot, she with long straight dark-brown hair parted in the
+  middle and small silver drop earrings, he with short black hair swept back and a short dark beard,
+  no jewelry. Three looks: a long matte indigo crepe dress with a charcoal suit and white open-neck
+  shirt, no tie; an ivory linen blouse with a long indigo skirt and a light-blue linen shirt with
+  sand chinos; and the indigo dress under a camel coat with the suit under a navy coat. Sets from
+  Puebla's historic centre: grey cantera door frames, a blue Talavera tile wall, ivory and
+  terracotta lime-washed walls, stone arcades with lanterns, a jacaranda garden and a light arch on
+  a plaza at night. Never logos or extra people in focus.
+- Voice: warm and formal; Spanish guest-facing copy uses “usted.”
+- Source: synthetic session «Añil», generated locally by Claude (ComfyUI, FLUX.2 Klein, no external
+  service, no new account and no payment) on 2026-12-11. A reference portrait fixes both faces; the
+  linen shots use a second reference of the same couple in linen. The owner approved the eleven
+  shots on 2026-12-11. Slots: hero, hero-02, quote-photo, quote-photo-02, gallery01–05, thank-you
+  and the share card; hero-02, both quote photos and the branch ornaments live in `assets/decor/`
+  because only the stylesheets use them.
+- Active demo: `src/invitations/demos/demo-boda-anil/content.json` (route `/anil`).

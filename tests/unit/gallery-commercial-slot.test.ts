@@ -144,7 +144,11 @@ it('links every demo to the next one of its event, wrapping to the first, and ba
 		href: '/serenata',
 		name: 'Serenata',
 	});
-	// The only demo of its event has nowhere next to go.
-	expect(getDemoConversion('demo-brisa')?.nextDemo).toBeUndefined();
+	// Two wedding demos link to each other, wrapping back to the first.
+	expect(getDemoConversion('demo-brisa')?.nextDemo).toEqual({ href: '/anil', name: 'Añil' });
+	expect(getDemoConversion('demo-boda-anil')?.nextDemo).toEqual({
+		href: '/brisa',
+		name: 'Brisa',
+	});
 	expect(getDemoConversion('demo-brisa')?.homeHref).toBe('/#boda');
 });

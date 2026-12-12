@@ -17,6 +17,8 @@ export interface ThreadGeometry {
 	arch?: ThreadBox;
 	/** Rule under the names, laid out at its final size. */
 	rule?: ThreadBox;
+	/** Stroke drawn on the closed screen; defaults to «A & I». */
+	monogram?: ThreadMonogram;
 }
 
 export interface ThreadPath {
@@ -25,12 +27,34 @@ export interface ThreadPath {
 	parts: { monogram: string; link: string; arch: string; exit: string };
 }
 
+export interface ThreadMonogram {
+	/** One stroke in a 300×200 box. Absolute `M`/`C` commands only. */
+	d: string;
+	/** Where the stroke ends, in the same box; the link to the cover arch starts here. */
+	end: { x: number; y: number };
+}
+
 /** «A & I» in one stroke, in a 300×200 box. Absolute `M`/`C` commands only. */
 export const SILVER_THREAD_MONOGRAM =
 	'M 30 138 C 44 156 62 146 72 118 C 84 86 96 56 104 38 C 108 62 116 112 126 150 C 129 162 118 164 106 152 C 88 136 72 122 86 116 C 110 108 160 122 196 116 C 206 114 206 126 194 128 C 176 132 150 160 140 142 C 132 126 150 108 164 92 C 176 78 172 62 162 64 C 152 66 154 80 160 90 C 170 108 186 136 200 152 C 206 159 214 158 222 154 C 232 149 248 149 258 154 C 250 158 242 154 242 140 C 242 110 242 76 242 52 C 242 40 232 38 224 44 C 234 36 252 36 262 44';
 
+/**
+ * Monograms keyed by the invitation's seal initials. Unknown initials keep «A & I», the stroke
+ * this opening first shipped with, so existing invitations draw exactly what they drew before.
+ */
+export const SILVER_THREAD_MONOGRAMS: Record<string, ThreadMonogram> = {
+	'A·I': { d: SILVER_THREAD_MONOGRAM, end: { x: 262, y: 44 } },
+	// «N & E»: a pointed N underlined by a swash, the same looped ampersand, and a script E.
+	'N·E': {
+		d: 'M 110 46 C 106 80 102 116 98 150 C 84 118 66 82 52 46 C 46 80 40 118 34 150 C 38 172 112 174 124 122 C 140 112 168 122 200 116 C 210 114 210 126 198 128 C 180 132 154 160 144 142 C 136 126 154 108 168 92 C 180 78 176 62 166 64 C 156 66 158 80 164 90 C 174 108 190 136 204 152 C 212 116 226 56 260 50 C 272 48 276 58 270 64 C 260 54 238 60 238 80 C 238 94 250 98 260 98 C 248 98 234 104 234 124 C 234 146 256 154 278 140',
+		end: { x: 278, y: 140 },
+	},
+};
+
+export const resolveThreadMonogram = (initials?: string): ThreadMonogram =>
+	(initials && SILVER_THREAD_MONOGRAMS[initials]) || SILVER_THREAD_MONOGRAMS['A·I'];
+
 const MONOGRAM_BOX = { width: 300, height: 200 };
-const MONOGRAM_END = { x: 262, y: 44 };
 /** Sprig that closes the rule, in a 34×18 box whose left middle sits on the rule's end. */
 const SPRIG = [
 	[8, 0, 15, -2, 21, -7],
@@ -54,17 +78,17 @@ export const resolveMonogramBox = (viewport: { width: number; height: number }):
 	};
 };
 
-const placeMonogram = (box: ThreadBox) => {
+const placeMonogram = (box: ThreadBox, monogram: ThreadMonogram) => {
 	const scale = box.width / MONOGRAM_BOX.width;
 	let axis = 0;
-	const d = SILVER_THREAD_MONOGRAM.replace(/-?\d+(?:\.\d+)?/g, (raw) => {
+	const d = monogram.d.replace(/-?\d+(?:\.\d+)?/g, (raw) => {
 		const value = Number(raw) * scale + (axis % 2 === 0 ? box.left : box.top);
 		axis += 1;
 		return String(round(value));
 	});
 	return {
 		d,
-		end: { x: box.left + MONOGRAM_END.x * scale, y: box.top + MONOGRAM_END.y * scale },
+		end: { x: box.left + monogram.end.x * scale, y: box.top + monogram.end.y * scale },
 	};
 };
 
@@ -72,8 +96,13 @@ const placeMonogram = (box: ThreadBox) => {
  * Build the whole stroke. Without a cover arch only the monogram is returned, so the opening
  * degrades to a plain fade on covers that have no arch.
  */
-export const buildThreadPath = ({ viewport, arch, rule }: ThreadGeometry): ThreadPath => {
-	const monogram = placeMonogram(resolveMonogramBox(viewport));
+export const buildThreadPath = ({
+	viewport,
+	arch,
+	rule,
+	monogram: stroke = resolveThreadMonogram(),
+}: ThreadGeometry): ThreadPath => {
+	const monogram = placeMonogram(resolveMonogramBox(viewport), stroke);
 	const parts = { monogram: monogram.d, link: '', arch: '', exit: '' };
 	if (!arch || arch.width <= 0 || arch.height <= 0) {
 		return { d: parts.monogram, parts };
@@ -174,6 +203,7 @@ export const mountSilverThread = (
 	const path = host.querySelector<SVGPathElement>('[data-silver-thread-path]');
 	const ground = host.querySelector<HTMLElement>('[data-silver-thread-ground]');
 	if (!path) return null;
+	const monogram = resolveThreadMonogram(path.dataset.silverThreadMonogram);
 
 	const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 	const setWindow = (tail: number, head: number, total: number) => {
@@ -193,7 +223,7 @@ export const mountSilverThread = (
 			: monogramLength * easeInOut(progress(now, introStart, introStart + INTRO_MS));
 
 	const layMonogram = () => {
-		const { d } = buildThreadPath({ viewport: viewport() });
+		const { d } = buildThreadPath({ viewport: viewport(), monogram });
 		path.setAttribute('d', d);
 		monogramLength = path.getTotalLength();
 	};
@@ -256,7 +286,7 @@ export const mountSilverThread = (
 				: undefined;
 
 		const startHead = introHead(performance.now());
-		const thread = buildThreadPath({ viewport: viewport(), arch, rule });
+		const thread = buildThreadPath({ viewport: viewport(), arch, rule, monogram });
 		path.setAttribute('d', thread.d);
 		const total = path.getTotalLength();
 
