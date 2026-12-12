@@ -183,7 +183,9 @@ an RSVP rising over a personal pass.
   them until the sections container ends. Each of those wrappers also takes a layer above the pin
   (`--section-wrapper-position: relative`, `--section-wrapper-z: 1`, set at zero specificity), so a
   static section such as the memories card never paints under it. A profile that pins a section
-  above `z-index: 1` sets higher `--section-wrapper-z` values on the sections after it.
+  above `z-index: 1` sets higher `--section-wrapper-z` values on the sections after it. Each layer
+  is a stacking context, so a section holding a `position: fixed` overlay (the gallery lightbox)
+  must not follow a stack; such overlays use the `<dialog>` top layer instead.
   `tests/e2e/stack-pinned-source-visibility.spec.ts` checks that each pinned section is seen down to
   its height minus 24 px and that no later section is covered by a pinned one, on mobile and
   desktop.

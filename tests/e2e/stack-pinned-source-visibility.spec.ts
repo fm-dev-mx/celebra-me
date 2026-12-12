@@ -183,6 +183,12 @@ for (const route of ROUTES) {
 				window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
 			);
 			await waitForSettledAnimations(page);
+			// The check measures nothing unless the declared source renders as the pinned anchor.
+			const source = page.locator(
+				`.invitation-section-wrapper[data-section-kind="${route.stackSource}"][data-intersection-anchor="stack"]`,
+			);
+			await expect(source).toHaveCount(1);
+			await expect(source).toHaveCSS('position', 'sticky');
 
 			const readings = await measureFollowers(page);
 			expect(readings.length).toBeGreaterThan(0);
