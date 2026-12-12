@@ -17,8 +17,14 @@ import {
 import { MEMORIES_DISPLAY_NAME_MAX_LENGTH } from '@/lib/memories/contract/limits';
 import { MEMORIES_ALLOWED_MIME_TYPES } from '@/lib/memories/contract/media-policy';
 import { buildMemoriesPublicPath } from '@/lib/memories/contract/private-request';
-import { formatMemoriesDateTime, memoriesCaptureCopy as copy } from '@/lib/memories/copy';
+import {
+	formatMemoriesDateTime,
+	memoriesCaptureCopy as copy,
+	memoriesDemoCaptureCopy,
+} from '@/lib/memories/copy';
+import { MemoriesCaptureCopyContext } from '@/components/memories/capture-copy';
 import { createMemoriesGuestApi } from '@/lib/memories/client/api';
+import { createMemoriesDemoClient } from '@/lib/memories/client/demo-api';
 import {
 	classifyTransportIssue,
 	mapRequestIssue,
@@ -71,6 +77,8 @@ type MemoriesCaptureProps = {
 	eventFull?: boolean;
 	/** The event's photo challenges; progress stays on the guest's phone. */
 	challenges?: readonly MemoriesChallenge[];
+	/** A demo invitation's album: everything stays in this page, nothing is sent or saved. */
+	demo?: boolean;
 };
 
 const NO_CHALLENGES: readonly MemoriesChallenge[] = [];
@@ -332,8 +340,22 @@ function retryAll(
 	};
 }
 
+/** The real event API, or the in-page one of a demo invitation's album. */
+function useGuestTransport(
+	publicSlug: string,
+	demo: boolean | undefined,
+	putFile: MemoriesCaptureProps['putFile'],
+) {
+	const transport = useMemo(() => {
+		if (!demo) return { api: createMemoriesGuestApi(publicSlug), demoPutFile: undefined };
+		const client = createMemoriesDemoClient();
+		return { api: client.api, demoPutFile: client.putFile };
+	}, [demo, publicSlug]);
+	return { api: transport.api, putFile: transport.demoPutFile ?? putFile };
+}
+
 /** Guest island: name once, pick several files, follow each upload and see one's memories. */
-export default function MemoriesCapture({
+function MemoriesCaptureIsland({
 	space,
 	maxSessionVideos,
 	readVideoDurationSeconds,
@@ -341,9 +363,11 @@ export default function MemoriesCapture({
 	putFile,
 	eventFull: initialEventFull = false,
 	challenges = NO_CHALLENGES,
+	demo,
 }: MemoriesCaptureProps) {
 	const inputId = useId();
-	const api = useMemo(() => createMemoriesGuestApi(space.publicSlug), [space.publicSlug]);
+	const transport = useGuestTransport(space.publicSlug, demo, putFile);
+	const { api } = transport;
 	const uploadsOpen = space.windowState === 'open';
 	const [sessionIssue, setSessionIssue] = useState<MemoriesCaptureIssue | null>(null);
 	const [profile, setProfile] = useState<MemoriesGuestProfile | null>(null);
@@ -355,7 +379,7 @@ export default function MemoriesCapture({
 	const restoredSession = useRef(false);
 	const { queue, snapshot } = useUploadQueue({
 		api,
-		putFile,
+		putFile: transport.putFile,
 		optimizeImage,
 		readVideoDurationSeconds,
 	});
@@ -381,6 +405,11 @@ export default function MemoriesCapture({
 			if (!storageInSync.current) return;
 			setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
 		};
+		// A demo album keeps nothing, challenge ticks included.
+		if (demo) {
+			setChallengeProgressKept(false);
+			return;
+		}
 		storageInSync.current = canKeepMemoriesChallengeProgress();
 		setChallengeProgressKept(storageInSync.current);
 		setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
@@ -398,19 +427,19 @@ export default function MemoriesCapture({
 			window.removeEventListener('pageshow', read);
 			document.removeEventListener('visibilitychange', onVisible);
 		};
-	}, [space.publicSlug, challengeIds]);
+	}, [space.publicSlug, challengeIds, demo]);
 
 	const saveChallenges = useCallback(
 		(ids: readonly string[]) => {
 			const ordered = challengeIds.filter((id) => ids.includes(id));
 			setChallengeDoneIds(ordered);
-			if (!saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
+			if (demo || !saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
 				storageInSync.current = false;
 				setChallengeProgressKept(false);
 			}
 			return ordered;
 		},
-		[challengeIds, space.publicSlug],
+		[challengeIds, space.publicSlug, demo],
 	);
 
 	const toggleChallenge = (id: string) => {
@@ -658,7 +687,7 @@ export default function MemoriesCapture({
 			thumbnailUrl={(item) => api.itemThumbnailUrl(item.id)}
 			onSaveCaption={saveCaption}
 			onDelete={deleteItem}
-			onRotateRecoveryCode={rotateRecoveryCode}
+			onRotateRecoveryCode={demo ? undefined : rotateRecoveryCode}
 			issuedCode={recoveryCode}
 		/>
 	);
@@ -732,5 +761,13 @@ export default function MemoriesCapture({
 				</>
 			) : null}
 		</div>
+	);
+}
+
+export default function MemoriesCapture(props: MemoriesCaptureProps) {
+	return (
+		<MemoriesCaptureCopyContext.Provider value={props.demo ? memoriesDemoCaptureCopy : copy}>
+			<MemoriesCaptureIsland {...props} />
+		</MemoriesCaptureCopyContext.Provider>
 	);
 }
