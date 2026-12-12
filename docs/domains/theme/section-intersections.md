@@ -159,6 +159,8 @@ an RSVP rising over a personal pass.
   read to its end before it is covered. `src/lib/invitation/stack-pin.ts` writes each section
   wrapper's measured height to `--intersection-stack-height` with one `ResizeObserver`; without the
   script the source keeps its top pin. A pin a composition adds on its own uses the same expression.
+  An override that turns the pin off (`position: relative`) must also set `top: auto`, or the
+  negative offset shifts the section up over the one before it.
 - The incoming sheet can draw a top edge (`--intersection-stack-edge`), round its shoulders
   (`--intersection-stack-radius`) and cast `--intersection-stack-shadow` upward.
 - While it is covered, the pinned source recedes with `--intersection-stack-recede-scale`,

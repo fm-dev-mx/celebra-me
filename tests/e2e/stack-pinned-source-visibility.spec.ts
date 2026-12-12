@@ -105,3 +105,24 @@ for (const route of ROUTES) {
 		});
 	}
 }
+
+// A source whose pin is turned off (a mobile composition override, the keepsake pass) must not keep
+// the bottom-pin offset: on a relatively positioned box a negative `top` shifts the section up over
+// the one before it.
+for (const route of [
+	{ path: '/cumple/demo-cumple-luxury-hacienda?skipEnvelope=true', width: 390, height: 844 },
+	{ path: '/boda/demo-brisa?skipEnvelope=true', width: 1440, height: 900 },
+]) {
+	test(`keeps an unpinned stack source in place on ${route.path} at ${route.width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: route.width, height: route.height });
+		await page.goto(route.path);
+		const source = page.locator(
+			'.invitation-section-wrapper[data-intersection-anchor="stack"]',
+		);
+		await expect(source).toHaveCount(1);
+		await expect(source).toHaveCSS('position', 'relative');
+		await expect(source).toHaveCSS('top', '0px');
+	});
+}
