@@ -4,9 +4,7 @@ purpose: Human-facing evidence reports and material decision prompts
 version: 1.4.0
 applies_to:
   - .agent/skills/error-remediation/SKILL.md
-  - .agent/skills/staged-code-review
-  - .agent/skills/staged-code-review-apply
-  - .agent/skills/commit-planner
+  - docs/core/git-governance.md
 ---
 
 # Agent Report Contract
@@ -35,7 +33,7 @@ Header line first: `**Veredicto:**` (counts or outcome) plus `**Alcance:**` / `*
   `path:line · ~lines · lang · apply: auto-safe|needs-confirm`, then **Clase** (risk|cleanup), **Qué
   pasa**, **Por qué importa**, **Fix**. LOW may be one-line bullets. End with `## Decisión`: one
   apply question when everything is `auto-safe`; a lettered choice when scope is mixed.
-- **staged-code-review-apply:** pre-apply shows a `## Deletion manifest` plus the choice
+- **staged-code-review (apply mode):** pre-apply shows a `## Deletion manifest` plus the choice
   (auto-safe + manifest, auto-safe only, no changes). Post-apply: `## Manual` (governance paths such
   as `docs/**` are never auto-applied), `## Aplicado` table (`Archivo | Cambio | ~líneas`),
   `## Omitido`, a `## Decisión` (plan commits with `commit-planner`, review the diff, or stop) and
