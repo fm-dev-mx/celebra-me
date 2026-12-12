@@ -62,6 +62,19 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 			animation: none;
 		}
 	}
+
+	// With no pin, the sections after the stack need no layer above it: restore the wrapper default
+	// at the same zero specificity (this sheet loads after the intersections), so profile tokens win.
+	:where(
+		.invitation-section-wrapper[data-intersection-anchor='stack']:has(
+				.personalized-access[data-variant='keepsake-pass']
+			)
+			+ .invitation-section-wrapper[data-intersection='stack']
+			~ .invitation-section-wrapper
+	) {
+		--section-wrapper-position: static;
+		--section-wrapper-z: auto;
+	}
 }
 
 .kp {

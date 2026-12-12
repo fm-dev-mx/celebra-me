@@ -160,7 +160,9 @@ an RSVP rising over a personal pass.
   wrapper's measured height to `--intersection-stack-height` with one `ResizeObserver`; without the
   script the source keeps its top pin. A pin a composition adds on its own uses the same expression.
   An override that turns the pin off (`position: relative`) must also set `top: auto`, or the
-  negative offset shifts the section up over the one before it.
+  negative offset shifts the section up over the one before it. When it turns the pin off for every
+  viewport (the keepsake pass), it also restores the later wrappers' default tokens
+  (`--section-wrapper-position: static`, `--section-wrapper-z: auto`) at zero specificity.
 - The incoming sheet can draw a top edge (`--intersection-stack-edge`), round its shoulders
   (`--intersection-stack-radius`) and cast `--intersection-stack-shadow` upward.
 - While it is covered, the pinned source recedes with `--intersection-stack-recede-scale`,
