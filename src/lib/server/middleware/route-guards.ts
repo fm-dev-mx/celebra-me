@@ -172,7 +172,7 @@ export function isScannerRequest(pathname: string): boolean {
 	return false;
 }
 
-/** Local Supabase origin for the report-only CSP, so local and CI storage images are allowed. */
+/** Local Supabase origin for the CSP, so local and CI storage images are allowed. */
 export function resolveLocalSupabaseOrigin(): string | undefined {
 	const supabaseUrl = getEnv('SUPABASE_URL');
 	return supabaseUrl && isLocalSupabaseUrl(supabaseUrl) ? new URL(supabaseUrl).origin : undefined;
