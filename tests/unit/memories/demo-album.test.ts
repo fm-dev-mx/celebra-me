@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 import { createElement } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import MemoriesCapture from '@/components/memories/MemoriesCapture';
-import { memoriesCaptureCopy } from '@/lib/memories/copy';
+import { memoriesCaptureCopy, memoriesDemoCaptureCopy } from '@/lib/memories/copy';
 import { eventContentSchema } from '@/lib/schemas/content/base-event.schema';
 import { resolveDemoMemorySpace } from '@/lib/memories/server/demo-space';
 import { createMemoriesDemoClient } from '@/lib/memories/client/demo-api';
@@ -129,6 +129,7 @@ describe('demo album page island', () => {
 		render(
 			createElement(MemoriesCapture, {
 				demo: true,
+				maxSessionVideos: demo!.space.maxSessionVideos,
 				space: { ...demo!.space, windowState: 'open' },
 			}),
 		);
@@ -138,6 +139,9 @@ describe('demo album page island', () => {
 		fireEvent.click(screen.getByRole('button', { name: memoriesCaptureCopy.continueLabel }));
 
 		expect(await screen.findByText(/Paso 2 de 3/)).toBeTruthy();
+		fireEvent.click(screen.getByText('Consejos y formatos'));
+		expect(document.body.textContent).toContain(memoriesDemoCaptureCopy.privacyHint);
+		expect(document.body.textContent).not.toContain(memoriesCaptureCopy.privacyHint);
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 });

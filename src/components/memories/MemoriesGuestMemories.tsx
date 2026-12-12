@@ -1,3 +1,4 @@
+import { useCaptureCopy } from '@/components/memories/capture-copy';
 import { useState } from 'react';
 import type { MemoriesMediaPublicItem } from '@/lib/memories/contract/catalog';
 import {
@@ -57,6 +58,7 @@ function MemoryOptions({
 	onSaveCaption: Props['onSaveCaption'];
 	onDelete: Props['onDelete'];
 }) {
+	const { deleteBody } = useCaptureCopy();
 	const [caption, setCaption] = useState(item.caption);
 	const [confirmingDelete, setConfirmingDelete] = useState(false);
 	const [busy, setBusy] = useState(false);
@@ -92,7 +94,7 @@ function MemoryOptions({
 			) : null}
 			{confirmingDelete ? (
 				<>
-					<p>{copy.deleteBody}</p>
+					<p>{deleteBody}</p>
 					<div className="memories-guest-sheet__actions">
 						<button
 							type="button"

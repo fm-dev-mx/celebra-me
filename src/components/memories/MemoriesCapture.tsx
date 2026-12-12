@@ -17,7 +17,12 @@ import {
 import { MEMORIES_DISPLAY_NAME_MAX_LENGTH } from '@/lib/memories/contract/limits';
 import { MEMORIES_ALLOWED_MIME_TYPES } from '@/lib/memories/contract/media-policy';
 import { buildMemoriesPublicPath } from '@/lib/memories/contract/private-request';
-import { formatMemoriesDateTime, memoriesCaptureCopy as copy } from '@/lib/memories/copy';
+import {
+	formatMemoriesDateTime,
+	memoriesCaptureCopy as copy,
+	memoriesDemoCaptureCopy,
+} from '@/lib/memories/copy';
+import { MemoriesCaptureCopyContext } from '@/components/memories/capture-copy';
 import { createMemoriesGuestApi } from '@/lib/memories/client/api';
 import { createMemoriesDemoClient } from '@/lib/memories/client/demo-api';
 import {
@@ -350,7 +355,7 @@ function useGuestTransport(
 }
 
 /** Guest island: name once, pick several files, follow each upload and see one's memories. */
-export default function MemoriesCapture({
+function MemoriesCaptureIsland({
 	space,
 	maxSessionVideos,
 	readVideoDurationSeconds,
@@ -400,6 +405,11 @@ export default function MemoriesCapture({
 			if (!storageInSync.current) return;
 			setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
 		};
+		// A demo album keeps nothing, challenge ticks included.
+		if (demo) {
+			setChallengeProgressKept(false);
+			return;
+		}
 		storageInSync.current = canKeepMemoriesChallengeProgress();
 		setChallengeProgressKept(storageInSync.current);
 		setChallengeDoneIds(loadMemoriesChallengeProgress(space.publicSlug, challengeIds));
@@ -417,19 +427,19 @@ export default function MemoriesCapture({
 			window.removeEventListener('pageshow', read);
 			document.removeEventListener('visibilitychange', onVisible);
 		};
-	}, [space.publicSlug, challengeIds]);
+	}, [space.publicSlug, challengeIds, demo]);
 
 	const saveChallenges = useCallback(
 		(ids: readonly string[]) => {
 			const ordered = challengeIds.filter((id) => ids.includes(id));
 			setChallengeDoneIds(ordered);
-			if (!saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
+			if (demo || !saveMemoriesChallengeProgress(space.publicSlug, ordered)) {
 				storageInSync.current = false;
 				setChallengeProgressKept(false);
 			}
 			return ordered;
 		},
-		[challengeIds, space.publicSlug],
+		[challengeIds, space.publicSlug, demo],
 	);
 
 	const toggleChallenge = (id: string) => {
@@ -751,5 +761,13 @@ export default function MemoriesCapture({
 				</>
 			) : null}
 		</div>
+	);
+}
+
+export default function MemoriesCapture(props: MemoriesCaptureProps) {
+	return (
+		<MemoriesCaptureCopyContext.Provider value={props.demo ? memoriesDemoCaptureCopy : copy}>
+			<MemoriesCaptureIsland {...props} />
+		</MemoriesCaptureCopyContext.Provider>
 	);
 }

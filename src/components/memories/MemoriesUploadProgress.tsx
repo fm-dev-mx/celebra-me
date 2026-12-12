@@ -1,3 +1,4 @@
+import { useCaptureCopy } from '@/components/memories/capture-copy';
 import { memoriesCaptureCopy as copy } from '@/lib/memories/copy';
 import { memoriesIssueCopy } from '@/lib/memories/client/media-prep';
 import { isMemoriesQueueActive, type MemoriesQueueEntry } from '@/lib/memories/client/upload-queue';
@@ -69,6 +70,7 @@ function EntryStatus({
 	canRetry: boolean;
 	onRetry: (id: string) => void;
 }) {
+	const { statusDone } = useCaptureCopy();
 	if (entry.status === 'failed' && entry.issue) {
 		return (
 			<>
@@ -96,7 +98,7 @@ function EntryStatus({
 			<p
 				className={`memories-upload-row__status${note ? ' memories-upload-row__status--error' : ' memories-upload-row__status--done'}`}
 			>
-				{note ?? copy.statusDone}
+				{note ?? statusDone}
 			</p>
 		);
 	}
