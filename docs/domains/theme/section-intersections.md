@@ -154,6 +154,13 @@ an RSVP rising over a personal pass.
 - The source section pins at the top of the viewport (`position: sticky`,
   `--intersection-stack-top`, default `0`) while the incoming section scrolls over it on an opaque
   ground: `--intersection-stack-surface`, else the section band, else `--intersection-surface`.
+- A source taller than the viewport pins by its bottom edge instead
+  (`top: min(var(--intersection-stack-top), 100svh - var(--intersection-stack-height))`), so it is
+  read to its end before it is covered. `src/lib/invitation/stack-pin.ts` writes each section
+  wrapper's measured height to `--intersection-stack-height` with one `ResizeObserver`; without the
+  script the source keeps its top pin. A pin a composition adds on its own uses the same expression.
+  An override that turns the pin off (`position: relative`) must also set `top: auto`, or the
+  negative offset shifts the section up over the one before it.
 - The incoming sheet can draw a top edge (`--intersection-stack-edge`), round its shoulders
   (`--intersection-stack-radius`) and cast `--intersection-stack-shadow` upward.
 - While it is covered, the pinned source recedes with `--intersection-stack-recede-scale`,
@@ -169,21 +176,23 @@ an RSVP rising over a personal pass.
 - It applies only when the declared source renders right before the incoming section: the render
   marks that source with `data-intersection-anchor="stack"`. When the source is absent (a pass that
   only invited guests see), both sections stay in normal flow.
-- Keep the source no taller than the smallest proof viewport, or its bottom never shows before it is
-  covered, and every section after the stack must paint an opaque ground, since the pinned source
-  stays behind them until the sections container ends.
+- Every section after the stack must paint an opaque ground, since the pinned source stays behind
+  them until the sections container ends. `tests/e2e/stack-pinned-source-visibility.spec.ts` checks
+  that each pinned section is seen down to its height minus 24 px on mobile and desktop.
 
 #### Pinned sheet with recede (reusable recipe)
 
-The stack is the repository's pinned-sheet-with-recede pattern: pure CSS
-(`animation-timeline: view()`), no script and no library, so nothing runs at first paint. Reuse it
-by declaring the intersection and setting tokens; do not copy the selectors into a profile.
+The stack is the repository's pinned-sheet-with-recede pattern: CSS (`animation-timeline: view()`)
+plus one height measurement for tall sources, no library, so nothing blocks first paint. Reuse it by
+declaring the intersection and setting tokens; do not copy the selectors into a profile.
 
 - Declare `composition.intersections.<incoming> = { family: 'stack', source: '<source>' }` and set
   only the `--intersection-stack-*` tokens on the invitation profile. Start from
   `recede-scale: 0.94`, `recede-dim: 0.7` and a fade no lower than `40%`; stronger values read as a
   disappearing page rather than a sheet laid on a pile.
-- Source height: no taller than the smallest proof viewport (`100svh`; use `svh`, never `vh`).
+- Source height: a source taller than the smallest proof viewport (`100svh`; use `svh`, never `vh`)
+  pins by its bottom edge, so its top scrolls away before the incoming sheet arrives; prefer a
+  source that fits when the top carries the heading.
 - Opaque ground: the incoming sheet and every section after the stack paint an opaque ground.
 - Reduced motion: the fade stays, the scale and dim drop, and no motion is required to read either
   section. Browsers without `animation-timeline: view()` keep both sections in normal flow.
