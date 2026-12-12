@@ -67,6 +67,12 @@ export function buildMemoriesPageCopy(input: { eventTitle: string }) {
 	} as const;
 }
 
+/** Shown on a demo invitation's album, where no file leaves the visitor's phone. */
+export const memoriesDemoNotice = {
+	title: 'Álbum de demostración',
+	body: 'Puede probar con sus propias fotos: no se envían ni se guardan, y se borran al cerrar esta página.',
+} as const;
+
 /**
  * Default copy for the invitation `memories` section. Neutral ("anfitriones") so any
  * event type can enable it; invitation content may override each field. No dates:

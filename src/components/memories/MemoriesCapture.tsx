@@ -19,6 +19,7 @@ import { MEMORIES_ALLOWED_MIME_TYPES } from '@/lib/memories/contract/media-polic
 import { buildMemoriesPublicPath } from '@/lib/memories/contract/private-request';
 import { formatMemoriesDateTime, memoriesCaptureCopy as copy } from '@/lib/memories/copy';
 import { createMemoriesGuestApi } from '@/lib/memories/client/api';
+import { createMemoriesDemoClient } from '@/lib/memories/client/demo-api';
 import {
 	classifyTransportIssue,
 	mapRequestIssue,
@@ -71,6 +72,8 @@ type MemoriesCaptureProps = {
 	eventFull?: boolean;
 	/** The event's photo challenges; progress stays on the guest's phone. */
 	challenges?: readonly MemoriesChallenge[];
+	/** A demo invitation's album: everything stays in this page, nothing is sent or saved. */
+	demo?: boolean;
 };
 
 const NO_CHALLENGES: readonly MemoriesChallenge[] = [];
@@ -332,6 +335,20 @@ function retryAll(
 	};
 }
 
+/** The real event API, or the in-page one of a demo invitation's album. */
+function useGuestTransport(
+	publicSlug: string,
+	demo: boolean | undefined,
+	putFile: MemoriesCaptureProps['putFile'],
+) {
+	const transport = useMemo(() => {
+		if (!demo) return { api: createMemoriesGuestApi(publicSlug), demoPutFile: undefined };
+		const client = createMemoriesDemoClient();
+		return { api: client.api, demoPutFile: client.putFile };
+	}, [demo, publicSlug]);
+	return { api: transport.api, putFile: transport.demoPutFile ?? putFile };
+}
+
 /** Guest island: name once, pick several files, follow each upload and see one's memories. */
 export default function MemoriesCapture({
 	space,
@@ -341,9 +358,11 @@ export default function MemoriesCapture({
 	putFile,
 	eventFull: initialEventFull = false,
 	challenges = NO_CHALLENGES,
+	demo,
 }: MemoriesCaptureProps) {
 	const inputId = useId();
-	const api = useMemo(() => createMemoriesGuestApi(space.publicSlug), [space.publicSlug]);
+	const transport = useGuestTransport(space.publicSlug, demo, putFile);
+	const { api } = transport;
 	const uploadsOpen = space.windowState === 'open';
 	const [sessionIssue, setSessionIssue] = useState<MemoriesCaptureIssue | null>(null);
 	const [profile, setProfile] = useState<MemoriesGuestProfile | null>(null);
@@ -355,7 +374,7 @@ export default function MemoriesCapture({
 	const restoredSession = useRef(false);
 	const { queue, snapshot } = useUploadQueue({
 		api,
-		putFile,
+		putFile: transport.putFile,
 		optimizeImage,
 		readVideoDurationSeconds,
 	});
@@ -658,7 +677,7 @@ export default function MemoriesCapture({
 			thumbnailUrl={(item) => api.itemThumbnailUrl(item.id)}
 			onSaveCaption={saveCaption}
 			onDelete={deleteItem}
-			onRotateRecoveryCode={rotateRecoveryCode}
+			onRotateRecoveryCode={demo ? undefined : rotateRecoveryCode}
 			issuedCode={recoveryCode}
 		/>
 	);

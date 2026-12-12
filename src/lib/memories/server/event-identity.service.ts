@@ -12,6 +12,7 @@ import {
 	type ThemePreset,
 } from '@/lib/theme/theme-contract';
 import { resolveInvitationContent } from '@/lib/invitation/content-resolver';
+import type { InvitationViewModel } from '@/lib/adapters/types';
 import { resolveInvitationSchedule } from '@/lib/intake/invitation-validity';
 import { findEventByIdService } from '@/lib/rsvp/repositories/event.repository';
 import type { MemoriesSpaceRecord } from '@/lib/memories/contract/catalog';
@@ -48,7 +49,34 @@ function isThemePreset(value: unknown): value is ThemePreset {
 	return typeof value === 'string' && (THEME_PRESETS as readonly string[]).includes(value);
 }
 
-function fallbackMemoriesEventIdentity(
+/** The identity a renderable invitation gives its memory page. */
+export function buildMemoriesEventIdentity(
+	{ viewModel, rawContent }: { viewModel: InvitationViewModel; rawContent: object },
+	fallback: MemoriesEventIdentity,
+	eventType: EventType | null,
+	now: Date,
+): MemoriesEventIdentity {
+	const image = viewModel.hero.backgroundImage;
+	const coverImage = typeof image?.src === 'string' ? image.src : (image?.src?.src ?? null);
+	const preset = viewModel.theme.preset;
+	const name = viewModel.hero.name.trim();
+	const secondaryName = viewModel.hero.secondaryName?.trim();
+	const honoree = name ? (secondaryName ? `${name} & ${secondaryName}` : name) : null;
+	return {
+		// The invitation hero renders the second name as «& Martín».
+		names: honoree ?? fallback.names,
+		eventDate: resolveInvitationSchedule('client', rawContent, now).eventDate ?? null,
+		preset: isThemePreset(preset) ? preset : DEFAULT_PRESET,
+		coverImage,
+		coverFocalPoint: coverImage
+			? readFocalPoint(viewModel.hero.focalPointMobile, viewModel.hero.focalPoint)
+			: null,
+		eventType,
+		honoree,
+	};
+}
+
+export function fallbackMemoriesEventIdentity(
 	space: Pick<MemoriesSpaceRecord, 'eventTitle'>,
 ): MemoriesEventIdentity {
 	return {
@@ -73,25 +101,7 @@ export async function resolveMemoriesEventIdentity(
 		const eventType = isEventType(event.eventType) ? event.eventType : null;
 		const resolution = await resolveInvitationContent(event.slug, event.eventType);
 		if (!resolution || resolution.source !== 'published') return { ...fallback, eventType };
-		const { viewModel, rawContent } = resolution;
-		const image = viewModel.hero.backgroundImage;
-		const coverImage = typeof image?.src === 'string' ? image.src : (image?.src?.src ?? null);
-		const preset = viewModel.theme.preset;
-		const name = viewModel.hero.name.trim();
-		const secondaryName = viewModel.hero.secondaryName?.trim();
-		const honoree = name ? (secondaryName ? `${name} & ${secondaryName}` : name) : null;
-		return {
-			// The invitation hero renders the second name as «& Martín».
-			names: honoree ?? fallback.names,
-			eventDate: resolveInvitationSchedule('client', rawContent, now).eventDate ?? null,
-			preset: isThemePreset(preset) ? preset : DEFAULT_PRESET,
-			coverImage,
-			coverFocalPoint: coverImage
-				? readFocalPoint(viewModel.hero.focalPointMobile, viewModel.hero.focalPoint)
-				: null,
-			eventType,
-			honoree,
-		};
+		return buildMemoriesEventIdentity(resolution, fallback, eventType, now);
 	} catch (error) {
 		console.error(
 			'[memories] Event identity unavailable; using the space title.',

@@ -24,7 +24,8 @@ type Props = {
 	onSaveCaption: (item: Item, caption: string) => Promise<boolean>;
 	onDelete: (item: Item) => Promise<boolean>;
 	/** Resolves the new code, or null when it could not be issued. */
-	onRotateRecoveryCode: () => Promise<string | null>;
+	/** Absent where there is nothing to recover (demo albums): no recovery block. */
+	onRotateRecoveryCode?: () => Promise<string | null>;
 	/** A code issued with this session and not yet dismissed: shown here instead of a new one. */
 	issuedCode?: string | null;
 };
@@ -233,35 +234,37 @@ export default function MemoriesGuestMemories({
 					})}
 				</ul>
 			)}
-			<div className="memories-guest-memories__code">
-				{recoveryCode ? (
-					<MemoriesRecoveryCodeCard recoveryCode={recoveryCode} />
-				) : (
-					<div className="memories-guest-memories__code-row">
-						<p>{copy.showRecoveryCodeHint}</p>
-						<button
-							type="button"
-							className="status-page__btn status-page__btn--outline"
-							disabled={codeState === 'busy'}
-							onClick={() => {
-								if (!window.confirm(copy.showRecoveryCodeConfirm)) return;
-								setCodeState('busy');
-								void onRotateRecoveryCode().then((code) => {
-									setRecoveryCode(code);
-									setCodeState(code ? 'idle' : 'failed');
-								});
-							}}
-						>
-							{copy.showRecoveryCode}
-						</button>
-					</div>
-				)}
-				{codeState === 'failed' ? (
-					<p className="status-page__status status-page__status--error" role="alert">
-						{copy.showRecoveryCodeFailed}
-					</p>
-				) : null}
-			</div>
+			{onRotateRecoveryCode ? (
+				<div className="memories-guest-memories__code">
+					{recoveryCode ? (
+						<MemoriesRecoveryCodeCard recoveryCode={recoveryCode} />
+					) : (
+						<div className="memories-guest-memories__code-row">
+							<p>{copy.showRecoveryCodeHint}</p>
+							<button
+								type="button"
+								className="status-page__btn status-page__btn--outline"
+								disabled={codeState === 'busy'}
+								onClick={() => {
+									if (!window.confirm(copy.showRecoveryCodeConfirm)) return;
+									setCodeState('busy');
+									void onRotateRecoveryCode().then((code) => {
+										setRecoveryCode(code);
+										setCodeState(code ? 'idle' : 'failed');
+									});
+								}}
+							>
+								{copy.showRecoveryCode}
+							</button>
+						</div>
+					)}
+					{codeState === 'failed' ? (
+						<p className="status-page__status status-page__status--error" role="alert">
+							{copy.showRecoveryCodeFailed}
+						</p>
+					) : null}
+				</div>
+			) : null}
 			{open ? (
 				<MemoryOptions
 					item={open}
