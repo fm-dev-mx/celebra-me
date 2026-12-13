@@ -365,6 +365,14 @@ All 5 viewports combined (for comprehensive QA).
 Mobile-small is accepted as a CLI alias for `mobile-narrow`; reports use the canonical
 `mobile-narrow` name.
 
+### Device check
+
+`pnpm screenshot:device-check <url|/route> [--out=<dir>]` is a separate read-only matrix of visible
+phone, tablet and desktop sizes (Chromium and WebKit) with a contact sheet and layout warnings. Its
+sizes and limits (WebKit fonts on Windows) live in
+[`docs/core/validation-procedures.md`](../../docs/core/validation-procedures.md) §5.3, "Device
+check".
+
 ## Reveal Detection Priority
 
 1. **Query params (authoritative for invitation steps)**:
