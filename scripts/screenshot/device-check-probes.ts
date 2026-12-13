@@ -9,7 +9,18 @@ export interface SafeAreaInsets {
 	bottom: number;
 }
 
-export type DeviceWarningKind = 'overflow' | 'off-screen' | 'covered' | 'notch';
+export type DeviceWarningKind =
+	'overflow' | 'off-screen' | 'covered' | 'notch' | 'small-text' | 'small-target';
+
+/** Warning kinds about readability and tap size, listed apart from layout faults. */
+export const SIZE_WARNING_KINDS: readonly DeviceWarningKind[] = ['small-text', 'small-target'];
+
+/** Smallest comfortable text on a phone, in CSS px. */
+export const MIN_TEXT_PX = 12;
+/** Tap size of the touch-target mixin in src/styles/global/_a11y.scss, in CSS px. */
+export const MIN_TARGET_PX = 44;
+/** Size findings listed per kind and state before the rest is summed up. */
+const SIZE_LIST_LIMIT = 8;
 
 export interface DeviceWarning {
 	kind: DeviceWarningKind;
@@ -165,4 +176,74 @@ export async function probeLayout(page: Page, insets?: SafeAreaInsets): Promise<
 
 		return found;
 	}, insets);
+}
+
+/**
+ * Read-only size checks: visible text under 12 px and, on touch screens, controls
+ * under 44×44 px. Links inside running text are exempt from the tap size (WCAG 2.5.8).
+ */
+export async function probeSizes(page: Page, touch: boolean): Promise<DeviceWarning[]> {
+	const limit = { text: MIN_TEXT_PX, target: MIN_TARGET_PX, list: SIZE_LIST_LIMIT, touch };
+	return page.evaluate((limit) => {
+		const found: DeviceWarning[] = [];
+
+		const describe = (el: Element): string => {
+			const text = (el.getAttribute('aria-label') || (el as HTMLElement).innerText || '')
+				.replace(/\s+/g, ' ')
+				.trim()
+				.slice(0, 40);
+			const id = el.id ? `#${el.id}` : '';
+			const firstClass = el.classList.item(0) ? `.${el.classList.item(0)}` : '';
+			return `${el.tagName.toLowerCase()}${id || firstClass}${text ? ` «${text}»` : ''}`;
+		};
+
+		const isShown = (el: Element): boolean => {
+			if (el.closest('[aria-hidden="true"], [inert], [hidden]')) return false;
+			if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+				return false;
+			const box = el.getBoundingClientRect();
+			return box.width > 2 && box.height > 2 && box.right > -500;
+		};
+
+		const hasOwnText = (el: Element): boolean =>
+			Array.from(el.childNodes).some(
+				(child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
+			);
+
+		const pushCapped = (kind: DeviceWarningKind, messages: string[], rest: string) => {
+			const unique = [...new Set(messages)];
+			unique.slice(0, limit.list).forEach((message) => found.push({ kind, message }));
+			if (unique.length > limit.list) {
+				found.push({ kind, message: `Y ${unique.length - limit.list} ${rest} más.` });
+			}
+		};
+
+		const smallText = Array.from(document.body.querySelectorAll('*'))
+			.filter((el) => hasOwnText(el) && isShown(el))
+			.map((el) => ({ el, size: parseFloat(getComputedStyle(el).fontSize) }))
+			.filter(({ size }) => size < limit.text)
+			.map(({ el, size }) => `Letra de ${Math.round(size * 10) / 10}px: ${describe(el)}.`);
+		pushCapped('small-text', smallText, 'textos chicos');
+
+		if (!limit.touch) return found;
+		const isInlineTextLink = (el: HTMLElement): boolean =>
+			el.tagName === 'A' &&
+			getComputedStyle(el).display === 'inline' &&
+			Boolean(el.parentElement && hasOwnText(el.parentElement));
+		const smallTargets = Array.from(
+			document.querySelectorAll<HTMLElement>(
+				'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], summary',
+			),
+		)
+			.filter((el) => isShown(el) && !isInlineTextLink(el))
+			// A small checkbox is big enough when its whole label takes the tap.
+			.map((el) => ({ el, box: (el.closest('label') ?? el).getBoundingClientRect() }))
+			.filter(({ box }) => box.width < limit.target - 0.5 || box.height < limit.target - 0.5)
+			.map(
+				({ el, box }) =>
+					`Botón de ${Math.round(box.width)}×${Math.round(box.height)}px: ${describe(el)}.`,
+			);
+		pushCapped('small-target', smallTargets, 'controles chicos');
+		return found;
+	}, limit);
 }
