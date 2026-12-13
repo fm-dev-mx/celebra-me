@@ -12,7 +12,16 @@ import { chromium, devices, webkit, type Browser, type Page } from '@playwright/
 import { buildScreenshotUrl, navigateTo } from './navigation.js';
 import { scrollForLazyLoad } from './page-preparation.js';
 import { ensureInvitationOpenForCapture } from './reveal.js';
-import { probeLayout, type DeviceWarning, type SafeAreaInsets } from './device-check-probes.js';
+import {
+	MIN_TARGET_PX,
+	MIN_TEXT_PX,
+	SIZE_WARNING_KINDS,
+	probeLayout,
+	probeSizes,
+	type DeviceWarning,
+	type DeviceWarningKind,
+	type SafeAreaInsets,
+} from './device-check-probes.js';
 import { createPageSlug, ensureDir, redactScreenshotUrl, resolveUrl } from './utils.js';
 
 type Engine = 'chromium' | 'webkit';
@@ -222,6 +231,9 @@ async function captureDevice(
 				);
 				// The reveal swaps layout; scroll again so late sections load before the long shot.
 				await scrollForLazyLoad(page, { force: true });
+				// Measured once, after late sections have revealed; the closed cover only hides
+				// the page. Mouse screens have no finger-sized taps to check.
+				result.warnings.push(...(await probeSizes(page, profile.width < 1024)));
 				await shoot(
 					isInvitationOpen ? 'Invitación completa' : 'Página completa',
 					'completa',
@@ -269,6 +281,19 @@ function escapeHtml(value: string): string {
 	return value.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
+type WarningGroup = 'layout' | 'notch' | 'size';
+
+function groupOf(kind: DeviceWarningKind): WarningGroup {
+	if (kind === 'notch') return 'notch';
+	return SIZE_WARNING_KINDS.includes(kind) ? 'size' : 'layout';
+}
+
+function countGroup(warnings: DeviceWarning[], group: WarningGroup): number {
+	return new Set(
+		warnings.filter((warning) => groupOf(warning.kind) === group).map((w) => w.message),
+	).size;
+}
+
 function renderSheet(url: string, results: DeviceResult[]): string {
 	const cover = results.some((result) => result.viewportFitCover);
 	const notchNote = cover
@@ -277,18 +302,19 @@ function renderSheet(url: string, results: DeviceResult[]): string {
 	const columns = results
 		.map((result) => {
 			const { profile } = result;
-			const messages = (notch: boolean) => [
+			const messages = (group: WarningGroup) => [
 				...new Set(
 					result.warnings
-						.filter((warning) => (warning.kind === 'notch') === notch)
+						.filter((warning) => groupOf(warning.kind) === group)
 						.map((warning) => warning.message),
 				),
 			];
 			const warnings = [
 				...(result.error ? [`No se pudo capturar: ${result.error}`] : []),
-				...messages(false),
+				...messages('layout'),
 			];
-			const notch = messages(true);
+			const notch = messages('notch');
+			const size = messages('size');
 			return `<section style="width:${profile.width > 600 ? 480 : 300}px">
 <h2>${profile.width}×${profile.height} · ${profile.engine === 'webkit' ? 'WebKit' : 'Chromium'}</h2>
 <p>${escapeHtml(profile.name)}</p>
@@ -302,6 +328,11 @@ ${
 		? `<p class="notch">Muesca (Chromium forzado${cover ? '' : ', informativo'}):</p><ul class="notch">${notch.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>`
 		: ''
 }
+${
+	size.length
+		? `<p class="size">Tamaño (letra menor a ${MIN_TEXT_PX}px; en pantallas táctiles, control menor a ${MIN_TARGET_PX}×${MIN_TARGET_PX}px):</p><ul class="size">${size.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>`
+		: ''
+}
 ${result.shots.map((shot) => `<figure><figcaption>${escapeHtml(shot.title)}</figcaption><a href="${shot.file}"><img src="${shot.file}"></a></figure>`).join('')}
 </section>`;
 		})
@@ -309,7 +340,7 @@ ${result.shots.map((shot) => `<figure><figcaption>${escapeHtml(shot.title)}</fig
 	return `<!doctype html><html lang="es"><meta charset="utf-8"><title>Revisión de dispositivos</title>
 <style>body{margin:0;padding:24px;font:14px/1.4 system-ui,sans-serif;background:#eee;color:#111;width:max-content}
 header{max-width:1100px}main{display:flex;gap:16px;align-items:flex-start}section{background:#fff;padding:12px;overflow-wrap:anywhere}
-h2{font-size:16px;margin:0}ul{padding-left:18px;color:#8a2500}.notch{color:#555}.ok{color:#146c2e}figure{margin:12px 0 0}img{width:100%;border:1px solid #bbb}</style>
+h2{font-size:16px;margin:0}ul{padding-left:18px;color:#8a2500}.notch{color:#555}.size{color:#6b5200}.ok{color:#146c2e}figure{margin:12px 0 0}img{width:100%;border:1px solid #bbb}</style>
 <header><h1>Revisión de dispositivos</h1><p>${escapeHtml(url)}</p><p><strong>${FONT_NOTE}</strong></p><p>${notchNote} Muesca forzada: ${NOTCH.top}px arriba y ${NOTCH.bottom}px abajo, en Chromium.</p></header>
 <main>${columns}</main></html>`;
 }
@@ -362,7 +393,7 @@ async function main(): Promise<void> {
 
 	for (const { profile, warnings, error } of results) {
 		console.log(
-			`${profile.width}x${profile.height}: ${error ? `ERROR ${error}` : `${new Set(warnings.filter((w) => w.kind !== 'notch').map((w) => w.message)).size} warnings, ${new Set(warnings.filter((w) => w.kind === 'notch').map((w) => w.message)).size} notch notes`}`,
+			`${profile.width}x${profile.height}: ${error ? `ERROR ${error}` : `${countGroup(warnings, 'layout')} warnings, ${countGroup(warnings, 'notch')} notch notes, ${countGroup(warnings, 'size')} size notes`}`,
 		);
 	}
 	console.log(`Sheet: ${path.relative(process.cwd(), path.join(outputDir, 'hoja.png'))}`);

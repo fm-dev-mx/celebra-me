@@ -12,12 +12,12 @@ export default defineDemoInvitation({
 		visibility: 'featured',
 		reviewStatus: 'approved',
 		sortOrder: 10,
-		styleName: 'Luxury Hacienda',
+		styleName: 'Hacienda',
 		ctaMessage:
-			'Hola, revisé la demo de cumpleaños Luxury Hacienda y quisiera cotizar una invitación basada en este estilo.',
+			'Hola, revisé la demo de cumpleaños Hacienda y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Vista principal del demo de cumpleaños estilo Luxury Hacienda',
+			alt: 'Vista principal del demo de cumpleaños estilo Hacienda',
 		},
 	},
 });

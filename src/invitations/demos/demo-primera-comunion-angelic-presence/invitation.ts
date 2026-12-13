@@ -11,12 +11,12 @@ export default defineDemoInvitation({
 		visibility: 'featured',
 		reviewStatus: 'approved',
 		sortOrder: 10,
-		styleName: 'Eucharistic Grace',
+		styleName: 'Angelical ilustrada',
 		ctaMessage:
-			'Hola, revisé la demo de primera comunión Eucharistic Grace y quisiera cotizar una invitación basada en este estilo.',
+			'Hola, revisé la demo de primera comunión Angelical ilustrada y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Vista principal de la demo de primera comunión estilo Eucharistic Grace',
+			alt: 'Vista principal de la demo de primera comunión estilo Angelical ilustrada',
 		},
 	},
 });

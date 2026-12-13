@@ -146,6 +146,16 @@ describe('showroom interaction model', () => {
 		});
 	});
 
+	it('uses natural Spanish style names instead of English preset names', () => {
+		const englishPresetNames =
+			/\b(Enchanted Rose|Luxury Hacienda|Angelic Presence|Eucharistic Grace|Celestial Blue)\b/i;
+		DEMO_SHOWROOM_ITEMS.forEach((item) => {
+			expect(item.styleName).not.toMatch(englishPresetNames);
+			expect(item.title).not.toMatch(englishPresetNames);
+			expect(item.ctaMessage).not.toMatch(englishPresetNames);
+		});
+	});
+
 	it('multi-demo customization copy is accurate', () => {
 		expect(xvItems.length).toBeGreaterThan(1);
 	});
