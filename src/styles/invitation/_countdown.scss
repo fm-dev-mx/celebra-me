@@ -30,6 +30,10 @@
 //                                                         `[data-unit]` to lead with the days)
 //   --countdown-type-label-{font,size,weight,tracking,ink,opacity}
 //   --countdown-type-segment-direction / -segment-gap     `row` sets value and label on one line
+//   --countdown-grid-template-columns-{mobile,tablet}     Explicit grid track template
+//   --countdown-timer-justify-{mobile,tablet}             Horizontal track alignment
+//   --countdown-timer-gap-{mobile,desktop}                Gap between timer segments
+//   --countdown-segment-padding-narrow                    Optional segment padding below 390px
 //   --countdown-days-span                                 `1 / -1` gives the days their own row
 .countdown-title {
 	font-family: var(--font-display);
@@ -89,12 +93,20 @@
 
 .countdown__timer {
 	display: grid;
-	grid-template-columns: repeat(var(--countdown-grid-columns-mobile, 4), minmax(0, 1fr));
-	gap: 0.5rem;
+	grid-template-columns: var(
+		--countdown-grid-template-columns-mobile,
+		repeat(var(--countdown-grid-columns-mobile, 4), minmax(0, 1fr))
+	);
+	justify-content: var(--countdown-timer-justify-mobile, normal);
+	gap: var(--countdown-timer-gap-mobile, 0.5rem);
 
 	@include mixins.respond-to(sm) {
-		grid-template-columns: repeat(var(--countdown-grid-columns-tablet, 4), minmax(0, 1fr));
-		gap: 0.75rem;
+		grid-template-columns: var(
+			--countdown-grid-template-columns-tablet,
+			repeat(var(--countdown-grid-columns-tablet, 4), minmax(0, 1fr))
+		);
+		justify-content: var(--countdown-timer-justify-tablet, normal);
+		gap: var(--countdown-timer-gap-desktop, 0.75rem);
 	}
 }
 
@@ -116,6 +128,13 @@
 		border-color var(--motion-interaction-duration, 0.2s) var(--countdown-feedback-ease, ease),
 		box-shadow var(--motion-interaction-duration, 0.2s) var(--countdown-feedback-ease, ease);
 
+	@media (width < 390px) {
+		padding: var(
+			--countdown-segment-padding-narrow,
+			var(--countdown-segment-padding-mobile, 1.8rem 0.35rem)
+		);
+	}
+
 	@include mixins.respond-to(sm) {
 		padding: var(--countdown-segment-padding-desktop, 2rem 1.25rem);
 		border-radius: 8px;
@@ -133,6 +152,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	flex-shrink: 0;
 	overflow: hidden;
 	margin-bottom: 0;
 	min-height: 1.1em;
@@ -171,6 +191,11 @@
 	letter-spacing: var(--countdown-type-label-tracking, 0.12em);
 	color: var(--countdown-type-label-ink, var(--color-text-primary));
 	opacity: var(--countdown-type-label-opacity, 55%);
+
+	@media (width < 390px) {
+		font-size: var(--countdown-type-label-size, 0.58rem);
+		letter-spacing: var(--countdown-type-label-tracking, 0.08em);
+	}
 
 	@include mixins.respond-to(sm) {
 		font-size: var(--countdown-type-label-size, 0.7rem);

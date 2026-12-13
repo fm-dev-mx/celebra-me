@@ -62,6 +62,13 @@
 			box-shadow var(--duration-standard) var(--ease-standard),
 			background-color var(--duration-standard) var(--ease-standard);
 
+		@media (width < 390px) {
+			padding: var(
+				--countdown-segment-inset-narrow,
+				var(--countdown-segment-inset, 2.5rem 0.45rem)
+			);
+		}
+
 		&:hover {
 			transform: translateY(-5px);
 			border-color: var(--color-action-accent);
@@ -85,6 +92,14 @@
 		color: var(--countdown-label-color, var(--color-text-primary));
 		opacity: var(--countdown-label-opacity, 60%);
 		margin-top: 0.5rem;
+
+		@media (width < 390px) {
+			font-size: var(--countdown-label-size-narrow, var(--countdown-label-size, 0.625rem));
+			letter-spacing: var(
+				--countdown-label-spacing-narrow,
+				var(--countdown-label-spacing, 0.08em)
+			);
+		}
 	}
 
 	.countdown-invitation-text {
