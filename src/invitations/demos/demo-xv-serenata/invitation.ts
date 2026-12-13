@@ -8,7 +8,7 @@ export default defineDemoInvitation({
 		title: 'Serenata',
 		styleName: 'Serenata',
 		description:
-			'Un sobre nocturno que se abre a un olivar, en tonos salvia y champaña, con una canción dedicada.',
+			'Un sobre nocturno que se abre a un olivar, en tonos salvia y champaña, con música de fondo.',
 		styleTags: ['Jardín', 'Elegante'],
 		visibility: 'featured',
 		reviewStatus: 'approved',
