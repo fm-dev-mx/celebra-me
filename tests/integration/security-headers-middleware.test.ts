@@ -326,7 +326,7 @@ describe('CSP for Local Supabase', () => {
 	});
 
 	it('allows the local origin only for Supabase resource directives', () => {
-		const policy = buildCspValue("'none'", LOCAL_ORIGIN);
+		const policy = buildCspValue("'none'", { localSupabaseOrigin: LOCAL_ORIGIN });
 
 		for (const name of ['img-src', 'connect-src', 'media-src']) {
 			expect(directive(policy, name)?.endsWith(` ${LOCAL_ORIGIN}`)).toBe(true);
@@ -346,8 +346,53 @@ describe('CSP for Local Supabase', () => {
 		for (const [pathname, frameAncestors] of routes) {
 			const headers = new Map(resolveSecurityHeaders(pathname, options));
 			expect(headers.get('Content-Security-Policy')).toBe(
-				buildCspValue(frameAncestors, LOCAL_ORIGIN),
+				buildCspValue(frameAncestors, options),
 			);
 		}
+	});
+});
+
+describe('CSP for the memories upload origin', () => {
+	const UPLOAD_ORIGIN = 'https://celebra-memories-sign.example-account.workers.dev';
+
+	function directive(policy: string, name: string): string | undefined {
+		return policy.split('; ').find((entry) => entry.split(' ')[0] === name);
+	}
+
+	it('allows the configured Sign Worker origin only in connect-src', () => {
+		const policy = buildCspValue("'none'", { memoriesUploadOrigin: UPLOAD_ORIGIN });
+
+		expect(directive(policy, 'connect-src')?.endsWith(` ${UPLOAD_ORIGIN}`)).toBe(true);
+		for (const name of ['img-src', 'media-src', 'script-src', 'default-src']) {
+			expect(directive(policy, name)).toBe(directive(CSP_VALUE, name));
+		}
+	});
+
+	it('hardcodes no memories Worker host in the base policy', () => {
+		expect(CSP_VALUE).not.toContain('celebra-memories-sign');
+	});
+
+	it('serves the upload origin on public invitations, the album and previews', () => {
+		const options = { memoriesUploadOrigin: UPLOAD_ORIGIN };
+		for (const pathname of [
+			'/',
+			'/r/recuerdos-fixture',
+			'/dashboard/invitaciones/abc/preview',
+		]) {
+			const policy = new Map(resolveSecurityHeaders(pathname, options)).get(
+				'Content-Security-Policy',
+			);
+			expect(directive(policy ?? '', 'connect-src')).toContain(UPLOAD_ORIGIN);
+		}
+	});
+
+	it('combines the upload origin with Local Supabase', () => {
+		const policy = buildCspValue("'none'", {
+			localSupabaseOrigin: 'http://127.0.0.1:54321',
+			memoriesUploadOrigin: UPLOAD_ORIGIN,
+		});
+		expect(
+			directive(policy, 'connect-src')?.endsWith(` http://127.0.0.1:54321 ${UPLOAD_ORIGIN}`),
+		).toBe(true);
 	});
 });
