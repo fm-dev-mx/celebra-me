@@ -59,7 +59,7 @@
 	max-width: 1400px;
 	margin: 0 auto;
 	padding: var(--spacing-lg) clamp(var(--spacing-md), 4vw, var(--spacing-xl));
-	min-height: calc(100vh - 64px);
+	min-height: calc(100svh - 64px);
 	color: var(--color-text-primary);
 	font-family: var(--font-ui);
 	box-sizing: border-box;

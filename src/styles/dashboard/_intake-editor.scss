@@ -1585,6 +1585,7 @@
 	top: -100vh;
 	left: 0;
 	width: 1px;
+	// stylelint-disable-next-line declaration-property-unit-disallowed-list -- overscan line, not a screen height
 	height: 200vh;
 }
 
