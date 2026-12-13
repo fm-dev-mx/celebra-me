@@ -10,6 +10,21 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-12
+
+Adds the Añil wedding demo and makes the upload button of the demo invitations open a demo album
+instead of a 404. No database migrations.
+
+### Added
+
+- Demos: a new wedding demo, Añil, at `/anil`, with its own monogram in the silver-thread reveal
+  (#1358).
+
+### Fixed
+
+- Memories: «Subir fotos y videos» in a demo invitation opens a demo album at `/r/demo-*`. Files
+  stay in the browser and nothing is stored (#1363).
+
 ## [0.89.1] - 2026-12-11
 
 Fixes stacked sections in invitations so tall pinned sources stay fully visible and later sections
