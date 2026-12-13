@@ -1,29 +1,31 @@
 {
-    "referenceSha": "b3dc57ba705fcc813d2f15f0856b8397f319d619",
-    "acceptedAt": "2026-12-13T02:44:21.138Z",
+    "referenceSha": "f1b211a87548e589d747f331fd6f3850504241a5",
+    "acceptedAt": "2026-12-13T16:38:26.771Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "c8d3a97c7354a1b669d443c58d7537c90d97410de92b555c44fd6660c123bb91",
-    "acceptedManifestSha256": "64ffb3af9cd2a7850e433c64f7918d14021895b6f9dac60f67e5c2301d9303b0",
+    "candidateManifestSha256": "4273223ae3378f14376f76263e94d7b79ba36931caa59822780dcd251f576aec",
+    "acceptedManifestSha256": "1afd267283d36aac73fc3b423dd9cb09de75b314c3b94d2b3a0786da81a3d0e4",
     "reviewedPaths": [
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png"
+        "pages/demo-boda-demo-brisa-mobile.png",
+        "pages/invitation-boda-olivia-y-antonio-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
             "status": "changed",
-            "sha256": "ee45d29b08d0257d221096bf073d365ccb83869bdc201ab3df8f70464c823d4c",
-            "previousSha256": "7e1025682fc322c8cbb3e716a16d6e5cbb43e7fc53dfeb2ab8e976691aa48b23",
-            "differentPixels": 20728,
-            "pixelRatio": 0.003966618251266359
+            "sha256": "aef16ae6dfc77a4d0d0ca26a5eabefb3d7beef83c85da75344c0498f5c674921",
+            "previousSha256": "37bf2e415252059f7d15b7b6f69f2555f1a4fada4e9585c2198108709d74ed0f",
+            "differentPixels": 140963,
+            "pixelRatio": 0.023616046373315238,
+            "heightDelta": 3
         },
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+            "file": "pages/invitation-boda-olivia-y-antonio-mobile.png",
             "status": "changed",
-            "sha256": "deed3b7a9d1bc73af07f2f387de7a8b90b024f2d8929aeca9941ac8d1bd461ec",
-            "previousSha256": "3958c9da56cfde2bf613bbd89e73ebd0eb0518b5aa73ffd40835464d02bcefd8",
-            "differentPixels": 25197,
-            "pixelRatio": 0.0012551407120483945
+            "sha256": "c58507539eb2bd48374797a94d999d8fa9b65ad7aee37734072c018c7b28951f",
+            "previousSha256": "6b3245ca079a64b6e771c8d3e17845e97beddcca72c7e68de882128bc479c789",
+            "differentPixels": 108295,
+            "pixelRatio": 0.019538382154481226,
+            "heightDelta": 3
         }
     ],
     "renderNoise": 144,
