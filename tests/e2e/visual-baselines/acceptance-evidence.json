@@ -1,40 +1,31 @@
 {
-    "referenceSha": "5b420da8d2b221cad2fd3491a7c70d27cbbc3cba",
-    "acceptedAt": "2026-12-13T16:39:55.293Z",
+    "referenceSha": "392d0956f014e5656c207c58099922a4bcf377cd",
+    "acceptedAt": "2026-12-13T22:05:00.467Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "0869f8e536b6bdcd1405ebe8771155b264fa69ba89563311c4c3f48e6713a9f8",
-    "acceptedManifestSha256": "9f54d1861038573069d7445dca3c4982ca9cd098de31ab1b5f9da03b803707a1",
+    "candidateManifestSha256": "1d9a190b1ed1d44c2e18c03bc07b01bb7cc81430e056ce08bf623b81e8446732",
+    "acceptedManifestSha256": "1a6902bd1863dd68466c45dc185a012751b249b8e2a72e8e1c01bb506b3bc354",
     "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-        "pages/demo-xv-demo-xv-joyero-mobile.png"
+        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
+        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
             "status": "changed",
-            "sha256": "da15d96ba5d38a1b220be392416c74c6487eb22f039e53dffa0a18120571607c",
-            "previousSha256": "45b93bafbaaf02eb3079a39fca1e676e59bc7014db3dd939094d7b4dd436d2c7",
-            "differentPixels": 965707,
-            "pixelRatio": 0.04373768089161358,
-            "heightDelta": 364
+            "sha256": "2115b321b4083cb07566a2d71f0737d064f5c5f698a5dfbe6e113d215f8f3179",
+            "previousSha256": "7d71a4fe895bf8fe783542f98f95665700bbec38104ca159692d72d9f8ad5f7f",
+            "differentPixels": 642677,
+            "pixelRatio": 0.13980569641043045,
+            "heightDelta": 486
         },
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
             "status": "changed",
-            "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
-            "previousSha256": "5d5711aa27c578bebb23610f2e493317b4a0ece120d1bf17e6127158f748a7ba",
-            "differentPixels": 372569,
-            "pixelRatio": 0.07340595729254097,
-            "heightDelta": 316
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "status": "changed",
-            "sha256": "b61baa4d2e5819394670418b98e96486ff4096bc0d03329a76af08f5ac7db58f",
-            "previousSha256": "6deb5e14cebb5962529a4a980065782e4a1f96e64f8d3dd10a120fa6e646247d",
-            "differentPixels": 27418,
-            "pixelRatio": 0.004620608879563858
+            "sha256": "1d1ca8fe5529e8c949d2dd25246447eee0421e7cba5a68aec530b81b8bfc27b6",
+            "previousSha256": "c068ae6112752f9ab55911e9580cf678ce0bafff7fe402d19f85163426571062",
+            "differentPixels": 1603863,
+            "pixelRatio": 0.07181596169965826,
+            "heightDelta": 358
         }
     ],
     "renderNoise": 148,
