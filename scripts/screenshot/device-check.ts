@@ -221,9 +221,6 @@ async function captureDevice(
 			await shoot(label, `${result.shots.length + 1}-pantalla`);
 			result.warnings.push(...withState(label, await probeLayout(page)));
 			if (label !== 'Portada cerrada') {
-				// Sizes do not change with the state; the closed cover only hides the page.
-				// Mouse screens have no finger-sized taps to check.
-				result.warnings.push(...(await probeSizes(page, profile.width < 1024)));
 				result.viewportFitCover = await page.evaluate(() =>
 					Boolean(
 						document
@@ -234,6 +231,9 @@ async function captureDevice(
 				);
 				// The reveal swaps layout; scroll again so late sections load before the long shot.
 				await scrollForLazyLoad(page, { force: true });
+				// Measured once, after late sections have revealed; the closed cover only hides
+				// the page. Mouse screens have no finger-sized taps to check.
+				result.warnings.push(...(await probeSizes(page, profile.width < 1024)));
 				await shoot(
 					isInvitationOpen ? 'Invitación completa' : 'Página completa',
 					'completa',
@@ -330,7 +330,7 @@ ${
 }
 ${
 	size.length
-		? `<p class="size">Tamaño (letra menor a ${MIN_TEXT_PX}px; en pantallas táctiles, botón menor a ${MIN_TARGET_PX}×${MIN_TARGET_PX}px):</p><ul class="size">${size.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>`
+		? `<p class="size">Tamaño (letra menor a ${MIN_TEXT_PX}px; en pantallas táctiles, control menor a ${MIN_TARGET_PX}×${MIN_TARGET_PX}px):</p><ul class="size">${size.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>`
 		: ''
 }
 ${result.shots.map((shot) => `<figure><figcaption>${escapeHtml(shot.title)}</figcaption><a href="${shot.file}"><img src="${shot.file}"></a></figure>`).join('')}

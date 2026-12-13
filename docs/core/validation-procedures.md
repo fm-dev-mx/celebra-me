@@ -479,12 +479,12 @@ at the visible sizes guests use (browser bars subtracted): `360x740` Chromium, `
 `screenshots/device-check/<page>-<time>/hoja.png` (contact sheet) with warnings for horizontal
 overflow, text cut at the screen edge, off-screen or covered controls, and content under a forced
 iPhone safe area (47 px top, 34 px bottom, Chromium only). A separate "Tamaño" list names visible
-text under 12 px and, below 1024 px wide, controls under 44×44 px (the `touch-target` mixin size);
-links inside running text and checkboxes whose whole label takes the tap are exempt. It lists 8 per
-kind and sums up the rest. It is read-only: write requests and analytics beacons (Cloudflare
-Insights, GA4, Meta Pixel) are blocked, and accepted visual baselines and their viewports are not
-touched. Use it on request or before asking the owner for a real-phone check; it does not replace
-the accepted `390x844` / `1440x900` captures.
+text under 12 px and, below 1024 px wide, controls under 44×44 px (the `touch-target` mixin sets 44
+px high); links inside running text and checkboxes or radios whose whole label takes the tap are
+exempt. It lists 8 per kind and sums up the rest. It is read-only: write requests and analytics
+beacons (Cloudflare Insights, GA4, Meta Pixel) are blocked, and accepted visual baselines and their
+viewports are not touched. Use it on request or before asking the owner for a real-phone check; it
+does not replace the accepted `390x844` / `1440x900` captures.
 
 Known limits:
 

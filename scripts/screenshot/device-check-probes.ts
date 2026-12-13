@@ -236,12 +236,21 @@ export async function probeSizes(page: Page, touch: boolean): Promise<DeviceWarn
 			),
 		)
 			.filter((el) => isShown(el) && !isInlineTextLink(el))
-			// A small checkbox is big enough when its whole label takes the tap.
-			.map((el) => ({ el, box: (el.closest('label') ?? el).getBoundingClientRect() }))
+			// A small checkbox or radio is big enough when its whole label takes the tap.
+			.map((el) => {
+				const isToggle = el.matches('input[type="checkbox"], input[type="radio"]');
+				const label = isToggle
+					? (el.closest('label') ??
+						(el.id
+							? document.querySelector(`label[for="${CSS.escape(el.id)}"]`)
+							: null))
+					: null;
+				return { el, box: (label ?? el).getBoundingClientRect() };
+			})
 			.filter(({ box }) => box.width < limit.target - 0.5 || box.height < limit.target - 0.5)
 			.map(
 				({ el, box }) =>
-					`Botón de ${Math.round(box.width)}×${Math.round(box.height)}px: ${describe(el)}.`,
+					`Control de ${Math.round(box.width)}×${Math.round(box.height)}px: ${describe(el)}.`,
 			);
 		pushCapped('small-target', smallTargets, 'controles chicos');
 		return found;
