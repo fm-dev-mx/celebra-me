@@ -5,6 +5,8 @@ import {
 } from '@/lib/http/private-cache-path';
 import { isLocalProcess, isLocalSupabaseUrl } from '@/lib/server/deploy-identity';
 import { getEnv } from '@/lib/server/env';
+import { MEMORIES_ENV } from '@/lib/memories/server/config';
+import { resolveMemoriesWorkerUrl } from '@/lib/memories/server/private-request';
 import {
 	clearIgnoreTrackingCookie,
 	setIgnoreTrackingCookie,
@@ -172,8 +174,16 @@ export function isScannerRequest(pathname: string): boolean {
 	return false;
 }
 
-/** Local Supabase origin for the report-only CSP, so local and CI storage images are allowed. */
+/** Local Supabase origin for the CSP, so local and CI storage images are allowed. */
 export function resolveLocalSupabaseOrigin(): string | undefined {
 	const supabaseUrl = getEnv('SUPABASE_URL');
 	return supabaseUrl && isLocalSupabaseUrl(supabaseUrl) ? new URL(supabaseUrl).origin : undefined;
+}
+
+/**
+ * Origin of the memories Sign Worker for the CSP `connect-src`, so guests' browsers may PUT photos
+ * to it. Uses the same validation as the upload gateway; a missing or invalid value adds nothing.
+ */
+export function resolveMemoriesUploadOrigin(): string | undefined {
+	return resolveMemoriesWorkerUrl(MEMORIES_ENV.uploadOrigin, '/')?.origin;
 }

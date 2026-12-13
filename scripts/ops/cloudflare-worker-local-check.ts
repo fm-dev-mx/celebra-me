@@ -62,7 +62,7 @@ export interface LocalCheckOptions {
 	expectedSha?: string;
 	logTimeoutMs?: number;
 	sleep?: (ms: number) => Promise<void>;
-	/** Local Supabase origin the Worker talks to; its report-only CSP then allows that origin. */
+	/** Local Supabase origin the Worker talks to; its CSP then allows that origin. */
 	localSupabaseOrigin?: string;
 }
 

@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { CANONICAL_MEMORIES_SLUG } from '../../scripts/playwright/canonical-memories-fixture';
+import {
+	CANONICAL_MEMORIES_SLUG,
+	CANONICAL_MEMORIES_UPLOAD_URL,
+} from '../../scripts/playwright/canonical-memories-fixture';
 import { memoriesCaptureCopy } from '../../src/lib/memories/copy';
 import { gotoAfterIslandEffect } from './harness/hydrated-navigation';
 
@@ -92,7 +95,7 @@ test.describe('memories guest capture', () => {
 				json: {
 					item: { id: mediaId, status: 'uploading' },
 					upload: {
-						uploadUrl: 'https://upload.e2e.invalid/upload',
+						uploadUrl: CANONICAL_MEMORIES_UPLOAD_URL,
 						requiredHeaders: {
 							Authorization: 'Bearer e2e-opaque-capability',
 							'Content-Type': 'image/png',
@@ -103,7 +106,7 @@ test.describe('memories guest capture', () => {
 				},
 			});
 		});
-		await page.route('https://upload.e2e.invalid/upload', async (route) => {
+		await page.route(CANONICAL_MEMORIES_UPLOAD_URL, async (route) => {
 			await route.fulfill({ status: 201, json: { uploaded: true } });
 		});
 		await page.route(`**${itemsPath}/${mediaId}`, async (route) => {

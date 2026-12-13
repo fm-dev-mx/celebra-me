@@ -12,30 +12,33 @@ import { findDemoByRouteSlug } from '@/lib/invitation/demo-routes';
 export type HeaderEntry = readonly [name: string, value: string];
 
 /**
- * Content-Security-Policy-Report-Only allowlist.
+ * Enforced Content-Security-Policy allowlist (`frame-ancestors` is added per profile).
  *
  * Uses `'unsafe-inline'` for `script-src` because 9+ Astro components use `is:inline` scripts
- * and GA4/Meta Pixel/Cloudflare inject scripts via `createElement`. Switching to nonces is
- * deferred to the blocking-mode task after the report-only observation period.
+ * and GA4/Meta Pixel/Cloudflare inject scripts via `createElement`. Violations are still
+ * reported to `/api/security/csp-report`.
  *
  * Allowlist inventory (external origins):
  * - script-src: googletagmanager.com (GA4), connect.facebook.net (Meta Pixel),
  *   static.cloudflareinsights.com (Cloudflare Web Analytics)
- * - connect-src: googletagmanager.com, analytics.google.com, google-analytics.com (GA4),
- *   connect.facebook.net (Meta Pixel), cloudflareinsights.com (CF beacon),
- *   *.supabase.co + wss (MFA, Realtime), celebra-memories-sign.workers.dev (photo upload)
- * - img-src: media.celebra-me.com, media-staging.celebra-me.com (R2), *.supabase.co (storage)
+ * - connect-src: googletagmanager.com, analytics.google.com, google-analytics.com, google.com
+ *   (GA4 collection), connect.facebook.net (Meta Pixel), cloudflareinsights.com (CF beacon),
+ *   *.supabase.co + wss (MFA, Realtime). The memories Sign Worker origin that guests upload
+ *   photos to is not listed here: it differs per environment, so `resolveSecurityHeaders` adds
+ *   the configured `MEMORIES_PRIVATE_UPLOAD_ORIGIN`.
+ * - img-src: media.celebra-me.com, media-staging.celebra-me.com (R2), *.supabase.co (storage),
+ *   facebook.com (Meta Pixel image beacon `/tr`)
  * - media-src: media.celebra-me.com, media-staging.celebra-me.com (invitation music)
  * - font-src: self only (@fontsource bundles all fonts locally)
  * - frame-src: self only (dashboard preview iframe, landing showroom)
  */
-const CSP_REPORT_ONLY_DIRECTIVES = [
+const CSP_DIRECTIVES = [
 	"default-src 'self'",
 	"script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://media.celebra-me.com https://media-staging.celebra-me.com https://*.supabase.co",
+	"img-src 'self' data: blob: https://media.celebra-me.com https://media-staging.celebra-me.com https://*.supabase.co https://www.facebook.com",
 	"font-src 'self' data:",
-	"connect-src 'self' https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://connect.facebook.net https://cloudflareinsights.com https://*.supabase.co wss://*.supabase.co https://celebra-memories-sign.workers.dev",
+	"connect-src 'self' https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://connect.facebook.net https://cloudflareinsights.com https://*.supabase.co wss://*.supabase.co",
 	"frame-src 'self'",
 	"media-src 'self' blob: https://media.celebra-me.com https://media-staging.celebra-me.com",
 	"object-src 'none'",
@@ -44,28 +47,45 @@ const CSP_REPORT_ONLY_DIRECTIVES = [
 	'report-uri /api/security/csp-report',
 ] as const;
 
-export const CSP_REPORT_ONLY_VALUE = CSP_REPORT_ONLY_DIRECTIVES.join('; ');
+/** `frame-ancestors` sources: nobody may frame a page, except same-origin previews and demos. */
+export type FrameAncestors = "'none'" | "'self'";
 
 /** Directives that load Supabase resources: storage images, API calls and stored media. */
 const SUPABASE_RESOURCE_DIRECTIVES = new Set(['img-src', 'connect-src', 'media-src']);
 
-/**
- * The report-only policy with one extra origin allowed for Supabase resources. Local and CI runs
- * serve storage from Local Supabase (`http://127.0.0.1:54321`), which the hosted allowlist omits.
- */
-export function buildCspReportOnlyValue(extraSupabaseOrigin?: string): string {
-	if (!extraSupabaseOrigin) return CSP_REPORT_ONLY_VALUE;
-	return CSP_REPORT_ONLY_DIRECTIVES.map((directive) =>
-		SUPABASE_RESOURCE_DIRECTIVES.has(directive.split(' ')[0])
-			? `${directive} ${extraSupabaseOrigin}`
-			: directive,
-	).join('; ');
-}
-
 export interface SecurityHeaderOptions {
 	/** Origin of Local Supabase, set only when the server talks to it. */
 	readonly localSupabaseOrigin?: string;
+	/** Origin of the memories Sign Worker that guests' browsers PUT photos to. */
+	readonly memoriesUploadOrigin?: string;
 }
+
+/**
+ * The enforced policy for one framing profile, with the environment's extra origins. Local and CI
+ * runs serve storage from Local Supabase (`http://127.0.0.1:54321`), which the hosted allowlist
+ * omits, and each environment uploads memories to its own Sign Worker host. A response carries
+ * exactly one `Content-Security-Policy` header, so `frame-ancestors` lives inside it.
+ */
+export function buildCspValue(
+	frameAncestors: FrameAncestors = "'none'",
+	options: SecurityHeaderOptions = {},
+): string {
+	const { localSupabaseOrigin, memoriesUploadOrigin } = options;
+	return [
+		...CSP_DIRECTIVES.map((directive) => {
+			const name = directive.split(' ')[0];
+			const extra = [
+				SUPABASE_RESOURCE_DIRECTIVES.has(name) ? localSupabaseOrigin : undefined,
+				name === 'connect-src' ? memoriesUploadOrigin : undefined,
+			].filter((origin): origin is string => Boolean(origin));
+			return [directive, ...extra].join(' ');
+		}),
+		`frame-ancestors ${frameAncestors}`,
+	].join('; ');
+}
+
+export const CSP_VALUE = buildCspValue("'none'");
+export const CSP_PREVIEW_VALUE = buildCspValue("'self'");
 
 /** Security headers applied to every response except the same-origin frames below. */
 export const SECURITY_HEADERS: readonly HeaderEntry[] = [
@@ -75,7 +95,7 @@ export const SECURITY_HEADERS: readonly HeaderEntry[] = [
 	['Referrer-Policy', 'strict-origin-when-cross-origin'],
 	['Permissions-Policy', 'camera=(), microphone=(), geolocation=()'],
 	['Strict-Transport-Security', 'max-age=31536000; includeSubDomains'],
-	['Content-Security-Policy-Report-Only', CSP_REPORT_ONLY_VALUE],
+	['Content-Security-Policy', CSP_VALUE],
 ];
 
 /**
@@ -86,12 +106,11 @@ export const SECURITY_HEADERS: readonly HeaderEntry[] = [
 export const INVITATION_PREVIEW_SECURITY_HEADERS: readonly HeaderEntry[] = [
 	['X-Content-Type-Options', 'nosniff'],
 	['X-Frame-Options', 'SAMEORIGIN'],
-	['Content-Security-Policy', "frame-ancestors 'self'"],
 	['X-XSS-Protection', '0'],
 	['Referrer-Policy', 'strict-origin-when-cross-origin'],
 	['Permissions-Policy', 'camera=(), microphone=(), geolocation=()'],
 	['Strict-Transport-Security', 'max-age=31536000; includeSubDomains'],
-	['Content-Security-Policy-Report-Only', CSP_REPORT_ONLY_VALUE],
+	['Content-Security-Policy', CSP_PREVIEW_VALUE],
 ];
 
 /** The door app scans pass QR codes with the phone camera, so `/puerta` allows its own camera. */
@@ -121,16 +140,17 @@ export function resolveSecurityHeaders(
 	pathname: string,
 	options: SecurityHeaderOptions = {},
 ): readonly HeaderEntry[] {
+	const frameable = isInvitationPreviewPath(pathname) || isDemoShortRoutePath(pathname);
 	const entries = DOOR_PATH.test(pathname)
 		? DOOR_SECURITY_HEADERS
-		: isInvitationPreviewPath(pathname) || isDemoShortRoutePath(pathname)
+		: frameable
 			? INVITATION_PREVIEW_SECURITY_HEADERS
 			: SECURITY_HEADERS;
-	if (!options.localSupabaseOrigin) return entries;
+	if (!options.localSupabaseOrigin && !options.memoriesUploadOrigin) return entries;
 
-	const policy = buildCspReportOnlyValue(options.localSupabaseOrigin);
+	const policy = buildCspValue(frameable ? "'self'" : "'none'", options);
 	return entries.map(([name, value]): HeaderEntry =>
-		name === 'Content-Security-Policy-Report-Only' ? [name, policy] : [name, value],
+		name === 'Content-Security-Policy' ? [name, policy] : [name, value],
 	);
 }
 
