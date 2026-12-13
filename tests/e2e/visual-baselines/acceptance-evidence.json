@@ -1,25 +1,33 @@
 {
-    "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
-    "acceptedAt": "2026-12-12T02:06:47.429Z",
+    "referenceSha": "a9d3012132be05bdd4dd868101a43921cff9bad7",
+    "acceptedAt": "2026-12-13T01:38:26.350Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "6e13a53ff5da3834fe0c4b8dd4ca91d953074b38b39497b33f748e3839f81d68",
-    "acceptedManifestSha256": "c014c9e273708ba894ddc515f6f6f7272ff0cb8677fb9753799efc97c73c2e16",
+    "candidateManifestSha256": "775ae8e870f40e6c92935729cdb27ccc42e0c07b9a58a38c8b7c06d6a11c4e82",
+    "acceptedManifestSha256": "2795897329453ad09fca03bebd6d102e06d1ae78d5457c8336c88f87ca70c5b3",
     "reviewedPaths": [
-        "pages/demo-boda-demo-boda-anil-mobile.png",
-        "pages/demo-boda-demo-boda-anil-desktop.png"
+        "pages/demo-boda-demo-brisa-mobile.png",
+        "pages/demo-boda-demo-brisa-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
-            "status": "new",
-            "sha256": "46c86ec1bc1bf948db4e8ab0aa3f68482598f246ce022ebf27708fc3b38d2258"
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
+            "status": "changed",
+            "sha256": "37bf2e415252059f7d15b7b6f69f2555f1a4fada4e9585c2198108709d74ed0f",
+            "previousSha256": "4711b1b16b99f6066f9367ad012a867d0776b656899e8090af9e6b6d68f051cf",
+            "differentPixels": 612670,
+            "pixelRatio": 0.10237528302044431,
+            "heightDelta": -40
         },
         {
-            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
-            "status": "new",
-            "sha256": "c8db717851efa05ca481b51255a18c81ad907888e1f79a478ecfe076336a510f"
+            "file": "pages/demo-boda-demo-brisa-desktop.png",
+            "status": "changed",
+            "sha256": "436abb8bf98099a48e95e25cd75c7e7838b252b57ebe32b0b229a811ae98783d",
+            "previousSha256": "b10b90da13ae8a9b5aedd6d14465f901052b108b256e54110d32aaba8135d553",
+            "differentPixels": 1484236,
+            "pixelRatio": 0.064719292003293,
+            "heightDelta": -40
         }
     ],
-    "renderNoise": 149,
+    "renderNoise": 146,
     "removed": []
 }
