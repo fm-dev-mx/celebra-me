@@ -1,9 +1,9 @@
 {
-    "referenceSha": "9eacdc8aec8a17b1c6b227d8cee5596f895a9640",
-    "acceptedAt": "2026-12-13T23:10:28.466Z",
+    "referenceSha": "a59cd8fa94442c4a37b98f7669b33c29ca8fc16c",
+    "acceptedAt": "2026-12-13T23:33:04.397Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "433a94eba837bf54568c06620a75316044bdf255903d90bd5aa38f53aa6f7b34",
-    "acceptedManifestSha256": "6a2576eac661a25fc59c2adac3db2ad481d43fca3275544c2a9ffc1d8b7e260b",
+    "candidateManifestSha256": "04d421eb04d9a7f1b25af12c871056c752bef5219e021ab79958fdf8535513f3",
+    "acceptedManifestSha256": "cb6d14d49246f8eb3dcb7a844ea3335758983f9eba6bb03a7230bede47b4948d",
     "reviewedPaths": [
         "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
         "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
@@ -12,22 +12,22 @@
         {
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
             "status": "changed",
-            "sha256": "0f22facf8f2ce3d667927f031cc1077d9245f20cc87550841f32943481b8801d",
-            "previousSha256": "2115b321b4083cb07566a2d71f0737d064f5c5f698a5dfbe6e113d215f8f3179",
-            "differentPixels": 186813,
-            "pixelRatio": 0.03902938909049884,
-            "heightDelta": -25
+            "sha256": "7fa2e3b7d29c69452e48f9427ef5bf11dc70e01521394a0c77d0544fc3d8609b",
+            "previousSha256": "0f22facf8f2ce3d667927f031cc1077d9245f20cc87550841f32943481b8801d",
+            "differentPixels": 179940,
+            "pixelRatio": 0.03767020047229061,
+            "heightDelta": 45
         },
         {
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
             "status": "changed",
-            "sha256": "436962cd0aacd9a1e9ae02db9b73e852e833240fbd602de48977f424abd424d2",
-            "previousSha256": "1d1ca8fe5529e8c949d2dd25246447eee0421e7cba5a68aec530b81b8bfc27b6",
-            "differentPixels": 425059,
-            "pixelRatio": 0.018603381931752132,
-            "heightDelta": -25
+            "sha256": "546ede08be1ab0e78832e29f8d2d592ce2d9233e8af922f4cff6334d8ea08a74",
+            "previousSha256": "436962cd0aacd9a1e9ae02db9b73e852e833240fbd602de48977f424abd424d2",
+            "differentPixels": 217067,
+            "pixelRatio": 0.009515274095582768,
+            "heightDelta": 18
         }
     ],
-    "renderNoise": 151,
+    "renderNoise": 153,
     "removed": []
 }
