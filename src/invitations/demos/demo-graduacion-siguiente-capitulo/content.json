@@ -169,7 +169,7 @@
     "rsvp": {
         "variant": "editorial-press-pass",
         "title": "¿Me acompaña a celebrar?",
-        "subcopy": "Cuénteme si podrá acompañarme.",
+        "subcopy": "Cuénteme si podrá acompañarme. Es una confirmación de muestra: no se registra su respuesta.",
         "guestCap": 2,
         "accessMode": "hybrid",
         "confirmationMode": "api",
