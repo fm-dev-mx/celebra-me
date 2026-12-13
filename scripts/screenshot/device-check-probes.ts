@@ -46,15 +46,16 @@ export async function probeLayout(page: Page, insets?: SafeAreaInsets): Promise<
 		};
 
 		/**
-		 * Inside a carousel, scroll strip or clipping box (marquee, ticker), leaving the
-		 * viewport is expected: nobody sees the text cut at the screen edge.
+		 * Inside a carousel or scroll strip, leaving the viewport is expected. Hidden or
+		 * clipped overflow is not exempt on purpose: it is how real cut-off bugs show up,
+		 * so a deliberate marquee may still be reported.
 		 */
 		const scrollsSideways = (el: Element): boolean => {
 			for (let node = el.parentElement; node; node = node.parentElement) {
 				if (node === document.body || node === document.documentElement) return false;
 				const overflowX = getComputedStyle(node).overflowX;
 				if (
-					['auto', 'scroll', 'hidden', 'clip'].includes(overflowX) &&
+					(overflowX === 'auto' || overflowX === 'scroll') &&
 					node.scrollWidth > node.clientWidth + 1
 				)
 					return true;
