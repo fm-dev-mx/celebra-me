@@ -7,12 +7,11 @@ export default defineDemoInvitation({
 	showroom: {
 		title: 'Serenata',
 		styleName: 'Serenata',
-		showConversion: false,
 		description:
-			'Un sobre de noche verde que se abre a un olivar, verde salvia y champaña, y una canción dedicada.',
+			'Un sobre nocturno que se abre a un olivar, en tonos salvia y champaña, con música de fondo.',
 		styleTags: ['Jardín', 'Elegante'],
-		visibility: 'hidden',
-		reviewStatus: 'needs-review',
+		visibility: 'featured',
+		reviewStatus: 'approved',
 		sortOrder: 60,
 		ctaMessage: 'Hola, quisiera conocer el estilo Serenata para una invitación de XV años.',
 		thumbnail: {
