@@ -52,7 +52,9 @@ export interface LocationPresentationOptions {
 	scene?: LocationScene;
 	/**
 	 * Venue card form; `compact` (stacked-venue-plates only) leads each card with its time, drops
-	 * the decorative map tile and keeps one «Cómo llegar» directions button.
+	 * the decorative map tile and keeps one «Cómo llegar» directions button. `plate-last` keeps the
+	 * map plate after the address in the DOM, for themes that style it below the address, so Tab
+	 * reaches «Copiar» before «Ver mapa».
 	 */
 	venueCard?: LocationVenueCard;
 }
@@ -60,7 +62,7 @@ export interface LocationPresentationOptions {
 export const LOCATION_SCENES = ['lantern-route', 'butterfly-route', 'mirror-ball-route'] as const;
 export type LocationScene = (typeof LOCATION_SCENES)[number];
 
-export const LOCATION_VENUE_CARDS = ['compact'] as const;
+export const LOCATION_VENUE_CARDS = ['compact', 'plate-last'] as const;
 export type LocationVenueCard = (typeof LOCATION_VENUE_CARDS)[number];
 
 export const LOCATION_INDICATIONS_LAYOUTS = ['list', 'band', 'enclosure'] as const;

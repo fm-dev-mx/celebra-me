@@ -121,7 +121,7 @@ session. Vocabulary: **prepReadiness** (this) vs **envReadiness** (`invitation:r
 **Rules:**
 
 - `onlyNonProductionImages` / any assigned role still `provisional-whatsapp` (with no
-  `production-ready` set) ⇒ at best `READY_WITH_PLACEHOLDERS`, **never** `READY_FOR_IMPLEMENTATION`.
+  `production-ready` set) ⇒ capped below full readiness (states: contract §1.9).
 - Markdown that disagrees with the helper is invalid — correct the Markdown.
 
 **Checkpoint:** prepReadiness line + history row match helper; run

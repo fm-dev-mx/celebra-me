@@ -7,6 +7,7 @@ import xvJoyero from './demo-xv-joyero/invitation';
 import xvLanternGarden from './demo-xv-lantern-garden/invitation';
 import xvSerenata from './demo-xv-serenata/invitation';
 import bodaBrisa from './demo-brisa/invitation';
+import bodaAnil from './demo-boda-anil/invitation';
 import bautizoAngelicPresence from './demo-bautizo-angelic-presence/invitation';
 import primeraComunionAngelicPresence from './demo-primera-comunion-angelic-presence/invitation';
 import cumpleLuxuryHacienda from './demo-cumple-luxury-hacienda/invitation';
@@ -20,6 +21,7 @@ export const DEMO_INVITATIONS: readonly DemoInvitationDocument[] = [
 	xvLanternGarden,
 	xvSerenata,
 	bodaBrisa,
+	bodaAnil,
 	bautizoAngelicPresence,
 	primeraComunionAngelicPresence,
 	cumpleLuxuryHacienda,

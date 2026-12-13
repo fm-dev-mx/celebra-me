@@ -194,7 +194,8 @@
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--color-border-gold);
+			@include a11y.focus-ring(var(--color-border-gold));
+
 			outline-offset: 4px;
 		}
 

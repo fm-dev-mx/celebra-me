@@ -85,6 +85,13 @@ implementing these skills is never a live-release invocation.
   disposable-test reset that database-parity performs while diagnosing. Missing compatibility proof
   stops dependent deployment. Obtain separate scoped authority if a mutation is genuinely required,
   with its concrete plan already prepared.
+- Hash baseline: run `pnpm invitation:hash-baseline -- --strict` before the version bump; it must
+  report no collateral move. After each Preview apply of a moved slug
+  (`pnpm invitation:release --targets preview --apply`), run
+  `pnpm invitation:hash-baseline -- --update` and commit the refreshed
+  `scripts/provision/release-hash-baseline.json` on a task branch. Skipping the refresh leaves a
+  stale baseline that later reports unrelated invitations as moved
+  ([production flow](../domains/intake/production-flow.md)).
 - Reuse successful evidence only for matching SHA/range, files/artifacts, configuration, runtime,
   command and target. Uncommitted input checks need matching content, not just HEAD. A new merge
   SHA, changed lockfile, baseline, matrix or runtime invalidates affected evidence.

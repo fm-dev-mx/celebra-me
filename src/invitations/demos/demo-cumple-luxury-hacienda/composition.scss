@@ -233,6 +233,7 @@ $quote-ranges: (
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		@media (width < 768px) {
 			position: relative;
+			top: auto;
 			box-shadow: none;
 
 			> * {

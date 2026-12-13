@@ -58,9 +58,11 @@ owner-calibrated benchmarks in
 [`animation-motion`](../../skills/animation-motion/SKILL.md#approved-high-end-motion-benchmarks-non-authoritative-inspiration)
 communicate intent only and never override the Celebra-me brief or theme contract. Label each
 reference with its explicit role (`Composition/Layout`, `Motion/Rhythm`, `Palette/Type`, or
-`Real Client Asset`). For single-section or single-animation iterations, a **5-line Micro-Brief**
-(Target, Reference + Role, Owning Layer, Preserved Behavior, Observable Pass Rule) may replace the
-full tables below.
+`Real Client Asset`). Never copy a reference's brand, logos, names, copy, photos, illustrations,
+licensed fonts, CSS/JS, or libraries such as GSAP or WebGL; take only the relationship it
+demonstrates. For single-section or single-animation iterations, a **5-line Micro-Brief** (Target,
+Reference + Role, Owning Layer, Preserved Behavior, Observable Pass Rule) may replace the full
+tables below.
 
 1.
 2.

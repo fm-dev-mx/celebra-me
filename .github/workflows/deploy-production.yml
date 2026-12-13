@@ -179,18 +179,28 @@ jobs:
                       --sha "$GITHUB_SHA" \
                       --version-id "${{ steps.upload.outputs.version_id }}"
 
+            # A transient GitHub API error (an empty 5xx body surfaces as "unexpected end of
+            # JSON input") must not fail a run whose upload and smoke passed: retry each call.
             - name: Record success
               run: |
-                  gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
+                  post_status() {
+                      for attempt in 1 2 3 4; do
+                          gh api "$@" > /dev/null && return 0
+                          echo "GitHub status call failed (attempt $attempt of 4); retrying." >&2
+                          sleep $((attempt * 5))
+                      done
+                      return 1
+                  }
+                  post_status "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
                       -f state=success \
                       -f environment_url="${{ steps.upload.outputs.version_url }}" \
                       -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-                      -f description="Version ${{ steps.upload.outputs.version_id }} smoked, no traffic" > /dev/null
-                  gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+                      -f description="Version ${{ steps.upload.outputs.version_id }} smoked, no traffic"
+                  post_status "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
                       -f state=success \
                       -f context="$SMOKE_CONTEXT" \
                       -f description="Production Worker version smoke passed" \
-                      -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+                      -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
             - name: Record failure
               if: failure() || cancelled()

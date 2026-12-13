@@ -159,6 +159,17 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		focal: '50% 35%',
 		cover: 'portrait',
 	},
+	'demo-boda-anil': {
+		name: 'Añil',
+		ref: 'ANIL',
+		tags: ['Elegante', 'Índigo'],
+		description: 'Papelería índigo con hilos de plata, portada en arco y pase enmarcado.',
+		kicker: 'Nos casamos',
+		person: 'Natalia & Emilio',
+		date: '2027-11-13',
+		focal: '50% 70%',
+		cover: 'hero',
+	},
 	'demo-bautizo-angelic-presence': {
 		name: 'Angelical',
 		ref: 'ANGELICAL',

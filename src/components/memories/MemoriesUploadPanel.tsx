@@ -1,3 +1,4 @@
+import { useCaptureCopy } from '@/components/memories/capture-copy';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import type { MemoriesGuestQuota } from '@/lib/memories/contract/catalog';
 import { MEMORIES_MAX_CAPTION_LENGTH } from '@/lib/memories/contract/limits';
@@ -157,6 +158,7 @@ export default function MemoriesUploadPanel({
 	taggedChallengeIds = NO_IDS,
 	onTagChallenges = () => undefined,
 }: UploadPanelProps) {
+	const { privacyHint } = useCaptureCopy();
 	const [caption, setCaption] = useState('');
 	const urls = usePreviewUrls(entries);
 	const ready = useMemo(() => entries.filter((entry) => entry.status === 'ready'), [entries]);
@@ -187,7 +189,7 @@ export default function MemoriesUploadPanel({
 				/>
 				<MemoriesPhotoTips
 					limits={buildMemoriesUploadLimitsCopy(maxSessionVideos)}
-					privacy={copy.privacyHint}
+					privacy={privacyHint}
 				/>
 			</section>
 		);

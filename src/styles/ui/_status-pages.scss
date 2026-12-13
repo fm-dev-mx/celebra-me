@@ -1,3 +1,5 @@
+@use '../global/a11y' as a11y;
+
 .status-page {
 	min-height: 100vh;
 	display: flex;
@@ -104,12 +106,7 @@
 	}
 
 	&__file-input {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		@include a11y.visually-hidden;
 	}
 
 	&__status {

@@ -165,8 +165,8 @@ routes:
 
     - task_type: 'commit_preparation'
       description: 'Plan atomic commits or execute exact Git operations already authorized'
-      skills:
-          - 'commit-planner'
+      docs:
+          - 'docs/core/git-governance.md'
 
     - task_type: 'git_cleanup'
       description: 'Explicit stash/branch cleanup request; no automatic cleanup during normal work'
@@ -194,13 +194,13 @@ routes:
 
     - task_type: 'staged_code_review'
       description: 'Requested read-only review of staged changes'
-      skills:
-          - 'staged-code-review'
+      docs:
+          - 'docs/core/git-governance.md'
 
     - task_type: 'staged_code_review_apply'
       description: 'Apply an existing staged review finding set with explicit task authorization'
-      skills:
-          - 'staged-code-review-apply'
+      docs:
+          - 'docs/core/git-governance.md'
 
     - task_type: 'role_delegation'
       description: 'Assign bounded work to roles when delegation has independent value'

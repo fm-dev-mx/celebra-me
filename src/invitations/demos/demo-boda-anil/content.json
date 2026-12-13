@@ -1,0 +1,273 @@
+{
+    "eventType": "boda",
+    "isDemo": true,
+    "templateId": "boda-jewelry-box-wedding",
+    "_assetSlug": "demo-boda-anil",
+    "visualProfileId": "demo-boda-anil",
+    "title": "Nuestra boda — Natalia y Emilio",
+    "description": "Natalia y Emilio se casan. Sábado 13 de noviembre de 2027, Puebla de Zaragoza, Puebla.",
+    "theme": {
+        "preset": "jewelry-box-wedding",
+        "motion": "editorial"
+    },
+    "eventTiming": {
+        "localDateTime": "2027-11-13T20:00",
+        "timeZone": "America/Mexico_City",
+        "startsAtUtc": "2027-11-14T02:00:00.000Z"
+    },
+    "sectionOrder": [
+        "quote",
+        "family",
+        "countdown",
+        "location",
+        "dressCode",
+        "gallery",
+        "gifts",
+        "personalizedAccess",
+        "rsvp",
+        "memories",
+        "thankYou"
+    ],
+    "composition": {
+        "footerVariant": "framed-closing",
+        "intersections": {
+            "quote": { "family": "atmospheric-blend", "source": "hero" },
+            "family": { "family": "atmospheric-blend", "source": "quote" },
+            "countdown": { "family": "atmospheric-blend", "source": "family" },
+            "location": { "family": "atmospheric-blend", "source": "countdown" },
+            "gallery": { "family": "atmospheric-blend", "source": "location" },
+            "gifts": { "family": "atmospheric-blend", "source": "gallery" },
+            "personalized-access": { "family": "atmospheric-blend", "source": "gifts" },
+            "rsvp": { "family": "atmospheric-blend", "source": "personalized-access" },
+            "thankYou": { "family": "atmospheric-blend", "source": "rsvp" }
+        }
+    },
+    "hero": {
+        "variant": "veiled-arch",
+        "name": "Natalia",
+        "secondaryName": "Emilio",
+        "label": "Nuestra boda",
+        "date": "2027-11-13T12:00:00.000Z",
+        "backgroundImage": "hero",
+        "focalPoint": "50% 100%",
+        "focalPointMobile": "50% 100%"
+    },
+    "envelope": {
+        "disabled": false,
+        "revealVariant": "silver-thread",
+        "cardLabel": "BODA",
+        "envelopeName": "Natalia y Emilio",
+        "teaserDetails": "13 · NOV · 2027 · PUEBLA",
+        "cardName": "Natalia",
+        "cardSecondaryName": "Emilio",
+        "guestPlacement": "outside-envelope",
+        "sealStyle": "wax",
+        "sealIcon": "monogram",
+        "sealInitials": "N·E",
+        "documentLabel": "N & E",
+        "stampText": "BODA",
+        "stampYear": "2027",
+        "microcopy": "Toque para abrir",
+        "tooltipText": "Abrir invitación"
+    },
+    "quote": {
+        "variant": "veiled-photo",
+        "text": "Con la bendición de Dios y de nuestros padres, tenemos el honor de invitarle a celebrar nuestro matrimonio.",
+        "closingLine": "Natalia y Emilio"
+    },
+    "family": {
+        "variant": "framed-groups",
+        "presentation": "text-only",
+        "groups": [
+            {
+                "title": "Padres de la novia",
+                "items": [
+                    { "name": "Ernesto Ibarra Quintana" },
+                    { "name": "Patricia Luján de Ibarra" }
+                ]
+            },
+            {
+                "title": "Padres del novio",
+                "items": [
+                    { "name": "Arturo Cordero Medina", "deceased": true },
+                    { "name": "Gabriela Villaseñor Ruiz" }
+                ]
+            }
+        ],
+        "godparents": [
+            { "name": "Julián Rentería Ochoa" },
+            { "name": "Mónica Esparza de Rentería" }
+        ],
+        "labels": {
+            "sectionTitle": "Con la bendición de nuestras familias",
+            "sectionSubtitle": "Nos acompañan en este día",
+            "sectionMessage": "Gracias por caminar con nosotros hasta aquí. Su amor y su guía forman parte de este día que guardaremos para siempre.",
+            "godparentsTitle": "Nuestros padrinos"
+        }
+    },
+    "countdown": {
+        "variant": "framed-scene",
+        "title": "Falta muy poco",
+        "footerText": ""
+    },
+    "location": {
+        "variant": "pinned-program",
+        "accessPolicy": { "visibility": "public" },
+        "mapStyle": "minimal",
+        "presentationOptions": { "showCalendarLinks": true, "indicationsLayout": "enclosure" },
+        "introHeading": "Ceremonia y recepción",
+        "introLede": "Puebla de Zaragoza, Puebla",
+        "indicationsHeading": "Código de vestimenta",
+        "indications": [
+            {
+                "iconName": "DressCode",
+                "styleVariant": "default",
+                "title": "Formal",
+                "text": "Traje para ellos y vestido largo o de coctel para ellas. Con cariño le pedimos reservar el blanco y el marfil para la novia."
+            }
+        ],
+        "venues": [
+            {
+                "id": "anil-ceremony",
+                "type": "ceremony",
+                "venueEvent": "Ceremonia religiosa",
+                "venueName": "Parroquia de San Andrés del Rosario",
+                "address": "Centro Histórico, Puebla",
+                "city": "Puebla de Zaragoza, Puebla",
+                "date": "2027-11-13",
+                "time": "17:00",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Hist%C3%B3rico%2C+Puebla%2C+Puebla",
+                "isVisible": true
+            },
+            {
+                "id": "anil-reception",
+                "type": "reception",
+                "venueEvent": "Recepción",
+                "venueName": "Jardín Casa de los Azulejos",
+                "address": "Barrio de Analco, Puebla",
+                "city": "Puebla",
+                "date": "2027-11-13",
+                "time": "20:00",
+                "durationMinutes": 300,
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Barrio+de+Analco%2C+Puebla%2C+Puebla",
+                "isVisible": true
+            }
+        ]
+    },
+    "gallery": {
+        "variant": "rising-stack",
+        "eyebrow": "Nosotros",
+        "title": "Galería",
+        "items": [
+            {
+                "image": "gallery01",
+                "alt": "Natalia y Emilio caminan de la mano por una calle empedrada",
+                "focalPoint": "50% 25%"
+            },
+            {
+                "image": "gallery02",
+                "alt": "Natalia y Emilio en un jardín bajo las jacarandas",
+                "focalPoint": "50% 25%"
+            },
+            {
+                "image": "gallery03",
+                "alt": "Natalia y Emilio brindan en una cena a la luz de las velas",
+                "focalPoint": "50% 25%"
+            },
+            {
+                "image": "gallery04",
+                "alt": "Natalia y Emilio una noche de invierno en la plaza",
+                "focalPoint": "50% 25%"
+            },
+            {
+                "image": "gallery05",
+                "alt": "Natalia y Emilio en un balcón de hierro forjado",
+                "focalPoint": "50% 25%"
+            }
+        ]
+    },
+    "gifts": {
+        "variant": "framed-card",
+        "title": "Regalos",
+        "subtitle": "Su presencia es nuestro mejor regalo. Si desea tener un detalle con nosotros:",
+        "items": [
+            {
+                "type": "cash",
+                "title": "Lluvia de sobres",
+                "text": "El día de la recepción habrá un buzón para sus sobres."
+            }
+        ]
+    },
+    "rsvp": {
+        "variant": "framed-register",
+        "title": "Confirme su asistencia",
+        "subcopy": "Le agradeceremos confirmar a más tardar el sábado 30 de octubre.",
+        "lockedMessage": "Abra el enlace personal que recibió para confirmar su asistencia.",
+        "guestCap": 4,
+        "demoMaxChildren": 1,
+        "accessMode": "personalized-only",
+        "confirmationMode": "api",
+        "flow": "steps",
+        "personalizedAccess": {
+            "variant": "framed-pass",
+            "title": "Su invitación",
+            "subtitle": "Hemos reservado estos lugares para usted. Le pedimos respetar el número de pases asignados.",
+            "footerText": "Confirme su asistencia aquí abajo para asegurar sus lugares."
+        },
+        "labels": {
+            "name": "Nombre",
+            "guestCount": "Personas",
+            "guestHint": "Reservamos {count} lugares a su nombre.",
+            "stepAttendance": "¿Nos acompañará?",
+            "stepDetails": "¿Cuántos asistirán?",
+            "confirmButton": "Enviar confirmación",
+            "notesLabel": "Unas palabras para los novios",
+            "notesPlaceholder": "Un deseo, un consejo o un recuerdo para Natalia y Emilio."
+        },
+        "confirmationMessage": "Ha completado la demostración. No se envió ninguna respuesta.",
+        "responseMessages": {
+            "confirmed": {
+                "title": "Confirmación de ejemplo, {guestName}.",
+                "subtitle": "Ha probado la confirmación. No se registró ninguna respuesta real."
+            },
+            "declined": {
+                "title": "Aviso de ejemplo, {guestName}.",
+                "subtitle": "Ha probado la respuesta. No se registró ningún aviso real."
+            }
+        }
+    },
+    "memories": {
+        "variant": "card",
+        "publicSlug": "demo-boda-anil",
+        "title": "Comparta sus fotos de este día",
+        "description": "Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los novios y usted podrán verlos.",
+        "actionLabel": "Subir fotos y videos",
+        "footerText": "Álbum QR · servicio adicional opcional"
+    },
+    "thankYou": {
+        "variant": "veiled-photo",
+        "image": "thankYouPortrait",
+        "focalPoint": "50% 30%",
+        "message": "Qué alegría compartir este día con usted. Gracias por acompañarnos, por su cariño y por ser parte de un recuerdo que guardaremos para siempre.",
+        "closingName": "Natalia y Emilio",
+        "closingPhrase": "Sábado 13 de noviembre de 2027\nPuebla de Zaragoza, Puebla"
+    },
+    "navigation": [
+        { "label": "Familia", "href": "#family-section" },
+        { "label": "Lugar", "href": "#event-location" },
+        { "label": "Galería", "href": "#galeria" },
+        { "label": "Confirmar", "href": "#rsvp" }
+    ],
+    "sharing": {
+        "ogImage": "ogShare",
+        "ogDescription": "Sábado 13 de noviembre de 2027 · Puebla de Zaragoza, Puebla. Recepción a las 8:00 p. m."
+    },
+    "music": {
+        "url": "https://media.celebra-me.com/shared/music/journeys-2f77ffe1dedbc5a450cfc1867f33803fd9e687126f34021c3daef8ed53d6ca98.mp3",
+        "title": "«Journeys», Scott Buckley",
+        "control": "equalizer",
+        "autoPlay": true,
+        "fadeInSeconds": 2,
+        "creditsUrl": "/music/journeys-credits.html"
+    }
+}

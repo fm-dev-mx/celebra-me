@@ -38,6 +38,8 @@ const RETIRED_ALLOWLIST = new Set([
 	'tests/unit/check-brand-logo.test.ts',
 ]);
 
+const INLINE_SVG_LOGO = /<svg\b[^>]*\b(id|class|className|aria-label)\s*=\s*["'{`][^"'`]*logo/iu;
+
 const LOGO_SELECTOR = /logo/iu;
 const FORBIDDEN_LOGO_DECLARATION = /^\s*(-webkit-)?(filter|box-shadow|text-shadow)\s*:|rotate\(/u;
 
@@ -77,6 +79,25 @@ export function findDirectLogoPaths(root, files) {
 		content.split(/\r?\n/u).forEach((line, index) => {
 			if (LOGO_FILE_PATTERN.test(line)) {
 				findings.push(`${file}:${index + 1}: points at a logo file; use ${BRAND_MODULE}.`);
+			}
+		});
+	}
+	return findings;
+}
+
+/** Flags an inline `<svg>` that identifies itself as a logo (id, class, aria-label or title). */
+export function findInlineSvgLogos(root, files) {
+	const findings = [];
+	for (const file of files) {
+		if (LOGO_PATH_ALLOWLIST.has(file) || RETIRED_ALLOWLIST.has(file)) continue;
+		if (!['.astro', '.tsx', '.html'].includes(path.extname(file))) continue;
+		const content = readText(root, file);
+		if (content === null) continue;
+		content.split(/\r?\n/u).forEach((line, index) => {
+			if (INLINE_SVG_LOGO.test(line)) {
+				findings.push(
+					`${file}:${index + 1}: draws the logo as an inline SVG; render it through Logo.astro.`,
+				);
 			}
 		});
 	}
@@ -147,6 +168,7 @@ export function checkBrandLogo(root, files) {
 	return [
 		...findRetiredLogoReferences(root, files),
 		...findDirectLogoPaths(root, files),
+		...findInlineSvgLogos(root, files),
 		...findStyledLogos(root, files),
 		...findMissingLogoFiles(root, files),
 	];

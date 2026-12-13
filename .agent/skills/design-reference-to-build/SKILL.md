@@ -135,11 +135,15 @@ and desktop sizes, then check their continuity in the whole invitation. Reuse th
 not create a second prototype system. Content shortening, new imagery and crop changes are separate
 decisions, not silent ways to make a comparison look better.
 
+Never copy from a reference: brand, logos, names, copy, photos, illustrations, licensed fonts,
+CSS/JS, or libraries such as GSAP or WebGL. Take only the compositional relationship, motion rhythm
+or palette intent, and rebuild it with the live SCSS, assets and components.
+
 Each unit must state:
 
 - the target section, element, route, or selector;
 - current evidence and the desired visual delta;
-- the owning layer: copy/data, asset, preset or profile token, client `composition.scss` (up to 600
+- the owning layer: copy/data, asset, preset or profile token, client `composition.scss` (up to 660
   lines under `.event--<slug>` per `docs/domains/theme/architecture.md`), or section variant
   (profiles hold custom properties only);
 - allowed files or zones and explicit non-goals;

@@ -21,7 +21,6 @@ preconditions:
   - For release mode: Read docs/core/release-process.md
   - Load only the selected mode reference under .agent/skills/branch-lane/references/
 related_skills:
-  - commit-planner
   - database-parity
   - git-stash-branch-cleanup
 related_docs:

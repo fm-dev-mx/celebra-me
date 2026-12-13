@@ -1,0 +1,13 @@
+// "Pinyon Ampersand": only the "&" glyph of Pinyon Script, so a font stack such as
+// `'Pinyon Ampersand', Cinzel` sets the ampersand in script while every other letter keeps the
+// next family. Opt-in: only profiles that `@use` this file download it.
+
+@font-face {
+	font-family: 'Pinyon Ampersand';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	size-adjust: 210%;
+	src: url('@fontsource/pinyon-script/files/pinyon-script-latin-400-normal.woff2') format('woff2');
+	unicode-range: U+0026;
+}

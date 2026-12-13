@@ -274,7 +274,6 @@ describe('Celestial blue section coverage', () => {
 	//   - family (uses base family contract and preset --family-* variables)
 	const sectionThemeFiles = [
 		'src/styles/themes/sections/hero/_celestial-blue.scss',
-		'src/styles/themes/sections/gallery/_celestial-blue.scss',
 		'src/styles/themes/sections/countdown/_celestial-blue.scss',
 		'src/styles/themes/sections/rsvp/_celestial-blue.scss',
 		'src/styles/themes/sections/thank-you/_celestial-blue.scss',

@@ -1,0 +1,57 @@
+{
+    "version": 1,
+    "slug": "demo-boda-anil",
+    "eventType": "boda",
+    "captures": [
+        {
+            "kind": "demo",
+            "slug": "demo-boda-anil",
+            "eventType": "boda",
+            "preset": "jewelry-box-wedding",
+            "viewport": "mobile",
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
+            "sha256": "46c86ec1bc1bf948db4e8ab0aa3f68482598f246ce022ebf27708fc3b38d2258",
+            "contentHash": "e7e2762d8b8cd0935d6086d91db403c97e2c4c5a72b4f80fef775a69e1ed39f2",
+            "assetHash": "af3a2722226a6d3eebaf40237c9fea8a0b11edcd91164e206613e95613c9a51d",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "demo",
+            "slug": "demo-boda-anil",
+            "eventType": "boda",
+            "preset": "jewelry-box-wedding",
+            "viewport": "desktop",
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
+            "sha256": "c8db717851efa05ca481b51255a18c81ad907888e1f79a478ecfe076336a510f",
+            "contentHash": "e7e2762d8b8cd0935d6086d91db403c97e2c4c5a72b4f80fef775a69e1ed39f2",
+            "assetHash": "af3a2722226a6d3eebaf40237c9fea8a0b11edcd91164e206613e95613c9a51d",
+            "comparisonResult": "ACCEPTED"
+        }
+    ],
+    "pageCaptures": [
+        {
+            "kind": "demo",
+            "slug": "demo-boda-anil",
+            "eventType": "boda",
+            "preset": "jewelry-box-wedding",
+            "viewport": "mobile",
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
+            "sha256": "46c86ec1bc1bf948db4e8ab0aa3f68482598f246ce022ebf27708fc3b38d2258",
+            "contentHash": "e7e2762d8b8cd0935d6086d91db403c97e2c4c5a72b4f80fef775a69e1ed39f2",
+            "assetHash": "af3a2722226a6d3eebaf40237c9fea8a0b11edcd91164e206613e95613c9a51d",
+            "comparisonResult": "CANDIDATE"
+        },
+        {
+            "kind": "demo",
+            "slug": "demo-boda-anil",
+            "eventType": "boda",
+            "preset": "jewelry-box-wedding",
+            "viewport": "desktop",
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
+            "sha256": "c8db717851efa05ca481b51255a18c81ad907888e1f79a478ecfe076336a510f",
+            "contentHash": "e7e2762d8b8cd0935d6086d91db403c97e2c4c5a72b4f80fef775a69e1ed39f2",
+            "assetHash": "af3a2722226a6d3eebaf40237c9fea8a0b11edcd91164e206613e95613c9a51d",
+            "comparisonResult": "CANDIDATE"
+        }
+    ]
+}

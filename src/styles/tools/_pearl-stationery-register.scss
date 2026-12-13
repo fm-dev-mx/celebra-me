@@ -1,0 +1,769 @@
+@use 'a11y';
+
+// Pearl stationery register: gifts, the formal pass, the formal register, the memories card, the
+// veiled-photo closing and the colophon footer on pearl and cocoa grounds. Included inside the
+// invitation scope rule; reads the `--pearl-*` tokens.
+
+// Gifts: a small hairline envelope closed with a bronze N·J seal that echoes the cover monogram.
+// The title keeps the venues' distance from the photograph above it.
+@mixin framed-gifts {
+	&.theme-preset--jewelry-box-wedding .gifts-section {
+		padding-top: clamp(3.75rem, 8vw, 5.25rem);
+
+		.gifts-section__header {
+			margin-bottom: 2rem;
+		}
+
+		.gifts-section__subtitle {
+			font-size: 1.1rem;
+		}
+
+		.gifts-section__title {
+			font-weight: 400;
+			letter-spacing: 0;
+			text-transform: none;
+		}
+
+		.gifts-section__subtitle,
+		.gift-card__description {
+			font-style: italic;
+			color: var(--pearl-taupe);
+		}
+
+		.gift-card,
+		.gift-card__inner {
+			border: 0;
+			background: none;
+			box-shadow: none;
+		}
+
+		.gift-card::after,
+		.gift-card__icon-medallion,
+		.gift-card__title {
+			display: none;
+		}
+
+		.gift-card__content-head {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 1.25rem;
+
+			&::before {
+				content: '';
+				width: 10rem;
+				height: 6.5rem;
+				border: 1px solid var(--pearl-champagne);
+				background:
+					url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248 160' preserveAspectRatio='none'%3E%3Cpath d='M0 0L124 88L248 0' fill='none' stroke='%23a9825a'/%3E%3Cpath d='M0 160L99 72M248 160L149 72' fill='none' stroke='%23a9825a' stroke-opacity='.45'/%3E%3C/svg%3E")
+						center / 100% 100% no-repeat,
+					var(--pearl-paper);
+			}
+
+			&::after {
+				content: 'N·J';
+				position: absolute;
+				top: 2.475rem;
+				left: calc(50% - 1.1rem);
+				width: 2.2rem;
+				height: 2.2rem;
+				border-radius: 50%;
+				background: var(--pearl-bronze);
+				box-shadow:
+					inset 0 0 0 0.17rem rgb(var(--pearl-bronze-rgb) / 60%),
+					inset 0 0 0 0.21rem rgb(255 255 255 / 30%);
+				font: 500 0.65rem / 2.2rem var(--font-display-formal);
+				letter-spacing: 0.06em;
+				color: var(--pearl-pearl);
+			}
+		}
+	}
+}
+
+// Personal pass: a cotton ticket tilted over a champagne backing sheet on the cocoa ground, a foil
+// N·J seal, the guest as the largest line and a perforated stub with the seats in foil and a solid
+// cocoa «Ver QR de acceso». The QR dialog keeps its white code ground for scanning.
+@mixin formal-pass-access {
+	&.event-theme-wrapper.theme-preset--jewelry-box-wedding
+		section.personalized-access[data-variant='formal-pass'] {
+		--pa-door-seats-word-color: var(--pearl-bronze);
+		--pa-door-button-border: transparent;
+		--pa-door-button-border-hover: transparent;
+		--pa-door-button-bg: var(--pearl-cocoa);
+		--pa-door-button-bg-hover: var(--pearl-ink);
+		--pa-door-button-ink: var(--pearl-paper);
+		--pa-door-dialog-ink: var(--pearl-ink);
+		--pa-door-guest-font: var(--font-display);
+		--pa-door-chip-bg: transparent;
+
+		padding: 3.5rem 1.6rem 3rem;
+		background:
+			radial-gradient(
+				ellipse 90% 60% at 50% 35%,
+				rgb(var(--pearl-champagne-rgb) / 22%),
+				transparent 70%
+			),
+			var(--pearl-cocoa);
+
+		.personalized-access__container {
+			position: relative;
+		}
+
+		// Backing sheet peeking out behind the ticket.
+		.personalized-access__container::before {
+			content: '';
+			position: absolute;
+			inset: 0.4rem -0.5rem -0.6rem 0.6rem;
+			border-radius: 0.375rem;
+			background: linear-gradient(
+				170deg,
+				rgb(var(--vellum-foil-hi-rgb)),
+				rgb(var(--pearl-champagne-rgb))
+			);
+			box-shadow: 0 18px 40px rgb(0 0 0 / 40%);
+			transform: rotate(3deg);
+		}
+
+		.access-card {
+			border: 1px solid rgb(var(--pearl-champagne-rgb) / 45%);
+			border-radius: 0.375rem;
+			background:
+				var(--pearl-cotton-tooth), var(--pearl-cotton-fibres),
+				radial-gradient(ellipse 85% 40% at 25% 0%, rgb(255 255 255 / 55%), transparent),
+				linear-gradient(
+					135deg,
+					rgb(255 255 255 / 45%) 0%,
+					transparent 42%,
+					rgb(var(--pearl-ink-rgb) / 5%) 100%
+				),
+				var(--pearl-cotton-mottle),
+				linear-gradient(168deg, var(--pearl-pearl) 0%, var(--pearl-paper) 100%);
+			box-shadow:
+				inset 0 0 2.5rem rgb(var(--pearl-ink-rgb) / 7%),
+				inset 0 1px 0 rgb(255 255 255 / 95%),
+				0 2px 2px rgb(0 0 0 / 30%),
+				0 14px 28px rgb(0 0 0 / 35%),
+				0 40px 70px rgb(0 0 0 / 35%);
+			transform: rotate(-1.2deg);
+		}
+
+		.access-card__corner {
+			border-color: rgb(var(--pearl-champagne-rgb) / 90%);
+		}
+
+		.access-card__header {
+			gap: 0.55rem;
+			padding-top: 2.4rem;
+		}
+
+		.access-card__eyebrow {
+			order: -1;
+		}
+
+		// Foil seal: the shared star gives way to the couple's monogram.
+		.access-card__seal {
+			order: 1;
+			justify-self: center;
+			width: 3.6rem;
+			height: 3.6rem;
+			margin: 0.4rem auto 0.2rem;
+			opacity: 100%;
+			border-radius: 50%;
+			background: var(--pearl-foil);
+			box-shadow:
+				inset 0 1px 1px rgb(255 255 255 / 70%),
+				inset 0 -2px 3px rgb(var(--pearl-bronze-rgb) / 60%),
+				0 3px 6px rgb(0 0 0 / 25%);
+
+			svg {
+				display: none;
+			}
+
+			&::after {
+				content: 'N·J';
+				display: grid;
+				place-items: center;
+				width: 100%;
+				height: 100%;
+				border-radius: 50%;
+				box-shadow:
+					inset 0 0 0 0.22rem rgb(var(--vellum-foil-hi-rgb) / 55%),
+					inset 0 0 0 calc(0.22rem + 1px) rgb(var(--pearl-bronze-rgb) / 45%);
+				font: 500 0.95rem var(--font-display-formal);
+				letter-spacing: 0.08em;
+				color: var(--pearl-bronze);
+				text-shadow: 0 1px 0 rgb(255 255 255 / 55%);
+			}
+		}
+
+		.access-card__signature {
+			order: 2;
+			font-size: 2rem;
+			color: transparent;
+			background: var(--pearl-foil);
+			background-clip: text;
+		}
+
+		.access-card__title {
+			order: 3;
+			font: 500 0.7rem var(--font-display-formal);
+			letter-spacing: 0.32em;
+			color: var(--pearl-bronze);
+		}
+
+		.access-card__body {
+			padding-top: 1.1rem;
+			padding-bottom: 0;
+		}
+
+		.access-card__field::before {
+			content: 'para';
+			display: block;
+			margin-bottom: 0.2rem;
+			font: italic 400 1.05rem var(--font-display);
+			color: var(--pearl-taupe);
+		}
+
+		// Pressed into the stock: a lit lip under each stroke.
+		.access-card__guest {
+			font-size: 2.65rem;
+			font-weight: 500;
+			line-height: 1.08;
+			color: var(--pearl-ink);
+			text-shadow:
+				0 1px 0 rgb(255 255 255 / 85%),
+				0 -1px 0 rgb(var(--pearl-ink-rgb) / 12%);
+		}
+
+		.access-card__welcome {
+			margin: 0.9rem 0 1.75rem;
+			font-size: 1.1rem;
+			font-style: italic;
+			text-align: center;
+			color: var(--pearl-taupe);
+		}
+
+		// Perforated stub, sunk a shade into champagne, with punched notches at both edges.
+		.access-card__door {
+			position: relative;
+			display: grid;
+			grid-template-columns: auto 1fr;
+			column-gap: 1rem;
+			align-items: center;
+			margin: 0 -2rem;
+			padding: 1.5rem 1.6rem 1.6rem;
+			border-top: 1px dashed rgb(var(--pearl-bronze-rgb) / 45%);
+			border-radius: 0 0 0.375rem 0.375rem;
+			background:
+				linear-gradient(
+					180deg,
+					rgb(var(--pearl-champagne-rgb) / 26%),
+					rgb(var(--pearl-champagne-rgb) / 14%)
+				),
+				var(--pearl-cotton-tooth);
+			box-shadow: inset 0 9px 12px -9px rgb(var(--pearl-ink-rgb) / 35%);
+
+			&::before,
+			&::after {
+				content: '';
+				position: absolute;
+				top: -0.65rem;
+				width: 1.3rem;
+				height: 1.3rem;
+				border-radius: 50%;
+				background: var(--pearl-cocoa);
+				box-shadow:
+					inset 0 1px 2px rgb(0 0 0 / 55%),
+					0 1px 0 rgb(255 255 255 / 45%);
+			}
+
+			&::before {
+				left: -0.7rem;
+			}
+
+			&::after {
+				right: -0.7rem;
+			}
+		}
+
+		.access-card__door-seats {
+			display: flex;
+			flex-direction: column;
+			gap: 0.3rem;
+			align-items: center;
+			margin: 0;
+		}
+
+		&[data-door-pass] .access-card__door-count {
+			font-size: 4.2rem;
+			font-weight: 500;
+			line-height: 0.9;
+			color: transparent;
+			background: var(--pearl-foil);
+			background-clip: text;
+			filter: drop-shadow(0 1px 0 rgb(255 255 255 / 70%));
+		}
+
+		.access-card__door-seats-word {
+			font-family: var(--font-display-formal);
+			font-size: 0.55rem;
+			letter-spacing: 0.3em;
+		}
+
+		.access-card__door-open {
+			justify-self: end;
+			gap: 0;
+			padding: 0.85rem 0.95rem;
+			border: 0;
+			border-radius: 0.2rem;
+			box-shadow:
+				0 2px 0 rgb(var(--pearl-bronze-rgb)),
+				0 6px 12px rgb(0 0 0 / 25%);
+			font-family: var(--font-display-formal);
+			font-size: 0.56rem;
+			letter-spacing: 0.2em;
+			white-space: nowrap;
+
+			svg {
+				width: 1.1rem;
+				height: 1.1rem;
+				margin-right: 0.5rem;
+				color: rgb(var(--vellum-foil-hi-rgb));
+			}
+
+			&:focus-visible {
+				@include a11y.focus-ring(var(--pearl-bronze));
+			}
+		}
+
+		// QR dialog: the same cotton stock under a foil edge; the code itself stays on white.
+		.door-pass {
+			border: 0;
+			border-top: 0.3rem solid transparent;
+			border-radius: 0.375rem;
+			border-image: var(--pearl-foil) 1;
+			background:
+				var(--pearl-cotton-tooth), var(--pearl-cotton-fibres), var(--pearl-cotton-mottle),
+				linear-gradient(168deg, var(--pearl-pearl), var(--pearl-paper));
+			box-shadow:
+				inset 0 0 2rem rgb(var(--pearl-ink-rgb) / 6%),
+				0 30px 60px rgb(0 0 0 / 45%);
+		}
+
+		.door-pass__eyebrow {
+			font-family: var(--font-display-formal);
+			letter-spacing: 0.24em;
+		}
+
+		.door-pass__qr {
+			padding: 0.6rem;
+			border: 1px solid rgb(var(--pearl-champagne-rgb) / 50%);
+			background: var(--pearl-pearl);
+			box-shadow: 0 1px 2px rgb(var(--pearl-ink-rgb) / 12%);
+		}
+
+		.door-pass__brightness {
+			background: none;
+			font-family: var(--font-display);
+			font-size: 0.95rem;
+			font-style: italic;
+			font-weight: 400;
+		}
+
+		.door-pass__hint {
+			font-family: var(--font-display);
+			font-size: 1rem;
+		}
+
+		.door-pass__close {
+			border: 0;
+			border-radius: 0.2rem;
+			background: var(--pearl-cocoa);
+			box-shadow:
+				0 2px 0 rgb(var(--pearl-bronze-rgb)),
+				0 6px 12px rgb(0 0 0 / 22%);
+			font: 500 0.7rem var(--font-display-formal);
+			letter-spacing: 0.28em;
+			text-transform: uppercase;
+			color: var(--pearl-paper);
+
+			&:focus-visible {
+				@include a11y.focus-ring(var(--pearl-bronze));
+			}
+		}
+	}
+}
+
+// RSVP: the cocoa band inside a single foil frame, with a foil rule under the eyebrow and the copy
+// and choices in Cormorant, so it answers the foil of the pass above.
+@mixin formal-register-rsvp {
+	&.theme-preset--jewelry-box-wedding .rsvp[data-variant] {
+		position: relative;
+		box-sizing: border-box;
+		width: calc(100% - 0.75rem);
+		margin-inline: auto;
+		padding: 2.75rem 1.4rem;
+		border: 1px solid transparent;
+		border-image: var(--pearl-foil) 1;
+		text-align: center;
+
+		.rsvp__header,
+		.rsvp__title,
+		.rsvp__subcopy,
+		.rsvp__locked-message,
+		.rsvp__locked-detail {
+			text-align: center;
+		}
+
+		.rsvp__eyebrow {
+			font: 500 0.6875rem var(--font-display-formal);
+			letter-spacing: 0.34em;
+			color: transparent;
+			background: var(--pearl-foil);
+			background-clip: text;
+		}
+
+		.rsvp__separator {
+			display: block;
+			width: 4rem;
+			height: 1px;
+			margin: 0.875rem auto;
+			background: var(--pearl-foil);
+			font-size: 0;
+		}
+
+		.rsvp__title {
+			font-size: 2.5rem;
+			font-weight: 400;
+			line-height: 1.05;
+		}
+
+		.rsvp__subcopy {
+			font: italic 400 1.12rem / 1.45 var(--font-display);
+			color: rgb(var(--pearl-pearl-rgb) / 75%);
+		}
+
+		.rsvp__legend {
+			width: 100%;
+			font: 500 0.6rem var(--font-display-formal);
+			letter-spacing: 0.3em;
+			text-align: center;
+			text-transform: uppercase;
+			color: rgb(var(--pearl-champagne-soft-rgb));
+		}
+
+		.rsvp__radio-card {
+			gap: 0.8rem;
+			justify-content: center;
+			border-color: rgb(var(--pearl-champagne-rgb) / 40%);
+		}
+
+		.rsvp__radio-label {
+			font: 400 1.3rem var(--font-display);
+		}
+
+		.rsvp__radio-indicator {
+			border-color: rgb(var(--pearl-champagne-soft-rgb));
+		}
+
+		.rsvp__locked-card {
+			justify-items: center;
+			margin-top: 1.25rem;
+			text-align: center;
+		}
+
+		.rsvp__locked-message {
+			font-style: italic;
+			font-weight: 400;
+			font-size: 1.1875rem;
+		}
+
+		.rsvp__locked-detail {
+			font: 0.9375rem / 1.5 var(--font-display);
+			color: rgb(var(--pearl-pearl-rgb) / 72%);
+		}
+	}
+}
+
+// Memories: set flush left on the champagne rule like the cover and the considerations, a bronze
+// Cinzel label, an engraved «Subir fotos y videos →» and a small QR plate captioned beside it.
+// The plate itself stays black on white for scanning.
+@mixin card-memories {
+	&.theme-preset--jewelry-box-wedding .memories-section[data-variant='card'] {
+		padding-inline: 1.5rem;
+		background: var(--pearl-paper);
+
+		.memories-section__inner {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			row-gap: 0;
+			max-width: 30rem;
+			padding: 0 0 0 1.4rem;
+			border: 0;
+			border-left: 1px solid rgb(var(--pearl-champagne-rgb) / 60%);
+			background: none;
+			color: var(--pearl-ink);
+			text-align: left;
+
+			&::before {
+				content: 'Álbum de recuerdos';
+				margin-bottom: 0.7rem;
+				font: 500 0.6563rem var(--font-display-formal);
+				letter-spacing: 0.3em;
+				text-transform: uppercase;
+				color: var(--pearl-bronze);
+			}
+		}
+
+		.memories-section__title {
+			font-size: 2.4rem;
+			font-weight: 500;
+			line-height: 1.1;
+		}
+
+		.memories-section__description {
+			margin-top: 0.9rem;
+			font: italic 400 1.12rem / 1.45 var(--font-display);
+			color: var(--pearl-taupe);
+		}
+
+		.memories-section__action {
+			width: auto;
+			min-height: 2.75rem;
+			margin-top: 0.8rem;
+			padding: 0 0 0.3rem;
+			align-items: flex-end;
+			border-bottom: 1px solid rgb(var(--pearl-champagne-rgb) / 70%);
+			background: none;
+			font: 500 0.66rem var(--font-display-formal);
+			letter-spacing: 0.24em;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+
+			&::after {
+				content: '\00a0\00a0→';
+			}
+
+			&:focus-visible {
+				outline: 0;
+
+				@include a11y.focus-ring(var(--pearl-bronze));
+			}
+		}
+
+		.memories-section__qr {
+			display: grid;
+			grid-template-columns: 7.5rem 1fr;
+			column-gap: 1.1rem;
+			place-items: end start;
+			margin-top: 2rem;
+		}
+
+		.memories-section__qr-frame {
+			padding: 0.45rem;
+			box-shadow: 0 0 0 1px rgb(var(--pearl-champagne-rgb) / 70%);
+		}
+
+		.memories-section__qr-image {
+			width: 100%;
+		}
+
+		.memories-section__footer {
+			max-width: none;
+			font: 500 0.6rem / 1.9 var(--font-display-formal);
+			letter-spacing: 0.28em;
+			text-transform: uppercase;
+			color: var(--pearl-bronze);
+		}
+
+		.memories-section__download {
+			margin-top: 0.6rem;
+			padding-inline: 0;
+			font: italic 400 1rem var(--font-display);
+			color: var(--pearl-bronze);
+			text-decoration-color: rgb(var(--pearl-champagne-rgb) / 70%);
+
+			&:focus-visible {
+				@include a11y.focus-ring(var(--pearl-bronze));
+			}
+		}
+	}
+}
+
+// Closing: the garden at night under a cocoa veil that deepens toward the foot, the thanks in
+// italic pearl, the couple in foil script, a foil rule and the date in Cinzel.
+@mixin veiled-photo-thank-you {
+	&.theme-preset--jewelry-box-wedding .thank-you-section[data-variant='veiled-photo'] {
+		--thank-you-bleed-veil: linear-gradient(
+			180deg,
+			rgb(var(--pearl-cocoa-rgb) / 12%) 0%,
+			rgb(var(--pearl-cocoa-rgb) / 22%) 34%,
+			rgb(var(--pearl-cocoa-rgb) / 80%) 62%,
+			rgb(var(--pearl-cocoa-rgb) / 96%) 100%
+		);
+		--thank-you-bleed-photo-veil-content: '';
+		--thank-you-bleed-grid-opacity: 0%;
+		--thank-you-bleed-message-bg: none;
+		--thank-you-bleed-message-border: 0;
+		--thank-you-bleed-message-shadow: none;
+		--thank-you-bleed-message-backdrop: none;
+		--thank-you-bleed-monogram-display: none;
+		--thank-you-bleed-message-color: var(--pearl-pearl);
+		--thank-you-bleed-message-style: italic;
+		--thank-you-bleed-message-size: 1.3rem;
+		--thank-you-bleed-message-line-height: 1.5;
+		--thank-you-bleed-name-display: block;
+		--thank-you-focal-point: 50% 40%;
+
+		.thank-you-content {
+			place-self: end center;
+			width: min(100% - 1rem, 40rem);
+			margin-inline: auto;
+			text-align: center;
+		}
+
+		// Wide screens crop the portrait photograph to a band: keep the string lights in it.
+		@media (width >= 48rem) {
+			--thank-you-bleed-veil: linear-gradient(
+				180deg,
+				rgb(var(--pearl-cocoa-rgb) / 8%) 0%,
+				rgb(var(--pearl-cocoa-rgb) / 30%) 28%,
+				rgb(var(--pearl-cocoa-rgb) / 82%) 50%,
+				rgb(var(--pearl-cocoa-rgb) / 96%) 100%
+			);
+
+			.photo-frame {
+				--thank-you-focal-point: 50% 66%;
+			}
+
+			.thank-you-message {
+				font-size: 1.6rem;
+			}
+		}
+
+		.message-container,
+		.signature-block {
+			justify-self: center;
+			margin-left: 0;
+		}
+
+		.message-container {
+			padding: 0;
+		}
+
+		.thank-you-message .drop-cap {
+			color: inherit;
+		}
+
+		.signature-block {
+			margin-top: 1.5rem;
+		}
+
+		.closing-name {
+			margin: 0;
+			font: 400 2.9rem / 1.2 var(--pearl-script);
+			color: transparent;
+			background: var(--pearl-foil);
+			background-clip: text;
+			overflow-wrap: anywhere;
+		}
+
+		.closing-date {
+			margin-top: 1.1rem;
+			font: 500 0.6875rem var(--font-display-formal);
+			letter-spacing: 0.3em;
+			text-transform: uppercase;
+			color: rgb(var(--vellum-foil-hi-rgb));
+
+			&::before {
+				content: '';
+				display: block;
+				width: 3rem;
+				height: 1px;
+				margin: 0 auto 1.2rem;
+				background: var(--pearl-foil);
+			}
+		}
+	}
+}
+
+@mixin colophon-footer {
+	&.theme-preset--jewelry-box-wedding .invitation-footer {
+		padding: 2rem min(8vw, 3rem) calc(3rem + env(safe-area-inset-bottom, 0px));
+		border-top: var(--pearl-hairline);
+		background: color-mix(in srgb, var(--pearl-cocoa) 88%, var(--pearl-paper));
+
+		.footer__closing-phrase {
+			margin-bottom: 1rem;
+			font-size: clamp(1.5rem, 4vw, 1.75rem);
+			line-height: 1.2;
+			color: var(--pearl-pearl);
+		}
+
+		.footer__divider {
+			width: 3rem;
+			margin-bottom: 1rem;
+			background: rgb(var(--pearl-champagne-rgb) / 45%);
+
+			&::before {
+				display: none;
+			}
+		}
+
+		.footer__content,
+		.footer__primary-row {
+			gap: 1rem;
+		}
+
+		.footer__info .powered-by {
+			display: none;
+		}
+
+		.footer__info .footer-brand-logo {
+			--footer-logo-claro: none;
+			--footer-logo-oscuro: block;
+		}
+
+		.whatsapp-button,
+		.footer__replay-link {
+			font-family: var(--font-ui);
+			font-size: 0.875rem;
+			line-height: 1.5;
+			letter-spacing: 0.025em;
+			text-transform: none;
+			color: var(--pearl-pearl);
+		}
+
+		.whatsapp-button {
+			padding: 0.65rem min(5vw, 1.5rem);
+			border-color: rgb(var(--pearl-champagne-rgb) / 45%);
+			background: transparent;
+			text-decoration: none;
+
+			.footer-action__icon-media {
+				filter: brightness(0) invert(1);
+			}
+
+			&:hover {
+				background: rgb(var(--pearl-champagne-rgb) / 10%);
+				box-shadow: none;
+				transform: none;
+			}
+		}
+
+		.footer__replay-link {
+			text-decoration: underline;
+			text-decoration-color: rgb(var(--pearl-champagne-rgb) / 50%);
+			text-underline-offset: 0.3em;
+		}
+
+		.footer__rights {
+			--footer-link-tap-padding: 0.4rem;
+
+			opacity: 100%;
+			color: var(--pearl-stationery-taupe);
+		}
+	}
+}

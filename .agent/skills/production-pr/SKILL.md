@@ -16,7 +16,6 @@ preconditions:
   - docs/core/git-governance.md
   - docs/core/release-process.md
 related_skills:
-  - commit-planner
   - branch-lane
 related_docs:
   - docs/core/validation-procedures.md
@@ -38,9 +37,10 @@ Prepare a reviewable release comparison and open its PR when the required eviden
 present. Repository policies own branch strategy, validation, and authorization; this skill only
 assembles their PR preparation steps.
 
-Use [commit-planner](../commit-planner/SKILL.md) for atomic commits when needed.
-[Branch-lane](../branch-lane/SKILL.md) owns promotion, branch recovery, and versioned release
-preparation. Do not activate those broader operations merely to write a PR description.
+Use the shared `commit-planner` skill for atomic commits when needed; repo rules live in
+[git-governance](../../../docs/core/git-governance.md). [Branch-lane](../branch-lane/SKILL.md) owns
+promotion, branch recovery, and versioned release preparation. Do not activate those broader
+operations merely to write a PR description.
 
 ## Establish scope and state
 

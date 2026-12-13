@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-08T16:56:53.961Z",
+    "generatedAt": "2026-12-12T02:06:22.158Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,15 +12,15 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-        "cssSha256": "7e89226e48bb3ac8aa12e6e54d3d3682d581e2899735447b5bba57a1d02135a6",
+        "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
     "status": "ACCEPTED",
     "mode": "accepted",
-    "totalCaptures": 256,
-    "matrixHash": "3a99ab7cd8598547ea9abd38ccbc2e278b025ece2d413cb7f448a36366189de7",
+    "totalCaptures": 260,
+    "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
     "baselinePreset": "jewelry-box",
     "crossPreset": "celestial-blue",
     "captures": [
@@ -3110,6 +3110,30 @@
         },
         {
             "kind": "invitation",
+            "slug": "nancy-y-jacobo",
+            "eventType": "boda",
+            "preset": "jewelry-box-wedding",
+            "viewport": "mobile",
+            "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
+            "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
+            "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+            "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "invitation",
+            "slug": "nancy-y-jacobo",
+            "eventType": "boda",
+            "preset": "jewelry-box-wedding",
+            "viewport": "desktop",
+            "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
+            "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
+            "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+            "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "invitation",
             "slug": "naomi-huerta",
             "eventType": "xv",
             "preset": "storybook-blush",
@@ -3205,9 +3229,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
+    "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
     "variantManifest": {
-        "generatedAt": "2026-12-08T16:56:53.961Z",
+        "generatedAt": "2026-12-12T02:06:22.158Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3220,7 +3244,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-            "cssSha256": "7e89226e48bb3ac8aa12e6e54d3d3682d581e2899735447b5bba57a1d02135a6",
+            "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5837,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a"
+        "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-08T16:56:53.977Z",
+        "generatedAt": "2026-12-12T02:06:22.165Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5853,16 +5877,16 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-            "cssSha256": "7e89226e48bb3ac8aa12e6e54d3d3682d581e2899735447b5bba57a1d02135a6",
+            "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
         "status": "CANDIDATE",
         "mode": "candidate",
-        "totalCaptures": 70,
-        "matrixHash": "0842f7b99758f571e43c3abff22077981e4a86f5377d385ce9d4bbf9865eec97",
-        "cases": 35,
+        "totalCaptures": 74,
+        "matrixHash": "82cc91a246d244618e2413f5bd63d2f14e25e5e4ab73cb9f7f08e44272548610",
+        "cases": 37,
         "captures": [
             {
                 "kind": "invitation",
@@ -6346,6 +6370,30 @@
             },
             {
                 "kind": "invitation",
+                "slug": "nancy-y-jacobo",
+                "eventType": "boda",
+                "preset": "jewelry-box-wedding",
+                "viewport": "mobile",
+                "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
+                "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
+                "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+                "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
+                "comparisonResult": "CANDIDATE"
+            },
+            {
+                "kind": "invitation",
+                "slug": "nancy-y-jacobo",
+                "eventType": "boda",
+                "preset": "jewelry-box-wedding",
+                "viewport": "desktop",
+                "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
+                "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
+                "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+                "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
+                "comparisonResult": "CANDIDATE"
+            },
+            {
+                "kind": "invitation",
                 "slug": "naomi-huerta",
                 "eventType": "xv",
                 "preset": "storybook-blush",
@@ -6441,9 +6489,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a"
+        "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2"
     },
-    "candidateManifestSha256": "ee01051f477b5d10b8f4fe73e4f91cd23fa4ca7250528b44427f87ced45cc08e",
-    "acceptedFromCommit": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
-    "acceptedAt": "2026-12-08T16:57:26.715Z"
+    "candidateManifestSha256": "6e13a53ff5da3834fe0c4b8dd4ca91d953074b38b39497b33f748e3839f81d68",
+    "acceptedFromCommit": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
+    "acceptedAt": "2026-12-12T02:06:47.429Z"
 }

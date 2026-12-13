@@ -1,0 +1,145 @@
+---
+/*
+  VenueMapPlate Component
+  The map surface of a VenueCard: the artwork plate (navigation buttons off) or the classic
+  UBICACIÓN panel. Split out so the card can place it before or after the address block in the
+  DOM, keeping Tab order equal to the visual order.
+*/
+import Icon from '@/components/common/icons/Icon.astro';
+import OptimizedImage from '@/components/common/OptimizedImage.astro';
+import type { GroupedVenue } from '@/lib/invitation/location-helper';
+import type { LocationMediaMode } from '@/lib/invitation/location-presentation';
+
+interface Props {
+	venue: GroupedVenue;
+	type: 'ceremony' | 'reception' | 'custom' | 'grouped';
+	compact: boolean;
+	mediaMode: LocationMediaMode;
+	showNavigationButtons: boolean;
+	useMapPreviewLink: boolean;
+	hasMapLink: boolean;
+	mapPreviewUrl?: string;
+	platePhoto?: GroupedVenue['image'];
+}
+
+const {
+	venue,
+	type,
+	compact,
+	mediaMode,
+	showNavigationButtons,
+	useMapPreviewLink,
+	hasMapLink,
+	mapPreviewUrl,
+	platePhoto,
+} = Astro.props;
+const MapPreviewContainer = useMapPreviewLink ? 'a' : 'div';
+---
+
+{/* Artwork plate for presentations that disable navigation buttons.
+    Linked when a navigable map URL exists; pure illustration while it is pending. */}
+{!compact && (mediaMode === 'none' || platePhoto) && showNavigationButtons === false && (
+	<MapPreviewContainer
+		href={useMapPreviewLink ? mapPreviewUrl : undefined}
+		class={`event-location__card-map-preview${useMapPreviewLink ? ' event-location__card-map-preview--link' : ''}`}
+		data-map-preview={useMapPreviewLink ? 'link' : 'illustration'}
+		data-map-preview-media={platePhoto ? 'photo' : undefined}
+		target={useMapPreviewLink ? '_blank' : undefined}
+		rel={useMapPreviewLink ? 'noopener noreferrer' : undefined}
+		aria-label={useMapPreviewLink ? `Abrir mapa de ${venue.venueName}` : undefined}
+	>
+		<span class="event-location__card-map-preview-art" aria-hidden="true">
+			<span class="event-location__card-map-preview-grid"></span>
+			{platePhoto && (
+				<OptimizedImage
+					imagePath={platePhoto}
+					alt=""
+					class="event-location__card-map-preview-photo"
+				/>
+			)}
+			{!platePhoto && type === 'ceremony' && (
+				<svg
+					class="event-location__card-map-preview-artwork"
+					data-venue-artwork="church"
+					viewBox="0 0 240 112"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path class="event-location__card-map-preview-artwork-horizon" d="M18 96h204" />
+					<path class="event-location__card-map-preview-artwork-silhouette" d="M52 96V61l68-27 68 27v35H52Z" />
+					<path class="event-location__card-map-preview-artwork-silhouette" d="M101 96V31h38v65h-38Z" />
+					<path class="event-location__card-map-preview-artwork-silhouette" d="m120 9 11 13h-22L120 9Z" />
+					<path class="event-location__card-map-preview-artwork-cross" d="M117 7h6v10h9v6h-9v11h-6V23h-9v-6h9V7Z" />
+					<path class="event-location__card-map-preview-artwork-detail" d="M111 96V79a9 9 0 0 1 18 0v17h-18Z" />
+					<circle class="event-location__card-map-preview-artwork-detail" cx="120" cy="48" r="5" />
+					<path class="event-location__card-map-preview-artwork-detail" d="M73 68h12v12H73zM155 68h12v12h-12z" />
+				</svg>
+			)}
+			{!platePhoto && type === 'reception' && (
+				<svg
+					class="event-location__card-map-preview-artwork"
+					data-venue-artwork="event-hall"
+					viewBox="0 0 240 112"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path class="event-location__card-map-preview-artwork-horizon" d="M18 96h204" />
+					<path
+						class="event-location__card-map-preview-artwork-silhouette"
+						d="M38 96V64l40-14 36-16v-9h12v9l36 16 40 14v32H38Z"
+					/>
+					<path
+						class="event-location__card-map-preview-artwork-cross"
+						d="M120 17v8M78 50l42-18 42 18M38 64h40M162 64h40"
+					/>
+					<path
+						class="event-location__card-map-preview-artwork-detail"
+						d="M106 96V76a14 14 0 0 1 28 0v20h-28Z"
+					/>
+					<path
+						class="event-location__card-map-preview-artwork-detail"
+						d="M112 52a8 8 0 0 1 16 0v4h-16Z"
+					/>
+					<path
+						class="event-location__card-map-preview-artwork-detail"
+						d="M46 72a5 5 0 0 1 10 0v16H46zM62 70a5 5 0 0 1 10 0v18H62zM168 70a5 5 0 0 1 10 0v18h-10zM184 72a5 5 0 0 1 10 0v16h-10z"
+					/>
+				</svg>
+			)}
+			<span class="event-location__card-map-preview-pin">
+				<Icon name="MapLocation" size={20} />
+			</span>
+		</span>
+		<span class="event-location__card-map-preview-foot">
+			<span class="event-location__card-map-preview-action">
+				<span class="event-location__card-map-preview-label">Ver mapa</span>
+				<Icon name="ArrowRight" size={16} />
+			</span>
+		</span>
+	</MapPreviewContainer>
+)}
+{/* Classic UBICACIÓN layout for invitations with navigation buttons enabled.
+    Side-by-side grid: map art on the left, link panel on the right. */}
+{!compact && mediaMode === 'none' && !useMapPreviewLink && hasMapLink && (
+	<div class="event-location__card-map-preview" data-map-preview="link">
+		<div class="event-location__card-map-preview-art" aria-hidden="true">
+			<span class="event-location__card-map-preview-grid"></span>
+			<span class="event-location__card-map-preview-pin">
+				<Icon name="MapLocation" size={24} />
+			</span>
+		</div>
+		<div class="event-location__card-map-preview-copy">
+			<span class="event-location__card-map-preview-label">Ubicación</span>
+			<a
+				href={mapPreviewUrl}
+				class="event-location__card-map-preview-link"
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label={`Abrir mapa de ${venue.venueName}`}
+			>
+				Ver mapa
+				<Icon name="ArrowRight" size={16} />
+			</a>
+		</div>
+	</div>
+)}

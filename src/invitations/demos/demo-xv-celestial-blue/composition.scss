@@ -624,14 +624,14 @@
 	}
 }
 
-// The reply rises over the pass: the pass pins whole and dims while the reply's edge climbs.
+// The reply rises over the pass: the pass pins whole (bottom edge if tall) and dims under it.
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue #invitation-sections-container {
 	@supports (animation-timeline: view()) {
 		timeline-scope: --intersection-stack, --demo-celestial-reply;
 
 		> [data-section-kind='personalized-access'] {
 			position: sticky;
-			top: 0;
+			top: min(0px, 100svh - var(--intersection-stack-height, 0px));
 
 			> * {
 				animation: intersection-stack-recede ease-in both;

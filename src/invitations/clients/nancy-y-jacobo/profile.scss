@@ -1,0 +1,217 @@
+@use './composition';
+
+// Nancy y Jacobo: the jewelry-box-wedding preset as ivory stationery, in the six tones of the
+// couple's reference (paper, pearl, ink, taupe, cocoa and champagne). Champagne stays an ornament;
+// cocoa closes each chapter. Tokens only; the cover, the opening chapter and the closing live in
+// the composition. Contrast ratios are against paper.
+
+.event--nancy-y-jacobo.theme-preset--jewelry-box-wedding {
+	--pearl-paper: rgb(247 243 237);
+	--pearl-paper-rgb: 247 243 237;
+	--pearl-pearl: rgb(255 253 249);
+	--pearl-pearl-rgb: 255 253 249;
+	--pearl-ink: rgb(48 41 37); // Body text (13.2:1).
+	--pearl-ink-rgb: 48 41 37;
+	--pearl-taupe: rgb(117 103 94); // Secondary text (5.1:1).
+	--pearl-cocoa: rgb(58 49 44);
+	--pearl-cocoa-rgb: 58 49 44;
+	--pearl-champagne: rgb(169 130 90); // Ornament and hairlines; not for small text.
+	--pearl-champagne-rgb: 169 130 90;
+
+	// Derived tones stay inside the six: bronze is champagne 55% over cocoa, the soft champagne is
+	// champagne 70% over pearl.
+	--pearl-bronze: rgb(119 94 69); // Small accent text (5.5:1).
+	--pearl-bronze-rgb: 119 94 69;
+	--pearl-champagne-soft-rgb: 195 167 138; // Small text on cocoa (5.6:1).
+	--pearl-stationery-taupe: rgb(202 194 187); // Taupe 35% over paper.
+	--pearl-paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.035'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+	// Letter stock: fine tooth, horizontal cotton fibres and broad mottling (static noise).
+	--pearl-cotton-tooth: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.32 0 0 0 0 0.22 0.11 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	--pearl-cotton-fibres: url("data:image/svg+xml,%3Csvg viewBox='0 0 360 360' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.32 0 0 0 0 0.22 0.06 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	--pearl-cotton-mottle: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.009' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.26 0 0 0 0.13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	--pearl-hairline: 1px solid rgb(var(--pearl-champagne-rgb) / 30%);
+	--pearl-script: 'Pinyon Script', cursive;
+
+	// Type
+	--font-display-formal: 'Cinzel Variable', 'Cinzel', serif;
+	--font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
+	--font-body: var(--font-display);
+	--font-ui: 'Instrument Sans Variable', system-ui, sans-serif;
+	--font-label: var(--font-ui);
+
+	// Surfaces and text
+	--color-surface-primary: var(--pearl-paper);
+	--color-surface-primary-rgb: var(--pearl-paper-rgb);
+	--color-surface-secondary: var(--pearl-pearl);
+	--color-surface-soft: var(--pearl-pearl);
+	--color-surface-elevated: var(--pearl-pearl);
+	--color-surface-elevated-rgb: var(--pearl-pearl-rgb);
+	--color-surface-dark: var(--pearl-cocoa);
+	--color-surface-dark-rgb: var(--pearl-cocoa-rgb);
+	--color-text-primary: var(--pearl-ink);
+	--color-text-primary-rgb: var(--pearl-ink-rgb);
+	--color-text-secondary: var(--pearl-taupe);
+	--color-text-emphasis: var(--pearl-cocoa);
+	--color-text-on-dark: var(--pearl-pearl);
+	--color-text-on-light: var(--pearl-ink);
+	--color-action-primary: var(--pearl-cocoa);
+	--color-action-primary-rgb: var(--pearl-cocoa-rgb);
+	--color-action-accent: var(--pearl-champagne);
+	--color-action-accent-rgb: var(--pearl-champagne-rgb);
+	--color-glass-bg: rgb(var(--pearl-pearl-rgb) / 88%);
+	--color-glass-border: rgb(var(--pearl-champagne-rgb) / 30%);
+	--color-glass-shadow: rgb(var(--pearl-ink-rgb) / 10%);
+	--shadow-premium:
+		0 16px 40px -8px rgb(var(--pearl-ink-rgb) / 10%), 0 4px 12px rgb(var(--pearl-ink-rgb) / 4%);
+	--border-fine-gold: var(--pearl-hairline);
+
+	// Motion: short, quiet reveals.
+	--motion-reveal-distance: 8px;
+	--motion-reveal-duration: 540ms;
+	--motion-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--motion-stagger-step: 60ms;
+	--motion-stagger-cap: 180ms;
+	--motion-reveal-blur: 0;
+
+	// Formal chapter (pass and register): a cocoa band with pearl text.
+	--formal-chapter-band: var(--pearl-cocoa);
+	--formal-chapter-band-rgb: var(--pearl-cocoa-rgb);
+	--formal-chapter-cream: var(--pearl-pearl);
+	--formal-chapter-cream-rgb: var(--pearl-pearl-rgb);
+	--formal-chapter-sand: var(--pearl-paper);
+	--formal-chapter-sand-rgb: var(--pearl-paper-rgb);
+	--formal-chapter-metal: var(--pearl-champagne);
+	--formal-chapter-metal-rgb: var(--pearl-champagne-rgb);
+	--formal-chapter-ink: var(--pearl-ink);
+	--formal-chapter-ink-rgb: var(--pearl-ink-rgb);
+	--formal-chapter-title: var(--pearl-cocoa);
+	--formal-chapter-muted: var(--pearl-taupe);
+	--formal-chapter-meta: var(--pearl-taupe);
+	--formal-chapter-button-bg: var(--pearl-pearl);
+	--formal-chapter-button-bg-hover: var(--pearl-paper);
+	--formal-chapter-button-color: var(--pearl-cocoa);
+	--formal-chapter-button-color-hover: var(--pearl-cocoa);
+	--formal-chapter-button-border: var(--pearl-pearl);
+	--formal-chapter-button-border-hover: var(--pearl-champagne);
+
+	// The ivory-medallion envelope reads the vellum palette: ivory paper, a champagne medallion
+	// and cocoa ink, the same six tones.
+	--vellum-pearl-rgb: var(--pearl-pearl-rgb);
+	--vellum-blush-rgb: 234 229 223; // Taupe 10% over paper.
+	--vellum-rose-rgb: var(--pearl-champagne-rgb);
+	--vellum-rose-deep-rgb: var(--pearl-bronze-rgb);
+	--vellum-berry-rgb: var(--pearl-cocoa-rgb);
+	--vellum-ink-rgb: var(--pearl-ink-rgb);
+	--vellum-muted-rgb: 117 103 94;
+	--vellum-foil-hi-rgb: 225 210 193; // Champagne 35% over pearl.
+	--vellum-foil-mid-rgb: var(--pearl-champagne-rgb);
+	--vellum-foil-deep-rgb: var(--pearl-bronze-rgb);
+	--vellum-foil-rule: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgb(var(--vellum-foil-mid-rgb)) 50%,
+		transparent 100%
+	);
+
+	// Raking foil for seals, numerals and edges.
+	--pearl-foil: linear-gradient(
+		115deg,
+		rgb(var(--pearl-bronze-rgb)) 0%,
+		rgb(var(--vellum-foil-hi-rgb)) 28%,
+		rgb(var(--pearl-champagne-rgb)) 48%,
+		rgb(var(--pearl-bronze-rgb)) 72%,
+		rgb(var(--vellum-foil-hi-rgb)) 100%
+	);
+	--vellum-paper:
+		var(--pearl-paper-grain),
+		linear-gradient(168deg, var(--pearl-pearl) 0%, var(--pearl-paper) 100%);
+	--vellum-paper-edge-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(var(--vellum-blush-rgb) / 90%),
+		0 1px 0 var(--pearl-stationery-taupe), 0 2px 3px rgb(var(--pearl-ink-rgb) / 7%);
+
+	// Interludes: full-bleed artwork with clean horizontal edges.
+	--interlude-bg: var(--pearl-cocoa);
+	--interlude-image-filter: saturate(0.9) contrast(1.02);
+	--interlude-overlay: linear-gradient(
+		180deg,
+		rgb(var(--pearl-ink-rgb) / 4%),
+		rgb(var(--pearl-ink-rgb) / 14%)
+	);
+	--interlude-frame-inset: 0;
+	--interlude-frame-inset-sm: 0;
+	--interlude-frame-border: none;
+
+	#event-header {
+		--header-control-min-height: 44px;
+		--hamburger-color: var(--pearl-cocoa);
+		--hamburger-color-menu-open: var(--pearl-cocoa);
+		--header-nav-title-color: var(--pearl-cocoa);
+		--header-nav-color: var(--pearl-cocoa);
+		--header-nav-color-transparent: var(--pearl-cocoa);
+		--header-nav-hover-color: var(--pearl-taupe);
+		--nav-transparent-scrim: linear-gradient(
+			180deg,
+			rgb(var(--pearl-pearl-rgb) / 92%) 0%,
+			transparent 100%
+		);
+	}
+
+	.quote-section {
+		--quote-bg: var(--pearl-paper);
+		--quote-padding-block: clamp(3rem, 5vw, 4rem) 1.5rem;
+		--quote-padding-inline: clamp(1.5rem, 7vw, 4rem);
+		--quote-content-font: var(--font-display);
+		--quote-content-size: clamp(1.875rem, 4.5vw, 3.2rem);
+		--quote-content-line-height: 1.4;
+		--quote-content-style: italic;
+		--quote-content-max-width: 24ch;
+		--quote-content-shadow: none;
+		--quote-text-color: var(--pearl-cocoa);
+		--quote-author-color: var(--pearl-bronze);
+		--quote-author-opacity: 100%;
+		--quote-divider-display: none;
+		--quote-divider-bottom-display: block;
+		--quote-divider-color: var(--pearl-bronze);
+		--quote-divider-opacity: 0.5;
+	}
+
+	.invitation-footer {
+		--footer-control-min-height: 44px;
+		--footer-replay-opacity: 1;
+	}
+
+	.envelope-wrapper {
+		--env-seal-size-min: 44px;
+		--env-seal-size-max: 58px;
+		--env-accent: var(--pearl-champagne);
+	}
+
+	.invitation-interlude {
+		--interlude-min-height-1: clamp(28rem, 68svh, 42rem);
+		--interlude-min-height-1-sm: clamp(24rem, 60svh, 34rem);
+		--interlude-min-height-2: clamp(28rem, 68svh, 42rem);
+		--interlude-min-height-2-sm: clamp(24rem, 60svh, 34rem);
+	}
+
+	.invitation-section-wrapper {
+		// Calm reveal timings per chapter; the recipes and their observers stay shared.
+		&[data-section-kind='quote'],
+		&[data-section-kind='thankYou'] {
+			--motion-reveal-duration: 620ms;
+			--motion-reveal-distance: 6px;
+		}
+
+		&[data-section-kind='countdown'] {
+			--motion-reveal-duration: 480ms;
+			--motion-reveal-distance: 6px;
+			--motion-stagger-step: 45ms;
+			--motion-stagger-cap: 135ms;
+		}
+
+		&[data-section-kind='interlude'] {
+			--motion-reveal-duration: 680ms;
+			--motion-reveal-distance: 0;
+		}
+	}
+}

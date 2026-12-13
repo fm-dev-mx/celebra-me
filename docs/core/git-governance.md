@@ -526,6 +526,59 @@ commit goes and which part stays. Reverting a task as a whole stays `git revert 
 new task branch; its header may keep Git's default `Revert "<original header>"`, followed by the
 reason.
 
+## Repo Rules for the Shared Commit and Review Skills
+
+`commit-planner` and `staged-code-review` (with its apply mode) are shared skills from dotfiles;
+this repo keeps no copy. They follow this document for everything specific to Celebra-me.
+
+### Commit planning
+
+- Split `src/`, `docs/`, `tests/`, `supabase/` and root config when they changed for different
+  reasons.
+- On landing or content work, keep `data-*` screenshot/audit markers, copy refreshes, type or
+  visibility changes, tests, comment-only fixes and line-ending normalization in separate commits
+  unless the diff proves they are inseparable.
+- Evidence or checklist rows added in one session are one commit before the first push, not one per
+  row.
+- A `Large-Change: retire` commit only deletes. Moving a step to another workflow, or rewriting a
+  script for the remaining platform, is its own commit.
+- Wrap agent commits in `pnpm agent:git-safety:start` and
+  `pnpm agent:git-safety:finish --authorized-operation=commit` (add `branch-switch` and
+  `--branch=<name>` when the session also created the task branch); see
+  `.agent/rules/git-safety.md`.
+- Pre-validate each message with
+  `echo "type(scope): subject" | node node_modules/@commitlint/cli/cli.js --verbose`, and check the
+  staged set with `git diff --cached --name-only`.
+- Stage exact paths, never directory globs such as `git add src/components/`. Unstage only the paths
+  the approved plan lists (`git restore --staged -- <paths>`); never reset the whole index.
+  Hunk-level splits (`git add -p`) are run by the user, not by the agent.
+- The `pre-commit` hook blocks only detached HEAD and `main`. After a stash and a branch switch,
+  check `git branch --show-current` before committing.
+
+### Staged review and apply
+
+- Review is read-only and does nothing when `git diff --cached` is empty. Apply never stages or
+  commits; it leaves the working tree for the user.
+- Findings on `docs/**` and `.agent/**` are always `manual`.
+- Also check Celebra conventions when relevant: `@/*` imports in TSX, Spanish UI copy, English
+  identifiers, and SCSS instead of Tailwind (see `docs/core/project-conventions.md`).
+- Protected paths:
+  - `src/content/**`, `src/pages/**` and `public/**`: no auto-delete.
+  - `src/layouts/**`: manual review only.
+  - `supabase/migrations/**`, `.env*` and `*.env.local`: never touched.
+  - Config, CI, Docker and SQL or production patches: flag only.
+- Before deleting a `.scss` file, search for `@use` and `@forward` consumers; if any exist the
+  finding is `needs-confirm`. Collect every deletion into one manifest and ask once.
+- Verify applied fixes by tier (see `docs/core/validation-procedures.md`): any edit,
+  `pnpm validate:changed`; shared contracts, add `pnpm type-check`; mixed edits or deletions,
+  `pnpm build:app`; theme-contract variants, `node scripts/validate-schema.mjs`.
+- SCSS font imports use `@use '<pkg>/index.css' as <ns>` with an explicit namespace; `@import` trips
+  stylelint `no-invalid-position-at-import-rule`, and `scss/comment-no-empty` rejects empty `//`
+  lines.
+- Parallel mode (more than 20 files or 25K of diff) splits work into three groups: components,
+  styles and templates; scripts, utilities and tests; content data. Keep a component and its SCSS
+  together. Delegation follows `.agent/rules/agent-routing.md`.
+
 ## Advisory Warnings
 
 Subjective quality checks remain advisory. `scripts/validate-commits.mjs` warns, but does not block,

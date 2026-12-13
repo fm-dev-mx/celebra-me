@@ -2,6 +2,8 @@
 // list, as each device picked, and every outcome fills the screen in a colour read from a step
 // away: green in, red stop, amber offline.
 
+@use '../global/a11y' as a11y;
+
 .door-page {
 	min-height: 100dvh;
 	padding: 1rem;
@@ -75,7 +77,8 @@ $door-dark: rgb(17 17 17);
 		cursor: pointer;
 
 		&:focus-visible {
-			outline: 3px solid $door-ink;
+			@include a11y.focus-ring($door-ink, 3px);
+
 			outline-offset: 3px;
 		}
 
@@ -226,12 +229,7 @@ $door-dark: rgb(17 17 17);
 }
 
 .door-list__label {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	@include a11y.visually-hidden;
 }
 
 .door-list__input {

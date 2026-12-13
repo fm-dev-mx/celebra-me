@@ -11,9 +11,7 @@ when_to_use:
 preconditions:
   - Read AGENTS.md
   - Read .agent/rules/gatekeeper.md
-related_skills:
-  - commit-planner
-  - staged-code-review
+related_skills: []
 related_docs:
   - .agent/plans/README.md
   - .agent/rules/agent-routing.md

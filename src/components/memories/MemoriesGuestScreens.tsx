@@ -1,3 +1,4 @@
+import { useCaptureCopy } from '@/components/memories/capture-copy';
 import { useEffect, useRef, useState } from 'react';
 import type { MemoriesGuestProfile } from '@/lib/memories/contract/catalog';
 import { MEMORIES_DISPLAY_NAME_MAX_LENGTH } from '@/lib/memories/contract/limits';
@@ -143,6 +144,7 @@ export function Identity({
 	onLeave: () => Promise<void>;
 }) {
 	const [editing, setEditing] = useState(false);
+	const { leaveSessionConfirm } = useCaptureCopy();
 	const [draft, setDraft] = useState(profile?.displayName ?? '');
 	if (!profile) return null;
 	return (
@@ -182,7 +184,7 @@ export function Identity({
 							type="button"
 							className="status-page__text-button"
 							onClick={() => {
-								if (window.confirm(copy.leaveSessionConfirm)) void onLeave();
+								if (window.confirm(leaveSessionConfirm)) void onLeave();
 							}}
 						>
 							{copy.leaveSession}
@@ -236,6 +238,7 @@ export function BatchSummary({
 	useEffect(() => {
 		headingRef.current?.focus();
 	}, []);
+	const { successCount } = useCaptureCopy();
 	const saved = entries.filter(isSavedEntry).length;
 	const failed = entries.length - saved;
 	return (
@@ -263,7 +266,7 @@ export function BatchSummary({
 						{copy.thanks(displayName)}
 					</h2>
 					<p className="status-page__status" role="status">
-						{copy.successCount(saved)}
+						{successCount(saved)}
 					</p>
 				</>
 			) : (

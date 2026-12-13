@@ -10,6 +10,83 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-12
+
+Adds the Añil wedding demo and makes the upload button of the demo invitations open a demo album
+instead of a 404. No database migrations.
+
+### Added
+
+- Demos: a new wedding demo, Añil, at `/anil`, with its own monogram in the silver-thread reveal
+  (#1358).
+
+### Fixed
+
+- Memories: «Subir fotos y videos» in a demo invitation opens a demo album at `/r/demo-*`. Files
+  stay in the browser and nothing is stored (#1363).
+
+## [0.89.1] - 2026-12-11
+
+Fixes stacked sections in invitations so tall pinned sources stay fully visible and later sections
+paint above them, and corrects two `nancy-y-jacobo` details. No database migrations.
+
+### Fixed
+
+- Invitations: a stack source taller than the viewport pins by its bottom edge, so its end is never
+  hidden (#1354).
+- Invitations: sections after a stack pair paint above the pinned source, so the photos QR of
+  `nancy-y-jacobo` shows when a guest link renders the personalized pass (#1355).
+- Invitations: `nancy-y-jacobo` shows the corrected farewell time and groom's mother name (#1353).
+- CI: the production smoke retries GitHub status calls after it passes (#1352).
+
+### Changed
+
+- Provision: the release hash baseline records the new `nancy-y-jacobo` package hash.
+
+## [0.89.0] - 2026-12-11
+
+Opens the Nancy y Jacobo memories album, fixes the framed-scene countdown and refreshes its WhatsApp
+preview. No database migrations.
+
+### Added
+
+- Invitations: `nancy-y-jacobo` shows its «Álbum de recuerdos» section (#1346).
+
+### Fixed
+
+- Invitations: the framed-scene countdown fills as it scrolls in, and `nancy-y-jacobo` gets a
+  lighter WhatsApp share image (#1347).
+- Invitations: the venue map plate follows the address in DOM order, so «Copiar» gets focus before
+  «Ver mapa» (#1344).
+
+### Changed
+
+- Provision: the release hash baseline records the new `nancy-y-jacobo` package hash (#1348).
+- Docs: the release checklist runs the hash baseline check and refresh (#1345).
+
+## [0.88.0] - 2026-12-11
+
+Publishes the Nancy y Jacobo wedding invitation and requires a modern reveal for new invitations. No
+database migrations.
+
+### Added
+
+- Invitations: the `nancy-y-jacobo` wedding invitation at `/boda/nancy-y-jacobo`, published with a
+  provisional reception map (#1338, #1339, #1340).
+- Invitations: `defineCanonicalInvitation` rejects a legacy reveal in new canonical invitations
+  (#1337).
+
+### Changed
+
+- Styles: shared a11y mixins and removal of unused SCSS; published invitations keep their look
+  (#1335).
+- Scripts: preparation checks detect inline SVG logos and link prepReadiness states (#1333).
+- Testing: the prueba-celebra Production reset runs as one command (#1327).
+- Provision: the release hash baseline records the hashes already released to Preview and Production
+  (#1340).
+- Docs: invitation creation contract, reference-to-variant step, no-copy rule and motion benchmarks
+  (#1328, #1330, #1331, #1332, #1336).
+
 ## [0.87.2] - 2026-12-09
 
 Lets the Production QA guest-write suite finish and lets agents run the post-release domain smoke.

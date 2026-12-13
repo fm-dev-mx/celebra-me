@@ -1,33 +1,25 @@
 {
-    "referenceSha": "409a43c7ee07d295fbaabfb4bcaa6c03ed7c9c3a",
-    "acceptedAt": "2026-12-08T16:57:26.715Z",
-    "matrixHash": "3a99ab7cd8598547ea9abd38ccbc2e278b025ece2d413cb7f448a36366189de7",
-    "candidateManifestSha256": "ee01051f477b5d10b8f4fe73e4f91cd23fa4ca7250528b44427f87ced45cc08e",
-    "acceptedManifestSha256": "28c6e82a9262d9d961b04ba1971f446c83dee95d73574df9b2777fa280893f08",
+    "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
+    "acceptedAt": "2026-12-12T02:06:47.429Z",
+    "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
+    "candidateManifestSha256": "6e13a53ff5da3834fe0c4b8dd4ca91d953074b38b39497b33f748e3839f81d68",
+    "acceptedManifestSha256": "c014c9e273708ba894ddc515f6f6f7272ff0cb8677fb9753799efc97c73c2e16",
     "reviewedPaths": [
-        "pages/invitation-xv-prueba-celebra-desktop.png",
-        "pages/invitation-xv-prueba-celebra-mobile.png"
+        "pages/demo-boda-demo-boda-anil-mobile.png",
+        "pages/demo-boda-demo-boda-anil-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-xv-prueba-celebra-desktop.png",
-            "status": "changed",
-            "sha256": "00a16fb123e7e968d23a45d921a8fceaaa68bf00f0da041f7f50de78e64d9ff7",
-            "previousSha256": "f071ca5d90ba3fdb34ad3925e39c407e790d45195588ae7a40c4ed50432bc92b",
-            "differentPixels": 2520515,
-            "pixelRatio": 0.1283535703519021,
-            "heightDelta": -897
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
+            "status": "new",
+            "sha256": "46c86ec1bc1bf948db4e8ab0aa3f68482598f246ce022ebf27708fc3b38d2258"
         },
         {
-            "file": "pages/invitation-xv-prueba-celebra-mobile.png",
-            "status": "changed",
-            "sha256": "553e1a29c04935630cd02d4cdc3371be20109c91e096fcba48b07c5e5cbc8eb4",
-            "previousSha256": "8cce7dc3654082760ca53ac80968944daab0a8ea50c5dedc2ee34c634ef83a02",
-            "differentPixels": 579756,
-            "pixelRatio": 0.11974817513725199,
-            "heightDelta": -728
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
+            "status": "new",
+            "sha256": "c8db717851efa05ca481b51255a18c81ad907888e1f79a478ecfe076336a510f"
         }
     ],
-    "renderNoise": 135,
+    "renderNoise": 149,
     "removed": []
 }
