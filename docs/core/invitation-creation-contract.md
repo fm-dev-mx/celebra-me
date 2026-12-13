@@ -649,6 +649,26 @@ hand-written copies:
   `position: absolute; clip-path: inset(50%)` block for text that stays available to assistive
   technology.
 
+### Responsive rules for new code
+
+New invitations, demos, sections and dashboard screens follow these rules. Published invitations
+keep their current CSS; stylelint lists their files as legacy exceptions in `.stylelintrc.json`.
+
+- **Screen heights.** `min-height: 100svh`, never `100vh`. On a phone `vh` is measured with the
+  browser bars hidden, so the bottom of a `100vh` box sits under them. Stylelint refuses `vh` in
+  `height`, `min-height`, `max-height` and `block-size`.
+- **Breakpoints.** `@include mixins.respond-to(md)` / `respond-below(md)` (480, 640, 768, 992, 1200
+  px). Stylelint refuses any other `width` value in `@media`. It still accepts the same breakpoints
+  written by hand (in rem: 30, 40, 48, 62, 75; or the value just below, such as `767px` or
+  `767.98px`) and the raw dashboard values listed in `.agent/rules/dashboard-styling.md`.
+- **Component width.** A section that can sit in a narrow column (a desktop side pane, a dashboard
+  preview) sets `container-type: inline-size` on its box and uses `@container` instead of `@media`,
+  so it reacts to its own width rather than the screen's.
+- **Hover.** Decorative `:hover` effects go inside `@media (hover: hover)`; on a touch screen a
+  `:hover` style stays stuck after a tap. Focus and active states stay outside it.
+- **Check.** Before asking for a real-phone review, run `pnpm screenshot:device-check <url>` and
+  attach its `hoja.png`.
+
 ---
 
 ## 5. Pre-push

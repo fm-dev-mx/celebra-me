@@ -1,7 +1,7 @@
 @use '../global/a11y' as a11y;
 
 .auth-shell {
-	min-height: 100vh;
+	min-height: 100svh;
 	min-block-size: 100dvh;
 	display: grid;
 	align-content: start;

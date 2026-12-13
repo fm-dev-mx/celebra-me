@@ -106,9 +106,16 @@ describe('hand-written accessibility patterns', () => {
 		const config = JSON.parse(
 			fs.readFileSync(path.join(ROOT, '.stylelintrc.json'), 'utf8'),
 		) as {
-			overrides: Array<{ files: string[] }>;
+			overrides: Array<{ files: string[]; rules: Record<string, unknown> }>;
 		};
-		const exempt = new Set(config.overrides.flatMap((override) => override.files));
+		const exempt = new Set(
+			config.overrides
+				.filter(
+					(override) =>
+						override.rules['declaration-property-value-disallowed-list'] === null,
+				)
+				.flatMap((override) => override.files),
+		);
 		for (const file of exempt)
 			expect({ file, exists: fs.existsSync(file) }).toEqual({ file, exists: true });
 

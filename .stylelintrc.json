@@ -7,7 +7,6 @@
                 "ignoreAtRules": ["each", "for", "if", "else", "media", "supports", "include"]
             }
         ],
-
         "selector-class-pattern": "^[a-z]([a-z0-9-]+)?(__([a-z0-9]+-?)+)?(--([a-z0-9]+-?)+)?$",
         "scss/operator-no-unspaced": true,
         "scss/operator-no-newline-after": null,
@@ -49,6 +48,33 @@
             {
                 "message": "Use the touch-target or focus-ring mixin from src/styles/global/_a11y.scss"
             }
+        ],
+        "media-feature-name-value-allowed-list": [
+            {
+                "width": [
+                    "/^(360|479|479\\.98|480|520|576|600|639|639\\.98|640|700|767|767\\.98|768|860|991|991\\.98|992|1100|1199|1199\\.98|1200)px$/",
+                    "/^(30|40|48|62|75)(rem|em)$/"
+                ],
+                "min-width": [
+                    "/^(360|479|479\\.98|480|520|576|600|639|639\\.98|640|700|767|767\\.98|768|860|991|991\\.98|992|1100|1199|1199\\.98|1200)px$/",
+                    "/^(30|40|48|62|75)(rem|em)$/"
+                ],
+                "max-width": [
+                    "/^(360|479|479\\.98|480|520|576|600|639|639\\.98|640|700|767|767\\.98|768|860|991|991\\.98|992|1100|1199|1199\\.98|1200)px$/",
+                    "/^(30|40|48|62|75)(rem|em)$/"
+                ]
+            },
+            {
+                "message": "Use respond-to/respond-below from src/styles/global/_mixins.scss (480, 640, 768, 992, 1200 px) or a raw breakpoint listed in .agent/rules/dashboard-styling.md"
+            }
+        ],
+        "declaration-property-unit-disallowed-list": [
+            {
+                "/^(min-|max-)?(height|block-size)$/": ["vh"]
+            },
+            {
+                "message": "Use svh for viewport heights: vh is measured with the mobile browser bars hidden, so the bottom of the box ends up under them"
+            }
         ]
     },
     "overrides": [
@@ -76,6 +102,83 @@
             "rules": {
                 "media-feature-name-disallowed-list": null,
                 "declaration-property-value-disallowed-list": null
+            }
+        },
+        {
+            "files": [
+                "src/invitations/clients/nancy-y-jacobo/composition.scss",
+                "src/styles/invitation-profiles/alba-rosa-quinonez.scss",
+                "src/styles/invitation-profiles/leslie-perez.scss",
+                "src/styles/invitation-profiles/melissa-y-luis-osmar.scss",
+                "src/styles/invitation/_ornament-set-seaside-lineart.scss",
+                "src/styles/themes/sections/countdown/_sacred-keepsake.scss",
+                "src/styles/themes/sections/hero/_editorial-cover.scss",
+                "src/styles/themes/sections/rsvp/_formal-register.scss",
+                "src/styles/themes/sections/rsvp/_framed-register.scss",
+                "src/styles/tools/_hacienda-sections.scss"
+            ],
+            "rules": {
+                "declaration-property-unit-disallowed-list": null
+            }
+        },
+        {
+            "files": [
+                "src/invitations/clients/adriana-e-israel/composition.scss",
+                "src/invitations/clients/andrea/profile.scss",
+                "src/invitations/clients/camila-beltran/composition.scss",
+                "src/invitations/clients/camila-beltran/profile.scss",
+                "src/invitations/clients/naomi-huerta/profile.scss",
+                "src/invitations/clients/yireh-ana/profile.scss",
+                "src/invitations/demos/demo-boda-anil/composition.scss",
+                "src/invitations/demos/demo-xv-editorial/profile.scss",
+                "src/invitations/demos/demo-xv-lantern-garden/profile.scss",
+                "src/styles/dashboard/_dashboard-guests-form.scss",
+                "src/styles/dashboard/_intake-editor.scss",
+                "src/styles/home/_footer.scss",
+                "src/styles/home/_landing-hero.scss",
+                "src/styles/home/_landing-scenes.scss",
+                "src/styles/home/_landing-showroom.scss",
+                "src/styles/home/_pricing.scss",
+                "src/styles/intake/_intake-form.scss",
+                "src/styles/invitation-profiles/allison-scarlett.scss",
+                "src/styles/invitation-profiles/america.scss",
+                "src/styles/invitation-profiles/melissa-y-luis-osmar.scss",
+                "src/styles/invitation-profiles/mia-pintor.scss",
+                "src/styles/invitation-profiles/naydelin-paredes.scss",
+                "src/styles/invitation-profiles/victoria-y-roberto.scss",
+                "src/styles/invitation/_ornament-set-satin-ribbons.scss",
+                "src/styles/invitation/_rsvp.scss",
+                "src/styles/themes/sections/countdown/_magazine-folio.scss",
+                "src/styles/themes/sections/family/_framed-groups.scss",
+                "src/styles/themes/sections/footer/_framed-closing.scss",
+                "src/styles/themes/sections/gallery/_editorial-mosaic.scss",
+                "src/styles/themes/sections/gallery/_rising-stack.scss",
+                "src/styles/themes/sections/gifts/_enchanted-rose.scss",
+                "src/styles/themes/sections/hero/_angelic-presence.scss",
+                "src/styles/themes/sections/hero/_ceremonial-portrait.scss",
+                "src/styles/themes/sections/hero/_eucharistic-grace.scss",
+                "src/styles/themes/sections/hero/_luxury-hacienda.scss",
+                "src/styles/themes/sections/hero/_passe-partout-portrait.scss",
+                "src/styles/themes/sections/itinerary/_jewelry-box.scss",
+                "src/styles/themes/sections/location/_pinned-program.scss",
+                "src/styles/themes/sections/personalized-access/_formal-pass.scss",
+                "src/styles/themes/sections/rsvp/_angelic-presence.scss",
+                "src/styles/themes/sections/rsvp/_enchanted-rose.scss",
+                "src/styles/themes/sections/rsvp/_eucharistic-grace.scss",
+                "src/styles/themes/sections/thank-you/_full-bleed-photo.scss",
+                "src/styles/themes/sections/thank-you/_inked-letter.scss",
+                "src/styles/themes/sections/thank-you/_veiled-photo.scss",
+                "src/styles/tools/_hacienda-sections.scss",
+                "src/styles/tools/_indigo-stationery-gifts.scss",
+                "src/styles/tools/_indigo-stationery-scenes.scss",
+                "src/styles/tools/_jewel-box-rose-gold.scss",
+                "src/styles/tools/_jewel-box-scenes.scss",
+                "src/styles/tools/_jewel-box-variants.scss",
+                "src/styles/tools/_night-stationery-variants.scss",
+                "src/styles/ui/_door.scss"
+            ],
+            "rules": {
+                "media-feature-name-value-allowed-list": null
             }
         }
     ]
