@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-11T18:31:56.772Z",
+    "generatedAt": "2026-12-12T02:06:22.158Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,15 +12,15 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-        "cssSha256": "c5765cde014d0538e3a62c78a592a5f0b6d05e4e2975de2c18f4f936cbc36f8a",
+        "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
     "status": "ACCEPTED",
     "mode": "accepted",
-    "totalCaptures": 258,
-    "matrixHash": "de140a558747f61ffe7fa86b25ece0c64c27d75895c5f771e3f44868c2af5352",
+    "totalCaptures": 260,
+    "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
     "baselinePreset": "jewelry-box",
     "crossPreset": "celestial-blue",
     "captures": [
@@ -3116,8 +3116,8 @@
             "viewport": "mobile",
             "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
             "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
-            "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
-            "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
+            "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+            "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -3128,8 +3128,8 @@
             "viewport": "desktop",
             "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
             "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
-            "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
-            "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
+            "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+            "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -3229,9 +3229,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad",
+    "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
     "variantManifest": {
-        "generatedAt": "2026-12-11T18:31:56.772Z",
+        "generatedAt": "2026-12-12T02:06:22.158Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3244,7 +3244,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-            "cssSha256": "c5765cde014d0538e3a62c78a592a5f0b6d05e4e2975de2c18f4f936cbc36f8a",
+            "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5861,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad"
+        "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-11T18:31:56.779Z",
+        "generatedAt": "2026-12-12T02:06:22.165Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5877,16 +5877,16 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-            "cssSha256": "c5765cde014d0538e3a62c78a592a5f0b6d05e4e2975de2c18f4f936cbc36f8a",
+            "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
         "status": "CANDIDATE",
         "mode": "candidate",
-        "totalCaptures": 72,
-        "matrixHash": "91bf48deec528979a4bc1a9bd515c76a83e8c5cfc1c35b59a83e44328f374897",
-        "cases": 36,
+        "totalCaptures": 74,
+        "matrixHash": "82cc91a246d244618e2413f5bd63d2f14e25e5e4ab73cb9f7f08e44272548610",
+        "cases": 37,
         "captures": [
             {
                 "kind": "invitation",
@@ -6376,8 +6376,8 @@
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
                 "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
-                "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
-                "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
+                "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+                "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
                 "comparisonResult": "CANDIDATE"
             },
             {
@@ -6388,8 +6388,8 @@
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
                 "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
-                "contentHash": "036b7ac0e95cd97788a629af12b201cbe8afc2f5cf862ef53555408639cc0db0",
-                "assetHash": "f23cd3da4e4e68af971c1133f3d64fb0e07129bb6e2313622099993c80b11e0d",
+                "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+                "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
                 "comparisonResult": "CANDIDATE"
             },
             {
@@ -6489,9 +6489,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad"
+        "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2"
     },
-    "candidateManifestSha256": "e341af733ae5863772cb045835416140ca1ab28e3c5495aec29b950d8863f426",
-    "acceptedFromCommit": "37958f28e91228599d21d70d388dc6f3825f22ad",
-    "acceptedAt": "2026-12-11T18:32:33.292Z"
+    "candidateManifestSha256": "6e13a53ff5da3834fe0c4b8dd4ca91d953074b38b39497b33f748e3839f81d68",
+    "acceptedFromCommit": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
+    "acceptedAt": "2026-12-12T02:06:47.429Z"
 }

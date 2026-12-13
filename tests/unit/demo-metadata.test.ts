@@ -97,6 +97,8 @@ describe('demo preview composition', () => {
 		}
 	});
 
+	// Re-encodes every demo preview, so its runtime grows with the catalog; CI runners need more
+	// than the default five seconds.
 	it('keeps every shipped preview equal to its reviewed source and crop', async () => {
 		for (const demo of DEMO_INVITATIONS) {
 			const metadata = getDemoMetadata(demo.slug);
@@ -105,7 +107,7 @@ describe('demo preview composition', () => {
 			const expected = await renderDemoPreview(source, getDemoPreviewComposition(demo.slug));
 			expect(fs.readFileSync(path.join('public', metadata.image))).toEqual(expected);
 		}
-	});
+	}, 30_000);
 
 	it.each([
 		[400, 800],

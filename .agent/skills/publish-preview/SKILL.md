@@ -13,7 +13,6 @@ preconditions:
   - docs/core/release-execution.md
 related_skills:
   - branch-lane
-  - commit-planner
 related_docs:
   - docs/core/release-process.md
   - docs/core/git-governance.md

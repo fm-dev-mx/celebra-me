@@ -1,33 +1,25 @@
 {
-    "referenceSha": "37958f28e91228599d21d70d388dc6f3825f22ad",
-    "acceptedAt": "2026-12-11T18:32:33.292Z",
-    "matrixHash": "de140a558747f61ffe7fa86b25ece0c64c27d75895c5f771e3f44868c2af5352",
-    "candidateManifestSha256": "e341af733ae5863772cb045835416140ca1ab28e3c5495aec29b950d8863f426",
-    "acceptedManifestSha256": "d68608f1d03a77837595b790a852b326efd54112f64e664cdd1bb3db9542aeee",
+    "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
+    "acceptedAt": "2026-12-12T02:06:47.429Z",
+    "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
+    "candidateManifestSha256": "6e13a53ff5da3834fe0c4b8dd4ca91d953074b38b39497b33f748e3839f81d68",
+    "acceptedManifestSha256": "c014c9e273708ba894ddc515f6f6f7272ff0cb8677fb9753799efc97c73c2e16",
     "reviewedPaths": [
-        "pages/invitation-boda-nancy-y-jacobo-desktop.png",
-        "pages/invitation-boda-nancy-y-jacobo-mobile.png"
+        "pages/demo-boda-demo-boda-anil-mobile.png",
+        "pages/demo-boda-demo-boda-anil-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
-            "status": "changed",
-            "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
-            "previousSha256": "e7846c0a7e227083235ff1f2e3a848e1efc53d659342597a837e0db21690fa6d",
-            "differentPixels": 1628941,
-            "pixelRatio": 0.12859031803771487,
-            "heightDelta": 595
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
+            "status": "new",
+            "sha256": "46c86ec1bc1bf948db4e8ab0aa3f68482598f246ce022ebf27708fc3b38d2258"
         },
         {
-            "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
-            "status": "changed",
-            "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
-            "previousSha256": "6a387b174bd245575beab81483c9a5d9aeb843d1927ddb9bcbb9613b3897d13d",
-            "differentPixels": 407851,
-            "pixelRatio": 0.11759493926366747,
-            "heightDelta": 576
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
+            "status": "new",
+            "sha256": "c8db717851efa05ca481b51255a18c81ad907888e1f79a478ecfe076336a510f"
         }
     ],
-    "renderNoise": 140,
+    "renderNoise": 149,
     "removed": []
 }

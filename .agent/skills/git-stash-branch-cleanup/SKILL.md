@@ -15,9 +15,7 @@ preconditions:
   - Working tree is clean
   - Not mid merge/rebase/cherry-pick/bisect; not detached HEAD
   - User must authorize each destructive git write in this task
-related_skills:
-  - staged-code-review-apply
-  - commit-planner
+related_skills: []
 related_docs:
   - docs/core/git-governance.md
 ---

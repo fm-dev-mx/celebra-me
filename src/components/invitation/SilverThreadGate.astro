@@ -3,14 +3,20 @@
 // the monogram, and a full-screen open control.
 interface Props {
 	details?: string;
+	/** Seal initials; picks the monogram stroke (see `SILVER_THREAD_MONOGRAMS`). */
+	initials?: string;
 }
 
-const { details } = Astro.props;
+const { details, initials } = Astro.props;
 ---
 
 <div class="silver-thread__ground" data-silver-thread-ground aria-hidden="true"></div>
 <svg class="silver-thread" aria-hidden="true" focusable="false">
-	<path class="silver-thread__path" data-silver-thread-path d=""></path>
+	<path
+		class="silver-thread__path"
+		data-silver-thread-path
+		data-silver-thread-monogram={initials}
+		d=""></path>
 </svg>
 {details && <p class="silver-thread__details">{details}</p>}
 <button
