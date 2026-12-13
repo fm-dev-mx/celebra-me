@@ -1,33 +1,33 @@
 {
-    "referenceSha": "392d0956f014e5656c207c58099922a4bcf377cd",
-    "acceptedAt": "2026-12-13T22:05:00.467Z",
+    "referenceSha": "f1b211a87548e589d747f331fd6f3850504241a5",
+    "acceptedAt": "2026-12-13T16:38:26.771Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "1d9a190b1ed1d44c2e18c03bc07b01bb7cc81430e056ce08bf623b81e8446732",
-    "acceptedManifestSha256": "1a6902bd1863dd68466c45dc185a012751b249b8e2a72e8e1c01bb506b3bc354",
+    "candidateManifestSha256": "4273223ae3378f14376f76263e94d7b79ba36931caa59822780dcd251f576aec",
+    "acceptedManifestSha256": "1afd267283d36aac73fc3b423dd9cb09de75b314c3b94d2b3a0786da81a3d0e4",
     "reviewedPaths": [
-        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
+        "pages/demo-boda-demo-brisa-mobile.png",
+        "pages/invitation-boda-olivia-y-antonio-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
             "status": "changed",
-            "sha256": "2115b321b4083cb07566a2d71f0737d064f5c5f698a5dfbe6e113d215f8f3179",
-            "previousSha256": "7d71a4fe895bf8fe783542f98f95665700bbec38104ca159692d72d9f8ad5f7f",
-            "differentPixels": 642677,
-            "pixelRatio": 0.13980569641043045,
-            "heightDelta": 486
+            "sha256": "aef16ae6dfc77a4d0d0ca26a5eabefb3d7beef83c85da75344c0498f5c674921",
+            "previousSha256": "37bf2e415252059f7d15b7b6f69f2555f1a4fada4e9585c2198108709d74ed0f",
+            "differentPixels": 140963,
+            "pixelRatio": 0.023616046373315238,
+            "heightDelta": 3
         },
         {
-            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
+            "file": "pages/invitation-boda-olivia-y-antonio-mobile.png",
             "status": "changed",
-            "sha256": "1d1ca8fe5529e8c949d2dd25246447eee0421e7cba5a68aec530b81b8bfc27b6",
-            "previousSha256": "c068ae6112752f9ab55911e9580cf678ce0bafff7fe402d19f85163426571062",
-            "differentPixels": 1603863,
-            "pixelRatio": 0.07181596169965826,
-            "heightDelta": 358
+            "sha256": "c58507539eb2bd48374797a94d999d8fa9b65ad7aee37734072c018c7b28951f",
+            "previousSha256": "6b3245ca079a64b6e771c8d3e17845e97beddcca72c7e68de882128bc479c789",
+            "differentPixels": 108295,
+            "pixelRatio": 0.019538382154481226,
+            "heightDelta": 3
         }
     ],
-    "renderNoise": 148,
+    "renderNoise": 144,
     "removed": []
 }
