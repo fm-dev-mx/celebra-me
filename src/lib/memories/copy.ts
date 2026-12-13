@@ -67,6 +67,12 @@ export function buildMemoriesPageCopy(input: { eventTitle: string }) {
 	} as const;
 }
 
+/** Shown on a demo invitation's album, where no file leaves the visitor's phone. */
+export const memoriesDemoNotice = {
+	title: 'Álbum de demostración',
+	body: 'Puede probar con sus propias fotos: no se envían ni se guardan, y se borran al cerrar esta página.',
+} as const;
+
 /**
  * Default copy for the invitation `memories` section. Neutral ("anfitriones") so any
  * event type can enable it; invitation content may override each field. No dates:
@@ -332,3 +338,24 @@ export const memoriesCaptureCopy = {
 	deleteMemory: 'Eliminar recuerdo',
 	noMemories: 'Todavía no ha compartido recuerdos desde este dispositivo.',
 } as const;
+
+/** The capture copy with its plain lines open to another wording. */
+export type MemoriesCaptureCopy = {
+	[K in keyof typeof memoriesCaptureCopy]: (typeof memoriesCaptureCopy)[K] extends string
+		? string
+		: (typeof memoriesCaptureCopy)[K];
+};
+
+/** A demo album sends and saves nothing: these replace the lines that say otherwise. */
+export const memoriesDemoCaptureCopy: MemoriesCaptureCopy = {
+	...memoriesCaptureCopy,
+	privacyHint:
+		'En este álbum de demostración sus fotos no salen de este dispositivo. En un evento real, cada invitado ve sus recuerdos y solo la persona organizadora puede verlos y descargarlos todos.',
+	successCount: (count: number) =>
+		count === 1
+			? 'Así se subiría 1 recuerdo. No se envió ni se guardó.'
+			: `Así se subirían ${count} recuerdos. No se enviaron ni se guardaron.`,
+	statusDone: 'Listo',
+	deleteBody: 'Se quitará de esta página de demostración.',
+	leaveSessionConfirm: 'Al salir se borran las fotos de prueba. ¿Desea salir?',
+};
