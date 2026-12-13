@@ -1,42 +1,33 @@
 {
-    "referenceSha": "5b420da8d2b221cad2fd3491a7c70d27cbbc3cba",
-    "acceptedAt": "2026-12-13T16:39:55.293Z",
+    "referenceSha": "f1b211a87548e589d747f331fd6f3850504241a5",
+    "acceptedAt": "2026-12-13T16:38:26.771Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "0869f8e536b6bdcd1405ebe8771155b264fa69ba89563311c4c3f48e6713a9f8",
-    "acceptedManifestSha256": "9f54d1861038573069d7445dca3c4982ca9cd098de31ab1b5f9da03b803707a1",
+    "candidateManifestSha256": "4273223ae3378f14376f76263e94d7b79ba36931caa59822780dcd251f576aec",
+    "acceptedManifestSha256": "1afd267283d36aac73fc3b423dd9cb09de75b314c3b94d2b3a0786da81a3d0e4",
     "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-        "pages/demo-xv-demo-xv-joyero-mobile.png"
+        "pages/demo-boda-demo-brisa-mobile.png",
+        "pages/invitation-boda-olivia-y-antonio-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
             "status": "changed",
-            "sha256": "da15d96ba5d38a1b220be392416c74c6487eb22f039e53dffa0a18120571607c",
-            "previousSha256": "45b93bafbaaf02eb3079a39fca1e676e59bc7014db3dd939094d7b4dd436d2c7",
-            "differentPixels": 965707,
-            "pixelRatio": 0.04373768089161358,
-            "heightDelta": 364
+            "sha256": "aef16ae6dfc77a4d0d0ca26a5eabefb3d7beef83c85da75344c0498f5c674921",
+            "previousSha256": "37bf2e415252059f7d15b7b6f69f2555f1a4fada4e9585c2198108709d74ed0f",
+            "differentPixels": 140963,
+            "pixelRatio": 0.023616046373315238,
+            "heightDelta": 3
         },
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "file": "pages/invitation-boda-olivia-y-antonio-mobile.png",
             "status": "changed",
-            "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
-            "previousSha256": "5d5711aa27c578bebb23610f2e493317b4a0ece120d1bf17e6127158f748a7ba",
-            "differentPixels": 372569,
-            "pixelRatio": 0.07340595729254097,
-            "heightDelta": 316
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "status": "changed",
-            "sha256": "b61baa4d2e5819394670418b98e96486ff4096bc0d03329a76af08f5ac7db58f",
-            "previousSha256": "6deb5e14cebb5962529a4a980065782e4a1f96e64f8d3dd10a120fa6e646247d",
-            "differentPixels": 27418,
-            "pixelRatio": 0.004620608879563858
+            "sha256": "c58507539eb2bd48374797a94d999d8fa9b65ad7aee37734072c018c7b28951f",
+            "previousSha256": "6b3245ca079a64b6e771c8d3e17845e97beddcca72c7e68de882128bc479c789",
+            "differentPixels": 108295,
+            "pixelRatio": 0.019538382154481226,
+            "heightDelta": 3
         }
     ],
-    "renderNoise": 148,
+    "renderNoise": 144,
     "removed": []
 }
