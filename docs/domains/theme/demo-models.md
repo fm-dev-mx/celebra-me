@@ -83,11 +83,11 @@ The 2027 XV edition is Saturday 20 November 2027 in Querétaro: 18:00 mass, 19:3
 waltz, 21:00 dinner, 22:00 serenade and 01:00 farewell on Sunday. The same event-edition rules as
 above apply to any reuse.
 
-## Ivanna Itzel Arizmendi Solórzano
+## Ivanna Arizmendi Solórzano
 
 - Model identifier: `ivanna-arizmendi-v1`.
-- Full name: Ivanna Itzel Arizmendi Solórzano. Cover, envelope and signature: Ivanna; closing line:
-  Ivanna Itzel.
+- Full name: Ivanna Arizmendi Solórzano. Cover, envelope and signature: Ivanna; closing line: Ivanna
+  Arizmendi Solórzano.
 - Persona monogram: I·A. Fictional birth date: 12 March 2012 (internal consistency only).
 - Hometown: Morelia, Michoacán, México.
 - Father: Gustavo Arizmendi Lara. Mother: Fabiola Solórzano Ibarra.
