@@ -38,6 +38,13 @@ describe('viewport heights', () => {
 	it('refuse vh in heights of new files', () => {
 		expect(lint('.a {\n\tmin-height: 100vh;\n}\n')).toEqual([VH_RULE]);
 		expect(lint('.a {\n\tmax-height: min(400px, 45vh);\n}\n')).toEqual([VH_RULE]);
+		expect(lint('.a {\n\theight: 100vh;\n}\n')).toEqual([VH_RULE]);
+		expect(lint('.a {\n\tblock-size: 100vh;\n}\n')).toEqual([VH_RULE]);
+	});
+
+	it('stay allowed in legacy files', () => {
+		const [legacy] = legacyFiles(VH_RULE);
+		expect(lint('.a {\n\tmin-height: 100vh;\n}\n', legacy)).toEqual([]);
 	});
 
 	it('accept svh and dvh', () => {
@@ -50,6 +57,13 @@ describe('media breakpoints', () => {
 		expect(lint('.a {\n\t@media (width >= 900px) {\n\t\tcolor: red;\n\t}\n}\n')).toEqual([
 			BREAKPOINT_RULE,
 		]);
+	});
+
+	it('stay allowed in legacy files', () => {
+		const [legacy] = legacyFiles(BREAKPOINT_RULE);
+		expect(
+			lint('.a {\n\t@media (width >= 900px) {\n\t\tcolor: red;\n\t}\n}\n', legacy),
+		).toEqual([]);
 	});
 
 	it('accept the shared breakpoints and non-width features', () => {

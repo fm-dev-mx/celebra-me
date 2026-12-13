@@ -658,8 +658,9 @@ keep their current CSS; stylelint lists their files as legacy exceptions in `.st
   browser bars hidden, so the bottom of a `100vh` box sits under them. Stylelint refuses `vh` in
   `height`, `min-height`, `max-height` and `block-size`.
 - **Breakpoints.** `@include mixins.respond-to(md)` / `respond-below(md)` (480, 640, 768, 992, 1200
-  px). Stylelint refuses any other `width` value in `@media`, except the raw dashboard values listed
-  in `.agent/rules/dashboard-styling.md`.
+  px). Stylelint refuses any other `width` value in `@media`. It still accepts the same breakpoints
+  written by hand (in rem: 30, 40, 48, 62, 75; or the value just below, such as `767px` or
+  `767.98px`) and the raw dashboard values listed in `.agent/rules/dashboard-styling.md`.
 - **Component width.** A section that can sit in a narrow column (a desktop side pane, a dashboard
   preview) sets `container-type: inline-size` on its box and uses `@container` instead of `@media`,
   so it reacts to its own width rather than the screen's.
