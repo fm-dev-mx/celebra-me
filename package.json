@@ -162,6 +162,7 @@
         "screenshot": "tsx scripts/screenshot/cli.ts",
         "screenshot:invite": "tsx scripts/screenshot/cli.ts --type=invitation",
         "screenshot:local-render-corpus": "tsx scripts/screenshot/cli.ts --corpus",
+        "screenshot:device-check": "tsx scripts/screenshot/device-check.ts",
         "screenshot:css-parity": "tsx scripts/screenshot/css-visual-parity.ts",
         "security:secrets": "node scripts/security/scan-secrets.mjs",
         "visual:parity:candidate": "tsx scripts/screenshot/visual-parity-cli.ts candidate",

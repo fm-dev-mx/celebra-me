@@ -471,6 +471,28 @@ Default operating budget:
 
 When expected work exceeds these defaults, briefly justify the additional scope before executing it.
 
+#### Device check (phone, tablet and desktop sizes)
+
+`pnpm screenshot:device-check <url|/route>` renders one invitation, demo or page, Local or public,
+at the visible sizes guests use (browser bars subtracted): `360x740` Chromium, `390x664`, `414x715`,
+`430x739` and `768x1024` WebKit, `1366x768` and `1440x900` Chromium. It writes
+`screenshots/device-check/<page>-<time>/hoja.png` (contact sheet) with warnings for horizontal
+overflow, text cut at the screen edge, off-screen or covered controls, and content under a forced
+iPhone safe area (47 px top, 34 px bottom, Chromium only). It is read-only: write requests and
+analytics are blocked, and accepted visual baselines and their viewports are not touched. Use it on
+request or before asking the owner for a real-phone check; it does not replace the accepted
+`390x844` / `1440x900` captures.
+
+Known limits:
+
+- Playwright WebKit on Windows draws variable fonts (Montserrat) far too thin and has no camera,
+  `getUserMedia` or `MediaRecorder`. Judge typography only on the Chromium shots; use WebKit for
+  measurements and flow only.
+- Pinned or scroll-driven sections (for example a stacked gallery) render blank in the full-page
+  shot; judge them on a viewport shot or in the browser.
+- Camera, HEIC photos, video, mobile data, screen lock and in-app browsers (WhatsApp, Instagram,
+  Facebook) still need a real phone.
+
 ### 5.4 Context-efficiency rules
 
 The main high-consumption failure modes are repeated reads of unchanged files or already-established
