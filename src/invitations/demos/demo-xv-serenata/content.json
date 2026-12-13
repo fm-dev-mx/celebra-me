@@ -124,7 +124,7 @@
         "presentationOptions": {
             "showCalendarLinks": false,
             "indicationsLayout": "enclosure",
-            "showNavigationButtons": false
+            "showNavigationButtons": true
         },
         "introHeading": "Apunte la fecha",
         "introLede": "Misa a las seis y fiesta a las siete y media, en el mismo jardín.",
@@ -157,6 +157,7 @@
                 "date": "2027-11-20",
                 "time": "18:00",
                 "city": "Querétaro",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Hist%C3%B3rico%2C+Quer%C3%A9taro%2C+Quer%C3%A9taro",
                 "isVisible": true
             },
             {
@@ -167,6 +168,7 @@
                 "date": "2027-11-20",
                 "time": "19:30",
                 "city": "Querétaro",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines+de+Quer%C3%A9taro%2C+Quer%C3%A9taro",
                 "isVisible": true
             }
         ]
@@ -335,6 +337,14 @@
             "invitation": "Hola, {{invitado}}: cumplo quince y usted está en mi lista. Aquí va su invitación, con su pase y la opción para confirmar:\n\n{{enlace}}",
             "reminder": "Hola, {{invitado}}: {{hora_evento}} Ya casi es la serenata.\n\nSi aún no confirma, tiene hasta el sábado 6 de noviembre de 2027:\n{{enlace}}"
         }
+    },
+    "music": {
+        "url": "https://media.celebra-me.com/shared/music/journeys-2f77ffe1dedbc5a450cfc1867f33803fd9e687126f34021c3daef8ed53d6ca98.mp3",
+        "autoPlay": true,
+        "title": "«Journeys», Scott Buckley",
+        "control": "equalizer",
+        "fadeInSeconds": 2,
+        "creditsUrl": "/music/journeys-credits.html"
     },
     "visualProfileId": "demo-xv-serenata",
     "_assetSlug": "demo-xv-serenata"
