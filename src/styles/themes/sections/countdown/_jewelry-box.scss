@@ -62,10 +62,10 @@
 			box-shadow var(--duration-standard) var(--ease-standard),
 			background-color var(--duration-standard) var(--ease-standard);
 
-		@media (width < 390px) {
+		@media (width < 480px) {
 			padding: var(
 				--countdown-segment-inset-narrow,
-				var(--countdown-segment-inset, 2.5rem 0.45rem)
+				var(--countdown-segment-inset, 2.5rem clamp(0.45rem, calc(112vw - 25.8rem), 1.5rem))
 			);
 		}
 
@@ -85,20 +85,20 @@
 	}
 
 	.countdown__label {
+		--countdown-label-sm: 0.75rem;
+		--countdown-label-sm-tracking: 0.2em;
+
 		font-family: var(--font-display);
-		font-size: var(--countdown-label-size, 0.75rem);
+		font-size: var(--countdown-label-size, var(--countdown-label-sm));
 		text-transform: uppercase;
-		letter-spacing: var(--countdown-label-spacing, 0.2em);
+		letter-spacing: var(--countdown-label-spacing, var(--countdown-label-sm-tracking));
 		color: var(--countdown-label-color, var(--color-text-primary));
 		opacity: var(--countdown-label-opacity, 60%);
 		margin-top: 0.5rem;
 
-		@media (width < 390px) {
-			font-size: var(--countdown-label-size-narrow, var(--countdown-label-size, 0.625rem));
-			letter-spacing: var(
-				--countdown-label-spacing-narrow,
-				var(--countdown-label-spacing, 0.08em)
-			);
+		@media (width < 480px) {
+			--countdown-label-sm: clamp(0.625rem, calc(13.34vw - 2.5rem), 0.75rem);
+			--countdown-label-sm-tracking: clamp(0.08em, calc(0.08em + 9.6vw - 2.25rem), 0.2em);
 		}
 	}
 

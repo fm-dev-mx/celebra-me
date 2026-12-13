@@ -245,4 +245,19 @@
 			),
 			var(--color-surface-primary);
 	}
+
+	.memories-section[data-variant='card'] {
+		--memories-card-bg:
+			radial-gradient(
+				ellipse at 50% 0%,
+				rgb(var(--color-action-accent-rgb) / 14%),
+				transparent 56%
+			),
+			linear-gradient(180deg, var(--hacienda-night) 0%, var(--hacienda-night-deep) 100%);
+		--memories-card-ink: var(--hacienda-cream);
+		--memories-card-muted: color-mix(in srgb, var(--hacienda-cream) 86%, transparent);
+		--memories-card-rule: color-mix(in srgb, var(--hacienda-gold) 65%, transparent);
+		--memories-action-bg: var(--hacienda-gold);
+		--memories-action-ink: var(--hacienda-night);
+	}
 }

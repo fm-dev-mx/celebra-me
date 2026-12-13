@@ -413,4 +413,12 @@
 	--pa-footer-text-font-style: normal;
 	--pa-footer-text-tracking: 0.02em;
 	--pa-demo-label-display: none;
+
+	// Elevated card surface is dark coffee, so memories card ink and action must stay high-contrast.
+	--memories-card-bg: var(--color-surface-elevated);
+	--memories-card-ink: var(--color-text-on-dark);
+	--memories-card-muted: rgb(var(--color-surface-primary-rgb) / 86%);
+	--memories-card-rule: rgb(var(--color-action-accent-rgb) / 48%);
+	--memories-action-bg: var(--color-action-accent);
+	--memories-action-ink: var(--color-text-primary);
 }

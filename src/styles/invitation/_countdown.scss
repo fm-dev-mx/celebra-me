@@ -128,10 +128,13 @@
 		border-color var(--motion-interaction-duration, 0.2s) var(--countdown-feedback-ease, ease),
 		box-shadow var(--motion-interaction-duration, 0.2s) var(--countdown-feedback-ease, ease);
 
-	@media (width < 390px) {
+	@media (width < 480px) {
 		padding: var(
 			--countdown-segment-padding-narrow,
-			var(--countdown-segment-padding-mobile, 1.8rem 0.35rem)
+			var(
+				--countdown-segment-padding-mobile,
+				1.8rem clamp(0.35rem, calc(42.67vw - 9.65rem), 0.75rem)
+			)
 		);
 	}
 
@@ -184,17 +187,20 @@
 }
 
 .countdown__label {
+	--countdown-type-label-sm: 0.62rem;
+	--countdown-type-label-sm-tracking: 0.12em;
+
 	font-family: var(--countdown-type-label-font, var(--font-display));
-	font-size: var(--countdown-type-label-size, 0.62rem);
+	font-size: var(--countdown-type-label-size, var(--countdown-type-label-sm));
 	font-weight: var(--countdown-type-label-weight, inherit);
 	text-transform: uppercase;
-	letter-spacing: var(--countdown-type-label-tracking, 0.12em);
+	letter-spacing: var(--countdown-type-label-tracking, var(--countdown-type-label-sm-tracking));
 	color: var(--countdown-type-label-ink, var(--color-text-primary));
 	opacity: var(--countdown-type-label-opacity, 55%);
 
-	@media (width < 390px) {
-		font-size: var(--countdown-type-label-size, 0.58rem);
-		letter-spacing: var(--countdown-type-label-tracking, 0.08em);
+	@media (width < 480px) {
+		--countdown-type-label-sm: clamp(0.58rem, calc(4.27vw - 0.42rem), 0.62rem);
+		--countdown-type-label-sm-tracking: clamp(0.08em, calc(0.08em + 2.67vw - 0.625rem), 0.12em);
 	}
 
 	@include mixins.respond-to(sm) {
