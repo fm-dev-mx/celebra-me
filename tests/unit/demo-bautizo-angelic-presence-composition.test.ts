@@ -11,7 +11,9 @@ interface BautizoDemoContent {
 	sectionOrder: string[];
 	composition: unknown;
 	eventTiming: { localDateTime: string; timeZone: string; startsAtUtc: string };
-	hero: { variant: string; date: string };
+	hero: { variant: string; name: string; date: string };
+	family: { parents: { father: string; mother: string } };
+	gallery: { items: Array<{ caption?: string }> };
 	interludes: Array<{ afterSection: string }>;
 }
 
@@ -89,5 +91,13 @@ describe('demo-bautizo-angelic-presence composition', () => {
 	it('prints every photograph once', () => {
 		const slots = photoSlots(content);
 		expect(new Set(slots).size).toBe(slots.length);
+	});
+
+	it('aligns parents with the baby surname and keeps captions fitting a baptism', () => {
+		const surname = content.hero.name.trim().split(/\s+/).at(-1)!;
+		expect(content.family.parents.father).toContain(surname);
+		expect(content.family.parents.mother).toContain(surname);
+		const captions = content.gallery.items.map((item) => item.caption ?? '');
+		expect(captions.some((caption) => /descanso\s+en\s+la\s+luz/i.test(caption))).toBe(false);
 	});
 });
