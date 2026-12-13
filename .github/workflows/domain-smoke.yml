@@ -1,6 +1,7 @@
 name: Domain Smoke
 
-# Manual only, from main, after the owner activated the release's Worker version
+# Runs from main, either called by `deploy-production.yml` right after its activation job, or by
+# hand after the owner activated the release's Worker version
 # (docs/operations/cloudflare-platform.md, section 8). It requires the public domain to report this
 # exact commit, runs the domain smoke and publishes the commit status
 # `Cloudflare - celebra-me production smoke` that `pnpm ops:release-status` requires. It reads only
@@ -13,6 +14,7 @@ permissions:
 
 on:
     workflow_dispatch:
+    workflow_call:
 
 concurrency:
     group: domain-smoke
