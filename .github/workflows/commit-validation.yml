@@ -36,13 +36,17 @@ on:
 jobs:
     # A promotion pull request (head develop or a candidate/* branch fixed on a develop SHA) whose
     # merge candidate holds the tree already validated on develop reuses that run instead of
-    # repeating every application tier.
+    # repeating every application tier. A release bump (only the package version, the changelog and
+    # the release hash baseline), as a pull request into develop, reuses the develop run of the
+    # commit it applies to. The push of its merge runs every tier: the release checks and the
+    # promotion pull request need those jobs on that exact SHA.
     evidence-reuse:
         name: Evidence reuse
         if: >-
-            github.event_name == 'pull_request' &&
-            (github.head_ref == 'develop' || startsWith(github.head_ref, 'candidate/')) &&
-            github.event.pull_request.head.repo.full_name == github.repository
+            (github.event_name == 'pull_request' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            (github.head_ref == 'develop' || startsWith(github.head_ref, 'candidate/') ||
+            github.base_ref == 'develop'))
         runs-on: ubuntu-24.04
         timeout-minutes: 5
         outputs:
@@ -52,6 +56,8 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v7
               with:
+                  # The bump assessment diffs the validated commit against its first parent.
+                  fetch-depth: 2
                   lfs: false
 
             - name: Setup Node.js

@@ -4,6 +4,7 @@ import { basename } from 'node:path';
 import { isVisualImpactPath, normalizeVisualPath } from './visual-impact.ts';
 import { githubApi } from '../lib/github-api.ts';
 import { BROWSER_JOB_NAME, jobPassed } from './ci-browser-jobs.ts';
+import { readPackageAtRef, withoutVersionOnlyPackage } from './version-bump-scope.ts';
 
 /**
  * Decides whether the Repository CI browser tier must execute for a `develop` push or a pull
@@ -26,7 +27,7 @@ export const BROWSER_INPUT_PATTERNS = [
 	/^public\//u,
 	/^scripts\/shared\//u,
 	/^tests\/fixtures\//u,
-	/^scripts\/ops\/(?:ci-browser-jobs|ci-browser-scope|browser-outcome|visual-impact)\.ts$/u,
+	/^scripts\/ops\/(?:ci-browser-jobs|ci-browser-scope|browser-outcome|visual-impact|version-bump-scope)\.ts$/u,
 	/^\.github\/workflows\/commit-validation\.yml$/u,
 	/^(?:\.npmrc|tsconfig(?:\..+)?\.json)$/u,
 ];
@@ -117,7 +118,7 @@ export const VISUAL_PARITY_INPUT_PATTERNS = [
 	/^src\/components\/dashboard\/guests\//u,
 	/^tests\/e2e\/(?:guest-import-flow|guest-dashboard-mobile-walkthrough)\.spec\.ts$/u,
 	/^tests\/fixtures\//u,
-	/^scripts\/ops\/(?:ci-browser-jobs|ci-browser-scope)\.ts$/u,
+	/^scripts\/ops\/(?:ci-browser-jobs|ci-browser-scope|version-bump-scope)\.ts$/u,
 	/^\.github\/workflows\/commit-validation\.yml$/u,
 	/^(?:astro|playwright)\.config\./u,
 	/^(?:package\.json|pnpm-lock\.yaml)$/u,
@@ -233,13 +234,18 @@ function git(args: string[]): string {
 	return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-function changedPathsSince(provenSha: string, headSha: string): string[] | null {
+function changedPathsSince(provenSha: string, headSha: string, eventName: string): string[] | null {
 	try {
 		git(['cat-file', '-e', `${provenSha}^{commit}`]);
 		execFileSync('git', ['merge-base', '--is-ancestor', provenSha, headSha]);
-		return git(['diff', '--name-only', '--diff-filter=ACMRD', provenSha, headSha])
+		const paths = git(['diff', '--name-only', '--diff-filter=ACMRD', provenSha, headSha])
 			.split(/\r?\n/u)
 			.filter(Boolean);
+		// A release bump pull request changes only the package version, which no browser input
+		// depends on. Its merge push keeps the tier: promotion reuses that run's browser jobs.
+		return eventName === 'pull_request'
+			? withoutVersionOnlyPackage(paths, readPackageAtRef, provenSha, headSha)
+			: paths;
 	} catch {
 		return null;
 	}
@@ -260,7 +266,7 @@ async function decide(): Promise<ScopeDecision> {
 	if (!token || !repository || !EXACT_SHA.test(headSha))
 		return run('Scope inputs are incomplete.');
 	const proven = await findProvenRun(repository, token, process.env.GITHUB_RUN_ID ?? '');
-	const changedPaths = proven ? changedPathsSince(proven.headSha, headSha) : null;
+	const changedPaths = proven ? changedPathsSince(proven.headSha, headSha, eventName) : null;
 	return assessBrowserScope({ eventName, refName, proven, changedPaths });
 }
 
@@ -268,9 +274,10 @@ async function decide(): Promise<ScopeDecision> {
 function pullRequestChangedPaths(mergeSha: string): string[] | null {
 	if (!EXACT_SHA.test(mergeSha)) return null;
 	try {
-		return git(['diff', '--name-only', '--diff-filter=ACMRD', `${mergeSha}^1`, mergeSha])
+		const paths = git(['diff', '--name-only', '--diff-filter=ACMRD', `${mergeSha}^1`, mergeSha])
 			.split(/\r?\n/u)
 			.filter(Boolean);
+		return withoutVersionOnlyPackage(paths, readPackageAtRef, `${mergeSha}^1`, mergeSha);
 	} catch {
 		return null;
 	}

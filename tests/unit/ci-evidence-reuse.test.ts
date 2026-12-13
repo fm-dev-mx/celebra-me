@@ -1,5 +1,11 @@
 import {
+	isVersionOnlyBump,
+	isVersionOnlyPackageChange,
+} from '../../scripts/ops/version-bump-scope.ts';
+import {
+	assessBumpEvidence,
 	assessEvidenceReuse,
+	type BumpEvidenceRequest,
 	ineligibilityReason,
 	isPromotionHeadRef,
 	REQUIRED_SOURCE_JOBS,
@@ -133,5 +139,84 @@ describe('CI evidence reuse', () => {
 		['main', false],
 	])('treats %s as a promotion head: %s', (headRef, expected) => {
 		expect(isPromotionHeadRef(headRef)).toBe(expected);
+	});
+});
+
+describe('CI evidence reuse for a release bump', () => {
+	const pkg = (version: string, extra: Record<string, unknown> = {}): string =>
+		JSON.stringify({ name: 'app', version, scripts: { build: 'astro build' }, ...extra });
+	const reader =
+		(base: string, head: string) =>
+		(ref: string): string | null =>
+			ref === 'base' ? base : ref === 'head' ? head : null;
+	const bumpPaths = [
+		'package.json',
+		'CHANGELOG.md',
+		'scripts/provision/release-hash-baseline.json',
+	];
+	const bump: BumpEvidenceRequest = {
+		eventName: 'pull_request',
+		repository: 'owner/repository',
+		refName: 'develop',
+		headRepository: 'owner/repository',
+		parentSha: HEAD_SHA,
+		versionOnly: true,
+	};
+
+	it('classifies a version, changelog and baseline diff as reusable', () => {
+		expect(
+			isVersionOnlyBump(bumpPaths, reader(pkg('1.0.0'), pkg('1.1.0')), 'base', 'head'),
+		).toBe(true);
+		expect(isVersionOnlyBump(['CHANGELOG.md'], () => null, 'base', 'head')).toBe(true);
+	});
+
+	it('rejects a dependency or script change in package.json', () => {
+		const withDependency = pkg('1.1.0', { dependencies: { left: '1.0.0' } });
+		expect(
+			isVersionOnlyBump(bumpPaths, reader(pkg('1.0.0'), withDependency), 'base', 'head'),
+		).toBe(false);
+		expect(isVersionOnlyPackageChange(pkg('1.0.0'), pkg('1.0.0', { scripts: {} }))).toBe(false);
+	});
+
+	it.each([
+		['a source file', ['package.json', 'src/pages/index.astro']],
+		['a workflow', ['CHANGELOG.md', '.github/workflows/commit-validation.yml']],
+		['the lockfile', ['package.json', 'pnpm-lock.yaml']],
+		['an empty diff', []],
+		['an unavailable diff', null],
+	])('rejects a diff with %s', (_label, paths) => {
+		expect(isVersionOnlyBump(paths, reader(pkg('1.0.0'), pkg('1.1.0')), 'base', 'head')).toBe(
+			false,
+		);
+	});
+
+	it('rejects unreadable or invalid package.json', () => {
+		expect(isVersionOnlyBump(bumpPaths, () => null, 'base', 'head')).toBe(false);
+		expect(isVersionOnlyPackageChange('{', pkg('1.0.0'))).toBe(false);
+	});
+
+	it('reuses the develop push run of the parent for a pull request only', () => {
+		expect(assessBumpEvidence(bump, [sourceRun()])).toEqual(
+			expect.objectContaining({ reuse: true, sourceRunId: 100 }),
+		);
+		expect(assessBumpEvidence({ ...bump, eventName: 'push' }, [sourceRun()]).reuse).toBe(false);
+	});
+
+	it.each([
+		['a diff that is not only a bump', { versionOnly: false }],
+		['a base other than develop', { refName: 'main' }],
+		['a fork head', { headRepository: 'fork/repository' }],
+		['an abbreviated parent', { parentSha: 'aaaaaaa' }],
+		['another event', { eventName: 'workflow_dispatch' }],
+	])('declines %s', (_label, overrides) => {
+		expect(assessBumpEvidence({ ...bump, ...overrides }, [sourceRun()]).reuse).toBe(false);
+	});
+
+	it('declines when the parent has no complete successful run', () => {
+		expect(assessBumpEvidence(bump, []).reuse).toBe(false);
+		expect(assessBumpEvidence(bump, [sourceRun({ conclusion: 'failure' })]).reuse).toBe(false);
+		expect(assessBumpEvidence(bump, [sourceRun({ headSha: 'd'.repeat(40) })]).reuse).toBe(
+			false,
+		);
 	});
 });
