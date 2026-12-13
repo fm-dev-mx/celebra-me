@@ -115,7 +115,7 @@
             {
                 "iconName": "Enveloped",
                 "title": "Una celebración de muestra",
-                "text": "Demo: los nombres, la fecha y la sede son ficticios y no corresponde a un acto oficial."
+                "text": "Demo: los nombres, la fecha y la sede son ficticios; no es un acto oficial."
             }
         ],
         "venues": [
@@ -193,7 +193,7 @@
             "variant": "editorial-pass",
             "title": "Su pase de muestra",
             "subtitle": "Una vista previa de la experiencia de sus invitados.",
-            "footerText": "Use este pase para confirmar su asistencia."
+            "footerText": "Use este pase para probar la confirmación de muestra."
         }
     },
     "memories": {
