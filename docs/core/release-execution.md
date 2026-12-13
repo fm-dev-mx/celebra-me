@@ -47,6 +47,11 @@ implementing these skills is never a live-release invocation.
   path. Before activating, the Worker version comes only from a successful `step=upload` run of
   `deploy-production.yml` on `main` for the release SHA. This is the single place the window is
   defined; other docs and skills point here instead of listing the steps.
+- **Gate 2 (upload) opens only with a green Repository CI on the `main` SHA.** The upload job waits
+  up to 10 minutes for the `commit-validation.yml` push run of that exact SHA and fails if it ends
+  red or cancelled, or does not finish in time; it never uploads on a pending or missing CI. Hand
+  the owner the upload command only once that CI is green (`valores-compuerta.sh` prints
+  `compuerta 2`).
 - `Post-deploy Smoke` validates the correlated deployment, SHA, approved host and critical HTTP
   behavior. The scheduled/manual `Production Image Audit` separately reports published-media drift
   and never determines deployment health.
