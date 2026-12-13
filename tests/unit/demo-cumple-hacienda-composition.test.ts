@@ -1,21 +1,43 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { findVitrinaDemo } from '@/data/landing-vitrina.data';
+import { buildVenueCalendarLinks } from '@/lib/calendar/venue-calendar-links';
 import { invitationCompositionSchema } from '@/lib/invitation/composition-contract';
+import { formatVenueDateForDisplay, toCanonicalVenueDate } from '@/lib/invitation/venue-datetime';
+import { deriveStartsAtUtc } from '@/lib/time/event-time';
 
 const CONTENT_PATH = join(
 	process.cwd(),
 	'src/invitations/demos/demo-cumple-luxury-hacienda/content.json',
 );
+const PROFILE_SCSS_PATH = join(
+	process.cwd(),
+	'src/invitations/demos/demo-cumple-luxury-hacienda/profile.scss',
+);
+const PRESET_SCSS_PATH = join(process.cwd(), 'src/styles/themes/presets/_luxury-hacienda.scss');
 
 interface HaciendaDemoContent {
 	sectionOrder: string[];
 	composition: unknown;
-	eventTiming: { localDateTime: string; startsAtUtc: string };
-	hero: { variant: string; date: string };
+	eventTiming: { localDateTime: string; timeZone: string; startsAtUtc: string };
+	hero: { variant: string; name: string; label: string; date: string };
+	location: {
+		venues: Array<{
+			venueEvent: string;
+			venueName: string;
+			address?: string;
+			date: string;
+			time: string;
+			googleMapsUrl?: string;
+		}>;
+	};
+	envelope: { stampText: string; stampYear: string };
 	interludes: Array<{ afterSection: string }>;
 }
 
 const content = JSON.parse(readFileSync(CONTENT_PATH, 'utf8')) as HaciendaDemoContent;
+const profileScss = readFileSync(PROFILE_SCSS_PATH, 'utf8');
+const presetScss = readFileSync(PRESET_SCSS_PATH, 'utf8');
 
 /** Render targets in page order: the cover, each section, then the interludes placed after it. */
 function renderTargets(): string[] {
@@ -31,10 +53,46 @@ function renderTargets(): string[] {
 }
 
 describe('demo-cumple-luxury-hacienda composition', () => {
-	it('dates the event in the future so the countdown runs', () => {
+	it('dates the event on a future Saturday in 2028 consistently across copy, calendar, stamps and vitrina', () => {
+		const localDate = content.eventTiming.localDateTime.slice(0, 10);
+		const localUtcDay = new Date(`${localDate}T00:00:00.000Z`).getUTCDay();
 		const startsAt = new Date(content.eventTiming.startsAtUtc);
-		expect(startsAt.getUTCFullYear()).toBeGreaterThanOrEqual(2027);
-		expect(content.hero.date.slice(0, 4)).toBe(content.eventTiming.localDateTime.slice(0, 4));
+
+		expect(startsAt.getUTCFullYear()).toBeGreaterThanOrEqual(2028);
+		expect(localUtcDay).toBe(6);
+		expect(content.eventTiming.startsAtUtc).toBe(
+			deriveStartsAtUtc(content.eventTiming.localDateTime, content.eventTiming.timeZone),
+		);
+		expect(content.hero.date.slice(0, 10)).toBe(localDate);
+
+		const venue = content.location.venues[0];
+		expect(toCanonicalVenueDate(venue.date)).toBe(localDate);
+		expect(formatVenueDateForDisplay(venue.date)).toBe('19 de febrero de 2028');
+
+		const links = buildVenueCalendarLinks(venue, {
+			eventTitle: content.hero.name,
+			timeZone: content.eventTiming.timeZone,
+		});
+		expect(links).not.toBeNull();
+		expect(links?.googleUrl).toContain('20280220T020000Z');
+		expect(decodeURIComponent(links?.icsHref ?? '')).toContain('DTSTART:20280220T020000Z');
+
+		const ageMatch = content.hero.label.match(/\d+/);
+		const stampBirthYear = Number(content.envelope.stampText.match(/\d{4}/)?.[0]);
+		expect(content.envelope.stampYear).toBe(localDate.slice(0, 4));
+		expect(Number(content.envelope.stampYear) - stampBirthYear).toBe(Number(ageMatch?.[0]));
+
+		const vitrinaDemo = findVitrinaDemo('demo-cumple-luxury-hacienda');
+		expect(vitrinaDemo?.date).toBe(localDate);
+	});
+
+	it('defines light-on-dark contrast tokens for the memories album card', () => {
+		expect(presetScss).toContain('--memories-card-ink: var(--color-text-on-dark)');
+		expect(presetScss).toContain('--memories-action-ink: var(--color-text-primary)');
+		expect(profileScss).toContain(".memories-section[data-variant='card']");
+		expect(profileScss).toContain('--memories-card-ink: var(--hacienda-cream)');
+		expect(profileScss).toContain('--memories-action-bg: var(--hacienda-gold)');
+		expect(profileScss).toContain('--memories-action-ink: var(--hacienda-night)');
 	});
 
 	it('opens with the countdown after the quote and keeps the pass beside the reply', () => {

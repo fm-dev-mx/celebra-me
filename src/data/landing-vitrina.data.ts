@@ -199,7 +199,7 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		description: 'Elegancia de hacienda para un cumpleaños de 60.',
 		kicker: '60 años',
 		person: 'Alberto',
-		date: '2027-10-23',
+		date: '2028-02-19',
 		focal: '45% 40%',
 		cover: 'portrait',
 	},

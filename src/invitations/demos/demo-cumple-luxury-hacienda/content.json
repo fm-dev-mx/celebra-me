@@ -56,16 +56,16 @@
         }
     },
     "eventTiming": {
-        "localDateTime": "2027-02-20T20:00",
+        "localDateTime": "2028-02-19T20:00",
         "timeZone": "America/Mexico_City",
-        "startsAtUtc": "2027-02-21T02:00:00.000Z"
+        "startsAtUtc": "2028-02-20T02:00:00.000Z"
     },
     "hero": {
         "variant": "night-arch",
         "name": "Alberto Valenzuela",
         "label": "60 Años",
         "nickname": "Una noche en honor a Don Alberto",
-        "date": "2027-02-20T20:00:00.000Z",
+        "date": "2028-02-19T20:00:00.000Z",
         "backgroundImage": "hero",
         "scrollLabel": "Descubra más",
         "presentation": {
@@ -143,7 +143,7 @@
                 "venueName": "Hacienda San Ignacio",
                 "address": "Km 12 Carretera a Capilla de Guadalupe, Tepatitlán, Jal.",
                 "city": "Tepatitlán",
-                "date": "20 de febrero de 2027",
+                "date": "19 de febrero de 2028",
                 "time": "8:00 p. m.",
                 "googleMapsUrl": "https://maps.app.goo.gl/example",
                 "type": "reception",
@@ -342,8 +342,8 @@
         "sealIcon": "monogram",
         "sealInitials": "A·V",
         "documentLabel": "RESERVACIÓN DE GALA",
-        "stampText": "EST. 1967",
-        "stampYear": "2027",
+        "stampText": "EST. 1968",
+        "stampYear": "2028",
         "microcopy": "Toque el sello para abrir la invitación",
         "tooltipText": "Acceder a la invitación",
         "closedPalette": {
