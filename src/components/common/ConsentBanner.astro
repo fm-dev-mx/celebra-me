@@ -32,7 +32,7 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
 
       {/* Preferences modal — hidden until user clicks Configurar */}
       <div id="consent-preferences-modal" class="consent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
-        <div class="consent-modal-card">
+        <div class="consent-modal-card" tabindex="-1">
           <h2 id="consent-modal-title" class="consent-modal-title">Preferencias de cookies</h2>
 
           {/* Necessary — always enabled */}
@@ -111,6 +111,8 @@ function initConsentBanner(): void {
   const openPrefBtn = document.getElementById('consent-open-preferences');
   const saveBtn = document.getElementById('consent-modal-save');
   const cancelBtn = document.getElementById('consent-modal-cancel');
+  const modalCard = modal.querySelector<HTMLElement>('.consent-modal-card');
+  let lastFocusedElement: HTMLElement | null = null;
 
   if (!acceptBtn || !rejectBtn || !openPrefBtn || !saveBtn || !cancelBtn) return;
 
@@ -129,15 +131,28 @@ function initConsentBanner(): void {
     bar!.style.display = 'none';
   }
 
+  function isModalOpen(): boolean {
+    return modal!.style.display === 'flex';
+  }
+
   function showModal(): void {
+    lastFocusedElement =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
     const current = readConsent();
     setCheckboxUI(current.analytics, analyticsCheckbox, analyticsTrack, analyticsThumb);
     setCheckboxUI(current.marketing, marketingCheckbox, marketingTrack, marketingThumb);
     modal!.style.display = 'flex';
+    (modalCard ?? saveBtn)?.focus();
   }
 
   function hideModal(): void {
     modal!.style.display = 'none';
+    if (lastFocusedElement?.isConnected) {
+      lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
   }
 
   // --- Event handlers ---
@@ -166,6 +181,14 @@ function initConsentBanner(): void {
 
   cancelBtn.addEventListener('click', () => {
     hideModal();
+  });
+
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) hideModal();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isModalOpen()) hideModal();
   });
 
   // Listen for "Configurar cookies" footer link

@@ -975,6 +975,7 @@ test.describe('Landing page regressions', () => {
 		expect(Math.abs(rejBox!.y - accBox!.y)).toBeLessThanOrEqual(2);
 		expect(cfgBox!.x + cfgBox!.width).toBeLessThanOrEqual(rejBox!.x);
 		expect(rejBox!.x + rejBox!.width).toBeLessThanOrEqual(accBox!.x);
+		expect(accBox!.x + accBox!.width).toBeLessThanOrEqual(375);
 
 		// The Astro dev toolbar can intercept clicks near the bottom edge in dev mode.
 		await page
@@ -982,6 +983,14 @@ test.describe('Landing page regressions', () => {
 			.evaluate((button) => (button as HTMLElement).click());
 		const modal = page.locator('#consent-preferences-modal');
 		await expect(modal).toBeVisible();
+		expect(
+			await page.evaluate(
+				() =>
+					document
+						.getElementById('consent-preferences-modal')
+						?.contains(document.activeElement) ?? false,
+			),
+		).toBe(true);
 
 		const [toggleBox, cancelBox, saveBox] = await Promise.all([
 			page.locator('#consent-preferences-modal .consent-toggle').first().boundingBox(),
@@ -993,7 +1002,7 @@ test.describe('Landing page regressions', () => {
 			expect(box!.width).toBeGreaterThanOrEqual(44);
 			expect(box!.height).toBeGreaterThanOrEqual(44);
 		}
-		await page.locator('#consent-modal-cancel').click();
+		await page.keyboard.press('Escape');
 		await expect(modal).toBeHidden();
 
 		await page.setViewportSize({ width: 1280, height: 720 });
