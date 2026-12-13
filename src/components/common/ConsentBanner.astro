@@ -17,13 +17,13 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
   showBanner && (
     <div id="consent-banner-root">
       {/* Banner bar — hidden until JS decides to show it */}
-      <div id="consent-banner-bar" class="consent-banner-bar">
+      <div id="consent-banner-bar" class="consent-banner-bar" role="region" aria-label="Aviso de cookies">
         <div class="consent-banner-inner">
           <p class="consent-banner-text">
-            Utilizamos cookies propias y de terceros para mejorar su experiencia,
-            analizar el tráfico y mostrar contenido personalizado. <button type="button" id="consent-open-preferences" class="consent-link-btn">Configurar</button>
+            Utilizamos cookies para analítica y anuncios.
           </p>
           <div class="consent-banner-btn-group">
+            <button type="button" id="consent-open-preferences" class="consent-link-btn">Configurar</button>
             <button type="button" id="consent-reject" class="consent-btn-outline">Rechazar opcionales</button>
             <button type="button" id="consent-accept" class="consent-btn-primary">Aceptar todas</button>
           </div>
@@ -31,9 +31,9 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
       </div>
 
       {/* Preferences modal — hidden until user clicks Configurar */}
-      <div id="consent-preferences-modal" class="consent-modal-overlay">
+      <div id="consent-preferences-modal" class="consent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
         <div class="consent-modal-card">
-          <h2 class="consent-modal-title">Preferencias de cookies</h2>
+          <h2 id="consent-modal-title" class="consent-modal-title">Preferencias de cookies</h2>
 
           {/* Necessary — always enabled */}
           <div class="consent-pref-row">

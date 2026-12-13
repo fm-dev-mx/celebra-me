@@ -31,6 +31,11 @@ const CONTRACT_TESTS_BY_INPUT = [
 		],
 	},
 	{
+		pattern:
+			/^(?:src\/components\/common\/ConsentBanner\.astro|src\/styles\/components\/_consent-banner\.scss)$/u,
+		tests: ['tests/unit/consent-banner-styles.test.ts'],
+	},
+	{
 		pattern: /^src\/styles\/.*\.scss$/u,
 		tests: [
 			'tests/unit/editorial-cover-reveal-contract.test.ts',
