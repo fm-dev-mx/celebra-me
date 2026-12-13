@@ -96,6 +96,9 @@ html {
 	scrollbar-gutter: stable;
 	background-color: var(--color-surface-primary);
 	color: var(--color-text-primary);
+
+	/* Keep text at its authored size when a phone rotates. */
+	text-size-adjust: 100%;
 }
 
 // Demo navigation honors motion preferences without changing published invitation styles.
