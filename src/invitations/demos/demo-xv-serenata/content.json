@@ -173,6 +173,7 @@
     },
     "itinerary": {
         "variant": "editorial-ledger",
+        "timeFormat": "12h-es",
         "title": "Así será mi noche",
         "items": [
             {

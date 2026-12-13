@@ -6,6 +6,9 @@ import { ITINERARY_VARIANTS } from '@/lib/invitation/section-variants';
 const ITINERARY_SCENES = ['ribbon-route'] as const;
 export type ItineraryScene = (typeof ITINERARY_SCENES)[number];
 
+/** Variants that already render the Spanish clock (`7:00 p. m.`) and take no option. */
+const SPANISH_CLOCK_VARIANTS: ReadonlySet<string> = new Set(['timeline-paper', 'stacked-cards']);
+
 const itineraryItemSchema = z.object({
 	iconName: z.enum(ICON_NAMES_TUPLE),
 	label: z.string(),
@@ -25,12 +28,14 @@ export const itinerarySchema = z
 	})
 	.strict()
 	.superRefine((itinerary, context) => {
-		if (itinerary.timeFormat && (itinerary.variant !== 'standard' || itinerary.scene)) {
+		if (
+			itinerary.timeFormat &&
+			(SPANISH_CLOCK_VARIANTS.has(itinerary.variant) || itinerary.scene)
+		) {
 			context.addIssue({
 				code: 'custom',
 				path: ['timeFormat'],
-				message:
-					'itinerary.timeFormat requires the standard timeline without a pinned scene',
+				message: `itinerary.timeFormat is not available on the ${itinerary.variant} variant or with a pinned scene`,
 			});
 		}
 		if (!itinerary.scene) return;
