@@ -45,13 +45,16 @@ export async function probeLayout(page: Page, insets?: SafeAreaInsets): Promise<
 			return box.width > 2 && box.height > 2 && box.right > -500;
 		};
 
-		/** Inside a carousel or scroll strip, leaving the viewport is expected. */
+		/**
+		 * Inside a carousel, scroll strip or clipping box (marquee, ticker), leaving the
+		 * viewport is expected: nobody sees the text cut at the screen edge.
+		 */
 		const scrollsSideways = (el: Element): boolean => {
 			for (let node = el.parentElement; node; node = node.parentElement) {
 				if (node === document.body || node === document.documentElement) return false;
 				const overflowX = getComputedStyle(node).overflowX;
 				if (
-					(overflowX === 'auto' || overflowX === 'scroll') &&
+					['auto', 'scroll', 'hidden', 'clip'].includes(overflowX) &&
 					node.scrollWidth > node.clientWidth + 1
 				)
 					return true;
@@ -134,7 +137,7 @@ export async function probeLayout(page: Page, insets?: SafeAreaInsets): Promise<
 			const warning = checkControl(el);
 			if (warning) found.push(warning);
 		}
-		window.scrollTo(startX, startY);
+		window.scrollTo({ left: startX, top: startY, behavior: 'instant' });
 
 		const checkSafeArea = (el: Element, area: SafeAreaInsets): DeviceWarning | null => {
 			const box = el.getBoundingClientRect();

@@ -90,12 +90,19 @@ interface DeviceResult {
 	error?: string;
 }
 
-const ANALYTICS_HOST = 'cloudflareinsights.com';
+/** Analytics and ad beacons the site can load (Cloudflare Insights, GA4, Meta Pixel). */
+const ANALYTICS_HOSTS = [
+	'cloudflareinsights.com',
+	'googletagmanager.com',
+	'google-analytics.com',
+	'facebook.net',
+	'facebook.com',
+];
 
 function isAnalyticsHost(url: string): boolean {
 	try {
 		const { hostname } = new URL(url);
-		return hostname === ANALYTICS_HOST || hostname.endsWith(`.${ANALYTICS_HOST}`);
+		return ANALYTICS_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
 	} catch {
 		return false;
 	}
@@ -131,8 +138,11 @@ async function visit(page: Page, url: string): Promise<void> {
 			status = response.status();
 	};
 	page.on('response', onResponse);
-	await navigateTo(page, url, 'audit', 'disable');
-	page.off('response', onResponse);
+	try {
+		await navigateTo(page, url, 'audit', 'disable');
+	} finally {
+		page.off('response', onResponse);
+	}
 	if (status >= 400) throw new Error(`La dirección respondió ${status}.`);
 }
 
@@ -285,7 +295,7 @@ function renderSheet(url: string, results: DeviceResult[]): string {
 ${
 	warnings.length
 		? `<ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>`
-		: '<p class="ok">Sin avisos</p>'
+		: '<p class="ok">Sin avisos de diseño</p>'
 }
 ${
 	notch.length
@@ -319,12 +329,15 @@ async function main(): Promise<void> {
 	);
 	await ensureDir(outputDir);
 
-	const browsers: Record<Engine, Browser> = {
-		chromium: await chromium.launch(),
-		webkit: await webkit.launch(),
-	};
+	const chromiumBrowser = await chromium.launch();
+	let webkitBrowser: Browser | undefined;
 	const results: DeviceResult[] = [];
 	try {
+		webkitBrowser = await webkit.launch();
+		const browsers: Record<Engine, Browser> = {
+			chromium: chromiumBrowser,
+			webkit: webkitBrowser,
+		};
 		for (const profile of DEVICE_PROFILES) {
 			console.log(`→ ${profile.width}x${profile.height} ${profile.engine}`);
 			const result = await captureDevice(browsers[profile.engine], profile, url, outputDir);
@@ -344,7 +357,7 @@ async function main(): Promise<void> {
 		await sheet.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
 		await sheet.screenshot({ path: path.join(outputDir, 'hoja.png'), fullPage: true });
 	} finally {
-		await Promise.all(Object.values(browsers).map((browser) => browser.close()));
+		await Promise.all([chromiumBrowser.close(), webkitBrowser?.close()]);
 	}
 
 	for (const { profile, warnings, error } of results) {
