@@ -48,10 +48,11 @@ Workers plan fails any SSR request above 10 ms of CPU, so Paid is mandatory for 
 ## 3. Delivery
 
 - **Deploy through GitHub Actions and wrangler.** `deploy.yml` (Preview, every push to `develop`)
-  and `deploy-production.yml` (manual, from `main`) build, run `wrangler versions upload` tagged
-  with the commit SHA, smoke the version URL behind Access, and write the GitHub Deployment and
-  commit status that `pnpm ops:release-status` and the contract-migration attestation read. The API
-  token is a repository secret scoped to Workers Scripts and Access only. Variable names are in
+  and `deploy-production.yml` (every push to `main`, held at the `Cloudflare Production` approval;
+  also dispatchable by hand from `main`) build, run `wrangler versions upload` tagged with the
+  commit SHA, smoke the version URL behind Access, and write the GitHub Deployment and commit status
+  that `pnpm ops:release-status` and the contract-migration attestation read. The API token is a
+  repository secret scoped to Workers Scripts and Access only. Variable names are in
   [`../env-workflow.md`](../env-workflow.md).
 - **Production upload never routes traffic.** `env.production` has no routes and no `workers.dev`
   host. Activation is
@@ -158,8 +159,9 @@ static page to `prerender` is free of CPU.
 
 ## 8. Activate an uploaded version (every Production release)
 
-The upload workflow only uploads and smokes a version; it never sends traffic to it. Activation is a
-separate step, run by the agent after the owner approves the release.
+The upload workflow starts on every push to `main`, waits for the owner's approval of the
+`Cloudflare Production` environment, then only uploads and smokes a version; it never sends traffic
+to it. Activation is a separate step, run by the agent after the owner approves the release.
 
 1. Take the version ID from the workflow run log (`Worker Version ID: …`), or list the versions and
    pick the one tagged with the release SHA:

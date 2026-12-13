@@ -1,6 +1,8 @@
 name: Cloudflare Production Upload
 
-# Manual only, from main. The `step` input has one option, `upload`:
+# Runs on every push to `main` and can still be dispatched by hand from main. The job waits at the
+# approval of the `Cloudflare Production` environment: the owner merges to main and approves there.
+# The `step` input (manual runs only) has one option, `upload`:
 # - `upload` builds the Cloudflare target for Production, runs release checks (`pnpm ops:release-checks`),
 #   uploads an immutable Worker version tagged with the commit SHA and smokes that version URL behind Cloudflare Access. It never routes
 #   traffic: the Production Worker has no workers.dev host and no routes (the zone routes were added
@@ -20,6 +22,8 @@ permissions:
     statuses: write
 
 on:
+    push:
+        branches: [main]
     workflow_dispatch:
         inputs:
             step:
@@ -40,7 +44,7 @@ env:
 jobs:
     production:
         name: Cloudflare production upload
-        if: github.ref == 'refs/heads/main' && inputs.step == 'upload'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.step == 'upload')
         runs-on: ubuntu-latest
         timeout-minutes: 25
         environment:
