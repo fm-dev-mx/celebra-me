@@ -45,6 +45,15 @@ describe('itinerary canonical variant contract', () => {
 		);
 	});
 
+	it('keeps the 12h clock default and accepts the Spanish clock on list variants', () => {
+		const input = eventWith({
+			itinerary: { ...baseItinerary, variant: 'editorial-ledger', timeFormat: '12h-es' },
+		});
+		expect(eventContentSchema.safeParse(input.data).success).toBe(true);
+		const plain = adaptEvent(contentDocumentFromEntry(eventWith({})));
+		expect(plain.sections.itinerary?.timeFormat).toBeUndefined();
+	});
+
 	it('rejects a clock option on variants that cannot render it', () => {
 		const input = eventWith({
 			itinerary: { ...baseItinerary, variant: 'stacked-cards', timeFormat: '12h-es' },

@@ -278,6 +278,7 @@
     },
     "itinerary": {
         "variant": "editorial-ledger",
+        "timeFormat": "12h-es",
         "title": "Itinerario",
         "items": [
             {

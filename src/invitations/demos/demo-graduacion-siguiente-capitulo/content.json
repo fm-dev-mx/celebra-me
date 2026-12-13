@@ -134,6 +134,7 @@
     },
     "itinerary": {
         "variant": "editorial-program",
+        "timeFormat": "12h-es",
         "title": "Una tarde para celebrar",
         "items": [
             {

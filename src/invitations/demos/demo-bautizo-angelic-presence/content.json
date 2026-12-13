@@ -213,7 +213,8 @@
                 "description": "Corte del pastel"
             }
         ],
-        "variant": "standard"
+        "variant": "standard",
+        "timeFormat": "12h-es"
     },
     "countdown": {
         "variant": "standard",

@@ -6,8 +6,8 @@
 
 .music-player {
 	position: fixed;
-	bottom: 1.5rem;
-	right: 1.5rem;
+	bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+	right: max(1.5rem, env(safe-area-inset-right, 0px));
 	display: flex;
 	flex-direction: row;
 	align-items: center;
@@ -207,8 +207,8 @@
 // bars-only chip, and the words return with the hero.
 .music-player[data-control='track'] {
 	right: auto;
-	bottom: var(--music-track-bottom, 1.5rem);
-	left: var(--music-track-left, clamp(1.25rem, 4vw, 2rem));
+	bottom: max(var(--music-track-bottom, 1.5rem), env(safe-area-inset-bottom, 0px));
+	left: max(var(--music-track-left, clamp(1.25rem, 4vw, 2rem)), env(safe-area-inset-left, 0px));
 	animation: musicTrackLineIn var(--duration-slower, 600ms) var(--ease-standard, ease-out) both;
 
 	.music-player__track {
@@ -290,8 +290,8 @@
 
 @include mixins.respond-below(md) {
 	.music-player {
-		bottom: 1rem;
-		right: 1rem;
+		bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+		right: max(1rem, env(safe-area-inset-right, 0px));
 		gap: 0.5rem;
 
 		&__prompt {

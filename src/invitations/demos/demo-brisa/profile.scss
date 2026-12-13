@@ -303,6 +303,9 @@
 		--countdown-type-title-ink: var(--brisa-sea);
 		--countdown-grid-columns-mobile: 3;
 		--countdown-grid-columns-tablet: 3;
+		--countdown-grid-template-columns-mobile: repeat(3, auto);
+		--countdown-timer-justify-mobile: center;
+		--countdown-timer-gap-mobile: clamp(0.5rem, 2.8vw, 0.85rem);
 		--countdown-days-span: 1 / -1;
 		--countdown-segment-padding-mobile: 0;
 		--countdown-segment-padding-desktop: 0;
@@ -329,6 +332,13 @@
 		--event-calendar-mark-ink: var(--brisa-sand);
 		--event-calendar-mark-width: 1.55;
 		--event-calendar-label-size: var(--brisa-label-size);
+
+		@media (width < 480px) {
+			--countdown-type-value-size: clamp(0.75rem, 3.333vw, 0.8125rem);
+			--countdown-type-label-size: clamp(0.75rem, 3.333vw, 0.8125rem);
+			--countdown-type-label-tracking: clamp(0.08em, calc(0.08em + 3.47vw - 0.78rem), 0.16em);
+			--countdown-timer-gap-mobile: clamp(0.35rem, calc(12vw - 2.25rem), 0.68rem);
+		}
 
 		.countdown__segment[data-unit='days'] {
 			--countdown-type-segment-direction: column;

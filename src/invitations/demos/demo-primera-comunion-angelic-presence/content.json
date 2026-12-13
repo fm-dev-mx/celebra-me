@@ -179,7 +179,8 @@
                 "description": "Comida y festejo en Jardín Santa Clara"
             }
         ],
-        "variant": "standard"
+        "variant": "standard",
+        "timeFormat": "12h-es"
     },
     "countdown": {
         "variant": "standard",
