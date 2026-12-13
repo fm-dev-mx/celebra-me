@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
             "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
-            "contentHash": "55ffa46eef412157de31310e089db80125a98313ad2f20672e6e81e366e32733",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
             "sha256": "da15d96ba5d38a1b220be392416c74c6487eb22f039e53dffa0a18120571607c",
-            "contentHash": "55ffa46eef412157de31310e089db80125a98313ad2f20672e6e81e366e32733",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
             "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
-            "contentHash": "55ffa46eef412157de31310e089db80125a98313ad2f20672e6e81e366e32733",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
             "sha256": "da15d96ba5d38a1b220be392416c74c6487eb22f039e53dffa0a18120571607c",
-            "contentHash": "55ffa46eef412157de31310e089db80125a98313ad2f20672e6e81e366e32733",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"
         }
