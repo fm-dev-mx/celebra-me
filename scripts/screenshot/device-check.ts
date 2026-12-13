@@ -90,6 +90,17 @@ interface DeviceResult {
 	error?: string;
 }
 
+const ANALYTICS_HOST = 'cloudflareinsights.com';
+
+function isAnalyticsHost(url: string): boolean {
+	try {
+		const { hostname } = new URL(url);
+		return hostname === ANALYTICS_HOST || hostname.endsWith(`.${ANALYTICS_HOST}`);
+	} catch {
+		return false;
+	}
+}
+
 async function openContext(
 	browser: Browser,
 	profile: DeviceProfile,
@@ -107,9 +118,7 @@ async function openContext(
 	await context.route('**/*', (route) => {
 		const request = route.request();
 		const isRead = ['GET', 'HEAD', 'OPTIONS'].includes(request.method());
-		return isRead && !request.url().includes('cloudflareinsights.com')
-			? route.continue()
-			: route.abort();
+		return isRead && !isAnalyticsHost(request.url()) ? route.continue() : route.abort();
 	});
 	const page = await context.newPage();
 	return { page, close: () => context.close() };
