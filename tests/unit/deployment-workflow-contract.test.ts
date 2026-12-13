@@ -98,13 +98,18 @@ describe('Repository CI on release commits', () => {
 describe('Cloudflare Production upload workflow contract', () => {
 	const workflow = readFileSync(resolve('.github/workflows/deploy-production.yml'), 'utf8');
 
-	it('runs only by hand, from main', () => {
-		expect(workflow).toMatch(/^on:\n {4}workflow_dispatch:\n {8}inputs:\n/mu);
-		expect(workflow).not.toMatch(/^ {4}(?:push|pull_request|schedule|workflow_run):/mu);
+	it('runs on main pushes or by hand from main, held at the environment approval', () => {
+		expect(workflow).toMatch(
+			/^on:\n {4}push:\n {8}branches: \[main\]\n {4}workflow_dispatch:\n {8}inputs:\n/mu,
+		);
+		expect(workflow).not.toMatch(/^ {4}(?:pull_request|schedule|workflow_run):/mu);
 		expect(workflow).toContain(
-			"if: github.ref == 'refs/heads/main' && inputs.step == 'upload'",
+			"if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.step == 'upload')",
 		);
 		expect(workflow).toContain('options: [upload]\n');
+		expect(workflow).toContain('environment:\n            name: Cloudflare Production\n');
+		expect(workflow).toContain('cancel-in-progress: false');
+		expect(workflow).not.toContain('versions deploy');
 		// The domain smoke lives in its own workflow (below).
 		expect(workflow).not.toContain('    domain-smoke:');
 		expect(workflow).not.toContain(CLOUDFLARE_PRODUCTION_DEPLOYMENT_SMOKE);
