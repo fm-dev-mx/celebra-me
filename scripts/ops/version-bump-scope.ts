@@ -81,11 +81,9 @@ export function readPackageAtRef(ref: string): string | null {
 /** Paths changed between two commits; null when the diff is unavailable. */
 export function diffPaths(baseRef: string, headRef: string): string[] | null {
 	try {
-		return execFileSync(
-			'git',
-			['diff', '--name-only', '--diff-filter=ACMRD', baseRef, headRef],
-			{ encoding: 'utf8' },
-		)
+		return execFileSync('git', ['diff', '--name-only', '--no-renames', baseRef, headRef], {
+			encoding: 'utf8',
+		})
 			.trim()
 			.split(/\r?\n/u)
 			.filter(Boolean);

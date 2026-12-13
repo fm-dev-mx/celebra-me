@@ -234,15 +234,18 @@ function git(args: string[]): string {
 	return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-function changedPathsSince(provenSha: string, headSha: string): string[] | null {
+function changedPathsSince(provenSha: string, headSha: string, eventName: string): string[] | null {
 	try {
 		git(['cat-file', '-e', `${provenSha}^{commit}`]);
 		execFileSync('git', ['merge-base', '--is-ancestor', provenSha, headSha]);
 		const paths = git(['diff', '--name-only', '--diff-filter=ACMRD', provenSha, headSha])
 			.split(/\r?\n/u)
 			.filter(Boolean);
-		// A release bump changes only the package version, which no browser input depends on.
-		return withoutVersionOnlyPackage(paths, readPackageAtRef, provenSha, headSha);
+		// A release bump pull request changes only the package version, which no browser input
+		// depends on. Its merge push keeps the tier: promotion reuses that run's browser jobs.
+		return eventName === 'pull_request'
+			? withoutVersionOnlyPackage(paths, readPackageAtRef, provenSha, headSha)
+			: paths;
 	} catch {
 		return null;
 	}
@@ -263,7 +266,7 @@ async function decide(): Promise<ScopeDecision> {
 	if (!token || !repository || !EXACT_SHA.test(headSha))
 		return run('Scope inputs are incomplete.');
 	const proven = await findProvenRun(repository, token, process.env.GITHUB_RUN_ID ?? '');
-	const changedPaths = proven ? changedPathsSince(proven.headSha, headSha) : null;
+	const changedPaths = proven ? changedPathsSince(proven.headSha, headSha, eventName) : null;
 	return assessBrowserScope({ eventName, refName, proven, changedPaths });
 }
 

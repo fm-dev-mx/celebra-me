@@ -195,11 +195,11 @@ describe('CI evidence reuse for a release bump', () => {
 		expect(isVersionOnlyPackageChange('{', pkg('1.0.0'))).toBe(false);
 	});
 
-	it('reuses the develop push run of the parent for a pull request and a push', () => {
+	it('reuses the develop push run of the parent for a pull request only', () => {
 		expect(assessBumpEvidence(bump, [sourceRun()])).toEqual(
 			expect.objectContaining({ reuse: true, sourceRunId: 100 }),
 		);
-		expect(assessBumpEvidence({ ...bump, eventName: 'push' }, [sourceRun()]).reuse).toBe(true);
+		expect(assessBumpEvidence({ ...bump, eventName: 'push' }, [sourceRun()]).reuse).toBe(false);
 	});
 
 	it.each([

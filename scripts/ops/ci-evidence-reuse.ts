@@ -123,7 +123,7 @@ export function assessEvidenceReuse(request: EvidenceRequest, runs: SourceRun[])
 export interface BumpEvidenceRequest {
 	eventName: string;
 	repository: string;
-	/** Branch the run validates: the pushed branch, or the base branch of a pull request. */
+	/** Base branch of the pull request. */
 	refName: string;
 	headRepository: string;
 	/** First parent of the validated commit: the develop tip the bump applies to. */
@@ -133,22 +133,19 @@ export interface BumpEvidenceRequest {
 }
 
 /**
- * A release bump (version, changelog, hash baseline) that lands on develop, as a pull request or as
- * the push of its merge, inherits the complete develop push run of the commit it applies to. Any
- * other diff, or a parent without a complete successful run, declines and every tier executes.
+ * A release bump (version, changelog, hash baseline) as a pull request into develop inherits the
+ * complete develop push run of the commit it applies to. Any other diff, or a parent without a
+ * complete successful run, declines and every tier executes. The push of its merge never reuses:
+ * that commit becomes the release candidate and must carry its own job checks.
  */
 export function assessBumpEvidence(
 	request: BumpEvidenceRequest,
 	runs: SourceRun[],
 ): EvidenceDecision {
-	if (request.eventName !== 'pull_request' && request.eventName !== 'push')
-		return declined('Event is neither a pull request nor a push.');
+	if (request.eventName !== 'pull_request') return declined('Event is not a pull request.');
 	if (request.refName !== EVIDENCE_SOURCE_BRANCH)
 		return declined(`Only changes into ${EVIDENCE_SOURCE_BRANCH} may reuse bump evidence.`);
-	if (
-		request.eventName === 'pull_request' &&
-		(!request.repository || request.headRepository !== request.repository)
-	)
+	if (!request.repository || request.headRepository !== request.repository)
 		return declined('Pull request head is outside this repository.');
 	if (!request.versionOnly) return declined('The diff is not only a version bump.');
 	if (!EXACT_SHA.test(request.parentSha)) return declined('Parent commit SHA is not exact.');
@@ -216,7 +213,7 @@ async function loadSourceRuns(
 	return runs;
 }
 
-/** Version-only bumps: a pull request into develop, or the push of its merge. */
+/** Version-only bumps: a pull request into develop. */
 async function decideBump(
 	eligibility: { eventName: string; headRepository: string },
 	sha: string,
@@ -224,10 +221,7 @@ async function decideBump(
 	token: string,
 ): Promise<EvidenceDecision> {
 	const eventName = eligibility.eventName;
-	const refName =
-		(eventName === 'pull_request'
-			? process.env.GITHUB_BASE_REF
-			: process.env.GITHUB_REF_NAME) ?? '';
+	const refName = process.env.GITHUB_BASE_REF ?? '';
 	if (!token || !repository || !EXACT_SHA.test(sha))
 		return declined('Evidence inputs are incomplete.');
 	const parentSha = execFileSync('git', ['rev-parse', `${sha}^1`], { encoding: 'utf8' }).trim();
