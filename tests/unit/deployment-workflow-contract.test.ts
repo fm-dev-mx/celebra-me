@@ -109,10 +109,38 @@ describe('Cloudflare Production upload workflow contract', () => {
 		expect(workflow).toContain('options: [upload]\n');
 		expect(workflow).toContain('environment:\n            name: Cloudflare Production\n');
 		expect(workflow).toContain('cancel-in-progress: false');
-		expect(workflow).not.toContain('versions deploy');
-		// The domain smoke lives in its own workflow (below).
-		expect(workflow).not.toContain('    domain-smoke:');
+		// The upload job never activates; only `activate` does (below).
+		const upload = workflow.slice(0, workflow.indexOf('    activate:'));
+		expect(upload).not.toContain('versions deploy');
 		expect(workflow).not.toContain(CLOUDFLARE_PRODUCTION_DEPLOYMENT_SMOKE);
+	});
+
+	it('activates only the uploaded version, behind its own approval, then calls the domain smoke', () => {
+		const activateStart = workflow.indexOf('    activate:');
+		const smokeStart = workflow.indexOf('    domain-smoke:');
+		expect(activateStart).toBeGreaterThan(0);
+		expect(smokeStart).toBeGreaterThan(activateStart);
+		const activate = workflow.slice(activateStart, smokeStart);
+		const smoke = workflow.slice(smokeStart);
+		expect(activate).toContain('needs: production\n');
+		expect(activate).toContain('name: Cloudflare Production Activation\n');
+		expect(activate).toContain('VERSION_ID: ${{ needs.production.outputs.version_id }}');
+		expect(activate).toContain('versions deploy "$VERSION_ID@100%"');
+		expect(activate.match(/versions deploy/gu)).toHaveLength(1);
+		expect(activate).toContain('--config wrangler.jsonc --env production --yes');
+		expect(activate).not.toMatch(/exec wrangler deploy\b/u);
+		// Checks the head of main and release checks before the version gets traffic.
+		const head = activate.indexOf('- name: Require this commit to be the head of main');
+		const checks = activate.indexOf('- name: Run release checks');
+		const activation = activate.indexOf('- name: Activate the uploaded version at 100%');
+		expect(head).toBeGreaterThan(0);
+		expect(head).toBeLessThan(checks);
+		expect(checks).toBeLessThan(activation);
+		// The two approvals are different environments.
+		expect(workflow.match(/^ {12}name: Cloudflare Production\n/gmu)).toHaveLength(1);
+		expect(smoke).toContain('needs: activate\n');
+		expect(smoke).toContain('uses: ./.github/workflows/domain-smoke.yml\n');
+		expect(smoke).not.toMatch(/secrets:\s*inherit/u);
 	});
 });
 
@@ -120,8 +148,8 @@ describe('Domain smoke workflow contract', () => {
 	const fileName = 'domain-smoke.yml';
 	const workflow = readFileSync(resolve('.github/workflows', fileName), 'utf8');
 
-	it('runs only by hand, from main, under a file name agents may dispatch', () => {
-		expect(workflow).toMatch(/^on:\n {4}workflow_dispatch:\n\n/mu);
+	it('runs only by hand or called by the upload workflow, from main, under a dispatchable name', () => {
+		expect(workflow).toMatch(/^on:\n {4}workflow_dispatch:\n {4}workflow_call:\n\n/mu);
 		expect(workflow).not.toMatch(/^ {4}(?:push|pull_request|schedule|workflow_run):/mu);
 		expect(workflow).toContain("if: github.ref == 'refs/heads/main'\n");
 		// Agent settings deny `gh workflow run *production*`.
@@ -156,7 +184,8 @@ describe('Cloudflare Production upload workflow safety', () => {
 	const workflow = readFileSync(resolve('.github/workflows/deploy-production.yml'), 'utf8');
 
 	it('never routes traffic, deploys triggers or touches routes', () => {
-		expect(workflow).not.toMatch(/versions\s+deploy/u);
+		// Only the `activate` job runs `versions deploy` (contract above); never the zone or triggers.
+		expect(workflow.match(/versions\s+deploy/gu)?.length ?? 0).toBe(1);
 		expect(workflow).not.toMatch(/triggers\s+deploy/u);
 		expect(workflow).not.toMatch(/--routes?\b|custom_domain/u);
 		// `wrangler deploy` runs once, only to create the Worker on the first run.
