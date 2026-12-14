@@ -175,6 +175,10 @@ created in GitHub settings, not by the repository). After the owner approves it,
 Then confirm the release (step 7). No local activation is needed. The manual steps below remain the
 path for a rollback, for a run whose `activate` job was superseded and for a failed job.
 
+Before taking the manual path, or before waiting for a newer run, **reject** any activation still
+waiting for approval: a waiting run holds the upload concurrency group, so the next push to `main`
+stays `pending`, and approving it later would activate its version again while `main` has not moved.
+
 1. Take the version ID from the workflow run log (`Worker Version ID: …`), or list the versions and
    pick the one tagged with the release SHA:
    `pnpm exec wrangler versions list --config wrangler.jsonc --env production`.
