@@ -163,6 +163,27 @@ test.describe(`QA guest writes · ${qa.target}`, () => {
 		expect(undo.json).toMatchObject({ status: 'ok', checkInId });
 	});
 
+	test('the door screen registers an is_test guest and takes the entry back', async ({
+		page,
+	}) => {
+		const opened = await page.goto(`/puerta/${encodeURIComponent(qa.doorToken)}`, {
+			waitUntil: 'domcontentloaded',
+		});
+		expect(opened?.status()).toBe(200);
+
+		// The pass landing a scanned QR opens: it works for any event with a door, with no guest name.
+		await page.goto(`/puerta/p/${encodeURIComponent(qa.guestInviteId)}`, {
+			waitUntil: 'domcontentloaded',
+		});
+		await expect(page.getByText('Pase válido')).toBeVisible();
+		await page.getByRole('button', { name: /^Registrar 1 persona$/ }).click();
+
+		await expect(page.getByText('Adelante')).toBeVisible();
+		// Undo right away: the guest ends as it started, whatever the pass allows.
+		await page.getByRole('button', { name: 'Deshacer' }).click();
+		await expect(page.getByText('Entrada deshecha')).toBeVisible();
+	});
+
 	test('a memories guest uploads a photo and deletes it again', async ({ page }) => {
 		await page.goto(`/r/${PRUEBA_CELEBRA.slug}`, { waitUntil: 'domcontentloaded' });
 
