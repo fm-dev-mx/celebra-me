@@ -1,3 +1,4 @@
+import { quoteIdentifier } from './db-workflow-core.ts';
 import type { SqlManifest } from './sql-safety.ts';
 
 export type ProductionPatchPreviewState = 'NOT_NEEDED' | 'PENDING' | 'BLOCKED';
@@ -47,10 +48,6 @@ function pairedStoreContract(manifest: SqlManifest): PairedStoreContract | null 
 		throw new Error('PATCH_PREVIEW_PAIR_CONTRACT_INVALID');
 	}
 	return { stores: [...new Set(stores)], keyColumns: [...new Set(keyColumns)] };
-}
-
-function quoteIdentifier(identifier: string): string {
-	return `"${identifier.replaceAll('"', '""')}"`;
 }
 
 export function buildProductionPatchPreviewSql(manifest: SqlManifest): string {
