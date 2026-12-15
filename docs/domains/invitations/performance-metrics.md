@@ -441,9 +441,11 @@ or cover.
 **Why it matters.** First meaningful visual of the invitation. Guests judge quality here.
 
 **Measurement.** Production RUM (`Layout.astro` loads the Cloudflare Web Analytics beacon when
-`PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set, including invitation routes). This repository cannot query
-p75 via API. Local/embedded browsers did not reliably emit LCP entries — lab LCP is **not reliably
-observable**. Canonical runtime source: production RUM **p75**, not one laptop sample.
+`PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set on the Production runtime, including invitation routes; our
+own opted-out devices, automated browsers and `?screenshot` runs are not counted). This repository
+cannot query p75 via API. Local/embedded browsers did not reliably emit LCP entries — lab LCP is
+**not reliably observable**. Canonical runtime source: production RUM **p75**, not one laptop
+sample.
 
 **Direct vs proxy.** Direct only in production RUM. HTML hero URL is not LCP.
 

@@ -1,6 +1,12 @@
+/** @jest-environment jsdom */
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveWebAnalyticsBeacon } from '@/lib/tracking/web-analytics';
+import {
+	isCountedWebAnalyticsVisit,
+	mountWebAnalyticsBeacon,
+	resolveWebAnalyticsBeacon,
+	type WebAnalyticsVisit,
+} from '@/lib/tracking/web-analytics';
 import {
 	INVITATION_PREVIEW_SECURITY_HEADERS,
 	SECURITY_HEADERS,
@@ -18,15 +24,58 @@ const BEACON_ENDPOINT_HOST = 'cloudflareinsights.com';
 describe('Cloudflare Web Analytics beacon', () => {
 	describe('resolveWebAnalyticsBeacon', () => {
 		it.each([undefined, null, '', '   '])('stays off without a site token (%p)', (token) => {
-			expect(resolveWebAnalyticsBeacon(token)).toBeNull();
+			expect(resolveWebAnalyticsBeacon(token, true)).toBeNull();
+		});
+
+		it('stays off outside Production even with a token', () => {
+			expect(resolveWebAnalyticsBeacon('abc123', false)).toBeNull();
 		});
 
 		it('builds the manual-embed tag inputs from the site token', () => {
-			const beacon = resolveWebAnalyticsBeacon(' abc123 ');
+			const beacon = resolveWebAnalyticsBeacon(' abc123 ', true);
 
 			expect(beacon).not.toBeNull();
 			expect(beacon?.src).toBe(`https://${BEACON_HOST}/beacon.min.js`);
 			expect(JSON.parse(beacon?.beaconConfig ?? '')).toEqual({ token: 'abc123' });
+		});
+	});
+
+	describe('counted visits', () => {
+		const person: WebAnalyticsVisit = {
+			hostname: 'www.celebra-me.com',
+			search: '?utm_source=facebook',
+			cookie: 'other=1',
+			userAgent:
+				'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/142.0 Mobile Safari/537.36',
+			webdriver: false,
+		};
+
+		it('counts a person on the public site', () => {
+			expect(isCountedWebAnalyticsVisit(person)).toBe(true);
+		});
+
+		it.each<[string, Partial<WebAnalyticsVisit>]>([
+			['a deployment host', { hostname: 'celebra-me.vercel.app' }],
+			['an opted-out device', { cookie: 'a=1; cm_ignore_tracking=true' }],
+			['a driven browser', { webdriver: true }],
+			['a headless browser', { userAgent: 'Mozilla/5.0 HeadlessChrome/142.0' }],
+			['a screenshot run', { search: '?screenshot=1' }],
+		])('skips %s', (_label, change) => {
+			expect(isCountedWebAnalyticsVisit({ ...person, ...change })).toBe(false);
+		});
+
+		it('mounts the beacon script only for a counted visit', () => {
+			document.body.innerHTML =
+				'<template data-web-analytics-src="https://x.test/b.js" data-web-analytics-config="{&quot;token&quot;:&quot;t&quot;}"></template>';
+
+			mountWebAnalyticsBeacon({ ...person, webdriver: true });
+			expect(document.querySelector('script[data-cf-beacon]')).toBeNull();
+
+			mountWebAnalyticsBeacon(person);
+			const script = document.querySelector<HTMLScriptElement>('script[data-cf-beacon]');
+			expect(script?.src).toBe('https://x.test/b.js');
+			expect(script?.type).toBe('module');
+			expect(script?.dataset.cfBeacon).toBe('{"token":"t"}');
 		});
 	});
 
@@ -49,10 +98,10 @@ describe('Cloudflare Web Analytics beacon', () => {
 				"import { getWebAnalyticsToken } from '@/lib/tracking/web-analytics-env';",
 			);
 			expect(layout).toContain(
-				'const webAnalyticsBeacon = resolveWebAnalyticsBeacon(getWebAnalyticsToken());',
+				"isProductionRuntime && routePolicy.routeClass !== 'qa_invitation'",
 			);
 			expect(layout).toMatch(
-				/webAnalyticsBeacon && \(\s*<script\s+is:inline\s+type="module"\s+src=\{webAnalyticsBeacon\.src\}\s+data-cf-beacon=\{webAnalyticsBeacon\.beaconConfig\}\s*\/>/,
+				/webAnalyticsBeacon && \(\s*<>\s*<template\s+data-web-analytics-src=\{webAnalyticsBeacon\.src\}\s+data-web-analytics-config=\{webAnalyticsBeacon\.beaconConfig\}\s*\/>/,
 			);
 			// The commercial gate still wraps only GA4 / first-party tracking.
 			expect(layout).not.toMatch(/loadCommercialTracking && \(\s*<script\s+is:inline/);
