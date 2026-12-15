@@ -5,7 +5,7 @@ import {
 	planPastSales,
 	type PastSalesRow,
 	type PlanInvitation,
-} from '../../scripts/commercial/past-sales-csv';
+} from '@/lib/commercial/quick-sale/past-sales-csv';
 
 const row = (values: Partial<PastSalesRow> = {}): PastSalesRow => ({
 	slug: 'ana',

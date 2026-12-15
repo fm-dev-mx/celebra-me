@@ -61,3 +61,18 @@ export type QuickSaleAction =
 export function runQuickSaleAction(orderId: string, body: QuickSaleAction): Promise<unknown> {
 	return postData(`${BASE}/${orderId}`, body);
 }
+
+export interface PastSalesAnswer {
+	rows: { line: number; key: string; action: string; detail: string }[];
+	counts: Record<'load' | 'pay' | 'pending' | 'has-sale' | 'cancelled' | 'error', number>;
+	/** Rows recorded by this call (always 0 in a dry run). */
+	applied: number;
+	/** Rows still to record; the load repeats until it is 0. */
+	remaining?: number;
+	failure: { line: number; key: string; message: string } | null;
+}
+
+/** `apply: false` is the dry run: it shows the plan and records nothing. */
+export function sendPastSales(csv: string, apply: boolean): Promise<PastSalesAnswer> {
+	return postData(`${BASE}/past-sales`, { csv, apply });
+}

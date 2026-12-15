@@ -13,24 +13,20 @@ import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-	addQuickSalePayment,
+	countPlannedRows,
+	planPastSalesSheet,
+	recordPlannedRow,
+} from '../../src/lib/commercial/quick-sale/past-sales-import.service';
+import { formatPastSalesCsv } from '../../src/lib/commercial/quick-sale/past-sales-csv';
+import {
 	listInvitationsForSale,
 	listQuickSales,
-	registerQuickSale,
-	todayInCommercialZone,
 } from '../../src/lib/commercial/quick-sale/quick-sale.service';
 import { supabaseRestRequest } from '../../src/lib/server/supabase';
 import { getPreviewServiceRoleKey, getPreviewSupabaseUrl } from '../db/preview-sync-guards';
 import { PREVIEW_SUPABASE_PROJECT_REF } from '../playwright/preview-environment';
 import { resolveLocalEnv } from '../provision/local-provision-env';
 import { verifyPreviewWriteAuthorization } from '../provision/preview-write-auth';
-import {
-	formatPastSalesCsv,
-	parsePastSalesCsv,
-	pastSaleKey,
-	planPastSales,
-	type LoadedSale,
-} from './past-sales-csv';
 
 type Target = 'local' | 'preview';
 
@@ -108,28 +104,8 @@ async function resolveActor(actor: string | undefined): Promise<string> {
 	return admins[0].user_id;
 }
 
-/** Sales an earlier run created, cancelled ones included. */
-async function findLoadedSales(invitationIds: string[]): Promise<Map<string, LoadedSale>> {
-	if (invitationIds.length === 0) return new Map();
-	const orders = await supabaseRestRequest<
-		{ id: string; status: string; amount_paid: number | null; idempotency_key: string }[]
-	>({
-		pathWithQuery: `sales_orders?idempotency_key=in.(${invitationIds.map(pastSaleKey).join(',')})&select=id,status,amount_paid,idempotency_key`,
-		useServiceRole: true,
-	});
-	return new Map(
-		orders.map((order) => [
-			order.idempotency_key,
-			{ orderId: order.id, status: order.status, amountPaid: Number(order.amount_paid ?? 0) },
-		]),
-	);
-}
-
 async function loadSales(file: string, apply: boolean, actor: string | undefined): Promise<void> {
-	const rows = parsePastSalesCsv(fs.readFileSync(file, 'utf8'));
-	const invitations = await listInvitationsForSale();
-	const loaded = await findLoadedSales(invitations.map((item) => item.id));
-	const plan = planPastSales(rows, invitations, todayInCommercialZone(), loaded);
+	const plan = await planPastSalesSheet(fs.readFileSync(file, 'utf8'));
 
 	const sales = plan.some((row) => row.action === 'has-sale') ? await listQuickSales() : [];
 	for (const row of plan) {
@@ -154,34 +130,30 @@ async function loadSales(file: string, apply: boolean, actor: string | undefined
 		}
 	}
 
-	const count = (action: string) => plan.filter((row) => row.action === action).length;
+	const counts = countPlannedRows(plan);
 	console.log(
-		`\nPor registrar: ${count('load')} · pagos faltantes: ${count('pay')} · ` +
-			`pendientes: ${count('pending')} · con venta: ${count('has-sale')} · ` +
-			`canceladas: ${count('cancelled')} · con error: ${count('error')}`,
+		`\nPor registrar: ${counts.load} · pagos faltantes: ${counts.pay} · ` +
+			`pendientes: ${counts.pending} · con venta: ${counts['has-sale']} · ` +
+			`canceladas: ${counts.cancelled} · con error: ${counts.error}`,
 	);
-	if (count('error') > 0) {
+	if (counts.error > 0) {
 		throw new Error('Corrija las filas con error. No se registró ninguna venta.');
 	}
 	if (!apply) {
 		console.log('Ensayo: no se registró nada. Repita con --apply para registrar.');
 		return;
 	}
-	if (count('load') + count('pay') === 0) return;
+	if (counts.load + counts.pay === 0) return;
 
 	const actorId = await resolveActor(actor);
 	let done = 0;
 	for (const row of plan) {
 		if (row.action !== 'load' && row.action !== 'pay') continue;
 		try {
-			if (row.action === 'pay') {
-				const { orderId, amount, paidAt, idempotencyKey } = row;
-				await addQuickSalePayment(orderId, { amount, paidAt, idempotencyKey }, { actorId });
-				console.log(`línea ${row.line} · ${row.key}: pago registrado`);
-			} else {
-				const { orderNumber } = await registerQuickSale(row.input, { actorId });
-				console.log(`línea ${row.line} · ${row.key}: venta ${orderNumber}`);
-			}
+			const orderNumber = await recordPlannedRow(row, actorId);
+			console.log(
+				`línea ${row.line} · ${row.key}: ${orderNumber ? `venta ${orderNumber}` : 'pago registrado'}`,
+			);
 			done += 1;
 		} catch (error) {
 			console.error(

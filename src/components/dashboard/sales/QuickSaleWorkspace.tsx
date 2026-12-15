@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { QuickSaleRecord, SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
+import PastSalesImport from '@/components/dashboard/sales/PastSalesImport';
 import QuickSaleForm from '@/components/dashboard/sales/QuickSaleForm';
 import QuickSaleList from '@/components/dashboard/sales/QuickSaleList';
 import SalesSummaryPanel from '@/components/dashboard/sales/SalesSummaryPanel';
@@ -94,6 +95,13 @@ export default function QuickSaleWorkspace() {
 					{notice}
 				</p>
 			) : null}
+
+			<details className="quick-sales__card">
+				<summary>
+					<h3 id="past-sales-title">Cargar ventas pasadas desde una hoja</h3>
+				</summary>
+				<PastSalesImport onLoaded={handleChanged} />
+			</details>
 
 			<section className="quick-sales__card" aria-labelledby="sales-summary-title">
 				<h3 id="sales-summary-title">Resumen del mes</h3>
