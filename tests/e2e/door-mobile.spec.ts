@@ -27,6 +27,18 @@ const FIXTURE_ORIGIN = 'http://127.0.0.1:54321';
 const { open, used, foreign } = CANONICAL_DOOR_PASSES;
 const NARROW_VIEWPORT = { width: 375, height: 812 };
 
+/** The project's device options as Playwright hands them to a test. */
+type PhoneFixtures = Pick<
+	BrowserContextOptions,
+	| 'viewport'
+	| 'userAgent'
+	| 'isMobile'
+	| 'hasTouch'
+	| 'deviceScaleFactor'
+	| 'locale'
+	| 'timezoneId'
+> & { baseURL: string | undefined };
+
 test.describe('Door on phones', () => {
 	test.skip(
 		process.env.PLAYWRIGHT_USE_CANONICAL_FIXTURES !== 'true',
@@ -210,6 +222,196 @@ test.describe('Door on phones', () => {
 		const alert = page.getByRole('alert');
 		await expect(alert.getByText('No está en la lista')).toBeVisible();
 		expect(await checkedInOf(page, open.inviteId)).toBe(0);
+	});
+
+	/** Opens the door, scans the `open` pass and waits for the register button. */
+	async function scanOpenPass(
+		fixtures: PhoneFixtures,
+		testInfo: { outputPath: (name: string) => string },
+	): Promise<Page> {
+		const page = await openPhone(
+			{
+				baseURL: fixtures.baseURL!,
+				outputPath: (name) => testInfo.outputPath(name),
+				device: {
+					viewport: fixtures.viewport,
+					userAgent: fixtures.userAgent,
+					isMobile: fixtures.isMobile,
+					hasTouch: fixtures.hasTouch,
+					deviceScaleFactor: fixtures.deviceScaleFactor,
+					locale: fixtures.locale,
+					timezoneId: fixtures.timezoneId,
+				},
+			},
+			open.inviteId,
+		);
+		await openDoorLink(page);
+		await page.getByRole('button', { name: 'Escanear QR' }).click();
+		await expect(page.getByRole('heading', { name: open.fullName })).toBeVisible();
+		return page;
+	}
+
+	const registerButton = (page: Page) =>
+		page.getByRole('button', { name: /^Registrar \d+ persona/u });
+
+	/** Counts the check-ins the phone sends from now on, whether or not they get an answer. */
+	function countCheckIns(page: Page): () => number {
+		let sent = 0;
+		page.on('request', (request) => {
+			if (
+				request.method() === 'POST' &&
+				new URL(request.url()).pathname === '/api/puerta/check-in'
+			) {
+				sent += 1;
+			}
+		});
+		return () => sent;
+	}
+
+	test('cut network while confirming warns, counts nothing and registers once on retry', async ({
+		baseURL,
+		viewport,
+		userAgent,
+		isMobile,
+		hasTouch,
+		deviceScaleFactor,
+		locale,
+		timezoneId,
+	}, testInfo) => {
+		const page = await scanOpenPass(
+			{
+				baseURL,
+				viewport,
+				userAgent,
+				isMobile,
+				hasTouch,
+				deviceScaleFactor,
+				locale,
+				timezoneId,
+			},
+			testInfo,
+		);
+
+		await context!.setOffline(true);
+		await registerButton(page).click();
+		const warning = page.getByRole('alert');
+		await expect(warning.getByText('No se pudo confirmar')).toBeVisible();
+		await expect(warning.getByText('Adelante')).toHaveCount(0);
+
+		// Nothing was sent, so no false arrival.
+		await context!.setOffline(false);
+		expect(await checkedInOf(page, open.inviteId)).toBe(0);
+
+		await page.getByRole('button', { name: 'Abrir el pase otra vez' }).click();
+		await expect(page.getByRole('heading', { name: open.fullName })).toBeVisible();
+		const checkInsSent = countCheckIns(page);
+		await registerButton(page).click();
+		await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible();
+		expect(checkInsSent()).toBe(1);
+		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
+	});
+
+	test('lost reply after the write never double counts when the pass is reopened', async ({
+		baseURL,
+		viewport,
+		userAgent,
+		isMobile,
+		hasTouch,
+		deviceScaleFactor,
+		locale,
+		timezoneId,
+	}, testInfo) => {
+		const page = await scanOpenPass(
+			{
+				baseURL,
+				viewport,
+				userAgent,
+				isMobile,
+				hasTouch,
+				deviceScaleFactor,
+				locale,
+				timezoneId,
+			},
+			testInfo,
+		);
+
+		// The server registers the arrival, but the answer never reaches the phone.
+		const checkInsSent = countCheckIns(page);
+		await context!.route('**/api/puerta/check-in', async (route) => {
+			await route.fetch();
+			await route.abort('connectionreset');
+		});
+		await registerButton(page).click();
+		const warning = page.getByRole('alert');
+		await expect(warning.getByText('Abra el pase otra vez antes de repetir')).toBeVisible();
+		await context!.unroute('**/api/puerta/check-in');
+
+		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
+
+		// Reopening shows the pass as already complete: there is nothing left to register twice.
+		await page.getByRole('button', { name: 'Abrir el pase otra vez' }).click();
+		await expect(page.getByRole('alert').getByText('Pase completo')).toBeVisible();
+		await expect(registerButton(page)).toHaveCount(0);
+		expect(checkInsSent()).toBe(1);
+		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
+	});
+
+	test('slow network registers one arrival even with repeated taps', async ({
+		baseURL,
+		viewport,
+		userAgent,
+		isMobile,
+		hasTouch,
+		deviceScaleFactor,
+		locale,
+		timezoneId,
+	}, testInfo) => {
+		const page = await scanOpenPass(
+			{
+				baseURL,
+				viewport,
+				userAgent,
+				isMobile,
+				hasTouch,
+				deviceScaleFactor,
+				locale,
+				timezoneId,
+			},
+			testInfo,
+		);
+
+		const cdp = await context!.newCDPSession(page);
+		await cdp.send('Network.enable');
+		await cdp.send('Network.emulateNetworkConditions', {
+			offline: false,
+			latency: 2500,
+			downloadThroughput: (50 * 1024) / 8,
+			uploadThroughput: (50 * 1024) / 8,
+		});
+
+		const checkInsSent = countCheckIns(page);
+		const button = registerButton(page);
+		const box = (await button.boundingBox())!;
+		// Two taps before React can disable the button, then a third on the same spot while the
+		// first request is still in flight.
+		await button.evaluate((element: HTMLButtonElement) => {
+			element.click();
+			element.click();
+		});
+		await expect(page.getByRole('button', { name: 'Registrando…' })).toBeDisabled();
+		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+		await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible({
+			timeout: 20_000,
+		});
+		await cdp.send('Network.emulateNetworkConditions', {
+			offline: false,
+			latency: 0,
+			downloadThroughput: -1,
+			uploadThroughput: -1,
+		});
+		expect(checkInsSent()).toBe(1);
+		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
 	});
 
 	test('fits a 375 px screen with the scanner and a result open', async ({

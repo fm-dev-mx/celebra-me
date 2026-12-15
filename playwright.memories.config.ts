@@ -66,11 +66,14 @@ export default defineConfig({
 		},
 		{
 			name: 'door-ios-safari',
+			// The door phones share one pass and its count on the fixture server, so they take turns.
+			dependencies: ['door-android-chrome'],
 			testMatch: doorSpecs,
 			use: { ...devices['iPhone 14'], ...guestLocale, defaultBrowserType: 'chromium' },
 		},
 		{
 			name: 'door-whatsapp-webview',
+			dependencies: ['door-ios-safari'],
 			testMatch: doorSpecs,
 			use: { ...devices['Pixel 7'], ...guestLocale, userAgent: WHATSAPP_ANDROID_USER_AGENT },
 		},
