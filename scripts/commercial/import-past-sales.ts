@@ -13,6 +13,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
+	addQuickSalePayment,
 	listInvitationsForSale,
 	listQuickSales,
 	registerQuickSale,
@@ -23,7 +24,13 @@ import { getPreviewServiceRoleKey, getPreviewSupabaseUrl } from '../db/preview-s
 import { PREVIEW_SUPABASE_PROJECT_REF } from '../playwright/preview-environment';
 import { resolveLocalEnv } from '../provision/local-provision-env';
 import { verifyPreviewWriteAuthorization } from '../provision/preview-write-auth';
-import { formatPastSalesCsv, parsePastSalesCsv, planPastSales } from './past-sales-csv';
+import {
+	formatPastSalesCsv,
+	parsePastSalesCsv,
+	pastSaleKey,
+	planPastSales,
+	type LoadedSale,
+} from './past-sales-csv';
 
 type Target = 'local' | 'preview';
 
@@ -101,10 +108,28 @@ async function resolveActor(actor: string | undefined): Promise<string> {
 	return admins[0].user_id;
 }
 
+/** Sales an earlier run created, cancelled ones included. */
+async function findLoadedSales(invitationIds: string[]): Promise<Map<string, LoadedSale>> {
+	if (invitationIds.length === 0) return new Map();
+	const orders = await supabaseRestRequest<
+		{ id: string; status: string; amount_paid: number | null; idempotency_key: string }[]
+	>({
+		pathWithQuery: `sales_orders?idempotency_key=in.(${invitationIds.map(pastSaleKey).join(',')})&select=id,status,amount_paid,idempotency_key`,
+		useServiceRole: true,
+	});
+	return new Map(
+		orders.map((order) => [
+			order.idempotency_key,
+			{ orderId: order.id, status: order.status, amountPaid: Number(order.amount_paid ?? 0) },
+		]),
+	);
+}
+
 async function loadSales(file: string, apply: boolean, actor: string | undefined): Promise<void> {
 	const rows = parsePastSalesCsv(fs.readFileSync(file, 'utf8'));
 	const invitations = await listInvitationsForSale();
-	const plan = planPastSales(rows, invitations, todayInCommercialZone());
+	const loaded = await findLoadedSales(invitations.map((item) => item.id));
+	const plan = planPastSales(rows, invitations, todayInCommercialZone(), loaded);
 
 	const sales = plan.some((row) => row.action === 'has-sale') ? await listQuickSales() : [];
 	for (const row of plan) {
@@ -114,6 +139,8 @@ async function loadSales(file: string, apply: boolean, actor: string | undefined
 			console.log(
 				`${prefix} registrar ${packageId}, precio ${chargedAmount}, cobrado ${amountPaid}, ${soldAt}`,
 			);
+		} else if (row.action === 'pay') {
+			console.log(`${prefix} registrar el pago que faltaba: ${row.amount}, ${row.paidAt}`);
 		} else if (row.action === 'has-sale') {
 			const paid = sales.find((sale) => sale.id === row.orderId)?.amountPaid;
 			const differs =
@@ -122,16 +149,16 @@ async function loadSales(file: string, apply: boolean, actor: string | undefined
 					: '';
 			console.log(`${prefix} ya tiene la venta ${row.orderNumber}.${differs}`);
 		} else {
-			console.log(
-				`${prefix} ${row.action === 'error' ? 'ERROR' : 'pendiente'}. ${row.reason}`,
-			);
+			const labels = { error: 'ERROR', pending: 'pendiente', cancelled: 'omitida' };
+			console.log(`${prefix} ${labels[row.action]}. ${row.reason}`);
 		}
 	}
 
 	const count = (action: string) => plan.filter((row) => row.action === action).length;
 	console.log(
-		`\nPor registrar: ${count('load')} · pendientes: ${count('pending')} · ` +
-			`con venta: ${count('has-sale')} · con error: ${count('error')}`,
+		`\nPor registrar: ${count('load')} · pagos faltantes: ${count('pay')} · ` +
+			`pendientes: ${count('pending')} · con venta: ${count('has-sale')} · ` +
+			`canceladas: ${count('cancelled')} · con error: ${count('error')}`,
 	);
 	if (count('error') > 0) {
 		throw new Error('Corrija las filas con error. No se registró ninguna venta.');
@@ -140,22 +167,31 @@ async function loadSales(file: string, apply: boolean, actor: string | undefined
 		console.log('Ensayo: no se registró nada. Repita con --apply para registrar.');
 		return;
 	}
-	if (count('load') === 0) return;
+	if (count('load') + count('pay') === 0) return;
 
 	const actorId = await resolveActor(actor);
 	let done = 0;
 	for (const row of plan) {
-		if (row.action !== 'load') continue;
+		if (row.action !== 'load' && row.action !== 'pay') continue;
 		try {
-			const { orderNumber } = await registerQuickSale(row.input, { actorId });
+			if (row.action === 'pay') {
+				const { orderId, amount, paidAt, idempotencyKey } = row;
+				await addQuickSalePayment(orderId, { amount, paidAt, idempotencyKey }, { actorId });
+				console.log(`línea ${row.line} · ${row.key}: pago registrado`);
+			} else {
+				const { orderNumber } = await registerQuickSale(row.input, { actorId });
+				console.log(`línea ${row.line} · ${row.key}: venta ${orderNumber}`);
+			}
 			done += 1;
-			console.log(`línea ${row.line} · ${row.key}: venta ${orderNumber}`);
 		} catch (error) {
-			console.error(`línea ${row.line} · ${row.key}: falló. Registradas antes: ${done}.`);
+			console.error(
+				`línea ${row.line} · ${row.key}: falló. Filas completas antes: ${done}. ` +
+					'Esta pudo quedar sin pago: repita el ensayo para verlo.',
+			);
 			throw error;
 		}
 	}
-	console.log(`Ventas registradas: ${done}.`);
+	console.log(`Filas registradas: ${done}.`);
 }
 
 async function main(): Promise<void> {

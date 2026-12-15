@@ -37,9 +37,18 @@ export interface PlanInvitation {
 	order: { id: string; orderNumber: string } | null;
 }
 
+/** A sale an earlier run created, found by the invitation's key; a cancelled one keeps it. */
+export interface LoadedSale {
+	orderId: string;
+	status: string;
+	amountPaid: number;
+}
+
 export type PlannedRow = { line: number; key: string } & (
 	| { action: 'load'; input: RegisterQuickSaleInput }
 	| { action: 'pending'; reason: string }
+	| { action: 'cancelled'; reason: string }
+	| { action: 'pay'; orderId: string; amount: number; paidAt: string; idempotencyKey: string }
 	| { action: 'has-sale'; orderId: string; orderNumber: string; amountPaid: number }
 	| { action: 'error'; reason: string }
 );
@@ -166,21 +175,60 @@ function rowKey(eventType: string, slug: string): string {
 	return `${eventType}/${slug}`;
 }
 
+const CANCELLED_REASON =
+	'Ya tuvo una venta cargada que se canceló; si vuelve a venderse, regístrela en el panel.';
+
+/** A row whose invitation has a sale: only a payment an earlier run could not record is added. */
+function planSoldRow(
+	row: PastSalesRow,
+	amountPaid: number,
+	sold: {
+		order: NonNullable<PlanInvitation['order']>;
+		earlier: LoadedSale | undefined;
+		idempotencyKey: string;
+		today: string;
+	},
+) {
+	const { order, earlier, idempotencyKey, today } = sold;
+	const paidAt = parseDay(row.fecha_venta);
+	const unpaid =
+		earlier?.orderId === order.id && earlier.status === 'confirmed' && earlier.amountPaid === 0;
+	if (unpaid && amountPaid > 0 && paidAt && paidAt <= today) {
+		return {
+			action: 'pay' as const,
+			orderId: order.id,
+			amount: amountPaid,
+			paidAt,
+			// The key `registerQuickSale` uses, so the payment cannot be recorded twice.
+			idempotencyKey: `${idempotencyKey}:payment`,
+		};
+	}
+	return {
+		action: 'has-sale' as const,
+		orderId: order.id,
+		orderNumber: order.orderNumber,
+		amountPaid,
+	};
+}
+
 /**
- * Decides what each row does. A row without `fecha_venta` is left for later; a row whose invitation
- * already has a sale is never loaded again.
+ * Decides what each row does. A row without `fecha_venta` is left for later. A row whose invitation
+ * already has a sale, or had one that was cancelled, is never loaded again; the only thing a repeated
+ * run adds is the payment an earlier run could not record. Empty rows are ignored. `loaded` maps
+ * `pastSaleKey` to the sale holding it.
  */
 export function planPastSales(
 	rows: PastSalesRow[],
 	invitations: PlanInvitation[],
 	today: string,
+	loaded: ReadonlyMap<string, LoadedSale> = new Map(),
 ): PlannedRow[] {
 	const byKey = new Map(
 		invitations.map((item) => [rowKey(item.eventType, item.slug ?? ''), item] as const),
 	);
 	const seen = new Set<string>();
 
-	return rows.map((row, index): PlannedRow => {
+	const planRow = (row: PastSalesRow, index: number): PlannedRow => {
 		const base = { line: index + 2, key: rowKey(row.tipo_evento, row.slug) };
 		const fail = (reason: string): PlannedRow => ({ ...base, action: 'error', reason });
 
@@ -201,15 +249,13 @@ export function planPastSales(
 
 		const amountPaid = parseAmount(row.anticipo);
 		if (amountPaid === null) return fail('anticipo no es un monto.');
+		const idempotencyKey = pastSaleKey(invitation.id);
+		const earlier = loaded.get(idempotencyKey);
 		if (invitation.order) {
-			return {
-				...base,
-				action: 'has-sale',
-				orderId: invitation.order.id,
-				orderNumber: invitation.order.orderNumber,
-				amountPaid,
-			};
+			const sold = { order: invitation.order, earlier, idempotencyKey, today };
+			return { ...base, ...planSoldRow(row, amountPaid, sold) };
 		}
+		if (earlier) return { ...base, action: 'cancelled', reason: CANCELLED_REASON };
 
 		const chargedAmount = parseAmount(row.precio);
 		if (chargedAmount === null) return fail('precio no es un monto.');
@@ -241,8 +287,12 @@ export function planPastSales(
 				soldAt,
 				saleSource,
 				isRetroactive: true,
-				idempotencyKey: pastSaleKey(invitation.id),
+				idempotencyKey,
 			},
 		};
-	});
+	};
+
+	return rows.flatMap((row, index) =>
+		PAST_SALES_COLUMNS.every((column) => row[column] === '') ? [] : [planRow(row, index)],
+	);
 }

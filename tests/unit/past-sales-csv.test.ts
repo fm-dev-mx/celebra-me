@@ -122,6 +122,50 @@ describe('past sales plan', () => {
 		});
 	});
 
+	it('does not load again a sale that was cancelled', () => {
+		const loaded = new Map([
+			[pastSaleKey('inv-1'), { orderId: 'order-1', status: 'cancelled', amountPaid: 0 }],
+		]);
+		const [result] = planPastSales(
+			[row({ fecha_venta: '2026-03-01' })],
+			[invitation],
+			'2026-12-14',
+			loaded,
+		);
+
+		expect(result).toMatchObject({ action: 'cancelled' });
+	});
+
+	it('records the payment an earlier run could not', () => {
+		const sold = { ...invitation, order: { id: 'order-1', orderNumber: 'ORD-1' } };
+		const loaded = new Map([
+			[pastSaleKey('inv-1'), { orderId: 'order-1', status: 'confirmed', amountPaid: 0 }],
+		]);
+		const [result] = planPastSales(
+			[row({ fecha_venta: '2026-03-01', precio: '999', anticipo: '500' })],
+			[sold],
+			'2026-12-14',
+			loaded,
+		);
+
+		expect(result).toMatchObject({
+			action: 'pay',
+			orderId: 'order-1',
+			amount: 500,
+			paidAt: '2026-03-01',
+			idempotencyKey: `${pastSaleKey('inv-1')}:payment`,
+		});
+	});
+
+	it('ignores the empty rows a spreadsheet leaves and keeps the line numbers', () => {
+		const empty = Object.fromEntries(
+			Object.keys(row()).map((column) => [column, '']),
+		) as PastSalesRow;
+		const result = planPastSales([empty, empty, row()], [invitation], '2026-12-14');
+
+		expect(result).toEqual([expect.objectContaining({ line: 4, action: 'pending' })]);
+	});
+
 	it('reports a repeated invitation', () => {
 		const result = planPastSales([row(), row()], [invitation], '2026-12-14');
 

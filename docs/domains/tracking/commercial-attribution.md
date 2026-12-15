@@ -639,7 +639,8 @@ la tercera registra. La hoja tiene datos de clientes: no la agregue a Git.
 | `origen`      | Un valor de `SALE_SOURCES` o su etiqueta. Vacío cuenta como `unknown`.                   |
 
 `slug` y `tipo_evento` identifican la invitación; `fecha_evento` y `notas` son solo de referencia.
-Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta se omite.
+Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta, o cuya venta
+cargada se canceló, se omite. Si una corrida dejó una venta sin su pago, la siguiente lo registra.
 
 ### Order Status Semantics
 
