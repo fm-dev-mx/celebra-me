@@ -12,6 +12,7 @@
  *     - Missing paths are excluded (for example, deleted working-tree files).
  */
 
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 const SOURCE_PATTERN = /\.(?:ts|tsx|js|jsx|mjs|cjs|astro)$/u;
@@ -116,12 +117,47 @@ export function getRelatedTestSourceFiles(changedFiles, pathExists = existsSync)
 	];
 }
 
-/** Deleted sources and data/config inputs have no reliable import graph. */
-export function buildRelatedTestArgs(changedFiles, pathExists = existsSync) {
+function withoutVersionKey(jsonText) {
+	const parsed = JSON.parse(jsonText);
+	delete parsed.version;
+	return JSON.stringify(parsed);
+}
+
+/**
+ * True when the staged package.json differs from HEAD only by its "version" key (a release bump).
+ * Any read or parse failure answers false, so the full suite still runs.
+ */
+export function isStagedVersionOnlyPackageChange() {
+	try {
+		const git = (ref) =>
+			execFileSync('git', ['show', ref], {
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'ignore'],
+			});
+		return (
+			withoutVersionKey(git(':package.json')) === withoutVersionKey(git('HEAD:package.json'))
+		);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Deleted sources and data/config inputs have no reliable import graph.
+ * `isVersionOnlyPackageChange` is opt-in (the commit hook passes the staged check): working-tree
+ * callers cannot compare the index, so by default package.json always needs the full suite.
+ */
+export function buildRelatedTestArgs(
+	changedFiles,
+	pathExists = existsSync,
+	isVersionOnlyPackageChange = () => false,
+) {
 	const files = [...new Set(changedFiles.map((file) => file.replaceAll('\\', '/')))];
+	const versionOnlyPackage = files.includes('package.json') && isVersionOnlyPackageChange();
 	const needsFullSuite = files.some(
 		(file) =>
 			(/\.(?:json|ya?ml)$/u.test(file) &&
+				!(versionOnlyPackage && file === 'package.json') &&
 				!/^\.agent\/kinds\/.*\.yaml$/u.test(file) &&
 				!file.startsWith('docs/') &&
 				file !== 'tests/e2e/visual-baselines/manifest.json' &&

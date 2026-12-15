@@ -295,6 +295,17 @@ describe('validation without a reliable import graph', () => {
    `);
 		expect(args).toEqual(['exec', 'jest']);
 	});
+	it.each([
+		[['package.json'], true, []],
+		[['package.json'], false, ['exec', 'jest']],
+		[['package.json', 'pnpm-lock.yaml'], true, ['exec', 'jest']],
+	])('treats %j as version-only=%s -> %j', (files, versionOnly, expected) => {
+		const args = evaluateModuleScript<string[]>(`
+			import { buildRelatedTestArgs } from ${JSON.stringify(RELATED_TEST_MODULE)};
+			process.stdout.write(JSON.stringify(buildRelatedTestArgs(${JSON.stringify(files)}, () => true, () => ${versionOnly})));
+		`);
+		expect(args).toEqual(expected);
+	});
 	it('does not pass deleted files to linters or pretend Playwright files are Jest tests', () => {
 		const result = evaluateModuleScript<{ lintableFiles: string[]; jestArgs: string[] }>(`
    import { buildValidationPlan } from ${JSON.stringify(VALIDATION_RUNNER_MODULE)};
