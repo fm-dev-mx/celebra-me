@@ -603,7 +603,8 @@ name with `wrangler secret list --env <name>`, never by value.
 Manual only (`workflow_dispatch` from `main`). It builds the Cloudflare target for Production,
 uploads a Worker version tagged with the commit SHA and smokes that version URL behind Cloudflare
 Access with `pnpm ops:cloudflare:production:smoke`, which also fails when the version URL answers
-without the service token. It never routes traffic: `env.production` in `wrangler.jsonc` has no
+without the service token. The upload job never routes traffic (only the `activate` job does, after
+its own approval, with the same repository secrets): `env.production` in `wrangler.jsonc` has no
 routes and no `workers.dev` host; the zone routes were added by hand
 (`docs/operations/cloudflare-platform.md`). It declares the three unified Production cron schedules
 (`triggers.crons` in `wrangler.jsonc`: the two daily crons plus `*/15 * * * *` for `platform_usage`,

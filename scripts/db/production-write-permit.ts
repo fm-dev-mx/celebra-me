@@ -70,6 +70,11 @@ export function getProductionWritePermit(): ProductionWritePermit | null {
 	return currentPermit;
 }
 
+/**
+ * Non-throwing permit check (pid, expiry, optional binding/operation, project ref).
+ * Kept on purpose: only tests call it today, but it is the boolean twin of the throwing
+ * permit guard below and pins the permit contract for production writes.
+ */
 export function hasValidProductionWritePermit(
 	dbUrl: string,
 	nowMs: number = Date.now(),

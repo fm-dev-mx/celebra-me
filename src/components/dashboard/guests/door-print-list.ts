@@ -1,7 +1,7 @@
 import type { DashboardGuestItem } from '@/interfaces/dashboard/guest.interface';
 
 /** One printed row per invitation: the pass is what reaches the door. No contact data. */
-export interface DoorPrintRow {
+interface DoorPrintRow {
 	inviteId: string;
 	fullName: string;
 	passPeople: number;

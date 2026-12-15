@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, relative, resolve, sep } from 'node:path';
 import { prepareProductionPatchFile, type PreparedProductionPatch } from '../db/run-prod-patch.ts';
 import { resolveDbUrlForEnv, type TargetEnv } from './dbs-status.ts';
-import { extractSupabaseProjectRef } from '../db/db-target-config.ts';
+import { tryExtractSupabaseProjectRef } from '../db/db-target-config.ts';
 import { mapPool, type StatusProbeSession } from '../status-core/index.ts';
 import {
 	assessProductionPatchPreview,
@@ -364,14 +364,6 @@ export function classifyPatchPreviewResult(input: {
 	);
 }
 
-function projectRefFromDbUrl(dbUrl: string): string | null {
-	try {
-		return extractSupabaseProjectRef(dbUrl);
-	} catch {
-		return null;
-	}
-}
-
 function preparedForEntry(
 	entry: ActiveManualPatchCatalogEntry,
 ): { prepared: PreparedProductionPatch; error: null } | { prepared: null; error: string } {
@@ -434,7 +426,7 @@ export async function readManualPatchStatuses(options: {
 					continue;
 				}
 				const verifiedAt = new Date().toISOString();
-				const projectRef = projectRefFromDbUrl(dbUrl);
+				const projectRef = tryExtractSupabaseProjectRef(dbUrl);
 				const result = await options.session.psql(
 					buildProductionPatchPreviewSql(preparedResult.prepared.manifest),
 					dbUrl,
