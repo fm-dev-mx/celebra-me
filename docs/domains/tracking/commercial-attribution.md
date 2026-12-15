@@ -616,6 +616,31 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 5. Para un pedido de prueba use «Marcar como prueba (QA)». Deja de contar y no se envía a Meta.
 6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos».
 
+#### Carga en lote de ventas pasadas
+
+`pnpm sales:past` arma la hoja de las invitaciones sin venta y la carga de una vez en Local o
+Preview. Producción no es un destino: sus ventas se registran en el panel publicado.
+
+```bash
+pnpm sales:past -- --template .agent/tmp/reports/ventas-pasadas.csv
+pnpm sales:past -- --file .agent/tmp/reports/ventas-pasadas.csv
+pnpm sales:past -- --file .agent/tmp/reports/ventas-pasadas.csv --apply
+```
+
+La primera crea la hoja (nunca sobrescribe una existente), la segunda es un ensayo que no escribe y
+la tercera registra. La hoja tiene datos de clientes: no la agregue a Git.
+
+| Columna       | Cómo se llena                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `fecha_venta` | `AAAA-MM-DD` o `DD/MM/AAAA`. Sin ella la fila se deja para después.                      |
+| `paquete`     | `esencial`, `signature`, `atelier` o `custom` (o su nombre). Vacío cuenta como `custom`. |
+| `precio`      | Precio cobrado en pesos. Vacío cuenta como desconocido.                                  |
+| `anticipo`    | Total ya cobrado. Vacío cuenta como cero.                                                |
+| `origen`      | Un valor de `SALE_SOURCES` o su etiqueta. Vacío cuenta como `unknown`.                   |
+
+`slug` y `tipo_evento` identifican la invitación; `fecha_evento` y `notas` son solo de referencia.
+Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta se omite.
+
 ### Order Status Semantics
 
 | Status         | Meaning                                      | CAPI Purchase Triggered                              |
