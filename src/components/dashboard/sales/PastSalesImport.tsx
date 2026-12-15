@@ -63,6 +63,7 @@ export default function PastSalesImport({ onLoaded }: Props) {
 		setBusy(true);
 		setError('');
 		let total = 0;
+		let failed = false;
 		try {
 			for (let round = 0; round < MAX_ROUNDS; round += 1) {
 				setProgress(total > 0 ? `Registradas ${total}…` : 'Registrando…');
@@ -74,11 +75,16 @@ export default function PastSalesImport({ onLoaded }: Props) {
 						`Línea ${line} (${key}): ${message} Se registraron ${total}. ` +
 							'Vuelva a subir la hoja para ver lo que falta; lo ya registrado no se repite.',
 					);
+					failed = true;
 					break;
 				}
 				if (answer.applied === 0 || !answer.remaining) break;
 			}
-			onLoaded(`Hoja cargada: ${total} registradas.`);
+			onLoaded(
+				failed
+					? `Se registraron ${total} antes del error.`
+					: `Hoja cargada: ${total} registradas.`,
+			);
 			setPlan(await sendPastSales(csv, false));
 		} catch (caught) {
 			setError(messageOf(caught, 'No se pudo registrar.'));

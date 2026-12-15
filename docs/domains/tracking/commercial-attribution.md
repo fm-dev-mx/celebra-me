@@ -619,7 +619,11 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 #### Carga en lote de ventas pasadas
 
 `pnpm sales:past` arma la hoja de las invitaciones sin venta y la carga de una vez en Local o
-Preview. Producción no es un destino: sus ventas se registran en el panel publicado.
+Preview. Producción no es un destino del comando: sus ventas se cargan desde el panel publicado
+(sección «Cargar ventas pasadas desde una hoja» de Ventas): se sube la hoja, se ve la vista previa
+en seco fila por fila y, al confirmar, se registran en tandas de 8 filas por petición
+(`POST /api/dashboard/commercial/quick-sales/past-sales`). Repetir la carga es seguro. Las ventas
+pasadas nunca se envían a Meta.
 
 ```bash
 pnpm sales:past -- --template .agent/tmp/reports/ventas-pasadas.csv
