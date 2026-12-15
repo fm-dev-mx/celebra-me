@@ -254,6 +254,20 @@ test.describe('Door on phones', () => {
 	const registerButton = (page: Page) =>
 		page.getByRole('button', { name: /^Registrar \d+ persona/u });
 
+	/** Counts the check-ins the phone sends from now on, whether or not they get an answer. */
+	function countCheckIns(page: Page): () => number {
+		let sent = 0;
+		page.on('request', (request) => {
+			if (
+				request.method() === 'POST' &&
+				new URL(request.url()).pathname === '/api/puerta/check-in'
+			) {
+				sent += 1;
+			}
+		});
+		return () => sent;
+	}
+
 	test('cut network while confirming warns, counts nothing and registers once on retry', async ({
 		baseURL,
 		viewport,
@@ -290,8 +304,10 @@ test.describe('Door on phones', () => {
 
 		await page.getByRole('button', { name: 'Abrir el pase otra vez' }).click();
 		await expect(page.getByRole('heading', { name: open.fullName })).toBeVisible();
+		const checkInsSent = countCheckIns(page);
 		await registerButton(page).click();
 		await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible();
+		expect(checkInsSent()).toBe(1);
 		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
 	});
 
@@ -320,6 +336,7 @@ test.describe('Door on phones', () => {
 		);
 
 		// The server registers the arrival, but the answer never reaches the phone.
+		const checkInsSent = countCheckIns(page);
 		await context!.route('**/api/puerta/check-in', async (route) => {
 			await route.fetch();
 			await route.abort('connectionreset');
@@ -335,6 +352,7 @@ test.describe('Door on phones', () => {
 		await page.getByRole('button', { name: 'Abrir el pase otra vez' }).click();
 		await expect(page.getByRole('alert').getByText('Pase completo')).toBeVisible();
 		await expect(registerButton(page)).toHaveCount(0);
+		expect(checkInsSent()).toBe(1);
 		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
 	});
 
@@ -371,10 +389,17 @@ test.describe('Door on phones', () => {
 			uploadThroughput: (50 * 1024) / 8,
 		});
 
+		const checkInsSent = countCheckIns(page);
 		const button = registerButton(page);
-		await button.click();
-		// A second tap while the first request is in flight must not send another one.
-		await button.click({ force: true, timeout: 1000 }).catch(() => undefined);
+		const box = (await button.boundingBox())!;
+		// Two taps before React can disable the button, then a third on the same spot while the
+		// first request is still in flight.
+		await button.evaluate((element: HTMLButtonElement) => {
+			element.click();
+			element.click();
+		});
+		await expect(page.getByRole('button', { name: 'Registrando…' })).toBeDisabled();
+		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 
 		await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible({
 			timeout: 20_000,
@@ -385,6 +410,7 @@ test.describe('Door on phones', () => {
 			downloadThroughput: -1,
 			uploadThroughput: -1,
 		});
+		expect(checkInsSent()).toBe(1);
 		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
 	});
 
