@@ -96,7 +96,8 @@ test.describe.serial('Authenticated external Preview', () => {
 		);
 		expect(publicResponse.status()).toBe(200);
 
-		const logoutButton = page.getByRole('button', { name: 'Cerrar sesión' });
+		// Admin accounts also get «Cerrar sesión en todos los dispositivos».
+		const logoutButton = page.getByRole('button', { name: 'Cerrar sesión', exact: true });
 		// The sidebar account is SSR markup; editor readiness does not hydrate this separate island.
 		await expect(page.locator('.dashboard-sidebar astro-island')).not.toHaveAttribute('ssr');
 		await logoutButton.focus();
