@@ -10,6 +10,7 @@ import {
 } from '@/lib/tracking/meta-attribution';
 import { normalizeReferralCode } from '@/lib/commercial/referrals';
 import { sanitizeTtclid } from '@/lib/tracking/tiktok-attribution';
+import { resolvedUtm } from '@/lib/tracking/utm';
 import { PUBLIC_TRACKING_EVENT_NAMES, TRACKING_EVENT_NAMES } from '@/lib/tracking/event-names';
 import type { TrackingRouteClass } from '@/lib/tracking/route-policy';
 
@@ -114,6 +115,20 @@ const MetaAttributionSchema = z
 		metaAttributionOrUndefined(sanitizeMetaAttribution(value)),
 	);
 
+/**
+ * Attribution text from the landing URL. Ad platforms expand macros such as the campaign name into
+ * any length, so a long value is shortened by code point instead of rejecting the whole event.
+ */
+function attributionText(maxLength: number, clean = (value: string) => value.trim()) {
+	return z
+		.string()
+		.transform((value) => Array.from(clean(value)).slice(0, maxLength).join(''))
+		.optional();
+}
+
+/** A UTM value: empty when the ad platform never expanded its macro. */
+const utmText = (maxLength: number) => attributionText(maxLength, resolvedUtm);
+
 export const TrackingEventSchema = z.object({
 	eventId: z.uuid().optional(),
 	sessionId: z.uuid(),
@@ -122,16 +137,16 @@ export const TrackingEventSchema = z.object({
 	occurredAt: z.iso.datetime().optional(),
 	routePath: z.string().trim().min(1).max(300),
 	routeClass: z.enum(TRACKING_ROUTE_CLASSES),
-	source: z.string().trim().max(120).optional(),
-	medium: z.string().trim().max(120).optional(),
-	campaign: z.string().trim().max(180).optional(),
+	source: utmText(120),
+	medium: utmText(120),
+	campaign: utmText(180),
 	// Original browser document.referrer — sent only on the first event of the session.
 	// Must NOT be populated from request.headers.get('referer'), which reflects the API
 	// call itself rather than the visitor's external acquisition source.
-	referrer: z.string().trim().max(500).optional(),
+	referrer: attributionText(500),
 	// Extended UTM parameters — already present in visitor_sessions schema.
-	utmContent: z.string().trim().max(180).optional(),
-	utmTerm: z.string().trim().max(180).optional(),
+	utmContent: utmText(180),
+	utmTerm: utmText(180),
 	metaAttribution: MetaAttributionSchema,
 	// TikTok click ID; the browser sends it only with marketing consent.
 	ttclid: z.unknown().optional().transform(sanitizeTtclid),
