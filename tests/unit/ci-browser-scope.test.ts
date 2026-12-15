@@ -2,6 +2,7 @@ import { jobPassed } from '../../scripts/ops/ci-browser-jobs.ts';
 import { withoutVersionOnlyPackage } from '../../scripts/ops/version-bump-scope.ts';
 import {
 	assessBrowserScope,
+	assessMainPushEvidence,
 	assessVisualParity,
 	browserInputFiles,
 	isBrowserInput,
@@ -118,6 +119,42 @@ describe('CI browser scope', () => {
 			});
 			expect(decision.browser).toBe('run');
 		}
+	});
+});
+
+describe('CI browser scope for a main push', () => {
+	const tree = 'a'.repeat(40);
+	const candidate = 'c'.repeat(40);
+	const base = {
+		eventName: 'push',
+		refName: 'main',
+		mergeTreeSha: tree,
+		candidateSha: candidate,
+		candidateTreeSha: tree,
+		proven: { id: 77, headSha: candidate },
+	};
+
+	it('reuses the candidate evidence when the trees are identical', () => {
+		const decision = assessMainPushEvidence(base);
+		expect(decision.browser).toBe('skip');
+		expect(decision.sourceRunId).toBe(77);
+	});
+
+	it('runs the whole tier when the trees differ', () => {
+		const decision = assessMainPushEvidence({ ...base, candidateTreeSha: 'b'.repeat(40) });
+		expect(decision.browser).toBe('run');
+		expect(decision.sourceRunId).toBeNull();
+	});
+
+	it.each([
+		['tree unknown', { mergeTreeSha: '' }],
+		['no second parent', { candidateSha: '' }],
+		['no proven run', { proven: null }],
+		['run of another commit', { proven: { id: 5, headSha: 'd'.repeat(40) } }],
+		['not a push', { eventName: 'pull_request' }],
+		['not main', { refName: 'develop' }],
+	])('runs the whole tier when %s', (_label, override) => {
+		expect(assessMainPushEvidence({ ...base, ...override }).browser).toBe('run');
 	});
 });
 
