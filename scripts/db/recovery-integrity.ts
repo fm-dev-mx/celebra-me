@@ -92,7 +92,7 @@ interface RecoveryTableFingerprint {
 
 export interface RecoveryIntegritySnapshot {
 	version: 1;
-	/** Omitted by legacy Phase 3 manifests. */
+	/** Omitted by legacy Phase 3 manifests (reading kept: old backups may still use that format). */
 	profile?: RecoveryIntegrityProfile;
 	capturedAt: string;
 	migrationCount: number;

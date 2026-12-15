@@ -98,13 +98,13 @@ export const KNOWN_IMPORT_HEADERS: Record<string, keyof ParsedGuest> = {
 };
 
 /** Country code a 10-digit national phone takes when the row has none (same default as «Agregar»). */
-export const DEFAULT_IMPORT_COUNTRY_CODE = '+52';
+const DEFAULT_IMPORT_COUNTRY_CODE = '+52';
 
 /**
  * Header text as the lookup sees it: no BOM, no notes in parentheses, no accents or ¿?¡!.:,
  * lower case, spaces and hyphens as underscores. «Teléfono (WhatsApp)» → «telefono».
  */
-export function normalizeImportHeader(raw: string): string {
+function normalizeImportHeader(raw: string): string {
 	return raw
 		.replace(/^\uFEFF/, '')
 		.replace(/\([^)]*\)/g, '')
@@ -116,7 +116,7 @@ export function normalizeImportHeader(raw: string): string {
 		.replace(/[\s-]+/g, '_');
 }
 
-export const IGNORED_EXPORT_HEADERS = new Set([
+const IGNORED_EXPORT_HEADERS = new Set([
 	'guest_id',
 	'invite_id',
 	'attendance_status',

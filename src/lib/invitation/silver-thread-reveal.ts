@@ -4,7 +4,7 @@
  * the names. Geometry is measured from the real cover, so the stroke lands on it at any viewport.
  */
 
-export interface ThreadBox {
+interface ThreadBox {
 	left: number;
 	top: number;
 	width: number;
@@ -67,7 +67,7 @@ const SPRIG = [
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /** Where the monogram sits on the closed screen. */
-export const resolveMonogramBox = (viewport: { width: number; height: number }): ThreadBox => {
+const resolveMonogramBox = (viewport: { width: number; height: number }): ThreadBox => {
 	const width = Math.min(viewport.width * 0.7, viewport.height * 0.5, 340);
 	const height = (width * MONOGRAM_BOX.height) / MONOGRAM_BOX.width;
 	return {
@@ -185,7 +185,7 @@ const EXIT_TO_MS = 5200;
 const THREAD_FADE_FROM_MS = 5300;
 const THREAD_FADE_MS = 1100;
 /** Time from the tap at which the cover's own entrance should start. */
-export const SILVER_THREAD_HANDOVER_MS = 1500;
+const SILVER_THREAD_HANDOVER_MS = 1500;
 /** Time the gate must stay mounted after the hand-over so the stroke can finish. */
 export const SILVER_THREAD_EXIT_MS =
 	THREAD_FADE_FROM_MS + THREAD_FADE_MS - SILVER_THREAD_HANDOVER_MS + 100;

@@ -440,6 +440,15 @@ export function extractSupabaseProjectRef(dbUrl: string): string {
 	);
 }
 
+/** Like `extractSupabaseProjectRef`, but returns null instead of throwing. */
+export function tryExtractSupabaseProjectRef(dbUrl: string): string | null {
+	try {
+		return extractSupabaseProjectRef(dbUrl);
+	} catch {
+		return null;
+	}
+}
+
 /**
  * Tables that must never be synced to Preview for privacy/security reasons.
  * Mirror-sync scripts use this to exclude guest, RSVP, tracking, and other

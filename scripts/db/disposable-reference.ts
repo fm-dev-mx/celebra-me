@@ -68,7 +68,7 @@ export interface DisposableReferenceVerdict {
 const DISPOSABLE_REFERENCE_REMEDIATION =
 	'Rebuild the canonical disposable reference with `pnpm db:disposable:reset`, then re-run the audit. Do not plan or apply Production schema changes until the reference is VALID.';
 
-function versionsEqual(left: readonly string[], right: readonly string[]): boolean {
+export function versionsEqual(left: readonly string[], right: readonly string[]): boolean {
 	return left.length === right.length && left.every((version, index) => version === right[index]);
 }
 
