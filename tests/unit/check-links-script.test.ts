@@ -120,6 +120,28 @@ describe('check-links script', () => {
 		}
 	});
 
+	it.each([
+		['inside a fenced block', '```text\n[text](url)\n```\n', 0, 'Checked 1 changed'],
+		['after a fenced block', '```text\nx\n```\n[text](url)\n', 1, 'target "url"'],
+	])('handles a missing link target %s', (_scenario, readme, status, message) => {
+		const repoRoot = createRepoFixture();
+
+		try {
+			writeFileSync(join(repoRoot, 'README.md'), readme, 'utf8');
+
+			const result = runCommand('node', [CLI_PATH], {
+				cwd: repoRoot,
+				allowFailure: true,
+				env: sanitizeEnv(),
+			});
+
+			expect(result.status).toBe(status);
+			expect(`${result.stdout}\n${result.stderr}`).toContain(message);
+		} finally {
+			cleanupFixture(repoRoot);
+		}
+	});
+
 	it('fails when a changed markdown file points to a missing relative target', () => {
 		const repoRoot = createRepoFixture();
 
