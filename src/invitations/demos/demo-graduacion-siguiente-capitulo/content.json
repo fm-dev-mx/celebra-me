@@ -43,7 +43,7 @@
             "afterSection": "quote",
             "height": "medium",
             "presentation": "framed",
-            "alt": "Birrete, piezas de diseño y folder azul con el arte oficial de ISAD aplicado en oro champaña simulado. Escena de demostración."
+            "alt": "Birrete, piezas de diseño y folder azul con un emblema en oro champaña."
         },
         {
             "image": "interlude02",
@@ -115,17 +115,20 @@
             {
                 "iconName": "Enveloped",
                 "title": "Una celebración de muestra",
-                "text": "Lucía, su familia, la fecha y la sede son ficticias. Las fotografías son sintéticas. Esta demo no anuncia un acto oficial ni cuenta con aval de ISAD."
+                "text": "Demo: los nombres, la fecha y la sede son ficticios; no es un acto oficial."
             }
         ],
         "venues": [
             {
                 "venueEvent": "Celebración de graduación · Demo",
-                "venueName": "Patio del Capítulo · Sede ficticia",
-                "address": "Paseo de los Bocetos 24 · Dirección ficticia",
-                "city": "Ciudad de muestra",
+                "venueName": "Patio del Capítulo",
+                "address": "Paseo de los Bocetos 24",
+                "city": "Chihuahua, Chihuahua",
                 "date": "2027-06-19",
                 "time": "19:00",
+                "mapUrl": "https://www.google.com/maps/search/?api=1&query=Chihuahua+Chihuahua",
+                "appleMapsUrl": "https://maps.apple.com/?q=Chihuahua+Chihuahua",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Chihuahua+Chihuahua",
                 "image": "jardin",
                 "type": "reception",
                 "isVisible": true
@@ -166,7 +169,7 @@
     "rsvp": {
         "variant": "editorial-press-pass",
         "title": "¿Me acompaña a celebrar?",
-        "subcopy": "Puede explorar la confirmación de muestra. Esta demo no registra asistencia ni envía mensajes.",
+        "subcopy": "Cuénteme si podrá acompañarme. Es una confirmación de muestra: no se registra su respuesta.",
         "guestCap": 2,
         "accessMode": "hybrid",
         "confirmationMode": "api",
@@ -190,7 +193,7 @@
             "variant": "editorial-pass",
             "title": "Su pase de muestra",
             "subtitle": "Una vista previa de la experiencia de sus invitados.",
-            "footerText": "Use este pase ficticio para explorar la confirmación de muestra."
+            "footerText": "Use este pase para probar la confirmación de muestra."
         }
     },
     "memories": {
@@ -215,5 +218,13 @@
         "timeZone": "America/Chihuahua",
         "startsAtUtc": "2027-06-20T01:00:00.000Z"
     },
-    "composition": {}
+    "composition": {},
+    "music": {
+        "url": "https://media.celebra-me.com/shared/music/journeys-2f77ffe1dedbc5a450cfc1867f33803fd9e687126f34021c3daef8ed53d6ca98.mp3",
+        "autoPlay": true,
+        "title": "«Journeys», Scott Buckley",
+        "control": "equalizer",
+        "fadeInSeconds": 2,
+        "creditsUrl": "/music/journeys-credits.html"
+    }
 }

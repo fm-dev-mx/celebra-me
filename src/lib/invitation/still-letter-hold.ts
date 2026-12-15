@@ -1,5 +1,5 @@
 /** Reading beat for the still card under reduced motion (`reducedMotionLetter`). */
-export const REDUCED_MOTION_LETTER_HOLD_MS = 4000;
+const REDUCED_MOTION_LETTER_HOLD_MS = 4000;
 
 /**
  * Holds the still card for a reading beat, then calls `onDone`. Any tap on `host` or any key

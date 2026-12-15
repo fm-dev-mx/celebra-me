@@ -163,6 +163,45 @@ test.describe(`QA guest writes · ${qa.target}`, () => {
 		expect(undo.json).toMatchObject({ status: 'ok', checkInId });
 	});
 
+	test('the door screen registers an is_test guest and takes the entry back', async ({
+		page,
+	}) => {
+		const opened = await page.goto(`/puerta/${encodeURIComponent(qa.doorToken)}`, {
+			waitUntil: 'domcontentloaded',
+		});
+		expect(opened?.status()).toBe(200);
+
+		// The page a scanned pass QR opens, so the canary does not need a camera.
+		await page.goto(`/puerta/p/${encodeURIComponent(qa.guestInviteId)}`, {
+			waitUntil: 'domcontentloaded',
+		});
+		await expect(page.getByText('Pase válido')).toBeVisible();
+
+		// The stepper starts at the confirmed party (2 after the RSVP test): register one person.
+		const people = page.getByRole('group', { name: 'Personas que entran' });
+		const fewer = people.getByRole('button', { name: 'Una persona menos' });
+		while (await fewer.isEnabled()) await fewer.click();
+
+		const [checkIn] = await Promise.all([
+			page.waitForResponse((response) => response.url().endsWith('/api/puerta/check-in')),
+			page.getByRole('button', { name: 'Registrar 1 persona', exact: true }).click(),
+		]);
+		expect(checkIn.status()).toBe(200);
+		const { checkInId } = (await checkIn.json()) as { checkInId?: string };
+		expect(typeof checkInId).toBe('string');
+
+		let undone = false;
+		try {
+			await expect(page.getByText('Adelante')).toBeVisible();
+			await page.getByRole('button', { name: 'Deshacer' }).click();
+			await expect(page.getByText('Entrada deshecha')).toBeVisible();
+			undone = true;
+		} finally {
+			// A failed screen must not leave the QA guest inside for the next run.
+			if (!undone) await pageJson(page, 'POST', '/api/puerta/undo', { checkInId });
+		}
+	});
+
 	test('a memories guest uploads a photo and deletes it again', async ({ page }) => {
 		await page.goto(`/r/${PRUEBA_CELEBRA.slug}`, { waitUntil: 'domcontentloaded' });
 
