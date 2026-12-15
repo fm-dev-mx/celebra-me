@@ -10,8 +10,15 @@ const inventory = Array.from({ length: 13 }, (_, i) => ({
 	title: `Demo ${i}`,
 	eventType: 'xv',
 }));
-const event = (id: string, name: string, session = 'session', route = 'demo'): DemoMetricEvent => ({
+const event = (
+	id: string,
+	name: string,
+	session = 'session',
+	route = 'demo',
+	at = '2026-12-20T12:00:00Z',
+): DemoMetricEvent => ({
 	id,
+	occurred_at: at,
 	event_name: name,
 	session_id: session,
 	route_class: route,
@@ -65,6 +72,33 @@ describe('complete-day demo conversion report', () => {
 			[],
 		);
 		expect(report[0]).toMatchObject({ views: 2, clicks: 3, ctr: 1, contacted: 0 });
+	});
+	it('reports openings over the sessions that viewed the demo, once per session', () => {
+		const [demo] = summarizeDemoConversions(
+			inventory,
+			[
+				event('1', 'demo_viewed', 'a'),
+				event('2', 'demo_viewed', 'b'),
+				event('3', 'envelope_opened', 'a'),
+				event('4', 'envelope_opened', 'a'),
+				event('5', 'envelope_opened', 'view-before-the-period'),
+			],
+			[],
+			[],
+			'2026-12-18T00:00:00Z',
+		);
+		expect(demo).toMatchObject({ sessions: 2, opened: 1, openRate: 0.5 });
+	});
+	it('keeps openings unmeasured before their start and a real zero after it', () => {
+		const old = event('1', 'demo_viewed', 'old', 'demo', '2026-12-10T00:00:00Z');
+		const recent = event('2', 'demo_viewed', 'recent');
+		const since = '2026-12-18T00:00:00Z';
+		const opened = (events: DemoMetricEvent[], start: string | null) =>
+			summarizeDemoConversions(inventory, events, [], [], start)[0];
+
+		expect(opened([old, recent], null)).toMatchObject({ opened: null, openRate: null });
+		expect(opened([old], since)).toMatchObject({ views: 1, opened: null, openRate: null });
+		expect(opened([old, recent], since)).toMatchObject({ opened: 0, openRate: 0 });
 	});
 	it('does not arbitrarily assign multi-style opportunities to one demo', () => {
 		expect(

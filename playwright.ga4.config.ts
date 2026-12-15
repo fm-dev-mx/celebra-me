@@ -17,7 +17,7 @@ export default defineConfig({
 	...baseConfig,
 	globalSetup: undefined,
 	globalTeardown: undefined,
-	testMatch: '**/ga4-browser-regression.spec.ts',
+	testMatch: ['**/ga4-browser-regression.spec.ts', '**/demo-opening-tracking.spec.ts'],
 	workers: 1,
 	reporter: 'list',
 	use: {

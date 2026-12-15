@@ -809,4 +809,69 @@ describe('Attribution referrer from payload, not request Referer header [T3, T4b
 			}),
 		);
 	});
+	it('stores an envelope opening without queueing a Meta event', async () => {
+		const result = await ingestTrackingEvent({
+			request: makeRequestWithReferer(''),
+			deployEnvironment: 'production',
+			payload: {
+				sessionId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+				visitorId: 'visitor_envelope',
+				eventName: 'envelope_opened',
+				routePath: '/xv/demo-xv-celestial-blue',
+				routeClass: 'demo',
+				eventProperties: { demo_slug: 'demo-xv-celestial-blue', is_demo: true },
+				consentSnapshot: { necessary: true, analytics: true, marketing: true },
+			},
+		});
+
+		expect(result.accepted).toBe(true);
+		expect(mockInsertTrackingEvent).toHaveBeenCalledWith(
+			expect.objectContaining({
+				eventName: 'envelope_opened',
+				eventProperties: { demo_slug: 'demo-xv-celestial-blue', is_demo: true },
+			}),
+		);
+		expect(mockEnqueueBrowserConversionEvent).not.toHaveBeenCalled();
+	});
+	const openingPayload = {
+		sessionId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+		visitorId: 'visitor_envelope',
+		eventName: 'envelope_opened',
+		routePath: '/xv/demo-xv-celestial-blue',
+		routeClass: 'demo',
+		eventProperties: { demo_slug: 'demo-xv-celestial-blue' },
+		consentSnapshot: { necessary: true, analytics: true, marketing: true },
+	};
+	const requestWith = (headers: Record<string, string>) =>
+		new Request('https://www.celebra-me.com/api/tracking/events', {
+			headers: { 'user-agent': BROWSER_USER_AGENT, ...headers },
+		});
+
+	it.each([
+		['our own device', requestWith({ cookie: 'cm_ignore_tracking=true' }), {}],
+		['a bot', requestWith({ 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), {}],
+		[
+			'a headless browser',
+			requestWith({ 'user-agent': 'Mozilla/5.0 HeadlessChrome/140.0' }),
+			{},
+		],
+		[
+			'a visitor without consent',
+			requestWith({}),
+			{ consentSnapshot: { necessary: true, analytics: false, marketing: false } },
+		],
+		['a real invitation', requestWith({}), { routePath: '/xv/ana-sofia' }],
+		['a personal guest link', requestWith({}), { routePath: '/i/abc123' }],
+	])('stores no envelope opening from %s', async (_case, request, overrides) => {
+		const result = await ingestTrackingEvent({
+			request,
+			deployEnvironment: 'production',
+			payload: { ...openingPayload, ...overrides },
+		});
+
+		expect(result.accepted).toBe(false);
+		expect(mockInsertTrackingEvent).not.toHaveBeenCalled();
+		expect(mockUpsertVisitorSession).not.toHaveBeenCalled();
+		expect(mockEnqueueBrowserConversionEvent).not.toHaveBeenCalled();
+	});
 });

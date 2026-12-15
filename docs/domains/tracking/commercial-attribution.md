@@ -886,6 +886,12 @@ causality.
   analytics.
 - `demo_viewed` still means demo page load, not envelope opening. One initialization per document
   prevents hydration/reopening duplicates. A genuine second activation has a new technical UUID.
+- **Envelope opening.** The first tap that opens a demo's envelope or cover sends `envelope_opened`
+  once per document, with `demo_slug`, to GA4 (`envelope_open`) and to `tracking_events`, so one
+  `session_id` joins the demo view, the opening and the WhatsApp click. It never reaches Meta. An
+  opening before the visitor accepts cookies is not stored, so the stored share is a floor, not the
+  real opening rate. The demo report divides the sessions that opened by the sessions that viewed
+  the demo since the first stored opening; before that instant it reads «Sin medición», never zero.
 - First-party browser events require analytics or marketing consent. GA4 and Meta retain their
   individual consent gates. No pre-consent click/view history is reconstructed.
 - The first-party event UUID is the tracking row ID. Repeated ingestion returns the existing row

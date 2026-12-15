@@ -10,15 +10,9 @@ import {
 	metaAttributionOrUndefined,
 	type MetaAttribution,
 } from '@/lib/tracking/meta-attribution';
-import {
-	CLIENT_ONLY_TRACKING_EVENT_NAMES,
-	type ClientOnlyTrackingEventName,
-	type PublicTrackingEventName,
-} from '@/lib/tracking/event-names';
+import { type PublicTrackingEventName } from '@/lib/tracking/event-names';
 import { normalizeReferralCode, readReferralCodeFromUrl } from '@/lib/commercial/referrals';
 import { readTtclidFromUrl, sanitizeTtclid } from '@/lib/tracking/tiktok-attribution';
-
-type BrowserTrackingEventName = PublicTrackingEventName | ClientOnlyTrackingEventName;
 
 type TrackingPayload = {
 	eventId: string;
@@ -181,7 +175,7 @@ function shouldIgnoreTracking(): boolean {
 }
 
 function pushDataLayer(
-	eventName: BrowserTrackingEventName,
+	eventName: PublicTrackingEventName,
 	properties: TrackingPayload['eventProperties'],
 ): void {
 	window.dataLayer = window.dataLayer ?? [];
@@ -234,7 +228,7 @@ interface TrackEventOptions {
 
 /** Returns whether the event was dispatched; false when consent, the ignore flag or the route drop it. */
 function trackEvent(
-	eventName: BrowserTrackingEventName,
+	eventName: PublicTrackingEventName,
 	eventProperties: TrackingPayload['eventProperties'] = {},
 	options: TrackEventOptions = {},
 ): boolean {
@@ -261,7 +255,7 @@ function trackEvent(
 	forwardToGA4(eventName, eventProperties);
 	forwardToMetaPixel(eventName, eventProperties);
 
-	if (isClientOnlyEvent(eventName) || options.serverStored) return true;
+	if (options.serverStored) return true;
 
 	const utm = getUtmSnapshot();
 	const metaAttribution = consent.marketing
@@ -316,27 +310,25 @@ function trackEvent(
 	return true;
 }
 
-function isClientOnlyEvent(
-	eventName: BrowserTrackingEventName,
-): eventName is ClientOnlyTrackingEventName {
-	return (CLIENT_ONLY_TRACKING_EVENT_NAMES as readonly string[]).includes(eventName);
+/** The demo a demo page shows, the same whether it opened by its long route or a short alias. */
+function demoIdentity(): { demo_slug: string; event_type: string } {
+	const [, routeType = '', routeSlug = ''] = window.location.pathname.split('/');
+	const demo = findDemoByRouteSlug(routeType);
+	return { demo_slug: demo?.slug ?? routeSlug, event_type: demo?.eventType ?? routeType };
 }
 
-/** One `envelope_opened` per page, from the tap that opens the envelope or editorial cover. */
-function bindEnvelopeOpen(routeClass: string): void {
+/**
+ * One `envelope_opened` per demo page, from the tap that opens the envelope or editorial cover.
+ * `?skipEnvelope=true` renders no reveal, so it has no tap to count.
+ */
+function bindEnvelopeOpen(): void {
 	window.addEventListener(
 		'envelope:open-requested',
-		(event) => {
-			if (document.body.dataset.envelopeOpenTracked === 'true') return;
-			document.body.dataset.envelopeOpenTracked = 'true';
-			const detail = (event as CustomEvent<{ eventSlug?: string }>).detail;
-			const [, routeType = ''] = window.location.pathname.split('/');
-			const eventType = findDemoByRouteSlug(routeType)?.eventType ?? routeType;
+		() => {
 			trackEvent('envelope_opened', {
-				demo_slug: detail?.eventSlug ?? '',
-				event_type: eventType,
-				is_demo: routeClass === 'demo',
-				page_type: routeClass,
+				...demoIdentity(),
+				is_demo: true,
+				page_type: 'demo',
 			});
 		},
 		{ once: true },
@@ -662,19 +654,15 @@ export function initCommercialTracking(): void {
 		...(referralCode ? { referral_code: referralCode } : {}),
 	});
 	if (routeClass === 'demo') {
-		const [, routeType = '', routeSlug = ''] = window.location.pathname.split('/');
-		const demo = findDemoByRouteSlug(routeType);
-		const eventType = demo?.eventType ?? routeType;
-		const demoSlug = demo?.slug ?? routeSlug;
+		const demo = demoIdentity();
 		void trackEvent('demo_viewed', {
-			demo_slug: demoSlug,
-			event_type: eventType,
-			content_name: demoSlug,
+			...demo,
+			content_name: demo.demo_slug,
 			content_category: 'demo',
 			source_area: 'demo_page',
 		});
+		bindEnvelopeOpen();
 	}
-	bindEnvelopeOpen(routeClass);
 	bindSectionVisibility();
 	bindPackageViews();
 	bindScrollDepth();

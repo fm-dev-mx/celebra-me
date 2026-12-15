@@ -4,6 +4,7 @@ export interface DemoMetricEvent {
 	id: string;
 	session_id: string | null;
 	event_name: string;
+	occurred_at: string;
 	route_class: string;
 	event_properties: Record<string, unknown>;
 }
@@ -46,7 +47,10 @@ export function summarizeDemoConversions(
 	events: DemoMetricEvent[],
 	activities: DemoFollowupRow[] | null,
 	payments: DemoPayment[],
+	/** Instant of the first stored envelope opening; null while none has been measured. */
+	openingsSince: string | null = null,
 ) {
+	const openingsStart = openingsSince === null ? Infinity : Date.parse(openingsSince);
 	return inventory.map((demo) => {
 		const own = events.filter((e) => e.event_properties.demo_slug === demo.slug);
 		const views = own.filter((e) => e.event_name === 'demo_viewed');
@@ -55,6 +59,17 @@ export function summarizeDemoConversions(
 		const clickedSessions = new Set(
 			clicks
 				.filter((e) => e.route_class === 'demo' && sessions.has(e.session_id))
+				.map((e) => e.session_id),
+		);
+		// Only views since openings are measured count, so older visits never read as unopened.
+		const measurable = new Set(
+			views
+				.filter((e) => e.session_id && Date.parse(e.occurred_at) >= openingsStart)
+				.map((e) => e.session_id),
+		);
+		const openedSessions = new Set(
+			own
+				.filter((e) => e.event_name === 'envelope_opened' && measurable.has(e.session_id))
 				.map((e) => e.session_id),
 		);
 		const count = (action: DemoFollowupRow['action']) =>
@@ -71,6 +86,8 @@ export function summarizeDemoConversions(
 			clicks: views.length || clicks.length ? clicks.length : null,
 			sessions: sessions.size || null,
 			ctr: sessions.size ? clickedSessions.size / sessions.size : null,
+			opened: measurable.size ? openedSessions.size : null,
+			openRate: measurable.size ? openedSessions.size / measurable.size : null,
 			shared: count('demo_shared'),
 			contacted: count('contact_received'),
 			quoted: count('quote_sent'),
