@@ -77,7 +77,7 @@ test.describe('Demo Routing Parity', () => {
 				'/#xv',
 			);
 			const next = closing.locator('.demo-conversion__next');
-			await expect(next).toContainText('Enchanted Rose');
+			await expect(next).toContainText('Rosa encantada');
 			await next.click();
 			await expect(page).toHaveURL(/\/rose$/);
 		});

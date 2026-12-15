@@ -12,12 +12,12 @@ export default defineDemoInvitation({
 		visibility: 'featured',
 		reviewStatus: 'approved',
 		sortOrder: 10,
-		styleName: 'Angelic Presence',
+		styleName: 'Angelical',
 		ctaMessage:
-			'Hola, revisé la demo de bautizo Angelic Presence y quisiera cotizar una invitación basada en este estilo.',
+			'Hola, revisé la demo de bautizo Angelical y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Vista principal del demo de bautizo estilo Angelic Presence',
+			alt: 'Vista principal del demo de bautizo estilo Angelical',
 		},
 	},
 });

@@ -102,6 +102,11 @@ export default [
 			'import-x/resolver': {
 				typescript: true,
 			},
+			// Without these the plugin skips .ts and .tsx files, and no-cycle never reports anything.
+			'import-x/extensions': ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'],
+			'import-x/parsers': {
+				'@typescript-eslint/parser': ['.ts', '.tsx'],
+			},
 			'boundaries/elements': [
 				{
 					type: 'domain',

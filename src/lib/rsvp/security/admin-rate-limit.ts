@@ -76,6 +76,8 @@ const RATE_LIMITS = {
 	// Quick sale registry: one sale per form submit; edits, cancellations and QA marks.
 	'commercial:quick-sales:create': { maxHits: 20, windowSec: 60 },
 	'commercial:quick-sales:update': { maxHits: 30, windowSec: 60 },
+	// Past-sales sheet: a dry run, or one batch of the load (the panel repeats until done).
+	'commercial:quick-sales:past-sales': { maxHits: 60, windowSec: 60 },
 	// Private invitation data link: issue or replace a link, mark answers as reviewed.
 	'commercial:invitation-data:write': { maxHits: 20, windowSec: 60 },
 } as const satisfies Record<string, RateLimitConfig>;

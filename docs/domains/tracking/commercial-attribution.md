@@ -69,6 +69,14 @@ leads.session_id → visitor_sessions.id → visitor_sessions.visitor_id
 `leads` stores `session_id`, not `visitor_id` directly. `tracking_events` stores both `visitor_id`
 and `session_id`.
 
+**UTMs.** `client.ts` reads `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `utm_term`
+from the landing URL, keeps them in `sessionStorage` for the tab, and sends them with every event.
+`visitor_sessions` keeps the first-touch values, so `demo_viewed` and `whatsapp_contact_clicked`
+resolve to the ad through `session_id`. Long values are shortened (120 characters for source and
+medium, 180 for the rest), never rejected. A value with an unexpanded macro such as `{{ad.id}}` is
+dropped, so it never counts as an ad. Nothing is kept before consent: a visitor who leaves the
+landing URL before accepting cookies arrives without UTMs.
+
 ## Lead Sources
 
 ### WhatsApp clicks
@@ -216,7 +224,11 @@ Future options to enable `generate_lead`:
 Verification: `tests/unit/ga4-forwarder.test.ts` pins the `gtag` command shape (native `Arguments`,
 `send_page_view: false`, exactly one `page_view`) in jsdom. `pnpm test:e2e:ga4` repeats both consent
 scenarios in a real browser against a production-mode server on port 4340, through the consent
-banner and the `gtag` loader. Run it when `src/lib/tracking/**` or the consent banner changes.
+banner and the `gtag` loader. The same command runs `tests/e2e/demo-opening-tracking.spec.ts` (one
+stored opening per demo page) and `tests/e2e/tracking-chain.spec.ts` (one view and one click per
+tap, the Pixel `eventID` equal to our `eventId`, rejected, analytics-only and withdrawn consent, and
+no send from a real invitation). Repository CI runs it whenever the browser tier runs, so every
+change to `src/**` is covered.
 
 ## Exclusions
 
@@ -616,6 +628,36 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 5. Para un pedido de prueba use «Marcar como prueba (QA)». Deja de contar y no se envía a Meta.
 6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos».
 
+#### Carga en lote de ventas pasadas
+
+`pnpm sales:past` arma la hoja de las invitaciones sin venta y la carga de una vez en Local o
+Preview. Producción no es un destino del comando: sus ventas se cargan desde el panel publicado
+(sección «Cargar ventas pasadas desde una hoja» de Ventas): se sube la hoja, se ve la vista previa
+en seco fila por fila y, al confirmar, se registran en tandas de 8 filas por petición
+(`POST /api/dashboard/commercial/quick-sales/past-sales`). Repetir la carga es seguro. Las ventas
+pasadas nunca se envían a Meta.
+
+```bash
+pnpm sales:past -- --template .agent/tmp/reports/ventas-pasadas.csv
+pnpm sales:past -- --file .agent/tmp/reports/ventas-pasadas.csv
+pnpm sales:past -- --file .agent/tmp/reports/ventas-pasadas.csv --apply
+```
+
+La primera crea la hoja (nunca sobrescribe una existente), la segunda es un ensayo que no escribe y
+la tercera registra. La hoja tiene datos de clientes: no la agregue a Git.
+
+| Columna       | Cómo se llena                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `fecha_venta` | `AAAA-MM-DD` o `DD/MM/AAAA`. Sin ella la fila se deja para después.                      |
+| `paquete`     | `esencial`, `signature`, `atelier` o `custom` (o su nombre). Vacío cuenta como `custom`. |
+| `precio`      | Precio cobrado en pesos. Vacío cuenta como desconocido.                                  |
+| `anticipo`    | Total ya cobrado. Vacío cuenta como cero.                                                |
+| `origen`      | Un valor de `SALE_SOURCES` o su etiqueta. Vacío cuenta como `unknown`.                   |
+
+`slug` y `tipo_evento` identifican la invitación; `fecha_evento` y `notas` son solo de referencia.
+Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta, o cuya venta
+cargada se canceló, se omite. Si una corrida dejó una venta sin su pago, la siguiente lo registra.
+
 ### Order Status Semantics
 
 | Status         | Meaning                                      | CAPI Purchase Triggered                              |
@@ -856,6 +898,12 @@ causality.
   analytics.
 - `demo_viewed` still means demo page load, not envelope opening. One initialization per document
   prevents hydration/reopening duplicates. A genuine second activation has a new technical UUID.
+- **Envelope opening.** The first tap that opens a demo's envelope or cover sends `envelope_opened`
+  once per document, with `demo_slug`, to GA4 (`envelope_open`) and to `tracking_events`, so one
+  `session_id` joins the demo view, the opening and the WhatsApp click. It never reaches Meta. An
+  opening before the visitor accepts cookies is not stored, so the stored share is a floor, not the
+  real opening rate. The demo report divides the sessions that opened by the sessions that viewed
+  the demo since the first stored opening; before that instant it reads «Sin medición», never zero.
 - First-party browser events require analytics or marketing consent. GA4 and Meta retain their
   individual consent gates. No pre-consent click/view history is reconstructed.
 - The first-party event UUID is the tracking row ID. Repeated ingestion returns the existing row

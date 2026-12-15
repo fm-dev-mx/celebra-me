@@ -10,8 +10,8 @@
             "preset": "eucharistic-grace",
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "sha256": "5d5711aa27c578bebb23610f2e493317b4a0ece120d1bf17e6127158f748a7ba",
-            "contentHash": "b26e4987276e44fc8ce80cd8f7e9d90efe1f0cee3010e6f3fb15f5f01192537c",
+            "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "eucharistic-grace",
             "viewport": "desktop",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-            "sha256": "45b93bafbaaf02eb3079a39fca1e676e59bc7014db3dd939094d7b4dd436d2c7",
-            "contentHash": "b26e4987276e44fc8ce80cd8f7e9d90efe1f0cee3010e6f3fb15f5f01192537c",
+            "sha256": "da15d96ba5d38a1b220be392416c74c6487eb22f039e53dffa0a18120571607c",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "eucharistic-grace",
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "sha256": "5d5711aa27c578bebb23610f2e493317b4a0ece120d1bf17e6127158f748a7ba",
-            "contentHash": "b26e4987276e44fc8ce80cd8f7e9d90efe1f0cee3010e6f3fb15f5f01192537c",
+            "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "eucharistic-grace",
             "viewport": "desktop",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-            "sha256": "45b93bafbaaf02eb3079a39fca1e676e59bc7014db3dd939094d7b4dd436d2c7",
-            "contentHash": "b26e4987276e44fc8ce80cd8f7e9d90efe1f0cee3010e6f3fb15f5f01192537c",
+            "sha256": "da15d96ba5d38a1b220be392416c74c6487eb22f039e53dffa0a18120571607c",
+            "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"
         }

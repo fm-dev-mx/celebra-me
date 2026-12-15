@@ -523,8 +523,8 @@ pnpm db:sql:lint -- --file <path>
 
 ### Branch-lane database-parity audit
 
-[`branch-lane`](../.agent/skills/branch-lane/SKILL.md) is the user entry point. It always runs
-branch parity for the lane range and **automatically** invokes
+[`branch-lane`](../.agent/skills/celebra-produccion-git/modos/branch-lane.md) is the user entry
+point. It always runs branch parity for the lane range and **automatically** invokes
 [`.agent/skills/database-parity/SKILL.md`](../.agent/skills/database-parity/SKILL.md) when
 `requiresParityAudit` is true or migration identity fails.
 

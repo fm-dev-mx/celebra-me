@@ -29,7 +29,7 @@ related_docs:
   - docs/domains/theme/typography.md
   - docs/domains/theme/architecture.md
   - .agent/briefs/celebra-me.md
-  - .agent/skills/design-reference-to-build/SKILL.md
+  - .agent/skills/invitaciones/modos/design-reference-to-build.md
 ---
 
 # Frontend Design
@@ -53,7 +53,7 @@ are now managed by `theme-architecture`.
 
 Before reference-driven visual implementation, complete
 [`design-reference-brief`](../../templates/creative/design-reference-brief.md) and follow
-[`design-reference-to-build`](../design-reference-to-build/SKILL.md).
+[`design-reference-to-build`](../invitaciones/modos/design-reference-to-build.md).
 
 The brief owns task-scoped inputs, reference interpretation, boundaries, deviations, blocking
 conditions, and acceptance criteria. For a real invitation, it supplements rather than replaces

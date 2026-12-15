@@ -20,7 +20,7 @@
 import { PRUEBA_CELEBRA } from '../../src/lib/invitation/qa-invitations.ts';
 import { MEMORIES_LIMIT_PROFILES } from '../../src/lib/memories/contract/limits.ts';
 
-export const QA_RESET_TARGETS = ['local', 'preview', 'production', 'disposable-test'] as const;
+const QA_RESET_TARGETS = ['local', 'preview', 'production', 'disposable-test'] as const;
 export type QaResetTarget = (typeof QA_RESET_TARGETS)[number];
 export type QaResetMode = 'dry-run' | 'apply';
 export type QaResetVerb = 'update' | 'delete' | 'insert';
@@ -45,9 +45,9 @@ export const QA_SEED_GUESTS: readonly QaSeedGuest[] = [
 	{ key: 'unconfirmed', fullName: 'QA Sin confirmar', seats: 3, confirmed: false, checkedIn: 0 },
 ];
 export const QA_PASS_GUEST = QA_SEED_GUESTS[1]!;
-export const QA_CHECKED_IN_GUEST = QA_SEED_GUESTS[2]!;
+const QA_CHECKED_IN_GUEST = QA_SEED_GUESTS[2]!;
 
-export interface QaResetStatement {
+interface QaResetStatement {
 	readonly id: string;
 	readonly verb: QaResetVerb;
 	readonly table: string;
@@ -70,14 +70,14 @@ export interface ParsedResetArgs {
 	readonly slug: string;
 }
 
-export class QaResetUsageError extends Error {
+class QaResetUsageError extends Error {
 	constructor(message: string) {
 		super(`QA_RESET_USAGE: ${message}`);
 		this.name = 'QaResetUsageError';
 	}
 }
 
-export function assertQaResetSlug(slug: string | undefined): string {
+function assertQaResetSlug(slug: string | undefined): string {
 	if (slug !== PRUEBA_CELEBRA.slug) {
 		throw new QaResetUsageError(
 			`this command only resets "${PRUEBA_CELEBRA.slug}"; refusing slug "${String(slug)}".`,

@@ -168,6 +168,8 @@ describe('canonical validation contract', () => {
 				'pnpm test:e2e:ci --max-failures=5 --workers=4',
 				// Guest memories specs run on every device project of playwright.memories.config.ts.
 				'pnpm test:e2e:memories --max-failures=5 --workers=2',
+				// Analytics specs need their own server: the Pixel only loads in a production runtime.
+				'pnpm test:e2e:ga4',
 			]) {
 				expect(workflowLines).toContain(`run: ${command}`);
 			}

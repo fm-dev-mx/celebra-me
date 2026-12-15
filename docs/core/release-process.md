@@ -15,7 +15,8 @@ Related owners:
 - Code delivery to Preview or Production (`publish-preview` / `publish-production`):
   [release execution](release-execution.md).
 - Agent preparation of a release candidate:
-  [`branch-lane`](../../.agent/skills/branch-lane/SKILL.md) mode `release-prepare`.
+  [`branch-lane`](../../.agent/skills/celebra-produccion-git/modos/branch-lane.md) mode
+  `release-prepare`.
 
 ## Canonical operation map
 
@@ -251,7 +252,7 @@ deployment. Do not reduce visual coverage, relax comparison, or treat a Preview 
 Then open the release pull request from `candidate/vX.Y.Z` to `main`, merge it once the required
 checks pass, and merge `main` back into `develop` through a pull request, as
 [Git governance](git-governance.md#production-promotion) defines. Agents prepare the pull request
-with the [`production-pr`](../../.agent/skills/production-pr/SKILL.md) skill.
+with the [`production-pr`](../../.agent/skills/celebra-produccion-git/modos/production-pr.md) mode.
 
 ### 6. Verify the promoted deployment
 

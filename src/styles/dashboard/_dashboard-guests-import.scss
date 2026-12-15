@@ -169,7 +169,7 @@
 	border: 1px solid var(--color-border-subtle);
 	border-radius: 8px;
 	background: var(--color-surface-elevated);
-	max-height: min(400px, 45vh);
+	max-height: min(400px, 45svh);
 	overflow: auto;
 }
 
@@ -458,7 +458,7 @@
 
 @include mixins.respond-below(md) {
 	.import-magic__table-wrap {
-		max-height: min(300px, 50vh);
+		max-height: min(300px, 50svh);
 	}
 }
 
@@ -469,7 +469,7 @@
 	}
 
 	.import-magic__table-wrap {
-		max-height: min(280px, 50vh);
+		max-height: min(280px, 50svh);
 	}
 
 	.import-magic__table td,

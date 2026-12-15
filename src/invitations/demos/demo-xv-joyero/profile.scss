@@ -216,6 +216,19 @@
 	--music-player-button-border: rgb(var(--vellum-rose-rgb) / 60%);
 	--music-player-ring-color: rgb(var(--vellum-rose-rgb) / 60%);
 
+	// Thank you: repeats the hero split (`closingNameLeadWords: 1`) so the given name stays
+	// foil script and the surnames sit below in tracked serif ink.
+	--thank-you-closing-lead-display: block;
+	--thank-you-closing-rest-display: block;
+	--thank-you-closing-rest-margin-top: 0.15rem;
+	--thank-you-closing-rest-font-family: var(--vellum-font-serif);
+	--thank-you-closing-rest-size: clamp(0.85rem, 0.5vw + 0.75rem, 1.2rem);
+	--thank-you-closing-rest-weight: 500;
+	--thank-you-closing-rest-line-height: 1.5;
+	--thank-you-closing-rest-letter-spacing: 0.22em;
+	--thank-you-closing-rest-text-transform: uppercase;
+	--thank-you-closing-rest-color: rgb(var(--vellum-ink-rgb));
+
 	// Footer pull cue: a champagne-gold pearl on a soft pool of light at the bottom edge.
 	--footer-pull-shape: 50%;
 	--footer-pull-color: rgb(var(--vellum-rose-rgb));

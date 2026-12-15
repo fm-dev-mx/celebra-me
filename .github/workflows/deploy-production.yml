@@ -1,17 +1,21 @@
 name: Cloudflare Production Upload
 
-# Manual only, from main. The `step` input has one option, `upload`:
+# Runs on every push to `main` and can still be dispatched by hand from main. The job waits at the
+# approval of the `Cloudflare Production` environment: the owner merges to main and approves there.
+# The `step` input (manual runs only) has one option, `upload`:
 # - `upload` builds the Cloudflare target for Production, runs release checks (`pnpm ops:release-checks`),
 #   uploads an immutable Worker version tagged with the commit SHA and smokes that version URL behind Cloudflare Access. It never routes
 #   traffic: the Production Worker has no workers.dev host and no routes (the zone routes were added
-#   by hand), the declared cron triggers are applied only from the dashboard, and activating a
-#   version is a separate manual step after the owner approves the release
-#   (docs/operations/cloudflare-platform.md, section 8). Evidence: a GitHub Deployment in the
-#   `Cloudflare Production` environment and the commit status
+#   by hand) and the declared cron triggers are applied only from the dashboard. Evidence: a GitHub
+#   Deployment in the `Cloudflare Production` environment and the commit status
 #   `Cloudflare - celebra-me production candidate smoke`, which no release gate accepts: it proves a
 #   version, not what the domain serves.
-# The domain smoke that runs after activation lives in `domain-smoke.yml`, a workflow with no
-# environment and no secrets.
+# - `activate` is a second job that needs `production` and waits at its own approval, the
+#   `Cloudflare Production Activation` environment. It activates only the version this run uploaded
+#   (and only while this run's commit is still the head of main), then calls `domain-smoke.yml`
+#   in the same run, which publishes the commit status release gates accept. Rolling back stays the
+#   manual activation of a previous version (docs/operations/cloudflare-platform.md, section 8).
+# `domain-smoke.yml` has no environment and no secrets; it can also be dispatched by hand.
 
 permissions:
     checks: read
@@ -20,6 +24,8 @@ permissions:
     statuses: write
 
 on:
+    push:
+        branches: [main]
     workflow_dispatch:
         inputs:
             step:
@@ -40,12 +46,14 @@ env:
 jobs:
     production:
         name: Cloudflare production upload
-        if: github.ref == 'refs/heads/main' && inputs.step == 'upload'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.step == 'upload')
         runs-on: ubuntu-latest
         timeout-minutes: 25
         environment:
             name: Cloudflare Production
             url: ${{ steps.upload.outputs.version_url }}
+        outputs:
+            version_id: ${{ steps.upload.outputs.version_id }}
         env:
             GH_TOKEN: ${{ github.token }}
             CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -135,6 +143,36 @@ jobs:
                       -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
                       -f description="Uploading Worker version" > /dev/null
 
+            # Repository CI runs on every `main` push, so it may still be running when this upload
+            # starts. Wait for the push run of this exact SHA (up to 10 minutes) and go on only when it
+            # is green; a red, cancelled or missing run fails here instead of uploading an unproven build.
+            - name: Wait for Repository CI on this commit
+              timeout-minutes: 12
+              run: |
+                  deadline=$(( $(date +%s) + 600 ))
+                  while true; do
+                      run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/commit-validation.yml/runs?head_sha=$GITHUB_SHA&event=push&per_page=1" \
+                          --jq '.workflow_runs[0] | select(.) | "\(.status) \(.conclusion // "-") \(.html_url)"' || true)
+                      status=${run%% *}
+                      rest=${run#* }
+                      conclusion=${rest%% *}
+                      url=${rest#* }
+                      if [ "$status" = "completed" ]; then
+                          if [ "$conclusion" = "success" ]; then
+                              echo "Repository CI passed for $GITHUB_SHA: $url"
+                              exit 0
+                          fi
+                          echo "Repository CI for $GITHUB_SHA ended as '$conclusion': $url" >&2
+                          exit 1
+                      fi
+                      if [ "$(date +%s)" -ge "$deadline" ]; then
+                          echo "Repository CI for $GITHUB_SHA did not finish within 10 minutes (last state: ${run:-no run found})." >&2
+                          exit 1
+                      fi
+                      echo "Repository CI for $GITHUB_SHA: ${run:-no run yet}; waiting."
+                      sleep 20
+                  done
+
             - name: Run release checks
               run: pnpm ops:release-checks "$GITHUB_SHA"
 
@@ -216,3 +254,71 @@ jobs:
                       -f context="$SMOKE_CONTEXT" \
                       -f description="Production Worker smoke failed" \
                       -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null || true
+
+    # Waits at its own approval. Needs the upload job, so it never runs when the upload failed.
+    activate:
+        name: Cloudflare production activation
+        needs: production
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        environment:
+            name: Cloudflare Production Activation
+            url: https://www.celebra-me.com
+        env:
+            GH_TOKEN: ${{ github.token }}
+            CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+            CLOUDFLARE_ENV: production
+            VERSION_ID: ${{ needs.production.outputs.version_id }}
+
+        steps:
+            # A newer push to main supersedes this run: activating an older version would roll the
+            # domain back by accident. Rolling back on purpose is the manual path in section 8.
+            - name: Require this commit to be the head of main
+              run: |
+                  head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+                  if [ "$head" != "$GITHUB_SHA" ]; then
+                      echo "main moved to $head; refusing to activate the version of $GITHUB_SHA." >&2
+                      exit 1
+                  fi
+                  if [ -z "$VERSION_ID" ]; then
+                      echo "The upload job did not report a version id." >&2
+                      exit 1
+                  fi
+
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '24.14.1'
+                  cache: 'pnpm'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Run release checks
+              run: pnpm ops:release-checks "$GITHUB_SHA"
+
+            # Never `wrangler deploy`: it would also apply routes and cron triggers.
+            - name: Activate the uploaded version at 100%
+              run: |
+                  pnpm exec wrangler versions deploy "$VERSION_ID@100%" \
+                      --config wrangler.jsonc --env production --yes
+
+            - name: Show the active deployment
+              run: pnpm exec wrangler deployments status --config wrangler.jsonc --env production
+
+    # Same run, same SHA: requires the domain to serve it and publishes the domain smoke commit
+    # status that `pnpm ops:release-status` requires (named in `domain-smoke.yml`).
+    domain-smoke:
+        name: Production domain smoke
+        needs: activate
+        uses: ./.github/workflows/domain-smoke.yml
+        permissions:
+            contents: read
+            statuses: write

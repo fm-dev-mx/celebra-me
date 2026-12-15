@@ -9,6 +9,7 @@ import {
 	handleInternalTrafficMarker,
 	isScannerRequest,
 	resolveLocalSupabaseOrigin,
+	resolveMemoriesUploadOrigin,
 	shouldHandleAuth,
 } from '@/lib/server/middleware/route-guards';
 import { resolvePermanentRedirect, withSecurityHeaders } from '@/lib/server/security-headers';
@@ -72,7 +73,10 @@ async function handleRequest(
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-	const headerOptions = { localSupabaseOrigin: resolveLocalSupabaseOrigin() };
+	const headerOptions = {
+		localSupabaseOrigin: resolveLocalSupabaseOrigin(),
+		memoriesUploadOrigin: resolveMemoriesUploadOrigin(),
+	};
 	const permanentRedirect = resolvePermanentRedirect(context.url);
 	if (permanentRedirect) {
 		return withSecurityHeaders(context.url.pathname, permanentRedirect, headerOptions);

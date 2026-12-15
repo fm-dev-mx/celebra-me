@@ -69,12 +69,14 @@ synthesis. Documentation implementation may use the builder role when it is a bo
 task. Research stays with the orchestrator unless it forms an independent, self-contained
 investigation.
 
-Use `.agent/skills/design-reference-to-build/SKILL.md` when supplied or cited visual references
-require interpretation before implementation. Do not impose it on a correction whose target and
-expected result are already objective (for example, an exact copy replacement or spacing/token
-value).
+Use `.agent/skills/invitaciones/modos/design-reference-to-build.md` when supplied or cited visual
+references require interpretation before implementation. Do not impose it on a correction whose
+target and expected result are already objective (for example, an exact copy replacement or
+spacing/token value).
 
 ## Reference-Driven Routing Decisions
+
+`design-reference-to-build` and `client-invitation-audit` are modes of the `invitaciones` skill.
 
 - **Request:** Build a new real invitation from visual references
   - **Route and roles:** `design-reference-to-build` + `client-invitation-audit`; visual-director →

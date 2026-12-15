@@ -181,15 +181,17 @@ Opt-in browser suites outside `pnpm test:e2e:ci`: `pnpm test:e2e:extended` runs 
 (motion, progressive visibility, gallery rail, raster seal, managed countdown, location navigation,
 login labels) and the authoring guards of invitations that are still active or in progress. Run it
 when a change touches those surfaces or before publishing one of those invitations, and delete a
-client guard when its invitation expires (event date + 1 year). `pnpm test:e2e:ga4` covers the
-consent banner and `gtag` loader (see
-[commercial attribution](../domains/tracking/commercial-attribution.md#ga4-status)).
+client guard when its invitation expires (event date + 1 year).
 
 The `Application / browser memories` job runs `pnpm test:e2e:memories` beside
 `Application / browser`: the guest memories specs on every device project of
 `playwright.memories.config.ts` (desktop and Android Chromium, iOS WebKit and the Instagram/Facebook
 in-app user agents) against the canonical memory space, with guest APIs and the upload Worker
-mocked. Both jobs form the browser tier: they run, skip and gate `Application Suite` together.
+mocked. The same job then runs `pnpm test:e2e:ga4`: the consent banner, the `gtag` loader, the demo
+opening and the whole measurement chain against a production-mode server on port 4340, with every
+analytics destination mocked and the Google and Meta hosts blocked (see
+[commercial attribution](../domains/tracking/commercial-attribution.md#ga4-status)). Both jobs form
+the browser tier: they run, skip and gate `Application Suite` together.
 
 Close the mutable agent session with `pnpm agent:git-safety:finish` after Tier C when a session was
 started. See `.agent/rules/git-safety.md`.
@@ -470,6 +472,31 @@ Default operating budget:
 - Do not repeat a clean final gate unless a later change invalidated it.
 
 When expected work exceeds these defaults, briefly justify the additional scope before executing it.
+
+#### Device check (phone, tablet and desktop sizes)
+
+`pnpm screenshot:device-check <url|/route>` renders one invitation, demo or page, Local or public,
+at the visible sizes guests use (browser bars subtracted): `360x740` Chromium, `390x664`, `414x715`,
+`430x739` and `768x1024` WebKit, `1366x768` and `1440x900` Chromium. It writes
+`screenshots/device-check/<page>-<time>/hoja.png` (contact sheet) with warnings for horizontal
+overflow, text cut at the screen edge, off-screen or covered controls, and content under a forced
+iPhone safe area (47 px top, 34 px bottom, Chromium only). A separate "Tamaño" list names visible
+text under 12 px and, below 1024 px wide, controls under 44×44 px (the `touch-target` mixin sets 44
+px high); links inside running text and checkboxes or radios whose whole label takes the tap are
+exempt. It lists 8 per kind and sums up the rest. It is read-only: write requests and analytics
+beacons (Cloudflare Insights, GA4, Meta Pixel) are blocked, and accepted visual baselines and their
+viewports are not touched. Use it on request or before asking the owner for a real-phone check; it
+does not replace the accepted `390x844` / `1440x900` captures.
+
+Known limits:
+
+- Playwright WebKit on Windows draws variable fonts (Montserrat) far too thin and has no camera,
+  `getUserMedia` or `MediaRecorder`. Judge typography only on the Chromium shots; use WebKit for
+  measurements and flow only.
+- Pinned or scroll-driven sections (for example a stacked gallery) render blank in the full-page
+  shot; judge them on a viewport shot or in the browser.
+- Camera, HEIC photos, video, mobile data, screen lock and in-app browsers (WhatsApp, Instagram,
+  Facebook) still need a real phone.
 
 ### 5.4 Context-efficiency rules
 

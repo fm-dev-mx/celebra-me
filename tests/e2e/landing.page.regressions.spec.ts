@@ -942,6 +942,86 @@ test.describe('Landing page regressions', () => {
 		await expect(bar).toBeHidden();
 	});
 
+	test('keeps the cookie banner compact on 375px phones with 44px touch targets', async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			window.localStorage.removeItem('cm_consent');
+		});
+		await page.setViewportSize({ width: 375, height: 667 });
+		await page.goto('/', { waitUntil: 'load' });
+
+		const bar = page.locator('#consent-banner-bar');
+		await expect(bar).toBeVisible();
+
+		const mobileBarBox = await bar.boundingBox();
+		expect(mobileBarBox).not.toBeNull();
+		expect(mobileBarBox!.height).toBeLessThanOrEqual(96);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+		).toBe(true);
+
+		const [cfgBox, rejBox, accBox] = await Promise.all([
+			page.locator('#consent-open-preferences').boundingBox(),
+			page.locator('#consent-reject').boundingBox(),
+			page.locator('#consent-accept').boundingBox(),
+		]);
+		for (const box of [cfgBox, rejBox, accBox]) {
+			expect(box).not.toBeNull();
+			expect(box!.width).toBeGreaterThanOrEqual(44);
+			expect(box!.height).toBeGreaterThanOrEqual(44);
+		}
+		expect(Math.abs(cfgBox!.y - rejBox!.y)).toBeLessThanOrEqual(2);
+		expect(Math.abs(rejBox!.y - accBox!.y)).toBeLessThanOrEqual(2);
+		expect(cfgBox!.x + cfgBox!.width).toBeLessThanOrEqual(rejBox!.x);
+		expect(rejBox!.x + rejBox!.width).toBeLessThanOrEqual(accBox!.x);
+		expect(accBox!.x + accBox!.width).toBeLessThanOrEqual(375);
+
+		// The Astro dev toolbar can intercept clicks near the bottom edge in dev mode.
+		await page
+			.locator('#consent-open-preferences')
+			.evaluate((button) => (button as HTMLElement).click());
+		const modal = page.locator('#consent-preferences-modal');
+		await expect(modal).toBeVisible();
+		expect(
+			await page.evaluate(
+				() =>
+					document
+						.getElementById('consent-preferences-modal')
+						?.contains(document.activeElement) ?? false,
+			),
+		).toBe(true);
+
+		const [toggleBox, cancelBox, saveBox] = await Promise.all([
+			page.locator('#consent-preferences-modal .consent-toggle').first().boundingBox(),
+			page.locator('#consent-modal-cancel').boundingBox(),
+			page.locator('#consent-modal-save').boundingBox(),
+		]);
+		for (const box of [toggleBox, cancelBox, saveBox]) {
+			expect(box).not.toBeNull();
+			expect(box!.width).toBeGreaterThanOrEqual(44);
+			expect(box!.height).toBeGreaterThanOrEqual(44);
+		}
+		await page.keyboard.press('Escape');
+		await expect(modal).toBeHidden();
+
+		await page.setViewportSize({ width: 1280, height: 720 });
+		const desktopBarBox = await bar.boundingBox();
+		expect(desktopBarBox).not.toBeNull();
+		expect(desktopBarBox!.height).toBeLessThanOrEqual(72);
+
+		for (const selector of [
+			'#consent-open-preferences',
+			'#consent-reject',
+			'#consent-accept',
+		]) {
+			const box = await page.locator(selector).boundingBox();
+			expect(box).not.toBeNull();
+			expect(box!.width).toBeGreaterThanOrEqual(44);
+			expect(box!.height).toBeGreaterThanOrEqual(44);
+		}
+	});
+
 	test('shows anonymous client testimonials with the privacy notice', async ({ page }) => {
 		await page.goto('/', { waitUntil: 'load' });
 		const section = page.locator('#testimonios');

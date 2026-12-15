@@ -117,7 +117,10 @@
 	top: 0;
 	left: 0;
 	width: 100%;
-	height: var(--header-height);
+
+	// The bar grows by the notch height so the menu and title sit below it; 0 without a notch.
+	padding-top: env(safe-area-inset-top, 0);
+	height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
 	overflow-x: clip;
 	z-index: var(--layer-nav);
 	transition: var(--header-transition-list);
@@ -200,11 +203,13 @@
 		gap: clamp(0.75rem, 2vw, 1.5rem);
 		max-width: var(--nav-container-max-width);
 		margin: 0 auto;
-		padding: 0 clamp(1rem, 4vw, 2rem);
+		padding: 0 max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right, 0px)) 0
+			max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left, 0px));
 		height: 100%;
 
 		@include mixins.respond-to(lg) {
-			padding: 0 clamp(2rem, 5vw, 4rem);
+			padding: 0 max(clamp(2rem, 5vw, 4rem), env(safe-area-inset-right, 0px)) 0
+				max(clamp(2rem, 5vw, 4rem), env(safe-area-inset-left, 0px));
 		}
 	}
 
@@ -292,7 +297,7 @@
 
 	&__mobile-close {
 		position: absolute;
-		top: 1.25rem;
+		top: calc(1.25rem + env(safe-area-inset-top, 0px));
 		right: var(--mobile-drawer-padding-x);
 		z-index: 1;
 		display: flex;
@@ -362,6 +367,7 @@
 		overscroll-behavior: contain;
 		padding: var(--mobile-drawer-padding-top) var(--mobile-drawer-padding-x)
 			var(--mobile-drawer-padding-bottom);
+		padding-top: calc(var(--mobile-drawer-padding-top) + env(safe-area-inset-top, 0px));
 		padding-bottom: max(var(--mobile-drawer-padding-bottom), env(safe-area-inset-bottom));
 		background-color: var(--mobile-drawer-bg);
 		background-image: var(--mobile-drawer-sheen);
@@ -402,7 +408,9 @@
 		}
 
 		@include mixins.short-viewport {
-			padding-top: var(--mobile-drawer-padding-top-short);
+			padding-top: calc(
+				var(--mobile-drawer-padding-top-short) + env(safe-area-inset-top, 0px)
+			);
 		}
 	}
 

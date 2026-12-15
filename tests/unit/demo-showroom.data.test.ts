@@ -37,7 +37,7 @@ describe('demo showroom public metadata', () => {
 	it('renders only demos explicitly approved for public showroom exposure', () => {
 		const featuredItems = getFeaturedDemoShowroomItems();
 
-		expect(featuredItems).toHaveLength(10);
+		expect(featuredItems).toHaveLength(11);
 		expect(featuredItems.every((item) => item.visibility === 'featured')).toBe(true);
 		expect(featuredItems.every((item) => item.reviewStatus === 'approved')).toBe(true);
 		expect(getFeaturedDemoShowroomItems('primera-comunion').map((item) => item.href)).toEqual([
@@ -67,6 +67,7 @@ describe('demo showroom public metadata', () => {
 			'demo-xv-enchanted-rose',
 			'demo-xv-editorial',
 			'demo-xv-joyero',
+			'demo-xv-serenata',
 		]);
 		expect(getFeaturedDemoShowroomItems('cumple').map((item) => item.href)).toEqual([
 			'/hacienda',
@@ -94,12 +95,13 @@ describe('showroom interaction model', () => {
 		expect(xvItems[0].slug).toBe('demo-xv-celestial-blue');
 	});
 
-	it('XV: featured list contains exactly 4 approved demos in canonical order', () => {
+	it('XV: featured list contains exactly 5 approved demos in canonical order', () => {
 		expect(xvItems.map((i) => i.slug)).toEqual([
 			'demo-xv-celestial-blue',
 			'demo-xv-enchanted-rose',
 			'demo-xv-editorial',
 			'demo-xv-joyero',
+			'demo-xv-serenata',
 		]);
 	});
 
@@ -110,8 +112,9 @@ describe('showroom interaction model', () => {
 			'demo-xv-enchanted-rose',
 			'demo-xv-editorial',
 			'demo-xv-joyero',
+			'demo-xv-serenata',
 		]);
-		expect(selectorItems).toHaveLength(3);
+		expect(selectorItems).toHaveLength(4);
 	});
 
 	it('XV: when a different demo is active, its entry is removed and the previous active returns', () => {
@@ -121,8 +124,9 @@ describe('showroom interaction model', () => {
 			'demo-xv-celestial-blue',
 			'demo-xv-editorial',
 			'demo-xv-joyero',
+			'demo-xv-serenata',
 		]);
-		expect(selectorItems).toHaveLength(3);
+		expect(selectorItems).toHaveLength(4);
 	});
 
 	it('XV: users can return to demo-xv-celestial-blue when another demo is active', () => {
@@ -143,6 +147,16 @@ describe('showroom interaction model', () => {
 			item.styleTags.forEach((tag) => {
 				expect(tag).not.toMatch(colorPattern);
 			});
+		});
+	});
+
+	it('uses natural Spanish style names instead of English preset names', () => {
+		const englishPresetNames =
+			/\b(Enchanted Rose|Luxury Hacienda|Angelic Presence|Eucharistic Grace|Celestial Blue)\b/i;
+		DEMO_SHOWROOM_ITEMS.forEach((item) => {
+			expect(item.styleName).not.toMatch(englishPresetNames);
+			expect(item.title).not.toMatch(englishPresetNames);
+			expect(item.ctaMessage).not.toMatch(englishPresetNames);
 		});
 	});
 

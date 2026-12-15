@@ -152,6 +152,11 @@ describe('forwardToMetaPixel', () => {
 		});
 	});
 
+	it('never forwards an envelope opening', () => {
+		forwardToMetaPixel('envelope_opened', { demo_slug: 'celestial-blue', event_type: 'xv' });
+		expect(fbq()).not.toHaveBeenCalled();
+	});
+
 	it('forwards package_viewed as fbq("track", "ViewContent", ...)', () => {
 		forwardToMetaPixel('package_viewed', {
 			package_id: 'premium',

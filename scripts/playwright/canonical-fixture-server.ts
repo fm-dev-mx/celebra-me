@@ -1,4 +1,7 @@
-/** Read-only, loopback-only publication transport for browser tests; never a database emulator. */
+/**
+ * Loopback-only publication transport for browser tests; never a database emulator. Read-only,
+ * except for the synthetic door event's in-memory check-in functions (`canonical-door-fixture.ts`).
+ */
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { listInvitationDefinitions } from '../provision/invitations/registry.ts';
@@ -25,6 +28,12 @@ import {
 	CANONICAL_ADMIN_ACCESS_TOKEN,
 	buildCanonicalAdminUser,
 } from './canonical-host-fixture.ts';
+import {
+	CANONICAL_DOOR_RESET_PATH,
+	resetCanonicalDoor,
+	resolveDoorRead,
+	resolveDoorRpc,
+} from './canonical-door-fixture.ts';
 
 if (process.env.PLAYWRIGHT_USE_CANONICAL_FIXTURES !== 'true') {
 	throw new Error('Canonical fixtures require explicit PLAYWRIGHT_USE_CANONICAL_FIXTURES=true.');
@@ -113,6 +122,9 @@ function accessRowFor(invitationId: string): Record<string, unknown> {
 }
 
 function resolveFixtureResult(url: URL, authorization: string | undefined): unknown {
+	// The synthetic door event answers only for its own token hash and event id.
+	const door = resolveDoorRead(url);
+	if (door !== undefined) return door;
 	// Empty synthetic CRM reads allow the sales workspace to render. Writes stay blocked.
 	if (
 		[
@@ -164,6 +176,35 @@ function resolveFixtureResult(url: URL, authorization: string | undefined): unkn
 const server = createServer((request, response) => {
 	const url = new URL(request.url ?? '/', origin);
 	response.setHeader('Cache-Control', 'no-store');
+	// The only writes: the synthetic door event's in-memory check-in functions and its reset.
+	if (request.method === 'POST' && url.pathname === CANONICAL_DOOR_RESET_PATH) {
+		resetCanonicalDoor();
+		response.writeHead(204).end();
+		return;
+	}
+	if (request.method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/door_')) {
+		const chunks: Buffer[] = [];
+		request.on('data', (chunk: Buffer) => chunks.push(chunk));
+		request.on('end', () => {
+			let body: Record<string, unknown> = {};
+			try {
+				body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<
+					string,
+					unknown
+				>;
+			} catch {
+				// An unreadable body falls through to the unsupported answer below.
+			}
+			const result = resolveDoorRpc(url.pathname, body);
+			if (result === undefined) {
+				response.writeHead(404).end('Unsupported fixture request.');
+				return;
+			}
+			response.writeHead(200, { 'Content-Type': 'application/json' });
+			response.end(JSON.stringify(result));
+		});
+		return;
+	}
 	if (request.method !== 'GET' && request.method !== 'HEAD') {
 		response.writeHead(405).end('Fixture transport is read-only.');
 		return;

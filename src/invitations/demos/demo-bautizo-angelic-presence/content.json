@@ -114,8 +114,8 @@
     },
     "family": {
         "parents": {
-            "father": "Carlos Alberto Rodríguez",
-            "mother": "Mercedes Elena de Rodríguez"
+            "father": "Carlos Alberto Santos",
+            "mother": "Mercedes Elena de Santos"
         },
         "godparents": [
             {
@@ -163,7 +163,7 @@
             },
             {
                 "image": "gallery02",
-                "caption": "Descanso en la luz"
+                "caption": "Su ropón de encaje"
             },
             {
                 "image": "gallery05",
@@ -213,7 +213,8 @@
                 "description": "Corte del pastel"
             }
         ],
-        "variant": "standard"
+        "variant": "standard",
+        "timeFormat": "12h-es"
     },
     "countdown": {
         "variant": "standard",

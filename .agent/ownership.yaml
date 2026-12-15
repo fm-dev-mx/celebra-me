@@ -101,7 +101,7 @@ ownership:
           - 'Publication readiness'
 
     - aspect: 'Invitation preparation procedure'
-      owner: '.agent/skills/invitation-preparation/SKILL.md'
+      owner: '.agent/skills/invitaciones/modos/invitation-preparation.md'
       non_owners:
           - 'Creation contract'
           - 'Managed lifecycle'
@@ -167,7 +167,7 @@ ownership:
     - aspect: 'Branch<->DB parity handoff'
       owner: '.agent/skills/database-parity/SKILL.md'
       non_owners:
-          - 'branch-lane (orchestrates; no DB ops logic)'
+          - 'celebra-produccion-git branch-lane (orchestrates; no DB ops logic)'
 
     - aspect: 'Database schema overview'
       owner: 'docs/domains/database/overview.md'

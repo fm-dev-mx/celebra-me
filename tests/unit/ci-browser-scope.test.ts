@@ -1,6 +1,8 @@
 import { jobPassed } from '../../scripts/ops/ci-browser-jobs.ts';
+import { withoutVersionOnlyPackage } from '../../scripts/ops/version-bump-scope.ts';
 import {
 	assessBrowserScope,
+	assessMainPushEvidence,
 	assessVisualParity,
 	browserInputFiles,
 	isBrowserInput,
@@ -117,6 +119,42 @@ describe('CI browser scope', () => {
 			});
 			expect(decision.browser).toBe('run');
 		}
+	});
+});
+
+describe('CI browser scope for a main push', () => {
+	const tree = 'a'.repeat(40);
+	const candidate = 'c'.repeat(40);
+	const base = {
+		eventName: 'push',
+		refName: 'main',
+		mergeTreeSha: tree,
+		candidateSha: candidate,
+		candidateTreeSha: tree,
+		proven: { id: 77, headSha: candidate },
+	};
+
+	it('reuses the candidate evidence when the trees are identical', () => {
+		const decision = assessMainPushEvidence(base);
+		expect(decision.browser).toBe('skip');
+		expect(decision.sourceRunId).toBe(77);
+	});
+
+	it('runs the whole tier when the trees differ', () => {
+		const decision = assessMainPushEvidence({ ...base, candidateTreeSha: 'b'.repeat(40) });
+		expect(decision.browser).toBe('run');
+		expect(decision.sourceRunId).toBeNull();
+	});
+
+	it.each([
+		['tree unknown', { mergeTreeSha: '' }],
+		['no second parent', { candidateSha: '' }],
+		['no proven run', { proven: null }],
+		['run of another commit', { proven: { id: 5, headSha: 'd'.repeat(40) } }],
+		['not a push', { eventName: 'pull_request' }],
+		['not main', { refName: 'develop' }],
+	])('runs the whole tier when %s', (_label, override) => {
+		expect(assessMainPushEvidence({ ...base, ...override }).browser).toBe('run');
 	});
 });
 
@@ -249,5 +287,69 @@ describe('CI browser job evidence', () => {
 		).toBe(false);
 		expect(jobPassed([{ name: `${name} memories`, conclusion: 'success' }], name)).toBe(false);
 		expect(jobPassed([], name)).toBe(false);
+	});
+});
+
+describe('CI browser scope for a release bump', () => {
+	const pkg = (version: string, extra: Record<string, unknown> = {}): string =>
+		JSON.stringify({ name: 'app', version, scripts: { build: 'astro build' }, ...extra });
+	const reader =
+		(base: string, head: string) =>
+		(ref: string): string | null =>
+			ref === 'base' ? base : ref === 'head' ? head : null;
+
+	it('drops package.json when only its version changed', () => {
+		const paths = ['package.json', 'CHANGELOG.md'];
+		expect(
+			withoutVersionOnlyPackage(paths, reader(pkg('1.0.0'), pkg('1.1.0')), 'base', 'head'),
+		).toEqual(['CHANGELOG.md']);
+	});
+
+	it('keeps package.json when a dependency changed', () => {
+		const paths = ['package.json'];
+		const head = pkg('1.1.0', { dependencies: { left: '1.0.0' } });
+		expect(
+			withoutVersionOnlyPackage(paths, reader(pkg('1.0.0'), head), 'base', 'head'),
+		).toEqual(paths);
+	});
+
+	it('keeps package.json when a script changed or the file is unreadable', () => {
+		const paths = ['package.json'];
+		const head = JSON.stringify({ name: 'app', version: '1.1.0', scripts: { build: 'x' } });
+		expect(
+			withoutVersionOnlyPackage(paths, reader(pkg('1.0.0'), head), 'base', 'head'),
+		).toEqual(paths);
+		expect(withoutVersionOnlyPackage(paths, () => null, 'base', 'head')).toEqual(paths);
+	});
+
+	it('never drops source files from the diff', () => {
+		const paths = ['package.json', 'src/pages/index.astro'];
+		expect(
+			browserInputFiles(
+				withoutVersionOnlyPackage(
+					paths,
+					reader(pkg('1.0.0'), pkg('1.1.0')),
+					'base',
+					'head',
+				),
+			),
+		).toEqual(['src/pages/index.astro']);
+	});
+
+	it('skips the browser tier for a version-only bump on proven inputs', () => {
+		const changedPaths = withoutVersionOnlyPackage(
+			['package.json', 'CHANGELOG.md', 'scripts/provision/release-hash-baseline.json'],
+			reader(pkg('1.0.0'), pkg('1.1.0')),
+			'base',
+			'head',
+		);
+		expect(
+			assessBrowserScope({
+				eventName: 'pull_request',
+				refName: 'develop',
+				proven,
+				changedPaths,
+			}).browser,
+		).toBe('skip');
 	});
 });

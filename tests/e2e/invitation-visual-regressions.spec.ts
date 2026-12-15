@@ -411,3 +411,120 @@ for (const route of ['/brisa', '/jardin-de-luz']) {
 		}
 	}
 }
+
+for (const check of [
+	{
+		name: 'demo brisa standard countdown',
+		url: '/brisa?skipEnvelope=true&screenshot=true&animations=off',
+		checkNumericClippingAt390: true,
+	},
+	{
+		name: 'jewelry-box standard countdown preset',
+		url: '/test/variant?section=countdown&variant=standard&preset=jewelry-box',
+		checkNumericClippingAt390: false,
+	},
+] as const) {
+	for (const width of [360, 375, 390, 1280] as const) {
+		test(`${check.name} keeps seconds unclipped and segments separated at ${width}px`, async ({
+			page,
+		}) => {
+			await initializeVisualCapture(page);
+			await page.setViewportSize({ width, height: 844 });
+			await page.goto(check.url, { waitUntil: 'load' });
+			await page.evaluate(() => document.fonts.ready);
+
+			const timer = page.locator('.countdown__timer').first();
+			await expect(timer).toBeVisible();
+			await expect(timer).not.toHaveAttribute('hidden', '');
+
+			const geometry = await timer.evaluate((timerElement) => {
+				const rangeRect = (element: Element | null) => {
+					if (!element) return null;
+					const textNode = element.firstChild;
+					if (!textNode) return element.getBoundingClientRect();
+					const range = document.createRange();
+					range.selectNodeContents(textNode);
+					return range.getBoundingClientRect();
+				};
+
+				const segments = [
+					...timerElement.querySelectorAll<HTMLElement>('.countdown__segment'),
+				].map((segment) => {
+					const segmentRect = segment.getBoundingClientRect();
+					const value = segment.querySelector<HTMLElement>('.countdown__value');
+					const valueWrapper = segment.querySelector<HTMLElement>(
+						'.countdown__value-wrapper',
+					);
+					const label = segment.querySelector<HTMLElement>('.countdown__label');
+					const valueTextRect = rangeRect(value);
+					const valueWrapperRect = valueWrapper?.getBoundingClientRect() ?? null;
+					const labelTextRect = rangeRect(label);
+
+					return {
+						unit: segment.getAttribute('data-unit') ?? '',
+						top: segmentRect.top,
+						left: segmentRect.left,
+						right: segmentRect.right,
+						valueClipped:
+							Boolean(valueTextRect && valueWrapperRect) &&
+							(valueTextRect!.left < valueWrapperRect!.left - 1 ||
+								valueTextRect!.right > valueWrapperRect!.right + 1),
+						labelOverflowSegment:
+							Boolean(labelTextRect) &&
+							(labelTextRect!.left < segmentRect.left - 0.5 ||
+								labelTextRect!.right > segmentRect.right + 0.5),
+						labelOverflowViewport:
+							Boolean(labelTextRect) &&
+							(labelTextRect!.left < -0.5 ||
+								labelTextRect!.right > window.innerWidth + 0.5),
+					};
+				});
+
+				const rowGaps: Array<{ pair: string; gap: number }> = [];
+				for (let i = 0; i < segments.length; i += 1) {
+					for (let j = i + 1; j < segments.length; j += 1) {
+						const a = segments[i];
+						const b = segments[j];
+						if (Math.abs(a.top - b.top) < 12) {
+							const gap = b.left >= a.left ? b.left - a.right : a.left - b.right;
+							rowGaps.push({
+								pair: `${a.unit}-${b.unit}`,
+								gap: Math.round(gap * 10) / 10,
+							});
+						}
+					}
+				}
+
+				return {
+					documentOverflow: document.documentElement.scrollWidth > window.innerWidth,
+					segments,
+					rowGaps,
+				};
+			});
+
+			expect(geometry.documentOverflow).toBe(false);
+			expect(geometry.segments.length).toBeGreaterThanOrEqual(4);
+			for (const gap of geometry.rowGaps) {
+				expect(gap.gap, `${gap.pair} horizontal gap at ${width}px`).toBeGreaterThanOrEqual(
+					4,
+				);
+			}
+			for (const segment of geometry.segments) {
+				expect(
+					segment.labelOverflowSegment,
+					`${segment.unit} label must fit inside segment at ${width}px`,
+				).toBe(false);
+				expect(
+					segment.labelOverflowViewport,
+					`${segment.unit} label must stay inside viewport at ${width}px`,
+				).toBe(false);
+				if (width !== 390 || check.checkNumericClippingAt390) {
+					expect(
+						segment.valueClipped,
+						`${segment.unit} numerals must not clip at ${width}px`,
+					).toBe(false);
+				}
+			}
+		});
+	}
+}
