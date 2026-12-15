@@ -181,15 +181,17 @@ Opt-in browser suites outside `pnpm test:e2e:ci`: `pnpm test:e2e:extended` runs 
 (motion, progressive visibility, gallery rail, raster seal, managed countdown, location navigation,
 login labels) and the authoring guards of invitations that are still active or in progress. Run it
 when a change touches those surfaces or before publishing one of those invitations, and delete a
-client guard when its invitation expires (event date + 1 year). `pnpm test:e2e:ga4` covers the
-consent banner and `gtag` loader (see
-[commercial attribution](../domains/tracking/commercial-attribution.md#ga4-status)).
+client guard when its invitation expires (event date + 1 year).
 
 The `Application / browser memories` job runs `pnpm test:e2e:memories` beside
 `Application / browser`: the guest memories specs on every device project of
 `playwright.memories.config.ts` (desktop and Android Chromium, iOS WebKit and the Instagram/Facebook
 in-app user agents) against the canonical memory space, with guest APIs and the upload Worker
-mocked. Both jobs form the browser tier: they run, skip and gate `Application Suite` together.
+mocked. The same job then runs `pnpm test:e2e:ga4`: the consent banner, the `gtag` loader, the demo
+opening and the whole measurement chain against a production-mode server on port 4340, with every
+analytics destination mocked and the Google and Meta hosts blocked (see
+[commercial attribution](../domains/tracking/commercial-attribution.md#ga4-status)). Both jobs form
+the browser tier: they run, skip and gate `Application Suite` together.
 
 Close the mutable agent session with `pnpm agent:git-safety:finish` after Tier C when a session was
 started. See `.agent/rules/git-safety.md`.

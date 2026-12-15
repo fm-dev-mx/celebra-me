@@ -13,6 +13,7 @@ import { readConsent } from '@/lib/tracking/consent-client';
 import { forwardToGA4 } from '@/lib/tracking/ga4-forwarder';
 import { initCommercialTracking } from '@/lib/tracking/client';
 import { hasUnsafeEventProperties } from '@/lib/tracking/event-contract';
+import { DEMO_INVITATIONS } from '@/invitations/demos';
 
 const consent = jest.mocked(readConsent);
 const fetchMock = jest.fn(async () => ({ ok: true }));
@@ -66,6 +67,24 @@ it('keeps the internal demo identity when viewing a short catalog alias', () => 
 		event_type: 'boda',
 		content_name: 'demo-brisa',
 	});
+});
+it.each(
+	DEMO_INVITATIONS.map((demo) => [
+		demo.slug,
+		`/${demo.routeSlug}`,
+		`/${demo.eventType}/${demo.slug}`,
+	]),
+)('reports %s under one demo_slug from its alias and its long route', (slug, alias, longRoute) => {
+	for (const path of [alias, longRoute]) {
+		document.body.removeAttribute('data-commercial-tracking-bound');
+		window.history.replaceState({}, '', path);
+		initCommercialTracking();
+	}
+	expect(
+		payloads()
+			.filter((p) => p.eventName === 'demo_viewed')
+			.map((p) => p.eventProperties.demo_slug),
+	).toEqual([slug, slug]);
 });
 it('keeps navigation available without consent and does not reconstruct a pre-consent view', () => {
 	grant(false, false);

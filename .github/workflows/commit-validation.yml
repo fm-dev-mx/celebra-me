@@ -513,6 +513,8 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: Memories guest browser checks
               run: pnpm test:e2e:memories --max-failures=5 --workers=2
+            - name: Analytics browser checks
+              run: pnpm test:e2e:ga4
 
             - name: Preserve memories failure evidence
               if: failure()
