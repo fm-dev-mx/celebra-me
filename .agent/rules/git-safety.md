@@ -19,11 +19,12 @@ state, or unrelated working-tree files unless the user explicitly requests that 
 in the current task. Authorization is **task-scoped** — permission from a previous task does not
 carry over.
 
-Explicit invocation of `publish-preview` or `publish-production` is an explicit current-task request
-for the exact operations enumerated in that skill, limited to the identified release scope and
-assigned checkout. Record that scope before writes; do not ask again for the same operations.
-Creating and pushing the annotated version tag once `pnpm ops:release-status` reports `VERIFIED` for
-the promoted `main` SHA is part of the release authorization
+Explicit invocation of `publish-preview` or `publish-production` (modes of `celebra-produccion-git`)
+is an explicit current-task request for the exact operations enumerated in that skill, limited to
+the identified release scope and assigned checkout. Record that scope before writes; do not ask
+again for the same operations. Creating and pushing the annotated version tag once
+`pnpm ops:release-status` reports `VERIFIED` for the promoted `main` SHA is part of the release
+authorization
 ([release-process.md](../../docs/core/release-process.md#7-create-and-push-the-annotated-tag)), not
 a separate owner request; force-updating a tag stays forbidden. Merely loading, auditing, editing,
 mentioning, or automatically selecting a skill grants nothing. These invocations do not authorize

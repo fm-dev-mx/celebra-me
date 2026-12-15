@@ -15,8 +15,7 @@ preconditions:
   - Read .agent/rules/database.md
   - Read docs/database-workflow.md
 related_skills:
-  - branch-lane
-  - production-sql-patches
+  - celebra-produccion-git
   - supabase
 related_docs:
   - docs/database-workflow.md
@@ -26,9 +25,9 @@ related_docs:
 
 # Database Parity
 
-Delegate of [`branch-lane`](../branch-lane/SKILL.md) for database-sensitive validation. For the
-supported Git lane flow, **users enter via `branch-lane`**; this skill runs automatically when
-parity routing is required.
+Delegate of [`branch-lane`](../celebra-produccion-git/modos/branch-lane.md) for database-sensitive
+validation. For the supported Git lane flow, **users enter via `branch-lane`**; this skill runs
+automatically when parity routing is required.
 
 **Policy / ops SSOT:** [`docs/database-workflow.md`](../../../docs/database-workflow.md) and
 [`.agent/rules/database.md`](../../rules/database.md).

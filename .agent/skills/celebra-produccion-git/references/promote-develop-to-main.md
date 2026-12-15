@@ -1,6 +1,9 @@
 # Default mode — `promote-develop-to-main`
 
-Load after `.agent/skills/branch-lane/SKILL.md`. **Follow Production Promotion in**
+**Read [`modos/branch-lane.md`](../modos/branch-lane.md) first.** It holds the steps, statuses and
+authorization gates; this file alone is incomplete.
+
+**Follow Production Promotion in**
 [`docs/core/git-governance.md`](../../../../docs/core/git-governance.md#production-promotion) — do
 not invent a parallel promotion policy. Orchestration, statuses, and parity routing live in the
 parent skill.

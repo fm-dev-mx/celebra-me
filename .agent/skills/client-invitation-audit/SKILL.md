@@ -19,7 +19,7 @@ preconditions:
     validate:invitation-preparation`)
 related_skills:
   - theme-architecture
-  - production-sql-patches
+  - celebra-produccion-git
   - frontend-design
   - copywriting-es
 related_docs:

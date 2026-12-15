@@ -37,10 +37,8 @@ skills:
     - frontend-design
     - theme-architecture
     - client-invitation-audit
-    - production-sql-patches
-    - branch-lane
+    - celebra-produccion-git
     - database-parity
-    - git-stash-branch-cleanup
     - testing
 constraints:
     - Delegate only when every subagent_when criterion holds; no individual criterion is sufficient

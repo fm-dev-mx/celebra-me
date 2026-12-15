@@ -95,11 +95,11 @@ routes:
           - 'database-parity'
 
     - task_type: 'production_sql_authoring'
-      description: 'Author or review manual SQL patch artifacts; does not authorize execution'
+      description: 'Author or review manual SQL patch artifacts; does not authorize execution (celebra-produccion-git, mode production-sql-patches)'
       rules:
           - '.agent/rules/database.md'
       skills:
-          - 'production-sql-patches'
+          - 'celebra-produccion-git'
 
     - task_type: 'documentation_governance'
       description: 'Documentation updates, link integrity, or instruction-system alignment'
@@ -146,22 +146,21 @@ routes:
           - 'error-remediation'
 
     - task_type: 'git_branch_lane'
-      description: 'Branch promotion/sync or release preparation; parity is selected by the skill'
+      description: 'Branch promotion/sync or release preparation; parity is selected by the skill (celebra-produccion-git, mode branch-lane)'
       skills:
-          - 'branch-lane'
+          - 'celebra-produccion-git'
 
     - task_type: 'code_release_execution'
-      description: 'Execute scoped Preview or Production code delivery after explicit invocation'
+      description: 'Execute scoped Preview or Production code delivery after explicit invocation (celebra-produccion-git, modes publish-preview and publish-production)'
       skills:
-          - 'publish-preview'
-          - 'publish-production'
+          - 'celebra-produccion-git'
       docs:
           - 'docs/core/release-execution.md'
 
     - task_type: 'production_pr_preparation'
-      description: 'Prepare or open a production PR with scoped changes and validation evidence'
+      description: 'Prepare or open a production PR with scoped changes and validation evidence (celebra-produccion-git, mode production-pr)'
       skills:
-          - 'production-pr'
+          - 'celebra-produccion-git'
 
     - task_type: 'commit_preparation'
       description: 'Plan atomic commits or execute exact Git operations already authorized'
@@ -169,9 +168,9 @@ routes:
           - 'docs/core/git-governance.md'
 
     - task_type: 'git_cleanup'
-      description: 'Explicit stash/branch cleanup request; no automatic cleanup during normal work'
+      description: 'Explicit stash/branch cleanup request; no automatic cleanup during normal work (celebra-produccion-git, mode git-stash-branch-cleanup)'
       skills:
-          - 'git-stash-branch-cleanup'
+          - 'celebra-produccion-git'
 
     - task_type: 'invitation_preparation'
       description: 'Prepare a real invitation or assess intake completeness before implementation'

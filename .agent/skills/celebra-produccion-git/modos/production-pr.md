@@ -1,5 +1,5 @@
 ---
-name: production-pr
+name: celebra-produccion-git/production-pr
 description: |
   Prepare and open a production pull request with an explicit release range, current validation evidence, and task-scoped Git authorization. Stops before merge or deployment.
 domain: workflow
@@ -16,7 +16,7 @@ preconditions:
   - docs/core/git-governance.md
   - docs/core/release-process.md
 related_skills:
-  - branch-lane
+  - celebra-produccion-git
 related_docs:
   - docs/core/validation-procedures.md
   - .agent/plans/README.md
@@ -26,8 +26,8 @@ related_docs:
 
 This skill is the single canonical procedure for creating or updating the `candidate/vX.Y.Z` →
 `main` release PR (d289: the candidate is fixed on one `develop` SHA while `develop` keeps moving).
-`publish-production` and `branch-lane` (`references/promote-develop-to-main.md`) grant or sequence
-that step but delegate the PR itself here; do not duplicate PR steps in them.
+`publish-production` and `branch-lane` (`../references/promote-develop-to-main.md`) grant or
+sequence that step but delegate the PR itself here; do not duplicate PR steps in them.
 
 When used inside explicitly invoked `publish-production`, its documented invocation authority covers
 scoped PR creation/update and subsequent merge. Reuse it without another approval prompt; return to
@@ -38,7 +38,7 @@ present. Repository policies own branch strategy, validation, and authorization;
 assembles their PR preparation steps.
 
 Use the shared `commit-planner` skill for atomic commits when needed; repo rules live in
-[git-governance](../../../docs/core/git-governance.md). [Branch-lane](../branch-lane/SKILL.md) owns
+[git-governance](../../../../docs/core/git-governance.md). [Branch-lane](branch-lane.md) owns
 promotion, branch recovery, and versioned release preparation. Do not activate those broader
 operations merely to write a PR description.
 
@@ -52,11 +52,12 @@ operations merely to write a PR description.
    identity, staged and unstaged diffs, untracked files, and any in-progress Git operation. Record
    the initial state and ownership before writes. Stop on unrelated work, ambiguous ownership,
    unexpected drift, or an occupied checkout; never stash, reset, clean, or unstage to make room.
-3. Read the [session procedure](../../../docs/core/git-safety-session.md). Start Git Safety before
-   edits. A failed start (drifted or invalid baseline) blocks mutations; preserve that baseline.
+3. Read the [session procedure](../../../../docs/core/git-safety-session.md). Start Git Safety
+   before edits. A failed start (drifted or invalid baseline) blocks mutations; preserve that
+   baseline.
 4. Resolve the production base and allowed source from current
-   [Git governance](../../../docs/core/git-governance.md) and
-   [release policy](../../../docs/core/release-process.md). The documented release comparison is
+   [Git governance](../../../../docs/core/git-governance.md) and
+   [release policy](../../../../docs/core/release-process.md). The documented release comparison is
    `candidate/vX.Y.Z` into `main`, with the candidate proven by
    `pnpm ops:release-checks <sha> --candidate candidate/vX.Y.Z`; verify those refs live instead of
    inferring a base from the default branch, branch name, local `main`, or worktree location. If
@@ -87,7 +88,7 @@ operations merely to write a PR description.
 
 ## Collect evidence for the exact range
 
-Read [validation procedures](../../../docs/core/validation-procedures.md) and available
+Read [validation procedures](../../../../docs/core/validation-procedures.md) and available
 `package.json` scripts. Select checks for the entire PR range, distinguishing earlier application
 commits from new documentation edits. Record commands, exit results, checked SHA/range, skipped
 checks, and environment limitations.

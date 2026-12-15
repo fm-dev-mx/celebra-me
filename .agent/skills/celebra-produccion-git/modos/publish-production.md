@@ -1,5 +1,5 @@
 ---
-name: publish-production
+name: celebra-produccion-git/publish-production
 description:
   Publish an identified code release from develop through a protected main PR and verify Production.
 domain: workflow
@@ -12,9 +12,7 @@ preconditions:
   - .agent/rules/gatekeeper.md
   - docs/core/release-execution.md
 related_skills:
-  - publish-preview
-  - branch-lane
-  - production-pr
+  - celebra-produccion-git
 related_docs:
   - docs/core/release-process.md
   - docs/core/git-governance.md
@@ -22,7 +20,7 @@ related_docs:
 
 # Publish Production
 
-Execute [the shared release procedure](../../../docs/core/release-execution.md) with target
+Execute [the shared release procedure](../../../../docs/core/release-execution.md) with target
 `production`. Reuse already completed Preview integration; do not republish an unchanged release.
 
 ## Invocation authority
@@ -37,14 +35,14 @@ deployment/smoke verification. Preserve meaningful commits and use the allowed m
 push or commit directly to main. Supporting skills inherit this request; do not stop after opening
 the PR or ask again to merge it. If the release needs an owner decision outside this authority (for
 example an unclear range or a gated migration), gather every such decision and ask them in one round
-before the first write, per the [report contract](../../templates/agent-report-contract.md); ask
+before the first write, per the [report contract](../../../templates/agent-report-contract.md); ask
 again only when new evidence appears. Each gate in this skill keeps its explicit approval.
 
-Create or update that PR only through [production-pr](../production-pr/SKILL.md), the canonical PR
-procedure; this skill adds the merge and deployment verification. Identify all included
-commits/files before acting. A release PR includes the entire branch range; unreviewed or
-out-of-scope changes block it. General review completion does not replace exact artifact-specific
-visual approval or required GitHub reviews.
+Create or update that PR only through [production-pr](production-pr.md), the canonical PR procedure;
+this skill adds the merge and deployment verification. Identify all included commits/files before
+acting. A release PR includes the entire branch range; unreviewed or out-of-scope changes block it.
+General review completion does not replace exact artifact-specific visual approval or required
+GitHub reviews.
 
 ## Exclusions and completion
 

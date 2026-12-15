@@ -1,6 +1,9 @@
 # Back-merge mode — `sync-main-into-develop`
 
-Load after `.agent/skills/branch-lane/SKILL.md`. Policy:
+**Read [`modos/branch-lane.md`](../modos/branch-lane.md) first.** It holds the steps, statuses and
+authorization gates; this file alone is incomplete.
+
+Policy:
 [`docs/core/git-governance.md`](../../../../docs/core/git-governance.md#production-promotion).
 Orchestration and statuses live in the parent skill.
 
