@@ -27,7 +27,8 @@ is not automatically showroom-approved.
 
 Each demo's `showroom.description` in `src/invitations/demos/<demo>/invitation.ts` feeds the landing
 showroom card and the route's meta and `og:description` (`src/lib/seo/demo-metadata.ts`). The
-WhatsApp bot copies that sentence word for word: if one changes, change the other.
+WhatsApp bot copies that sentence word for word: if one changes, change the other (catalog in
+[`../../operations/whatsapp-agent.md`](../../operations/whatsapp-agent.md)).
 
 ## Event Type Contract
 
