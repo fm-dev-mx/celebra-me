@@ -22,6 +22,7 @@ import { gitCommonPath } from '../shared/git-paths.ts';
 import { getValidatedMigrationFiles } from './apply-migrations.ts';
 import { DISPOSABLE_DB_URL, DISPOSABLE_TEST } from './db-target-config.ts';
 import { runCommand, runPsql } from './db-workflow-lib.ts';
+import { versionsEqual } from './disposable-reference.ts';
 import { computeMigrationFileDigests, computeMigrationSetDigest } from './migration-sql-risk.ts';
 import { readGitWorktreeState } from './release-check.ts';
 
@@ -177,10 +178,6 @@ function foreignVersionsReason(foreign: readonly string[]): string {
 		`The shared disposable database contains migrations absent from this checkout (${foreign.join(', ')}), ` +
 		'likely applied from another worktree. Reset it before re-applying: pnpm db:disposable:reset'
 	);
-}
-
-function sameVersions(left: readonly string[], right: readonly string[]): boolean {
-	return left.length === right.length && left.every((version, index) => version === right[index]);
 }
 
 /**
@@ -370,7 +367,7 @@ export function assertCurrentDisposableMigrationProof(
 			digest,
 		);
 	}
-	if (!sameVersions(live.appliedVersions, proof.appliedVersions)) {
+	if (!versionsEqual(live.appliedVersions, proof.appliedVersions)) {
 		return invalid(
 			'Live disposable migration history no longer matches the proof. ' +
 				`Re-apply on disposable-test: ${DISPOSABLE_APPLY_COMMAND}`,

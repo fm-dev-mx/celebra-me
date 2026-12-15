@@ -278,6 +278,7 @@
     },
     "itinerary": {
         "variant": "editorial-ledger",
+        "timeFormat": "12h-es",
         "title": "Itinerario",
         "items": [
             {
@@ -374,7 +375,7 @@
         "image": "thankYouPortrait",
         "focalPoint": "50% 30%",
         "message": "Gracias por ser parte de esta noche tan especial. Su compañía hará de mis XV años un recuerdo inolvidable.",
-        "closingName": "Ivanna Itzel",
+        "closingName": "Ivanna Arizmendi Solórzano",
         "closingNameLeadWords": 1
     },
     "sharing": {

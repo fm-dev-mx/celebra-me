@@ -14,6 +14,13 @@ const CANONICAL_MEMORIES_SHARE_VERSION = 1;
 export const CANONICAL_MEMORIES_SHARE_SECRET = 'canonical-browser-fixture-share-secret-0001';
 
 /**
+ * Synthetic Sign Worker origin handed to the browser-test web server. The enforced CSP allows the
+ * configured upload origin, so the specs' intercepted upload URL must live on it.
+ */
+export const CANONICAL_MEMORIES_UPLOAD_ORIGIN = 'https://upload.e2e.invalid';
+export const CANONICAL_MEMORIES_UPLOAD_URL = `${CANONICAL_MEMORIES_UPLOAD_ORIGIN}/upload`;
+
+/**
  * Shared gallery link of the canonical space. Mirrors `buildMemoriesShareToken`
  * (HMAC-SHA256 over event id and share version) so the browser test needs no database.
  */

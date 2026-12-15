@@ -1,10 +1,12 @@
 # Code release execution
 
-Shared procedure for [publish-preview](../../.agent/skills/publish-preview/SKILL.md) and
-[publish-production](../../.agent/skills/publish-production/SKILL.md). Branch and release policy
-remain in [Git governance](git-governance.md) and [release process](release-process.md). These
-skills execute code delivery, not database migrations or managed invitation publication. Auditing or
-implementing these skills is never a live-release invocation.
+Shared procedure for
+[publish-preview](../../.agent/skills/celebra-produccion-git/modos/publish-preview.md) and
+[publish-production](../../.agent/skills/celebra-produccion-git/modos/publish-production.md). Branch
+and release policy remain in [Git governance](git-governance.md) and
+[release process](release-process.md). These skills execute code delivery, not database migrations
+or managed invitation publication. Auditing or implementing these skills is never a live-release
+invocation.
 
 ## Delivery model
 
@@ -12,9 +14,12 @@ implementing these skills is never a live-release invocation.
   (`pnpm build:app`), uploads an immutable Worker version tagged with the commit SHA, smokes that
   version behind Cloudflare Access and only then routes traffic to it. `astro check` and `tsc`
   belong to Repository CI (`ci:static`).
-- `.github/workflows/deploy-production.yml` is manual and runs from `main`: it uploads and smokes a
-  Production Worker version but never routes traffic. The owner-approved activation of that version
-  is a separate step
+- `.github/workflows/deploy-production.yml` starts on every push to `main` (and can still be
+  dispatched by hand from `main`): its upload job uploads and smokes a Production Worker version
+  without routing traffic, and waits at the approval of the `Cloudflare Production` environment. Its
+  `activate` job then waits at the `Cloudflare Production Activation` approval, activates that
+  version and runs the domain smoke. Merging to `main` and the two approvals are the owner's steps;
+  no `gh workflow run` is needed
   ([steps](../operations/cloudflare-platform.md#8-activate-an-uploaded-version-every-production-release)).
 - Invitation content publication (`pnpm prod:apply -- --slug <slug> --apply`) is another separate
   operation. **Worker first, content second:** publish content only after the Production Worker that
@@ -28,25 +33,34 @@ implementing these skills is never a live-release invocation.
   content and owner patches before any backup, prompt or write: it refuses unless the
   `build.commitSha` reported by `/api/health` on the Production alias equals or contains the commit
   it publishes from.
-- **Owner-only.** Running `deploy-production.yml`, activating the Production Worker version and
-  `prod:apply --apply` are the owner's steps, in that order. Agents prepare the release and hand the
-  owner the exact commands with their verification and rollback; they never run them. Read-only
-  inspection (`ops:release-status`, dry runs with zero mutations) is fine.
+- **Owner-only.** Merging to `main` (which starts `deploy-production.yml`), approving its
+  environment gate, activating the Production Worker version and `prod:apply --apply` are the
+  owner's steps, in that order. Agents prepare the release and hand the owner the exact commands
+  with their verification and rollback; they never run them. Read-only inspection
+  (`ops:release-status`, dry runs with zero mutations) is fine.
 - **Daily window = one session per gate.** Each Production gate runs in its own session, and the
   next one does not open until the previous one is verified read-only. The owner's gates, in order:
-  merge to `main`, upload (`deploy-production.yml` `step=upload`) together with its GitHub approval
-  (environment `Cloudflare Production`, approved only when the waiting run's SHA equals `main`),
-  Worker activation, backup (`pnpm db:prod:backup`, only with migrations) and
+  merge to `main`, upload (the `deploy-production.yml` run that the push starts) together with its
+  GitHub approval (environment `Cloudflare Production`, approved only when the waiting run's SHA
+  equals `main`), Worker activation (the second approval of the same run, environment
+  `Cloudflare Production Activation`, which also runs the domain smoke), backup
+  (`pnpm db:prod:backup`, only with migrations) and
   `pnpm prod:apply -- --schema --slugs <chosen> --apply` (never `--all-ready`; with no slugs,
   `pnpm prod:apply -- --schema --apply`). The domain smoke after activation (`domain-smoke.yml`)
-  reads only the public domain, so the agent dispatches it. With no migrations and no slugs, the
-  agent runs the `prod:apply` plan (no `--apply`); when it reports 0 changes, that gate is skipped.
-  Hand the owner each gate's exact command with its verification and rollback, one at a time. Do not
-  hand over `pnpm prod:window` as a single step: it chains several gates with no pause to verify.
-  The script (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery
-  path. Before activating, the Worker version comes only from a successful `step=upload` run of
-  `deploy-production.yml` on `main` for the release SHA. This is the single place the window is
-  defined; other docs and skills point here instead of listing the steps.
+  reads only the public domain and runs inside that job; the agent dispatches it only after a manual
+  activation. With no migrations and no slugs, the agent runs the `prod:apply` plan (no `--apply`);
+  when it reports 0 changes, that gate is skipped. Hand the owner each gate's exact command with its
+  verification and rollback, one at a time. Do not hand over `pnpm prod:window` as a single step: it
+  chains several gates with no pause to verify. The script
+  (`scripts/ops/production-daily-window.ps1`) is kept for now but is not the delivery path. Before
+  activating, the Worker version comes only from a successful upload run of `deploy-production.yml`
+  on `main` for the release SHA. This is the single place the window is defined; other docs and
+  skills point here instead of listing the steps.
+- **Gate 2 (upload) opens only with a green Repository CI on the `main` SHA.** The upload job waits
+  up to 10 minutes for the `commit-validation.yml` push run of that exact SHA and fails if it ends
+  red or cancelled, or does not finish in time; it never uploads on a pending or missing CI. Hand
+  the owner the upload command only once that CI is green (`valores-compuerta.sh` prints
+  `compuerta 2`).
 - `Post-deploy Smoke` validates the correlated deployment, SHA, approved host and critical HTTP
   behavior. The scheduled/manual `Production Image Audit` separately reports published-media drift
   and never determines deployment health.

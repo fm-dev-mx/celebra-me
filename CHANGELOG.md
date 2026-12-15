@@ -10,6 +10,62 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.91.0] - 2026-12-15
+
+Measures real visits and demo openings, enforces the site Content-Security-Policy, publishes the
+Serenata demo and lets the panel load past sales from a sheet. One database migration
+(`20261215120000`), applied to Production before this version is activated.
+
+### Added
+
+- Tracking: the first tap that opens a demo envelope is stored, and the commercial report shows an
+  «Aperturas» column per demo (#1407).
+- Demos: the Serenata XV demo is public, with music and venue map links (#1381).
+- Sales: past sales load from a CSV sheet, with a dry run first, in the dashboard panel and through
+  `pnpm sales:past` for Local and Preview (#1401, #1404).
+- Itinerary: the Spanish clock format works on every list variant; it is off by default (#1377).
+- Workflows: merging to `main` starts the Production upload, which waits for Repository CI, and a
+  second approval activates the uploaded version and runs the domain smoke (#1361, #1379, #1380).
+
+### Changed
+
+- Tracking: Cloudflare Web Analytics counts only real Production visits, so its figures are not
+  comparable with those of earlier versions (#1405).
+- CI: version-only bumps and an identical `main` tree reuse existing evidence (#1362, #1388).
+- Testing: the door has browser coverage for QR scanning, phone profiles, the WhatsApp browser and
+  cut or slow networks (#1390, #1396, #1398, #1400).
+- Dependencies: Astro 7.4.14, Vite 8.4.2, Wrangler 4.171.1 and tooling updates (#1366, #1382, #1383,
+  #1384, #1385, #1386).
+
+### Fixed
+
+- Tracking: an over-long UTM or referrer is shortened instead of losing the event (#1406).
+- Demos: Brisa moves to 13 November 2027 and Hacienda to 19 February 2028; copy, names, music and
+  style labels are corrected across the demos (#1369, #1371, #1375, #1376).
+- Invitations: the countdown no longer clips its seconds on narrow phones, including
+  `olivia-y-antonio` (#1372).
+- Layout: the header and the music player respect phone safe areas (#1378).
+- Consent: the cookie banner is shorter on phones, with 44 px touch targets (#1370).
+
+### Security
+
+- The site enforces its Content-Security-Policy instead of only reporting violations (#1334).
+
+## [0.90.0] - 2026-12-12
+
+Adds the Añil wedding demo and makes the upload button of the demo invitations open a demo album
+instead of a 404. No database migrations.
+
+### Added
+
+- Demos: a new wedding demo, Añil, at `/anil`, with its own monogram in the silver-thread reveal
+  (#1358).
+
+### Fixed
+
+- Memories: «Subir fotos y videos» in a demo invitation opens a demo album at `/r/demo-*`. Files
+  stay in the browser and nothing is stored (#1363).
+
 ## [0.89.1] - 2026-12-11
 
 Fixes stacked sections in invitations so tall pinned sources stay fully visible and later sections

@@ -5,7 +5,11 @@ import Layout from '@/layouts/Layout.astro';
 import MemoriesCapture from '@/components/memories/MemoriesCapture';
 import MemoriesEventHeader from '@/components/memories/MemoriesEventHeader.astro';
 import MemoriesExpiredPromo from '@/components/memories/MemoriesExpiredPromo.astro';
-import { buildMemoriesPageCopy, buildMemoriesWindowCopy } from '@/lib/memories/copy';
+import {
+	buildMemoriesPageCopy,
+	buildMemoriesWindowCopy,
+	memoriesDemoNotice,
+} from '@/lib/memories/copy';
 import { buildMemoriesChallenges } from '@/lib/memories/challenges';
 import {
 	MEMORIES_ORGANIZER_LOGIN_PATH,
@@ -19,21 +23,26 @@ import {
 } from '@/lib/memories/server/space.service';
 import { resolveMemoriesEventIdentity } from '@/lib/memories/server/event-identity.service';
 import { resolveMemoriesThemeHead } from '@/lib/memories/server/theme-head';
+import { resolveDemoMemorySpace } from '@/lib/memories/server/demo-space';
 import { isMemorySpaceFull } from '@/lib/memories/server/usage.service';
 
 Astro.response.headers.set('Cache-Control', 'no-store, private');
 
+// Demo invitations have no stored space: their album runs entirely in the visitor's browser.
+const demo = await resolveDemoMemorySpace(Astro.params.slug);
 // A printed QR outlives its event: expired spaces render a closure message, not a 404.
-const space = await findPublicMemorySpace(Astro.params.slug);
+const space = demo?.space ?? (await findPublicMemorySpace(Astro.params.slug));
 if (!space) {
 	return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store, private' } });
 }
 
 const summary = toMemorySpaceSummary(space);
 const interactive = isMemorySpaceInteractive(summary.windowState);
-const identity = await resolveMemoriesEventIdentity(space);
+const identity = demo?.identity ?? (await resolveMemoriesEventIdentity(space));
 const eventFull =
-	summary.windowState === 'open' ? await isMemorySpaceFull(space).catch(() => false) : false;
+	!demo && summary.windowState === 'open'
+		? await isMemorySpaceFull(space).catch(() => false)
+		: false;
 const theme = resolveMemoriesThemeHead(identity.preset);
 const copy = buildMemoriesPageCopy({ eventTitle: space.eventTitle });
 const windowCopy = buildMemoriesWindowCopy(summary);
@@ -65,7 +74,7 @@ const challenges = buildMemoriesChallenges({
 					identity={identity}
 					eyebrow={copy.subtitle}
 					headingId="memories-heading"
-					description={interactive ? copy.body : null}
+					description={interactive && !demo ? copy.body : null}
 					overlay={interactive}
 				/>
 
@@ -75,6 +84,14 @@ const challenges = buildMemoriesChallenges({
 
 				{summary.windowState === 'expired' ? <MemoriesExpiredPromo /> : null}
 
+				{
+					demo ? (
+						<p class="status-page__status" role="note">
+							<strong>{memoriesDemoNotice.title}.</strong> {memoriesDemoNotice.body}
+						</p>
+					) : null
+				}
+
 				{interactive ? (
 					<>
 						<MemoriesCapture
@@ -83,14 +100,17 @@ const challenges = buildMemoriesChallenges({
 							maxSessionVideos={space.maxSessionVideos}
 							eventFull={eventFull}
 							challenges={challenges}
+							demo={demo !== null}
 						/>
 
-						<nav class="status-page__support-links" aria-label="Enlaces de ayuda">
-							<a href={buildMemoriesRecoveryPath(space.publicSlug)}>
-								{copy.recoveryCtaLabel}
-							</a>
-							<a href={MEMORIES_ORGANIZER_LOGIN_PATH}>{copy.organizerCtaLabel}</a>
-						</nav>
+						{demo ? null : (
+							<nav class="status-page__support-links" aria-label="Enlaces de ayuda">
+								<a href={buildMemoriesRecoveryPath(space.publicSlug)}>
+									{copy.recoveryCtaLabel}
+								</a>
+								<a href={MEMORIES_ORGANIZER_LOGIN_PATH}>{copy.organizerCtaLabel}</a>
+							</nav>
+						)}
 					</>
 				) : null}
 			</section>

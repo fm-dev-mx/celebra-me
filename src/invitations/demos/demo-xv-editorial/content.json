@@ -289,7 +289,8 @@
                 "description": "La pista queda abierta hasta el cierre."
             }
         ],
-        "variant": "editorial-program"
+        "variant": "editorial-program",
+        "timeFormat": "12h-es"
     },
     "countdown": {
         "variant": "written-days",

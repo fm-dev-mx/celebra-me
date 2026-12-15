@@ -10,8 +10,8 @@
             "preset": "jewelry-box",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "sha256": "6deb5e14cebb5962529a4a980065782e4a1f96e64f8d3dd10a120fa6e646247d",
-            "contentHash": "a96038dfafa9b548a3a4ce0ea9dec83ac61ba6d664aed892867438ec852d8c72",
+            "sha256": "b61baa4d2e5819394670418b98e96486ff4096bc0d03329a76af08f5ac7db58f",
+            "contentHash": "0b7c99b2c61c95af130c6ac81377e2cd20fc4b2038d818a4f057e531d340a046",
             "assetHash": "6dd924cef3c98edf55050de3f4274d64714dab940ac25989e49e75e380217ad5",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "sha256": "ed797f75da385d9a10853bd807ee9608f5a16f415c475c2ef4e33c6aff98c2d6",
-            "contentHash": "a96038dfafa9b548a3a4ce0ea9dec83ac61ba6d664aed892867438ec852d8c72",
+            "contentHash": "0b7c99b2c61c95af130c6ac81377e2cd20fc4b2038d818a4f057e531d340a046",
             "assetHash": "6dd924cef3c98edf55050de3f4274d64714dab940ac25989e49e75e380217ad5",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "jewelry-box",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "sha256": "6deb5e14cebb5962529a4a980065782e4a1f96e64f8d3dd10a120fa6e646247d",
-            "contentHash": "a96038dfafa9b548a3a4ce0ea9dec83ac61ba6d664aed892867438ec852d8c72",
+            "sha256": "b61baa4d2e5819394670418b98e96486ff4096bc0d03329a76af08f5ac7db58f",
+            "contentHash": "0b7c99b2c61c95af130c6ac81377e2cd20fc4b2038d818a4f057e531d340a046",
             "assetHash": "6dd924cef3c98edf55050de3f4274d64714dab940ac25989e49e75e380217ad5",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "sha256": "ed797f75da385d9a10853bd807ee9608f5a16f415c475c2ef4e33c6aff98c2d6",
-            "contentHash": "a96038dfafa9b548a3a4ce0ea9dec83ac61ba6d664aed892867438ec852d8c72",
+            "contentHash": "0b7c99b2c61c95af130c6ac81377e2cd20fc4b2038d818a4f057e531d340a046",
             "assetHash": "6dd924cef3c98edf55050de3f4274d64714dab940ac25989e49e75e380217ad5",
             "comparisonResult": "CANDIDATE"
         }

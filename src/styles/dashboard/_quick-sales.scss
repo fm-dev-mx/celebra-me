@@ -357,3 +357,37 @@
 		font-size: 0.875em;
 	}
 }
+
+.past-sales {
+	display: grid;
+	gap: var(--spacing-md);
+	min-width: 0;
+
+	&__table-wrap {
+		max-width: 100%;
+		overflow-x: auto;
+	}
+
+	&__table {
+		width: 100%;
+		border-collapse: collapse;
+
+		th,
+		td {
+			padding: var(--spacing-xs) var(--spacing-sm);
+			border-bottom: 1px solid var(--color-border-subtle);
+			text-align: left;
+			vertical-align: top;
+		}
+
+		tr[data-action='error'] td {
+			color: var(--color-state-danger-text);
+		}
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+	}
+}

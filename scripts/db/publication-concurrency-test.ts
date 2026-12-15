@@ -1,15 +1,8 @@
 /** Proves two concurrent same-key RPC requests create one publication receipt. */
 import { randomUUID } from 'node:crypto';
 import { DISPOSABLE_DB_URL } from './db-target-config.ts';
-import { runPsql as psql, runPsqlAsync } from './db-workflow-lib.ts';
-
-const PSQL_OPTIONS = { asCommand: true, throwOnError: false } as const;
-
-function runPsql(sql: string): string {
-	const result = psql(sql, DISPOSABLE_DB_URL, PSQL_OPTIONS);
-	if (result.status !== 0) throw new Error(result.stderr || result.stdout);
-	return result.stdout.trim();
-}
+import { runPsqlAsync } from './db-workflow-lib.ts';
+import { PSQL_OPTIONS, runPsql } from './disposable-psql.ts';
 
 async function runConcurrentPsql(sql: string): Promise<string> {
 	const result = await runPsqlAsync(sql, DISPOSABLE_DB_URL, PSQL_OPTIONS);

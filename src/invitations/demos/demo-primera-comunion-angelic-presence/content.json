@@ -3,13 +3,20 @@
     "isDemo": true,
     "templateId": "primera-comunion-eucharistic-grace",
     "title": "Primera Comunión de Camila Aurora",
-    "description": "Con profunda alegría, le invitamos a acompañar a Camila Aurora en el sacramento de su Primera Comunión, el sábado 12 de septiembre de 2028 en Ciudad de México.",
+    "description": "Con profunda alegría, le invitamos a acompañar a Camila Aurora en el sacramento de su Primera Comunión, el sábado 9 de septiembre de 2028 en Ciudad de México.",
     "visualProfileId": "demo-primera-comunion-angelic-presence",
     "_assetSlug": "demo-primera-comunion-angelic-presence",
     "theme": {
         "preset": "eucharistic-grace",
         "fontFamily": "serif",
         "motion": "editorial"
+    },
+    "music": {
+        "url": "https://media.celebra-me.com/shared/music/celestial-99c9aeb6ad9d763dbf6ac1a0646640bdcad3483fcd08e1518e91454a8e599a97.mp3",
+        "autoPlay": true,
+        "title": "Música de fondo",
+        "control": "equalizer",
+        "fadeInSeconds": 2
     },
     "sectionOrder": [
         "quote",
@@ -38,15 +45,15 @@
         }
     },
     "eventTiming": {
-        "localDateTime": "2028-09-12T11:00",
+        "localDateTime": "2028-09-09T11:00",
         "timeZone": "America/Mexico_City",
-        "startsAtUtc": "2028-09-12T17:00:00.000Z"
+        "startsAtUtc": "2028-09-09T17:00:00.000Z"
     },
     "hero": {
         "presentation": { "venueIndex": 1 },
         "name": "Camila Aurora",
         "label": "Primera Comunión",
-        "date": "2028-09-12T11:00:00.000Z",
+        "date": "2028-09-09T11:00:00.000Z",
         "backgroundImage": "hero",
         "variant": "standard"
     },
@@ -73,7 +80,7 @@
                 "venueName": "Parroquia Nuestra Señora de la Luz",
                 "address": "Av. de la Paz 120, Centro",
                 "city": "Ciudad de México",
-                "date": "12 de septiembre de 2028",
+                "date": "9 de septiembre de 2028",
                 "time": "11:00 AM",
                 "image": "ceremony",
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Parroquia+Nuestra+Senora+de+la+Luz+Ciudad+de+Mexico",
@@ -85,7 +92,7 @@
                 "venueName": "Jardín Santa Clara",
                 "address": "Paseo de los Olivos 45, Colonia del Valle",
                 "city": "Ciudad de México",
-                "date": "12 de septiembre de 2028",
+                "date": "9 de septiembre de 2028",
                 "time": "1:00 PM",
                 "image": "reception",
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardin+Santa+Clara+Ciudad+de+Mexico",
@@ -172,7 +179,8 @@
                 "description": "Comida y festejo en Jardín Santa Clara"
             }
         ],
-        "variant": "standard"
+        "variant": "standard",
+        "timeFormat": "12h-es"
     },
     "countdown": {
         "variant": "standard",

@@ -84,7 +84,7 @@ describe('cloudflare-worker-local-check', () => {
 		}
 	});
 
-	it('expects the report-only CSP that allows the Local Supabase origin', async () => {
+	it('expects the CSP that allows the Local Supabase origin', async () => {
 		const localSupabaseOrigin = 'http://127.0.0.1:54321';
 		const { fetchImpl } = fakeWorker({ localSupabaseOrigin });
 
@@ -98,9 +98,9 @@ describe('cloudflare-worker-local-check', () => {
 		).resolves.toEqual([]);
 		const failures = await runLocalWorkerChecks({ origin: ORIGIN, fetchImpl });
 		expect(failures).toContain(
-			`/login: header Content-Security-Policy-Report-Only is ${
+			`/login: header Content-Security-Policy is ${
 				resolveSecurityHeaders('/login', { localSupabaseOrigin }).find(
-					([name]) => name === 'Content-Security-Policy-Report-Only',
+					([name]) => name === 'Content-Security-Policy',
 				)?.[1]
 			}`,
 		);

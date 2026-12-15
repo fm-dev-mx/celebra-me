@@ -37,12 +37,14 @@ export async function initializeVisualCapture(
 export async function captureStablePage(page: Page, fullPage = false): Promise<Buffer> {
 	// A 1440px-wide complete page can take 4-5 seconds per PNG before comparison.
 	const timeout = fullPage ? 20_000 : 5_000;
-	const deadline = Date.now() + timeout;
 	const started = Date.now();
 	const captureTimes: number[] = [];
 	let penultimate: Buffer | undefined;
 	let previous = await page.screenshot({ fullPage, animations: 'disabled' });
 	captureTimes.push(Date.now() - started);
+	// The budget covers comparisons: on a busy runner the first PNG alone can outlast it, and the
+	// page would fail as unstable without ever being compared.
+	const deadline = Date.now() + timeout;
 	while (Date.now() < deadline) {
 		// Two captures back to back would match even while the page still paints.
 		await page.waitForTimeout(100);

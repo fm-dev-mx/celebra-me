@@ -578,6 +578,7 @@ const PGTAP_FILES = [
 	'invitation_engagement_historical_estimates.test.sql',
 	'invitation_access_controls.test.sql',
 	'platform_usage_snapshots.test.sql',
+	'tracking_envelope_opened.test.sql',
 	'platform_database_size.test.sql',
 	'guest_invitation_guest_code.test.sql',
 	'guest_door_check_in.test.sql',

@@ -36,13 +36,17 @@ on:
 jobs:
     # A promotion pull request (head develop or a candidate/* branch fixed on a develop SHA) whose
     # merge candidate holds the tree already validated on develop reuses that run instead of
-    # repeating every application tier.
+    # repeating every application tier. A release bump (only the package version, the changelog and
+    # the release hash baseline), as a pull request into develop, reuses the develop run of the
+    # commit it applies to. The push of its merge runs every tier: the release checks and the
+    # promotion pull request need those jobs on that exact SHA.
     evidence-reuse:
         name: Evidence reuse
         if: >-
-            github.event_name == 'pull_request' &&
-            (github.head_ref == 'develop' || startsWith(github.head_ref, 'candidate/')) &&
-            github.event.pull_request.head.repo.full_name == github.repository
+            (github.event_name == 'pull_request' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            (github.head_ref == 'develop' || startsWith(github.head_ref, 'candidate/') ||
+            github.base_ref == 'develop'))
         runs-on: ubuntu-24.04
         timeout-minutes: 5
         outputs:
@@ -52,6 +56,8 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v7
               with:
+                  # The bump assessment diffs the validated commit against its first parent.
+                  fetch-depth: 2
                   lfs: false
 
             - name: Setup Node.js
@@ -70,9 +76,12 @@ jobs:
 
     # A develop push or pull request into develop whose browser inputs equal the head of an earlier
     # develop push with a passing browser tier inherits that evidence instead of repeating the tier.
+    # A main push whose tree equals the tree of the release candidate head (its second parent) that
+    # a develop run validated also skips the browser tier; the other application tiers still run, so
+    # `Application / static` and `Application Suite` stay real checks on the exact main SHA.
     browser-scope:
         name: Browser scope
-        # Only a develop push or a pull request into develop can inherit evidence; promotion pull
+        # Only a push or a pull request into develop can inherit evidence; promotion pull
         # requests into main use evidence reuse instead, and dispatches always run the tier.
         if: >-
             github.event_name == 'push' ||
@@ -504,6 +513,8 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: Memories guest browser checks
               run: pnpm test:e2e:memories --max-failures=5 --workers=2
+            - name: Analytics browser checks
+              run: pnpm test:e2e:ga4
 
             - name: Preserve memories failure evidence
               if: failure()

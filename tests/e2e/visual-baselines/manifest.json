@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-12T02:06:22.158Z",
+    "generatedAt": "2026-12-13T23:32:32.489Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -11,8 +11,8 @@
         "locale": "en-US",
         "timezone": "UTC",
         "deviceScaleFactor": 1,
-        "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-        "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
+        "lockfileSha256": "bcc635ab742f0270fe879164abdb9268b458f7fc80cd235434a89200b87c4dc3",
+        "cssSha256": "6fc877fb58b5566278753250916974bb2aa56bded1a7fbb1d8fc3d91e78d52b4",
         "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -2995,7 +2995,7 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/invitation-boda-olivia-y-antonio-mobile.png",
-            "sha256": "6b3245ca079a64b6e771c8d3e17845e97beddcca72c7e68de882128bc479c789",
+            "sha256": "c58507539eb2bd48374797a94d999d8fa9b65ad7aee37734072c018c7b28951f",
             "contentHash": "63e7fa51c88885a99ed8402cb4c5c5f73b738b19a3d0451c0660ca56e4d22416",
             "assetHash": "b271c86ca35427c94c5d6e39b89c741537167bb1ce0d2f548399f91db3de339a",
             "comparisonResult": "ACCEPTED"
@@ -3229,9 +3229,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
+    "referenceSha": "a59cd8fa94442c4a37b98f7669b33c29ca8fc16c",
     "variantManifest": {
-        "generatedAt": "2026-12-12T02:06:22.158Z",
+        "generatedAt": "2026-12-13T23:32:32.489Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3243,8 +3243,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-            "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
+            "lockfileSha256": "bcc635ab742f0270fe879164abdb9268b458f7fc80cd235434a89200b87c4dc3",
+            "cssSha256": "6fc877fb58b5566278753250916974bb2aa56bded1a7fbb1d8fc3d91e78d52b4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5861,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2"
+        "referenceSha": "a59cd8fa94442c4a37b98f7669b33c29ca8fc16c"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-12T02:06:22.165Z",
+        "generatedAt": "2026-12-13T23:32:32.495Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5876,8 +5876,8 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "ea90f0adf87931fe760d8a39d1b857482fd74084bf4838163cb052c6d7350192",
-            "cssSha256": "1face0990e3e13fe0ea90c9663641921334a1e857f84d3a92c74ce6d140528d4",
+            "lockfileSha256": "bcc635ab742f0270fe879164abdb9268b458f7fc80cd235434a89200b87c4dc3",
+            "cssSha256": "6fc877fb58b5566278753250916974bb2aa56bded1a7fbb1d8fc3d91e78d52b4",
             "assetSha256": "98ecbbf6ac06d2ca2d891f989c76be65a57ed4d02000dc016fd0726d539a3564",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6255,7 +6255,7 @@
                 "preset": "jewelry-box-wedding",
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-olivia-y-antonio-mobile.png",
-                "sha256": "6b3245ca079a64b6e771c8d3e17845e97beddcca72c7e68de882128bc479c789",
+                "sha256": "c58507539eb2bd48374797a94d999d8fa9b65ad7aee37734072c018c7b28951f",
                 "contentHash": "63e7fa51c88885a99ed8402cb4c5c5f73b738b19a3d0451c0660ca56e4d22416",
                 "assetHash": "b271c86ca35427c94c5d6e39b89c741537167bb1ce0d2f548399f91db3de339a",
                 "comparisonResult": "CANDIDATE"
@@ -6489,9 +6489,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "8779a429cae76159fe2399b2b6a7d4e2093568e2"
+        "referenceSha": "a59cd8fa94442c4a37b98f7669b33c29ca8fc16c"
     },
-    "candidateManifestSha256": "6e13a53ff5da3834fe0c4b8dd4ca91d953074b38b39497b33f748e3839f81d68",
-    "acceptedFromCommit": "8779a429cae76159fe2399b2b6a7d4e2093568e2",
-    "acceptedAt": "2026-12-12T02:06:47.429Z"
+    "candidateManifestSha256": "04d421eb04d9a7f1b25af12c871056c752bef5219e021ab79958fdf8535513f3",
+    "acceptedFromCommit": "a59cd8fa94442c4a37b98f7669b33c29ca8fc16c",
+    "acceptedAt": "2026-12-13T23:33:04.397Z"
 }

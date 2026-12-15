@@ -1,5 +1,8 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { CANONICAL_MEMORIES_SLUG } from '../../scripts/playwright/canonical-memories-fixture';
+import {
+	CANONICAL_MEMORIES_SLUG,
+	CANONICAL_MEMORIES_UPLOAD_URL,
+} from '../../scripts/playwright/canonical-memories-fixture';
 import { buildMemoriesChallenges } from '../../src/lib/memories/challenges';
 import { memoriesChallengeStorageKey } from '../../src/lib/memories/client/challenge-store';
 import {
@@ -28,7 +31,7 @@ const SLUG =
 	process.env.MEMORIES_E2E_SLUG ??
 	(process.env.PLAYWRIGHT_USE_CANONICAL_FIXTURES === 'true' ? CANONICAL_MEMORIES_SLUG : '');
 
-const UPLOAD_URL = 'https://upload.e2e.invalid/upload';
+const UPLOAD_URL = CANONICAL_MEMORIES_UPLOAD_URL;
 const PNG_1X1 = Buffer.from(
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
 	'base64',

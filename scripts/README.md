@@ -42,6 +42,12 @@ here (`--targets production --dry-run` → `invitation-promote.ts` preflight); t
 `pnpm prod:apply` (`scripts/db/production-apply-cli.ts`), which drives the same preflight plus the
 managed import engine. Any blocked selected target aborts the complete mutation phase.
 
+## Commercial Commands
+
+| Command           | Audience      | Canonical Script                          | Purpose                                                                     |
+| ----------------- | ------------- | ----------------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm sales:past` | Human / agent | `scripts/commercial/import-past-sales.ts` | Sheet of invitations without a sale and batch load (Local/Preview; dry run) |
+
 ## Validation Commands
 
 Markdown table limits and the `validate:markdown-tables` / `format:markdown-tables` commands are

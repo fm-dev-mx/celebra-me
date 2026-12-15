@@ -25,4 +25,17 @@
 	--hero-details-color: var(--color-text-primary);
 	--hero-scroll-align: center;
 	--interlude-framed-mat-bg: rgb(235 228 216);
+
+	// Album card: cream text on the soft navy leaf, navy text on the champagne action.
+	--memories-card-bg: rgb(29 42 61);
+	--memories-card-ink: rgb(247 242 234);
+	--memories-card-muted: rgb(247 242 234 / 88%);
+	--memories-card-rule: rgb(218 198 164 / 45%);
+	--memories-action-bg: rgb(218 198 164);
+	--memories-action-ink: rgb(15 24 39);
+	--music-player-button-bg: rgb(15 24 39 / 92%);
+	--music-player-button-color: var(--color-action-accent);
+	--music-player-button-border: 1px solid rgb(var(--color-action-accent-rgb) / 45%);
+	--music-player-ring-color: rgb(var(--color-action-accent-rgb) / 35%);
+	--music-player-prompt-accent: var(--color-action-accent);
 }

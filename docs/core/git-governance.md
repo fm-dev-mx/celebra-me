@@ -627,7 +627,8 @@ Hooks never query database status; use `pnpm dbs` manually.
 
 ## Production Promotion
 
-Agents use [`.agent/skills/branch-lane/SKILL.md`](../../.agent/skills/branch-lane/SKILL.md);
+Agents use
+[`.agent/skills/celebra-produccion-git/modos/branch-lane.md`](../../.agent/skills/celebra-produccion-git/modos/branch-lane.md);
 database-sensitive ranges route through
 [`.agent/skills/database-parity/SKILL.md`](../../.agent/skills/database-parity/SKILL.md). Run every
 step from Integration:

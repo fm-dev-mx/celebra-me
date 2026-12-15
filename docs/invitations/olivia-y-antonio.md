@@ -2,7 +2,7 @@
 
 > Schema owner: `docs/core/invitation-creation-contract.md`  
 > Executable evaluation: `src/lib/invitation-preparation/` (**prepReadiness SSOT**)  
-> Skill: `.agent/skills/invitation-preparation/SKILL.md`  
+> Skill: `.agent/skills/invitaciones/modos/invitation-preparation.md`  
 > Scope: publication authorized by the owner on 2026-10-20 (tracking board decision d076).
 
 ## Identity

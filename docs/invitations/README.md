@@ -14,13 +14,13 @@ must stay Local-renderable are listed in the [Local Render Corpus](../core/local
 
 ## Authority
 
-| Concern                                        | Owner                                               |
-| ---------------------------------------------- | --------------------------------------------------- |
-| Preparation schema, hygiene, creative gate     | `docs/core/invitation-creation-contract.md`         |
-| Markdown template                              | `.agent/templates/invitation/preparation-state.md`  |
-| Preparation procedure                          | `.agent/skills/invitation-preparation/SKILL.md`     |
-| Executable evaluation (**prepReadiness SSOT**) | `src/lib/invitation-preparation/`                   |
-| Cross-cutting architecture / runbooks          | `docs/core/`, `docs/domains/` — **not** these files |
+| Concern                                        | Owner                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| Preparation schema, hygiene, creative gate     | `docs/core/invitation-creation-contract.md`                  |
+| Markdown template                              | `.agent/templates/invitation/preparation-state.md`           |
+| Preparation procedure                          | `.agent/skills/invitaciones/modos/invitation-preparation.md` |
+| Executable evaluation (**prepReadiness SSOT**) | `src/lib/invitation-preparation/`                            |
+| Cross-cutting architecture / runbooks          | `docs/core/`, `docs/domains/` — **not** these files          |
 
 A client file may guide its own invitation but must not redefine system contracts. A documented
 prepReadiness must match `evaluatePreparationReadiness`.

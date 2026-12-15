@@ -15,6 +15,8 @@ function listMarkdownFilesRecursively(dir) {
 }
 
 const markdownLinkPattern = /!?\[[^\]]*\]\(([^)]+)\)/gu;
+// Fenced blocks are literal text, so link syntax inside them is not a link.
+const fencedBlockPattern = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t\r]*$/gmu;
 
 function normalizeTarget(rawTarget) {
 	const withoutTitle = rawTarget.trim().replace(/^<|>$/gu, '').split(/\s+"/u)[0];
@@ -33,7 +35,7 @@ function normalizeTarget(rawTarget) {
 
 function listRelativeLinks(file) {
 	const absoluteFile = path.join(process.cwd(), file);
-	const contents = readFileSync(absoluteFile, 'utf8');
+	const contents = readFileSync(absoluteFile, 'utf8').replace(fencedBlockPattern, '');
 	const links = [];
 
 	for (const match of contents.matchAll(markdownLinkPattern)) {

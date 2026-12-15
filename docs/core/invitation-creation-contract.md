@@ -18,9 +18,9 @@ readiness (`invitation-readiness.ts` / **envReadiness**). Those live in:
 Related authorities:
 
 - Preparation workflow —
-  [`.agent/skills/invitation-preparation/SKILL.md`](../../.agent/skills/invitation-preparation/SKILL.md)
+  [`.agent/skills/invitaciones/modos/invitation-preparation.md`](../../.agent/skills/invitaciones/modos/invitation-preparation.md)
 - Analysis skill —
-  [`.agent/skills/client-invitation-audit/SKILL.md`](../../.agent/skills/client-invitation-audit/SKILL.md)
+  [`.agent/skills/invitaciones/modos/client-invitation-audit.md`](../../.agent/skills/invitaciones/modos/client-invitation-audit.md)
 - Executable preparation SSOT —
   [`src/lib/invitation-preparation/`](../../src/lib/invitation-preparation/)
 - Markdown template —
@@ -49,7 +49,10 @@ Conceptual lifecycle: **Preparation → Implementation → Managed lifecycle / p
 
 ### Tooling per step
 
-Skills guide the work; scripts check it; human gates stay with a person.
+Skills guide the work; scripts check it; human gates stay with a person. In the table and the
+sections below, `publish-*` names are modes of the `celebra-produccion-git` skill, and
+`client-invitation-audit`, `design-reference-to-build` and `invitation-*` names are modes of the
+`invitaciones` skill.
 
 | Step               | Skill                                                                  | Script (`pnpm …`)                                                                            | Gate                                                   |
 | ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -329,7 +332,7 @@ assets, repository conventions, compatible demos, and deterministic project know
 
 Then emit one consolidated owner decision pack (`buildOwnerDecisionPack`) whenever feasible.
 
-Conversational phase script (checkpoints and hard-stops): [`.agent/skills/client-invitation-audit/references/conversational-phase-script.md`](../../.agent/skills/client-invitation-audit/references/conversational-phase-script.md).
+Conversational phase script (checkpoints and hard-stops): [`.agent/skills/invitaciones/references/conversational-phase-script.md`](../../.agent/skills/invitaciones/references/conversational-phase-script.md).
 ---
 
 ## 2. Aesthetic brief
@@ -649,6 +652,26 @@ hand-written copies:
   `position: absolute; clip-path: inset(50%)` block for text that stays available to assistive
   technology.
 
+### Responsive rules for new code
+
+New invitations, demos, sections and dashboard screens follow these rules. Published invitations
+keep their current CSS; stylelint lists their files as legacy exceptions in `.stylelintrc.json`.
+
+- **Screen heights.** `min-height: 100svh`, never `100vh`. On a phone `vh` is measured with the
+  browser bars hidden, so the bottom of a `100vh` box sits under them. Stylelint refuses `vh` in
+  `height`, `min-height`, `max-height` and `block-size`.
+- **Breakpoints.** `@include mixins.respond-to(md)` / `respond-below(md)` (480, 640, 768, 992, 1200
+  px). Stylelint refuses any other `width` value in `@media`. It still accepts the same breakpoints
+  written by hand (in rem: 30, 40, 48, 62, 75; or the value just below, such as `767px` or
+  `767.98px`) and the raw dashboard values listed in `.agent/rules/dashboard-styling.md`.
+- **Component width.** A section that can sit in a narrow column (a desktop side pane, a dashboard
+  preview) sets `container-type: inline-size` on its box and uses `@container` instead of `@media`,
+  so it reacts to its own width rather than the screen's.
+- **Hover.** Decorative `:hover` effects go inside `@media (hover: hover)`; on a touch screen a
+  `:hover` style stays stuck after a tap. Focus and active states stay outside it.
+- **Check.** Before asking for a real-phone review, run `pnpm screenshot:device-check <url>` and
+  attach its `hoja.png`.
+
 ---
 
 ## 5. Pre-push
@@ -676,7 +699,7 @@ pnpm invitation:hash-baseline -- --strict
   touches shared files or changes the matrix, produce the pinned full candidate and have it accepted
   before pushing ([CSS visual parity](../domains/theme/css-visual-parity.md)); a branch that reaches
   CI without its accepted captures stays red. The owner feedback loop is the
-  `invitation-visual-iteration` skill.
+  `invitaciones invitation-visual-iteration` mode.
 
 ---
 

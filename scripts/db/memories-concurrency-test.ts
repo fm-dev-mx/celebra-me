@@ -6,21 +6,14 @@ import {
 } from '../../src/lib/memories/contract/limits.ts';
 import { buildMemoriesObjectKey } from '../../src/lib/memories/contract/object-key.ts';
 import { DISPOSABLE_DB_URL } from './db-target-config.ts';
-import { runPsql as psql, runPsqlAsync } from './db-workflow-lib.ts';
+import { runPsqlAsync } from './db-workflow-lib.ts';
+import { PSQL_OPTIONS, runPsql } from './disposable-psql.ts';
 
 /** Seed event from supabase/test/seed-test-data.sql. */
 const SEED_EVENT_ID = 'e0000000-0000-0000-0000-000000000002';
 const LIMITS = MEMORIES_LIMIT_PROFILES.standard;
 
 type PsqlResult = { status: number; stdout: string; stderr: string; elapsedMs: number };
-
-const PSQL_OPTIONS = { asCommand: true, throwOnError: false } as const;
-
-function runPsql(sql: string): string {
-	const result = psql(sql, DISPOSABLE_DB_URL, PSQL_OPTIONS);
-	if (result.status !== 0) throw new Error(result.stderr || result.stdout);
-	return result.stdout.trim();
-}
 
 async function runConcurrentPsql(sql: string): Promise<PsqlResult> {
 	const startedAt = performance.now();
