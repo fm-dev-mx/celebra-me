@@ -165,6 +165,71 @@ it('neither stores nor forwards an envelope opening without consent', () => {
 	expect(fetchMock).not.toHaveBeenCalled();
 	expect(jest.mocked(forwardToGA4)).not.toHaveBeenCalled();
 });
+it('carries the ad UTMs of the landing to the demo view and the WhatsApp click of one session', () => {
+	document.body.dataset.trackingRouteClass = 'commercial';
+	window.history.replaceState(
+		{},
+		'',
+		'/?utm_source=facebook&utm_medium=paid&utm_campaign=xv_julio&utm_content=video_a&utm_term=xv',
+	);
+	initCommercialTracking();
+
+	document.body.replaceWith(document.createElement('body'));
+	document.body.dataset.trackingRouteClass = 'demo';
+	document.body.innerHTML =
+		'<a href="https://wa.me/123" data-track-event="whatsapp_contact_clicked">Cotizar</a>';
+	window.history.replaceState({}, '', '/xv/demo-xv-celestial-blue');
+	initCommercialTracking();
+	const link = document.querySelector('a')!;
+	link.addEventListener('click', (e) => e.preventDefault());
+	link.click();
+
+	const journey = payloads().filter((p) =>
+		['page_viewed', 'demo_viewed', 'whatsapp_contact_clicked'].includes(p.eventName),
+	);
+	expect(new Set(journey.map((p) => p.eventName)).size).toBe(3);
+	expect(new Set(journey.map((p) => p.sessionId)).size).toBe(1);
+	for (const payload of journey) {
+		expect(payload).toMatchObject({
+			source: 'facebook',
+			medium: 'paid',
+			campaign: 'xv_julio',
+			utmContent: 'video_a',
+			utmTerm: 'xv',
+		});
+	}
+});
+it('keeps the session UTMs when a later link has none or only unexpanded macros', () => {
+	const visit = (search: string) => {
+		document.body.replaceWith(document.createElement('body'));
+		document.body.dataset.trackingRouteClass = 'commercial';
+		window.history.replaceState({}, '', `/${search}`);
+		initCommercialTracking();
+		return payloads()
+			.filter((p) => p.eventName === 'page_viewed')
+			.at(-1);
+	};
+	const ad = { source: 'facebook', campaign: 'xv julio & más', utmContent: 'vídeo_ñ' };
+	const tagged = new URLSearchParams({
+		utm_source: ad.source,
+		utm_campaign: ad.campaign,
+		utm_content: ad.utmContent,
+	});
+
+	expect(visit(`?${tagged}`)).toMatchObject(ad);
+	expect(visit('')).toMatchObject(ad);
+	expect(visit('?utm_campaign=%7B%7Bcampaign.name%7D%7D&utm_content={{ad.id}}')).toMatchObject(
+		ad,
+	);
+});
+it('never reports an unexpanded macro as an ad', () => {
+	window.history.replaceState({}, '', '/brisa?utm_source=facebook&utm_content={{ad.id}}');
+	initCommercialTracking();
+
+	const view = payloads().find((p) => p.eventName === 'demo_viewed');
+	expect(view.source).toBe('facebook');
+	expect(view.utmContent).toBeUndefined();
+});
 it('names every demo-opening card by the demo it opens', () => {
 	const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 	const showroom = read('src/components/home/LandingShowroom.astro');

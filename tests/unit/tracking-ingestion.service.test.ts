@@ -809,6 +809,64 @@ describe('Attribution referrer from payload, not request Referer header [T3, T4b
 			}),
 		);
 	});
+	it('shortens attribution text that an ad macro made too long instead of losing the event', async () => {
+		const result = await ingestTrackingEvent({
+			request: makeRequestWithReferer(''),
+			deployEnvironment: 'production',
+			payload: {
+				sessionId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+				visitorId: 'visitor_utm_long',
+				eventName: 'page_viewed',
+				routePath: '/',
+				routeClass: 'commercial',
+				source: 's'.repeat(121),
+				medium: ' paid ',
+				// The emoji straddles the limit: it is kept whole, never as half a surrogate pair.
+				campaign: `${'c'.repeat(179)}🎉tail`,
+				utmContent: 'x'.repeat(400),
+				utmTerm: 't'.repeat(181),
+				referrer: `https://l.facebook.com/?u=${'r'.repeat(600)}`,
+				eventProperties: {},
+				consentSnapshot: { necessary: true, analytics: true, marketing: false },
+			},
+		});
+
+		expect(result.accepted).toBe(true);
+		const session = mockUpsertVisitorSession.mock.calls[0]?.[0];
+		expect(session).toMatchObject({
+			utmSource: 's'.repeat(120),
+			utmMedium: 'paid',
+			utmCampaign: `${'c'.repeat(179)}🎉`,
+			utmContent: 'x'.repeat(180),
+			utmTerm: 't'.repeat(180),
+		});
+		expect(session?.referrer).toHaveLength(500);
+	});
+	it('stores the event without the UTMs whose ad macro was never expanded', async () => {
+		const result = await ingestTrackingEvent({
+			request: makeRequestWithReferer(''),
+			deployEnvironment: 'production',
+			payload: {
+				sessionId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+				visitorId: 'visitor_utm_macro',
+				eventName: 'page_viewed',
+				routePath: '/',
+				routeClass: 'commercial',
+				source: 'facebook',
+				campaign: 'xv_{{campaign.name}}',
+				utmContent: '{{ad.id}}',
+				eventProperties: {},
+				consentSnapshot: { necessary: true, analytics: true, marketing: false },
+			},
+		});
+
+		expect(result.accepted).toBe(true);
+		const session = mockUpsertVisitorSession.mock.calls[0]?.[0];
+		expect(session?.utmSource).toBe('facebook');
+		expect(session?.utmCampaign).toBeFalsy();
+		expect(session?.utmContent).toBeFalsy();
+		expect(JSON.stringify(mockInsertTrackingEvent.mock.calls)).not.toContain('{{');
+	});
 	it('stores an envelope opening without queueing a Meta event', async () => {
 		const result = await ingestTrackingEvent({
 			request: makeRequestWithReferer(''),

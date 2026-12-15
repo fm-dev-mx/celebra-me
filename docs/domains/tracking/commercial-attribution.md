@@ -69,6 +69,14 @@ leads.session_id → visitor_sessions.id → visitor_sessions.visitor_id
 `leads` stores `session_id`, not `visitor_id` directly. `tracking_events` stores both `visitor_id`
 and `session_id`.
 
+**UTMs.** `client.ts` reads `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `utm_term`
+from the landing URL, keeps them in `sessionStorage` for the tab, and sends them with every event.
+`visitor_sessions` keeps the first-touch values, so `demo_viewed` and `whatsapp_contact_clicked`
+resolve to the ad through `session_id`. Long values are shortened (120 characters for source and
+medium, 180 for the rest), never rejected. A value with an unexpanded macro such as `{{ad.id}}` is
+dropped, so it never counts as an ad. Nothing is kept before consent: a visitor who leaves the
+landing URL before accepting cookies arrives without UTMs.
+
 ## Lead Sources
 
 ### WhatsApp clicks

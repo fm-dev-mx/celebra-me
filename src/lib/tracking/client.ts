@@ -11,6 +11,7 @@ import {
 	type MetaAttribution,
 } from '@/lib/tracking/meta-attribution';
 import { type PublicTrackingEventName } from '@/lib/tracking/event-names';
+import { resolvedUtm } from '@/lib/tracking/utm';
 import { normalizeReferralCode, readReferralCodeFromUrl } from '@/lib/commercial/referrals';
 import { readTtclidFromUrl, sanitizeTtclid } from '@/lib/tracking/tiktok-attribution';
 
@@ -111,11 +112,11 @@ function getConsentSnapshot(): ConsentSnapshot {
 function getUtmSnapshot(): Record<string, string> {
 	const params = new URLSearchParams(window.location.search);
 	const current = {
-		source: params.get('utm_source') ?? '',
-		medium: params.get('utm_medium') ?? '',
-		campaign: params.get('utm_campaign') ?? '',
-		content: params.get('utm_content') ?? '',
-		term: params.get('utm_term') ?? '',
+		source: resolvedUtm(params.get('utm_source')),
+		medium: resolvedUtm(params.get('utm_medium')),
+		campaign: resolvedUtm(params.get('utm_campaign')),
+		content: resolvedUtm(params.get('utm_content')),
+		term: resolvedUtm(params.get('utm_term')),
 	};
 
 	if (current.source || current.medium || current.campaign || current.content || current.term) {

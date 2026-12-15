@@ -81,8 +81,10 @@ Workers plan fails any SSR request above 10 ms of CPU, so Paid is mandatory for 
   `MEMORIES_RETRIEVE` (`src/lib/memories/server/worker-bindings.ts`), with a fallback to the origin
   only where no binding exists (local development).
 - **Analytics.** Cloudflare Web Analytics (cookieless, no consent prompt) through
-  `PUBLIC_CF_WEB_ANALYTICS_TOKEN`. GA4 stays behind the consent banner; first-party tracking
-  (`tracking_events`, engagement) is unaffected.
+  `PUBLIC_CF_WEB_ANALYTICS_TOKEN`. It loads only on the Production runtime and the public host, and
+  skips opted-out devices (`cm_ignore_tracking`), automated browsers and `?screenshot` runs. GA4
+  stays behind the consent banner; first-party tracking (`tracking_events`, engagement) is
+  unaffected.
 - **Contact.** The landing page offers a WhatsApp button only; there is no contact form, mailer or
   outbound email service.
 

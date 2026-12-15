@@ -105,8 +105,12 @@ const loadCommercialTracking = isProductionRuntime && routePolicy.internalAllowe
 // «Aparta su fecha» opens from the WhatsApp CTAs of the landing and the demos, in every runtime.
 const showLeadCapture = routePolicy.routeClass === 'commercial' || routePolicy.routeClass === 'demo';
 
-// Cookieless Cloudflare Web Analytics: no consent gate; off when the site token is blank.
-const webAnalyticsBeacon = resolveWebAnalyticsBeacon(getWebAnalyticsToken());
+// Cookieless Cloudflare Web Analytics: no consent gate; off outside Production, on our QA
+// invitation and without a token.
+const webAnalyticsBeacon = resolveWebAnalyticsBeacon(
+	getWebAnalyticsToken(),
+	isProductionRuntime && routePolicy.routeClass !== 'qa_invitation',
+);
 // The browser Lead/Contact carries the same value the server outbox row stores for that event, so
 // it is rendered wherever the Pixel can run, not only where first-party tracking loads.
 const estimatedLeadValue =
@@ -198,16 +202,24 @@ const estimatedLeadValue =
 
 		{showLeadCapture && <LeadCaptureDialog />}
 		<ConsentBanner />
-		{
-			webAnalyticsBeacon && (
-				<script
-					is:inline
-					type="module"
-					src={webAnalyticsBeacon.src}
-					data-cf-beacon={webAnalyticsBeacon.beaconConfig}
-				/>
-			)
-		}
+		{webAnalyticsBeacon && (
+			<>
+			<template
+				data-web-analytics-src={webAnalyticsBeacon.src}
+				data-web-analytics-config={webAnalyticsBeacon.beaconConfig}
+			/>
+			<script>
+				import { mountWebAnalyticsBeacon } from '@/lib/tracking/web-analytics';
+				mountWebAnalyticsBeacon({
+					hostname: window.location.hostname,
+					search: window.location.search,
+					cookie: document.cookie,
+					userAgent: navigator.userAgent,
+					webdriver: navigator.webdriver,
+				});
+			</script>
+			</>
+		)}
 		{loadCommercialTracking && (
 			<script>
 				import { initCommercialTracking } from '@/lib/tracking/client';
