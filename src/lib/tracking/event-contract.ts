@@ -114,6 +114,17 @@ const MetaAttributionSchema = z
 		metaAttributionOrUndefined(sanitizeMetaAttribution(value)),
 	);
 
+/**
+ * Attribution text from the landing URL. Ad platforms expand macros such as the campaign name into
+ * any length, so a long value is shortened by code point instead of rejecting the whole event.
+ */
+function attributionText(maxLength: number) {
+	return z
+		.string()
+		.transform((value) => Array.from(value.trim()).slice(0, maxLength).join(''))
+		.optional();
+}
+
 export const TrackingEventSchema = z.object({
 	eventId: z.uuid().optional(),
 	sessionId: z.uuid(),
@@ -122,16 +133,16 @@ export const TrackingEventSchema = z.object({
 	occurredAt: z.iso.datetime().optional(),
 	routePath: z.string().trim().min(1).max(300),
 	routeClass: z.enum(TRACKING_ROUTE_CLASSES),
-	source: z.string().trim().max(120).optional(),
-	medium: z.string().trim().max(120).optional(),
-	campaign: z.string().trim().max(180).optional(),
+	source: attributionText(120),
+	medium: attributionText(120),
+	campaign: attributionText(180),
 	// Original browser document.referrer — sent only on the first event of the session.
 	// Must NOT be populated from request.headers.get('referer'), which reflects the API
 	// call itself rather than the visitor's external acquisition source.
-	referrer: z.string().trim().max(500).optional(),
+	referrer: attributionText(500),
 	// Extended UTM parameters — already present in visitor_sessions schema.
-	utmContent: z.string().trim().max(180).optional(),
-	utmTerm: z.string().trim().max(180).optional(),
+	utmContent: attributionText(180),
+	utmTerm: attributionText(180),
 	metaAttribution: MetaAttributionSchema,
 	// TikTok click ID; the browser sends it only with marketing consent.
 	ttclid: z.unknown().optional().transform(sanitizeTtclid),

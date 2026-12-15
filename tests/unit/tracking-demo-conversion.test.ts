@@ -109,6 +109,40 @@ it('tracks the first envelope opening in the browser only, never posting it', ()
 	);
 	expect(payloads().filter((p) => p.eventName === 'envelope_opened')).toHaveLength(0);
 });
+it('carries the ad UTMs of the landing to the demo view and the WhatsApp click of one session', () => {
+	document.body.dataset.trackingRouteClass = 'commercial';
+	window.history.replaceState(
+		{},
+		'',
+		'/?utm_source=facebook&utm_medium=paid&utm_campaign=xv_julio&utm_content=video_a&utm_term=xv',
+	);
+	initCommercialTracking();
+
+	document.body.replaceWith(document.createElement('body'));
+	document.body.dataset.trackingRouteClass = 'demo';
+	document.body.innerHTML =
+		'<a href="https://wa.me/123" data-track-event="whatsapp_contact_clicked">Cotizar</a>';
+	window.history.replaceState({}, '', '/xv/demo-xv-celestial-blue');
+	initCommercialTracking();
+	const link = document.querySelector('a')!;
+	link.addEventListener('click', (e) => e.preventDefault());
+	link.click();
+
+	const journey = payloads().filter((p) =>
+		['page_viewed', 'demo_viewed', 'whatsapp_contact_clicked'].includes(p.eventName),
+	);
+	expect(new Set(journey.map((p) => p.eventName)).size).toBe(3);
+	expect(new Set(journey.map((p) => p.sessionId)).size).toBe(1);
+	for (const payload of journey) {
+		expect(payload).toMatchObject({
+			source: 'facebook',
+			medium: 'paid',
+			campaign: 'xv_julio',
+			utmContent: 'video_a',
+			utmTerm: 'xv',
+		});
+	}
+});
 it('names every demo-opening card by the demo it opens', () => {
 	const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 	const showroom = read('src/components/home/LandingShowroom.astro');
