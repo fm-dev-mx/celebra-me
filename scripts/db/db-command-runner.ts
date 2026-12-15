@@ -242,11 +242,3 @@ export function runCommandSequencesInParallel(sequences: CommandJob[][]): Comman
 		rmSync(resultDir, { recursive: true, force: true });
 	}
 }
-
-export function tryRunCommand(
-	command: string,
-	args: string[],
-	options: RunOptions = {},
-): CommandResult {
-	return runCommand(command, args, { ...options, throwOnError: false });
-}

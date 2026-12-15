@@ -8,6 +8,7 @@
  * (`to_jsonb`) match the source; an unknown column falls back to nullable `text`,
  * which accepts any COPY text value unchanged.
  */
+import { quoteIdentifier } from './db-workflow-core.ts';
 
 /** Types from supabase/storage tenant migrations 0062 (versioning) and 0068 (lifecycle). */
 const KNOWN_STORAGE_COLUMN_TYPES: Record<string, string> = {
@@ -60,10 +61,6 @@ export function findMissingStorageColumns(
 		}
 	}
 	return missing;
-}
-
-function quoteIdentifier(identifier: string): string {
-	return `"${identifier.replaceAll('"', '""')}"`;
 }
 
 /** DDL that adds each missing column as a nullable column of its Storage type. */
