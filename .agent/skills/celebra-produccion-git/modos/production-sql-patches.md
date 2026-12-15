@@ -18,7 +18,7 @@ preconditions:
   - Explicit user authorization before any production-oriented write guidance that implies execution
 related_skills:
   - supabase
-  - client-invitation-audit
+  - invitaciones
 related_docs:
   - docs/database-workflow.md
 ---

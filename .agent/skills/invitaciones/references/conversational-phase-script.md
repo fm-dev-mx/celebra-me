@@ -1,8 +1,8 @@
 # Conversational Phase Script — Invitation Preparation
 
 Provider-neutral script for interactive preparation. Orchestration owner:
-[`.agent/skills/invitation-preparation/SKILL.md`](../../invitation-preparation/SKILL.md). Semantics
-SSOT:
+[`.agent/skills/invitaciones/modos/invitation-preparation.md`](../modos/invitation-preparation.md).
+Semantics SSOT:
 [`docs/core/invitation-creation-contract.md`](../../../../docs/core/invitation-creation-contract.md).
 Executable evaluation: `src/lib/invitation-preparation/` (cite helpers; do not invent readiness).
 

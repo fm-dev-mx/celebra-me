@@ -9,7 +9,7 @@ brand: celebra-me
 
 Complete this brief before reference-driven visual implementation. Keep it conversation-scoped or in
 the active task handoff by default. A real client invitation still requires
-`client-invitation-audit` and its two-lane spec; this brief does not replace either.
+`invitaciones client-invitation-audit` and its two-lane spec; this brief does not replace either.
 
 | Field             | Value                      |
 | ----------------- | -------------------------- |

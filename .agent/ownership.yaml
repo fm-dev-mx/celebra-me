@@ -101,7 +101,7 @@ ownership:
           - 'Publication readiness'
 
     - aspect: 'Invitation preparation procedure'
-      owner: '.agent/skills/invitation-preparation/SKILL.md'
+      owner: '.agent/skills/invitaciones/modos/invitation-preparation.md'
       non_owners:
           - 'Creation contract'
           - 'Managed lifecycle'

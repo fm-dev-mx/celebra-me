@@ -1,5 +1,5 @@
 ---
-name: client-invitation-audit
+name: invitaciones/client-invitation-audit
 description: |
   Audit a real client invitation: classify supplied facts and assets, evaluate preparation readiness, and separate client-specific from reusable-theme work. Starting or resuming preparation is triggered through invitation-preparation, which loads this skill as needed. Not for pure demos, performance audits, or staged review.
 domain: workflow
@@ -14,7 +14,7 @@ preconditions:
   - Read AGENTS.md
   - Read .agent/rules/gatekeeper.md
   - Read docs/core/invitation-creation-contract.md
-  - Read .agent/skills/invitation-preparation/SKILL.md when running preparation
+  - Read .agent/skills/invitaciones/modos/invitation-preparation.md when running preparation
   - Load src/lib/invitation-preparation/ helpers as evaluation SSOT (cite outcomes; run `pnpm
     validate:invitation-preparation`)
 related_skills:
@@ -24,11 +24,11 @@ related_skills:
   - copywriting-es
 related_docs:
   - docs/core/invitation-creation-contract.md
-  - .agent/skills/invitation-preparation/SKILL.md
+  - .agent/skills/invitaciones/modos/invitation-preparation.md
   - .agent/templates/invitation/preparation-state.md
   - docs/domains/content/event-governance.md
   - .agent/rules/invitation-production.md
-  - .agent/skills/design-reference-to-build/SKILL.md
+  - .agent/skills/invitaciones/modos/design-reference-to-build.md
   - docs/domains/intake/production-flow.md
 ---
 
@@ -48,10 +48,10 @@ intake publish state (`intake-publishing`), identity field lists beyond preparat
 (`invitation-production` — load when mutating/publishing).
 
 Orchestration entry point:
-[`.agent/skills/invitation-preparation/SKILL.md`](../invitation-preparation/SKILL.md).
+[`.agent/skills/invitaciones/modos/invitation-preparation.md`](invitation-preparation.md).
 
 Conversational UX script:
-[`references/conversational-phase-script.md`](references/conversational-phase-script.md).
+[`references/conversational-phase-script.md`](../references/conversational-phase-script.md).
 
 Do not use for pure demos, performance audits, or staged code review.
 
@@ -93,15 +93,15 @@ git branch --show-current
 Prefer a clean tree for audit clarity; if dirty, note unrelated files and do not touch them.
 
 When the task is preparation, also open or create `docs/invitations/<slug>.md` from
-[`.agent/templates/invitation/preparation-state.md`](../../templates/invitation/preparation-state.md)
+[`.agent/templates/invitation/preparation-state.md`](../../../templates/invitation/preparation-state.md)
 and follow conversational script **C0**.
 
 For reference-driven visual work after prepReadiness allows implementation, complete
-[`design-reference-brief`](../../templates/creative/design-reference-brief.md).
+[`design-reference-brief`](../../../templates/creative/design-reference-brief.md).
 
 ### Phase P0 — Chat / conversation extraction (script C1)
 
-Follow [`references/whatsapp-intake-contract.md`](references/whatsapp-intake-contract.md).
+Follow [`references/whatsapp-intake-contract.md`](../references/whatsapp-intake-contract.md).
 
 Classify every material datum as:
 
@@ -124,9 +124,9 @@ Use `getEventCompletenessContract` / `evaluateEventCompleteness` for the event t
 
 ### Phase P2 — Asset inventory (script C2 + C4)
 
-Follow [`references/asset-preparation-protocol.md`](references/asset-preparation-protocol.md) and
+Follow [`references/asset-preparation-protocol.md`](../references/asset-preparation-protocol.md) and
 reuse quality labels from
-[`references/asset-classification-template.md`](references/asset-classification-template.md).
+[`references/asset-classification-template.md`](../references/asset-classification-template.md).
 
 Require HR URL / explicit asset root first. Perform an immediate initial folder triage separating
 supplied photos into: (1) **Hero candidates** (face-safe composition with real negative space for
@@ -203,13 +203,13 @@ composition guidance in `frontend-design`.
 
 For each section in `sectionOrder` (or payload keys), report: content real vs placeholder, assets,
 variant alignment, Spanish copy, focal points, what works / weak, fix type, risk, priority (P0–P3).
-Templates: [`references/section-audit-template.md`](references/section-audit-template.md).
+Templates: [`references/section-audit-template.md`](../references/section-audit-template.md).
 
 ### Phase 4 — Asset audit (implementation)
 
 Classify assets (cover/hero/family/gallery/venue/closing/do-not-use). Note quality, dimensions,
 focal issues. Template:
-[`references/asset-classification-template.md`](references/asset-classification-template.md).
+[`references/asset-classification-template.md`](../references/asset-classification-template.md).
 
 ### Phase 5 — Two-lane spec
 
@@ -218,8 +218,8 @@ Record a conversation-scoped or task-handoff spec with:
 - **Lane A** — client-specific completion (data, assets, variant selection, profile tokens)
 - **Lane B** — reusable theme refinements only when both client and demo benefit
 
-Structure: [`references/two-lane-spec-structure.md`](references/two-lane-spec-structure.md). Create
-`.agent/plans/active/<slug>-*.spec.md` only when the tracked-plan threshold in
+Structure: [`references/two-lane-spec-structure.md`](../references/two-lane-spec-structure.md).
+Create `.agent/plans/active/<slug>-*.spec.md` only when the tracked-plan threshold in
 `.agent/plans/README.md` is met or the repository owner explicitly requests it; then follow that
 file's frontmatter/status contract. Do not implement until prepReadiness allows it **and** the
 current task authorizes implementation; a second approval is not required when the user's current

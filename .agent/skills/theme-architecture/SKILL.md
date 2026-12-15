@@ -19,12 +19,12 @@ outputs:
   - Implementation guidance for token-safe SCSS architecture
 related_skills:
   - frontend-design
-  - client-invitation-audit
+  - invitaciones
 related_docs:
   - docs/domains/theme/architecture.md
   - docs/domains/theme/typography.md
   - docs/domains/theme/variant-system.md
-  - .agent/skills/design-reference-to-build/SKILL.md
+  - .agent/skills/invitaciones/modos/design-reference-to-build.md
 ---
 
 # Theme Architecture
