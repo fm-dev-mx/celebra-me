@@ -143,6 +143,37 @@ it('carries the ad UTMs of the landing to the demo view and the WhatsApp click o
 		});
 	}
 });
+it('keeps the session UTMs when a later link has none or only unexpanded macros', () => {
+	const visit = (search: string) => {
+		document.body.replaceWith(document.createElement('body'));
+		document.body.dataset.trackingRouteClass = 'commercial';
+		window.history.replaceState({}, '', `/${search}`);
+		initCommercialTracking();
+		return payloads()
+			.filter((p) => p.eventName === 'page_viewed')
+			.at(-1);
+	};
+	const ad = { source: 'facebook', campaign: 'xv julio & más', utmContent: 'vídeo_ñ' };
+	const tagged = new URLSearchParams({
+		utm_source: ad.source,
+		utm_campaign: ad.campaign,
+		utm_content: ad.utmContent,
+	});
+
+	expect(visit(`?${tagged}`)).toMatchObject(ad);
+	expect(visit('')).toMatchObject(ad);
+	expect(visit('?utm_campaign=%7B%7Bcampaign.name%7D%7D&utm_content={{ad.id}}')).toMatchObject(
+		ad,
+	);
+});
+it('never reports an unexpanded macro as an ad', () => {
+	window.history.replaceState({}, '', '/brisa?utm_source=facebook&utm_content={{ad.id}}');
+	initCommercialTracking();
+
+	const view = payloads().find((p) => p.eventName === 'demo_viewed');
+	expect(view.source).toBe('facebook');
+	expect(view.utmContent).toBeUndefined();
+});
 it('names every demo-opening card by the demo it opens', () => {
 	const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 	const showroom = read('src/components/home/LandingShowroom.astro');

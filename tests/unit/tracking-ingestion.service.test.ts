@@ -842,4 +842,29 @@ describe('Attribution referrer from payload, not request Referer header [T3, T4b
 		});
 		expect(session?.referrer).toHaveLength(500);
 	});
+	it('stores the event without the UTMs whose ad macro was never expanded', async () => {
+		const result = await ingestTrackingEvent({
+			request: makeRequestWithReferer(''),
+			deployEnvironment: 'production',
+			payload: {
+				sessionId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+				visitorId: 'visitor_utm_macro',
+				eventName: 'page_viewed',
+				routePath: '/',
+				routeClass: 'commercial',
+				source: 'facebook',
+				campaign: 'xv_{{campaign.name}}',
+				utmContent: '{{ad.id}}',
+				eventProperties: {},
+				consentSnapshot: { necessary: true, analytics: true, marketing: false },
+			},
+		});
+
+		expect(result.accepted).toBe(true);
+		const session = mockUpsertVisitorSession.mock.calls[0]?.[0];
+		expect(session?.utmSource).toBe('facebook');
+		expect(session?.utmCampaign).toBeFalsy();
+		expect(session?.utmContent).toBeFalsy();
+		expect(JSON.stringify(mockInsertTrackingEvent.mock.calls)).not.toContain('{{');
+	});
 });

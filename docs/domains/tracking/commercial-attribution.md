@@ -73,7 +73,8 @@ and `session_id`.
 from the landing URL, keeps them in `sessionStorage` for the tab, and sends them with every event.
 `visitor_sessions` keeps the first-touch values, so `demo_viewed` and `whatsapp_contact_clicked`
 resolve to the ad through `session_id`. Long values are shortened (120 characters for source and
-medium, 180 for the rest), never rejected. Nothing is kept before consent: a visitor who leaves the
+medium, 180 for the rest), never rejected. A value with an unexpanded macro such as `{{ad.id}}` is
+dropped, so it never counts as an ad. Nothing is kept before consent: a visitor who leaves the
 landing URL before accepting cookies arrives without UTMs.
 
 ## Lead Sources
