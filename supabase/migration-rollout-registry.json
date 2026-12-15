@@ -389,6 +389,12 @@
             "phase": "contract",
             "requiresDeployedAppCapabilities": ["published_content_is_demo_retired_client"],
             "notes": "Retires published_invitation_content.is_demo in favor of invitations.kind: recreates sync_event_date_from_published_content and its trigger to read invitations.kind, replaces the 11-argument publish_invitation_atomic with a 10-argument signature without p_is_demo (same service_role grant), and drops the is_demo column. Contract because it drops a column and an RPC signature. Apply only after the Production app that neither reads is_demo nor passes p_is_demo is deployed."
+        },
+        "20261215120000": {
+            "phase": "contract",
+            "provides": ["tracking_events_envelope_opened"],
+            "revokes": ["tracking_events_without_envelope_opened"],
+            "notes": "Lets tracking_events hold the envelope_opened browser event: widens tracking_events_event_name_check. Registered as contract only because the check swap uses DROP CONSTRAINT; the list only grows, so no rows change and the deployed application keeps working. Must be applied before the application that posts envelope_opened is deployed, or those inserts fail (the browser ignores the error and every other event is stored)."
         }
     },
     "appCapabilities": {
@@ -457,6 +463,9 @@
         },
         "retired_legacy_tables_client": {
             "requiresDbCapabilities": []
+        },
+        "tracking_envelope_opened_client": {
+            "requiresDbCapabilities": ["tracking_events_envelope_opened"]
         },
         "visitor_session_client_signals_client": {
             "requiresDbCapabilities": ["visitor_sessions_client_signals"]

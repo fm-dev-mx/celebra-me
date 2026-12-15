@@ -40,6 +40,11 @@ beforeEach(() => {
 	Reflect.set(globalThis, 'fetch', fetchMock);
 	grant(true, true);
 });
+// A page opens once; here every test shares one window, so drop the listener a test left unused.
+afterEach(() => {
+	grant(false, false);
+	window.dispatchEvent(new CustomEvent('envelope:open-requested'));
+});
 it('emits one view per navigation and one event per activation after repeated initialization', () => {
 	initCommercialTracking();
 	initCommercialTracking();
@@ -85,7 +90,7 @@ it('accepts digit-heavy UUIDs while still rejecting phone numbers in properties'
 	);
 	expect(hasUnsafeEventProperties({ event_id: '+521234567890' })).toBe(true);
 });
-it('tracks the first envelope opening in the browser only, never posting it', () => {
+it('sends the first envelope opening once to GA4 and to first-party storage', () => {
 	initCommercialTracking();
 	const open = () =>
 		window.dispatchEvent(
@@ -107,7 +112,58 @@ it('tracks the first envelope opening in the browser only, never posting it', ()
 		'envelope_opened',
 		expect.objectContaining({ demo_slug: 'demo-xv-celestial-blue' }),
 	);
-	expect(payloads().filter((p) => p.eventName === 'envelope_opened')).toHaveLength(0);
+	const stored = payloads().filter((p) => p.eventName === 'envelope_opened');
+	expect(stored).toHaveLength(1);
+	expect(stored[0]).toMatchObject({
+		sessionId: payloads().find((p) => p.eventName === 'demo_viewed')?.sessionId,
+		eventProperties: { demo_slug: 'demo-xv-celestial-blue', event_type: 'xv', is_demo: true },
+	});
+});
+const openEnvelope = () =>
+	window.dispatchEvent(
+		new CustomEvent('envelope:open-requested', { detail: { eventSlug: 'content-slug' } }),
+	);
+const openings = () => payloads().filter((p) => p.eventName === 'envelope_opened');
+it.each([
+	['/brisa', 'demo-brisa', 'boda'],
+	['/boda/demo-brisa', 'demo-brisa', 'boda'],
+])('names the opening of %s by the same demo as its view', (path, demoSlug, eventType) => {
+	window.history.replaceState({}, '', path);
+	initCommercialTracking();
+	openEnvelope();
+
+	const view = payloads().find((p) => p.eventName === 'demo_viewed');
+	expect(view.eventProperties).toMatchObject({ demo_slug: demoSlug, event_type: eventType });
+	expect(openings().map((p) => p.eventProperties)).toEqual([
+		expect.objectContaining({ demo_slug: demoSlug, event_type: eventType }),
+	]);
+});
+it('sends no opening from an opted-out device or a page that is not a demo', () => {
+	document.cookie = 'cm_ignore_tracking=true; path=/';
+	initCommercialTracking();
+	openEnvelope();
+	document.cookie = 'cm_ignore_tracking=; max-age=0; path=/';
+	expect(fetchMock).not.toHaveBeenCalled();
+
+	document.body.dataset.trackingRouteClass = 'real_invitation';
+	initCommercialTracking();
+	openEnvelope();
+	delete document.body.dataset.commercialTrackingBound;
+	delete document.body.dataset.trackingRouteClass;
+	initCommercialTracking();
+	openEnvelope();
+	expect(openings()).toEqual([]);
+});
+it('neither stores nor forwards an envelope opening without consent', () => {
+	grant(false, false);
+	initCommercialTracking();
+	window.dispatchEvent(
+		new CustomEvent('envelope:open-requested', {
+			detail: { eventSlug: 'demo-xv-celestial-blue' },
+		}),
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
+	expect(jest.mocked(forwardToGA4)).not.toHaveBeenCalled();
 });
 it('carries the ad UTMs of the landing to the demo view and the WhatsApp click of one session', () => {
 	document.body.dataset.trackingRouteClass = 'commercial';

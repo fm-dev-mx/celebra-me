@@ -1,5 +1,6 @@
 import { loadDemoInventory } from '@/lib/commercial/demo-inventory.server';
 import type { DemoFollowupRow } from '@/lib/commercial/demo-followup';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialRows } from './commercial-pagination.server';
 import { commercialPeriod } from './commercial-period';
 import {
@@ -9,14 +10,26 @@ import {
 } from './demo-conversion-report';
 import type { CommercialRecordClassification } from './commercial-classification';
 
+/** Openings are unmeasured before the first one was stored; zero would be a false reading. */
+async function loadOpeningsSince(): Promise<string | null> {
+	const rows = await supabaseRestRequest<Array<{ occurred_at: string }>>({
+		pathWithQuery:
+			'tracking_events?select=occurred_at&event_name=eq.envelope_opened&is_internal=eq.false&order=occurred_at.asc&limit=1',
+		method: 'GET',
+		useServiceRole: true,
+	});
+	return rows[0]?.occurred_at ?? null;
+}
+
 export async function loadDemoConversionReport(days: 30 | 60 = 30) {
 	const period = commercialPeriod(days);
 	const dateFilter = `occurred_at=gte.${period.start}&occurred_at=lt.${period.end}`;
-	const [inventory, events, classifications, leads, payments] = await Promise.all([
+	const [inventory, events, openingsSince, classifications, leads, payments] = await Promise.all([
 		loadDemoInventory(),
 		loadCommercialRows<DemoMetricEvent>(
-			`tracking_events?select=id,session_id,event_name,event_properties,route_class&is_internal=eq.false&${dateFilter}`,
+			`tracking_events?select=id,session_id,event_name,event_properties,route_class,occurred_at&is_internal=eq.false&${dateFilter}`,
 		),
+		loadOpeningsSince(),
 		loadCommercialRows<CommercialRecordClassification & { id: string }>(
 			'commercial_record_classifications?select=id,record_type,record_id&classification=eq.test_qa&revoked_at=is.null',
 		),
@@ -60,11 +73,18 @@ export async function loadDemoConversionReport(days: 30 | 60 = 30) {
 			!test.has(`customer:${p.customer_id}`) &&
 			!testLeads.has(p.lead_id ?? ''),
 	);
-	const metrics = summarizeDemoConversions(inventory, events, periodActivities, []);
+	const metrics = summarizeDemoConversions(
+		inventory,
+		events,
+		periodActivities,
+		[],
+		openingsSince,
+	);
 	const paymentMetrics = summarizeDemoConversions(inventory, [], activities, validPayments);
 	return {
 		period,
 		inventory,
+		openingsSince,
 		followupsAvailable: activities !== null,
 		metrics: metrics.map((m, i) => ({ ...m, paid: paymentMetrics[i].paid })),
 		unattributedPayments:
