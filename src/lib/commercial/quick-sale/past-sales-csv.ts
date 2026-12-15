@@ -3,15 +3,15 @@
  * so the command in `import-past-sales.ts` and its tests share it.
  */
 import { createHash } from 'node:crypto';
-import type { RegisterQuickSaleInput } from '../../src/lib/commercial/quick-sale/quick-sale.service';
+import type { RegisterQuickSaleInput } from './quick-sale.service';
 import {
 	QUICK_SALE_PACKAGES,
 	SALE_SOURCES,
 	SALE_SOURCE_LABELS,
 	type SaleSource,
-} from '../../src/lib/commercial/quick-sale/sale-sources';
+} from './sale-sources';
 
-export const PAST_SALES_COLUMNS = [
+const PAST_SALES_COLUMNS = [
 	'slug',
 	'tipo_evento',
 	'cliente',
@@ -24,7 +24,7 @@ export const PAST_SALES_COLUMNS = [
 	'notas',
 ] as const;
 
-export type PastSalesColumn = (typeof PAST_SALES_COLUMNS)[number];
+type PastSalesColumn = (typeof PAST_SALES_COLUMNS)[number];
 export type PastSalesRow = Record<PastSalesColumn, string>;
 
 /** The invitation fields the plan needs; `listInvitationsForSale` provides them. */
