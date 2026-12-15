@@ -118,6 +118,7 @@
         "ops:monitor": "tsx scripts/ops/scheduled-monitors.ts",
         "ops:promo-runway": "tsx scripts/ops/promo-calendar-runway.ts",
         "ops:post-deploy": "tsx scripts/ops/post-deploy-smoke.ts",
+        "sales:past": "tsx scripts/commercial/import-past-sales.ts",
         "ops:release-checks": "tsx scripts/ops/release-readiness.ts",
         "ops:release-status": "tsx scripts/ops/release-status.ts",
         "ops:classify-release": "tsx scripts/ops/classify-release.ts",
