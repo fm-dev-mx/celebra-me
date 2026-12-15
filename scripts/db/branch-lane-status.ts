@@ -82,6 +82,15 @@ export interface ModeSelectionResult {
 /**
  * Select branch-lane mode from repository geometry + optional explicit request.
  * Does not ask the user when the state is unambiguous.
+ *
+ * Modes: `release-prepare` only on explicit request. `promote-develop-to-main` when requested
+ * (needs origin/main to be an ancestor of origin/develop, else `ambiguous`) or inferred when
+ * develop is ahead and a fast-forward is possible. `sync-main-into-develop` when main has
+ * commits develop lacks (a sync request with none is `no-op`). `no-op` also when the tips are
+ * equal. `ambiguous` (Needs decision) when the branches diverged or nothing can be inferred.
+ *
+ * Kept on purpose: the branch-lane skill documents these modes and the tests pin them, even
+ * though no script calls it yet.
  */
 export function selectBranchLaneMode(input: ModeSelectionInput): ModeSelectionResult {
 	if (input.requestedMode === 'release-prepare') {

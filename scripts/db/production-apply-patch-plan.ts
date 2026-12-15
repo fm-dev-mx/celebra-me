@@ -1,4 +1,4 @@
-import { extractSupabaseProjectRef, resolveTargetDbUrl } from './db-target-config.ts';
+import { resolveTargetDbUrl, tryExtractSupabaseProjectRef } from './db-target-config.ts';
 import { OperatorError } from './operator-cli-ux.ts';
 import {
 	inspectProductionPatchPreview,
@@ -47,14 +47,6 @@ function patchPreviewRows(assessment: ProductionPatchPreviewAssessment) {
 			return { store: row.store, key: row.key, slug, version };
 		}) ?? null
 	);
-}
-
-function projectRefForDbUrl(dbUrl: string): string | null {
-	try {
-		return extractSupabaseProjectRef(dbUrl);
-	} catch {
-		return null;
-	}
 }
 
 function patchPreviewDetail(input: {
@@ -110,7 +102,7 @@ export function inspectPatch(
 			keysByStore: assessment.evidence.keysByStore,
 			affectedRows: patchPreviewRows(assessment),
 			verifiedAt,
-			projectRef: projectRefForDbUrl(dbUrl),
+			projectRef: tryExtractSupabaseProjectRef(dbUrl),
 		};
 		const detail = patchPreviewDetail({
 			assessment,

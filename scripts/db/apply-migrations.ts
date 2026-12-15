@@ -14,6 +14,11 @@ export const PROJECT_ROOT = process.cwd();
 export const MIGRATIONS_DIR = resolve(PROJECT_ROOT, 'supabase', 'migrations');
 const SAFE_FILENAME_PATTERN = /^(\d{14})_([a-zA-Z0-9_-]+)\.sql$/;
 
+/**
+ * Raw psql runner for local and disposable targets only; it refuses production, preview and
+ * unknown targets. Kept on purpose: only tests call it today, and they pin that refusal as a
+ * migration safety guard.
+ */
 export function runPsqlCommand(dbUrl: string, sqlInput: string): { ok: boolean; output: string } {
 	const classification = classifyDbTarget(dbUrl);
 	if (
