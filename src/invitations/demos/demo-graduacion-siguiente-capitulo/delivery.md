@@ -9,9 +9,7 @@ detail.
 {
   "sourceSession": "demo-photo-sessions/graduacion-el-siguiente-capitulo",
   "selectionSha256": "337d0d450e39e5b8ce8b028ad8e3489e70aa58cc43a802307cd458fba500d5bf",
-  "officialArtwork": {
-    "source": "https://isad.edu.mx/_images/logo.svg",
-    "sha256": "6a2ba977df2bf4beb60d0bb2872c58c3b895357fc86bbb26a95b7ea6f7488723",
+  "emblemArtwork": {
     "treatment": "Unchanged source compositions; no independent logo edits."
   },
   "recipe": {
@@ -59,7 +57,7 @@ detail.
     },
     {
       "shot": "04",
-      "source": "04-detalle-isad-oficial.png",
+      "source": "04-detalle-emblema.png",
       "sourceSha256": "004588f5c70806e45a347db24b33330572ef8d57ddf4cf5105e366c0994f4bcb",
       "sourceDimensions": [1122, 1402],
       "file": "assets/interlude-01.webp",
@@ -113,7 +111,7 @@ detail.
     },
     {
       "shot": "07",
-      "source": "07-sede-isad-oficial.png",
+      "source": "07-sede-emblema.png",
       "sourceSha256": "7702b55f21a98b19b2f7036ba1629441560f099bcbc72c1eedcb671344a3fd22",
       "sourceDimensions": [1672, 941],
       "file": "assets/venue.webp",
@@ -131,7 +129,7 @@ detail.
     },
     {
       "shot": "08",
-      "source": "08-cierre-isad-oficial.png",
+      "source": "08-cierre-emblema.png",
       "sourceSha256": "96a98b5b5520adb77517d159951e599b671fd328c907c23729eb234a83a4dab3",
       "sourceDimensions": [1536, 1024],
       "file": "assets/interlude-02.webp",
@@ -167,7 +165,7 @@ detail.
     },
     {
       "shot": "10",
-      "source": "10-companeros-isad-oficial.png",
+      "source": "10-companeros-emblema.png",
       "sourceSha256": "41dfcc4d25df3b9b0bdac9d6e2019a0e6914d1a672b54ba4026964dfd83b030c",
       "sourceDimensions": [1536, 1024],
       "file": "assets/gallery-02.webp",

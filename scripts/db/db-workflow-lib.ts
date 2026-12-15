@@ -4,7 +4,7 @@
  * - db-command-runner: child-process execution (sync, async, parallel)
  * - db-psql: psql invocation and JSON query helpers
  * - db-env-guards: env loading and target-URL assertions
- * - db-refresh-parity: Production backup, dump transform and refresh parity checks
+ * - db-refresh-parity: Production backup
  */
 export * from './db-workflow-core.ts';
 export * from './db-command-runner.ts';

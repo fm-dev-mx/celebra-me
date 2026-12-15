@@ -48,12 +48,12 @@ Workers plan fails any SSR request above 10 ms of CPU, so Paid is mandatory for 
 ## 3. Delivery
 
 - **Deploy through GitHub Actions and wrangler.** `deploy.yml` (Preview, every push to `develop`)
-  and `deploy-production.yml` (every push to `main`, held at the `Cloudflare Production` approval;
-  also dispatchable by hand from `main`) build, run `wrangler versions upload` tagged with the
-  commit SHA, smoke the version URL behind Access, and write the GitHub Deployment and commit status
-  that `pnpm ops:release-status` and the contract-migration attestation read. The API token is a
-  repository secret scoped to Workers Scripts and Access only. Variable names are in
-  [`../env-workflow.md`](../env-workflow.md).
+  and `deploy-production.yml` (every push to `main`, held at the `Cloudflare Production` approval,
+  then at the `Cloudflare Production Activation` approval; also dispatchable by hand from `main`)
+  build, run `wrangler versions upload` tagged with the commit SHA, smoke the version URL behind
+  Access, and write the GitHub Deployment and commit status that `pnpm ops:release-status` and the
+  contract-migration attestation read. The API token is a repository secret scoped to Workers
+  Scripts and Access only. Variable names are in [`../env-workflow.md`](../env-workflow.md).
 - **Production upload never routes traffic.** `env.production` has no routes and no `workers.dev`
   host. Activation is
   `wrangler versions deploy <version-id>@100% --config wrangler.jsonc --env production --yes` after
@@ -161,7 +161,23 @@ static page to `prerender` is free of CPU.
 
 The upload workflow starts on every push to `main`, waits for the owner's approval of the
 `Cloudflare Production` environment, then only uploads and smokes a version; it never sends traffic
-to it. Activation is a separate step, run by the agent after the owner approves the release.
+to it. Activation is the second job of the same run, `activate`, which waits at its own approval,
+the `Cloudflare Production Activation` environment (required reviewer: the owner; the environment is
+created in GitHub settings, not by the repository). After the owner approves it, the job:
+
+- refuses to run unless the run's commit is still the head of `main` (a newer push supersedes it);
+- runs `pnpm ops:release-checks <sha>`;
+- activates only the version this run uploaded:
+  `wrangler versions deploy <version-id>@100% --config wrangler.jsonc --env production --yes`;
+- prints `wrangler deployments status`, then calls `domain-smoke.yml` in the same run (steps 5-6
+  below), which publishes the commit status `Cloudflare - celebra-me production smoke`.
+
+Then confirm the release (step 7). No local activation is needed. The manual steps below remain the
+path for a rollback, for a run whose `activate` job was superseded and for a failed job.
+
+Before taking the manual path, or before waiting for a newer run, **reject** any activation still
+waiting for approval: a waiting run holds the upload concurrency group, so the next push to `main`
+stays `pending`, and approving it later would activate its version again while `main` has not moved.
 
 1. Take the version ID from the workflow run log (`Worker Version ID: …`), or list the versions and
    pick the one tagged with the release SHA:
@@ -184,8 +200,9 @@ to it. Activation is a separate step, run by the agent after the owner approves 
    main SHA (Repository CI runs on every `main` push), that smoke status, and the public alias
    reporting the SHA in `production`. It reads no GitHub deployment record for Production.
 
-**Rollback:** run the same steps with the previous version ID. Never run a migration during a
-rollback. There is no data to roll back: every version serves the same schema (section 2).
+**Rollback:** run the manual steps 3-4 with the previous version ID (the workflow does not roll
+back, so a rollback stays as fast as before). Never run a migration during a rollback. There is no
+data to roll back: every version serves the same schema (section 2).
 
 ## 9. Applied migrations
 

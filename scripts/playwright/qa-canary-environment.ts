@@ -95,7 +95,7 @@ export function validateQaCanaryEnvironment(
  */
 export type QaSuiteMode = 'canary' | 'write';
 
-export const QA_WRITE_PRODUCTION_SCOPE = 'production:prueba-celebra:qa-guest-writes';
+const QA_WRITE_PRODUCTION_SCOPE = 'production:prueba-celebra:qa-guest-writes';
 
 export function resolveQaSuiteMode(raw: string | undefined): QaSuiteMode {
 	const value = raw?.trim();

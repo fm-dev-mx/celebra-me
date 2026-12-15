@@ -6,7 +6,7 @@ import { normalizeVisualPath } from './visual-impact.ts';
  * entry and the release hash baseline. CI treats such a diff as reusable evidence instead of
  * running the application tiers again, so the rule is deliberately narrow.
  */
-export const VERSION_BUMP_PATHS = [
+const VERSION_BUMP_PATHS = [
 	'package.json',
 	'CHANGELOG.md',
 	'scripts/provision/release-hash-baseline.json',

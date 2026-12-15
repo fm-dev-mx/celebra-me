@@ -70,6 +70,11 @@ const BLOCKED_PATTERNS: Array<[RegExp, string]> = [
 	[/\bcascade\b/i, 'CASCADE is blocked for production patches.'],
 ];
 
+/**
+ * Reads from `process.argv` and returns the next token as-is, even when it is another flag.
+ * Differs on purpose from `flagValue` in `scripts/lib/cli-args.ts` (explicit args, returns
+ * undefined when the next token starts with `--`); not unified so existing callers keep behavior.
+ */
 export function argValue(name: string): string | undefined {
 	const index = process.argv.indexOf(name);
 	return index === -1 ? undefined : process.argv[index + 1];
