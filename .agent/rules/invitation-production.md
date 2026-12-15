@@ -14,8 +14,8 @@ before creating, editing, publishing, or validating an invitation. Content struc
 semantics (classifications, placeholders, preparation readiness), identity requirements and styling
 boundaries live in
 [`docs/core/invitation-creation-contract.md`](../../docs/core/invitation-creation-contract.md); the
-preparation workflow is `.agent/skills/invitation-preparation/SKILL.md`. Content promote/mirror vs
-RSVP isolation lives in
+preparation workflow is `.agent/skills/invitaciones/modos/invitation-preparation.md`. Content
+promote/mirror vs RSVP isolation lives in
 [`docs/core/content-parity-rsvp-isolation.md`](../../docs/core/content-parity-rsvp-isolation.md). Do
 not begin invitation-specific implementation while preparation readiness is `NOT_READY`.
 

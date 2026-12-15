@@ -1,5 +1,5 @@
 ---
-name: publish-preview
+name: celebra-produccion-git/publish-preview
 description:
   Publish an identified code release to Preview through develop and verify its deployment.
 domain: workflow
@@ -12,7 +12,7 @@ preconditions:
   - .agent/rules/gatekeeper.md
   - docs/core/release-execution.md
 related_skills:
-  - branch-lane
+  - celebra-produccion-git
 related_docs:
   - docs/core/release-process.md
   - docs/core/git-governance.md
@@ -20,7 +20,7 @@ related_docs:
 
 # Publish Preview
 
-Execute [the shared release procedure](../../../docs/core/release-execution.md) with target
+Execute [the shared release procedure](../../../../docs/core/release-execution.md) with target
 `preview`, integration branch `develop`. This is one end-to-end invocation, including verification.
 
 ## Invocation authority
@@ -46,15 +46,15 @@ Preview apply of a moved slug run `pnpm invitation:hash-baseline -- --update` an
 refreshed baseline through a task branch (see the shared procedure, «Checks and evidence reuse»).
 
 Smoke-test features on the QA invitation `/xv/prueba-celebra`, never on a client invitation
-([QA invitation](../../../docs/domains/invitations/qa-invitation-prueba-celebra.md)).
+([QA invitation](../../../../docs/domains/invitations/qa-invitation-prueba-celebra.md)).
 
 ## Exclusions and completion
 
 No Production promotion, tags, destructive cleanup, history rewrites, hook bypasses, or remote
 settings changes. Preview migrations, invitation release and the Preview mirror are allowed in
 Preview, and so is visual-reference acceptance with its evidence; see
-[Local and Preview autonomy](../../../.agent/rules/git-safety.md#local-and-preview-autonomy). When
-visual impact is detected on changed paths, generate the candidate with
+[Local and Preview autonomy](../../../rules/git-safety.md#local-and-preview-autonomy). When visual
+impact is detected on changed paths, generate the candidate with
 `pnpm visual:parity:candidate:certified -- --sha <full-sha>` (the 40-hex value of
 `git rev-parse HEAD`; abbreviations are rejected) and present the concise summary and `changes.html`
 link.

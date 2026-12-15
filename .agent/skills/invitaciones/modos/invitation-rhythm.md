@@ -1,5 +1,5 @@
 ---
-name: invitation-rhythm
+name: invitaciones/invitation-rhythm
 description: |
   Govern the compositional rhythm of a Celebra-me invitation: tonal arc, typographic hierarchy
   between sections, intersection cadence (Neutral / Bridge / Climax), asymmetric geometry craft
@@ -25,7 +25,7 @@ outputs:
   - Reveal recipe assignments
   - Rhythm validation checklist result
 related_skills:
-  - invitation-visual-iteration
+  - invitaciones
   - theme-architecture
   - animation-motion
   - frontend-design
@@ -35,7 +35,8 @@ related_docs:
 
 # Invitation Rhythm
 
-Load [`docs/domains/theme/invitation-rhythm.md`](../../../docs/domains/theme/invitation-rhythm.md)
+Load
+[`docs/domains/theme/invitation-rhythm.md`](../../../../docs/domains/theme/invitation-rhythm.md)
 before planning or reviewing the rhythm of an invitation. It is the sole normative authority for
 tonal bands, typographic hierarchy between sections, intersection cadence, geometric craft rules,
 shadow vocabulary, reveal coordination, and the rhythm validation protocol. This skill intentionally
@@ -59,7 +60,7 @@ duplicates no normative values.
 ## Visual iteration checklist
 
 Run this before each commit that changes the look; the full loop is the
-[`invitation-visual-iteration`](../invitation-visual-iteration/SKILL.md) skill.
+[`invitation-visual-iteration`](invitation-visual-iteration.md) skill.
 
 - [ ] Variant tokens carry the variant prefix and sit under `[data-variant]`, never on the
       invitation wrapper.

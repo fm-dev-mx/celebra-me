@@ -1,5 +1,5 @@
 ---
-name: design-reference-to-build
+name: invitaciones/design-reference-to-build
 description:
   Orchestrate reference-driven visual design, implementation, and QA for invitations, demos,
   landings, and dashboards — from brief through gatekeeper handoff.
@@ -14,8 +14,7 @@ preconditions:
 related_skills:
   - frontend-design
   - theme-architecture
-  - client-invitation-audit
-  - invitation-visual-iteration
+  - invitaciones
 related_docs:
   - .agent/briefs/celebra-me.md
   - docs/domains/theme/architecture.md
@@ -39,7 +38,7 @@ directly under `.agent/rules/agent-routing.md`.
 - Dashboard styling boundaries: `.agent/rules/dashboard-styling.md`
 - Validation tiers: `.agent/rules/gatekeeper.md`
 - Real invitation discovery: `client-invitation-audit`
-- Invitation preparation readiness: `.agent/skills/invitation-preparation/SKILL.md` and
+- Invitation preparation readiness: `.agent/skills/invitaciones/modos/invitation-preparation.md` and
   `docs/invitations/<slug>.md` (do not implement invite-specific visuals while readiness is
   `NOT_READY`)
 - Invitation lifecycle: `docs/domains/intake/production-flow.md`
@@ -102,11 +101,11 @@ Classify the target before visual work:
 | Token or variant | `frontend-design`, `theme-architecture`                                               |
 
 For a real invitation, finish the aesthetic brief of the
-[creation contract §2](../../../docs/core/invitation-creation-contract.md#2-aesthetic-brief) first:
-three references, hero decisions and one owner-accepted viewport. No script checks it.
+[creation contract §2](../../../../docs/core/invitation-creation-contract.md#2-aesthetic-brief)
+first: three references, hero decisions and one owner-accepted viewport. No script checks it.
 
 For reference-driven redesigns, complete
-[`design-reference-brief.md`](../../templates/creative/design-reference-brief.md). Keep it in the
+[`design-reference-brief.md`](../../../templates/creative/design-reference-brief.md). Keep it in the
 conversation unless a structured handoff or tracked plan is already justified.
 
 ## Phase 2 — Establish the Baseline
@@ -114,8 +113,8 @@ conversation unless a structured handoff or tracked plan is already justified.
 1. Record the live route, component, preset, and primary mobile viewport.
 2. Capture or cite current-state visual evidence before proposing changes. For a new surface, record
    that no implementation exists and cite the closest live internal comparison as the baseline.
-3. Read [`invitation-standards.md`](../../../docs/domains/theme/invitation-standards.md) first and
-   note which Repeat and Avoid entries apply. Then inspect internal product references: verified
+3. Read [`invitation-standards.md`](../../../../docs/domains/theme/invitation-standards.md) first
+   and note which Repeat and Avoid entries apply. Then inspect internal product references: verified
    demos, sibling presets/components, `docs/invitations/**`, and current theme contracts.
 4. Label external references as non-authoritative inspiration.
 5. For real invitations, complete `client-invitation-audit` and classify every proposed change as
@@ -181,8 +180,8 @@ remain executable through explicit component/section references in any compatibl
    evidence, and a remediation or blocking reason.
 3. Apply the `frontend-design` Visual Critique / Polish Checklist.
 4. Verify accessibility and the **minimum** visual evidence required by
-   [`.agent/rules/gatekeeper.md`](../../rules/gatekeeper.md) §5.3 (Visual evidence). Use
-   [`scripts/screenshot/README.md`](../../../scripts/screenshot/README.md) for flags and capture
+   [`.agent/rules/gatekeeper.md`](../../../rules/gatekeeper.md) §5.3 (Visual evidence). Use
+   [`scripts/screenshot/README.md`](../../../../scripts/screenshot/README.md) for flags and capture
    mechanics; do not default to the interactive CLI's full `critical-qa` / multi-viewport set unless
    the brief or gatekeeper matrix requires it.
 5. QA returns pass, fail, or blocked; it may request a bounded revision but must not redefine the
@@ -213,8 +212,8 @@ from the first proposal.
 
 ## Visual iteration checklist
 
-Run the checklist in [`invitation-visual-iteration`](../invitation-visual-iteration/SKILL.md) before
-each commit that changes the look.
+Run the checklist in [`invitation-visual-iteration`](invitation-visual-iteration.md) before each
+commit that changes the look.
 
 ## Phase 6 — Sync and Handoff
 

@@ -1,8 +1,10 @@
 # Optional mode — `release-prepare`
 
-Load after `.agent/skills/branch-lane/SKILL.md`. **Policy authority:**
-[`docs/core/release-process.md`](../../../../docs/core/release-process.md). This reference does not
-redefine that policy.
+**Read [`modos/branch-lane.md`](../modos/branch-lane.md) first.** It holds the steps, statuses and
+authorization gates; this file alone is incomplete.
+
+**Policy authority:** [`docs/core/release-process.md`](../../../../docs/core/release-process.md).
+This reference does not redefine that policy.
 
 **No Git writes.** Never commit, tag, push, deploy, or publish here. Propose those steps; wait for
 explicit authorization (then `commit-planner` for commits). After the release commit is on

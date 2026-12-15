@@ -18,9 +18,9 @@ readiness (`invitation-readiness.ts` / **envReadiness**). Those live in:
 Related authorities:
 
 - Preparation workflow —
-  [`.agent/skills/invitation-preparation/SKILL.md`](../../.agent/skills/invitation-preparation/SKILL.md)
+  [`.agent/skills/invitaciones/modos/invitation-preparation.md`](../../.agent/skills/invitaciones/modos/invitation-preparation.md)
 - Analysis skill —
-  [`.agent/skills/client-invitation-audit/SKILL.md`](../../.agent/skills/client-invitation-audit/SKILL.md)
+  [`.agent/skills/invitaciones/modos/client-invitation-audit.md`](../../.agent/skills/invitaciones/modos/client-invitation-audit.md)
 - Executable preparation SSOT —
   [`src/lib/invitation-preparation/`](../../src/lib/invitation-preparation/)
 - Markdown template —
@@ -49,7 +49,10 @@ Conceptual lifecycle: **Preparation → Implementation → Managed lifecycle / p
 
 ### Tooling per step
 
-Skills guide the work; scripts check it; human gates stay with a person.
+Skills guide the work; scripts check it; human gates stay with a person. In the table and the
+sections below, `publish-*` names are modes of the `celebra-produccion-git` skill, and
+`client-invitation-audit`, `design-reference-to-build` and `invitation-*` names are modes of the
+`invitaciones` skill.
 
 | Step               | Skill                                                                  | Script (`pnpm …`)                                                                            | Gate                                                   |
 | ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -329,7 +332,7 @@ assets, repository conventions, compatible demos, and deterministic project know
 
 Then emit one consolidated owner decision pack (`buildOwnerDecisionPack`) whenever feasible.
 
-Conversational phase script (checkpoints and hard-stops): [`.agent/skills/client-invitation-audit/references/conversational-phase-script.md`](../../.agent/skills/client-invitation-audit/references/conversational-phase-script.md).
+Conversational phase script (checkpoints and hard-stops): [`.agent/skills/invitaciones/references/conversational-phase-script.md`](../../.agent/skills/invitaciones/references/conversational-phase-script.md).
 ---
 
 ## 2. Aesthetic brief
@@ -696,7 +699,7 @@ pnpm invitation:hash-baseline -- --strict
   touches shared files or changes the matrix, produce the pinned full candidate and have it accepted
   before pushing ([CSS visual parity](../domains/theme/css-visual-parity.md)); a branch that reaches
   CI without its accepted captures stays red. The owner feedback loop is the
-  `invitation-visual-iteration` skill.
+  `invitaciones invitation-visual-iteration` mode.
 
 ---
 

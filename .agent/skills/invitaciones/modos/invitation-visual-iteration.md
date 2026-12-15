@@ -1,5 +1,5 @@
 ---
-name: invitation-visual-iteration
+name: invitaciones/invitation-visual-iteration
 description: |
   Run owner feedback rounds on an invitation's look: capture only the touched sections at mobile and
   desktop, group the owner's comments into one round per commit, and clear the visual guards before
@@ -22,8 +22,7 @@ outputs:
   - One commit per feedback round
   - Guard results (shadowing, hash baseline, affected visual parity)
 related_skills:
-  - design-reference-to-build
-  - invitation-rhythm
+  - invitaciones
   - theme-architecture
 related_docs:
   - docs/core/invitation-creation-contract.md
@@ -99,7 +98,7 @@ This is the skill side of contract §5 (Pre-push); the contract list is the auth
   hashes. Commit the lifecycle change, run the full candidate for that commit, inspect candidate
   captures and diffs, then run the accept command the message prints with `--matrix-hash=<current>`
   retaining the candidate-manifest SHA-256 and diff evidence, and commit the references
-  ([CSS visual parity](../../../docs/domains/theme/css-visual-parity.md)). Local and Preview
+  ([CSS visual parity](../../../../docs/domains/theme/css-visual-parity.md)). Local and Preview
   acceptance is owned by the agent; Production is owned by the owner.
 
 ## Optional page

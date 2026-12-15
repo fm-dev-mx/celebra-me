@@ -1,5 +1,5 @@
 ---
-name: production-sql-patches
+name: celebra-produccion-git/production-sql-patches
 description: |
   Author continuation-aware production SQL patches for soft-delete Postgres/Supabase tables:
   state-aware preflight, explicit INSERT/UPDATE/RESURRECT (not ON CONFLICT), field preservation,
@@ -18,7 +18,7 @@ preconditions:
   - Explicit user authorization before any production-oriented write guidance that implies execution
 related_skills:
   - supabase
-  - client-invitation-audit
+  - invitaciones
 related_docs:
   - docs/database-workflow.md
 ---
@@ -26,15 +26,16 @@ related_docs:
 # Production SQL Patches
 
 Operational authoring for patches under `scripts/manual/production-patches/`. **Manifest format** is
-owned by [`.agent/rules/database.md`](../../rules/database.md#manual-sql-manifest); the lint, plan,
-and owner apply flow is owned by [`docs/database-workflow.md`](../../../docs/database-workflow.md).
-This skill owns continuation-safe SQL patterns.
+owned by [`.agent/rules/database.md`](../../../rules/database.md#manual-sql-manifest); the lint,
+plan, and owner apply flow is owned by
+[`docs/database-workflow.md`](../../../../docs/database-workflow.md). This skill owns
+continuation-safe SQL patterns.
 
 ## When a patch is the wrong tool
 
 A patch is narrow, owner-applied DML for an exceptional correction that no other workflow can
 express yet. It is never a parallel path for work that already has an owner workflow
-([`.agent/rules/database.md`](../../rules/database.md)):
+([`.agent/rules/database.md`](../../../rules/database.md)):
 
 - **Schema** belongs in a versioned `supabase/migrations/` file applied with
   `pnpm prod:apply -- --schema`.

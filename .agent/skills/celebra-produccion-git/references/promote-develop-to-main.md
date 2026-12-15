@@ -1,6 +1,9 @@
 # Default mode — `promote-develop-to-main`
 
-Load after `.agent/skills/branch-lane/SKILL.md`. **Follow Production Promotion in**
+**Read [`modos/branch-lane.md`](../modos/branch-lane.md) first.** It holds the steps, statuses and
+authorization gates; this file alone is incomplete.
+
+**Follow Production Promotion in**
 [`docs/core/git-governance.md`](../../../../docs/core/git-governance.md#production-promotion) — do
 not invent a parallel promotion policy. Orchestration, statuses, and parity routing live in the
 parent skill.
@@ -50,7 +53,7 @@ Select local checks through validation procedures and reuse matching completed e
 does not replace the required integration and PR checks; red or missing required CI stops promotion.
 Never move, rebase or commit on a candidate; a fix lands on `develop` and a new candidate is cut.
 
-3. Open the release pull request through the `production-pr` skill, the canonical PR procedure
+3. Open the release pull request through the `production-pr` mode, the canonical PR procedure
    (source `candidate/vX.Y.Z@<sha>`, target `main@<sha>`); do not create it here. Do not switch to
    or commit on `main` locally. If the pull request cannot be merged without violating repository
    rules: `Hard blocked` / `Needs decision` — suggest `sync-main-into-develop`.

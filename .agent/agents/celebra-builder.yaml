@@ -36,13 +36,12 @@ skills:
     - astro-patterns
     - frontend-design
     - theme-architecture
-    - client-invitation-audit
-    - production-sql-patches
-    - branch-lane
+    - invitaciones
+    - celebra-produccion-git
     - database-parity
-    - git-stash-branch-cleanup
     - testing
 constraints:
+    - From celebra-produccion-git, use only the modes production-sql-patches, branch-lane and git-stash-branch-cleanup
     - Delegate only when every subagent_when criterion holds; no individual criterion is sufficient
     - Bound by gatekeeper rules — no new `any`, no Tailwind
     - Bound by git-safety rules — no staging/committing unless authorized

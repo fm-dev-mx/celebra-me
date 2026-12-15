@@ -1,5 +1,5 @@
 ---
-name: invitation-preparation
+name: invitaciones/invitation-preparation
 description:
   Orchestrate interactive preparation for a new or resumed client invitation, from conversational
   intake through prepReadiness evaluation and canonical Markdown handoff.
@@ -13,7 +13,7 @@ preconditions:
   - Read .agent/rules/gatekeeper.md
   - Read docs/core/invitation-creation-contract.md
 related_skills:
-  - client-invitation-audit
+  - invitaciones
   - theme-architecture
 related_docs:
   - docs/core/invitation-creation-contract.md
@@ -35,7 +35,8 @@ theme token architecture, copywriting voice, or technical Local/Preview/Producti
 Load in this order; do not copy semantics across layers:
 
 1. This skill — preparation sequence, conversational checkpoints, handoff boundary.
-2. `.agent/skills/client-invitation-audit` — reusable analysis + phase script references.
+2. `.agent/skills/invitaciones/modos/client-invitation-audit.md` — reusable analysis + phase script
+   references.
 3. `docs/core/invitation-creation-contract.md` — classification, hygiene, placeholders, readiness
    policy, Markdown schema.
 4. Executable helpers — `src/lib/invitation-preparation/` (**SSOT** for completeness, readiness,
@@ -87,7 +88,7 @@ Hard separations:
 ## Conversational procedure
 
 Follow
-[`.agent/skills/client-invitation-audit/references/conversational-phase-script.md`](../client-invitation-audit/references/conversational-phase-script.md)
+[`.agent/skills/invitaciones/references/conversational-phase-script.md`](../references/conversational-phase-script.md)
 phases **C0–C8**. Skill analysis phases **P0–P5** implement the analytical work inside those
 checkpoints (do not invent a third phase numbering scheme).
 

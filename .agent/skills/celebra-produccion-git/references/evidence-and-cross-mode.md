@@ -1,6 +1,6 @@
 # Branch Lane — Helpers, Evidence Freshness and Cross-Mode Flow
 
-Detail moved from `SKILL.md` unchanged. Back to the [skill](../SKILL.md).
+Detail moved from `SKILL.md` unchanged. Back to the [mode](../modos/branch-lane.md).
 
 ## Status situation mapping
 

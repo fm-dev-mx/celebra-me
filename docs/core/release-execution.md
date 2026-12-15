@@ -1,10 +1,12 @@
 # Code release execution
 
-Shared procedure for [publish-preview](../../.agent/skills/publish-preview/SKILL.md) and
-[publish-production](../../.agent/skills/publish-production/SKILL.md). Branch and release policy
-remain in [Git governance](git-governance.md) and [release process](release-process.md). These
-skills execute code delivery, not database migrations or managed invitation publication. Auditing or
-implementing these skills is never a live-release invocation.
+Shared procedure for
+[publish-preview](../../.agent/skills/celebra-produccion-git/modos/publish-preview.md) and
+[publish-production](../../.agent/skills/celebra-produccion-git/modos/publish-production.md). Branch
+and release policy remain in [Git governance](git-governance.md) and
+[release process](release-process.md). These skills execute code delivery, not database migrations
+or managed invitation publication. Auditing or implementing these skills is never a live-release
+invocation.
 
 ## Delivery model
 

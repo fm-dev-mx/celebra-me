@@ -1,5 +1,5 @@
 ---
-name: git-stash-branch-cleanup
+name: celebra-produccion-git/git-stash-branch-cleanup
 description: |
   Audit, risk-classify, and clean up stale git stashes and local branches with explicit user
   confirmation before any destructive operation. Supersedes ad-hoc branch cleanup.

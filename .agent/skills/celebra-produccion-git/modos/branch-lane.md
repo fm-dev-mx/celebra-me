@@ -1,5 +1,5 @@
 ---
-name: branch-lane
+name: celebra-produccion-git/branch-lane
 description: |
   Prepare releases or promote/sync develop and main through the existing parity and diagnosis workflow. Git writes require exact current-task authorization; this skill does not perform database or deployment operations.
 domain: workflow
@@ -19,10 +19,10 @@ preconditions:
   - Read .agent/rules/git-safety.md
   - Read docs/core/git-governance.md
   - For release mode: Read docs/core/release-process.md
-  - Load only the selected mode reference under .agent/skills/branch-lane/references/
+  - Load only the selected mode reference under .agent/skills/celebra-produccion-git/references/
 related_skills:
   - database-parity
-  - git-stash-branch-cleanup
+  - celebra-produccion-git
 related_docs:
   - docs/core/git-governance.md
   - docs/core/release-process.md
@@ -34,19 +34,19 @@ related_docs:
 
 When used by an explicitly invoked `publish-preview` or `publish-production`, reuse its documented
 current-task Git authority; do not request it again. Follow the shared
-[release execution procedure](../../../docs/core/release-execution.md) for deployment completion.
+[release execution procedure](../../../../docs/core/release-execution.md) for deployment completion.
 This helper alone remains Git-only and grants no additional database authority.
 
 **Single user entry point** for supported Git lane operations. This skill orchestrates discovery,
 routing, authorization gates, and reporting. **Policy SSOT** stays in docs — this skill does not
 redefine it.
 
-| Authority                   | Doc                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Branch model, promotion     | [`docs/core/git-governance.md`](../../../docs/core/git-governance.md)                                                |
-| Versions, tags, changelog   | [`docs/core/release-process.md`](../../../docs/core/release-process.md)                                              |
-| Agent Git authorization     | [`.agent/rules/git-safety.md`](../../rules/git-safety.md)                                                            |
-| Database ops / parity audit | [`docs/database-workflow.md`](../../../docs/database-workflow.md) + [`database-parity`](../database-parity/SKILL.md) |
+| Authority                   | Doc                                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Branch model, promotion     | [`docs/core/git-governance.md`](../../../../docs/core/git-governance.md)                                                   |
+| Versions, tags, changelog   | [`docs/core/release-process.md`](../../../../docs/core/release-process.md)                                                 |
+| Agent Git authorization     | [`.agent/rules/git-safety.md`](../../../rules/git-safety.md)                                                               |
+| Database ops / parity audit | [`docs/database-workflow.md`](../../../../docs/database-workflow.md) + [`database-parity`](../../database-parity/SKILL.md) |
 
 This skill is **Git-only**. It does not implement migrations, schema audits, backups, restores, or
 deployments. Those stay in `database-parity` / `docs/database-workflow.md`. Executable helpers:
@@ -71,7 +71,7 @@ step**.
 
 Situation-to-status mapping (missing credentials, correctable issue, non-critical drift, remote
 write ready, deferred validation, unsafe state):
-[evidence-and-cross-mode](references/evidence-and-cross-mode.md#status-situation-mapping).
+[evidence-and-cross-mode](../references/evidence-and-cross-mode.md#status-situation-mapping).
 
 **Applied migration content mutation is never an acceptable exception.** Restore the original file
 and add a corrective migration.
@@ -99,15 +99,15 @@ On every invocation, **exhaust safe automatic investigation before any user prom
 Helpers (`mayRequestUserInput`, `buildConsolidatedAuthorizationPlan`, the
 `alreadyAuthorizedGitDirection` input) and the evidence-freshness rule (re-run parity and diagnosis
 on every invocation; never reuse evidence for other SHAs; never store secrets or PII in reports):
-[evidence-and-cross-mode](references/evidence-and-cross-mode.md).
+[evidence-and-cross-mode](../references/evidence-and-cross-mode.md).
 
 ## Modes
 
-| Priority | Mode                      | Direction                                | Load                                                                             |
-| -------- | ------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
-| Default  | `promote-develop-to-main` | `candidate/vX.Y.Z` → `main` (release PR) | [`references/promote-develop-to-main.md`](references/promote-develop-to-main.md) |
-| Optional | `release-prepare`         | files only                               | [`references/release-prepare.md`](references/release-prepare.md)                 |
-| Recovery | `sync-main-into-develop`  | `main` → `develop` (back-merge PR)       | [`references/sync-main-into-develop.md`](references/sync-main-into-develop.md)   |
+| Priority | Mode                      | Direction                                | Load                                                                                |
+| -------- | ------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Default  | `promote-develop-to-main` | `candidate/vX.Y.Z` → `main` (release PR) | [`references/promote-develop-to-main.md`](../references/promote-develop-to-main.md) |
+| Optional | `release-prepare`         | files only                               | [`references/release-prepare.md`](../references/release-prepare.md)                 |
+| Recovery | `sync-main-into-develop`  | `main` → `develop` (back-merge PR)       | [`references/sync-main-into-develop.md`](../references/sync-main-into-develop.md)   |
 
 Load **only** the selected reference after this file.
 
@@ -166,7 +166,7 @@ Interpret JSON:
 
 - `identityStatus: pass` + `sensitiveChanges: false` → continue Git path (`Pass` on parity)
 - `requiresParityAudit: true` with `identityStatus: pass` → **automatically** invoke
-  [`database-parity`](../database-parity/SKILL.md) (not a failure)
+  [`database-parity`](../../database-parity/SKILL.md) (not a failure)
 - `identityStatus: fail` → treat findings (`Hard blocked` / `Fail`); do not promote/sync
 
 Exit code `0` means the analysis is trustworthy even when routing to parity. Exit `≠0` means invalid
@@ -215,7 +215,7 @@ Never accept applied-migration content mutation as an exception.
 (`evaluateGitOnlyPromotionAlternative`). If head requires pending remote schema → `Hard blocked`,
 not an owner-acceptable exception.
 
-[`Database-parity`](../database-parity/SKILL.md) owns Production recovery-coverage assessment.
+[`Database-parity`](../../database-parity/SKILL.md) owns Production recovery-coverage assessment.
 
 ### 7. Manual actions
 
@@ -225,7 +225,8 @@ When the agent cannot complete a step, report `Needs manual action` with:
 - required environment/location
 - expected result
 - verification method
-- how to resume `/branch-lane` (re-invoke; read-only evidence is re-run for the current SHAs)
+- how to resume `celebra-produccion-git branch-lane` (re-invoke; read-only evidence is re-run for
+  the current SHAs)
 
 State what the agent will do automatically on resume vs what the human must do.
 
@@ -237,7 +238,7 @@ Load the mode reference and perform only authorized steps. Preserve merge-only s
   requires explicit assignment and operation scope; never choose or create one automatically.
 - This skill never lands task branches. A task reaches `develop` through its pull request, reviewed
   by another agent at the exact head SHA (d183; low risk by a Claude subagent, d282) and merged by
-  the coordinator pinned to that SHA ([Git governance](../../../docs/core/git-governance.md)).
+  the coordinator pinned to that SHA ([Git governance](../../../../docs/core/git-governance.md)).
 - The session that merges a task releases its worktree in the same turn:
   `git switch --detach develop` in a lane, or the desktop app's clean-up for `.claude/worktrees/*`.
   Then it deletes the local branch with `git branch -d`.
@@ -272,4 +273,4 @@ Always present:
 ## Cross-mode flow
 
 Habitual, back-merge/recovery and release-prepare sequences:
-[evidence-and-cross-mode](references/evidence-and-cross-mode.md#cross-mode-flow).
+[evidence-and-cross-mode](../references/evidence-and-cross-mode.md#cross-mode-flow).
