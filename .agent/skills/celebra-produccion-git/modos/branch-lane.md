@@ -225,7 +225,8 @@ When the agent cannot complete a step, report `Needs manual action` with:
 - required environment/location
 - expected result
 - verification method
-- how to resume `/branch-lane` (re-invoke; read-only evidence is re-run for the current SHAs)
+- how to resume `celebra-produccion-git branch-lane` (re-invoke; read-only evidence is re-run for
+  the current SHAs)
 
 State what the agent will do automatically on resume vs what the human must do.
 

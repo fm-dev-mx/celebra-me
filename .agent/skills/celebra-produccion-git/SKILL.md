@@ -56,6 +56,7 @@ the procedure.
 - **Explicit invocation:** `publish-preview` and `publish-production` run only when the user names
   them. A request about releases in general selects `branch-lane` or `production-pr`, never a
   publish mode.
-- **Never does:** run database writes or widen Git authority beyond the current task. Only
-  `publish-production` merges to `main`, which starts the Production deployment, within its own
-  invocation authority; every other mode stops before that. Each mode adds its own limits.
+- **Never does:** write to the Production database or widen Git authority beyond the current task.
+  Each mode names the Local, disposable or Preview writes that it allows. Only `publish-production`
+  merges to `main`, which starts the Production deployment, within its own invocation authority;
+  every other mode stops before that. Each mode adds its own limits.
