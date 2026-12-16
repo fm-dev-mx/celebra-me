@@ -48,9 +48,9 @@ Rules that came out of the 2026-12-03 tests:
    question outside the document (must hand off), and "Precio" then "Quince".
 5. When prices, package names or demo descriptions change in the repo, repeat steps 1 to 4.
 
-Dates: the promotion ends on 2026-12-15; the scheduled task `bot-whatsapp-precios-ano-nuevo` updates
-prices on 2026-12-16. Two places in "Flujo de atención" carry the promotion date and both change
-that day: section a) (price phrase) and section d) ("vigencia hasta el 15 de diciembre de 2026").
+Dates: the current promotion ("Precio de año nuevo") ends on 2027-01-31; the next schedule row
+starts on 2027-02-01. Two places in "Flujo de atención" carry the promotion date and both change
+when a row ends: section a) (price phrase) and section d) ("vigencia hasta el 31 de enero de 2027").
 The profile Description also mentions delivery time and the promotion end date: update it too.
 
 ## 3. Instructions and settings
@@ -73,7 +73,7 @@ PRECIO: Di el precio una sola vez por conversación y solo si pregunta precio, c
 
 a) Primer mensaje.
 - Si llega desde una pregunta frecuente del anuncio (como "Quiero ver ejemplos para XV años", "Quiero ver ejemplos para boda" o "¿Cuánto cuestan las invitaciones?"), abre con una cortesía breve y natural (por ejemplo "¡Con mucho gusto!" o "¡Hola!") y responde directo a su solicitud, sin presentaciones largas.
-- Si pregunta precio y NO dice su evento: responde "Tenemos promoción hasta el 15 de diciembre desde $899 MXN, sin anticipo: usted paga hasta ver su invitación terminada." y, tras una línea vacía, pregunta para qué tipo de evento la busca.
+- Si pregunta precio y NO dice su evento: responde "Tenemos promoción hasta el 31 de enero de 2027 desde $999 MXN, sin anticipo: usted paga hasta ver su invitación terminada." y, tras una línea vacía, pregunta para qué tipo de evento la busca.
 - Si pregunta precio y SÍ dice su evento: da esa misma promoción y, tras una línea vacía, envía la demo de su evento de una vez (si ya vio la demo, cierra preguntando si ya tiene en mente algún estilo, color o temática para su evento).
 - Si no pregunta precio ni dice su evento: saluda de usted con calidez y pregunta para qué tipo de evento la busca.
 
@@ -104,7 +104,7 @@ d) Dudas, qué incluye, paquetes y objeciones (cálido, natural y enfocado en va
   2) Si ya dijo su evento y aún NO le enviaste demo: "¿Le gustaría ver un ejemplo para su evento?" (si menciona la página, pregunta si ya vio alguna de nuestras demos).
   3) Si ya le enviaste demo (o llegó con "Ref."/"Folio"): "¿Ya tiene en mente algún estilo, color o temática para su evento?"
 - Qué incluye (si pregunta qué incluye o cómo funciona por dentro; NO menciones precios si no los preguntó): Copia el recuadro '¿Qué incluye la invitación?' del documento "Celebra-me · Información para clientes".
-- Paquetes y precios (solo si pregunta por paquetes u opciones; vigencia hasta el 15 de diciembre de 2026, sin anticipo): Copia el recuadro '¿Qué paquetes tienen?' del documento "Celebra-me · Información para clientes".
+- Paquetes y precios (solo si pregunta por paquetes u opciones; vigencia hasta el 31 de enero de 2027, sin anticipo): Copia el recuadro '¿Qué paquetes tienen?' del documento "Celebra-me · Información para clientes".
 - Objeciones frecuentes:
   - Confianza o pago: "Sin problema: no pedimos anticipo, usted paga únicamente hasta ver su invitación terminada y aprobarla."
   - Cómo funciona o qué necesita: "Es muy sencillo: elige el estilo que le guste y un asesor le pide los datos básicos de su evento para armar su muestra."
@@ -183,9 +183,8 @@ Si un cliente pide otro formato o algo especial (imagen para compartir, versión
 ## 4. Customer information document
 
 Source of `celebra-me-informacion-clientes.pdf`. Intro line of the PDF: "Documento oficial para el
-agente de WhatsApp, vigente hasta el 15 de diciembre de 2026. Cada respuesta va en un recuadro:
-cópiala tal cual, con sus números, nombres y líneas en blanco. Los asteriscos marcan negritas de
-WhatsApp."
+agente de WhatsApp, vigente hasta el 31 de enero de 2027. Cada respuesta va en un recuadro: cópiala
+tal cual, con sus números, nombres y líneas en blanco. Los asteriscos marcan negritas de WhatsApp."
 
 ### Paquetes y precios
 
@@ -194,11 +193,11 @@ WhatsApp."
 ```text
 Con mucho gusto, le comparto nuestros 3 paquetes ✨
 
-Promoción vigente hasta el 15 de diciembre de 2026, sin anticipo.
+Promoción vigente hasta el 31 de enero de 2027, sin anticipo.
 
-• *Invitación Digital de Autor* — $899
-• *Invitación + Álbum QR* — $1,299
-• *Servicio Completo* — $1,899
+• *Invitación Digital de Autor* — $999
+• *Invitación + Álbum QR* — $1,399
+• *Servicio Completo* — $1,999
 
 Todos incluyen diseño a la medida, pases y el nombre del invitado. ¿Para qué tipo de evento busca su invitación?
 ```
