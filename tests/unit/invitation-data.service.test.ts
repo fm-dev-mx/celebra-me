@@ -513,6 +513,30 @@ describe('owner review', () => {
 			).rejects.toMatchObject({ status: 400, message: expect.stringContaining('formato') });
 		});
 
+		it('rejects a file declared as image/png whose bytes are HTML', async () => {
+			mockFindByToken.mockResolvedValue({
+				request: request({ status: 'in_progress', answers: {} }),
+				order,
+			});
+			const fakePng = new Blob(['<!doctype html><script>alert(1)</script>'], {
+				type: 'image/png',
+			});
+
+			await expect(
+				uploadInvitationDataPhoto({
+					token: TOKEN,
+					file: fakePng,
+					fileName: 'foto.png',
+					mimeType: 'image/png',
+					now: NOW,
+				}),
+			).rejects.toMatchObject({
+				status: 400,
+				message: expect.stringContaining('imagen válida'),
+			});
+			expect(uploadToStorage).not.toHaveBeenCalled();
+		});
+
 		it('enforces a maximum of 10 photos', async () => {
 			const existingPhotos = Array.from({ length: 10 }, (_, i) => ({
 				id: `photo-${i}`,
@@ -547,7 +571,10 @@ describe('owner review', () => {
 				request({ status: 'in_progress', answers }),
 			);
 
-			const validBlob = { size: 2048, type: 'image/png' } as Blob;
+			const validBlob = new Blob(
+				[new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])],
+				{ type: 'image/png' },
+			);
 			const result = await uploadInvitationDataPhoto({
 				token: TOKEN,
 				file: validBlob,
@@ -564,7 +591,7 @@ describe('owner review', () => {
 			);
 			expect(result.photo).toMatchObject({
 				name: 'foto-xv.png',
-				size: 2048,
+				size: 12,
 				type: 'image/png',
 				url: expect.stringContaining(
 					'https://storage.celebra-me.com/invitation-assets/invitation-data/order-1/',

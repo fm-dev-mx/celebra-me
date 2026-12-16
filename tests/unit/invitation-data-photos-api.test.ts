@@ -107,6 +107,19 @@ describe('POST /api/mi-invitacion/photos', () => {
 		expect(res2.status).toBe(400);
 	});
 
+	it('returns 400 for a malformed multipart body', async () => {
+		const request = new Request(PHOTOS_URL, {
+			method: 'POST',
+			headers: { 'Content-Type': 'multipart/form-data; boundary=abc' },
+			body: 'this is not multipart',
+		});
+
+		const response = await uploadPhoto(createApiContext(request) as never);
+
+		expect(response.status).toBe(400);
+		expect(mocked(uploadInvitationDataPhoto)).not.toHaveBeenCalled();
+	});
+
 	it('returns service errors with status code', async () => {
 		mocked(uploadInvitationDataPhoto).mockRejectedValue(
 			new ApiError(400, 'bad_request', 'La foto no debe superar los 10 MB.'),
