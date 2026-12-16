@@ -56,7 +56,12 @@ export const POST: APIRoute = async ({ request }) => {
 			body: boundedBody,
 		});
 
-		const formData = await boundedRequest.formData();
+		let formData: FormData;
+		try {
+			formData = await boundedRequest.formData();
+		} catch {
+			throw new ApiError(400, 'bad_request', 'La solicitud no es válida.');
+		}
 		const token = formData.get('token');
 		const file = formData.get('file');
 

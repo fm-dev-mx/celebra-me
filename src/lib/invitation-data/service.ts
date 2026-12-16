@@ -264,6 +264,21 @@ export interface UploadedInvitationDataPhotoResult {
 	answers: InvitationDataAnswers;
 }
 
+/** Detects JPEG, PNG or WebP from the leading bytes; the declared type is never trusted. */
+async function sniffImageMimeType(file: Blob): Promise<string | null> {
+	if (typeof file.slice !== 'function') return null;
+	const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+	const startsWith = (offset: number, bytes: number[]) =>
+		bytes.every((byte, index) => head[offset + index] === byte);
+
+	if (startsWith(0, [0xff, 0xd8, 0xff])) return 'image/jpeg';
+	if (startsWith(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+	if (startsWith(0, [0x52, 0x49, 0x46, 0x46]) && startsWith(8, [0x57, 0x45, 0x42, 0x50])) {
+		return 'image/webp';
+	}
+	return null;
+}
+
 export async function uploadInvitationDataPhoto(input: {
 	token: unknown;
 	file: Blob;
@@ -297,6 +312,14 @@ export async function uploadInvitationDataPhoto(input: {
 			400,
 			'bad_request',
 			`Solo puede subir un máximo de ${INVITATION_DATA_MAX_PHOTOS} fotos.`,
+		);
+	}
+
+	if ((await sniffImageMimeType(input.file)) !== mimeType) {
+		throw new ApiError(
+			400,
+			'bad_request',
+			'El archivo no es una imagen válida. Suba fotos en formato JPG, PNG o WebP.',
 		);
 	}
 
