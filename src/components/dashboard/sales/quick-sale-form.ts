@@ -56,7 +56,7 @@ export function todayInCommercialZone(now: Date = new Date()): string {
 }
 
 export function emptyQuickSaleForm(today: string): QuickSaleFormState {
-	const pkg = findQuickSalePackage('esencial');
+	const pkg = findQuickSalePackage('completa');
 	return {
 		isRetroactive: false,
 		invitationId: '',

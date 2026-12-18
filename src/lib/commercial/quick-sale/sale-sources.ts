@@ -2,7 +2,13 @@
  * Quick sale registry vocabulary, shared by the dashboard form and the server.
  * Client-safe: no server imports.
  */
-import { PACKAGE_CATALOG, PRICE_TIERS, type PromoPackageId } from '@/data/promo-campaign.data';
+import {
+	PACKAGE_CATALOG,
+	PRICE_TIERS,
+	RETIRED_PACKAGES,
+	type PromoPackageId,
+	type RetiredPackageId,
+} from '@/data/promo-campaign.data';
 
 export const SALE_SOURCES = [
 	'meta_whatsapp',
@@ -34,7 +40,7 @@ export function saleSourceLabel(source: string | null | undefined): string {
 }
 
 /** «custom» is a price outside the catalog (special deal, extra pages, older price list). */
-type QuickSalePackageId = PromoPackageId | 'custom';
+type QuickSalePackageId = PromoPackageId | RetiredPackageId | 'custom';
 
 export const CUSTOM_PACKAGE_NAME = 'Otro precio';
 
@@ -46,6 +52,7 @@ export interface QuickSalePackageOption {
 	promoPrice: number | null;
 }
 
+/** Options offered in the sale form: the packages on sale today and an off-catalog price. */
 export const QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = [
 	...PACKAGE_CATALOG.map((pkg) => ({
 		id: pkg.id,
@@ -56,8 +63,30 @@ export const QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = [
 	{ id: 'custom', name: CUSTOM_PACKAGE_NAME, regularPrice: null, promoPrice: null },
 ];
 
+/** Retired packages: not offered, but orders and past-sale imports that name them still resolve. */
+export const RETIRED_QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = RETIRED_PACKAGES.map(
+	(pkg) => ({
+		id: pkg.id,
+		name: pkg.name,
+		regularPrice: pkg.regularPrice,
+		promoPrice: pkg.promoPrice,
+	}),
+);
+
 export function findQuickSalePackage(id: string): QuickSalePackageOption | undefined {
-	return QUICK_SALE_PACKAGES.find((pkg) => pkg.id === id);
+	return (
+		QUICK_SALE_PACKAGES.find((pkg) => pkg.id === id) ??
+		RETIRED_QUICK_SALE_PACKAGES.find((pkg) => pkg.id === id)
+	);
+}
+
+/**
+ * Options for the package select. An order sold under a retired package keeps that package as
+ * its first option, so editing the order does not silently change it.
+ */
+export function quickSalePackageOptions(currentId: string): readonly QuickSalePackageOption[] {
+	const retired = RETIRED_QUICK_SALE_PACKAGES.find((pkg) => pkg.id === currentId);
+	return retired ? [retired, ...QUICK_SALE_PACKAGES] : QUICK_SALE_PACKAGES;
 }
 
 export interface QuickSalePricing {

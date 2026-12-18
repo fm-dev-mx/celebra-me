@@ -12,6 +12,7 @@ import {
 	getGeneralPromoCode,
 	getPackagePrice,
 	getPromoCode,
+	getPromoExtra,
 	getPromoStatus,
 	getRenderCampaign,
 	getScheduleRunway,
@@ -22,9 +23,11 @@ import {
 	PACKAGE_CATALOG,
 	parsePromoPreviewDate,
 	PRICE_TIERS,
+	PROMO_EXTRAS,
 	PROMO_RUNWAY_ALERT_DAYS,
 	PROMO_SCHEDULE,
 	PROMO_TAGLINE_MAX_LENGTH,
+	RETIRED_PACKAGES,
 	validatePromoSchedule,
 	type PromoCampaign,
 } from '@/data/promo-campaign.data';
@@ -65,8 +68,7 @@ describe('promo calendar', () => {
 			expect.arrayContaining([
 				'clash: overlaps octubre-2026',
 				'clash: duplicate codePrefix',
-				'clash: esencial promo price must be below 1899',
-				'clash: atelier promo price must be below 2999',
+				'clash: completa promo price must be below 2299',
 			]),
 		);
 	});
@@ -179,8 +181,8 @@ describe('promo date preview', () => {
 describe('promo prices and codes', () => {
 	it('charges the row price, or the regular price outside every row', () => {
 		const nuevo = campaign('ano-nuevo-2027');
-		expect(getPackagePrice('esencial', nuevo)).toBe(PRICE_TIERS.promo.esencial);
-		expect(getStartingPrice(nuevo)).toBe(PRICE_TIERS.promo.esencial);
+		expect(getPackagePrice('completa', nuevo)).toBe(PRICE_TIERS.promo.completa);
+		expect(getStartingPrice(nuevo)).toBe(PRICE_TIERS.promo.completa);
 		expect(getStartingPrice(null)).toBe(getStartingRegularPrice());
 		for (const pkg of PACKAGE_CATALOG) {
 			expect(getPackagePrice(pkg.id, null)).toBe(pkg.regularPrice);
@@ -188,12 +190,20 @@ describe('promo prices and codes', () => {
 		}
 	});
 
-	it('keeps the three fixed price tiers', () => {
+	it('keeps the three fixed price tiers for the single package', () => {
 		expect(PRICE_TIERS).toEqual({
-			regular: { esencial: 1899, signature: 2299, atelier: 2999 },
-			promo: { esencial: 999, signature: 1399, atelier: 1999 },
-			fuerte: { esencial: 899, signature: 1299, atelier: 1899 },
+			regular: { completa: 2299 },
+			promo: { completa: 999 },
+			fuerte: { completa: 899 },
 		});
+		expect(PACKAGE_CATALOG.map((pkg) => pkg.name)).toEqual(['Invitación Completa']);
+	});
+
+	it('keeps the retired packages out of the catalog but with their prices', () => {
+		expect(RETIRED_PACKAGES.map((pkg) => pkg.id)).toEqual(['esencial', 'signature', 'atelier']);
+		for (const pkg of RETIRED_PACKAGES) {
+			expect(PACKAGE_CATALOG.map((current) => current.id as string)).not.toContain(pkg.id);
+		}
 	});
 
 	it('makes the season row the cheapest so prices rise after its countdown', () => {
@@ -211,20 +221,24 @@ describe('promo prices and codes', () => {
 				expect(Number(code.match(/(\d+)$/)?.[1])).toBe(PRICE_TIERS[row.tier][pkg.id]);
 			}
 		}
-		expect(getPromoCode('esencial', null)).toBeNull();
+		expect(getPromoCode('completa', null)).toBeNull();
 	});
 
 	it('uses the entry package for the general code and the section campaign codes', () => {
 		const row = campaign('temporada-2026');
-		expect(getGeneralPromoCode(row)).toBe(getPromoCode('esencial', row));
+		expect(getGeneralPromoCode(row)).toBe(getPromoCode('completa', row));
 		expect(buildCampaignCode('HERO', getGeneralPromoCode(row))).toBe(
-			`HERO-${getPromoCode('esencial', row)}`,
+			`HERO-${getPromoCode('completa', row)}`,
 		);
 		expect(buildCampaignCode('PRICING', null)).toBe('PRICING-REGULAR');
 	});
 
-	it('limits the express delivery extra to Esencial and Signature', () => {
-		expect(getExpressDelivery().appliesTo).toEqual(['esencial', 'signature']);
+	it('offers the two $299 extras', () => {
+		expect(PROMO_EXTRAS).toEqual([
+			{ id: 'express-24h', name: 'Entrega en 24 horas', price: 299 },
+			{ id: 'sin-firma', name: 'A tu nombre, sin firma de Celebra-me', price: 299 },
+		]);
+		expect(getExpressDelivery()).toBe(getPromoExtra('express-24h'));
 	});
 });
 
@@ -240,14 +254,14 @@ describe('promo copy', () => {
 		expect(buildGeneralMessage(row)).toBe(
 			`Hola, quiero una invitación digital para mi evento. Ref. ${getGeneralPromoCode(row)}`,
 		);
-		expect(buildPackageMessage('signature', row)).toBe(
-			`Hola, quiero el paquete Invitación + Álbum QR de fotos de ${formatMxn(PRICE_TIERS.promo.signature)} MXN. Ref. ${getPromoCode('signature', row)}`,
+		expect(buildPackageMessage('completa', row)).toBe(
+			`Hola, quiero la Invitación Completa de ${formatMxn(PRICE_TIERS.promo.completa)} MXN. Ref. ${getPromoCode('completa', row)}`,
 		);
 		expect(buildGeneralMessage(null)).toBe(
 			'Hola, quiero una invitación digital para mi evento.',
 		);
-		expect(buildPackageMessage('esencial', null)).toBe(
-			`Hola, quiero el paquete Invitación Digital de Autor de ${formatMxn(getStartingRegularPrice())} MXN.`,
+		expect(buildPackageMessage('completa', null)).toBe(
+			`Hola, quiero la Invitación Completa de ${formatMxn(getStartingRegularPrice())} MXN.`,
 		);
 	});
 

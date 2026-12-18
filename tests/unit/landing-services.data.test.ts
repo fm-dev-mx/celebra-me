@@ -2,22 +2,23 @@ import { landingData } from '@/data/landing-page.data';
 import { CLIENT_TESTIMONIALS } from '@/data/testimonials.data';
 import {
 	formatMxn,
-	getExpressDelivery,
 	getCatalogPackage,
 	PACKAGE_CATALOG,
+	PROMO_EXTRAS,
 } from '@/data/promo-campaign.data';
 
 describe('landing product value data', () => {
 	it('states the hero promise without repeating the WhatsApp scene', () => {
 		const hero = landingData.hero;
 
-		expect(hero.title).toBe('Invitaciones con pase y confirmación para cada invitado');
+		expect(hero.title).toBe('Diseñada para tu evento');
 		expect(hero.title).toContain(hero.titleEmphasis);
 		expect(hero.mobileSubtitle).toBe(
-			'La diseñamos para su evento; usted la comparte desde su panel.',
+			'Tus invitados la abren desde WhatsApp y tú sabes quién viene.',
 		);
 		expect(hero.eyebrow).toBe('Invitaciones digitales');
-		expect(hero.paymentNote).toBe('Sin anticipo: pague al recibir su invitación terminada.');
+		expect(hero.paymentNote).toBe('Sin anticipo: pagas al verla terminada.');
+		expect(landingData.seo.title).not.toMatch(/premium/i);
 
 		// The envelope scene carries the guest features; the section that repeated them is gone.
 		expect('guestExperience' in landingData).toBe(false);
@@ -38,59 +39,48 @@ describe('landing product value data', () => {
 });
 
 describe('landing package catalog', () => {
-	it('lists Esencial, Signature (recommended) and Atelier in screen order', () => {
+	it('shows the single Invitación Completa card', () => {
 		const { tiers } = landingData.pricing;
 
 		expect(tiers.map((tier) => tier.packageId)).toEqual(PACKAGE_CATALOG.map((pkg) => pkg.id));
 		expect(tiers.map((tier) => getCatalogPackage(tier.packageId).name)).toEqual([
-			'Invitación Digital de Autor',
-			'Invitación + Álbum QR de fotos',
-			'Servicio Completo (48 h y cargamos su lista)',
+			'Invitación Completa',
 		]);
-		expect(tiers.filter((tier) => tier.isPrimary).map((tier) => tier.packageId)).toEqual([
-			'signature',
-		]);
-	});
-
-	it('describes upper tiers incrementally and never labels lower tiers as branded', () => {
-		const [esencial, signature, atelier] = landingData.pricing.tiers;
-
-		expect(esencial.includesFrom).toBeUndefined();
-		expect(signature.includesFrom).toBe('Todo lo de Invitación Digital de Autor, más:');
-		expect(signature.includes).toContain(
-			'QR para que sus invitados compartan fotos y videos del evento',
+		const [completa] = tiers;
+		expect(completa.includesFrom).toBeUndefined();
+		expect(completa.includes).toContain(
+			'Pase con QR para la entrada y lista impresa de respaldo',
 		);
-		expect(atelier.includesFrom).toBe('Todo lo de Invitación + Álbum QR de fotos, más:');
-		expect(atelier.includes).toContain('Su invitación a su nombre, sin la firma de Celebra-me');
-
-		const copy = JSON.stringify(landingData.pricing);
-		expect(copy).not.toMatch(/con marca|con publicidad/i);
+		expect(completa.includes).toContain('Álbum QR de fotos y videos de tus invitados');
+		expect(JSON.stringify(landingData.pricing)).not.toMatch(/con marca|con publicidad/i);
 	});
 
-	it('derives the express delivery extra from the promo module', () => {
-		const express = getExpressDelivery();
-		const expressPrice = `+${formatMxn(express.price)} MXN`;
-		const [esencial, signature, atelier] = landingData.pricing.tiers;
-		const expressValue = (tier: typeof esencial) =>
-			tier.details.find((detail) => detail.label === express.name)?.value;
-
-		expect(expressValue(esencial)).toBe(expressPrice);
-		expect(expressValue(signature)).toBe(expressPrice);
-		// Atelier already ships in 48 hours, so its card does not repeat the extra.
-		expect(expressValue(atelier)).toBeUndefined();
-		expect(landingData.pricing.extras).toBeUndefined();
+	it('lists both extras under the card, priced from the promo module', () => {
+		expect(landingData.pricing.extras?.items).toEqual(
+			PROMO_EXTRAS.map((extra) => `${extra.name}: +${formatMxn(extra.price)} MXN`),
+		);
+		expect(landingData.pricing.extras?.items).toEqual([
+			'Entrega en 24 horas: +$299 MXN',
+			'A tu nombre, sin firma de Celebra-me: +$299 MXN',
+		]);
 	});
 
 	it('keeps the compact high-intent FAQ and process steps', () => {
 		expect(landingData.faq.faqs.map((faq) => faq.question)).toEqual([
 			'¿Cómo y cuándo pago?',
+			'¿Y si no me gusta?',
 			'¿Cuánto tarda?',
 			'¿Puedo pedir cambios?',
-			'¿La invitación lleva publicidad?',
+			'¿Puedo quitar la firma de Celebra-me?',
 			'¿Cuánto tiempo estará disponible?',
 			'¿Qué necesito enviar?',
 		]);
 		expect(landingData.howItWorks.steps).toHaveLength(4);
+	});
+
+	it('speaks to the visitor as «tú», never «usted»', () => {
+		const { testimonials: _testimonials, ...brandCopy } = landingData;
+		expect(JSON.stringify(brandCopy)).not.toMatch(/\busted\b/i);
 	});
 });
 

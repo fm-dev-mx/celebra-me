@@ -9,7 +9,7 @@ import {
 const DEMO = '/xv/demo-xv-celestial-blue?skipEnvelope=true';
 
 /**
- * Goes to WhatsApp as a visitor does: the CTA opens «Aparte su fecha» and the tap that counts is the
+ * Goes to WhatsApp as a visitor does: the CTA opens «Aparta tu fecha» and the tap that counts is the
  * exit «Solo quiero preguntar». The page stays open, so the test can read what was sent.
  */
 async function tapWhatsApp(page: Page) {

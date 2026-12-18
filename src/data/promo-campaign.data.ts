@@ -18,7 +18,10 @@
  * landing page only ever shows the regular, promo or strong price list.
  */
 
-export type PromoPackageId = 'esencial' | 'signature' | 'atelier';
+export type PromoPackageId = 'completa';
+
+/** Packages sold before the single-package catalog; kept so their orders stay editable. */
+export type RetiredPackageId = 'esencial' | 'signature' | 'atelier';
 
 /** Section prefix used to build campaign codes: `<SECTION>-<promo code>`. */
 export type CampaignSection =
@@ -47,9 +50,9 @@ export type PackagePrices = Readonly<Record<PromoPackageId, number>>;
  * one; a row picks `promo` or `fuerte`.
  */
 export const PRICE_TIERS: Readonly<Record<PriceTierId, PackagePrices>> = {
-	regular: { esencial: 1899, signature: 2299, atelier: 2999 },
-	promo: { esencial: 999, signature: 1399, atelier: 1999 },
-	fuerte: { esencial: 899, signature: 1299, atelier: 1899 },
+	regular: { completa: 2299 },
+	promo: { completa: 999 },
+	fuerte: { completa: 899 },
 };
 
 /**
@@ -77,11 +80,21 @@ export interface CatalogPackage {
 	readonly regularPrice: number;
 }
 
+export type PromoExtraId = 'express-24h' | 'sin-firma';
+
+/** Paid add-on offered once the client approves the design. */
 export interface PromoExtra {
-	readonly id: string;
+	readonly id: PromoExtraId;
 	readonly name: string;
 	readonly price: number;
-	readonly appliesTo: readonly PromoPackageId[];
+}
+
+/** A package that is no longer sold, with the prices it was sold at. */
+export interface RetiredPackage {
+	readonly id: RetiredPackageId;
+	readonly name: string;
+	readonly regularPrice: number;
+	readonly promoPrice: number;
 }
 
 export interface PromoCampaign {
@@ -120,29 +133,37 @@ export interface PromoStatus {
 /** Packages in screen order. */
 export const PACKAGE_CATALOG: readonly CatalogPackage[] = [
 	{
-		id: 'esencial',
-		name: 'Invitación Digital de Autor',
-		regularPrice: PRICE_TIERS.regular.esencial,
+		id: 'completa',
+		name: 'Invitación Completa',
+		regularPrice: PRICE_TIERS.regular.completa,
 	},
+];
+
+/**
+ * Packages retired when the single package launched. Quotes made before then keep their price for
+ * PRICE_HOLD_DAYS and clients already in design keep their package, so the sales registry still
+ * reads and edits orders with these ids; the landing page never shows them.
+ */
+export const RETIRED_PACKAGES: readonly RetiredPackage[] = [
+	{ id: 'esencial', name: 'Invitación Digital de Autor', regularPrice: 1899, promoPrice: 999 },
 	{
 		id: 'signature',
 		name: 'Invitación + Álbum QR de fotos',
-		regularPrice: PRICE_TIERS.regular.signature,
+		regularPrice: 2299,
+		promoPrice: 1399,
 	},
 	{
 		id: 'atelier',
 		name: 'Servicio Completo (48 h y cargamos su lista)',
-		regularPrice: PRICE_TIERS.regular.atelier,
+		regularPrice: 2999,
+		promoPrice: 1999,
 	},
 ];
 
-const PROMO_EXTRAS: readonly PromoExtra[] = [
-	{
-		id: 'express-24h',
-		name: 'Entrega exprés en 24 horas',
-		price: 299,
-		appliesTo: ['esencial', 'signature'],
-	},
+/** Extras in screen order; both are offered after the design is approved. */
+export const PROMO_EXTRAS: readonly PromoExtra[] = [
+	{ id: 'express-24h', name: 'Entrega en 24 horas', price: 299 },
+	{ id: 'sin-firma', name: 'A tu nombre, sin firma de Celebra-me', price: 299 },
 ];
 
 /**
@@ -175,7 +196,7 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		countdownDays: 10,
 		tier: 'fuerte',
 		theme: 'temporada',
-		tagline: 'El mejor precio del año para sus fiestas',
+		tagline: 'El mejor precio del año para tus fiestas',
 		conditions: 'Aplica a los tres paquetes, para eventos de cualquier fecha.',
 	},
 	{
@@ -188,8 +209,8 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		countdownDays: 10,
 		tier: 'promo',
 		theme: 'temporada',
-		tagline: 'Empiece el año con su invitación lista',
-		conditions: 'Aplica a los tres paquetes, para eventos de cualquier fecha.',
+		tagline: 'Empieza el año con tu invitación lista',
+		conditions: 'Aplica a la Invitación Completa, para eventos de cualquier fecha.',
 	},
 	{
 		id: 'amor-2027',
@@ -201,8 +222,8 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		countdownDays: 7,
 		tier: 'promo',
 		theme: 'amor',
-		tagline: 'Celebre el amor con su invitación digital',
-		conditions: 'Aplica a los tres paquetes, para bodas y cualquier otro evento.',
+		tagline: 'Celebra el amor con tu invitación digital',
+		conditions: 'Aplica a la Invitación Completa, para bodas y cualquier otro evento.',
 	},
 	{
 		id: 'primavera-2027',
@@ -214,8 +235,8 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		countdownDays: 7,
 		tier: 'promo',
 		theme: 'primavera',
-		tagline: 'Precio de primavera para su evento',
-		conditions: 'Aplica a los tres paquetes, para eventos de cualquier fecha.',
+		tagline: 'Precio de primavera para tu evento',
+		conditions: 'Aplica a la Invitación Completa, para eventos de cualquier fecha.',
 	},
 	{
 		id: 'verano-2027',
@@ -228,7 +249,7 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		tier: 'promo',
 		theme: 'verano',
 		tagline: 'Graduaciones y fiestas de verano a precio especial',
-		conditions: 'Aplica a los tres paquetes, incluidas las graduaciones.',
+		conditions: 'Aplica a la Invitación Completa, incluidas las graduaciones.',
 	},
 ];
 
@@ -241,7 +262,7 @@ export const PROMO_RUNWAY_ALERT_DAYS = 45;
 const MS_PER_DAY = 86_400_000;
 /** Los Mochis is UTC-7 all year, so its local midnight is 07:00 UTC. */
 const LOCAL_MIDNIGHT_UTC_HOUR = 7;
-const ENTRY_PACKAGE_ID: PromoPackageId = 'esencial';
+const ENTRY_PACKAGE_ID: PromoPackageId = 'completa';
 
 /** Formats an amount with thousands separators, independent of the runtime ICU data: `1,399`. */
 export function formatMxnAmount(amount: number): string {
@@ -316,7 +337,7 @@ export function buildGeneralMessage(campaign: PromoCampaign | null): string {
 export function buildPackageMessage(id: PromoPackageId, campaign: PromoCampaign | null): string {
 	const pkg = getCatalogPackage(id);
 	return withReference(
-		`Hola, quiero el paquete ${pkg.name} de ${formatMxn(getPackagePrice(id, campaign))} ${PROMO_CURRENCY}.`,
+		`Hola, quiero la ${pkg.name} de ${formatMxn(getPackagePrice(id, campaign))} ${PROMO_CURRENCY}.`,
 		getPromoCode(id, campaign),
 	);
 }
@@ -346,10 +367,14 @@ export function getValidityNote(campaign: PromoCampaign): string {
 	return `${campaign.label}, válido hasta el ${campaign.endLabel}.`;
 }
 
-export function getExpressDelivery(): PromoExtra {
-	const extra = PROMO_EXTRAS.find((candidate) => candidate.id === 'express-24h');
-	if (!extra) throw new Error('Missing express delivery extra');
+export function getPromoExtra(id: PromoExtraId): PromoExtra {
+	const extra = PROMO_EXTRAS.find((candidate) => candidate.id === id);
+	if (!extra) throw new Error(`Missing extra: ${id}`);
 	return extra;
+}
+
+export function getExpressDelivery(): PromoExtra {
+	return getPromoExtra('express-24h');
 }
 
 /** Starting price charged right after a campaign ends: the next row's, or the regular price. */

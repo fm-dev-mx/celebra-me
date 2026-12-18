@@ -253,9 +253,7 @@ test.describe('Landing page regressions', () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/', { waitUntil: 'load' });
 
-		await expect(page.locator('#hero-title')).toContainText(
-			'Invitaciones con pase y confirmación para cada invitado',
-		);
+		await expect(page.locator('#hero-title')).toContainText('Diseñada para tu evento');
 		await expect(page.locator('.hero-prime__eyebrow')).toHaveText(landingData.hero.eyebrow!);
 		await expect(page.locator('.hero-prime__subtitle')).toContainText(
 			landingData.hero.mobileSubtitle!,
@@ -265,7 +263,7 @@ test.describe('Landing page regressions', () => {
 			{ useInnerText: true },
 		);
 		await expect(page.locator('.hero-prime__payment-note')).toHaveText(
-			'Sin anticipo: pague al recibir su invitación terminada.',
+			'Sin anticipo: pagas al verla terminada.',
 		);
 		const heroCta = page.locator('[data-track-cta="whatsapp-hero"]');
 		await expect(heroCta).toBeVisible();
@@ -505,11 +503,12 @@ test.describe('Landing page regressions', () => {
 			);
 		}
 
+		await expect(page.locator('.pricing-card')).toHaveCount(1);
 		await expect(page.locator('.pricing-card.is-primary .tier-name')).toHaveText(
-			getCatalogPackage('signature').name,
+			getCatalogPackage('completa').name,
 		);
-		await expect(page.locator('.pricing-card[data-tier="atelier"]')).toContainText(
-			'sin la firma de Celebra-me',
+		await expect(page.locator('.pricing-extras')).toContainText(
+			'A tu nombre, sin firma de Celebra-me',
 		);
 		await expect(page.locator('#pricing')).not.toContainText(/con marca|con publicidad/i);
 	});
@@ -543,7 +542,7 @@ test.describe('Landing page regressions', () => {
 		const heroCta = page.locator(
 			'.hero-prime__actions [data-track-event="whatsapp_contact_clicked"]',
 		);
-		const signatureCta = page.locator('[data-track-cta="pricing_signature"]');
+		const packageCta = page.locator('[data-track-cta="pricing_completa"]');
 
 		for (const campaign of PROMO_SCHEDULE) {
 			await page.clock.setFixedTime(new Date(Date.parse(campaign.startsAt) + DAY_MS / 2));
@@ -551,23 +550,23 @@ test.describe('Landing page regressions', () => {
 
 			await expect(page.locator('html')).toHaveAttribute('data-promo-state', 'active');
 			await expect(
-				page.locator('.pricing-card').nth(1).locator('.tier-promo-label'),
+				page.locator('.pricing-card').first().locator('.tier-promo-label'),
 			).toHaveText(campaign.label);
 			await expect(
 				page
 					.locator('.pricing-card')
-					.nth(1)
+					.first()
 					.locator('.tier-price[data-promo-only] .amount'),
-			).toHaveText(formatMxnAmount(getPackagePrice('signature', campaign)));
+			).toHaveText(formatMxnAmount(getPackagePrice('completa', campaign)));
 			expect(decodeWhatsAppText(await heroCta.getAttribute('href'))).toBe(
 				buildGeneralMessage(campaign),
 			);
-			expect(decodeWhatsAppText(await signatureCta.getAttribute('href'))).toBe(
-				buildPackageMessage('signature', campaign),
+			expect(decodeWhatsAppText(await packageCta.getAttribute('href'))).toBe(
+				buildPackageMessage('completa', campaign),
 			);
-			await expect(signatureCta).toHaveAttribute(
+			await expect(packageCta).toHaveAttribute(
 				'data-promo-code',
-				getPromoCode('signature', campaign) ?? '',
+				getPromoCode('completa', campaign) ?? '',
 			);
 			await expect(heroCta).toHaveAttribute(
 				'data-campaign-code',
@@ -643,17 +642,17 @@ test.describe('Landing page regressions', () => {
 			formatMxnAmount(getStartingRegularPrice()),
 		);
 
-		const esencialCta = page.locator('[data-track-cta="pricing_esencial"]');
-		expect(decodeWhatsAppText(await esencialCta.getAttribute('href'))).toBe(
-			buildPackageMessage('esencial', null),
+		const packageCta = page.locator('[data-track-cta="pricing_completa"]');
+		expect(decodeWhatsAppText(await packageCta.getAttribute('href'))).toBe(
+			buildPackageMessage('completa', null),
 		);
-		expect(buildPackageMessage('esencial', null)).not.toMatch(/Ref\./);
-		await expect(esencialCta).not.toHaveAttribute('data-promo-code');
-		await expect(esencialCta).toHaveAttribute(
+		expect(buildPackageMessage('completa', null)).not.toMatch(/Ref\./);
+		await expect(packageCta).not.toHaveAttribute('data-promo-code');
+		await expect(packageCta).toHaveAttribute(
 			'data-campaign-code',
 			buildCampaignCode('PRICING', null),
 		);
-		await expect(esencialCta).toHaveAttribute(
+		await expect(packageCta).toHaveAttribute(
 			'data-track-value',
 			String(getStartingRegularPrice()),
 		);
@@ -873,7 +872,7 @@ test.describe('Landing page regressions', () => {
 			new Set([
 				'Quiero mi invitación',
 				'Quiero una así',
-				...PACKAGE_CATALOG.map((pkg) => `Quiero el paquete ${pkg.name}`),
+				...PACKAGE_CATALOG.map((pkg) => `Quiero la ${pkg.name}`),
 			]),
 		);
 

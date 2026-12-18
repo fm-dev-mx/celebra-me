@@ -18,7 +18,7 @@ export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
 		showroomHref: '/#xv',
 		heroTitle: 'Demos de invitaciones para XV años',
 		heroDescription:
-			'Explore estilos digitales para una celebración de XV años con RSVP, pases y galería.',
+			'Explora estilos digitales para una celebración de XV años con RSVP, pases y galería.',
 		whatsAppMessage:
 			'Hola, me gustaría una invitación digital para XV años. Vi sus demos y quiero asesoría para elegir estilo.',
 		sortOrder: 10,
@@ -47,7 +47,7 @@ export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
 		showroomHref: '/#bautizo',
 		heroTitle: 'Demos de invitaciones para bautizo',
 		heroDescription:
-			'Vea propuestas digitales para compartir la celebración con familia y padrinos.',
+			'Mira propuestas digitales para compartir la celebración con familia y padrinos.',
 		whatsAppMessage:
 			'Hola, me gustaría una invitación digital para bautizo. Vi sus demos y quiero asesoría para mi celebración.',
 		sortOrder: 30,
@@ -61,7 +61,7 @@ export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
 		showroomHref: '/#primera-comunion',
 		heroTitle: 'Demos de invitaciones para primera comunión',
 		heroDescription:
-			'Vea una invitación digital para compartir la primera comunión con familia y padrinos.',
+			'Mira una invitación digital para compartir la primera comunión con familia y padrinos.',
 		whatsAppMessage:
 			'Hola, me gustaría una invitación digital para primera comunión. Vi sus demos y quiero asesoría para mi celebración.',
 		sortOrder: 40,
@@ -76,7 +76,7 @@ export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
 		showroomHref: '/#cumpleanos',
 		heroTitle: 'Demos de invitaciones para cumpleaños',
 		heroDescription:
-			'Explore una invitación digital para celebraciones personales, familiares o de aniversario.',
+			'Explora una invitación digital para celebraciones personales, familiares o de aniversario.',
 		whatsAppMessage:
 			'Hola, me gustaría una invitación digital para cumpleaños. Vi sus demos y quiero conocer opciones.',
 		sortOrder: 50,
