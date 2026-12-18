@@ -1043,6 +1043,19 @@ test.describe('Landing page regressions', () => {
 		await expect(trigger).toBeFocused();
 		await expect(bar).toBeVisible();
 
+		// Saving hides the card; focus must land on the page, not on <body>.
+		await trigger.evaluate((button) => (button as HTMLElement).click());
+		await page
+			.locator('#consent-modal-save')
+			.evaluate((button) => (button as HTMLElement).click());
+		await expect(modal).toBeHidden();
+		await expect(bar).toBeHidden();
+		expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('MAIN');
+		await page.evaluate(() => {
+			window.localStorage.removeItem('cm_consent');
+			document.getElementById('consent-banner-bar')!.style.display = 'block';
+		});
+
 		await page.setViewportSize({ width: 1280, height: 720 });
 		const desktopBarBox = await bar.boundingBox();
 		expect(desktopBarBox).not.toBeNull();

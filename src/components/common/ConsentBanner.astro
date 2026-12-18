@@ -130,8 +130,16 @@ function initConsentBanner(): void {
   modal.addEventListener('close', () => {
     const target = lastFocusedElement;
     lastFocusedElement = null;
-    if (target?.isConnected && target.offsetParent !== null) target.focus();
-    else openPrefBtn.focus();
+    if (target?.isConnected && target.offsetParent !== null) {
+      target.focus();
+      return;
+    }
+    // After «Guardar» the card is gone: park focus on the page content instead of <body>.
+    const main = document.querySelector<HTMLElement>('main');
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+      main.focus({ preventScroll: true });
+    }
   });
 
   // --- Event handlers ---
