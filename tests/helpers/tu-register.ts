@@ -51,6 +51,8 @@ const USTED_FORMS = [
 	'abra',
 	'deslice',
 	'explore',
+	'conozca',
+	'vea',
 	'pruebe',
 	'apruebe',
 	'escriba',

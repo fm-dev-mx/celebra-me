@@ -32,7 +32,7 @@ export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
 		showroomHref: '/#boda',
 		heroTitle: 'Demos de invitaciones para boda',
 		heroDescription:
-			'Conozca experiencias digitales para comunicar ceremonia, recepción y detalles de la boda.',
+			'Conoce experiencias digitales para comunicar ceremonia, recepción y detalles de la boda.',
 		whatsAppMessage:
 			'Hola, me gustaría una invitación digital para boda. Quiero conocer opciones similares a sus demos.',
 		sortOrder: 20,
@@ -90,7 +90,7 @@ export const DEMO_SHOWROOM_EVENTS: readonly DemoShowroomEvent[] = [
 		showroomHref: '/#graduacion',
 		heroTitle: 'Demos de invitaciones para graduación',
 		heroDescription:
-			'Conozca una celebración de graduación con fotografías, programa y confirmación de muestra.',
+			'Conoce una celebración de graduación con fotografías, programa y confirmación de muestra.',
 		whatsAppMessage: 'Hola, me gustaría conocer las invitaciones digitales para graduación.',
 		sortOrder: 60,
 	},

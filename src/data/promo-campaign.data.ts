@@ -184,7 +184,7 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		tier: 'promo',
 		theme: null,
 		tagline: 'Precio especial durante octubre',
-		conditions: 'Aplica a los tres paquetes, para eventos de cualquier fecha.',
+		conditions: 'Aplica a todos los paquetes de ese momento, para eventos de cualquier fecha.',
 	},
 	{
 		id: 'temporada-2026',
@@ -197,7 +197,7 @@ export const PROMO_SCHEDULE: readonly PromoCampaign[] = [
 		tier: 'fuerte',
 		theme: 'temporada',
 		tagline: 'El mejor precio del año para tus fiestas',
-		conditions: 'Aplica a los tres paquetes, para eventos de cualquier fecha.',
+		conditions: 'Aplica a todos los paquetes de ese momento, para eventos de cualquier fecha.',
 	},
 	{
 		id: 'ano-nuevo-2027',
