@@ -299,6 +299,23 @@ schedule and newest successful report establish ongoing RPO evidence. Planned mu
 critical migrate RPO (`CRITICAL_BACKUP_RPO_MS`, 15 minutes). Treat an older recovery point as a
 blocking incident before promote/migrate apply.
 
+#### Before reopening access after a disaster restore
+
+Restoring the critical set into a real project brings back the accounts, not their passwords:
+
+- The set never holds Production password hashes. Sets captured with the `random-per-account` policy
+  of `scripts/db/export-auth-users.ts` give each account its own random password, generated during
+  the restore and stored nowhere, so nobody can sign in with a password until it is reset.
+- Sets captured before that policy (local directories and off-site bundles alike) keep the old dump:
+  the same provisional password, readable in this repository's history, for every account. Their
+  header says `Passwords are LOCAL-CONTROLLED`. Replace every password before the project is
+  reachable.
+- Either way, keep the restored project closed to the public, reset the password of every account
+  (super admins first), confirm that an old password no longer signs in, and only then open access.
+  Sessions, refresh tokens and MFA factors are not in the set: users sign in and enroll again.
+- Photos, music and guest uploads are not in this set. They live in the separate
+  [media originals copy](#media-originals-copy-cloudflare-r2) and are restored in their own step.
+
 ### Free-tier recovery monitoring
 
 Use current provider dashboards for volatile quota limits rather than copying numeric limits here.
