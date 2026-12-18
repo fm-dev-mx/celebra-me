@@ -10,6 +10,36 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.92.0] - 2026-12-18
+
+Sells one package, «Invitación Completa», and speaks to landing visitors in «tú». No database
+migrations.
+
+### Added
+
+- Pricing: a single package, «Invitación Completa», replaces the three previous ones, with two
+  optional extras of $299 each. Its regular price is $2,299 MXN and its promotional price $999; the
+  previous entry package was $1,899 and $999. Retired packages stay valid for existing orders and
+  past-sales imports (#1417).
+- Testing: 14 dashboard and memories endpoints have authorization tests (#1414).
+
+### Changed
+
+- Landing: the marketing pages speak to visitors in «tú»; invitations, RSVP and the host dashboard
+  keep «usted» (#1417).
+- Workflows: a version-only bump of `package.json` no longer runs the whole Jest suite on commit
+  (#1411).
+
+### Fixed
+
+- Tracking: the first Meta server event of a visitor who accepted cookies carries the `_fbp` value
+  that the Pixel uses (#1418).
+
+### Security
+
+- Photos: an upload whose real type differs from the declared one is rejected, and a malformed body
+  answers 400 instead of a server error (#1413).
+
 ## [0.91.0] - 2026-12-15
 
 Measures real visits and demo openings, enforces the site Content-Security-Policy, publishes the
