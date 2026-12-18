@@ -22,7 +22,6 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
           <p class="consent-banner-text">¿Unas cookies? Nos dicen qué diseños gustan y qué anuncios funcionan.</p>
           <div class="consent-banner-btn-group">
             <button type="button" id="consent-open-preferences" class="consent-link-btn" aria-haspopup="dialog">Configurar</button>
-            <button type="button" id="consent-reject" class="consent-btn">Rechazar</button>
             <button type="button" id="consent-accept" class="consent-btn consent-btn--primary">Aceptar</button>
           </div>
         </div>
@@ -68,7 +67,7 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
           </div>
 
           <div class="consent-modal-actions">
-            <button type="button" id="consent-modal-cancel" class="consent-btn">Cancelar</button>
+            <button type="button" id="consent-reject" class="consent-btn">Rechazar</button>
             <button type="button" id="consent-modal-save" class="consent-btn">Guardar</button>
           </div>
         </div>
@@ -101,10 +100,9 @@ function initConsentBanner(): void {
   const rejectBtn = document.getElementById('consent-reject');
   const openPrefBtn = document.getElementById('consent-open-preferences');
   const saveBtn = document.getElementById('consent-modal-save');
-  const cancelBtn = document.getElementById('consent-modal-cancel');
   let lastFocusedElement: HTMLElement | null = null;
 
-  if (!acceptBtn || !rejectBtn || !openPrefBtn || !saveBtn || !cancelBtn) return;
+  if (!acceptBtn || !rejectBtn || !openPrefBtn || !saveBtn) return;
 
   function showBannerBar(): void {
     bar!.style.display = 'block';
@@ -126,7 +124,7 @@ function initConsentBanner(): void {
     modal.showModal();
   }
 
-  // Escape, Cancelar and the backdrop all end in close(), so focus returns in one place.
+  // Escape, the backdrop and both buttons all end in close(), so focus returns in one place.
   modal.addEventListener('close', () => {
     const target = lastFocusedElement;
     lastFocusedElement = null;
@@ -134,7 +132,7 @@ function initConsentBanner(): void {
       target.focus();
       return;
     }
-    // After «Guardar» the card is gone: park focus on the page content instead of <body>.
+    // After «Guardar» or «Rechazar» the card is gone: park focus on the page content instead of <body>.
     const main = document.querySelector<HTMLElement>('main');
     if (main) {
       if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
@@ -154,6 +152,7 @@ function initConsentBanner(): void {
   rejectBtn.addEventListener('click', () => {
     saveConsent(false, false);
     hideBannerBar();
+    modal.close();
   });
 
   openPrefBtn.addEventListener('click', showModal);
@@ -163,8 +162,6 @@ function initConsentBanner(): void {
     hideBannerBar();
     modal.close();
   });
-
-  cancelBtn.addEventListener('click', () => modal.close());
 
   // The browser lets Tab leave a modal dialog for its own toolbar; keep it cycling inside instead.
   modal.addEventListener('keydown', (event) => {

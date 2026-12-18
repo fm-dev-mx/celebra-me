@@ -10,7 +10,7 @@
 	position: fixed;
 	inset: auto 12px calc(12px + env(safe-area-inset-bottom));
 	z-index: 9999;
-	max-width: 880px;
+	max-width: 760px;
 	margin-inline: auto;
 	padding: 0.625rem 0.75rem;
 	background: var(--color-surface-elevated, rgb(255 255 255));
@@ -63,7 +63,7 @@
 	white-space: nowrap;
 }
 
-// «Rechazar» and «Aceptar» share size and type; only the fill below sets «Aceptar» apart.
+// Shared by the card and the dialog: «Rechazar» and «Guardar» carry equal weight there.
 #consent-banner-root .consent-btn {
 	display: inline-flex;
 	align-items: center;

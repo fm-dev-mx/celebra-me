@@ -933,7 +933,11 @@ test.describe('Landing page regressions', () => {
 		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
 
 		// The Astro dev toolbar can overlap the banner buttons on narrow viewports in dev mode.
-		await page.locator('#consent-reject').evaluate((button) => (button as HTMLElement).click());
+		await page
+			.locator('#consent-open-preferences')
+			.evaluate((button) => (button as HTMLElement).click());
+		await page.locator('#consent-reject').click();
+		await expect(page.locator('#consent-preferences-modal')).toBeHidden();
 		await expect(page.locator('#consent-banner-bar')).toBeHidden();
 		await expect(bar).toHaveClass(/sticky-cta--visible/);
 
@@ -968,38 +972,24 @@ test.describe('Landing page regressions', () => {
 			await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
 		).toBe(true);
 
-		const [cfgBox, rejBox, accBox] = await Promise.all([
+		await expect(page.locator('#consent-reject')).toBeHidden();
+		const [cfgBox, accBox] = await Promise.all([
 			page.locator('#consent-open-preferences').boundingBox(),
-			page.locator('#consent-reject').boundingBox(),
 			page.locator('#consent-accept').boundingBox(),
 		]);
-		for (const box of [cfgBox, rejBox, accBox]) {
+		for (const box of [cfgBox, accBox]) {
 			expect(box).not.toBeNull();
 			expect(box!.width).toBeGreaterThanOrEqual(44);
 			expect(box!.height).toBeGreaterThanOrEqual(44);
 		}
-		expect(Math.abs(cfgBox!.y - rejBox!.y)).toBeLessThanOrEqual(2);
-		expect(Math.abs(rejBox!.y - accBox!.y)).toBeLessThanOrEqual(2);
-		expect(cfgBox!.x + cfgBox!.width).toBeLessThanOrEqual(rejBox!.x);
-		expect(rejBox!.x + rejBox!.width).toBeLessThanOrEqual(accBox!.x);
+		expect(Math.abs(cfgBox!.y - accBox!.y)).toBeLessThanOrEqual(2);
+		expect(cfgBox!.x + cfgBox!.width).toBeLessThanOrEqual(accBox!.x);
 		expect(accBox!.x + accBox!.width).toBeLessThanOrEqual(375);
 
-		// Aceptar is filled and Rechazar outlined, with the same size and type.
-		expect(Math.abs(rejBox!.height - accBox!.height)).toBeLessThanOrEqual(1);
-		const [rejStyle, accStyle] = await Promise.all(
-			['#consent-reject', '#consent-accept'].map((selector) =>
-				page.locator(selector).evaluate((button) => {
-					const style = getComputedStyle(button);
-					return {
-						background: style.backgroundColor,
-						type: [style.borderTopWidth, style.fontWeight, style.fontSize],
-					};
-				}),
-			),
+		await expect(page.locator('#consent-accept')).not.toHaveCSS(
+			'background-color',
+			'rgba(0, 0, 0, 0)',
 		);
-		expect(rejStyle.type).toEqual(accStyle.type);
-		expect(rejStyle.background).toBe('rgba(0, 0, 0, 0)');
-		expect(accStyle.background).not.toBe('rgba(0, 0, 0, 0)');
 
 		// The Astro dev toolbar can intercept clicks near the bottom edge in dev mode.
 		const trigger = page.locator('#consent-open-preferences');
@@ -1013,12 +1003,12 @@ test.describe('Landing page regressions', () => {
 		await expect(page.locator('#consent-pref-analytics')).not.toBeChecked();
 		await expect(page.locator('#consent-pref-marketing')).not.toBeChecked();
 
-		const [toggleBox, cancelBox, saveBox] = await Promise.all([
+		const [toggleBox, rejectBox, saveBox] = await Promise.all([
 			page.locator('#consent-preferences-modal .consent-toggle').first().boundingBox(),
-			page.locator('#consent-modal-cancel').boundingBox(),
+			page.locator('#consent-reject').boundingBox(),
 			page.locator('#consent-modal-save').boundingBox(),
 		]);
-		for (const box of [toggleBox, cancelBox, saveBox]) {
+		for (const box of [toggleBox, rejectBox, saveBox]) {
 			expect(box).not.toBeNull();
 			expect(box!.width).toBeGreaterThanOrEqual(44);
 			expect(box!.height).toBeGreaterThanOrEqual(44);
@@ -1063,11 +1053,7 @@ test.describe('Landing page regressions', () => {
 		expect(desktopBarBox).not.toBeNull();
 		expect(desktopBarBox!.height).toBeLessThanOrEqual(72);
 
-		for (const selector of [
-			'#consent-open-preferences',
-			'#consent-reject',
-			'#consent-accept',
-		]) {
+		for (const selector of ['#consent-open-preferences', '#consent-accept']) {
 			const box = await page.locator(selector).boundingBox();
 			expect(box).not.toBeNull();
 			expect(box!.width).toBeGreaterThanOrEqual(44);

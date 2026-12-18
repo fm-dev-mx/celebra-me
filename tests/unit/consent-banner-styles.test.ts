@@ -61,7 +61,7 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(textSectionMatch).not.toBeNull();
 		expect(textSectionMatch![1]).not.toContain('consent-open-preferences');
 		expect(barMatch![1]).toContain('id="consent-open-preferences"');
-		expect(barMatch![1]).toContain('id="consent-reject"');
+		expect(barMatch![1]).not.toContain('id="consent-reject"');
 		expect(barMatch![1]).toContain('id="consent-accept"');
 	});
 
@@ -75,8 +75,10 @@ describe('consent banner mobile compactness and touch targets', () => {
 			.replace(/<[^>]+>/g, ' ');
 		expect(tuFormPattern.test(visibleText)).toBe(false);
 	});
-	it('fills Aceptar and outlines Rechazar, with the same size and Configurar as a link', () => {
-		expect(astroSource).toMatch(/id="consent-reject" class="consent-btn"/u);
+	it('fills Aceptar on the card and offers Rechazar next to Guardar in the preferences', () => {
+		const actions = astroSource.match(/<div class="consent-modal-actions">([\s\S]*?)<\/div>/u);
+		expect(actions?.[1]).toMatch(/id="consent-reject" class="consent-btn">Rechazar</u);
+		expect(actions?.[1]).toMatch(/id="consent-modal-save" class="consent-btn">Guardar</u);
 		expect(astroSource).toMatch(
 			/id="consent-accept" class="consent-btn consent-btn--primary"/u,
 		);
