@@ -62,6 +62,7 @@ test.describe('direct WhatsApp path', () => {
 	test('without cookies the chat opens with Ref. only and nothing is sent', async ({ page }) => {
 		const { own, thirdParty } = await interceptTracking(page);
 		await page.goto(DEMO);
+		await page.locator('#consent-open-preferences').click();
 		await page.locator('#consent-reject').click();
 
 		const text = await tap(page, DEMO_CTA);
