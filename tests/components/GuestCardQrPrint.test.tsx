@@ -38,6 +38,11 @@ describe('buildCardQrSheet', () => {
 		expect(addresses(renamed)).toEqual(addresses(GUESTS));
 	});
 
+	it('falls back to the shared link for a guest without a short id', () => {
+		const [card] = buildCardQrSheet([{ ...GUESTS[0], shortId: undefined }], BASE);
+		expect(card.address).toBe('www.celebra-me.com/prueba-celebra/k7q2');
+	});
+
 	it('draws the same address it writes, and the door reads it', () => {
 		for (const { address, qr } of buildCardQrSheet(GUESTS, BASE)) {
 			expect(qr).toEqual(buildDoorPassQrPath(`https://${address}`));
