@@ -409,7 +409,7 @@ test.describe('Landing page regressions', () => {
 
 		expect(eventSelectorTop).toBeLessThan(proofTop);
 		await expect(page.locator('#product-proof-title')).toContainText(
-			'La invitación también organiza su evento',
+			'La invitación también organiza tu evento',
 		);
 		await expect(page.locator('.proof-rail-flow__item')).toHaveCount(4);
 		await expect(page.locator('.proof-rail-flow__item').first()).toContainText(
@@ -668,7 +668,7 @@ test.describe('Landing page regressions', () => {
 		await page.goto('/', { waitUntil: 'domcontentloaded' });
 		await page.locator('#pricing').scrollIntoViewIfNeeded();
 		await expect(page.locator('.pricing-card').first()).toBeVisible({ timeout: 5000 });
-		await expect(page.locator('.pricing-card')).toHaveCount(3);
+		await expect(page.locator('.pricing-card')).toHaveCount(1);
 		await expect(page.locator('.pricing-card').first()).toBeVisible();
 		for (const [index, pkg] of PACKAGE_CATALOG.entries()) {
 			await expect(page.locator('.pricing-card').nth(index)).toContainText(pkg.name);
@@ -695,7 +695,7 @@ test.describe('Landing page regressions', () => {
 
 		await page.locator('#pricing').scrollIntoViewIfNeeded();
 		await expect(page.locator('.pricing-card').first()).toBeVisible({ timeout: 5000 });
-		await expect(page.locator('.pricing-card')).toHaveCount(3);
+		await expect(page.locator('.pricing-card')).toHaveCount(1);
 		await expect(page.locator('.pricing-card').first()).toBeVisible();
 		await expect
 			.poll(async () =>

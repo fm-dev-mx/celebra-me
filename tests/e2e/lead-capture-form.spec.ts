@@ -52,7 +52,7 @@ async function fillValidForm(page: Page) {
 	await dialog.getByLabel('Tu nombre').fill('Gloria Prueba');
 	await dialog.getByLabel('Tipo de evento').selectOption('xv');
 	await dialog.getByLabel('Fecha del evento').fill(futureIsoDate());
-	await dialog.getByLabel(/Su ciudad/).fill('Los Mochis');
+	await dialog.getByLabel(/Tu ciudad/).fill('Los Mochis');
 	await dialog.getByLabel('Tu WhatsApp').fill('668 111 2233');
 	// The honeypot timer drops submissions faster than a person could type.
 	await page.clock.setSystemTime(Date.now() + 2_100);
@@ -120,7 +120,7 @@ test.describe('lead capture form', () => {
 		const dialog = page.locator('[data-lead-capture-dialog]');
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByLabel('Tipo de evento')).toHaveValue('xv');
-		await expect(dialog.getByLabel(/Diseño que le gustó/)).toHaveValue(
+		await expect(dialog.getByLabel(/Diseño que te gustó/)).toHaveValue(
 			'demo-xv-celestial-blue',
 		);
 
