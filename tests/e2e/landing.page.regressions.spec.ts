@@ -1050,7 +1050,8 @@ test.describe('Landing page regressions', () => {
 			.evaluate((button) => (button as HTMLElement).click());
 		await expect(modal).toBeHidden();
 		await expect(bar).toBeHidden();
-		expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('MAIN');
+		// The dialog's close event fires in a later task, so wait for the focus move.
+		await expect(page.locator('main')).toBeFocused();
 		await page.evaluate(() => {
 			window.localStorage.removeItem('cm_consent');
 			document.getElementById('consent-banner-bar')!.style.display = 'block';

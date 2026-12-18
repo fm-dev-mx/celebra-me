@@ -223,7 +223,6 @@
 	height: 24px;
 	background: rgb(var(--color-text-primary-rgb) / 35%);
 	border-radius: 12px;
-	pointer-events: none;
 	transition: background 0.2s;
 
 	@include a11y.reduced-motion {

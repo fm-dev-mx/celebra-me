@@ -51,7 +51,7 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
             </div>
             <label class="consent-toggle">
               <input type="checkbox" id="consent-pref-analytics" class="consent-toggle-input" aria-labelledby="consent-analytics-label" aria-describedby="consent-analytics-desc" />
-              <span class="consent-toggle-track" aria-hidden="true"></span>
+              <span id="consent-analytics-track" class="consent-toggle-track" aria-hidden="true"></span>
             </label>
           </div>
 
@@ -63,7 +63,7 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
             </div>
             <label class="consent-toggle">
               <input type="checkbox" id="consent-pref-marketing" class="consent-toggle-input" aria-labelledby="consent-marketing-label" aria-describedby="consent-marketing-desc" />
-              <span class="consent-toggle-track" aria-hidden="true"></span>
+              <span id="consent-marketing-track" class="consent-toggle-track" aria-hidden="true"></span>
             </label>
           </div>
 

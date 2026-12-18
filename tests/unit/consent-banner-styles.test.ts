@@ -106,5 +106,8 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(astroSource).toContain('showModal()');
 		expect(astroSource).not.toMatch(/<input[^>]*\bchecked\b/u);
 		expect(astroSource).toContain("addEventListener('close'");
+		// tracking-chain.spec.ts switches each purpose through its visible track.
+		expect(astroSource).toContain('id="consent-analytics-track"');
+		expect(astroSource).toContain('id="consent-marketing-track"');
 	});
 });
