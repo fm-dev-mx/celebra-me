@@ -95,39 +95,23 @@ triggers automatic lead creation during ingestion (`ingestion.service.ts`).
 The WhatsApp URL is rewritten client-side to embed the canonical `lead_code` (`CM-XXXXXX`) in the
 message text. The visitor can quote it in the chat so the operator finds the lead in the CRM.
 
-### Lead capture form («Aparta su fecha»)
+### Direct WhatsApp path
 
-WhatsApp CTAs on commercial and demo routes carry `data-lead-capture`. A click opens
-`LeadCaptureDialog.astro` instead of WhatsApp (without JavaScript the CTA keeps its link). The
-dialog offers two exits, both tracked WhatsApp links that copy the CTA's tracking attributes, so a
-`Contact` is still counted once: `<cta>__ask` («Solo quiero preguntar», the CTA's own message) and
-`<cta>__form` (after the form, with a prefilled message that ends in `Folio CM-XXXXXX`).
+Every WhatsApp button of the landing and of the demos opens the chat at once; there is no form
+before it. The click handler appends one `Folio CM-XXXXXX` line to the button's message (which
+already carries its `Ref.`) only when the visitor accepted analytics or marketing cookies. A second
+tap in the same tab reuses the folio, so the server stores one lead. Without consent the message
+keeps its `Ref.` and nothing is stored or sent. A demo's own message is kept; the demo pieces
+(`DemoConversion`, `DemoFloatingQuote`) no longer carry `data-preserve-message`, which would skip
+the folio.
 
-`POST /api/leads/capture` (`lead-capture.service.ts`) validates the form server-side (event type,
-date from yesterday to three years ahead, name, Mexican or US WhatsApp number, approved demo slug)
-and then:
-
-- **Step:** Anti-bot
-  - **Detail:** Honeypot field, a 2-second minimum fill time and automated user agents are answered
-    201 without writes; 10 requests per IP per minute
-- **Step:** Session
-  - **Detail:** With analytics or marketing consent in Production: visitor session upsert and a
-    `form_submitted` event whose ID is the Pixel `eventID`. The event carries no personal data
-- **Step:** Lead
-  - **Detail:** Channel `contact_form`, name, phone, `event_type`, `event_date`, `celebrant_names`,
-    `demo_slug`, UTMs; Meta attribution and `consent_marketing` only with marketing consent. The
-    browser's `lead_code` is kept only when its lead belongs to the same session
-- **Step:** Customer
-  - **Detail:** `createCommercialCustomer` creates or matches the customer by phone and links the
-    lead
-- **Step:** Meta
-  - **Detail:** With marketing consent on a Meta-allowed route in Production: a `Lead` outbox row
-    with the same event ID, `session_id`, `customer_id` and `lead_id`, so delivery adds the hashed
-    phone, name and city (the form's optional «Su ciudad», stored as the customer `city`)
-
-The browser fires the Pixel `Lead` with the same event ID but does not post `form_submitted` to
-`/api/tracking`; the capture API already stored it. Outside Production the lead and customer are
-stored without a session, tracking event or Meta row.
+The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
+phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)
+continues, and the campaign optimizes conversations, not that `Lead`. The retired «Aparta su fecha»
+form (T1986) stored `leads.event_date`, `celebrant_names` and `demo_slug` and customers by phone;
+those columns, the migration and the rows already stored stay, and the commercial dashboard keeps
+reading them. `form_started` / `form_submitted` stay in the event contract so old rows and the Meta
+outbox keep validating.
 
 An order created from the dashboard without a session takes `lead_id` and `session_id` from the
 given lead, or from the customer's latest lead (`findLeadOrderAttribution`), so the deposit
@@ -253,13 +237,13 @@ secrets are exposed client-side.
 
 ### Browser-side event map
 
-| First-party event          | Meta event    | When it fires                                                              | Metadata sent                                                                                                       | Dedup key                 |
-| -------------------------- | ------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `page_viewed`              | `PageView`    | Commercial/demo page load after marketing consent                          | `content_category=page`, optional `content_name`, `source_area`                                                     | —                         |
-| `demo_viewed`              | `ViewContent` | Demo page load on real showroom/demo routes                                | `content_name`, `content_category=demo`, `event_type`, `source_area`                                                | —                         |
-| `package_viewed`           | `ViewContent` | Pricing/package card first becomes visible in the browser session          | `content_name`, `content_category=package`, `source_area`                                                           | —                         |
-| `whatsapp_contact_clicked` | `Contact`     | Commercial WhatsApp CTA click; then the custom `WhatsAppClick` copy        | `content_name`, `content_category`, optional `event_type`, `source_area`, `value`, `currency=MXN`                   | Technical `event_id` UUID |
-| `form_submitted`           | `Lead`        | Capture form submitted («Aparta su fecha»); also mapped for `lead_created` | `content_name=contact`, `content_category=lead_form`, optional `event_type`, `source_area`, `value`, `currency=MXN` | Technical `event_id` UUID |
+| First-party event          | Meta event    | When it fires                                                                  | Metadata sent                                                                                                       | Dedup key                 |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `page_viewed`              | `PageView`    | Commercial/demo page load after marketing consent                              | `content_category=page`, optional `content_name`, `source_area`                                                     | —                         |
+| `demo_viewed`              | `ViewContent` | Demo page load on real showroom/demo routes                                    | `content_name`, `content_category=demo`, `event_type`, `source_area`                                                | —                         |
+| `package_viewed`           | `ViewContent` | Pricing/package card first becomes visible in the browser session              | `content_name`, `content_category=package`, `source_area`                                                           | —                         |
+| `whatsapp_contact_clicked` | `Contact`     | Commercial WhatsApp CTA click; then the custom `WhatsAppClick` copy            | `content_name`, `content_category`, optional `event_type`, `source_area`, `value`, `currency=MXN`                   | Technical `event_id` UUID |
+| `form_submitted`           | `Lead`        | Retired: no page sends it since T1986; old rows still map; also `lead_created` | `content_name=contact`, `content_category=lead_form`, optional `event_type`, `source_area`, `value`, `currency=MXN` | Technical `event_id` UUID |
 
 Notes:
 
@@ -459,9 +443,9 @@ same-named cities («Guadalupe, Zac.»), otherwise the larger one wins. `ct` is 
 names (`coahuila`, `coahuiladezaragoza`); an unlisted city sends no `st`. CRM lead-stage events do
 not send them.
 
-After a successful «Aparta su fecha» submission with marketing consent, `lead-capture-client.ts`
-calls `rememberMetaPhoneMatchKey()`, which stores only `ph` (the SHA-256 hex of the phone's E.164
-digits, `normalizeCommercialPhone()` then digits only, the value `normalizeAndHashPhone()` sends for
+Before T1986, a successful «Aparta su fecha» submission with marketing consent called
+`rememberMetaPhoneMatchKey()`, which stored only `ph` (the SHA-256 hex of the phone's E.164 digits,
+`normalizeCommercialPhone()` then digits only, the value `normalizeAndHashPhone()` sends for
 `customers.phone_e164`) and an expiry 90 days out (Meta's `_fbp` lifetime) in the first-party
 `cm_meta_ph` localStorage key. Every later Pixel initialization in that browser adds it:
 `fbq('init', id, { external_id, ph })`. The plain phone is never stored in the browser. The key is

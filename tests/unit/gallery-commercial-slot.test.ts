@@ -42,7 +42,8 @@ it('keeps commercial closing after the invitation farewell and retains tracking 
 		route.indexOf('<Footer'),
 	);
 	const component = read('src/components/invitation/DemoConversion.astro');
-	expect(component).toContain('data-preserve-message="true"');
+	expect(component).not.toContain('data-preserve-message');
+	expect(component).not.toContain('data-lead-capture');
 	expect(component).toContain('data-track-cta={`demo_quote_${placement}`}');
 	expect(component).toContain('data-track-cta="demo_next"');
 	expect(component).toContain('data-track-cta="demo_back_home"');
@@ -120,7 +121,8 @@ it('quotes each demo position with its own reference and a distinct tracked cta'
 	const floating = read('src/components/invitation/DemoFloatingQuote.astro');
 	expect(floating).toContain('href={demo.quoteLinks.floating}');
 	expect(floating).toContain('data-track-cta="demo_quote_floating"');
-	expect(floating).toContain('data-preserve-message="true"');
+	expect(floating).not.toContain('data-preserve-message');
+	expect(floating).not.toContain('data-lead-capture');
 	expect(read('src/pages/[eventType]/[slug].astro')).toContain(
 		'<DemoFloatingQuote demo={demoConversion} />',
 	);

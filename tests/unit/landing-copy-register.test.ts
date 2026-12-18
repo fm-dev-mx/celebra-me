@@ -24,7 +24,6 @@ describe('landing copy register', () => {
 		'src/pages/privacidad.astro',
 		'src/pages/404.astro',
 		'src/pages/demos/index.astro',
-		'src/components/common/LeadCaptureDialog.astro',
 		'src/components/home/EnvelopeScene.astro',
 		'src/components/home/LandingShowroom.astro',
 		'src/components/home/StickyWhatsAppBar.astro',
