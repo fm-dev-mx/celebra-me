@@ -18,7 +18,9 @@ migrations.
 ### Added
 
 - Pricing: a single package, «Invitación Completa», replaces the three previous ones, with two
-  optional extras. Retired packages stay valid for existing orders and past-sales imports (#1417).
+  optional extras of $299 each. Its regular price is $2,299 MXN and its promotional price $999; the
+  previous entry package was $1,899 and $999. Retired packages stay valid for existing orders and
+  past-sales imports (#1417).
 - Testing: 14 dashboard and memories endpoints have authorization tests (#1414).
 
 ### Changed
