@@ -1,0 +1,7 @@
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
+
+// Serenata composition: the cover photograph runs edge to edge, with no arch, ring or moulding, and
+// fades into the forest night where the name and the details sit.
+.event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
+	@include bleed.bleed-cover('24 38 28', 50% 0%, 50% 20%);
+}

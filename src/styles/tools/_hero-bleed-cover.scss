@@ -1,0 +1,66 @@
+// Full-bleed cover for the night-arch and veiled-arch heroes: the photograph runs to the four
+// edges, with no arch, ring or moulding, and a tinted foot carries the names. Demos include it
+// inside their own scope; the shared hero variants keep their arch for every other invitation.
+// $tint: space-separated rgb channels of the page ground (e.g. '25 28 82').
+// $position / $position-wide: object-position of the photograph on phones and on wide screens.
+@mixin bleed-cover($tint, $position: 50% 50%, $position-wide: $position) {
+	&::before {
+		display: none;
+	}
+
+	.invitation-hero__background {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		translate: none;
+		border-radius: 0;
+		box-shadow: none;
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: $position;
+		}
+
+		&::after {
+			background:
+				linear-gradient(
+					0deg,
+					rgb(#{$tint}) 0%,
+					rgb(#{$tint} / 94%) 22%,
+					rgb(#{$tint} / 60%) 38%,
+					transparent 58%
+				),
+				linear-gradient(180deg, rgb(#{$tint} / 55%) 0%, transparent 20%);
+		}
+	}
+
+	.invitation-hero__label,
+	.invitation-hero__label * {
+		color: rgb(255 255 255);
+		text-shadow: 0 1px 10px rgb(0 0 0 / 55%);
+	}
+
+	@media (width >= 62rem) {
+		.invitation-hero__background {
+			inset: 0;
+			translate: none;
+
+			img {
+				object-position: $position-wide;
+			}
+
+			&::after {
+				background:
+					linear-gradient(
+						90deg,
+						rgb(#{$tint} / 92%) 0%,
+						rgb(#{$tint} / 60%) 38%,
+						transparent 68%
+					),
+					linear-gradient(0deg, rgb(#{$tint} / 84%) 0%, transparent 40%);
+			}
+		}
+	}
+}

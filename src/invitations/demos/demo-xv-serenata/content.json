@@ -55,9 +55,9 @@
         "label": "Mis XV años",
         "scrollLabel": "Descubra más",
         "date": "2027-11-20T18:00:00.000Z",
-        "backgroundImage": "hero",
-        "focalPoint": "72% 62%",
-        "focalPointMobile": "72% 62%",
+        "backgroundImage": "gallery04",
+        "focalPoint": "50% 0%",
+        "focalPointMobile": "50% 0%",
         "presentation": {
             "venueIndex": 0,
             "timeFormat": "12h"

@@ -1,0 +1,7 @@
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
+
+// Brisa composition: the cover portrait runs edge to edge, with no arch, ring or moulding, and fades
+// into the sea green where the names and the details sit.
+.event--demo-brisa.theme-preset--jewelry-box-wedding .invitation-hero[data-variant='night-arch'] {
+	@include bleed.bleed-cover('22 66 64', 50% 50%);
+}

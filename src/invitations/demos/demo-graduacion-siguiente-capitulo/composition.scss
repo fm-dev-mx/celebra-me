@@ -1,0 +1,12 @@
+// El siguiente capítulo composition: the cover photograph is framed closer on Lucía, so her face
+// reads on a phone.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial
+	.invitation-hero[data-variant='framed-portrait']
+	.framed-portrait-hero__photograph {
+	overflow: hidden;
+
+	img {
+		transform: scale(1.75);
+		transform-origin: 70% 44%;
+	}
+}

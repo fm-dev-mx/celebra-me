@@ -1,5 +1,6 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/a11y';
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/night-stationery-variants' as stationery;
 @use '../../../styles/tools/indigo-stationery-gifts';
@@ -491,9 +492,15 @@
 	@include indigo-stationery-register.framed-register-rsvp;
 }
 
-// Cover: two portraits in the arch. The light-arch portrait eases in on the couple and resets unseen while
-// the second, on a layer above it under the shared veil (::after), covers it; the transform lifts
-// the image above unstacked siblings, so both layers take a z-index. Reduced motion: first, still.
+// Cover: two portraits edge to edge, with no arch or moulding. The first portrait eases in on the
+// couple and resets unseen while the second, on a layer above it under the shared veil (::after),
+// covers it; the transform lifts the image above unstacked siblings, so both layers take a z-index.
+// Reduced motion: first, still.
+.event--demo-boda-anil.theme-preset--jewelry-box-wedding
+	.invitation-hero[data-variant='veiled-arch'] {
+	@include bleed.bleed-cover('25 28 82', 50% 25%, 50% 22%);
+}
+
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding
 	.invitation-hero[data-variant='veiled-arch']
 	.invitation-hero__background::after {

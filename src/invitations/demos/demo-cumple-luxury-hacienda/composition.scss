@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/hacienda-scenes' as scenes;
 @use '../../../styles/tools/hacienda-sections' as sections;
@@ -468,4 +469,9 @@ $quote-ranges: (
 
 .event--demo-cumple-luxury-hacienda.event-theme-wrapper.theme-preset--luxury-hacienda {
 	@include scenes.arch-cover-arrival;
+
+	// Cover: the portrait edge to edge, with no arch or moulding, fading into the hacienda brown.
+	.invitation-hero[data-variant='night-arch'] {
+		@include bleed.bleed-cover('32 20 12', 50% 20%, 58% 20%);
+	}
 }

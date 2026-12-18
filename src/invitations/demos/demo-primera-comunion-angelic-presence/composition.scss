@@ -1,0 +1,11 @@
+// Primera comunión composition: on phones the name and the details rise to the clear paper above
+// the illustrated girls instead of falling on them.
+.event--demo-primera-comunion-angelic-presence.theme-preset--eucharistic-grace
+	.invitation-hero[data-variant='standard'] {
+	@media (width < 48rem) {
+		.invitation-hero__content {
+			align-content: start;
+			padding-block-start: clamp(5rem, 10svh, 7rem);
+		}
+	}
+}
