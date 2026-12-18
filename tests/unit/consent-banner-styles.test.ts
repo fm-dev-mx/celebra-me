@@ -83,6 +83,10 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(astroSource).toMatch(/id="consent-open-preferences" class="consent-link-btn"/u);
 		const primary = findCssRuleBody(css, '#consent-banner-root .consent-btn--primary');
 		expect(primary).toMatch(/\bbackground:\s*var\(--color-text-primary\)/u);
+		expect(primary).toMatch(/(?:^|[\s;{])color:\s*var\(--color-surface-elevated/u);
+		expect(findCssRuleBody(css, '#consent-banner-bar .consent-banner-btn-group')).toMatch(
+			/\bflex-wrap:\s*wrap/u,
+		);
 		expect(primary).not.toMatch(/\b(padding|min-height|min-width|font-size|font-weight):/u);
 	});
 
@@ -95,7 +99,7 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(bar).toMatch(/\bborder-radius:/u);
 		expect(bar).toContain('var(--color-surface-elevated');
 		expect(astroSource).toContain(
-			'Con cookies sabemos qué diseños gustan más y qué anuncios funcionan.',
+			'¿Unas cookies? Nos dicen qué diseños gustan y qué anuncios funcionan.',
 		);
 	});
 

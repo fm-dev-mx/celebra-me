@@ -953,7 +953,7 @@ test.describe('Landing page regressions', () => {
 		const bar = page.locator('#consent-banner-bar');
 		await expect(bar).toBeVisible();
 		await expect(bar).toContainText(
-			'Con cookies sabemos qué diseños gustan más y qué anuncios funcionan.',
+			'¿Unas cookies? Nos dicen qué diseños gustan y qué anuncios funcionan.',
 		);
 
 		// A floating card: 12px margins on each side, rounded, short, never wider than the screen.
