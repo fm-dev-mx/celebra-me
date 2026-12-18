@@ -49,11 +49,11 @@ async function requireDialog(page: Page) {
 
 async function fillValidForm(page: Page) {
 	const dialog = page.locator('[data-lead-capture-dialog]');
-	await dialog.getByLabel('Su nombre').fill('Gloria Prueba');
+	await dialog.getByLabel('Tu nombre').fill('Gloria Prueba');
 	await dialog.getByLabel('Tipo de evento').selectOption('xv');
 	await dialog.getByLabel('Fecha del evento').fill(futureIsoDate());
-	await dialog.getByLabel(/Su ciudad/).fill('Los Mochis');
-	await dialog.getByLabel('Su WhatsApp').fill('668 111 2233');
+	await dialog.getByLabel(/Tu ciudad/).fill('Los Mochis');
+	await dialog.getByLabel('Tu WhatsApp').fill('668 111 2233');
 	// The honeypot timer drops submissions faster than a person could type.
 	await page.clock.setSystemTime(Date.now() + 2_100);
 }
@@ -72,7 +72,7 @@ test.describe('lead capture form', () => {
 
 		const dialog = page.locator('[data-lead-capture-dialog]');
 		await expect(dialog).toBeVisible();
-		await expect(dialog.getByRole('heading', { name: 'Aparte su fecha' })).toBeVisible();
+		await expect(dialog.getByRole('heading', { name: 'Aparta tu fecha' })).toBeVisible();
 		await expect(page).toHaveURL(/\/$/);
 
 		const ask = dialog.getByRole('link', { name: 'Solo quiero preguntar' });
@@ -80,7 +80,7 @@ test.describe('lead capture form', () => {
 		await expect(ask).toHaveAttribute('data-track-cta', /__ask$/);
 
 		await dialog.getByRole('button', { name: 'Apartar y continuar en WhatsApp' }).click();
-		for (const label of ['Su nombre', 'Tipo de evento', 'Fecha del evento', 'Su WhatsApp']) {
+		for (const label of ['Tu nombre', 'Tipo de evento', 'Fecha del evento', 'Tu WhatsApp']) {
 			await expect(dialog.getByLabel(label)).toHaveAttribute('aria-invalid', 'true');
 		}
 		expect(requests).toHaveLength(0);
@@ -120,7 +120,7 @@ test.describe('lead capture form', () => {
 		const dialog = page.locator('[data-lead-capture-dialog]');
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByLabel('Tipo de evento')).toHaveValue('xv');
-		await expect(dialog.getByLabel(/Diseño que le gustó/)).toHaveValue(
+		await expect(dialog.getByLabel(/Diseño que te gustó/)).toHaveValue(
 			'demo-xv-celestial-blue',
 		);
 

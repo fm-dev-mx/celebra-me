@@ -57,6 +57,30 @@ export function buildFbcFromFbclid(
 	return `fb.1.${now}.${sanitized}`;
 }
 
+const FBP_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
+
+/**
+ * The `_fbp` cookie to write when the browser has none yet, in Meta's own format. fbevents.js only
+ * creates it after it loads, so the first events of a new visitor would reach the Conversions API
+ * without `fbp`; the Pixel reuses an existing cookie. Returns undefined when the cookie exists or
+ * the route is not allowed for Meta. Call it only with marketing consent.
+ */
+export function buildMissingFbpCookie(input: {
+	url: URL;
+	cookie: string;
+	now?: number;
+	random?: () => number;
+}): string | undefined {
+	if (!classifyTrackingRoute(input.url).metaAllowed) return undefined;
+	if (readCookie(input.cookie, '_fbp')) return undefined;
+
+	const random = input.random ?? Math.random;
+	const suffix = String(Math.floor(random() * 9_000_000_000) + 1_000_000_000);
+	const value = `fb.1.${input.now ?? Date.now()}.${suffix}`;
+	const secure = input.url.protocol === 'https:' ? '; Secure' : '';
+	return `_fbp=${value}; Max-Age=${FBP_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`;
+}
+
 export function createMetaAttributionSnapshot(input: {
 	url: URL;
 	cookie: string;

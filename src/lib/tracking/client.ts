@@ -6,6 +6,7 @@ import { initGA4, forwardToGA4 } from '@/lib/tracking/ga4-forwarder';
 import { initMetaPixel, forwardToMetaPixel } from '@/lib/tracking/meta-pixel';
 import { hasIgnoreCookie } from '@/lib/tracking/internal-exclusion';
 import {
+	buildMissingFbpCookie,
 	createMetaAttributionSnapshot,
 	metaAttributionOrUndefined,
 	type MetaAttribution,
@@ -131,9 +132,13 @@ function getUtmSnapshot(): Record<string, string> {
 	}
 }
 
+/** Call only with marketing consent: it may write the `_fbp` cookie before the Pixel does. */
 function getMetaAttributionSnapshot(): MetaAttribution {
+	const url = new URL(window.location.href);
+	const missingFbp = buildMissingFbpCookie({ url, cookie: document.cookie });
+	if (missingFbp) document.cookie = missingFbp;
 	return createMetaAttributionSnapshot({
-		url: new URL(window.location.href),
+		url,
 		cookie: document.cookie,
 	});
 }

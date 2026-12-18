@@ -79,7 +79,7 @@ beforeEach(() => {
 const upload = () =>
 	uploadInvitationDataPhoto({
 		token: TOKEN,
-		file: new Blob(['image']),
+		file: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])]),
 		fileName: 'foto.jpg',
 		mimeType: 'image/jpeg',
 		now: NOW,

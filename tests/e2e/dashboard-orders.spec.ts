@@ -155,7 +155,7 @@ test.describe('dashboard orders', () => {
 				displayName: 'Cliente de prueba',
 				phoneE164: '+526681234567',
 			};
-			const price = getPackagePrice('esencial', getActiveCampaign());
+			const price = getPackagePrice('completa', getActiveCampaign());
 			let order: Record<string, unknown> | null = null;
 			const writes: Array<{ path: string; body: Record<string, unknown> }> = [];
 			await page.route('**/api/dashboard/commercial/**', async (route) => {

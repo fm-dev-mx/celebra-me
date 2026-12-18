@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tuFormPattern } from '../helpers/tu-register';
+import { ustedFormPattern } from '../helpers/tu-register';
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
@@ -12,10 +12,29 @@ function stringLiterals(source: string): string[] {
 }
 
 describe('landing copy register', () => {
-	it('addresses visitors with "usted" in the landing data', () => {
+	it('addresses visitors with "tú" in the landing data', () => {
 		const offenders = stringLiterals(read('src/data/landing-page.data.ts')).filter((text) =>
-			tuFormPattern.test(text),
+			ustedFormPattern.test(text),
 		);
+		expect(offenders).toEqual([]);
+	});
+
+	it.each([
+		'src/pages/terminos.astro',
+		'src/pages/privacidad.astro',
+		'src/pages/404.astro',
+		'src/pages/demos/index.astro',
+		'src/components/common/LeadCaptureDialog.astro',
+		'src/components/home/EnvelopeScene.astro',
+		'src/components/home/LandingShowroom.astro',
+		'src/components/home/StickyWhatsAppBar.astro',
+		'src/components/home/WhatsAppScene.astro',
+		'src/data/footer.data.ts',
+		'src/data/demo-showroom.data.ts',
+	])('addresses visitors with "tú" in %s', (path) => {
+		const offenders = read(path)
+			.split('\n')
+			.filter((line) => ustedFormPattern.test(line));
 		expect(offenders).toEqual([]);
 	});
 

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import type { RegisterQuickSaleInput } from './quick-sale.service';
 import {
 	QUICK_SALE_PACKAGES,
+	RETIRED_QUICK_SALE_PACKAGES,
 	SALE_SOURCES,
 	SALE_SOURCE_LABELS,
 	type SaleSource,
@@ -143,7 +144,8 @@ function parseDay(value: string): string | null {
 function findPackageId(value: string): string | null {
 	if (value === '') return 'custom';
 	const wanted = value.toLowerCase();
-	const found = QUICK_SALE_PACKAGES.find(
+	// Past sales may name a retired package, so both lists resolve here.
+	const found = [...QUICK_SALE_PACKAGES, ...RETIRED_QUICK_SALE_PACKAGES].find(
 		(pkg) => pkg.id.toLowerCase() === wanted || pkg.name.toLowerCase() === wanted,
 	);
 	return found?.id ?? null;

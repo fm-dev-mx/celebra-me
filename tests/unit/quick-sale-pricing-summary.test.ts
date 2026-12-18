@@ -2,6 +2,7 @@ import {
 	QUICK_SALE_PACKAGES,
 	findQuickSalePackage,
 	priceQuickSale,
+	quickSalePackageOptions,
 	saleSourceLabel,
 } from '@/lib/commercial/quick-sale/sale-sources';
 import {
@@ -38,30 +39,38 @@ function sale(overrides: Partial<QuickSaleRecord> = {}): QuickSaleRecord {
 }
 
 describe('quick sale catalog and pricing', () => {
-	it('offers the three catalog packages and an off-catalog price', () => {
-		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.regularPrice)).toEqual([
-			1899,
-			2299,
-			2999,
-			null,
-		]);
+	it('offers the single catalog package and an off-catalog price', () => {
+		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.regularPrice)).toEqual([2299, null]);
 		expect(findQuickSalePackage('custom')?.regularPrice).toBeNull();
 		expect(findQuickSalePackage('missing')).toBeUndefined();
 	});
 
 	it('offers the campaign promo price per catalog package, stored as a discount', () => {
-		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.promoPrice)).toEqual([999, 1399, 1999, null]);
+		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.promoPrice)).toEqual([999, null]);
 		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.name)).toEqual([
-			'Invitación Digital de Autor',
-			'Invitación + Álbum QR de fotos',
-			'Servicio Completo (48 h y cargamos su lista)',
+			'Invitación Completa',
 			'Otro precio',
 		]);
-		expect(priceQuickSale('signature', 1399)).toEqual({
+		expect(priceQuickSale('completa', 999)).toEqual({
 			listAmount: 2299,
-			discountAmount: 900,
-			chargedAmount: 1399,
+			discountAmount: 1300,
+			chargedAmount: 999,
 		});
+	});
+
+	it('still resolves retired packages so past orders keep their price', () => {
+		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.id)).not.toContain('esencial');
+		expect(findQuickSalePackage('signature')).toMatchObject({
+			name: 'Invitación + Álbum QR de fotos',
+			regularPrice: 2299,
+			promoPrice: 1399,
+		});
+		expect(quickSalePackageOptions('signature').map((pkg) => pkg.id)).toEqual([
+			'signature',
+			'completa',
+			'custom',
+		]);
+		expect(quickSalePackageOptions('completa')).toBe(QUICK_SALE_PACKAGES);
 	});
 
 	it('records a discount when a catalog package is charged below its price', () => {

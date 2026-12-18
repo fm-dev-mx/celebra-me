@@ -16,7 +16,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { getStagedFiles } from './shared-changed-files.mjs';
-import { buildRelatedTestArgs } from './related-test-files.mjs';
+import { buildRelatedTestArgs, isStagedVersionOnlyPackageChange } from './related-test-files.mjs';
 
 const REPO_ROOT = process.cwd();
 const stagedFiles = getStagedFiles();
@@ -24,7 +24,8 @@ const stagedFiles = getStagedFiles();
 // full suite. With jest.config's local 50% each, two commits at once took every core and froze the
 // machine, so the commit hook uses a quarter. CI keeps its own default.
 const COMMIT_MAX_WORKERS = process.env.CI ? [] : ['--maxWorkers=25%'];
-const relatedArgs = buildRelatedTestArgs(stagedFiles);
+// A release bump changes only package.json "version"; it needs no Jest run.
+const relatedArgs = buildRelatedTestArgs(stagedFiles, undefined, isStagedVersionOnlyPackageChange);
 const jestArgs = relatedArgs.length ? [...relatedArgs, ...COMMIT_MAX_WORKERS] : relatedArgs;
 
 if (jestArgs.length === 0) {
