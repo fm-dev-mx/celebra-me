@@ -67,6 +67,7 @@ test('a demo visit sends one view and one click per tap, with one ID for the Pix
 test('rejecting cookies in the banner sends nothing to any destination', async ({ page }) => {
 	const { own, thirdParty } = await interceptTracking(page);
 	await page.goto(DEMO);
+	await page.locator('#consent-open-preferences').click();
 	await page.locator('#consent-reject').click();
 	await tapWhatsApp(page);
 	await page.reload({ waitUntil: 'networkidle' });
