@@ -53,9 +53,9 @@ Preview.
 
 ## Seed state
 
-Four guests marked `is_test` (excluded from statistics and the printed door list): one with 1 seat,
-one with 4 seats, one already checked in at the door, and one unconfirmed. The invitation is unpaid
-and enabled, its memory space is empty and a door link is active.
+Four guests marked `is_test` (excluded from statistics, the printed door list and the card QR
+sheet): one with 1 seat, one with 4 seats, one already checked in at the door, and one unconfirmed.
+The invitation is unpaid and enabled, its memory space is empty and a door link is active.
 
 ## Reset
 

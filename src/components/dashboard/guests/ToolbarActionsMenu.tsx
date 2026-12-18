@@ -13,6 +13,7 @@ interface ToolbarActionsMenuProps {
 	/** Compact screens only: switch between the list and the cards. */
 	view?: { current: GuestListView; onChange: (view: GuestListView) => void };
 	onStartSelection?: () => void;
+	onPrintCardQr?: () => void;
 	/** Icon-only trigger, for the compact search row. */
 	iconOnly?: boolean;
 }
@@ -32,6 +33,7 @@ function buildItems({
 	onShareMessages,
 	view,
 	onStartSelection,
+	onPrintCardQr,
 }: ToolbarActionsMenuProps): MenuItem[] {
 	const items: MenuItem[] = [];
 	if (view) {
@@ -48,6 +50,13 @@ function buildItems({
 	}
 	if (onShareMessages) {
 		items.push({ key: 'templates', label: 'Plantillas de mensaje', onSelect: onShareMessages });
+	}
+	if (onPrintCardQr) {
+		items.push({
+			key: 'card-qr',
+			label: 'QR para invitaciones impresas',
+			onSelect: onPrintCardQr,
+		});
 	}
 	items.push(
 		{ key: 'export', label: 'Exportar', onSelect: onExport },

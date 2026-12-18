@@ -40,6 +40,7 @@ import {
 import { resolvePreviewOnlyDbUrl } from '../provision/preview-db-target.ts';
 import { authorizePreviewWriteApply } from '../provision/preview-write-auth.ts';
 import { PRUEBA_CELEBRA } from '../../src/lib/invitation/qa-invitations.ts';
+import { TEMP_PASSWORD_EXPIRES_KEY } from '../../src/lib/rsvp/auth/temporary-password.ts';
 import { upsertEnvKeys } from './prueba-celebra-reset-plan.ts';
 
 export const QA_HOST_OPERATION = 'qa-host';
@@ -185,7 +186,11 @@ export async function runQaHost(argv: readonly string[], deps: QaHostDeps): Prom
 	);
 }
 
-async function setHostPassword(input: {
+/**
+ * Also clears the temporary-password marks (GoTrue merges `app_metadata` and drops null keys):
+ * with them, the login keeps answering `temporary_password_expired` to the new password.
+ */
+export async function setHostPassword(input: {
 	supabaseUrl: string;
 	serviceRoleKey: string;
 	userId: string;
@@ -199,7 +204,10 @@ async function setHostPassword(input: {
 			Authorization: `Bearer ${input.serviceRoleKey}`,
 			'Content-Type': 'application/json',
 		},
-		body: JSON.stringify({ password: input.password }),
+		body: JSON.stringify({
+			password: input.password,
+			app_metadata: { must_change_password: false, [TEMP_PASSWORD_EXPIRES_KEY]: null },
+		}),
 	});
 	if (!response.ok) {
 		throw new Error(`QA_HOST_PASSWORD_FAILED: GoTrue answered HTTP ${response.status}.`);

@@ -1,3 +1,4 @@
+import { isGuestCodeFormat, isShortIdFormat } from '@/lib/invitation/guest-code';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { findEventById } from '@/lib/rsvp/repositories/event.repository';
 import { getGuestAccessOrThrow } from '@/lib/rsvp/services/shared/dashboard-guest-context';
@@ -102,6 +103,24 @@ export async function lookupDoorGuest(
 ): Promise<DoorGuest | null> {
 	if (!isDoorInviteId(inviteId)) return null;
 	const row = await findDoorGuest(eventId, inviteId);
+	return row ? toDoorGuest(row) : null;
+}
+
+/**
+ * Guest named by their own invitation link, the code printed on paper cards. A guest code only
+ * counts with the slug of this event: another event may hold the same four characters.
+ */
+export async function lookupDoorGuestByLink(
+	door: Pick<DoorEvent, 'eventId' | 'slug'>,
+	link: { slug: string; code: string } | { shortId: string },
+): Promise<DoorGuest | null> {
+	if ('shortId' in link) {
+		if (!isShortIdFormat(link.shortId)) return null;
+		const row = await findDoorGuest(door.eventId, link.shortId, 'short_id');
+		return row ? toDoorGuest(row) : null;
+	}
+	if (link.slug !== door.slug || !isGuestCodeFormat(link.code)) return null;
+	const row = await findDoorGuest(door.eventId, link.code, 'guest_code');
 	return row ? toDoorGuest(row) : null;
 }
 

@@ -46,6 +46,9 @@ describe('door queries', () => {
 		request.mockResolvedValue([]);
 		expect(await findDoorGuest('e1', 'a&b')).toBeNull();
 		expect(queryOf(0)).toContain('event_id=eq.e1&invite_id=eq.a%26b&deleted_at=is.null');
+		request.mockResolvedValueOnce([]);
+		await findDoorGuest('e1', 'k7q2', 'guest_code');
+		expect(queryOf(1)).toContain('event_id=eq.e1&guest_code=eq.k7q2&deleted_at=is.null');
 	});
 
 	it('reports a creation date only while access is on', async () => {

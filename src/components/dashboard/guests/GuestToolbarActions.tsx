@@ -15,6 +15,7 @@ interface GuestToolbarActionsProps {
 	onRefresh: () => void;
 	onShareMessages: () => void;
 	onStartSelection: () => void;
+	onPrintCardQr: () => void;
 }
 
 /** "Agregar invitado" plus the options menu, shown beside the guest search. */
@@ -30,6 +31,7 @@ const GuestToolbarActions: React.FC<GuestToolbarActionsProps> = ({
 	onRefresh,
 	onShareMessages,
 	onStartSelection,
+	onPrintCardQr,
 }) => (
 	<>
 		<button
@@ -50,6 +52,7 @@ const GuestToolbarActions: React.FC<GuestToolbarActionsProps> = ({
 					: undefined
 			}
 			onStartSelection={hasGuests && !selectionMode ? onStartSelection : undefined}
+			onPrintCardQr={hasGuests ? onPrintCardQr : undefined}
 		/>
 	</>
 );
