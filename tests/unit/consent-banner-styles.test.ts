@@ -29,16 +29,15 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(scssSource).toContain("@use '../global/a11y' as a11y;");
 		expect(scssSource).not.toMatch(/^\s*min-height:\s*44px\s*;/mu);
 		expect(scssSource).not.toMatch(/^\s*outline-offset:\s*2px\s*;/mu);
-		expect(scssSource.match(/@include a11y\.touch-target;/gu)).toHaveLength(4);
+		expect(scssSource.match(/@include a11y\.touch-target;/gu)).toHaveLength(3);
 		expect(scssSource).toContain('@include a11y.focus-ring(');
 		expect(scssSource).toContain('@include a11y.reduced-motion');
 	});
 
 	it('emits >=44px touch targets for banner and modal interactive controls', () => {
 		for (const selector of [
-			'#consent-banner-bar .consent-link-btn',
-			'#consent-banner-root .consent-btn-outline',
-			'#consent-banner-root .consent-btn-primary',
+			'#consent-banner-root .consent-link-btn',
+			'#consent-banner-root .consent-btn',
 		]) {
 			const body = findCssRuleBody(css, selector);
 			expect(body).toMatch(/\bmin-height:\s*44px\s*;/u);
@@ -75,5 +74,37 @@ describe('consent banner mobile compactness and touch targets', () => {
 			.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
 			.replace(/<[^>]+>/g, ' ');
 		expect(tuFormPattern.test(visibleText)).toBe(false);
+	});
+	it('keeps Rechazar and Aceptar identical in weight, with Configurar as a link', () => {
+		expect(astroSource).toMatch(/id="consent-reject" class="consent-btn"/u);
+		expect(astroSource).toMatch(/id="consent-accept" class="consent-btn"/u);
+		expect(astroSource).toMatch(/id="consent-open-preferences" class="consent-link-btn"/u);
+		expect(css).not.toContain('consent-btn-primary');
+		expect(css).not.toContain('consent-btn-outline');
+	});
+
+	it('renders a floating light card with 12px margins that does not block the page', () => {
+		const bar = findCssRuleBody(css, '#consent-banner-bar');
+		expect(bar).toMatch(/\bposition:\s*fixed\s*;/u);
+		expect(bar).toMatch(
+			/\binset:\s*auto 12px calc\(12px \+ env\(safe-area-inset-bottom\)\)\s*;/u,
+		);
+		expect(bar).toMatch(/\bborder-radius:/u);
+		expect(bar).toContain('var(--color-surface-elevated');
+		expect(astroSource).toContain('Usamos cookies para medir visitas y anuncios.');
+	});
+
+	it('uses semantic color variables only, with no hard-coded dark palette', () => {
+		expect(scssSource).not.toMatch(/rgb\(\s*(17 17 17|26 26 26|201 168 76)/u);
+		expect(scssSource).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
+		expect(scssSource).toContain('var(--color-action-primary)');
+	});
+
+	it('moves preferences into a native modal dialog with optional cookies off', () => {
+		expect(astroSource).toMatch(/<dialog id="consent-preferences-modal"/u);
+		expect(astroSource).not.toContain('role="dialog"');
+		expect(astroSource).toContain('showModal()');
+		expect(astroSource).not.toMatch(/<input[^>]*\bchecked\b/u);
+		expect(astroSource).toContain("addEventListener('close'");
 	});
 });
