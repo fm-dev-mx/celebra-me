@@ -187,7 +187,7 @@ if (!initialQuote) throw new Error('The landing showroom needs an initial demo.'
 								<rect x="3" y="5" width="18" height="14" rx="2" />
 								<path d="m3 7 9 6 9-6" />
 							</svg>
-							Abra el sobre
+							Abre el sobre
 						</button>
 						{/* The framed demo stays silent; this plays or pauses its song. */}
 						<button
@@ -321,7 +321,7 @@ if (!initialQuote) throw new Error('The landing showroom needs an initial demo.'
 						showrooms.flatMap(({ demos }) =>
 							demos.map(({ demo, ref, message, isInitial }) => (
 								<div class="vitrina__message" data-vitrina-for={demo.slug} hidden={!isInitial}>
-									<span>Mensaje que le llega por WhatsApp:</span>
+									<span>Mensaje que nos llega por WhatsApp:</span>
 									<p>
 										{message.replace(` Ref. ${ref}`, '')} Ref. <b>{ref}</b>
 									</p>

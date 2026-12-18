@@ -268,8 +268,8 @@ export function initLeadCapture(): void {
 			if (!response.ok || !leadCode) {
 				error.textContent =
 					response.status === 429
-						? 'Recibimos muchas solicitudes. Intente de nuevo en un minuto o use «Solo quiero preguntar».'
-						: 'No pudimos guardar sus datos. Revise el formulario o use «Solo quiero preguntar».';
+						? 'Recibimos muchas solicitudes. Intenta de nuevo en un minuto o usa «Solo quiero preguntar».'
+						: 'No pudimos guardar tus datos. Revisa el formulario o usa «Solo quiero preguntar».';
 				error.hidden = false;
 				return;
 			}
@@ -308,7 +308,7 @@ export function initLeadCapture(): void {
 			continueLink.click();
 		} catch {
 			error.textContent =
-				'Sin conexión por ahora. Intente de nuevo o use «Solo quiero preguntar».';
+				'Sin conexión por ahora. Intenta de nuevo o usa «Solo quiero preguntar».';
 			error.hidden = false;
 		} finally {
 			submit.disabled = false;

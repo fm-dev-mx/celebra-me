@@ -45,13 +45,13 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 					<span aria-hidden="true">×</span>
 				</button>
 				<p class="lead-capture__eyebrow">Celebra-me</p>
-				<h2 class="lead-capture__title" id="lead-capture-title">Aparte su fecha</h2>
+				<h2 class="lead-capture__title" id="lead-capture-title">Aparta tu fecha</h2>
 				<p class="lead-capture__intro" id="lead-capture-intro">
-					Cuéntenos lo básico y le respondemos por WhatsApp con su folio. Toma 30 segundos.
+					Cuéntanos lo básico y te respondemos por WhatsApp con tu folio. Toma 30 segundos.
 				</p>
 
 				<div class="lead-capture__ask-row">
-					<span>¿Solo tiene una duda?</span>
+					<span>¿Solo tienes una duda?</span>
 					<a
 						class="lead-capture__ask"
 						href="#"
@@ -65,7 +65,7 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 
 				<form class="lead-capture__form" data-lead-capture-form novalidate>
 					<div class="lead-capture__field">
-						<label for="lead-capture-name">Su nombre</label>
+						<label for="lead-capture-name">Tu nombre</label>
 						<input
 							id="lead-capture-name"
 							name="contactName"
@@ -77,7 +77,7 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 							aria-describedby="lead-capture-name-error"
 						/>
 						<p class="lead-capture__field-error" id="lead-capture-name-error" hidden>
-							Escriba su nombre.
+							Escribe tu nombre.
 						</p>
 					</div>
 
@@ -90,13 +90,13 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 								required
 								aria-describedby="lead-capture-event-type-error"
 							>
-								<option value="">Elija una opción</option>
+								<option value="">Elige una opción</option>
 								{LEAD_CAPTURE_EVENT_TYPES.map((option) => (
 									<option value={option.value}>{option.label}</option>
 								))}
 							</select>
 							<p class="lead-capture__field-error" id="lead-capture-event-type-error" hidden>
-								Elija el tipo de evento.
+								Elige el tipo de evento.
 							</p>
 						</div>
 
@@ -110,14 +110,14 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 								aria-describedby="lead-capture-date-error"
 							/>
 							<p class="lead-capture__field-error" id="lead-capture-date-error" hidden>
-								Elija una fecha a partir de hoy.
+								Elige una fecha a partir de hoy.
 							</p>
 						</div>
 					</div>
 
 					<div class="lead-capture__field">
 						<label for="lead-capture-city">
-							Su ciudad <span class="lead-capture__optional">(opcional)</span>
+							Tu ciudad <span class="lead-capture__optional">(opcional)</span>
 						</label>
 						<input
 							id="lead-capture-city"
@@ -136,7 +136,7 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 					</div>
 
 					<div class="lead-capture__field">
-						<label for="lead-capture-phone">Su WhatsApp</label>
+						<label for="lead-capture-phone">Tu WhatsApp</label>
 						<input
 							id="lead-capture-phone"
 							name="phone"
@@ -149,16 +149,16 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 							aria-describedby="lead-capture-phone-hint lead-capture-phone-error"
 						/>
 						<p class="lead-capture__hint" id="lead-capture-phone-hint">
-							Número de México a 10 dígitos; si es de otro país, incluya la clave (+1).
+							Número de México a 10 dígitos; si es de otro país, incluye la clave (+1).
 						</p>
 						<p class="lead-capture__field-error" id="lead-capture-phone-error" hidden>
-							Escriba un número de WhatsApp de 10 dígitos.
+							Escribe un número de WhatsApp de 10 dígitos.
 						</p>
 					</div>
 
 					<div class="lead-capture__field">
 						<label for="lead-capture-demo">
-							Diseño que le gustó <span class="lead-capture__optional">(opcional)</span>
+							Diseño que te gustó <span class="lead-capture__optional">(opcional)</span>
 						</label>
 						<select id="lead-capture-demo" name="demoSlug">
 							<option value="">Aún no decido</option>
@@ -182,14 +182,14 @@ const cityOptions = MEXICAN_CITIES.map((city) =>
 						Apartar y continuar en WhatsApp
 					</button>
 					<p class="lead-capture__privacy">
-						Usamos sus datos solo para atender su solicitud. Consulte el
+						Usamos tus datos solo para atender tu solicitud. Consulta el
 						<a href="/privacidad" target="_blank" rel="noopener">aviso de privacidad</a>.
 					</p>
 				</form>
 
 				<div class="lead-capture__success" data-lead-capture-success hidden tabindex="-1">
-					<p class="lead-capture__success-title">¡Listo! Su folio es <strong data-lead-capture-code></strong></p>
-					<p>Le abrimos WhatsApp con su mensaje. Si no se abre, use este botón:</p>
+					<p class="lead-capture__success-title">¡Listo! Tu folio es <strong data-lead-capture-code></strong></p>
+					<p>Te abrimos WhatsApp con tu mensaje. Si no se abre, usa este botón:</p>
 					<a class="lead-capture__submit" href="#" data-lead-capture-continue>Continuar en WhatsApp</a>
 				</div>
 			</div>

@@ -99,7 +99,7 @@ export type SubmitLeadCaptureResult =
 function parseLeadCapture(payload: unknown): LeadCaptureInput {
 	const result = LeadCaptureSchema.safeParse(payload);
 	if (!result.success) {
-		throw new ApiError(400, 'validation_error', 'Revise los datos del formulario.', {
+		throw new ApiError(400, 'validation_error', 'Revisa los datos del formulario.', {
 			fields: [...new Set(result.error.issues.map((issue) => String(issue.path[0])))],
 		});
 	}

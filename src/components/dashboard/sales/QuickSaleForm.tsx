@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-	QUICK_SALE_PACKAGES,
+	quickSalePackageOptions,
 	SALE_SOURCES,
 	SALE_SOURCE_LABELS,
 	findQuickSalePackage,
@@ -203,6 +203,7 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 	}
 
 	const pkg = findQuickSalePackage(form.packageId);
+	const packageOptions = quickSalePackageOptions(form.packageId);
 	return (
 		<form className="quick-sale-form" onSubmit={submit} noValidate aria-label="Registrar venta">
 			<label className="quick-sale-form__check">
@@ -298,7 +299,7 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 					value={form.packageId}
 					onChange={(event) => choosePackage(event.target.value)}
 				>
-					{QUICK_SALE_PACKAGES.map((item) => (
+					{packageOptions.map((item) => (
 						<option key={item.id} value={item.id}>
 							{item.regularPrice
 								? `${item.name} · ${formatMoney(item.regularPrice)}`

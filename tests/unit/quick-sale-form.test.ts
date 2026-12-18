@@ -23,10 +23,10 @@ function form(overrides: Partial<QuickSaleFormState> = {}): QuickSaleFormState {
 }
 
 describe('quick sale form defaults', () => {
-	it('starts on the esencial package at its catalog price, paid in full, today', () => {
+	it('starts on the Invitación Completa at its catalog price, paid in full, today', () => {
 		expect(emptyQuickSaleForm(TODAY)).toMatchObject({
-			packageId: 'esencial',
-			chargedAmount: '1899',
+			packageId: 'completa',
+			chargedAmount: '2299',
 			payment: 'full',
 			soldAt: TODAY,
 			saleSource: '',
@@ -114,7 +114,7 @@ describe('validateQuickSaleForm', () => {
 			validateQuickSaleForm(form({ payment: 'partial', amountPaid: 'x' }), TODAY).amountPaid,
 		).toBe('Escriba el monto con números, por ejemplo 500.');
 		expect(
-			validateQuickSaleForm(form({ payment: 'partial', amountPaid: '2000' }), TODAY)
+			validateQuickSaleForm(form({ payment: 'partial', amountPaid: '3000' }), TODAY)
 				.amountPaid,
 		).toBe('Lo pagado no puede ser mayor al precio cobrado.');
 		expect(
@@ -136,7 +136,7 @@ describe('buildQuickSalePayload', () => {
 			customerPhone: undefined,
 			customerEmail: undefined,
 			eventType: 'xv',
-			packageId: 'esencial',
+			packageId: 'completa',
 			chargedAmount: 1500,
 			amountPaid: 1500,
 			soldAt: TODAY,
@@ -209,14 +209,16 @@ describe('a past sale registered as cancelled', () => {
 
 describe('discountHint', () => {
 	it('shows the discount under the catalog price', () => {
-		expect(discountHint('signature', '1899')).toMatch(/^Descuento de \$400 sobre \$2,299$/);
+		expect(discountHint('completa', '1899')).toMatch(/^Descuento de \$400 sobre \$2,299$/);
+		// Retired packages still resolve, so older orders keep their discount.
+		expect(discountHint('esencial', '999')).toMatch(/^Descuento de \$900 sobre \$1,899$/);
 	});
 
 	it('shows nothing at the catalog price, off catalog or without a price', () => {
-		expect(discountHint('esencial', '1899')).toBeNull();
+		expect(discountHint('completa', '2299')).toBeNull();
 		expect(discountHint('custom', '500')).toBeNull();
-		expect(discountHint('esencial', '')).toBeNull();
-		expect(discountHint('esencial', 'abc')).toBeNull();
+		expect(discountHint('completa', '')).toBeNull();
+		expect(discountHint('completa', 'abc')).toBeNull();
 	});
 });
 

@@ -49,7 +49,7 @@ async function reachOrder() {
 	fireEvent.click(screen.getByText('Crear cliente y continuar'));
 	await screen.findByText('Paso 2: Pedido');
 	expect(screen.getByLabelText('Total (MXN)')).toHaveValue(
-		getPackagePrice('esencial', getActiveCampaign()),
+		getPackagePrice('completa', getActiveCampaign()),
 	);
 }
 async function reachPayment() {
@@ -267,14 +267,13 @@ test.each([400, 409, 422])(
 		expect(screen.getByLabelText('Total (MXN)')).toBeEnabled();
 		expect(screen.getByLabelText('Paquete')).toBeEnabled();
 		expect(screen.getByText('Volver')).toBeEnabled();
-		fireEvent.change(screen.getByLabelText('Paquete'), { target: { value: 'signature' } });
 		fireEvent.change(screen.getByLabelText('Total (MXN)'), { target: { value: '1250' } });
 		fireEvent.click(screen.getByText('Crear pedido y continuar'));
 		await screen.findByText('Paso 3: Pago por transferencia');
 		expect(post.mock.calls.at(-1)?.[1]).toEqual({
 			...first,
-			packageId: 'signature',
-			packageName: 'Invitación + Álbum QR de fotos',
+			packageId: 'completa',
+			packageName: 'Invitación Completa',
 			totalAmount: 1250,
 		});
 	},

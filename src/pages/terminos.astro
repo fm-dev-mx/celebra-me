@@ -10,12 +10,12 @@ import { footerData } from '@/data/footer.data';
 import {
 	formatMxn,
 	getCatalogPackage,
-	getExpressDelivery,
 	getPackagePrice,
 	getStartLabel,
 	PACKAGE_CATALOG,
 	PRICE_HOLD_DAYS,
 	PROMO_CURRENCY,
+	PROMO_EXTRAS,
 	PROMO_SCHEDULE,
 } from '@/data/promo-campaign.data';
 import '@/styles/landing.scss';
@@ -33,11 +33,10 @@ const upcomingPromotions = PROMO_SCHEDULE.filter(
 	).join(', '),
 	conditions: campaign.conditions,
 }));
-const expressDelivery = getExpressDelivery();
-const expressDeliveryPackages = expressDelivery.appliesTo
-	.map((packageId) => getCatalogPackage(packageId).name)
-	.join(' y ');
-const atelierName = getCatalogPackage('atelier').name;
+const mainPackage = getCatalogPackage('completa');
+const extrasList = PROMO_EXTRAS.map(
+	(extra) => `${extra.name} (${formatMxn(extra.price)} ${PROMO_CURRENCY})`,
+).join(' y ');
 ---
 
 <Layout
@@ -51,13 +50,13 @@ const atelierName = getCatalogPackage('atelier').name;
 		<div class="legal-page__container">
 			<header class="legal-page__header">
 				<h1>Términos y Condiciones</h1>
-				<p class="legal-page__updated">Última actualización: Septiembre 2026</p>
+				<p class="legal-page__updated">Última actualización: Diciembre 2026</p>
 			</header>
 
 			<section class="legal-page__content">
 				<h2>1. Aceptación de los Términos</h2>
 				<p>
-					Al acceder y utilizar los servicios de Celebra-me, usted acepta estos términos y condiciones en su totalidad. El uso de cookies y tecnologías de seguimiento se rige por nuestra <a href="/privacidad">Política de Privacidad</a>, que incluye detalles sobre el consentimiento para analíticas y marketing. Si no está de acuerdo con alguna parte de estos términos, le rogamos que no utilice nuestros servicios.
+					Al acceder y utilizar los servicios de Celebra-me, aceptas estos términos y condiciones en su totalidad. El uso de cookies y tecnologías de seguimiento se rige por nuestra <a href="/privacidad">Política de Privacidad</a>, que incluye detalles sobre el consentimiento para analíticas y marketing. Si no estás de acuerdo con alguna parte de estos términos, te pedimos que no utilices nuestros servicios.
 				</p>
 
 				<h2>2. Descripción del Servicio</h2>
@@ -67,31 +66,31 @@ const atelierName = getCatalogPackage('atelier').name;
 
 				<h2>3. Uso Aceptable</h2>
 				<p>
-					Usted se compromete a utilizar nuestros servicios únicamente para fines legales y de acuerdo con estos términos. Queda prohibido utilizar el servicio para difundir contenido ofensivo, ilegal o que infrinja derechos de terceros.
+					Te comprometes a utilizar nuestros servicios únicamente para fines legales y de acuerdo con estos términos. Queda prohibido utilizar el servicio para difundir contenido ofensivo, ilegal o que infrinja derechos de terceros.
 				</p>
 
 				<h2 id="propiedad-intelectual">4. Propiedad Intelectual</h2>
 				<p>
-					Todo el contenido, los diseños, las ilustraciones, los logotipos y los elementos visuales que proporciona Celebra-me son propiedad exclusiva de Celebra-me y están protegidos por la legislación de derechos de autor. Al cubrir el pago, el cliente recibe una licencia de uso personal y no comercial de su invitación digital.
+					Todo el contenido, los diseños, las ilustraciones, los logotipos y los elementos visuales que proporciona Celebra-me son propiedad exclusiva de Celebra-me y están protegidos por la legislación de derechos de autor. Al cubrir el pago, recibes una licencia de uso personal y no comercial de tu invitación digital.
 				</p>
 				<p>
 					Mientras el pago no se haya cubierto, la invitación se muestra como vista previa, con la marca «Vista previa · Celebra-me», y no se concede licencia de uso. Celebra-me puede deshabilitar una vista previa no pagada en cualquier momento.
 				</p>
 				<p>
-					Queda prohibido copiar, reproducir, descargar, modificar o distribuir los diseños de Celebra-me, así como utilizarlos para entrenar sistemas de inteligencia artificial o recrearlos total o parcialmente con herramientas automatizadas, sin autorización previa y por escrito. Las fotografías y textos aportados por el cliente siguen siendo de su propiedad o de sus autores.
+					Queda prohibido copiar, reproducir, descargar, modificar o distribuir los diseños de Celebra-me, así como utilizarlos para entrenar sistemas de inteligencia artificial o recrearlos total o parcialmente con herramientas automatizadas, sin autorización previa y por escrito. Las fotografías y textos que aportas siguen siendo tuyos o de sus autores.
 				</p>
 
 				<h2>5. Pago</h2>
 				<p>
-					Los precios de nuestros servicios se muestran en pesos mexicanos (MXN) y se cubren en un pago único. No solicitamos anticipo: usted revisa su invitación 100 % terminada con un Invitado de prueba y paga al aprobarla; en ese momento se activa su panel de invitados. En caso de solicitar un reembolso, este será evaluado caso por caso según el estado del proyecto.
+					Los precios de nuestros servicios se muestran en pesos mexicanos (MXN) y se cubren en un pago único. No solicitamos anticipo: revisas tu invitación 100 % terminada con un Invitado de prueba y pagas al aprobarla; en ese momento se activa tu panel de invitados. En caso de solicitar un reembolso, este será evaluado caso por caso según el estado del proyecto.
 				</p>
 				<p>
-					Respetamos el precio vigente el día en que nos escribe por WhatsApp, incluido el de una promoción, siempre que apruebe y pague su invitación dentro de los {PRICE_HOLD_DAYS} días siguientes. Después de ese plazo aplica el precio vigente el día del pago.
+					Respetamos el precio y el paquete vigentes el día en que nos escribes por WhatsApp, incluido el de una promoción, siempre que apruebes y pagues tu invitación dentro de los {PRICE_HOLD_DAYS} días siguientes. Después de ese plazo aplica el precio vigente el día del pago.
 				</p>
 				{upcomingPromotions.length > 0 && (
 					<>
 						<p>
-							Promociones vigentes y programadas (fechas en hora de Los Mochis, Sinaloa). Fuera de estas fechas aplica el precio regular.
+							Promociones vigentes y programadas (fechas en hora de Los Mochis, Sinaloa). Fuera de estas fechas aplica el precio regular de la {mainPackage.name}: {formatMxn(mainPackage.regularPrice)} {PROMO_CURRENCY}.
 						</p>
 						<ul>
 							{upcomingPromotions.map((promotion) => (
@@ -105,17 +104,17 @@ const atelierName = getCatalogPackage('atelier').name;
 
 				<h2>6. Entrega</h2>
 				<p>
-					La entrega estándar es de 3 a 5 días hábiles a partir de que recibimos la información completa de su evento. En el paquete {atelierName}, la entrega es de 48 horas. Para los paquetes {expressDeliveryPackages} puede solicitar la {expressDelivery.name.toLowerCase()} por {formatMxn(expressDelivery.price)} MXN adicionales.
+					La entrega estándar es de 3 a 5 días hábiles a partir de que recibimos la información completa de tu evento. Al aprobar tu diseño puedes agregar estos extras: {extrasList}. La invitación lleva una firma discreta de Celebra-me al pie, salvo que contrates el extra sin firma.
 				</p>
 
 				<h2>7. Cambios y Correcciones</h2>
 				<p>
-					Realizamos los cambios necesarios hasta que usted apruebe su invitación. Una vez aprobada, las correcciones de fecha, lugar u horario no tienen costo.
+					Realizamos los cambios necesarios hasta que apruebes tu invitación. Una vez aprobada, las correcciones de fecha, lugar u horario no tienen costo.
 				</p>
 
 				<h2>8. Vigencia de la Invitación</h2>
 				<p>
-					Su invitación permanece en línea durante un año garantizado a partir de la fecha de su evento.
+					Tu invitación permanece en línea durante un año garantizado a partir de la fecha de tu evento.
 				</p>
 
 				<h2>9. Limitación de Responsabilidad</h2>

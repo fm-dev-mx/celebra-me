@@ -69,9 +69,9 @@ export default function OrdersWorkspace() {
 	const [name, setName] = useState('');
 	const [phone, setPhone] = useState('');
 	const [eventType, setEventType] = useState('xv');
-	const [packageId, setPackageId] = useState<PromoPackageId>('esencial');
+	const [packageId, setPackageId] = useState<PromoPackageId>('completa');
 	const [total, setTotal] = useState(() =>
-		String(getPackagePrice('esencial', getActiveCampaign())),
+		String(getPackagePrice('completa', getActiveCampaign())),
 	);
 	const [amount, setAmount] = useState('');
 	const [date, setDate] = useState(today);
