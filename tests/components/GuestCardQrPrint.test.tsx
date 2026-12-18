@@ -26,9 +26,16 @@ describe('buildCardQrSheet', () => {
 		const cards = buildCardQrSheet(GUESTS, BASE);
 		expect(cards.map(({ fullName, address }) => [fullName, address])).toEqual([
 			['ana López', 'www.celebra-me.com/i/EF56GH78'],
-			['Óscar Ruiz', 'www.celebra-me.com/prueba-celebra/k7q2'],
+			['Óscar Ruiz', 'www.celebra-me.com/i/AB12CD34'],
 		]);
 		expect(cards[0].qr.path).not.toBe(cards[1].qr.path);
+	});
+
+	it('keeps the printed link when the event is renamed', () => {
+		const renamed = GUESTS.map((item) => ({ ...item, eventSlug: 'otro-nombre' }));
+		const addresses = (items: DashboardGuestItem[]) =>
+			buildCardQrSheet(items, BASE).map(({ address }) => address);
+		expect(addresses(renamed)).toEqual(addresses(GUESTS));
 	});
 
 	it('draws the same address it writes, and the door reads it', () => {
@@ -45,7 +52,7 @@ describe('GuestCardQrPrint', () => {
 		render(<GuestCardQrPrint guests={GUESTS} inviteBaseUrl={BASE} onClose={jest.fn()} />);
 		const dialog = within(screen.getByRole('dialog'));
 		expect(dialog.getByRole('img', { name: 'Código QR de Óscar Ruiz' })).toBeInTheDocument();
-		expect(dialog.getByText('www.celebra-me.com/prueba-celebra/k7q2')).toBeInTheDocument();
+		expect(dialog.getByText('www.celebra-me.com/i/AB12CD34')).toBeInTheDocument();
 		expect(document.body).not.toHaveTextContent('5550001111');
 
 		const paper = document.body.querySelector(':scope > .guest-card-qr--paper');

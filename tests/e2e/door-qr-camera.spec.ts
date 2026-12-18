@@ -104,20 +104,21 @@ test.describe('Door QR scanning with a fake camera', () => {
 		expect(await checkedInOf(page, open.inviteId)).toBe(0);
 	});
 
-	test('reads the QR glued to a printed invitation as that guest', async ({
-		baseURL,
-	}, testInfo) => {
-		const page = await openDoor(testInfo, baseURL!, {
-			text: `${baseURL}/${CANONICAL_DOOR_SLUG}/${open.guestCode}`,
+	for (const [source, path] of [
+		['the QR glued to a printed invitation', `/i/${open.shortId}`],
+		['the link shared by WhatsApp', `/${CANONICAL_DOOR_SLUG}/${open.guestCode}`],
+	]) {
+		test(`reads ${source} as that guest`, async ({ baseURL }, testInfo) => {
+			const page = await openDoor(testInfo, baseURL!, { text: `${baseURL}${path}` });
+
+			await expect(page.getByRole('heading', { name: open.fullName })).toBeVisible();
+			await page.getByRole('button', { name: /^Registrar \d+ persona/u }).click();
+			await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible();
+			expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
 		});
+	}
 
-		await expect(page.getByRole('heading', { name: open.fullName })).toBeVisible();
-		await page.getByRole('button', { name: /^Registrar \d+ persona/u }).click();
-		await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible();
-		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
-	});
-
-	test('stops a printed card of another event even when the code matches', async ({
+	test('stops a guest link of another event even when the code matches', async ({
 		baseURL,
 	}, testInfo) => {
 		const page = await openDoor(testInfo, baseURL!, {

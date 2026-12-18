@@ -14,9 +14,18 @@ export interface CardQr {
 const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 
 /**
+ * Paper cannot be corrected, so a card carries the `/i/{shortId}` link: unlike the one with the
+ * event's slug, it survives a renamed event. A guest without a short id keeps the shared link.
+ */
+function getCardUrl(guest: DashboardGuestItem, inviteBaseUrl: string): string {
+	const printable = guest.shortId ? { ...guest, guestCode: undefined } : guest;
+	return getGuestInviteUrl(printable, inviteBaseUrl);
+}
+
+/**
  * QR cut-outs for printed invitations, by name; test guests stay out like in every total. Each QR
- * carries the guest's own link, the one shared by WhatsApp: a phone camera opens their pass to
- * confirm, and the door scanner reads it as that guest (`doorLookupQuery`).
+ * carries the guest's own link: a phone camera opens their pass to confirm, and the door scanner
+ * reads it as that guest (`doorLookupQuery`).
  */
 export function buildCardQrSheet(
 	guests: readonly DashboardGuestItem[],
@@ -25,7 +34,7 @@ export function buildCardQrSheet(
 	return guests
 		.filter((guest) => !guest.isTest)
 		.map((guest) => {
-			const url = getGuestInviteUrl(guest, inviteBaseUrl);
+			const url = getCardUrl(guest, inviteBaseUrl);
 			return {
 				inviteId: guest.inviteId,
 				fullName: guest.fullName.trim(),

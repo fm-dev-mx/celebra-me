@@ -509,6 +509,7 @@ test.describe('Personal QR for printed invitations', () => {
 			eventType: 'xv',
 			eventSlug: 'xv-mia',
 			guestCode: `k7${String(index).padStart(2, '0')}`,
+			shortId: `Ab12Cd${String(index).padStart(2, '0')}`,
 		}));
 		await openGuestDashboard(page, baseURL, guests);
 
@@ -537,7 +538,7 @@ test.describe('Personal QR for printed invitations', () => {
 			const decoded = jsQR(new Uint8ClampedArray(data), info.width, info.height);
 			const address = await card.locator('.guest-card-qr__address').innerText();
 			expect(decoded?.data.replace(/^https?:\/\//, '')).toBe(address);
-			expect(address).toMatch(/\/xv-mia\/k7\d{2}$/);
+			expect(address).toMatch(/\/i\/Ab12Cd\d{2}$/);
 			printed.add(address);
 		}
 		expect(printed.size).toBe(guests.length);

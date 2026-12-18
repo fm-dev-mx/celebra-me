@@ -28,7 +28,7 @@ export const GET: APIRoute = async ({ url, cookies, request }) => {
 		const door = await requireDoorSession(cookies);
 		await requireDoorRateLimit(door, 'lookup', getIp(request));
 		const lookup = findGuest(door, url.searchParams);
-		if (!lookup) return badRequest('inviteId is invalid.');
+		if (!lookup) return badRequest('The guest reference is invalid.');
 		const guest = await lookup;
 		if (!guest) throw new ApiError(404, 'not_found', 'Invitado no encontrado.');
 		return withPrivateCache(jsonResponse({ guest }));
