@@ -8,6 +8,8 @@ import { createHash, randomUUID } from 'node:crypto';
 /** 43 base64url characters, the shape `isWellFormedDoorToken` accepts. */
 export const CANONICAL_DOOR_TOKEN = 'canonical-door-fixture-not-a-credential-000';
 export const CANONICAL_DOOR_EVENT_ID = 'dddddddd-0000-4000-8000-000000000001';
+/** Slug of the event; the guest link on a printed card only counts with it. */
+export const CANONICAL_DOOR_SLUG = 'puerta-fixture';
 export const CANONICAL_DOOR_RESET_PATH = '/__fixture/door/reset';
 
 const DOOR_TOKEN_HASH = createHash('sha256').update(CANONICAL_DOOR_TOKEN).digest('hex');
@@ -17,12 +19,14 @@ export const CANONICAL_DOOR_PASSES = {
 	open: {
 		inviteId: 'dddddddd-1111-4111-8111-000000000001',
 		fullName: 'Familia Prueba Puerta',
+		guestCode: 'k7q2',
 		max: 3,
 	},
 	/** Two places, both already used. */
 	used: {
 		inviteId: 'dddddddd-1111-4111-8111-000000000002',
 		fullName: 'Familia Pase Usado',
+		guestCode: 'm3xa',
 		max: 2,
 	},
 	/** A well-formed pass id that belongs to no guest of this event (another event's pass). */
@@ -35,6 +39,7 @@ export const CANONICAL_DOOR_PASSES = {
 
 interface Guest {
 	invite_id: string;
+	guest_code: string;
 	full_name: string;
 	max_allowed_attendees: number;
 	checked_in_count: number;
@@ -55,10 +60,14 @@ interface CheckIn {
 let guests: Guest[] = [];
 let checkIns: CheckIn[] = [];
 
-function seedGuest(pass: { inviteId: string; fullName: string; max: number }, inside: number) {
+function seedGuest(
+	pass: { inviteId: string; fullName: string; guestCode: string; max: number },
+	inside: number,
+) {
 	const now = inside > 0 ? new Date().toISOString() : null;
 	return {
 		invite_id: pass.inviteId,
+		guest_code: pass.guestCode,
 		full_name: pass.fullName,
 		max_allowed_attendees: pass.max,
 		checked_in_count: inside,
@@ -102,7 +111,7 @@ export function resolveDoorRead(url: URL): unknown {
 					{
 						id: CANONICAL_DOOR_EVENT_ID,
 						title: 'Fiesta de prueba de la puerta',
-						slug: 'puerta-fixture',
+						slug: CANONICAL_DOOR_SLUG,
 						event_type: 'xv',
 					},
 				];
@@ -110,6 +119,8 @@ export function resolveDoorRead(url: URL): unknown {
 			return undefined;
 		case '/rest/v1/guest_invitations': {
 			if (eq(url, 'event_id') !== CANONICAL_DOOR_EVENT_ID) return undefined;
+			const guestCode = eq(url, 'guest_code');
+			if (guestCode) return guests.filter((guest) => guest.guest_code === guestCode);
 			const inviteId = eq(url, 'invite_id');
 			return inviteId ? guests.filter((guest) => guest.invite_id === inviteId) : guests;
 		}

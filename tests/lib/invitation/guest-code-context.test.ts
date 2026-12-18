@@ -11,10 +11,8 @@ jest.mock('@/lib/rsvp/repositories/guest.repository', () => ({
 
 import { findEventBySlugService } from '@/lib/rsvp/repositories/event.repository';
 import { findGuestByEventAndCodePublic } from '@/lib/rsvp/repositories/guest.repository';
-import {
-	getInvitationContextBySlugAndCode,
-	isGuestCodeFormat,
-} from '@/lib/rsvp/services/invitation-context.service';
+import { isGuestCodeFormat } from '@/lib/invitation/guest-code';
+import { getInvitationContextBySlugAndCode } from '@/lib/rsvp/services/invitation-context.service';
 
 const mockedEventBySlug = findEventBySlugService as jest.Mock;
 const mockedGuestByCode = findGuestByEventAndCodePublic as jest.Mock;

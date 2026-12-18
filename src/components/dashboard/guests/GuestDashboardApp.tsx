@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from '@/components/dashboard/ErrorBoundary';
 import GuestDashboardHeader from '@/components/dashboard/guests/GuestDashboardHeader';
 import {
@@ -55,6 +55,9 @@ import type { ShareMessageDateContext } from '@/lib/rsvp/services/shared/share-m
 import { useShortcuts } from '@/hooks/use-shortcuts';
 import '@/styles/dashboard/_guests.scss';
 
+/** Loaded on request: it brings the QR generator, which no other part of the list needs. */
+const GuestCardQrPrint = lazy(() => import('@/components/dashboard/guests/GuestCardQrPrint'));
+
 interface GuestDashboardAppProps {
 	initialEventId: string;
 }
@@ -101,6 +104,7 @@ function renderDeadlineEditor(
 const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId }) => {
 	const [detailGuestId, setDetailGuestId] = useState<string | null>(null);
 	const [shareMessagesModalOpen, setShareMessagesModalOpen] = useState(false);
+	const [cardQrOpen, setCardQrOpen] = useState(false);
 	const [listView, setListView] = useGuestListView();
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const {
@@ -358,6 +362,17 @@ const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId })
 				/>
 			);
 		}
+		if (cardQrOpen) {
+			return (
+				<Suspense fallback={null}>
+					<GuestCardQrPrint
+						guests={items}
+						inviteBaseUrl={inviteBaseUrl}
+						onClose={() => setCardQrOpen(false)}
+					/>
+				</Suspense>
+			);
+		}
 		return null;
 	}
 	const modals = renderModals();
@@ -471,6 +486,7 @@ const GuestDashboardApp: React.FC<GuestDashboardAppProps> = ({ initialEventId })
 							onRefresh={loadGuests}
 							onShareMessages={() => setShareMessagesModalOpen(true)}
 							onStartSelection={batchSelection.startSelection}
+							onPrintCardQr={() => setCardQrOpen(true)}
 						/>
 					}
 				/>

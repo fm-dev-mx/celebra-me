@@ -2,6 +2,7 @@ import {
 	countPassStates,
 	defaultPeople,
 	describeRsvp,
+	doorLookupQuery,
 	filterDoorGuests,
 	formatDoorTime,
 	parseDoorQrPayload,
@@ -98,5 +99,42 @@ describe('door pass numbers', () => {
 		expect(describeRsvp({ ...guest('A', 0), attendanceStatus: 'pending' })).toBe('No confirmó');
 		expect(formatDoorTime(null)).toBe('');
 		expect(formatDoorTime('2026-12-19T01:30:00Z')).toMatch(/^07:30/);
+	});
+});
+
+describe('doorLookupQuery', () => {
+	const ID = '11111111-1111-4111-8111-11111111abcd';
+
+	it.each([
+		['a pass QR', `https://www.celebra-me.com/puerta/p/${ID}`, `inviteId=${ID}`],
+		[
+			'a printed card with a guest code',
+			'https://www.celebra-me.com/america/k7q2',
+			'slug=america&code=k7q2',
+		],
+		[
+			'a printed card with a short id',
+			'https://www.celebra-me.com/i/AB12CD34',
+			'shortId=AB12CD34',
+		],
+		['the long link', `https://www.celebra-me.com/xv/ana?invite=${ID}`, `inviteId=${ID}`],
+		[
+			'the link without a slug',
+			`https://www.celebra-me.com/invitacion/${ID}`,
+			`inviteId=${ID}`,
+		],
+	])('reads %s', (_label, raw, query) => {
+		expect(doorLookupQuery(raw)).toBe(query);
+	});
+
+	it.each([
+		'https://www.celebra-me.com/america',
+		'https://www.celebra-me.com/xv/america-solis',
+		'https://www.celebra-me.com/america/K7Q2',
+		'https://www.celebra-me.com/i/%E0%A4%A',
+		'https://www.celebra-me.com/xv/ana?invite=1',
+		'WIFI:S:Salon;;',
+	])('refuses %s', (raw) => {
+		expect(doorLookupQuery(raw)).toBeNull();
 	});
 });

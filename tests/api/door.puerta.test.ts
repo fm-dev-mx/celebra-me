@@ -9,6 +9,7 @@ import {
 	getDoorStats,
 	listDoorGuests,
 	lookupDoorGuest,
+	lookupDoorGuestByLink,
 	undoDoorCheckIn,
 } from '@/lib/door/door.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
@@ -24,6 +25,7 @@ jest.mock('@/lib/door/door.service', () => ({
 	getDoorStats: jest.fn(),
 	listDoorGuests: jest.fn(),
 	lookupDoorGuest: jest.fn(),
+	lookupDoorGuestByLink: jest.fn(),
 	undoDoorCheckIn: jest.fn(),
 }));
 
@@ -56,6 +58,7 @@ function expectNoDataRead() {
 		getDoorStats,
 		listDoorGuests,
 		lookupDoorGuest,
+		lookupDoorGuestByLink,
 		undoDoorCheckIn,
 	]) {
 		expect(read).not.toHaveBeenCalled();
@@ -163,6 +166,16 @@ describe('/api/puerta reads', () => {
 		expect((await call(getGuest, undefined, '/guest')).status).toBe(400);
 		jest.mocked(lookupDoorGuest).mockResolvedValue(null);
 		expect((await call(getGuest, undefined, `/guest?inviteId=${INVITE}`)).status).toBe(404);
+	});
+
+	it('finds the guest of a printed card by their invitation link', async () => {
+		jest.mocked(lookupDoorGuestByLink).mockResolvedValue({ inviteId: INVITE } as never);
+		const response = await call(getGuest, undefined, '/guest?slug=naomi&code=k7q2');
+		expect(await response.json()).toEqual({ guest: { inviteId: INVITE } });
+		expect(lookupDoorGuestByLink).toHaveBeenCalledWith(DOOR, { slug: 'naomi', code: 'k7q2' });
+		await call(getGuest, undefined, '/guest?shortId=AB12CD34');
+		expect(lookupDoorGuestByLink).toHaveBeenLastCalledWith(DOOR, { shortId: 'AB12CD34' });
+		expect((await call(getGuest, undefined, '/guest?slug=naomi')).status).toBe(400);
 	});
 
 	it('lists the guests of the door event', async () => {

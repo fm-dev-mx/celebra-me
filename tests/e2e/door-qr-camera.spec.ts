@@ -9,6 +9,7 @@ import {
 import {
 	CANONICAL_DOOR_PASSES,
 	CANONICAL_DOOR_RESET_PATH,
+	CANONICAL_DOOR_SLUG,
 	CANONICAL_DOOR_TOKEN,
 } from '../../scripts/playwright/canonical-door-fixture';
 import { buildDoorPassUrl } from '../../src/lib/door/door-pass-qr';
@@ -100,6 +101,30 @@ test.describe('Door QR scanning with a fake camera', () => {
 
 		await page.getByRole('button', { name: 'Deshacer' }).click();
 		await expect(page.getByRole('alert').getByText('Entrada deshecha')).toBeVisible();
+		expect(await checkedInOf(page, open.inviteId)).toBe(0);
+	});
+
+	test('reads the QR glued to a printed invitation as that guest', async ({
+		baseURL,
+	}, testInfo) => {
+		const page = await openDoor(testInfo, baseURL!, {
+			text: `${baseURL}/${CANONICAL_DOOR_SLUG}/${open.guestCode}`,
+		});
+
+		await expect(page.getByRole('heading', { name: open.fullName })).toBeVisible();
+		await page.getByRole('button', { name: /^Registrar \d+ persona/u }).click();
+		await expect(page.getByRole('alert').getByText('Adelante')).toBeVisible();
+		expect(await checkedInOf(page, open.inviteId)).toBe(open.max);
+	});
+
+	test('stops a printed card of another event even when the code matches', async ({
+		baseURL,
+	}, testInfo) => {
+		const page = await openDoor(testInfo, baseURL!, {
+			text: `${baseURL}/otra-fiesta/${open.guestCode}`,
+		});
+
+		await expect(page.getByRole('alert').getByText('No está en la lista')).toBeVisible();
 		expect(await checkedInOf(page, open.inviteId)).toBe(0);
 	});
 
