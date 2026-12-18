@@ -75,12 +75,15 @@ describe('consent banner mobile compactness and touch targets', () => {
 			.replace(/<[^>]+>/g, ' ');
 		expect(tuFormPattern.test(visibleText)).toBe(false);
 	});
-	it('keeps Rechazar and Aceptar identical in weight, with Configurar as a link', () => {
+	it('fills Aceptar and outlines Rechazar, with the same size and Configurar as a link', () => {
 		expect(astroSource).toMatch(/id="consent-reject" class="consent-btn"/u);
-		expect(astroSource).toMatch(/id="consent-accept" class="consent-btn"/u);
+		expect(astroSource).toMatch(
+			/id="consent-accept" class="consent-btn consent-btn--primary"/u,
+		);
 		expect(astroSource).toMatch(/id="consent-open-preferences" class="consent-link-btn"/u);
-		expect(css).not.toContain('consent-btn-primary');
-		expect(css).not.toContain('consent-btn-outline');
+		const primary = findCssRuleBody(css, '#consent-banner-root .consent-btn--primary');
+		expect(primary).toMatch(/\bbackground:\s*var\(--color-text-primary\)/u);
+		expect(primary).not.toMatch(/\b(padding|min-height|min-width|font-size|font-weight):/u);
 	});
 
 	it('renders a floating light card with 12px margins that does not block the page', () => {
@@ -91,7 +94,9 @@ describe('consent banner mobile compactness and touch targets', () => {
 		);
 		expect(bar).toMatch(/\bborder-radius:/u);
 		expect(bar).toContain('var(--color-surface-elevated');
-		expect(astroSource).toContain('Usamos cookies para medir visitas y anuncios.');
+		expect(astroSource).toContain(
+			'Con cookies sabemos qué diseños gustan más y qué anuncios funcionan.',
+		);
 	});
 
 	it('uses semantic color variables only, with no hard-coded dark palette', () => {

@@ -952,7 +952,9 @@ test.describe('Landing page regressions', () => {
 
 		const bar = page.locator('#consent-banner-bar');
 		await expect(bar).toBeVisible();
-		await expect(bar).toContainText('Usamos cookies para medir visitas y anuncios.');
+		await expect(bar).toContainText(
+			'Con cookies sabemos qué diseños gustan más y qué anuncios funcionan.',
+		);
 
 		// A floating card: 12px margins on each side, rounded, short, never wider than the screen.
 		const mobileBarBox = await bar.boundingBox();
@@ -982,24 +984,22 @@ test.describe('Landing page regressions', () => {
 		expect(rejBox!.x + rejBox!.width).toBeLessThanOrEqual(accBox!.x);
 		expect(accBox!.x + accBox!.width).toBeLessThanOrEqual(375);
 
-		// Rechazar and Aceptar carry the same visual weight.
+		// Aceptar is filled and Rechazar outlined, with the same size and type.
 		expect(Math.abs(rejBox!.height - accBox!.height)).toBeLessThanOrEqual(1);
 		const [rejStyle, accStyle] = await Promise.all(
 			['#consent-reject', '#consent-accept'].map((selector) =>
 				page.locator(selector).evaluate((button) => {
 					const style = getComputedStyle(button);
-					return [
-						style.backgroundColor,
-						style.color,
-						style.borderTopColor,
-						style.borderTopWidth,
-						style.fontWeight,
-						style.fontSize,
-					];
+					return {
+						background: style.backgroundColor,
+						type: [style.borderTopWidth, style.fontWeight, style.fontSize],
+					};
 				}),
 			),
 		);
-		expect(rejStyle).toEqual(accStyle);
+		expect(rejStyle.type).toEqual(accStyle.type);
+		expect(rejStyle.background).toBe('rgba(0, 0, 0, 0)');
+		expect(accStyle.background).not.toBe('rgba(0, 0, 0, 0)');
 
 		// The Astro dev toolbar can intercept clicks near the bottom edge in dev mode.
 		const trigger = page.locator('#consent-open-preferences');
@@ -1052,6 +1052,7 @@ test.describe('Landing page regressions', () => {
 		await expect(bar).toBeHidden();
 		// The dialog's close event fires in a later task, so wait for the focus move.
 		await expect(page.locator('main')).toBeFocused();
+		await expect(page.locator('main')).toHaveCSS('outline-style', 'none');
 		await page.evaluate(() => {
 			window.localStorage.removeItem('cm_consent');
 			document.getElementById('consent-banner-bar')!.style.display = 'block';
