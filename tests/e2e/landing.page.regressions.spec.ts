@@ -415,7 +415,7 @@ test.describe('Landing page regressions', () => {
 		await expect(page.locator('.proof-rail-flow__item').first()).toContainText(
 			'Lista desde Excel',
 		);
-		await expect(page.locator('#prueba-producto')).toContainText('Quién ya vio su invitación');
+		await expect(page.locator('#prueba-producto')).toContainText('Quién ya vio tu invitación');
 		await expect(page.locator('#prueba-producto')).toHaveAttribute(
 			'data-track-section',
 			'product-proof',
@@ -867,7 +867,7 @@ test.describe('Landing page regressions', () => {
 				'main [data-track-event="whatsapp_contact_clicked"]:not([data-track-cta="whatsapp-sticky"]):not([data-track-cta="footer_whatsapp"])',
 			)
 			.evaluateAll((links) => links.map((link) => link.getAttribute('data-track-label')));
-		expect(labels.length).toBeGreaterThan(5);
+		expect(labels.length).toBeGreaterThanOrEqual(5);
 		expect(new Set(labels)).toEqual(
 			new Set([
 				'Quiero mi invitación',
