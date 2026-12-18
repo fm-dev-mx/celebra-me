@@ -472,6 +472,6 @@ $quote-ranges: (
 
 	// Cover: the portrait edge to edge, with no arch or moulding, fading into the hacienda brown.
 	.invitation-hero[data-variant='night-arch'] {
-		@include bleed.bleed-cover('32 20 12', 50% 20%, 58% 20%);
+		@include bleed.bleed-cover(rgb(32 20 12), 50% 20%, 58% 20%);
 	}
 }

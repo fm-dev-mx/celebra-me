@@ -3,5 +3,44 @@
 // Serenata composition: the cover photograph runs edge to edge, with no arch, ring or moulding, and
 // fades into the forest night where the name and the details sit.
 .event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover('24 38 28', 50% 0%, 50% 20%);
+	@include bleed.bleed-cover(rgb(24 38 28), 50% 0%, 50% 4%);
+
+	// Phones and tablets: her face fills the top of the photograph, so the label joins the name at
+	// the foot and the photograph itself ends where the forest night turns solid. The frame, not the
+	// image, is shortened: the envelope's photograph copies its proportion when it lands here.
+	@media (width < 62rem) {
+		background: rgb(24 38 28);
+
+		.invitation-hero__background {
+			height: 78%;
+
+			&::after {
+				background: linear-gradient(
+					0deg,
+					rgb(24 38 28) 1%,
+					rgb(24 38 28 / 55%) 20%,
+					transparent 44%
+				);
+			}
+		}
+
+		.invitation-hero__label {
+			position: static;
+			margin-bottom: 0.6rem;
+		}
+	}
+}
+
+// The envelope's photograph lands on that shortened frame already fading at its foot, so it never
+// shows a hard lower edge over the forest night.
+@media (width < 62rem) {
+	// The guest's name on the envelope steps out first: that fading foot no longer covers it.
+	.event--demo-xv-serenata .is-handing-off .envelope-guest-external {
+		opacity: 0%;
+		transition: opacity 200ms ease-out;
+	}
+
+	.event--demo-xv-serenata .night-envelope-flight {
+		mask-image: linear-gradient(180deg, rgb(0 0 0) 56%, rgb(0 0 0 / 45%) 80%, transparent 99%);
+	}
 }

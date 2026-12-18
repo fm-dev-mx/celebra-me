@@ -571,3 +571,13 @@ $bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 		}
 	}
 }
+
+// Wide screens: the photograph fills its window, so the rounded top is never cut flat.
+@media (width >= 992px) {
+	.event--demo-bautizo-angelic-presence
+		.invitation-hero[data-variant='framed-portrait']
+		.framed-portrait-hero__photograph
+		img {
+		object-fit: cover;
+	}
+}

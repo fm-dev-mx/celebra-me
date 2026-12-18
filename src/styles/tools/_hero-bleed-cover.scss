@@ -1,7 +1,9 @@
+@use 'sass:color';
+
 // Full-bleed cover for the night-arch and veiled-arch heroes: the photograph runs to the four
 // edges, with no arch, ring or moulding, and a tinted foot carries the names. Demos include it
 // inside their own scope; the shared hero variants keep their arch for every other invitation.
-// $tint: space-separated rgb channels of the page ground (e.g. '25 28 82').
+// $tint: color of the page ground, e.g. rgb(25 28 82).
 // $position / $position-wide: object-position of the photograph on phones and on wide screens.
 @mixin bleed-cover($tint, $position: 50% 50%, $position-wide: $position) {
 	&::before {
@@ -27,12 +29,12 @@
 			background:
 				linear-gradient(
 					0deg,
-					rgb(#{$tint}) 0%,
-					rgb(#{$tint} / 94%) 22%,
-					rgb(#{$tint} / 60%) 38%,
+					$tint 0%,
+					color.change($tint, $alpha: 0.94) 22%,
+					color.change($tint, $alpha: 0.6) 38%,
 					transparent 58%
 				),
-				linear-gradient(180deg, rgb(#{$tint} / 55%) 0%, transparent 20%);
+				linear-gradient(180deg, color.change($tint, $alpha: 0.55) 0%, transparent 20%);
 		}
 	}
 
@@ -55,11 +57,11 @@
 				background:
 					linear-gradient(
 						90deg,
-						rgb(#{$tint} / 92%) 0%,
-						rgb(#{$tint} / 60%) 38%,
+						color.change($tint, $alpha: 0.92) 0%,
+						color.change($tint, $alpha: 0.6) 38%,
 						transparent 68%
 					),
-					linear-gradient(0deg, rgb(#{$tint} / 84%) 0%, transparent 40%);
+					linear-gradient(0deg, color.change($tint, $alpha: 0.84) 0%, transparent 40%);
 			}
 		}
 	}
