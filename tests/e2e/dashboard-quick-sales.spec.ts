@@ -210,9 +210,9 @@ test.describe('dashboard quick sales', () => {
 		expect(creates(backend)).toEqual([
 			expect.objectContaining({
 				customerName: 'Ana López',
-				packageId: 'esencial',
-				chargedAmount: 1899,
-				amountPaid: 1899,
+				packageId: 'completa',
+				chargedAmount: 2299,
+				amountPaid: 2299,
 				saleSource: 'meta_whatsapp',
 				isRetroactive: false,
 			}),
@@ -222,7 +222,7 @@ test.describe('dashboard quick sales', () => {
 		await expect(item).toContainText('Pagada');
 		await expect(item).toContainText('sin invitación');
 		await expect(page.getByRole('region', { name: 'Resumen de ventas' })).toContainText(
-			'$1,899',
+			'$2,299',
 		);
 		// The form starts over, ready for the next sale.
 		await expect(saleForm(page).getByLabel('Nombre del cliente')).toHaveValue('');
@@ -247,7 +247,7 @@ test.describe('dashboard quick sales', () => {
 		const item = saleItem(page, 'CMQ-0001');
 		await expect(item).toContainText('Pago parcial');
 		await expect(item).toContainText('pagado $500');
-		expect(creates(backend)[0]).toMatchObject({ chargedAmount: 1899, amountPaid: 500 });
+		expect(creates(backend)[0]).toMatchObject({ chargedAmount: 2299, amountPaid: 500 });
 
 		await item.getByRole('button', { name: 'Registrar pago' }).click();
 		const panel = page.getByRole('form', { name: 'Pago de CMQ-0001' });
@@ -256,14 +256,14 @@ test.describe('dashboard quick sales', () => {
 		await expect(panel.getByRole('alert')).toContainText(
 			'El pago rebasa lo que falta por cobrar.',
 		);
-		await panel.getByLabel('Monto del pago').fill('1399');
+		await panel.getByLabel('Monto del pago').fill('1799');
 		await panel.getByRole('button', { name: 'Registrar pago' }).click();
 
 		await expect(
 			page.getByRole('status').filter({ hasText: 'registrado en CMQ-0001' }),
 		).toBeVisible();
 		await expect(item).toContainText('Pagada');
-		expect(backend.writes.at(-1)?.body).toMatchObject({ action: 'payment', amount: 1399 });
+		expect(backend.writes.at(-1)?.body).toMatchObject({ action: 'payment', amount: 1799 });
 	});
 
 	test('records a discount below the catalog price', async ({ page }) => {
@@ -271,14 +271,14 @@ test.describe('dashboard quick sales', () => {
 		await openSales(page);
 		const form = saleForm(page);
 		await fillCustomer(page, 'Carla Méndez');
-		await form.getByLabel('Paquete').selectOption('signature');
+		await form.getByLabel('Paquete').selectOption('completa');
 		await expect(form.getByLabel('Precio cobrado')).toHaveValue('2299');
 		await form.getByLabel('Precio cobrado').fill('1899');
 		await expect(form.getByText('Descuento de $400 sobre $2,299')).toBeVisible();
 		await submitSale(page);
 
 		await expect(saleItem(page, 'CMQ-0001')).toContainText('(descuento $400)');
-		expect(creates(backend)[0]).toMatchObject({ packageId: 'signature', chargedAmount: 1899 });
+		expect(creates(backend)[0]).toMatchObject({ packageId: 'completa', chargedAmount: 1899 });
 		await expect(page.getByRole('region', { name: 'Resumen de ventas' })).toContainText('$400');
 	});
 
@@ -287,21 +287,21 @@ test.describe('dashboard quick sales', () => {
 		await openSales(page);
 		const form = saleForm(page);
 		await fillCustomer(page, 'Lucía Ortega');
-		await form.getByLabel('Paquete').selectOption('signature');
+		await form.getByLabel('Paquete').selectOption('completa');
 		await expect(form.getByRole('button', { name: 'Precio regular $2,299' })).toHaveAttribute(
 			'aria-pressed',
 			'true',
 		);
-		await form.getByRole('button', { name: 'Precio promoción $1,399' }).click();
-		await expect(form.getByLabel('Precio cobrado')).toHaveValue('1399');
-		await expect(form.getByText('Descuento de $900 sobre $2,299')).toBeVisible();
+		await form.getByRole('button', { name: 'Precio promoción $999' }).click();
+		await expect(form.getByLabel('Precio cobrado')).toHaveValue('999');
+		await expect(form.getByText('Descuento de $1,300 sobre $2,299')).toBeVisible();
 		await expect(
 			form.getByText('se guarda como descuento sobre el precio regular'),
 		).toBeVisible();
 		await submitSale(page);
 
-		await expect(saleItem(page, 'CMQ-0001')).toContainText('(descuento $900)');
-		expect(creates(backend)[0]).toMatchObject({ packageId: 'signature', chargedAmount: 1399 });
+		await expect(saleItem(page, 'CMQ-0001')).toContainText('(descuento $1,300)');
+		expect(creates(backend)[0]).toMatchObject({ packageId: 'completa', chargedAmount: 999 });
 		const recent = page.getByRole('region', { name: 'Ventas recientes' });
 		await expect(recent.getByRole('link', { name: 'Pedidos' })).toHaveAttribute(
 			'href',
