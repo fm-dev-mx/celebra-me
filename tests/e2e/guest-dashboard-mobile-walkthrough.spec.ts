@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import jsQR from 'jsqr';
+import sharp from 'sharp';
 import { CANONICAL_HOST_ACCESS_TOKEN } from '../../scripts/playwright/canonical-host-fixture';
 import { isVisualParityDeferred } from './harness/visual-baseline-policy';
 import { gotoAfterIslandEffect } from './harness/hydrated-navigation';
@@ -489,5 +491,57 @@ test.describe('Guest dashboard summary on wide screens', () => {
 		await expect(page.locator('.guest-overview__stages')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Opciones', exact: true })).toHaveCount(1);
 		await page.screenshot({ path: testInfo.outputPath('guests-1366.png') });
+	});
+});
+
+test.describe('Personal QR for printed invitations', () => {
+	test.use({ viewport: { width: 1366, height: 900 } });
+
+	/** CSS pixels per centimeter on paper: 96 px per inch. */
+	const PX_PER_CM = 96 / 2.54;
+
+	test('prints one readable QR per guest, at least 2.5 cm wide, with its address', async ({
+		page,
+		baseURL,
+	}, testInfo) => {
+		const guests = twelveMockGuests().map((guest, index) => ({
+			...guest,
+			eventType: 'xv',
+			eventSlug: 'xv-mia',
+			guestCode: `k7${String(index).padStart(2, '0')}`,
+			shortId: `Ab12Cd${String(index).padStart(2, '0')}`,
+		}));
+		await openGuestDashboard(page, baseURL, guests);
+
+		await page.getByRole('button', { name: 'Opciones', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'QR para invitaciones impresas' }).click();
+		await expect(
+			page.getByRole('dialog', { name: 'QR para invitaciones impresas' }),
+		).toBeVisible();
+
+		await page.emulateMedia({ media: 'print' });
+		const cards = page.locator('.guest-card-qr--paper .guest-card-qr__card');
+		await expect(cards).toHaveCount(guests.length);
+		await expect(page.getByRole('dialog')).toBeHidden();
+
+		const printed = new Set<string>();
+		for (const card of await cards.all()) {
+			const code = await card.locator('svg').boundingBox();
+			expect(code!.width).toBeGreaterThanOrEqual(2.5 * PX_PER_CM);
+			expect(code!.height).toBeGreaterThanOrEqual(2.5 * PX_PER_CM);
+
+			// One pixel per CSS pixel is 96 dpi, coarser than any printer or phone camera.
+			const { data, info } = await sharp(await card.screenshot({ scale: 'css' }))
+				.ensureAlpha()
+				.raw()
+				.toBuffer({ resolveWithObject: true });
+			const decoded = jsQR(new Uint8ClampedArray(data), info.width, info.height);
+			const address = await card.locator('.guest-card-qr__address').innerText();
+			expect(decoded?.data.replace(/^https?:\/\//, '')).toBe(address);
+			expect(address).toMatch(/\/i\/Ab12Cd\d{2}$/);
+			printed.add(address);
+		}
+		expect(printed.size).toBe(guests.length);
+		await page.pdf({ path: testInfo.outputPath('card-qr.pdf'), format: 'Letter' });
 	});
 });

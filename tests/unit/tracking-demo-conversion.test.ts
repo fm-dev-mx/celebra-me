@@ -33,7 +33,7 @@ beforeEach(() => {
 	document.body.replaceWith(document.createElement('body'));
 	document.body.dataset.trackingRouteClass = 'demo';
 	document.body.innerHTML =
-		'<a href="https://wa.me/123?text=Exact%20style" data-track-event="whatsapp_contact_clicked" data-preserve-message="true" data-demo-slug="demo-xv-celestial-blue" data-track-cta="demo_quote_gallery">Cotizar</a>';
+		'<a href="https://wa.me/123?text=Exact%20style" data-track-event="whatsapp_contact_clicked" data-demo-slug="demo-xv-celestial-blue" data-track-cta="demo_quote_gallery">Cotizar</a>';
 	Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
 	window.history.replaceState({}, '', '/xv/demo-xv-celestial-blue');
 	localStorage.clear();
@@ -50,12 +50,14 @@ it('emits one view per navigation and one event per activation after repeated in
 	initCommercialTracking();
 	initCommercialTracking();
 	const link = document.querySelector('a')!;
-	const original = link.href;
 	link.addEventListener('click', (e) => e.preventDefault());
 	link.click();
-	expect(link.href).toBe(original);
+	link.click();
+	// The demo's own message stays and one folio is added, the same on a second tap.
+	const text = new URL(link.href).searchParams.get('text') ?? '';
+	expect(text).toMatch(/^Exact style\nFolio CM-[A-Z0-9]{6}$/);
 	expect(payloads().filter((p) => p.eventName === 'demo_viewed')).toHaveLength(1);
-	expect(payloads().filter((p) => p.eventName === 'whatsapp_contact_clicked')).toHaveLength(1);
+	expect(payloads().filter((p) => p.eventName === 'whatsapp_contact_clicked')).toHaveLength(2);
 	expect(payloads().filter((p) => p.eventName === 'cta_clicked')).toHaveLength(0);
 	expect(payloads().every((p) => p.eventId === p.eventProperties.event_id)).toBe(true);
 });

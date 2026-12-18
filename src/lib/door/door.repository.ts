@@ -69,12 +69,16 @@ export async function findEventByDoorHash(hash: string): Promise<DoorEventRow | 
 	return rows[0] ?? null;
 }
 
+/** Columns that name one guest inside an event: the pass id and the two guest link codes. */
+export type DoorGuestKey = 'invite_id' | 'guest_code' | 'short_id';
+
 export async function findDoorGuest(
 	eventId: string,
-	inviteId: string,
+	value: string,
+	key: DoorGuestKey = 'invite_id',
 ): Promise<DoorGuestRow | null> {
 	const rows = await supabaseRestRequest<DoorGuestRow[]>({
-		pathWithQuery: `guest_invitations?select=${GUEST_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&invite_id=eq.${encodeURIComponent(inviteId)}&deleted_at=is.null&limit=1`,
+		pathWithQuery: `guest_invitations?select=${GUEST_COLUMNS}&event_id=eq.${encodeURIComponent(eventId)}&${key}=eq.${encodeURIComponent(value)}&deleted_at=is.null&limit=1`,
 		useServiceRole: true,
 	});
 	return rows[0] ?? null;

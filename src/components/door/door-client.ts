@@ -3,6 +3,8 @@
  * Pure helpers live here so they can be unit tested without a DOM.
  */
 
+import { isGuestCodeFormat, isShortIdFormat } from '@/lib/invitation/guest-code';
+
 type DoorAttendanceStatus = 'pending' | 'confirmed' | 'declined';
 
 export interface DoorGuest {
@@ -32,6 +34,34 @@ export function parseDoorQrPayload(raw: string): string | null {
 		const match = url.pathname.match(/^\/puerta\/p\/([^/]+)\/?$/);
 		const id = match ? decodeURIComponent(match[1]) : '';
 		return UUID_RE.test(id) ? id.toLowerCase() : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Query of `/api/puerta/guest` for a scanned code, or null when it is not a pass. Besides the pass
+ * QR it reads the guest's own link, which is what the QR glued to a printed card carries:
+ * `/{slug}/{guestCode}`, `/i/{shortId}` or the long forms with the invite id.
+ */
+export function doorLookupQuery(raw: string): string | null {
+	const inviteId = parseDoorQrPayload(raw);
+	if (inviteId) return new URLSearchParams({ inviteId }).toString();
+	try {
+		const url = new URL(raw.trim());
+		const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+		const linkedId = parts[0] === 'invitacion' ? parts[1] : url.searchParams.get('invite');
+		if (linkedId && UUID_RE.test(linkedId)) {
+			return new URLSearchParams({ inviteId: linkedId.toLowerCase() }).toString();
+		}
+		if (parts.length !== 2) return null;
+		const [first, code] = parts;
+		if (first === 'i') {
+			return isShortIdFormat(code) ? new URLSearchParams({ shortId: code }).toString() : null;
+		}
+		return isGuestCodeFormat(code)
+			? new URLSearchParams({ slug: first, code }).toString()
+			: null;
 	} catch {
 		return null;
 	}

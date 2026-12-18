@@ -283,5 +283,5 @@ export function buildVitrinaMessage(
 	demo: VitrinaDemo,
 	entry: VitrinaEntry,
 ): string {
-	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en su página y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
+	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
 }

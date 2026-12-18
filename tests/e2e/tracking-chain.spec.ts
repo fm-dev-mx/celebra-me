@@ -9,19 +9,18 @@ import {
 const DEMO = '/xv/demo-xv-celestial-blue?skipEnvelope=true';
 
 /**
- * Goes to WhatsApp as a visitor does: the CTA opens «Aparta tu fecha» and the tap that counts is the
- * exit «Solo quiero preguntar». The page stays open, so the test can read what was sent.
+ * Goes to WhatsApp as a visitor does: one tap on the button, which opens the chat at once. The page
+ * stays open (the navigation is cancelled), so the test can read what was sent.
  */
 async function tapWhatsApp(page: Page) {
 	// The floating CTA of a demo is inert until the visitor scrolls; its position is not the subject.
-	await page.evaluate(() => document.querySelector<HTMLElement>('a[data-lead-capture]')?.click());
-	const ask = page.locator('[data-lead-capture-ask]');
-	await expect(ask).toBeVisible();
-	await ask.evaluate((link) =>
-		link.addEventListener('click', (event) => event.preventDefault(), { once: true }),
-	);
-	await ask.click();
-	await expect(ask).toBeHidden();
+	await page.evaluate(() => {
+		const link = document.querySelector<HTMLAnchorElement>(
+			'a[data-track-event="whatsapp_contact_clicked"]',
+		);
+		link?.addEventListener('click', (event) => event.preventDefault(), { once: true });
+		link?.click();
+	});
 }
 
 async function saveConsent(page: Page, consent: { analytics: boolean; marketing: boolean }) {

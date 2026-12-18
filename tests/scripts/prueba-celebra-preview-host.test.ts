@@ -5,6 +5,7 @@ import {
 	parseQaHostArgs,
 	resolveQaHostLoginAlias,
 	runQaHost,
+	setHostPassword,
 	type QaHostDeps,
 } from '../../scripts/qa/prueba-celebra-preview-host.ts';
 
@@ -89,6 +90,30 @@ describe('prueba-celebra Preview host', () => {
 			{ [QA_HOST_LOGIN_ENV_KEY]: QA_ALIAS, [QA_HOST_PASSWORD_ENV_KEY]: PASSWORD },
 		]);
 		expect(logs.join('\n')).not.toContain(PASSWORD);
+	});
+
+	it('leaves the account usable: the new password is not a temporary one', async () => {
+		const fetchMock = jest.fn<Promise<{ ok: boolean }>, [string, RequestInit]>(async () => ({
+			ok: true,
+		}));
+		const original = globalThis.fetch;
+		globalThis.fetch = fetchMock as unknown as typeof fetch;
+		try {
+			await setHostPassword({
+				supabaseUrl: 'https://preview.supabase.example/',
+				serviceRoleKey: 'service-role',
+				userId: HOST_ID,
+				password: PASSWORD,
+			});
+		} finally {
+			globalThis.fetch = original;
+		}
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toBe(`https://preview.supabase.example/auth/v1/admin/users/${HOST_ID}`);
+		expect(JSON.parse(String(init.body))).toEqual({
+			password: PASSWORD,
+			app_metadata: { must_change_password: false, temp_password_expires_at: null },
+		});
 	});
 
 	it('stops before any write when the confirmation is refused', async () => {
