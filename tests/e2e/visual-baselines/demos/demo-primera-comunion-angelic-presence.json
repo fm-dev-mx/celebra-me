@@ -10,7 +10,7 @@
             "preset": "eucharistic-grace",
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
+            "sha256": "23fe4e5e81645a2e63961223cbc44db4e7f16297fbd96e7384917924e4bfc9f7",
             "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "eucharistic-grace",
             "viewport": "mobile",
             "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
-            "sha256": "96a62a080c4f6bb440e88412c833343e152d8d41ff603fb83fc39b53c5f81e9d",
+            "sha256": "23fe4e5e81645a2e63961223cbc44db4e7f16297fbd96e7384917924e4bfc9f7",
             "contentHash": "f5bc39eeffcd1bfe7d53662ffde2110b22d3b2de8a1fefbe128f6c7d863b9435",
             "assetHash": "5432e50300231a47f9f8b3ef54a292d4b178dcfe5cbc4965055c832bdedde660",
             "comparisonResult": "CANDIDATE"

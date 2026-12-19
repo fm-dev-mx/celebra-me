@@ -10,7 +10,7 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-            "sha256": "7fa2e3b7d29c69452e48f9427ef5bf11dc70e01521394a0c77d0544fc3d8609b",
+            "sha256": "77a9d54236a03a6a2d135615cbd402751a961c7a4eb8be1f201f563e178bc1d7",
             "contentHash": "b15868d8581ae1fdb2c32dac3bf998466f688be7d12a08a12f23f1c93ee98564",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "ACCEPTED"
@@ -22,7 +22,7 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
-            "sha256": "546ede08be1ab0e78832e29f8d2d592ce2d9233e8af922f4cff6334d8ea08a74",
+            "sha256": "b48ee2c3a207d68e900308474bb51d57a344c84841c84744408903dbafec59ca",
             "contentHash": "b15868d8581ae1fdb2c32dac3bf998466f688be7d12a08a12f23f1c93ee98564",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-            "sha256": "7fa2e3b7d29c69452e48f9427ef5bf11dc70e01521394a0c77d0544fc3d8609b",
+            "sha256": "77a9d54236a03a6a2d135615cbd402751a961c7a4eb8be1f201f563e178bc1d7",
             "contentHash": "b15868d8581ae1fdb2c32dac3bf998466f688be7d12a08a12f23f1c93ee98564",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "CANDIDATE"
@@ -48,7 +48,7 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
-            "sha256": "546ede08be1ab0e78832e29f8d2d592ce2d9233e8af922f4cff6334d8ea08a74",
+            "sha256": "b48ee2c3a207d68e900308474bb51d57a344c84841c84744408903dbafec59ca",
             "contentHash": "b15868d8581ae1fdb2c32dac3bf998466f688be7d12a08a12f23f1c93ee98564",
             "assetHash": "2faae26ab3c02944603d307288cbf5c76ce7c19c440cb629980e1818c29bba44",
             "comparisonResult": "CANDIDATE"
