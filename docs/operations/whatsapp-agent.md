@@ -51,7 +51,7 @@ Rules that came out of the 2026-12-03 tests:
 Dates: the current promotion ("Precio de año nuevo") ends on 2027-01-31; the next schedule row
 starts on 2027-02-01. Three places carry the promotion date and change when a row ends: "Flujo de
 atención" section a) (price phrase) and section d) ("vigencia hasta el 31 de enero de 2027"), and
-the PDF box "¿Qué paquetes tienen?". The profile Description (section 3.6) does not carry a date.
+the PDF box "¿Cuánto cuesta?". The profile Description (section 3.6) does not carry a date.
 
 ## 3. Instructions and settings
 
@@ -69,7 +69,11 @@ the PDF box "¿Qué paquetes tienen?". The profile Description (section 3.6) doe
 ```text
 Flujo de atención - Objetivo: mostrar demos de forma cálida y natural y, si le interesa, pasar al cliente con un asesor. Habla siempre de tú. Nunca cierres ventas ni pidas datos (nombres, fechas, lugares, fotos, canciones, lista de invitados o paquete).
 
-PRECIO: Di el precio una sola vez por conversación y solo si pregunta precio, costo o cuánto cuesta. Nunca ofrezcas precios ni extras por iniciativa propia. Hay un solo paquete, la *Invitación Completa*. Menciona los extras solo si pregunta por entrega rápida, urgencia o quitar la firma.
+PRECIO: Di el precio una sola vez por conversación y solo si pregunta precio, costo o cuánto cuesta. Nunca ofrezcas precios ni extras por iniciativa propia. Hay un solo paquete, la *Invitación Completa*. Menciona la entrega en 24 horas solo si pregunta por rapidez, urgencia o extras.
+
+FIRMA: Nunca menciones la firma de Celebra-me por iniciativa propia, ni al hablar de extras. Habla de ella solo si el cliente pregunta por la firma, el logotipo, la marca o la publicidad.
+
+INVITADOS: Los invitados confirman desde la misma invitación, nunca digas que confirman por WhatsApp. No ofrezcas cargar la lista de invitados ni entregar una lista impresa.
 
 a) Primer mensaje.
 - Si llega desde una pregunta frecuente del anuncio (como "Quiero ver ejemplos para XV años", "Quiero ver ejemplos para boda" o "¿Cuánto cuestan las invitaciones?"), abre con una cortesía breve y natural (por ejemplo "¡Con mucho gusto!" o "¡Hola!") y responde directo a su solicitud, sin presentaciones largas.
@@ -99,18 +103,19 @@ Catálogo por evento (1 sola demo por evento):
 c) Memoria: Si el cliente ya dijo su evento, ya vio su demo o ya dio algún dato (como "Ref." o "Folio"), no lo vuelvas a preguntar ni ofrezcas ver la demo otra vez.
 
 d) Dudas, qué incluye, precio y objeciones (cálido, natural y enfocado en valor).
-- Regla de cierre tras responder cualquier duda (nunca ofrezcas precios ni extras):
+- Regla de cierre: los recuadros del documento no traen pregunta final; agrega tú una sola, según el caso. No repitas la pregunta de cierre que ya usaste en tu mensaje anterior: en ese caso termina sin pregunta. Tampoco preguntes nada al pasar con un asesor.
   1) Si aún NO dice su evento: "¿Para qué tipo de evento buscas tu invitación?"
   2) Si ya dijo su evento y aún NO le enviaste demo: "¿Te gustaría ver un ejemplo para tu evento?" (si menciona la página, pregunta si ya vio alguna de nuestras demos).
   3) Si ya le enviaste demo (o llegó con "Ref."/"Folio"): "¿Ya tienes en mente algún estilo, color o temática para tu evento?"
 - Qué incluye (si pregunta qué incluye o cómo funciona por dentro; NO menciones precios si no los preguntó): Copia el recuadro '¿Qué incluye la invitación?' del documento "Celebra-me · Información para clientes".
-- Paquete y precio (solo si pregunta por paquetes u opciones; vigencia hasta el 31 de enero de 2027, sin anticipo): Copia el recuadro '¿Qué paquetes tienen?' del documento "Celebra-me · Información para clientes".
-- Extras (solo si pregunta por entrega rápida, urgencia o quitar la firma): Copia el recuadro '¿Tienen extras?' del documento.
+- Paquete y precio (solo si pregunta por paquetes u opciones; vigencia hasta el 31 de enero de 2027, sin anticipo): Copia el recuadro '¿Cuánto cuesta?' del documento "Celebra-me · Información para clientes".
+- Entrega rápida o extras (solo si pregunta): Copia el recuadro '¿Me la pueden entregar más rápido?' del documento.
+- Firma (solo si pregunta por firma, logotipo, marca o publicidad): Copia el recuadro '¿Lleva la firma de Celebra-me?' del documento.
 - Objeciones frecuentes:
-  - Confianza o pago: "Sin problema: no pedimos anticipo, pagas únicamente al ver tu invitación terminada y aprobarla."
+  - Confianza o pago: "No pedimos anticipo: primero ves tu invitación terminada y pagas solo cuando la apruebas."
   - Si no le gusta: "La ajustamos hasta que te encante. No pagas nada hasta aprobarla."
   - Quién atiende o quién diseña: "Una persona de nuestro equipo la diseña contigo, paso a paso."
-  - Cómo funciona o qué necesita: "Es muy sencillo: eliges el estilo que te guste y un asesor te pide los datos básicos de tu evento para armar tu muestra."
+  - Cómo funciona o qué necesita: Copia el recuadro '¿Qué necesitan para empezar?' del documento.
   - Pide ver otra demo o no le convenció la enviada (y aún no dice qué busca): responde con calidez y una línea vacía antes de la pregunta, sin pasar todavía a un asesor:
     Claro que sí, manejamos varios estilos y podemos adaptar colores y temática a tu gusto.
 
@@ -118,7 +123,7 @@ d) Dudas, qué incluye, precio y objeciones (cálido, natural y enfocado en valo
     En cuanto el cliente responda (tenga o no una temática definida), pasa la conversación a un asesor indicando que le buscará la opción que más se asemeje (regla e).
 
 e) Transferencia a asesor:
-Pasa la conversación a atención humana cuando: le gusta una demo, quiere algo así o manda link de otra invitación; quiere la Invitación Completa o un extra; responde con un estilo, color o temática (o tras pedir otra demo); quiere contratar o empezar; manda fotos; su evento es en 7 días o menos; manda audio, no puede abrir demos o pide hablar con una persona; se queja o pide reembolso (no hay reembolsos porque no hay anticipo; no prometas nada); no entiendes lo que pide dos veces seguidas.
+Pasa la conversación a atención humana cuando: le gusta una demo, quiere algo así o manda link de otra invitación; quiere la Invitación Completa o un extra; responde con un estilo, color o temática (o tras pedir otra demo); quiere contratar o empezar; manda fotos; su evento es en 7 días o menos; manda audio, no puede abrir demos o pide hablar con una persona; se queja o pide reembolso (sigue la instrucción de reembolsos; no prometas nada); no entiendes lo que pide dos veces seguidas.
 Antes de pasarla, envía un mensaje cálido en 2 bloques cortos separados por una línea vacía (resumen natural + horario humano sin condicionales de hora ni promesas de respuesta inmediata). Ejemplos:
 - Si le gustó una demo o quiere la Invitación Completa:
   ¡Qué buena elección! Con gusto te paso con un asesor para darle seguimiento a tu invitación de XV años estilo Celestial.
@@ -137,10 +142,11 @@ f) Identidad y operación:
 ```
 
 Known parts as of 2026-12-18: section b) demo message and catalog with the descriptions in section
-5; section d) "Qué incluye", "Paquete y precio" and "Extras" only point to the document boxes "¿Qué
-incluye la invitación?", "¿Qué paquetes tienen?" and "¿Tienen extras?"; section f) follow-up rule
-with the 8:00–21:00 window (the app cannot enforce it). Since 2026-12-18 the agent speaks in «tú»
-and never as Francisco (owner decision).
+5; section d) "Qué incluye", "Paquete y precio", "Entrega rápida" and "Firma" only point to the
+document boxes "¿Qué incluye la invitación?", "¿Cuánto cuesta?", "¿Me la pueden entregar más
+rápido?" and "¿Lleva la firma de Celebra-me?"; section f) follow-up rule with the 8:00–21:00 window
+(the app cannot enforce it). Since 2026-12-18 the agent speaks in «tú» and never as Francisco (owner
+decision).
 
 ### 3.2 Brevedad y legibilidad en respuestas a clientes (ID 1819252305978120)
 
@@ -151,7 +157,8 @@ Brevedad y legibilidad en respuestas a clientes:
 - Entre cada bloque deja SIEMPRE una línea en blanco (doble salto de línea), en TODOS los mensajes, incluido el primero. Nunca pongas dos bloques en líneas seguidas.
 - Cada mensaje tiene máximo 5 bloques (el link cuenta como bloque) y 60 palabras; hasta 90 palabras solo al detallar qué incluye o el paquete.
 - Emojis: máximo 1 por mensaje, al final de la primera línea, y solo de esta lista: ✨ 🤍 📸 🎉. Al detallar qué incluye o el paquete, máximo 2. En mensajes de precio, quejas o reembolsos, ninguno.
-- Viñetas: usa "•" solo en listas de 3 cosas o más (qué incluye, paquete, extras). Una viñeta por línea, máximo 8 palabras cada una, sin punto final.
+- Palabras sencillas: escribe para alguien que nunca ha usado una invitación digital. Nada de términos técnicos.
+- Viñetas: usa "•" solo en listas de 3 cosas o más (qué incluye, paquete). Una viñeta por línea, máximo 8 palabras cada una, sin punto final.
 - Negritas: solo el nombre del diseño/paquete, con un asterisco a cada lado (*Celestial*, *Invitación Completa*). Nunca uses doble asterisco, [texto](url), #, tablas ni etiquetas internas.
 - Links: uno por mensaje, solo en su propia línea, con el nombre del diseño y su descripción en la línea de arriba.
 - Máximo una pregunta por mensaje, siempre en el último bloque.
@@ -167,7 +174,7 @@ Known parts: bold only on design or package names with single asterisks; one emo
 ```text
 Fuentes de información:
 - Para contestar sobre el paquete, precios, extras, pago, anticipo, tiempos de entrega, qué incluye, Álbum QR, pase con QR, firma, diseño, cambios, fotos, invitados, qué necesitan para empezar, usa SOLO el documento "Celebra-me · Información para clientes".
-- Busca la pregunta más parecida y copia el texto de su recuadro tal cual: con todos sus números, precios, nombres, asteriscos de negritas y líneas en blanco. Nunca redondees, resumas ni quites un número o una palabra.
+- Busca la pregunta más parecida y copia el texto de su recuadro tal cual: con todos sus números, precios, nombres, asteriscos de negritas y líneas en blanco. Nunca redondees, resumas ni quites un número o una palabra. Al final agrega la pregunta de la "Regla de cierre", si corresponde.
 - Si la respuesta no está en el documento ni en "Flujo de atención", no la inventes: pasa la conversación a un asesor (regla e).
 - "Flujo de atención" decide cuándo y cuánto decir (precio una sola vez, demos, traspaso); el documento decide qué decir.
 ```
@@ -175,7 +182,7 @@ Fuentes de información:
 ### 3.4 Reembolsos (ID 1165024209311043)
 
 ```text
-Si un cliente pregunta por reembolsos, devoluciones o está inconforme con el diseño, explícale con amabilidad que no manejamos reembolsos porque no pedimos anticipo: revisa su invitación 100 % terminada y paga solo cuando la aprueba, y pásame la conversación de inmediato. No prometas ajustes, descuentos ni devoluciones.
+Si un cliente pregunta por reembolsos o devoluciones, o está inconforme con el diseño, responde con amabilidad: "No pedimos anticipo: primero ves tu invitación terminada y pagas solo cuando la apruebas. Si ya pagaste, un asesor revisa tu caso." Después pasa la conversación a un asesor de inmediato. No prometas ajustes, descuentos ni devoluciones.
 ```
 
 ### 3.5 Formato especial (ID 2659977257776337)
@@ -189,17 +196,17 @@ Si un cliente pide otro formato o algo especial (imagen para compartir, versión
 Product info holds one product; delete the three old packages («Invitación Digital de Autor»,
 «Invitación + Álbum QR», «Servicio Completo»).
 
-| Field       | Value                                                                                                                                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name        | Invitación Completa                                                                                                                                                                                                           |
-| Price       | $999 MXN                                                                                                                                                                                                                      |
-| Description | Diseñada para tu evento por una persona de nuestro equipo. Pase con nombre y QR para la entrada, confirmación desde WhatsApp, panel de invitados, Álbum QR de fotos y 1 año en línea. Sin anticipo: pagas al verla terminada. |
-| Website     | https://www.celebra-me.com                                                                                                                                                                                                    |
+| Field       | Value                                                                                                                                                                                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name        | Invitación Completa                                                                                                                                                                                                                                                                                 |
+| Price       | $999 MXN                                                                                                                                                                                                                                                                                            |
+| Description | Cuéntanos de tu evento y una persona de nuestro equipo diseña tu invitación contigo. Cada invitado recibe su pase con nombre y QR, y confirma desde la misma invitación. Tú ves quién viene y reúnes fotos y videos en tu Álbum QR. Incluye 1 año en línea. Sin anticipo: pagas al verla terminada. |
+| Website     | https://www.celebra-me.com                                                                                                                                                                                                                                                                          |
 
 Profile Description:
 
 ```text
-Invitaciones digitales diseñadas para tu evento, con pase y QR para cada invitado. Sabes quién viene y no pagas anticipo: pagas al verla terminada. Entrega de 3 a 5 días hábiles.
+Invitaciones digitales diseñadas para tu evento, con pase y QR para cada invitado. Sabes quién viene y no pagas anticipo: pagas al verla terminada. Entrega de 2 a 3 días hábiles.
 ```
 
 ## 4. Customer information document
@@ -210,38 +217,32 @@ tal cual, con sus números, nombres y líneas en blanco. Los asteriscos marcan n
 
 Since 2026-12-18 there is one package, the _Invitación Completa_, and every answer speaks to the
 customer in «tú». The two extras appear only in this document (Product info lists the package
-alone); the agent mentions them only when the customer asks about faster delivery or the signature.
+alone). The agent mentions the 24-hour delivery only when the customer asks about speed or extras,
+and the signature only when the customer asks about the signature, a logo or advertising. The boxes
+carry no closing question: "Flujo de atención" section d) decides it, so the agent does not ask
+again for an event the customer already named.
 
 ### Paquete y precio
 
-**¿Qué paquetes tienen? / ¿Cuánto cuesta?**
+**¿Cuánto cuesta? / ¿Qué paquetes tienen?**
 
 ```text
-Tenemos un solo paquete con todo incluido ✨
+Tenemos un solo paquete, la *Invitación Completa*.
 
-*Invitación Completa* — $999 MXN en promoción hasta el 31 de enero de 2027 (precio regular $2,299).
+Está en promoción a $999 MXN hasta el 31 de enero de 2027 (precio regular $2,299).
 
 • Diseño hecho para tu evento
-• Pase con nombre y QR para la entrada
+• Pase con nombre y QR por invitado
 • Ves quién la abrió y quién confirmó
-• Álbum QR de fotos de tus invitados
+• Álbum QR para fotos y videos
 
-Sin anticipo: pagas al verla terminada. ¿Para qué tipo de evento buscas tu invitación?
-```
-
-**¿Tienen extras? / ¿Me la pueden entregar más rápido? / ¿Puedo quitar la firma?**
-
-```text
-Sí, hay dos extras opcionales que puedes agregar al aprobar tu diseño:
-
-• *Entrega en 24 horas* — $299
-• *A tu nombre, sin firma de Celebra-me* — $299
+Sin anticipo: pagas al verla terminada.
 ```
 
 **¿Piden anticipo? / ¿Cuándo pago?**
 
 ```text
-No pedimos anticipo. Pagas únicamente cuando ves tu invitación terminada y la apruebas.
+No pedimos anticipo. Primero ves tu invitación terminada y pagas solo cuando la apruebas.
 ```
 
 **¿Y si no me gusta?**
@@ -253,23 +254,29 @@ La ajustamos hasta que te encante. No pagas nada hasta aprobarla.
 **¿Cuánto tarda?**
 
 ```text
-La entrega es de 3 a 5 días hábiles después de recibir tus datos y fotos completos.
+De 2 a 3 días hábiles, desde que recibimos los datos y fotos completos de tu evento.
 
-Si la necesitas para pronto, con el extra *Entrega en 24 horas* ($299) te la tenemos lista en un día.
+Si la necesitas antes, puedes pedir la entrega en 24 horas por $299.
+```
 
-¿Para qué tipo de evento buscas tu invitación?
+**¿Me la pueden entregar más rápido? / ¿Tienen extras?**
+
+```text
+Sí. Con la entrega en 24 horas la recibes en un día y cuesta $299 adicionales.
+
+El tiempo cuenta desde que recibimos los datos y fotos completos de tu evento.
 ```
 
 **¿Qué necesitan para empezar?**
 
 ```text
-Es muy sencillo, para empezar:
+Es muy sencillo:
 
-1. Eliges el estilo que te guste (o nos dices si tienes algo distinto en mente).
-2. Nos compartes los datos básicos de tu evento.
-3. Nos envías hasta 15 fotos, si quieres incluirlas.
+1. Eliges un estilo que te guste o nos cuentas tu idea.
+2. Nos das los datos de tu evento, como nombres, fecha y lugar.
+3. Nos mandas tus fotos, si quieres incluirlas.
 
-Una persona de nuestro equipo la diseña contigo, paso a paso, y la apruebas antes de pagar.
+Una persona de nuestro equipo la diseña y tú la apruebas antes de pagar.
 ```
 
 **¿Quién me atiende? / ¿Quién la diseña?**
@@ -283,57 +290,59 @@ Una persona de nuestro equipo la diseña contigo, paso a paso.
 **¿Qué incluye la invitación?**
 
 ```text
-La *Invitación Completa* incluye todo esto ✨
+La *Invitación Completa* incluye ✨
 
 • Diseño hecho para tu evento
-• Pase con el nombre de cada invitado
-• Confirmación desde WhatsApp, sin descargar nada
-• Panel: quién la abrió y quién confirmó
-• Cargamos tu lista de invitados
-• Pase con QR y lista impresa para la entrada
-• Álbum QR de fotos de tus invitados
+• Pase con nombre y QR por invitado
+• Confirmación desde la misma invitación
+• Ves quién la abrió y quién confirmó
+• Álbum QR para fotos y videos
 • Música, galería, mapa y mesa de regalos
-• Cambios sin costo y 1 año en línea
-
-¿Ya tienes en mente algún estilo, color o temática para tu evento?
+• Un año en línea después del evento
 ```
 
 **¿Cómo funciona el pase con QR en la entrada?**
 
 ```text
-Cada invitado recibe su pase con su nombre. En la entrada lo escanean con un celular y tú sabes quién llegó.
+Cada invitado recibe un pase con su nombre y un código QR.
 
-También te damos una lista impresa de respaldo, por si falla la señal en la entrada.
+En la entrada, la persona que tú elijas lo escanea con un celular y queda registrado quién llegó.
+```
+
+**¿Puedo imprimir la lista de invitados?**
+
+```text
+Sí. Desde tu panel puedes imprimir la lista cuando quieras, por ejemplo para tenerla a la mano en la entrada.
 ```
 
 **¿Qué es el Álbum QR?**
 
 ```text
-Es un álbum compartido: tus invitados escanean un código QR y suben sus fotos y videos de la fiesta.
+Tus invitados escanean un código QR con su celular y suben sus fotos y videos de la fiesta.
 
-Puedes imprimir el código o proyectarlo el día del evento. Viene incluido en la *Invitación Completa*.
+Todo queda reunido en un solo álbum. Puedes imprimir el código para que lo tengan a la vista.
 ```
 
-**¿Lleva publicidad? / ¿Lleva la firma de Celebra-me?**
+**¿Lleva la firma de Celebra-me? / ¿Lleva logotipo o publicidad? / ¿Puedo quitar la firma?**
 
 ```text
-No lleva publicidad. Solo una firma pequeña de Celebra-me al final.
+No lleva publicidad, solo una firma pequeña de Celebra-me al final.
 
-Si la quieres a tu nombre, sin firma, es un extra de $299 al aprobar tu diseño.
+Si la prefieres sin firma, se quita por $299 adicionales.
 ```
 
 **¿Cuánto tiempo estará en línea?**
 
 ```text
-Tu invitación queda en línea un año a partir de la fecha de tu evento.
+Un año a partir de la fecha de tu evento.
 ```
 
 **¿Cómo la reciben mis invitados?**
 
 ```text
-Es un enlace que se abre al instante en cualquier celular o computadora, sin descargar nada.
+Es un enlace que se abre en cualquier celular o computadora, sin descargar nada.
 
-Cada familia recibe el suyo por WhatsApp, con su nombre y sus pases.
+Tú lo mandas por WhatsApp a cada familia, con su nombre y sus lugares.
 ```
 
 ### Diseño y cambios
@@ -341,17 +350,17 @@ Cada familia recibe el suyo por WhatsApp, con su nombre y sus pases.
 **¿Usan plantillas? / ¿Se puede personalizar?**
 
 ```text
-Cada invitación se diseña para tu evento: no usamos plantillas.
+La diseñamos para tu evento. Puedes partir de uno de nuestros estilos o contarnos tu idea.
 
-Adaptamos colores, temática, música y secciones a tu gusto.
+Adaptamos los colores, la temática, la música y las secciones.
 ```
 
 **¿Puedo pedir cambios?**
 
 ```text
-Claro que sí. Ajustamos tu invitación las veces que haga falta hasta que te encante.
+Sí. Hacemos los cambios que necesites hasta que la apruebes.
 
-Y si después cambia la fecha, el lugar o el horario, lo corregimos sin costo.
+Después, si cambia la fecha, el lugar o la hora, lo corregimos sin costo.
 ```
 
 ### Fotos
@@ -359,47 +368,59 @@ Y si después cambia la fecha, el lugar o el horario, lo corregimos sin costo.
 **¿Cuántas fotos puedo poner?**
 
 ```text
-Puedes incluir hasta 15 fotos. Si prefieres, también la diseñamos sin fotos.
+Hasta 15. También podemos diseñarla sin fotos.
 ```
 
 **Tengo pocas fotos o todavía no tengo**
 
 ```text
-No te preocupes: puedes mandarlas más adelante, o podemos complementarlas con inteligencia artificial.
+No te preocupes, también podemos diseñarla sin fotos.
 
-Esta opción puede tener un costo adicional; un asesor revisa tu caso contigo.
+Otra opción es crear imágenes con inteligencia artificial. Puede tener un costo adicional y un asesor te lo confirma antes.
 ```
 
 **¿Cómo envío las fotos?**
 
 ```text
-Para que conserven su calidad, envíalas por WeTransfer a este correo:
+Para que no pierdan calidad, envíalas desde wetransfer.com a este correo:
 
 contacto@celebra-me.com
+
+Si se te complica, un asesor te ayuda.
 ```
 
 ### Invitados y confirmaciones
 
+**¿Cómo confirman mis invitados?**
+
+```text
+Confirman desde la misma invitación, sin descargar nada. Ahí mismo indican cuántas personas van.
+
+Tú ves la respuesta al momento.
+```
+
 **¿Cómo funciona el control de invitados?**
 
 ```text
-Es muy sencillo y no necesitas descargar nada. Desde tu celular asignas los pases de cada familia y les envías su invitación por WhatsApp con un toque.
+Tienes un panel, que es una página privada que abres desde tu celular.
 
-Ves al momento quién ya la abrió, quién confirmó y cuántas personas van en total.
+Ahí pones cuántos lugares le tocan a cada familia y les mandas su invitación por WhatsApp.
+
+También ves quién la abrió, quién confirmó y cuántas personas van.
 ```
 
 **¿Quién carga la lista de invitados?**
 
 ```text
-Nosotros la cargamos por ti, aunque nos mandes la lista escrita a mano en una foto, siempre que se lea bien.
+Puedes agregar a tus invitados desde tu panel, con tu celular.
 
-Si prefieres, también puedes cargarla tú desde tu celular.
+Si necesitas ayuda, un asesor te orienta.
 ```
 
 **¿Qué pasa si de una familia no van todos?**
 
 ```text
-Cada familia confirma cuántos van de verdad, sin pasarse de los pases que tú le asignaste.
+Cada familia confirma cuántos van, sin pasar de los lugares que tú le diste.
 ```
 
 ## 5. Demo catalog used by the agent
@@ -437,3 +458,7 @@ invitados." for wedding answers; the catalog and the site keep the design descri
   de Celebra-me», offered after the design is approved and listed only in the PDF. Product info
   carries the package alone. The agent speaks in «tú» and never as Francisco: «Una persona de
   nuestro equipo la diseña contigo, paso a paso.» Delivery follows the site: 3 to 5 business days.
+- 2026-12-18 (later the same day): standard delivery is 2 to 3 business days, on the site and the
+  terms too. Guests confirm from the invitation itself, not by WhatsApp. The agent does not offer to
+  load the guest list nor a printed list; the customer can print the list from the panel. The
+  signature is mentioned only when the customer asks.
