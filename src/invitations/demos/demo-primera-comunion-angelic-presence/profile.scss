@@ -1,3 +1,5 @@
+@use './composition';
+
 // ==========================================================================
 // DEMO PRIMERA COMUNIÓN — EUCHARISTIC GRACE
 // Visual profile: pearl, gold, sage — communion sacrament
@@ -24,8 +26,11 @@
 	}
 
 	// ---- Hero focal point for mobile ----
+	// The name's ink is a solid dark gold-brown so it reads on the pale wash; the composition raises
+	// it above the girls on phones.
 	.invitation-hero[data-variant='standard'] {
 		--hero-focal-point-default: 50% 30%;
+		--hero-title-gradient: linear-gradient(rgb(92 66 30), rgb(92 66 30));
 	}
 
 	// ---- Envelope ----

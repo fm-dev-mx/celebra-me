@@ -1,5 +1,6 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/a11y';
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/night-stationery-variants' as stationery;
 @use '../../../styles/tools/indigo-stationery-gifts';
@@ -491,9 +492,48 @@
 	@include indigo-stationery-register.framed-register-rsvp;
 }
 
-// Cover: two portraits in the arch. The light-arch portrait eases in on the couple and resets unseen while
-// the second, on a layer above it under the shared veil (::after), covers it; the transform lifts
-// the image above unstacked siblings, so both layers take a z-index. Reduced motion: first, still.
+// Cover: two portraits edge to edge, with no arch or moulding. The close portrait opens and
+// eases in on the couple, then resets unseen while the arch of lights, on a layer above it under the
+// shared veil (::after), covers it; the transform lifts the image above unstacked siblings, so both layers take a z-index.
+// Reduced motion: first, still.
+.event--demo-boda-anil.theme-preset--jewelry-box-wedding
+	.invitation-hero[data-variant='veiled-arch'] {
+	@include bleed.bleed-cover(rgb(25 28 82), 50% 25%, 50% 22%);
+
+	// The date clears the music button, and takes two lines on the narrowest phones.
+	@media (width < 30rem) {
+		.invitation-hero__date::before {
+			font-size: clamp(0.6875rem, 3vw, 0.875rem);
+			letter-spacing: 0.1em;
+		}
+	}
+
+	@media (width < 22.5rem) {
+		.invitation-hero__date::before {
+			display: block;
+			max-width: 10rem;
+			line-height: 1.5;
+			white-space: normal;
+		}
+	}
+
+	// Wide screens: the photograph keeps to the right, so both faces stay clear of the names.
+	@media (width >= 62rem) {
+		background: rgb(25 28 82);
+
+		.invitation-hero__background {
+			inset: 0 0 0 32%;
+			width: auto;
+
+			&::after {
+				background:
+					linear-gradient(90deg, rgb(25 28 82) 0%, transparent 34%),
+					linear-gradient(0deg, rgb(25 28 82 / 84%) 0%, transparent 40%);
+			}
+		}
+	}
+}
+
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding
 	.invitation-hero[data-variant='veiled-arch']
 	.invitation-hero__background::after {
@@ -504,7 +544,7 @@
 	.invitation-hero[data-variant='veiled-arch']
 	.invitation-hero__background
 	img {
-	transform-origin: 45% 68%;
+	transform-origin: 50% 35%;
 	animation: anil-hero-arch-zoom 14s ease-in-out 3s infinite;
 
 	@include motion.reduced-motion {
@@ -533,14 +573,13 @@
 	position: absolute;
 	z-index: 1;
 	inset: 0;
-	border-radius: inherit;
-	background: url('./assets/decor/hero-02.webp') 50% 0% / cover no-repeat;
+	background: url('./assets/hero.webp') 50% 25% / cover no-repeat;
 	filter: opacity(0%);
 	pointer-events: none;
 	animation: anil-crossfade 14s ease-in-out 3s infinite;
 
 	@media (width >= 62rem) {
-		background-position: 50% 20%;
+		background-position: 50% 62%;
 	}
 
 	@include motion.reduced-motion {

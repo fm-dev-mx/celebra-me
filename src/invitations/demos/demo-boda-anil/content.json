@@ -48,9 +48,9 @@
         "secondaryName": "Emilio",
         "label": "Nuestra boda",
         "date": "2027-11-13T12:00:00.000Z",
-        "backgroundImage": "hero",
-        "focalPoint": "50% 100%",
-        "focalPointMobile": "50% 100%"
+        "backgroundImage": "interlude01",
+        "focalPoint": "50% 25%",
+        "focalPointMobile": "50% 25%"
     },
     "envelope": {
         "disabled": false,

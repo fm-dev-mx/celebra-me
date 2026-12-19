@@ -9,11 +9,10 @@
 	--bautizo-linen: rgb(246 241 232);
 	--bautizo-linen-deep: rgb(236 228 214);
 
-	// Hero: the portrait arch keeps a thin gold outline and the name stays ink.
+	// Hero: the portrait carries no arch line and the name stays ink.
 	.invitation-hero[data-variant='framed-portrait'] {
-		--hero-arc-opacity: 0.55;
-		--hero-portrait-outline: 1px solid rgb(var(--color-sacred-gold-rgb) / 72%);
-		--hero-portrait-outline-offset: 7px;
+		--hero-arc-opacity: 0;
+		--hero-portrait-outline: none;
 
 		// Mobile: a chapel window. The photograph runs edge to edge; the name reads María large
 		// and Santos in italic beneath; the date sits between gold rules.

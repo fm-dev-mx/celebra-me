@@ -81,8 +81,6 @@
         "date": "2027-11-13T17:30:00.000Z",
         "scrollLabel": "Descubra más",
         "backgroundImage": "portrait",
-        "backgroundImageMobile": "portrait",
-        "backgroundImageDesktop": "portrait",
         "focalPoint": "50% 45%",
         "focalPointMobile": "50% 45%",
         "focalPointDesktop": "50% 45%",

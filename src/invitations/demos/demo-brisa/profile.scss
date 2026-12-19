@@ -1,3 +1,5 @@
+@use './composition';
+
 // Brisa: sea green, mist blue, ivory linen and fine coastal waves.
 @use '../../../styles/fonts/cinzel' as cinzel;
 
@@ -360,6 +362,7 @@
 	--music-player-button-bg: var(--brisa-sea);
 	--music-player-button-color: var(--brisa-ivory);
 
+	// The cover: sea-green tokens under the couple's portrait, which the composition runs edge to edge.
 	.invitation-hero[data-variant='night-arch'] {
 		--hero-arch-sky:
 			radial-gradient(120% 70% at 50% 0%, rgb(var(--brisa-slate-rgb) / 55%), transparent 70%),

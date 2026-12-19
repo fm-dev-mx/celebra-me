@@ -10,8 +10,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-brisa-mobile.png",
-            "sha256": "aef16ae6dfc77a4d0d0ca26a5eabefb3d7beef83c85da75344c0498f5c674921",
-            "contentHash": "2c257f09f99a9477065eb675b8029042574016e0e72fa48ccd65f687c33f9bde",
+            "sha256": "13fbecd271aef2200a02dbf5ea43cc7c6618e8eef29fb78e9d0898729462cddd",
+            "contentHash": "eb7f0f5542c55cc9369c50a531a8c2904dba28e97164bcbcead09f00baf1f6ef",
             "assetHash": "5ff6e6f517daee4a95f438ee4dec78f62fa336838e8fb1aabaceaa9e84f28041",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-brisa-desktop.png",
-            "sha256": "436abb8bf98099a48e95e25cd75c7e7838b252b57ebe32b0b229a811ae98783d",
-            "contentHash": "2c257f09f99a9477065eb675b8029042574016e0e72fa48ccd65f687c33f9bde",
+            "sha256": "ade85767d118a9fb5bf66824f106ba8c0ac5891d105e9b870af311ae59278102",
+            "contentHash": "eb7f0f5542c55cc9369c50a531a8c2904dba28e97164bcbcead09f00baf1f6ef",
             "assetHash": "5ff6e6f517daee4a95f438ee4dec78f62fa336838e8fb1aabaceaa9e84f28041",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-brisa-mobile.png",
-            "sha256": "aef16ae6dfc77a4d0d0ca26a5eabefb3d7beef83c85da75344c0498f5c674921",
-            "contentHash": "2c257f09f99a9477065eb675b8029042574016e0e72fa48ccd65f687c33f9bde",
+            "sha256": "13fbecd271aef2200a02dbf5ea43cc7c6618e8eef29fb78e9d0898729462cddd",
+            "contentHash": "eb7f0f5542c55cc9369c50a531a8c2904dba28e97164bcbcead09f00baf1f6ef",
             "assetHash": "5ff6e6f517daee4a95f438ee4dec78f62fa336838e8fb1aabaceaa9e84f28041",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-brisa-desktop.png",
-            "sha256": "436abb8bf98099a48e95e25cd75c7e7838b252b57ebe32b0b229a811ae98783d",
-            "contentHash": "2c257f09f99a9477065eb675b8029042574016e0e72fa48ccd65f687c33f9bde",
+            "sha256": "ade85767d118a9fb5bf66824f106ba8c0ac5891d105e9b870af311ae59278102",
+            "contentHash": "eb7f0f5542c55cc9369c50a531a8c2904dba28e97164bcbcead09f00baf1f6ef",
             "assetHash": "5ff6e6f517daee4a95f438ee4dec78f62fa336838e8fb1aabaceaa9e84f28041",
             "comparisonResult": "CANDIDATE"
         }

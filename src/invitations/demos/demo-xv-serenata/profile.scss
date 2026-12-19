@@ -1,12 +1,15 @@
+@use './composition';
+
 // Serenata: the sage-champagne preset as a garden letter. Tokens only; layout stays with the
-// variants. The opening is a forest-night envelope whose arched window flies onto the cover arch,
+// variants and the composition (the full-bleed cover). The opening is a forest-night envelope whose
+// window flies onto the cover,
 // the only scroll-linked accents are the cover leaving and the album, and the reply progress is a
 // plain champagne mark.
 .event--demo-xv-serenata.theme-preset--sage-champagne {
 	// The pass and its reply half share one width.
 	--reply-card-max-width: 30rem;
 
-	// The cover: her photograph in an arched window on a forest night, ringed in champagne.
+	// The cover: forest-night tokens under her photograph, which the composition runs edge to edge.
 	.invitation-hero[data-variant='night-arch'] {
 		--hero-arch-sky:
 			radial-gradient(1px 1px at 14% 20%, rgb(var(--color-cream-rgb) / 55%), transparent 60%),
