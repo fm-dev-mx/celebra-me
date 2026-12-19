@@ -47,8 +47,9 @@ export function isKeepsakePassStyle(style: string | undefined): style is Keepsak
 }
 
 /**
- * Whether the pass previews the upcoming QR check-in (`presentationOptions.checkInQr`). The code is
- * decorative and renders only on demo previews until check-in ships.
+ * Whether the pass carries the QR the door page scans (`presentationOptions.checkInQr`). Demos draw a
+ * decorative code. The default stays off so passes published without it do not change; every new
+ * invitation sets it (see docs/core/invitation-creation-contract.md).
  */
 export function resolvePersonalizedAccessCheckInQr(
 	options: { checkInQr?: boolean } | undefined,

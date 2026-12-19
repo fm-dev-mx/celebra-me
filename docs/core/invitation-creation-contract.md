@@ -471,6 +471,11 @@ Every managed digital invitation must define:
   ([sensitive data guide](./sensitive-data-guide.md)); provisioning writes the empty value that the
   NOT NULL `invitations.client_email` column defaults to, from one constant
   (`DEFINITION_CLIENT_EMAIL`), and existing rows keep theirs.
+- **Entry QR** (`content.rsvp.personalizedAccess.presentationOptions.checkInQr`): `true` in every
+  new invitation that is sold. The complete package includes the pass with QR and the door page, and
+  the landing page `/pase-qr` presents them. Invitations created before 2026-12-18 without it keep
+  their published pass; `tests/unit/entry-qr-new-invitations.test.ts` freezes that list and fails
+  when a new definition leaves the option out.
 - **Creation timestamp** (`createdAt`): canonical UTC. It is part of the release `sourceHash`, so
   changing it on a published definition forces a re-release. `defineCanonicalInvitation` stamps
   `2026-08-29T00:00:00.000Z` (and `photosReceived: true`) on every canonical definition; this is

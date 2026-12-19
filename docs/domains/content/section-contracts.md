@@ -215,8 +215,9 @@ Footer remains a visual theme surface and has no independent section variant.
   `race-credential` | `celestial` | `brisa` | `editorial` | `rose` | `hacienda` | `angelical` |
   `comunion` | `serenata`; `race-credential` requires the `formal-pass` variant and the eight
   keepsake styles require `keepsake-pass`, which in turn requires one of them),
-  `presentationOptions.checkInQr` (decorative QR check-in preview on any variant; it encodes nothing
-  and renders on demo previews only until check-in ships).
+  `presentationOptions.checkInQr` (the pass carries the QR that the door page scans, on any variant;
+  demos draw a decorative one that encodes nothing). Every new invitation sets it; see
+  [the creation contract](../../core/invitation-creation-contract.md#3-invitation-identity--requirements).
 - **Variant Contract**: `formal-register` keeps the shared RSVP renderer and owns the underline
   confirmation-register presentation. Values for `rsvp.variant` and
   `rsvp.personalizedAccess.variant` are listed in the
