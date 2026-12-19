@@ -475,3 +475,54 @@ describe('navigation-safe Meta Pixel dispatch [T10]', () => {
 		expect(window.sessionStorage.getItem('cm_session_initialized')).toBeNull();
 	});
 });
+
+describe('first-event _fbp cookie', () => {
+	const fetchMock = jest.fn(() => Promise.resolve({ ok: true }));
+	const FBP_PATTERN = /^fb\.1\.\d{13}\.\d{10}$/;
+
+	function clearFbp(): void {
+		document.cookie = '_fbp=; Max-Age=0; Path=/';
+	}
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+		document.body.replaceWith(document.createElement('body'));
+		// Earlier suites replace document.cookie with a fixed value; restore the real accessor.
+		Reflect.deleteProperty(document, 'cookie');
+		clearFbp();
+		window.history.replaceState({}, '', '/');
+		document.body.dataset.trackingRouteClass = 'commercial';
+		Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
+		Reflect.set(window, 'IntersectionObserver', MockIntersectionObserver);
+		Reflect.set(globalThis, 'IntersectionObserver', MockIntersectionObserver);
+		Reflect.set(globalThis, 'fetch', fetchMock);
+		window.localStorage.clear();
+		window.sessionStorage.clear();
+	});
+
+	afterEach(clearFbp);
+
+	it('writes _fbp on the first event with marketing consent and sends the same value', async () => {
+		initCommercialTracking();
+		await flushPromises();
+
+		const written = document.cookie.match(/(?:^|;\s*)_fbp=([^;]+)/)?.[1];
+		expect(written).toMatch(FBP_PATTERN);
+		const pageView = getTrackedPayloads(fetchMock).find(
+			(payload) => payload.eventName === 'page_viewed',
+		);
+		expect(pageView?.metaAttribution).toMatchObject({ fbp: written });
+	});
+
+	it('does not write _fbp without marketing consent', async () => {
+		const full = readConsent();
+		jest.mocked(readConsent).mockReturnValue({ ...full, marketing: false });
+		try {
+			initCommercialTracking();
+			await flushPromises();
+			expect(document.cookie).not.toContain('_fbp');
+		} finally {
+			jest.mocked(readConsent).mockReturnValue(full);
+		}
+	});
+});
