@@ -44,7 +44,7 @@ export interface RouteSources {
 	memoriesPaths: string[];
 }
 
-const SITE_PATHS = ['/', '/login', '/privacidad', '/terminos'] as const;
+const SITE_PATHS = ['/', '/album-qr', '/login', '/pase-qr', '/privacidad', '/terminos'] as const;
 /** QR landing of the one invitation with the memories add-on in Production. */
 const MEMORIES_PATHS = ['/r/victoria-y-roberto'] as const;
 

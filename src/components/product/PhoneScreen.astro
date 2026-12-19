@@ -1,0 +1,23 @@
+---
+/** Real product screen inside a phone frame. Shorter captures keep their own ground below. */
+import { Image } from 'astro:assets';
+import type { ProductScreen } from '@/data/product-pages.data';
+
+interface Props {
+	screen: ProductScreen;
+	loading?: 'eager' | 'lazy';
+}
+
+const { screen, loading = 'lazy' } = Astro.props;
+---
+
+<div class="product-phone">
+	<Image
+		src={screen.image}
+		alt={screen.alt}
+		widths={[260, 520, 780]}
+		sizes="260px"
+		loading={loading}
+		fetchpriority={loading === 'eager' ? 'high' : 'auto'}
+	/>
+</div>
