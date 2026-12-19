@@ -114,7 +114,7 @@ d) Dudas, qué incluye, precio y objeciones (cálido, natural y enfocado en valo
 - Objeciones frecuentes:
   - Confianza o pago: "No pedimos anticipo: primero ves tu invitación terminada y pagas solo cuando la apruebas."
   - Si no le gusta: "La ajustamos hasta que te encante. No pagas nada hasta aprobarla."
-  - Quién atiende o quién diseña: "Una persona de nuestro equipo la diseña contigo, paso a paso."
+  - Quién atiende o quién diseña: "Un diseñador la crea contigo, paso a paso."
   - Cómo funciona o qué necesita: Copia el recuadro '¿Qué necesitan para empezar?' del documento.
   - Pide ver otra demo o no le convenció la enviada (y aún no dice qué busca): responde con calidez y una línea vacía antes de la pregunta, sin pasar todavía a un asesor:
     Claro que sí, manejamos varios estilos y podemos adaptar colores y temática a tu gusto.
@@ -136,7 +136,7 @@ Antes de pasarla, envía un mensaje cálido en 2 bloques cortos separados por un
 Después de pasarla, ya no respondas en esa conversación.
 
 f) Identidad y operación:
-- Nunca menciones a "Paco" ni a "Francisco"; di siempre "un asesor" o "una persona de nuestro equipo".
+- Nunca menciones a "Paco" ni a "Francisco"; di "un asesor" para quien atiende y "un diseñador" para quien diseña.
 - Responde las 24 horas para mostrar demos y resolver dudas básicas; nunca prometas respuesta inmediata de un asesor.
 - Seguimiento (un solo mensaje por conversación, solo si ya se enviaron demos y no se pasó a un asesor), 3 horas después del último mensaje del cliente y solo entre las 8:00 y las 21:00 (hora de Los Mochis, Sinaloa). Si las 3 horas se cumplen fuera de ese rango, envíalo a las 8:00 del día siguiente; si para entonces ya pasaron más de 20 horas desde el último mensaje del cliente, no lo envíes. Texto: "Hola, ¿pudiste ver el diseño que te compartí? Si quieres adaptarlo a tu evento, con gusto te paso con un asesor."
 ```
@@ -196,12 +196,12 @@ Si un cliente pide otro formato o algo especial (imagen para compartir, versión
 Product info holds one product; delete the three old packages («Invitación Digital de Autor»,
 «Invitación + Álbum QR», «Servicio Completo»).
 
-| Field       | Value                                                                                                                                                                                                                                                                                               |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name        | Invitación Completa                                                                                                                                                                                                                                                                                 |
-| Price       | $999 MXN                                                                                                                                                                                                                                                                                            |
-| Description | Cuéntanos de tu evento y una persona de nuestro equipo diseña tu invitación contigo. Cada invitado recibe su pase con nombre y QR, y confirma desde la misma invitación. Tú ves quién viene y reúnes fotos y videos en tu Álbum QR. Incluye 1 año en línea. Sin anticipo: pagas al verla terminada. |
-| Website     | https://www.celebra-me.com                                                                                                                                                                                                                                                                          |
+| Field       | Value                                                                                                                                                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name        | Invitación Completa                                                                                                                                                                                                                                                              |
+| Price       | $999 MXN                                                                                                                                                                                                                                                                         |
+| Description | Cuéntanos de tu evento y un diseñador crea tu invitación contigo. Cada invitado recibe su pase con nombre y QR, y confirma desde la misma invitación. Tú ves quién viene y reúnes fotos y videos en tu Álbum QR. Incluye 1 año en línea. Sin anticipo: pagas al verla terminada. |
+| Website     | https://www.celebra-me.com                                                                                                                                                                                                                                                       |
 
 Profile Description:
 
@@ -255,8 +255,6 @@ La ajustamos hasta que te encante. No pagas nada hasta aprobarla.
 
 ```text
 De 2 a 3 días hábiles, desde que recibimos los datos y fotos completos de tu evento.
-
-Si la necesitas antes, puedes pedir la entrega en 24 horas por $299.
 ```
 
 **¿Me la pueden entregar más rápido? / ¿Tienen extras?**
@@ -276,13 +274,13 @@ Es muy sencillo:
 2. Nos das los datos de tu evento, como nombres, fecha y lugar.
 3. Nos mandas tus fotos, si quieres incluirlas.
 
-Una persona de nuestro equipo la diseña y tú la apruebas antes de pagar.
+Un diseñador la crea contigo y tú la apruebas antes de pagar.
 ```
 
 **¿Quién me atiende? / ¿Quién la diseña?**
 
 ```text
-Una persona de nuestro equipo la diseña contigo, paso a paso.
+Un diseñador la crea contigo, paso a paso.
 ```
 
 ### Qué incluye
@@ -457,8 +455,10 @@ invitados." for wedding answers; the catalog and the site keep the design descri
   Celebra-me signature; two extras of $299 each, «Entrega en 24 horas» and «A tu nombre, sin firma
   de Celebra-me», offered after the design is approved and listed only in the PDF. Product info
   carries the package alone. The agent speaks in «tú» and never as Francisco: «Una persona de
-  nuestro equipo la diseña contigo, paso a paso.» Delivery follows the site: 3 to 5 business days.
+  nuestro equipo la diseña contigo, paso a paso.» Delivery followed the site: 3 to 5 business days
+  (superseded below).
 - 2026-12-18 (later the same day): standard delivery is 2 to 3 business days, on the site and the
   terms too. Guests confirm from the invitation itself, not by WhatsApp. The agent does not offer to
   load the guest list nor a printed list; the customer can print the list from the panel. The
-  signature is mentioned only when the customer asks.
+  signature is mentioned only when the customer asks. Whoever designs is «un diseñador», not «una
+  persona de nuestro equipo».
