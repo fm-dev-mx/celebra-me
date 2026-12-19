@@ -21,7 +21,7 @@ export interface TrackingRoutePolicy {
 	reason: string;
 }
 
-const COMMERCIAL_PATHS = new Set(['/', '/privacidad', '/terminos']);
+const COMMERCIAL_PATHS = new Set(['/', '/album-qr', '/pase-qr', '/privacidad', '/terminos']);
 const COMMERCIAL_DEMO_SHOWROOM_PATHS = new Set([
 	'/demos/xv',
 	'/demos/boda',

@@ -279,12 +279,13 @@ framework upgrades should not mix with invitation production work.
 Web platform feature usage across Celebra-me surfaces follows these baseline tiers:
 
 - **Public Pages, Invitations, and RSVP:** Covers all public surfaces—including the homepage (`/`),
-  catalog and demos (`/demos`), short and redirect routes (`/{slug}`, `/i`, `/r`), authentication
-  and host onboarding entry points (`/login`), legal and policy pages (`/privacidad`, `/terminos`),
-  and all public invitations and RSVP flows (`/{eventType}/{slug}`). Restricted strictly to Web
-  Platform Baseline **Widely available** features. A newer feature may be used only with a verified
-  fallback or graceful degradation that never breaks rendering or functionality on older devices
-  (e.g., older iPhones) or in-app webviews (notably WhatsApp in-app browser).
+  catalog and demos (`/demos`), product pages (`/album-qr`, `/pase-qr`), short and redirect routes
+  (`/{slug}`, `/i`, `/r`), authentication and host onboarding entry points (`/login`), legal and
+  policy pages (`/privacidad`, `/terminos`), and all public invitations and RSVP flows
+  (`/{eventType}/{slug}`). Restricted strictly to Web Platform Baseline **Widely available**
+  features. A newer feature may be used only with a verified fallback or graceful degradation that
+  never breaks rendering or functionality on older devices (e.g., older iPhones) or in-app webviews
+  (notably WhatsApp in-app browser).
 - **Host / Admin Dashboard (`/dashboard`):** Baseline **Newly available** features are permitted in
   addition to Widely available capabilities.
 - **Reference Guidance:** `modern-web-guidance` serves strictly for consultation and evaluation; it

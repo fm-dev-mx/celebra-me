@@ -7,6 +7,7 @@ import { findDemoByRouteSlug } from '@/lib/invitation/demo-routes';
  */
 const RESERVED_ROUTE_SLUGS = [
 	'404',
+	'album-qr',
 	'api',
 	'dashboard',
 	'demos',
@@ -14,7 +15,9 @@ const RESERVED_ROUTE_SLUGS = [
 	'invitacion',
 	'login',
 	'mi-invitacion',
+	'pase-qr',
 	'privacidad',
+	'puerta',
 	'r',
 	'terminos',
 	'vista-previa',

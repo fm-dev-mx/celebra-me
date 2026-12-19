@@ -66,6 +66,30 @@ describe('page metadata and Open Graph tags', () => {
 		});
 	});
 
+	describe('product pages metadata (/album-qr, /pase-qr)', () => {
+		const component = readFileSync(
+			resolve(rootDir, 'src/components/product/ProductPage.astro'),
+			'utf8',
+		);
+		const data = readFileSync(resolve(rootDir, 'src/data/product-pages.data.ts'), 'utf8');
+
+		it('passes title, description and canonicalPath to Layout', () => {
+			expect(component).toContain('title={page.seo.title}');
+			expect(component).toContain('description={page.seo.description}');
+			expect(component).toContain('canonicalPath={page.path}');
+		});
+
+		it.each(['album-qr', 'pase-qr'])('prerenders /%s with its own canonical path', (slug) => {
+			const page = readFileSync(resolve(rootDir, `src/pages/${slug}.astro`), 'utf8');
+			expect(page).toContain('export const prerender = true');
+			expect(data).toContain(`path: '/${slug}'`);
+		});
+
+		it('promises no permanent storage, prizes or offline check-in', () => {
+			expect(data).not.toMatch(/para siempre|ranking|funciona sin internet|testimonio/iu);
+		});
+	});
+
 	describe('demos page metadata (src/pages/demos/index.astro)', () => {
 		const demosSource = readFileSync(resolve(rootDir, 'src/pages/demos/index.astro'), 'utf8');
 

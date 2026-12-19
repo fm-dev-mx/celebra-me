@@ -515,7 +515,7 @@ Bounded controls retain their canonical section owner:
   `--hero-surname-*` line tokens. Fallbacks keep the original left-aligned display title.
 - The celestial-blue thank-you light consumes `--thank-you-ambient-bg`, `--thank-you-ambient-inset`
   and `--thank-you-ambient-mask` (default none) so a profile can dissolve its edges.
-- The QR check-in preview (`presentationOptions.checkInQr`) consumes the `--pa-check-in-*` tokens
+- The entry QR of the pass (`presentationOptions.checkInQr`) consumes the `--pa-check-in-*` tokens
   for its border, ground, code inks, badge and copy.
 - The thank-you signature consumes `--thank-you-closing-lead-display` and the
   `--thank-you-closing-rest-*` line tokens for a split closing name (`closingNameLeadWords`), with
