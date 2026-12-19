@@ -515,14 +515,21 @@ describe('first-event _fbp cookie', () => {
 	});
 
 	it('does not write _fbp without marketing consent', async () => {
+		const original = jest.mocked(readConsent).getMockImplementation();
 		const full = readConsent();
 		jest.mocked(readConsent).mockReturnValue({ ...full, marketing: false });
 		try {
 			initCommercialTracking();
 			await flushPromises();
 			expect(document.cookie).not.toContain('_fbp');
+			// The event still went out (analytics consent), just without Meta attribution.
+			const pageView = getTrackedPayloads(fetchMock).find(
+				(payload) => payload.eventName === 'page_viewed',
+			);
+			expect(pageView).toBeDefined();
+			expect(pageView?.metaAttribution).toBeUndefined();
 		} finally {
-			jest.mocked(readConsent).mockReturnValue(full);
+			jest.mocked(readConsent).mockImplementation(original);
 		}
 	});
 });
