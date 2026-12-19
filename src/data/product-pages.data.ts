@@ -21,6 +21,8 @@ import {
 export interface ProductScreen {
 	image: ImageMetadata;
 	alt: string;
+	/** `card` is a designed illustration, shown without the phone frame of a real capture. */
+	kind?: 'card';
 }
 
 export interface ProductPageData {
@@ -95,11 +97,12 @@ export const ALBUM_QR_PAGE: ProductPageData = {
 				text: 'Hay diez retos y tres medallas: Bronce, Plata y Oro. Son un juego en su celular, sin premios.',
 				screen: {
 					image: albumMedal,
-					alt: 'Mensaje de gracias a María Fernanda: se guardaron 3 recuerdos y ganó su medalla de Bronce.',
+					alt: 'Tarjeta con la medalla de Bronce: se guardaron 3 recuerdos y faltan 3 para Plata.',
+					kind: 'card',
 				},
 			},
 		],
-		note: 'Pantallas reales del álbum, con datos de ejemplo.',
+		note: 'Pantallas reales del álbum, con datos de ejemplo. La tarjeta de la medalla es una ilustración.',
 	},
 	roles: {
 		title: 'Qué hace cada quien',

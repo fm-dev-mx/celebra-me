@@ -226,8 +226,9 @@ The following are explicitly excluded from commercial attribution:
 - Meta Pixel behaviour (forwarding decisions are orthogonal to attribution)
 - Public browser writes to administrative demo milestones
 
-Route exclusion is enforced by `route-policy.ts`. See `docs/domains/rsvp/architecture.md` for the
-separate guest tracking mechanism.
+The product pages `/album-qr` and `/pase-qr` are commercial routes, measured like the landing. Route
+exclusion is enforced by `route-policy.ts`. See `docs/domains/rsvp/architecture.md` for the separate
+guest tracking mechanism.
 
 ## Meta Event Architecture
 
