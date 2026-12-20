@@ -253,7 +253,7 @@ it('never reports an unexpanded macro as an ad', () => {
 });
 it('names every demo-opening card by the demo it opens', () => {
 	const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
-	const showroom = read('src/components/home/LandingShowroom.astro');
-	expect(showroom).toContain('data-track-cta={`demo_open_${demo.slug}`}');
-	expect(showroom).not.toMatch(/showroom_(preview|view_demo)_/);
+	const demos = read('src/components/home/LandingDemos.astro');
+	expect(demos).toContain("'data-track-cta': `demo_open_${demo.slug}`");
+	expect(demos).not.toMatch(/showroom_(preview|view_demo)_/);
 });
