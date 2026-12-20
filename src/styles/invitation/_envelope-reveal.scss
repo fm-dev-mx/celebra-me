@@ -259,14 +259,6 @@ html.envelope-open:has(ds-envelope-reveal:not([hidden], .is-preview-opened, .is-
 	}
 }
 
-.envelope-venue {
-	max-width: 90cqw;
-	margin: 0.15rem 0 0;
-	font-size: 0.78rem;
-	letter-spacing: 0.15em;
-	opacity: 78%;
-}
-
 .guest-personalized {
 	width: 100%;
 	gap: 0.25rem;

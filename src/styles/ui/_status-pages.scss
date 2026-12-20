@@ -162,8 +162,7 @@
 			}
 		}
 
-		&:disabled,
-		&.is-disabled {
+		&:disabled {
 			opacity: 60%;
 			pointer-events: none;
 			transform: none;

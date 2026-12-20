@@ -243,7 +243,8 @@ describe('Invitation header navigation contract', () => {
 				'--mobile-drawer-link-color',
 				'--mobile-drawer-cta-bg',
 			],
-			'src/styles/themes/sections/header/_angelic-presence.scss': [
+			// angelic-presence and eucharistic-grace share this header mixin.
+			'src/styles/tools/_sacramental-sections.scss': [
 				...mandatory,
 				'--mobile-drawer-link-color',
 				'--mobile-drawer-cta-bg',

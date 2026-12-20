@@ -2,10 +2,6 @@
 .theme-preset--editorial .gifts-section,
 .theme-preset--premiere-floral .gifts-section {
 	.gift-card {
-		&__shimmer {
-			display: block;
-		}
-
 		&::before {
 			content: '';
 			position: absolute;
@@ -33,12 +29,6 @@
 
 			&::before {
 				opacity: 100%;
-			}
-
-			.gift-card__icon {
-				opacity: 100%;
-				transform: scale(1.1);
-				filter: drop-shadow(0 0 20px rgb(var(--color-action-accent-rgb) / 60%));
 			}
 		}
 	}
