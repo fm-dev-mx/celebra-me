@@ -98,6 +98,14 @@ the CSS visual-parity gate. The exception ends when every rule is owned by a sec
 registered semantic variant, or preset tokens. Frozen delivered profiles follow their own rule
 above.
 
+Two presets whose section modules are copies of each other with only the palette changed share one
+mixin per section instead of two copies. `angelic-presence` and `eucharistic-grace` do this through
+`src/styles/tools/_sacramental-sections.scss` and `_sacramental-scenes.scss`. Each preset passes a
+map of palette roles (`gold: sacred-gold` or `gold: grace-gold`) plus its few real differences. The
+section partials keep only the `@include` line. Such a merge must compile to the same CSS, byte for
+byte, as the two copies it replaces. It shrinks this exception without moving any rule to a new
+owner.
+
 ### Commercial demo exception
 
 `src/components/invitation/DemoConversion.astro` (with `src/lib/invitation/demo-conversion.ts`) is

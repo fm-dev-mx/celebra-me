@@ -1,0 +1,348 @@
+// ==========================================================================
+// SACRAMENTAL SECTIONS — the section looks shared by the two sacrament presets,
+// angelic-presence (baptism) and eucharistic-grace (first communion). Both presets draw the same
+// sections with their own palette, so each section is one mixin and each preset passes its map.
+// Mixins only: nothing here emits CSS until a section partial includes it. The sections that need
+// the shared section helpers live in `_sacramental-scenes.scss`, because loading those helpers
+// emits `:root` spacing tokens that the countdown, footer and header partials never carried.
+// ==========================================================================
+
+@use 'sass:map';
+@use '../global/a11y' as a11y;
+
+// Palette role -> the preset's own `--color-*` token name; `key` prefixes the preset's private
+// custom properties (`--angelic-divider`, `--grace-divider`).
+$angelic-presence: (
+	preset: angelic-presence,
+	key: angelic,
+	page: angelic-white,
+	cream: pure-ivory,
+	sand: soft-sand,
+	warm: ivory-warm,
+	gold: sacred-gold,
+	gold-readable: sacred-gold-readable,
+	ink: eternal-ink,
+	accent: angelic-blue,
+	accent-soft: angelic-blue-soft,
+	accent-mist: angelic-mist,
+	hero-veil: 30%,
+	hero-veil-soft: 17%,
+	hero-veil-wide: 22%,
+	hero-photo-filter: brightness(1.02) contrast(0.96) saturate(0.9) sepia(0.04),
+	thank-you-glow-fade: null,
+);
+$eucharistic-grace: (
+	preset: eucharistic-grace,
+	key: grace,
+	page: grace-pearl,
+	cream: grace-cream,
+	sand: grace-linen,
+	warm: grace-wheat,
+	gold: grace-gold,
+	gold-readable: grace-gold-readable,
+	ink: grace-ink,
+	accent: grace-sage,
+	accent-soft: grace-sage-soft,
+	accent-mist: grace-sage-mist,
+	hero-veil: 24%,
+	hero-veil-soft: 14%,
+	hero-veil-wide: 18%,
+	hero-photo-filter: brightness(1.02) contrast(0.97) saturate(0.88) sepia(0.05),
+	thank-you-glow-fade: 30%,
+);
+
+// countdown
+@mixin countdown($p) {
+	$preset: map.get($p, preset);
+	$cream: map.get($p, cream);
+	$gold: map.get($p, gold);
+	$ink: map.get($p, ink);
+
+	.theme-preset--#{$preset} .countdown-section {
+		--countdown-grid-columns-mobile: 2;
+		--countdown-grid-columns-tablet: 4;
+		--countdown-segment-padding-mobile: clamp(1.8rem, 4vw, 2.4rem) clamp(0.75rem, 2vw, 1.25rem);
+		--countdown-segment-padding-desktop: clamp(2rem, 3vw, 2.8rem) clamp(1rem, 1.5vw, 1.75rem);
+
+		background: var(--countdown-section-background);
+		position: relative;
+		overflow: hidden;
+
+		.countdown-texture {
+			opacity: 8%;
+			background: var(--texture-silk);
+			background-size: 200% 100%;
+			pointer-events: none;
+		}
+
+		.countdown-container {
+			max-width: 780px;
+		}
+
+		.countdown-title {
+			font-family: var(--font-display);
+			font-size: clamp(1.6rem, 5.5vw, 3rem);
+			font-weight: 400;
+			color: var(--color-#{$ink});
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			margin-bottom: clamp(1rem, 2vw, 1.5rem);
+		}
+
+		.countdown__timer {
+			gap: clamp(0.5rem, 1.5vw, 0.85rem);
+			margin-inline: auto;
+			max-width: 500px;
+
+			@media (width >= 640px) {
+				max-width: none;
+			}
+
+			@media (width <= 860px) {
+				grid-template-columns: repeat(2, 1fr);
+				gap: 0.75rem;
+			}
+		}
+
+		.countdown__segment {
+			background: rgb(var(--color-#{$cream}-rgb) / 72%);
+			border: 1px solid rgb(var(--color-#{$gold}-rgb) / 26%);
+			border-radius: 8px;
+			box-shadow:
+				0 24px 70px -44px rgb(var(--color-#{$ink}-rgb) / 28%),
+				inset 0 1px 0 rgb(var(--color-#{$cream}-rgb) / 86%);
+			padding: var(--countdown-segment-padding-mobile);
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.4rem;
+			position: relative;
+			transition:
+				border-color 0.4s ease,
+				box-shadow 0.4s ease,
+				transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				border-radius: inherit;
+				background: linear-gradient(
+					180deg,
+					rgb(var(--color-#{$cream}-rgb) / 60%) 0%,
+					transparent 40%
+				);
+				pointer-events: none;
+			}
+
+			&:hover {
+				border-color: rgb(var(--color-#{$gold}-rgb) / 50%);
+				box-shadow:
+					0 32px 82px -44px rgb(var(--color-#{$ink}-rgb) / 32%),
+					inset 0 1px 0 rgb(var(--color-#{$cream}-rgb) / 86%);
+				transform: translateY(-3px);
+			}
+
+			@media (width >= 640px) {
+				padding: var(--countdown-segment-padding-desktop);
+				gap: 0.5rem;
+			}
+		}
+
+		.countdown__value {
+			font-family: var(--font-display);
+			font-size: var(--countdown-value-size-mobile, clamp(2.5rem, 12vw, 3.5rem));
+			font-weight: 400;
+			font-variant-numeric: tabular-nums;
+			color: var(--color-#{$ink});
+			line-height: 1;
+			letter-spacing: -0.02em;
+
+			@media (width >= 860px) {
+				font-size: var(--countdown-value-size-desktop, clamp(3.2rem, 5vw, 4.5rem));
+			}
+		}
+
+		.countdown__label {
+			font-family: var(--font-body);
+			font-size: 0.7rem;
+			font-weight: 600;
+			letter-spacing: var(--countdown-label-letter-spacing, 0.28em);
+			text-transform: uppercase;
+			color: rgb(var(--color-#{$ink}-rgb) / 70%);
+
+			@media (width >= 640px) {
+				font-size: 0.72rem;
+			}
+		}
+
+		.countdown-footer {
+			margin-top: clamp(2.5rem, 5vw, 4rem);
+			padding-top: clamp(1.5rem, 3vw, 2rem);
+			border-top: 1px solid rgb(var(--color-#{$gold}-rgb) / 28%);
+			position: relative;
+
+			&::before {
+				content: '';
+				position: absolute;
+				top: -1px;
+				left: 50%;
+				transform: translateX(-50%);
+				width: 40px;
+				height: 1px;
+				background: linear-gradient(90deg, transparent, var(--color-#{$gold}), transparent);
+			}
+		}
+
+		.countdown-invitation-text {
+			font-family: var(--font-body);
+			font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+			font-style: normal;
+			font-weight: 500;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			color: rgb(var(--color-#{$ink}-rgb) / 68%);
+			max-inline-size: 32ch;
+			margin-inline: auto;
+		}
+
+		@include a11y.reduced-motion {
+			.countdown__segment {
+				transition: none;
+
+				&:hover {
+					transform: none;
+				}
+			}
+		}
+	}
+}
+
+// footer
+@mixin footer($p) {
+	$preset: map.get($p, preset);
+	$page: map.get($p, page);
+	$cream: map.get($p, cream);
+	$sand: map.get($p, sand);
+	$gold: map.get($p, gold);
+	$ink: map.get($p, ink);
+
+	.theme-preset--#{$preset} .invitation-footer {
+		background:
+			linear-gradient(180deg, rgb(var(--color-#{$sand}-rgb) / 48%), var(--color-#{$page})),
+			var(--color-#{$page});
+		border-top: 1px solid rgb(var(--color-#{$gold}-rgb) / 18%);
+		color: var(--color-#{$ink});
+
+		.footer__closing-phrase {
+			color: rgb(var(--color-#{$ink}-rgb) / 65%);
+		}
+
+		.footer__divider {
+			background: rgb(var(--color-#{$gold}-rgb) / 45%);
+
+			&::before {
+				background: var(--color-#{$gold});
+				box-shadow: 0 0 6px rgb(var(--color-#{$gold}-rgb) / 40%);
+			}
+		}
+
+		.powered-by {
+			color: rgb(var(--color-#{$ink}-rgb) / 46%);
+		}
+
+		.whatsapp-button {
+			border-color: rgb(var(--color-#{$gold}-rgb) / 28%);
+			background: rgb(var(--color-#{$cream}-rgb) / 56%);
+			color: rgb(var(--color-#{$ink}-rgb) / 72%);
+
+			&:hover {
+				background: var(--color-#{$ink});
+				border-color: var(--color-#{$ink});
+				color: var(--color-#{$cream});
+				box-shadow: 0 12px 28px rgb(var(--color-#{$ink}-rgb) / 12%);
+			}
+		}
+
+		.footer__replay-link {
+			color: rgb(var(--color-#{$ink}-rgb) / 48%);
+
+			&:hover {
+				color: var(--color-#{$ink});
+			}
+		}
+	}
+}
+
+// header
+@mixin header($p) {
+	$preset: map.get($p, preset);
+	$gold-readable: map.get($p, gold-readable);
+	$page: map.get($p, page);
+	$cream: map.get($p, cream);
+	$warm: map.get($p, warm);
+	$gold: map.get($p, gold);
+	$ink: map.get($p, ink);
+
+	/*
+	 * Header Component Theme Hooks
+	 * Defines standard CSS variables that the base Header component consumes
+	 * but that are populated differently by each theme preset.
+	 */
+
+	// Default Header Variables (Safe Fallbacks)
+
+	.theme-preset--#{$preset} .header-base {
+		--header-bg-scrolled-fallback: rgb(var(--color-#{$page}-rgb) / 96%);
+		--header-border-scrolled: 1px solid rgb(var(--color-#{$gold}-rgb) / 24%);
+		--header-nav-title-color-fallback: var(--color-#{$gold-readable});
+		--header-nav-color-fallback: var(--color-#{$ink});
+		--header-nav-color-transparent-fallback: var(--color-#{$ink});
+		--header-nav-hover-color-fallback: var(--color-#{$gold-readable});
+		--header-nav-shadow-transparent: 0 1px 3px rgb(var(--color-#{$ink}-rgb) / 12%);
+		--header-nav-filter-transparent: none;
+		--header-border-color: rgb(var(--color-#{$gold}-rgb) / 22%);
+		--header-nav-cta-bg-fallback: rgb(var(--color-#{$page}-rgb) / 74%);
+		--header-nav-cta-color-fallback: var(--color-#{$ink});
+		--header-nav-cta-border-fallback: rgb(var(--color-#{$gold}-rgb) / 52%);
+		--header-nav-cta-shadow-fallback:
+			0 14px 34px -28px rgb(var(--color-#{$ink}-rgb) / 28%),
+			inset 0 1px 0 rgb(var(--color-#{$cream}-rgb) / 70%);
+		--header-nav-cta-hover-bg-fallback: rgb(var(--color-#{$gold}-rgb) / 12%);
+		--header-nav-cta-hover-color-fallback: var(--color-#{$ink});
+		--header-nav-cta-hover-border-fallback: rgb(var(--color-#{$gold}-rgb) / 70%);
+		--mobile-drawer-bg: rgb(var(--color-#{$warm}-rgb) / 99%);
+		--mobile-drawer-border: rgb(var(--color-#{$gold}-rgb) / 38%);
+		--mobile-drawer-link-color-fallback: var(--color-#{$ink});
+		--mobile-drawer-link-hover-fallback: var(--color-#{$gold-readable});
+		--mobile-drawer-login-color: rgb(var(--color-#{$ink}-rgb) / 68%);
+		--mobile-drawer-login-hover-color: var(--color-#{$ink});
+		--mobile-drawer-cta-bg-fallback: var(--color-#{$ink});
+		--mobile-drawer-cta-color-fallback: var(--color-#{$cream});
+		--mobile-drawer-cta-border-fallback: 1px solid var(--color-#{$ink});
+		--mobile-drawer-cta-shadow: 0 12px 28px rgb(var(--color-#{$ink}-rgb) / 18%);
+		--mobile-drawer-cta-hover-bg-fallback: var(--color-#{$gold-readable});
+		--mobile-drawer-cta-hover-color-fallback: var(--color-#{$cream});
+		--mobile-drawer-cta-hover-border: 1px solid var(--color-#{$gold-readable});
+		--mobile-drawer-footer-copy: rgb(var(--color-#{$ink}-rgb) / 58%);
+		--mobile-drawer-shadow: -20px 0 80px rgb(var(--color-#{$ink}-rgb) / 10%);
+		--mobile-signature-color: rgb(var(--color-#{$ink}-rgb) / 72%);
+		--hamburger-color-fallback: var(--color-#{$ink});
+		--hamburger-color-menu-open-fallback: var(--color-#{$ink});
+
+		&::before {
+			background: linear-gradient(
+				to bottom,
+				rgb(var(--color-#{$page}-rgb) / 30%) 0%,
+				rgb(var(--color-#{$page}-rgb) / 18%) 22%,
+				rgb(var(--color-#{$page}-rgb) / 8%) 42%,
+				transparent 72%
+			);
+		}
+
+		&.header-base--scrolled {
+			border-bottom: 1px solid rgb(var(--color-#{$gold}-rgb) / 22%);
+			backdrop-filter: blur(16px) saturate(140%);
+		}
+	}
+}

@@ -193,13 +193,23 @@ describe('Angelic presence section coverage', () => {
 		'src/styles/themes/sections/footer/_angelic-presence.scss',
 	];
 
-	it('styles every visible demo section with angelic-presence selectors', () => {
+	it('styles every visible demo section through the shared sacramental mixins', () => {
+		const read = (relativePath: string) =>
+			fs.readFileSync(path.join(projectRoot, relativePath), 'utf8');
+		const mixins =
+			read('src/styles/tools/_sacramental-sections.scss') +
+			read('src/styles/tools/_sacramental-scenes.scss');
+		expect(mixins).toContain('preset: angelic-presence,');
 		for (const relativePath of sectionThemeFiles) {
-			const filePath = path.join(projectRoot, relativePath);
-			const content = fs.readFileSync(filePath, 'utf8');
-			expect(content).toContain('.theme-preset--angelic-presence');
-			expect(content).not.toContain("[data-variant='angelic-presence']");
+			const section = relativePath.split('/').at(-2);
+			const content = read(relativePath);
+			expect(content).toContain(
+				`@include sacramental.${section}(sacramental.$angelic-presence);`,
+			);
+			expect(mixins).toContain(`@mixin ${section}($p) {`);
 		}
+		expect(mixins).toContain('.theme-preset--#{$preset}');
+		expect(mixins).not.toContain("[data-variant='angelic-presence']");
 	});
 
 	it('styles location through the base location contract', () => {
