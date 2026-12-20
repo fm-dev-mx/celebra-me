@@ -105,6 +105,29 @@ keeps its `Ref.` and nothing is stored or sent. A demo's own message is kept; th
 (`DemoConversion`, `DemoFloatingQuote`) no longer carry `data-preserve-message`, which would skip
 the folio.
 
+### Landing sections and buttons
+
+The landing (`src/pages/index.astro`) has eight sections. Each carries a `data-track-section`, and
+`section_seen` fires once per section and page view when 40 % of it is on screen:
+
+| Section      | Anchor              | `data-track-section` | WhatsApp buttons (`data-track-cta`)                 |
+| ------------ | ------------------- | -------------------- | --------------------------------------------------- |
+| Cover        | `#inicio`           | `hero`               | `whatsapp-hero` (the header adds `whatsapp-header`) |
+| Demos        | `#tipo-evento`      | `event-types`        | `whatsapp-vitrina`, one per demo, `Ref. …-VITRINA`  |
+| How it works | `#como-funciona`    | `how-it-works`       | `whatsapp-steps`                                    |
+| Party day    | `#dia-de-la-fiesta` | `party-day`          | none; links to `/album-qr` and `/pase-qr`           |
+| Testimonials | `#testimonios`      | `testimonials`       | none                                                |
+| Price        | `#pricing`          | `pricing`            | `pricing_completa`                                  |
+| Questions    | `#faq-section`      | `faq`                | none                                                |
+| Closing      | `#contacto`         | `contact`            | `contact_whatsapp`                                  |
+
+The mobile sticky bar sends `whatsapp-sticky`. The demo tabs and thumbnails send `cta_clicked` with
+`event_showroom_tab` and `demo_pick_<slug>`, and «Ver demo» sends `demo_open_<slug>`; the demo page
+then sends `demo_viewed` and, on the first tap on its envelope, `envelope_opened`. The event anchors
+`#xv`, `#boda`, `#bautizo`, `#primera-comunion`, `#cumpleanos` and `#graduacion` sit inside the
+demos section and open that event's tab. Old ids (`product-proof`, `promo-band`, `guest-experience`)
+stop arriving from this landing on; compare section figures across the change only by the ids above.
+
 The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
 phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)
 continues, and the campaign optimizes conversations, not that `Lead`. The retired «Aparta su fecha»
