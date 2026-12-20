@@ -407,6 +407,8 @@
 	}
 
 	.product-closing__also a {
+		// Inline padding grows the touch target to 48px without moving the sentence.
+		padding-block: 14px;
 		color: var(--product-link);
 		font-weight: 600;
 		text-underline-offset: 5px;

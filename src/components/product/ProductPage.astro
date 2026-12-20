@@ -31,7 +31,16 @@ const { hero, steps, roles, limits, closing, whatsapp } = page;
 			<a class="product-bar__logo" href="/" aria-label="Celebra-me, ir al inicio">
 				<Logo version="compacto" tone="claro" width={128} />
 			</a>
-			<a class="product-link" href="/demos">Ver demos</a>
+			<a
+				class="product-link"
+				href="/demos"
+				data-track-event="cta_clicked"
+				data-track-section="header"
+				data-track-cta={`${whatsapp.trackPrefix}_header_demos`}
+				data-track-intent="demo"
+			>
+				Ver demos
+			</a>
 		</div>
 	</header>
 
