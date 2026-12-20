@@ -5,8 +5,7 @@
 	h1,
 	h2,
 	h3,
-	h4,
-	.font-heading {
+	h4 {
 		font-family: var(--font-display-hacienda);
 		color: var(--color-text-primary);
 		text-transform: uppercase;
@@ -20,14 +19,12 @@
 		.rsvp &,
 		.itinerary &,
 		.family &,
-		.event-interlude--dark &,
 		&.rsvp__title {
 			color: var(--color-action-accent);
 		}
 	}
 
-	.card,
-	.glass-panel {
+	.card {
 		background: var(--color-glass-bg);
 		border: 1px solid rgb(var(--color-action-accent-rgb) / 30%);
 		backdrop-filter: blur(12px) saturate(180%);

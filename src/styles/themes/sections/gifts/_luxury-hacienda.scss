@@ -3,10 +3,6 @@
 // luxury-hacienda: warm masculine palette, pill buttons, hacienda font
 .theme-preset--luxury-hacienda .gifts-section {
 	.gift-card {
-		&__icon {
-			filter: none;
-		}
-
 		&:hover {
 			transform: translateY(-3px);
 			border-color: rgb(var(--color-action-accent-rgb) / 40%);

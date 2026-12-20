@@ -59,12 +59,6 @@
 		text-align: center;
 		margin-bottom: 6rem;
 
-		&.font-heading-formal {
-			font-size: clamp(2.5rem, 8vw, 4rem);
-			color: var(--color-text-emphasis);
-			margin-bottom: 1rem;
-		}
-
 		.itinerary__title {
 			color: var(--color-text-emphasis);
 			letter-spacing: var(--itinerary-title-tracking, 0.1em);

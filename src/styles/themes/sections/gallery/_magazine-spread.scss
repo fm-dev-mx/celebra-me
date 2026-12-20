@@ -80,7 +80,6 @@
 			transition: filter 0.5s ease;
 		}
 
-		&.is-in-view,
 		&[data-in-view='true'] {
 			transform: none;
 			box-shadow: none;
