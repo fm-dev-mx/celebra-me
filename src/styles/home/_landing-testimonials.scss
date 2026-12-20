@@ -1,0 +1,95 @@
+// Testimonials (LandingTestimonials.astro): three quote cards on the light ground, a swipe row on
+// phones and one row from 860px.
+@use '../global/mixins';
+
+.landing-quotes {
+	background: var(--landing-ground);
+	font: 400 1rem/1.5 var(--landing-sans);
+
+	&__title {
+		@media (width >= 860px) {
+			text-align: center;
+		}
+	}
+
+	&__list {
+		display: grid;
+		grid-auto-columns: 84%;
+		grid-auto-flow: column;
+		gap: 12px;
+		margin: 24px -20px 0;
+		padding: 4px 20px 16px;
+		overflow-x: auto;
+		list-style: none;
+		scroll-padding-inline: 20px;
+		scroll-snap-type: x mandatory;
+
+		@include mixins.hide-scrollbar;
+
+		@media (width >= 860px) {
+			grid-auto-flow: row;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 24px;
+			margin: 44px 0 0;
+			padding: 0;
+			overflow: visible;
+		}
+	}
+
+	&__card {
+		position: relative;
+		padding: 34px 22px 22px;
+		border-radius: var(--landing-radius-card);
+		background: var(--landing-paper);
+		box-shadow: var(--landing-shadow-soft);
+		scroll-snap-align: start;
+
+		&::before {
+			position: absolute;
+			top: 4px;
+			left: 18px;
+			color: var(--landing-coral);
+			font: 500 4rem/1 var(--landing-serif);
+			content: '“';
+		}
+
+		figure {
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+			height: 100%;
+			margin: 0;
+		}
+
+		@media (width >= 860px) {
+			padding: 44px 30px 28px;
+		}
+	}
+
+	&__text {
+		flex: 1;
+		margin: 0;
+		color: var(--landing-title);
+		font: 400 1.25rem/1.35 var(--landing-serif);
+
+		p {
+			margin: 0;
+		}
+	}
+
+	&__who {
+		color: var(--landing-muted);
+		font-size: var(--landing-text-note);
+		font-weight: 600;
+	}
+
+	&__notice {
+		margin: 16px 0 0;
+		color: var(--landing-muted);
+		font-size: var(--landing-text-caption);
+
+		@media (width >= 860px) {
+			text-align: center;
+		}
+	}
+}

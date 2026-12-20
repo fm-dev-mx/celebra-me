@@ -2,16 +2,10 @@
 export const prerender = true;
 // src/pages/demos/index.astro
 import Layout from '@/layouts/Layout.astro';
-import LandingShowroom from '@/components/home/LandingShowroom.astro';
+import LandingDemos from '@/components/home/LandingDemos.astro';
 import Footer from '@/components/home/Footer.astro';
-import StickyWhatsAppBar from '@/components/home/StickyWhatsAppBar.astro';
-import { landingData } from '@/data/landing-page.data';
 import { footerData } from '@/data/footer.data';
-import { VITRINA_EVENTS, getVitrinaLeadDemo } from '@/data/landing-vitrina.data';
 import '@/styles/landing.scss';
-
-const leadDemo = getVitrinaLeadDemo();
-const leadEvent = VITRINA_EVENTS.find((event) => event.publicSlug === leadDemo.publicSlug)!;
 
 const title = 'Demos de Invitaciones Digitales | Celebra-me';
 const description =
@@ -34,14 +28,9 @@ const ogImage = '/images/og/og-vitrina.jpg';
 	transparentHeader={false}
 >
 	<div class="landing-sections-wrapper">
-		<LandingShowroom
-			events={VITRINA_EVENTS}
-			title={landingData.vitrina.title}
-			description={landingData.vitrina.description}
-		/>
+		<LandingDemos />
 		<Footer data={{ ...footerData, contact: undefined }} />
 	</div>
-	<StickyWhatsAppBar event={leadEvent} demo={leadDemo} />
 </Layout>
 <script>
 	import { createIntersectionObserver } from '@/utils/animations';

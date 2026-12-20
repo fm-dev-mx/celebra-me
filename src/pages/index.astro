@@ -3,36 +3,31 @@ export const prerender = true;
 // src/pages/index.astro
 import Layout from '@/layouts/Layout.astro';
 import Hero from '@/components/home/Hero.astro';
-import ProductProof from '@/components/home/ProductProof.astro';
-import LandingShowroom from '@/components/home/LandingShowroom.astro';
-import EnvelopeScene from '@/components/home/EnvelopeScene.astro';
-import WhatsAppScene from '@/components/home/WhatsAppScene.astro';
-import Testimonials from '@/components/home/Testimonials.astro';
-import Pricing from '@/components/home/Pricing.astro';
-import HowItWorks from '@/components/home/HowItWorks.astro';
-import FAQ from '@/components/home/FAQ.astro';
-import Contact from '@/components/home/Contact.astro';
+import LandingDemos from '@/components/home/LandingDemos.astro';
+import LandingSteps from '@/components/home/LandingSteps.astro';
+import LandingPartyDay from '@/components/home/LandingPartyDay.astro';
+import LandingTestimonials from '@/components/home/LandingTestimonials.astro';
+import LandingPricing from '@/components/home/LandingPricing.astro';
+import LandingFaq from '@/components/home/LandingFaq.astro';
+import LandingClosing from '@/components/home/LandingClosing.astro';
 import Footer from '@/components/home/Footer.astro';
 import PromoStatus from '@/components/home/PromoStatus.astro';
 import PromoThemeBoot from '@/components/home/PromoThemeBoot.astro';
 import PromoThemeSprite from '@/components/home/PromoThemeSprite.astro';
-import PromoBand from '@/components/home/PromoBand.astro';
-import PromoOrnament from '@/components/home/PromoOrnament.astro';
 import StickyWhatsAppBar from '@/components/home/StickyWhatsAppBar.astro';
 import { landingData } from '@/data/landing-page.data';
 import { footerData } from '@/data/footer.data';
-import { VITRINA_EVENTS, findVitrinaDemo, getVitrinaLeadDemo } from '@/data/landing-vitrina.data';
+import { findVitrinaDemo, getVitrinaLeadDemo } from '@/data/landing-vitrina.data';
 import { buildLandingSchemaJsonLd, DEFAULT_SITE_ORIGIN } from '@/lib/seo/landing-schema';
 import { getActiveCampaign, getPromoShareImage } from '@/data/promo-campaign.data';
 import '@/styles/landing.scss';
 
 const siteOrigin = DEFAULT_SITE_ORIGIN;
 const leadDemo = getVitrinaLeadDemo();
-const leadEvent = VITRINA_EVENTS.find((event) => event.publicSlug === leadDemo.publicSlug)!;
-// Hero fan: left, right, then the larger center phone (the lead demo).
-const heroFan = ['demo-xv-celestial-blue', 'demo-brisa']
-	.flatMap((slug) => findVitrinaDemo(slug) ?? [])
-	.concat(leadDemo);
+// Left, center and right phones of the hero.
+const heroPhones = ['demo-xv-celestial-blue', leadDemo.slug, 'demo-brisa'].flatMap(
+	(slug) => findVitrinaDemo(slug) ?? [],
+);
 const schemaJsonLd = buildLandingSchemaJsonLd(siteOrigin);
 // Share image of the campaign active on the build day; WhatsApp caches it per URL.
 const shareImage =
@@ -56,27 +51,18 @@ const shareImage =
 	<PromoThemeBoot slot="head" />
 	<PromoThemeSprite />
 	<div class="landing-sections-wrapper">
-		<Hero data={landingData.hero} fan={heroFan} />
-		<LandingShowroom
-			events={VITRINA_EVENTS}
-			title={landingData.vitrina.title}
-			description={landingData.vitrina.description}
-		/>
-		<EnvelopeScene demo={leadDemo} />
-		<WhatsAppScene demo={leadDemo} eventLabel={leadEvent.messageLabel} />
-		<ProductProof data={landingData.productProof} />
-		<PromoOrnament />
-		<Testimonials data={landingData.testimonials} />
-		<PromoBand />
-		<Pricing data={landingData.pricing} />
-		<HowItWorks data={landingData.howItWorks} />
-		<PromoOrnament />
-		<FAQ data={landingData.faq} />
-		<Contact data={landingData.contact} />
-		{/* The contact section above already carries WhatsApp, email and city. */}
+		<Hero data={landingData.hero} phones={heroPhones} />
+		<LandingDemos />
+		<LandingSteps />
+		<LandingPartyDay />
+		<LandingTestimonials data={landingData.testimonials} />
+		<LandingPricing data={landingData.pricing} />
+		<LandingFaq data={landingData.faq} />
+		<LandingClosing data={landingData.contact} />
+		{/* The closing section above already carries WhatsApp and email. */}
 		<Footer data={{ ...footerData, contact: undefined }} />
 	</div>
-	<StickyWhatsAppBar event={leadEvent} demo={leadDemo} />
+	<StickyWhatsAppBar />
 	<PromoStatus />
 </Layout>
 <script>
@@ -87,7 +73,7 @@ const shareImage =
 		rootMargin: '0px 0px -10% 0px',
 	};
 
-	createIntersectionObserver('section, .hero-prime', (target) => {
+	createIntersectionObserver('section', (target) => {
 		target.classList.add('is-visible');
 	}, observerOptions);
 

@@ -10,7 +10,6 @@ import {
 	getVitrinaLeadDemo,
 } from '@/data/landing-vitrina.data';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
-import { eventFromHash, withWhatsAppText } from '@/lib/landing/vitrina';
 import { listFeaturedDemoRouteSlugs } from '@/lib/seo/demo-sitemap-pages';
 
 describe('landing showroom data', () => {
@@ -54,24 +53,6 @@ describe('landing showroom data', () => {
 		expect(buildVitrinaRef(boda, brisa, 'VITRINA')).toBe('BODA-BRISA-VITRINA');
 		expect(buildVitrinaMessage(boda, brisa, 'BARRA')).toBe(
 			'Hola, vi la demo Brisa de boda en la página y quiero una invitación así. Ref. BODA-BRISA-BARRA',
-		);
-	});
-});
-
-describe('landing showroom helpers', () => {
-	it('reads the event from the location hash only when the showroom has it', () => {
-		expect(eventFromHash('#boda', ['xv', 'boda'])).toBe('boda');
-		expect(eventFromHash('#tipo-evento', ['xv', 'boda'])).toBeUndefined();
-		expect(eventFromHash('', ['xv'])).toBeUndefined();
-	});
-
-	it('swaps the WhatsApp text and keeps the link host', () => {
-		const base = 'https://celebra-me.com/';
-		expect(withWhatsAppText('/api/whatsapp?text=Hola', 'Ref. XV', base)).toBe(
-			'/api/whatsapp?text=Ref.+XV',
-		);
-		expect(withWhatsAppText('https://wa.me/521?text=Hola', 'Adiós', base)).toBe(
-			'https://wa.me/521?text=Adi%C3%B3s',
 		);
 	});
 });

@@ -1,0 +1,53 @@
+---
+/**
+ * src/components/home/LandingClosing.astro
+ *
+ * Closing: one sentence, the WhatsApp button and the e-mail on a coral panel. It keeps the
+ * `#contacto` anchor (demo pages link to it) and `#nosotros` on the contact line.
+ */
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import { PRIMARY_CTA_LABEL } from '@/data/landing-page.data';
+import type { ContactData } from '@/interfaces/ui/sections/landing-page.interface';
+
+import '@/styles/home/_landing-closing.scss';
+
+interface Props {
+	data: ContactData;
+}
+
+const { data } = Astro.props;
+---
+
+<section
+	id="contacto"
+	class="landing-closing"
+	aria-labelledby="closing-title"
+	data-track-section="contact"
+	data-screenshot="landing-contact"
+>
+	<div class="landing-wrap">
+		<div class="landing-closing__panel">
+			<h2 id="closing-title" class="landing-title landing-closing__title">{data.title}</h2>
+			<WhatsAppButton
+				className="landing-button landing-closing__cta"
+				label={PRIMARY_CTA_LABEL}
+				trackSection="contact"
+				trackCta="contact_whatsapp"
+				campaignSection="FINAL"
+			/>
+			{
+				data.about && (
+					<p id="nosotros" class="landing-closing__contact">
+						<span class="landing-closing__mail">
+							O escríbenos a{' '}
+							<a class="landing-link" href={`mailto:${data.about.email}`}>
+								{data.about.email}
+							</a>
+						</span>
+						<span>{data.about.text}</span>
+					</p>
+				)
+			}
+		</div>
+	</div>
+</section>

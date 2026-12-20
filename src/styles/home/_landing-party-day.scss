@@ -1,0 +1,178 @@
+// «El día de tu fiesta» (LandingPartyDay.astro): one tinted card per tool, each telling its three
+// moments as a row of numbered screens with a short caption under each.
+
+// Pass text sized from the miniature screen width (container query units).
+$table-hint-size: 8cqi;
+
+.landing-party {
+	background: var(--landing-ground);
+	font: 400 1rem/1.5 var(--landing-sans);
+
+	&__head {
+		@media (width >= 860px) {
+			text-align: center;
+		}
+	}
+
+	&__lead {
+		margin: 8px 0 0;
+		color: var(--landing-muted);
+		font-size: var(--landing-text-lead);
+	}
+
+	&__grid {
+		display: grid;
+		gap: 16px;
+		margin-top: 24px;
+
+		@media (width >= 860px) {
+			grid-template-columns: 1fr 1fr;
+			gap: 28px;
+			margin-top: 44px;
+		}
+	}
+
+	&__card {
+		padding: 24px 16px 14px;
+		border-radius: var(--landing-radius-card);
+		background: rgb(251 233 227);
+
+		&[data-party-tone='door'] {
+			background: rgb(230 239 232);
+		}
+
+		@media (width >= 860px) {
+			padding: 36px 32px 24px;
+			border-radius: var(--landing-radius-panel);
+		}
+	}
+
+	&__name,
+	&__text,
+	&__link {
+		margin-inline: 6px;
+	}
+
+	&__name {
+		margin-top: 0;
+		margin-bottom: 0;
+		color: var(--landing-title);
+		font: 500 clamp(1.7rem, 1.4rem + 1vw, 2.3rem) / 1.05 var(--landing-serif);
+	}
+
+	&__text {
+		margin-top: 6px;
+		margin-bottom: 0;
+		color: var(--landing-text);
+	}
+
+	&__steps {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 10px;
+		margin: 18px 0 4px;
+
+		@media (width < 360px) {
+			gap: 8px;
+		}
+
+		padding: 0;
+		list-style: none;
+
+		@media (width >= 860px) {
+			gap: 14px;
+			margin-top: 24px;
+		}
+	}
+
+	&__frame {
+		container-type: inline-size;
+		overflow: hidden;
+		aspect-ratio: 3 / 4;
+		border-radius: var(--landing-radius-tile);
+		background: rgb(255 254 250);
+		box-shadow: var(--landing-shadow-soft);
+
+		@media (width >= 860px) {
+			border-radius: var(--landing-radius-tile);
+		}
+	}
+
+	&__screen {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	&__table-card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6cqi;
+		height: 100%;
+		padding: 8cqi;
+		background: rgb(255 250 243);
+		color: rgb(43 26 31);
+		text-align: center;
+	}
+
+	&__table-label {
+		font: 500 12cqi / 1.1 var(--landing-serif);
+	}
+
+	&__table-qr {
+		display: block;
+		width: 70cqi;
+
+		svg {
+			display: block;
+			width: 100%;
+			height: auto;
+		}
+	}
+
+	&__table-hint {
+		font-size: $table-hint-size;
+		line-height: 1.2;
+		color: var(--landing-muted);
+	}
+
+	&__caption {
+		display: flex;
+		gap: 6px;
+		align-items: flex-start;
+		margin: 10px 2px 0;
+		color: var(--landing-text);
+		font-size: var(--landing-text-note);
+		line-height: 1.3;
+
+		@media (width < 360px) {
+			flex-direction: column;
+			gap: 4px;
+			font-size: var(--landing-text-caption);
+		}
+
+		@media (width >= 860px) {
+			font-size: var(--landing-text-small);
+		}
+	}
+
+	&__number {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background: var(--landing-title);
+		color: var(--landing-paper);
+		font-size: var(--landing-text-xs);
+		font-weight: 600;
+	}
+
+	&__link {
+		min-height: 48px;
+	}
+}

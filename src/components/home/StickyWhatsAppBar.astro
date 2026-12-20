@@ -2,97 +2,48 @@
 /**
  * src/components/home/StickyWhatsAppBar.astro
  *
- * Fixed mobile CTA (not a content section). It shows the demo open in the showroom and quotes it
- * with `Ref. EVENT-STYLE-BARRA`. It appears once the hero leaves the viewport, hides over the
- * contact section and footer, and yields to the cookie consent bar while that bar is open.
+ * Floating mobile CTA (not a content section): the starting price and the general WhatsApp button.
+ * It appears once the hero leaves the viewport, hides over the closing section and the footer, and
+ * yields to the cookie consent bar while that bar is open.
  */
-import { Image } from 'astro:assets';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
-import { buildVitrinaMessage, type VitrinaDemo, type VitrinaEvent } from '@/data/landing-vitrina.data';
-import { getEventAsset } from '@/lib/assets/asset-registry';
-import { getRenderCampaign } from '@/data/promo-campaign.data';
+import {
+	formatMxn,
+	getRenderCampaign,
+	getStartingPrice,
+	getStartingRegularPrice,
+} from '@/data/promo-campaign.data';
 
 import '@/styles/home/_sticky-cta.scss';
 
-interface Props {
-	event: VitrinaEvent;
-	demo: VitrinaDemo;
-}
-
-const { event, demo } = Astro.props;
-const thumb = getEventAsset(demo.slug, demo.cover);
-// Promo name only, shown in place of the question while html[data-promo-theme] is set;
-// PromoStatus.astro fills it.
+// PromoStatus.astro switches the price for the visitor's date.
 const campaign = getRenderCampaign();
 ---
 
 <div class="sticky-cta" data-sticky-cta inert>
-	{
-		thumb && (
-			<Image
-				class="sticky-cta__thumb"
-				src={thumb}
-				alt=""
-				width={76}
-				height={76}
-				loading="lazy"
-				data-sticky-thumb
-				data-demo-style={demo.slug}
-			/>
-		)
-	}
 	<p class="sticky-cta__text">
-		<b data-sticky-label>{event.label} · {demo.name}</b>
-		<span class="sticky-cta__question">¿Te gusta este estilo?</span>
-		<span class="sticky-cta__promo" data-promo-field="label">{campaign?.label}</span>
+		<strong>
+			{campaign && <span data-promo-only data-promo-field="starting-price">{formatMxn(getStartingPrice(campaign))}</span>}<span data-promo-fallback={campaign ? '' : undefined}>{formatMxn(getStartingRegularPrice())}</span>
+		</strong>
+		<span>Sin anticipo</span>
 	</p>
 	<WhatsAppButton
-		className="sticky-cta__button"
-		label="Quiero una así"
-		ariaLabel="Quiero una invitación así por WhatsApp"
-		message={buildVitrinaMessage(event, demo, 'BARRA')}
+		className="landing-button sticky-cta__button"
+		label="Quiero mi invitación"
 		trackSection="sticky"
 		trackCta="whatsapp-sticky"
 		campaignSection="STICKY"
-		eventType={event.eventType}
-		eventLabel={event.label}
 	/>
 </div>
 
 <script>
-	import { withWhatsAppText } from '@/lib/landing/vitrina';
-	import { VITRINA_CHANGE_EVENT, type VitrinaChangeDetail } from '@/lib/landing/vitrina-client';
-
 	const bar = document.querySelector<HTMLElement>('[data-sticky-cta]');
 	const hero = document.getElementById('inicio');
 	const consentBar = document.getElementById('consent-banner-bar');
-	// The showroom pins its own «Quiero una así» bar on phones; this one steps aside meanwhile.
 	const hideZones = [
 		document.getElementById('contacto'),
 		document.querySelector('.footer-section'),
-		document.querySelector('.vitrina__actions'),
 	];
-
-	if (bar) {
-		document.addEventListener(VITRINA_CHANGE_EVENT, (event) => {
-			const { slug, label, eventType, eventLabel, barMessage, thumbSrc } = (event as CustomEvent<VitrinaChangeDetail>)
-			.detail;
-			const labelElement = bar.querySelector('[data-sticky-label]');
-			const thumb = bar.querySelector<HTMLImageElement>('[data-sticky-thumb]');
-			const link = bar.querySelector<HTMLAnchorElement>('a.whatsapp-button');
-			if (labelElement && label) labelElement.textContent = label;
-			if (thumb && thumbSrc) {
-				thumb.removeAttribute('srcset');
-				thumb.src = thumbSrc;
-				thumb.dataset.demoStyle = slug;
-			}
-			if (!link) return;
-			if (barMessage) link.href = withWhatsAppText(link.href, barMessage, window.location.href);
-			// Attribution follows the chosen event, not the one rendered first.
-			if (eventType) link.dataset.eventType = eventType;
-			if (eventLabel) link.dataset.eventLabel = eventLabel;
-		});
-	}
 
 	if (bar && hero && 'IntersectionObserver' in window) {
 		let heroVisible = true;

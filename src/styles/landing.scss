@@ -2,11 +2,12 @@
 // components they use get their base styles here, not from whichever section happens to be on the page.
 @use 'components/actions/whatsapp-button';
 @use 'themes/landing/presets';
+@use 'fonts/eb-garamond';
+@use 'fonts/eb-garamond-italic';
+@use 'fonts/instrument-sans';
 @use 'home/landing-page';
-@use 'home/landing-device';
-@use 'home/pricing';
+@use 'home/brand';
 @use 'home/promo-themes';
-@use 'home/faq';
 @use 'home/footer';
 
 /* stylelint-disable no-invalid-position-at-import-rule */

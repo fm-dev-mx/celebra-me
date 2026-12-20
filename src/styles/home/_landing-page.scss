@@ -12,8 +12,7 @@ html {
 
 // Vertical rhythm only: each section keeps its own inline padding so content is not squeezed
 // on narrow screens.
-.landing-sections-wrapper section:not(.hero-prime) {
-	scroll-margin-top: calc(var(--nav-current-height, 70px) + 2.5rem);
+.landing-sections-wrapper section:not(.landing-hero) {
 	min-height: auto;
 	display: flex;
 	flex-direction: column;

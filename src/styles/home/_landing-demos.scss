@@ -1,0 +1,302 @@
+// Demos of the landing (LandingDemos.astro): event tabs, round thumbnails and one tinted panel with
+// the phone of the chosen demo. The thumbnails lie over the panel, which belongs to the demo.
+@use '../global/a11y' as a11y;
+
+.landing-demos {
+	--demo-picks-height: 124px;
+	--demo-inset: 64px;
+
+	position: relative;
+	background: var(--landing-ground);
+	color: var(--landing-text);
+	font: 400 1rem/1.55 var(--landing-sans);
+
+	&__anchor {
+		position: absolute;
+		top: 0;
+	}
+
+	&__head {
+		@media (width >= 860px) {
+			text-align: center;
+		}
+	}
+
+	&__lead {
+		margin: 12px 0 0;
+		font-size: var(--landing-text-lead);
+	}
+
+	&__radio {
+		@include a11y.visually-hidden;
+	}
+
+	&__body {
+		position: relative;
+		margin-top: 24px;
+
+		@media (width >= 860px) {
+			margin-top: 36px;
+		}
+	}
+
+	&__tabs {
+		display: grid;
+		grid-template-columns: 1fr 1fr 1.25fr;
+		max-width: 560px;
+		margin-inline: auto;
+		padding: 5px;
+		border-radius: var(--landing-radius-pill);
+		background: var(--landing-paper);
+		box-shadow: var(--landing-shadow-soft);
+
+		label {
+			display: grid;
+			place-items: center;
+			min-height: 54px;
+			padding: 8px 6px;
+			border-radius: var(--landing-radius-pill);
+			color: var(--landing-title);
+			font-size: var(--landing-text-tab);
+			font-weight: 600;
+			line-height: 1.15;
+			text-align: center;
+			cursor: pointer;
+		}
+	}
+
+	@each $tab in (xv, boda, otros) {
+		&__radio[value='#{$tab}']:checked ~ &__tabs label[for='demos-#{$tab}'] {
+			background: var(--landing-title);
+			color: var(--landing-paper);
+		}
+
+		&__radio[value='#{$tab}']:focus-visible ~ &__tabs label[for='demos-#{$tab}'] {
+			outline: 3px solid var(--landing-link);
+			outline-offset: 3px;
+		}
+
+		&__radio[value='#{$tab}']:not(:checked) ~ &__panel[data-demo-group='#{$tab}'] {
+			display: none;
+		}
+	}
+
+	&__panel {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		margin: 22px -12px 0;
+
+		@media (width >= 860px) {
+			margin: 36px 0 0;
+		}
+	}
+
+	&__picks {
+		z-index: 1;
+		grid-area: 1 / 1;
+		display: flex;
+		align-self: start;
+		justify-content: center;
+		gap: clamp(0px, 1vw, 12px);
+		padding: 16px 4px 0;
+
+		@media (width >= 860px) {
+			justify-content: start;
+			justify-self: start;
+			gap: 14px;
+			padding: 52px 0 0 calc(var(--demo-inset) - 12px);
+		}
+
+		label {
+			display: grid;
+			justify-items: center;
+			gap: 8px;
+			flex: 0 1 clamp(72px, 23vw, 100px);
+			min-width: 0;
+			color: var(--landing-title);
+			font-size: var(--landing-text-chip);
+			font-weight: 600;
+			line-height: 1.2;
+			text-align: center;
+			cursor: pointer;
+
+			@media (width >= 860px) {
+				flex-basis: 112px;
+				font-size: var(--landing-text-body);
+			}
+		}
+	}
+
+	&__thumb {
+		width: clamp(56px, 18.4vw, 72px);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		box-shadow: 0 0 0 3px var(--landing-paper);
+		overflow: hidden;
+
+		@media (width >= 860px) {
+			width: 88px;
+		}
+	}
+
+	// The chosen thumbnail, its focus ring and its demo go by position inside the panel.
+	@for $index from 1 through 4 {
+		&__radio:nth-of-type(#{$index}):checked ~ &__picks label:nth-child(#{$index}) &__thumb {
+			outline: 3px solid var(--landing-coral);
+			outline-offset: 3px;
+		}
+
+		&__radio:nth-of-type(#{$index}):focus-visible ~ &__picks label:nth-child(#{$index}) {
+			border-radius: var(--landing-radius-chip);
+			outline: 3px solid var(--landing-link);
+			outline-offset: 6px;
+		}
+
+		&__radio:nth-of-type(#{$index}):not(:checked) ~ .landing-demo:nth-of-type(#{$index}) {
+			display: none;
+		}
+	}
+}
+
+.landing-demo {
+	--demo-tone: rgb(228 232 216);
+
+	grid-area: 1 / 1;
+	display: grid;
+	padding: var(--demo-picks-height) 14px 14px;
+	border-radius: var(--landing-radius-panel);
+	background: var(--demo-tone);
+	overflow: hidden;
+
+	@media (width >= 860px) {
+		grid-template-columns: 1fr 1fr;
+		height: 600px;
+		padding: 0;
+	}
+
+	&__stage {
+		display: block;
+		height: 352px;
+		padding-top: 18px;
+		animation: landing-demo-in 0.35s ease-out;
+
+		@media (width >= 860px) {
+			grid-area: 1 / 2;
+			height: 600px;
+			padding-top: 44px;
+		}
+
+		@include a11y.reduced-motion {
+			animation: none;
+		}
+	}
+
+	&__phone {
+		display: block;
+		width: min(68%, 240px);
+		margin-inline: auto;
+		aspect-ratio: 9 / 19.6;
+		padding: 5px;
+		border-radius: var(--landing-radius-phone);
+		background: var(--landing-phone-frame);
+		box-shadow: 0 18px 40px rgb(43 11 23 / 26%);
+
+		.demo-cover {
+			border-radius: calc(var(--landing-radius-phone) - 5px);
+		}
+
+		@media (width >= 860px) {
+			width: 320px;
+			border-radius: var(--landing-radius-phone-lg);
+
+			.demo-cover {
+				border-radius: calc(var(--landing-radius-phone-lg) - 5px);
+			}
+		}
+	}
+
+	&__info {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		gap: 4px;
+		padding: 18px 18px 12px;
+		border-radius: var(--landing-radius-card);
+		background: var(--landing-paper);
+		box-shadow: 0 10px 30px rgb(43 11 23 / 14%);
+		text-align: center;
+
+		@media (width >= 860px) {
+			grid-area: 1 / 1;
+			align-self: end;
+			justify-items: start;
+			padding: 0 24px 52px var(--demo-inset);
+			background: none;
+			box-shadow: none;
+			text-align: left;
+		}
+	}
+
+	&__event {
+		margin: 0;
+		font-size: var(--landing-text-body);
+	}
+
+	&__name {
+		margin: 0;
+		color: var(--landing-title);
+		font: 500 2.1rem/1.1 var(--landing-serif);
+		letter-spacing: -0.01em;
+
+		@media (width >= 860px) {
+			font-size: var(--landing-text-numeral);
+			line-height: 1;
+		}
+	}
+
+	&__cta {
+		width: 100%;
+		margin-top: 10px;
+
+		@media (width >= 860px) {
+			width: auto;
+			margin-top: 24px;
+			padding-inline: 48px;
+		}
+	}
+
+	.landing-demo__quote svg {
+		color: inherit;
+	}
+
+	&__context {
+		@include a11y.visually-hidden;
+	}
+
+	// The ground of each panel is a light tint of its demo palette, so wine text reads on all.
+	@each $slug,
+		$tone
+			in (
+				'demo-xv-celestial-blue': rgb(209 215 233),
+				'demo-xv-joyero': rgb(240 226 203),
+				'demo-brisa': rgb(211 225 231),
+				'demo-boda-anil': rgb(206 212 238),
+				'demo-bautizo-angelic-presence': rgb(221 229 238),
+				'demo-primera-comunion-angelic-presence': rgb(243 224 218),
+				'demo-cumple-luxury-hacienda': rgb(236 214 192),
+				'demo-graduacion-siguiente-capitulo': rgb(222 215 206)
+			)
+	{
+		&[data-demo-tone='#{$slug}'] {
+			--demo-tone: #{$tone};
+		}
+	}
+}
+
+@keyframes landing-demo-in {
+	from {
+		opacity: 0%;
+		transform: translateY(16px);
+	}
+}

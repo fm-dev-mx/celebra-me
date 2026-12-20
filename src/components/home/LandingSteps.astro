@@ -1,0 +1,79 @@
+---
+/**
+ * src/components/home/LandingSteps.astro
+ *
+ * «Cómo funciona»: what happens once the invitation is sent, in three steps. Each step shows the part
+ * that matters of a real screen, large enough to read on a phone.
+ */
+import { Image } from 'astro:assets';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import LandingSeal from '@/components/home/LandingSeal.astro';
+import passScreen from '@/assets/images/product/paso-pase.webp';
+import rsvpScreen from '@/assets/images/product/paso-confirma.webp';
+import panelScreen from '@/assets/images/product/paso-panel.webp';
+
+import '@/styles/home/_landing-steps.scss';
+
+const STEPS = [
+	{
+		title: 'Tu invitado ve su pase',
+		text: 'Su nombre y sus lugares ya vienen escritos.',
+		image: passScreen,
+		alt: 'Pase de María Fernanda Solís con 2 lugares y un botón para ver su QR de acceso.',
+	},
+	{
+		title: 'Confirma su asistencia',
+		text: 'Responde desde su celular, sin crear una cuenta.',
+		image: rsvpScreen,
+		alt: 'Dos opciones para responder: «Con gusto asistiré» y «Lamento no poder asistir».',
+	},
+	{
+		title: 'Tú ves quién viene',
+		text: 'Tu panel muestra quién ya confirmó y quién falta.',
+		image: panelScreen,
+		alt: 'Panel con 20 invitados: 10 asistirán, 3 no asistirán y 7 están sin confirmar.',
+	},
+];
+---
+
+<section
+	class="landing-steps"
+	id="como-funciona"
+	aria-labelledby="steps-title"
+	data-track-section="how-it-works"
+	data-screenshot="landing-process"
+>
+	<div class="landing-steps__panel">
+		<h2 class="landing-title landing-steps__title" id="steps-title">Cómo funciona</h2>
+		<ol class="landing-steps__list" tabindex="0" aria-label="Pasos; desliza para ver más">
+			{
+				STEPS.map((step, index) => (
+					<li class="landing-step">
+						<div class="landing-step__head">
+							<LandingSeal mark={String(index + 1)} />
+							<div>
+								<h3 class="landing-step__title">{step.title}</h3>
+								<p class="landing-step__text">{step.text}</p>
+							</div>
+						</div>
+						<Image
+							class="landing-step__screen"
+							src={step.image}
+							alt={step.alt}
+							widths={[350, 528, 700, 900]}
+							sizes="(min-width: 860px) 320px, 80vw"
+							loading="lazy"
+						/>
+					</li>
+				))
+			}
+		</ol>
+		<WhatsAppButton
+			className="landing-button landing-steps__cta"
+			label="Quiero mi invitación"
+			trackSection="how-it-works"
+			trackCta="whatsapp-steps"
+			campaignSection="PROCESS"
+		/>
+	</div>
+</section>
