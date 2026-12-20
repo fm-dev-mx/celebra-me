@@ -58,16 +58,6 @@
 // PREMIUM TEXTURE / SHIMMER EFFECTS
 // ==========================================================================
 
-@keyframes effect-shimmer {
-	0% {
-		background-position: -200% 0;
-	}
-
-	100% {
-		background-position: 200% 0;
-	}
-}
-
 @keyframes effect-light-sweep {
 	0% {
 		transform: translateX(-100%) skewX(-15deg);
