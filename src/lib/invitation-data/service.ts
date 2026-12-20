@@ -345,7 +345,11 @@ export async function uploadInvitationDataPhoto(input: {
 		saved = await updateAnswers(input.token, now, request, (current) => {
 			const photos = current.photos ?? [];
 			if (photos.length >= INVITATION_DATA_MAX_PHOTOS) {
-				throw new ApiError(400, 'bad_request', 'Solo puede subir un máximo de 10 fotos.');
+				throw new ApiError(
+					400,
+					'bad_request',
+					`Solo puede subir un máximo de ${INVITATION_DATA_MAX_PHOTOS} fotos.`,
+				);
 			}
 			return { ...current, photos: [...photos, photo] };
 		});

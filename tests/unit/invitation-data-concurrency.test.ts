@@ -172,10 +172,10 @@ it('does not delete an uploaded object after an ambiguous database transport fai
 
 it('rechecks the photo limit after a concurrent upload and removes the rejected object', async () => {
 	beforePatch = () => {
-		answers.photos = Array.from({ length: 10 }, () => PHOTO);
+		answers.photos = Array.from({ length: 15 }, () => PHOTO);
 	};
 	await expect(upload()).rejects.toMatchObject({ status: 400 });
-	expect(answers.photos).toHaveLength(10);
+	expect(answers.photos).toHaveLength(15);
 	expect(deleteFromStorage).toHaveBeenCalledTimes(1);
 });
 
