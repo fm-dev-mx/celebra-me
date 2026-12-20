@@ -198,6 +198,11 @@ export async function runLocalWorkerChecks(options: LocalCheckOptions): Promise<
 	return failures;
 }
 
+/** `--memories-upload-url` wins; without it, the variable of this process. */
+export function expectedUploadOrigin(uploadUrl: string | undefined): string | undefined {
+	return uploadUrl ? new URL(uploadUrl).origin : resolveMemoriesUploadOrigin();
+}
+
 async function main(): Promise<void> {
 	const { values } = parseArgs({
 		options: {
@@ -211,11 +216,10 @@ async function main(): Promise<void> {
 	if (!values.url) throw new Error('--url is required (for example http://127.0.0.1:8799).');
 	const logPath = values.log;
 	const supabaseUrl = values['supabase-url'];
-	const uploadUrl = values['memories-upload-url'];
 	const failures = await runLocalWorkerChecks({
 		origin: values.url,
 		localSupabaseOrigin: supabaseUrl ? new URL(supabaseUrl).origin : undefined,
-		memoriesUploadOrigin: uploadUrl ? new URL(uploadUrl).origin : resolveMemoriesUploadOrigin(),
+		memoriesUploadOrigin: expectedUploadOrigin(values['memories-upload-url']),
 		expectedSha: values.sha,
 		readLog: logPath ? () => readFileSync(logPath, 'utf8') : undefined,
 	});

@@ -3,6 +3,7 @@ import {
 	SCHEDULED_HANDLER_PATH,
 	SCHEDULED_JOB_LOG_MARKERS,
 	WORKERD_CONTACT_WHATSAPP,
+	expectedUploadOrigin,
 	runLocalWorkerChecks,
 } from '../../scripts/ops/cloudflare-worker-local-check.ts';
 import { SCHEDULED_JOB_CRONS } from '@/lib/server/scheduled-jobs';
@@ -158,6 +159,21 @@ describe('cloudflare-worker-local-check', () => {
 		});
 
 		expect(failures).toEqual([expect.stringMatching(/^\/: header Content-Security-Policy /)]);
+	});
+
+	it('takes the upload origin from the option, then from the variable', () => {
+		const name = 'MEMORIES_PRIVATE_UPLOAD_ORIGIN';
+		const saved = process.env[name];
+		try {
+			delete process.env[name];
+			expect(expectedUploadOrigin(undefined)).toBeUndefined();
+			process.env[name] = 'http://127.0.0.1:8787/';
+			expect(expectedUploadOrigin(undefined)).toBe('http://127.0.0.1:8787');
+			expect(expectedUploadOrigin('http://localhost:8788')).toBe('http://localhost:8788');
+		} finally {
+			if (saved === undefined) delete process.env[name];
+			else process.env[name] = saved;
+		}
 	});
 
 	it('reports a security header the Worker drops', async () => {
