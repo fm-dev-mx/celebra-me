@@ -366,7 +366,7 @@ Después, si cambia la fecha, el lugar o la hora, lo corregimos sin costo.
 **¿Cuántas fotos puedo poner?**
 
 ```text
-Hasta 15. También podemos diseñarla sin fotos.
+Hasta 15 fotos en tu invitación. Si no tienes, también podemos diseñarla sin fotos.
 ```
 
 **Tengo pocas fotos o todavía no tengo**
@@ -461,4 +461,5 @@ invitados." for wedding answers; the catalog and the site keep the design descri
   terms too. Guests confirm from the invitation itself, not by WhatsApp. The agent does not offer to
   load the guest list nor a printed list; the customer can print the list from the panel. The
   signature is mentioned only when the customer asks. Whoever designs is «un diseñador», not «una
-  persona de nuestro equipo».
+  persona de nuestro equipo». An invitation takes 0 to 15 photos, the same limit as the customer
+  form.
