@@ -537,8 +537,8 @@ describe('owner review', () => {
 			expect(uploadToStorage).not.toHaveBeenCalled();
 		});
 
-		it('enforces a maximum of 10 photos', async () => {
-			const existingPhotos = Array.from({ length: 10 }, (_, i) => ({
+		it('enforces a maximum of 15 photos', async () => {
+			const existingPhotos = Array.from({ length: 15 }, (_, i) => ({
 				id: `photo-${i}`,
 				url: `https://storage.celebra-me.com/photo-${i}.jpg`,
 				name: `foto-${i}.jpg`,
@@ -555,11 +555,11 @@ describe('owner review', () => {
 				uploadInvitationDataPhoto({
 					token: TOKEN,
 					file: validBlob,
-					fileName: 'foto-11.jpg',
+					fileName: 'foto-16.jpg',
 					mimeType: 'image/jpeg',
 					now: NOW,
 				}),
-			).rejects.toMatchObject({ status: 400, message: expect.stringContaining('10 fotos') });
+			).rejects.toMatchObject({ status: 400, message: expect.stringContaining('15 fotos') });
 		});
 
 		it('uploads photo to storage and saves to answers.photos', async () => {

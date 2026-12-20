@@ -88,7 +88,7 @@ export const landingData: LandingPageData = {
 					'Correcciones de fecha, lugar u horario sin costo después de aprobarla',
 					'Sin anticipo: pagas al aprobarla terminada',
 				],
-				details: [{ label: 'Entrega', value: '3 a 5 días hábiles' }],
+				details: [{ label: 'Entrega', value: '2 a 3 días hábiles' }],
 			},
 		],
 		extras: {
@@ -109,7 +109,7 @@ export const landingData: LandingPageData = {
 			},
 			{
 				question: '¿Cuánto tarda?',
-				answer: `De 3 a 5 días hábiles desde que recibimos la información completa. Si la necesitas para pronto, agrega la ${expressDelivery.name.toLowerCase()} por ${formatExtraPrice(expressDelivery.price)}.`,
+				answer: `De 2 a 3 días hábiles desde que recibimos la información completa. Si la necesitas para pronto, agrega la ${expressDelivery.name.toLowerCase()} por ${formatExtraPrice(expressDelivery.price)}.`,
 			},
 			{
 				question: '¿Puedo pedir cambios?',

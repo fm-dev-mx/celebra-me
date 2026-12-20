@@ -141,9 +141,11 @@ describe('parseInvitationDataAnswers', () => {
 		});
 		expect(invalidMime.ok).toBe(false);
 
-		const elevenPhotos = Array.from({ length: 11 }, () => validPhoto);
+		const fifteenPhotos = Array.from({ length: 15 }, () => validPhoto);
+		expect(parseInvitationDataAnswers({ photos: fifteenPhotos }).ok).toBe(true);
+
 		const tooMany = parseInvitationDataAnswers({
-			photos: elevenPhotos,
+			photos: [...fifteenPhotos, validPhoto],
 		});
 		expect(tooMany.ok).toBe(false);
 	});

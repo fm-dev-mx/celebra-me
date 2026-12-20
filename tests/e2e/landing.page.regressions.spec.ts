@@ -825,7 +825,7 @@ test.describe('Landing page regressions', () => {
 		const terms = page.locator('.legal-page');
 		await expect(terms).toContainText('No solicitamos anticipo');
 		await expect(terms).toContainText('Invitado de prueba');
-		await expect(terms).toContainText('3 a 5 días hábiles');
+		await expect(terms).toContainText('2 a 3 días hábiles');
 		await expect(terms).toContainText(formatMxn(getExpressDelivery().price));
 	});
 
