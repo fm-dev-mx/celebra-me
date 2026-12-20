@@ -17,6 +17,9 @@ interface FakeWorkerOptions {
 	scheduledBody?: string;
 	contactLocation?: string;
 	localSupabaseOrigin?: string;
+	memoriesUploadOrigin?: string;
+	/** Also adds the upload origin to the static asset, which no healthy Worker does. */
+	originsOnStaticAsset?: boolean;
 }
 
 /** Answers like a healthy local Worker; options break one behavior at a time. */
@@ -28,6 +31,10 @@ function fakeWorker(options: FakeWorkerOptions = {}) {
 		const headers = new Headers(
 			resolveSecurityHeaders(url.pathname, {
 				localSupabaseOrigin: url.pathname === '/' ? undefined : options.localSupabaseOrigin,
+				memoriesUploadOrigin:
+					url.pathname === '/' && !options.originsOnStaticAsset
+						? undefined
+						: options.memoriesUploadOrigin,
 			})
 				.filter(([name]) => name !== options.dropHeader)
 				.map(([name, value]): [string, string] => [name, value]),
@@ -104,6 +111,53 @@ describe('cloudflare-worker-local-check', () => {
 				)?.[1]
 			}`,
 		);
+	});
+
+	it('expects the CSP that allows the configured memories upload origin', async () => {
+		const memoriesUploadOrigin = 'http://127.0.0.1:8787';
+		const { fetchImpl } = fakeWorker({ memoriesUploadOrigin });
+
+		await expect(
+			runLocalWorkerChecks({
+				origin: ORIGIN,
+				fetchImpl,
+				expectedSha: SHA,
+				memoriesUploadOrigin,
+			}),
+		).resolves.toEqual([]);
+	});
+
+	it.each([
+		['none is configured', undefined],
+		['another one is configured', 'http://127.0.0.1:8787'],
+	])('reports an unexpected upload origin when %s', async (_case, memoriesUploadOrigin) => {
+		const { fetchImpl } = fakeWorker({ memoriesUploadOrigin: 'https://other.example' });
+
+		const failures = await runLocalWorkerChecks({
+			origin: ORIGIN,
+			fetchImpl,
+			memoriesUploadOrigin,
+		});
+
+		expect(failures).toContainEqual(
+			expect.stringMatching(/^\/login: header Content-Security-Policy .*other\.example/),
+		);
+		expect(failures).toContainEqual(
+			expect.stringMatching(/^\/api\/health: header Content-Security-Policy /),
+		);
+	});
+
+	it('reports the upload origin on a static asset page', async () => {
+		const memoriesUploadOrigin = 'http://127.0.0.1:8787';
+		const { fetchImpl } = fakeWorker({ memoriesUploadOrigin, originsOnStaticAsset: true });
+
+		const failures = await runLocalWorkerChecks({
+			origin: ORIGIN,
+			fetchImpl,
+			memoriesUploadOrigin,
+		});
+
+		expect(failures).toEqual([expect.stringMatching(/^\/: header Content-Security-Policy /)]);
 	});
 
 	it('reports a security header the Worker drops', async () => {
