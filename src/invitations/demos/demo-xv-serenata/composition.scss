@@ -1,38 +1,292 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 
-// Serenata composition: the cover photograph runs edge to edge, with no arch, ring or moulding, and
-// fades into the forest night where the name and the details sit.
-.event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover(rgb(24 38 28), 50% 0%, 50% 4%);
+// Ink of the night behind the photograph; the foot of the cover fades into it.
+$night: rgb(12 16 19);
 
-	// Phones and tablets: her face fills the top of the photograph, so the label joins the name at
-	// the foot and the photograph itself ends where the forest night turns solid. The frame, not the
-	// image, is shortened: the envelope's photograph copies its proportion when it lands here.
+// Serenata composition: her night photograph runs edge to edge, with the guitarist who plays for
+// her. A gold XV says what is celebrated and her name signs across its feet, over the plain tulle,
+// so the embroidery, the sash and her hands stay clear. The hour lives in the venue and programme.
+.event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
+	@include bleed.bleed-cover($night, 15% 0%, 100% 30%);
+
+	.invitation-hero__time,
+	.invitation-hero__divider,
+	.invitation-hero__scroll-text {
+		display: none;
+	}
+
+	// The drawn XV replaces these words on screen; screen readers still announce them.
+	.invitation-hero__label {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	// One em is the height of the numerals: the signature and its offsets follow from it.
+	.invitation-hero__title {
+		position: relative;
+		width: max-content;
+		margin: 0;
+		padding-bottom: 0.24em;
+		letter-spacing: 0;
+
+		&::before {
+			content: 'XV' / '';
+			display: block;
+			margin-left: -0.03em;
+			padding: 0.06em 0.06em 0.04em 0;
+			font: 500 1em/0.74 var(--font-display);
+			letter-spacing: -0.05em;
+			color: transparent;
+			background: linear-gradient(
+				176deg,
+				rgb(255 244 212) 12%,
+				rgb(233 199 126) 42%,
+				rgb(176 128 56) 70%,
+				rgb(118 79 30) 94%
+			);
+			background-clip: text;
+		}
+	}
+
+	.invitation-hero__title-line {
+		position: absolute;
+		bottom: 0;
+		left: 0.44em;
+		display: block;
+		font-family: var(--font-calligraphy);
+		font-size: 0.5em;
+		font-weight: 400;
+		line-height: 1;
+		white-space: nowrap;
+		color: rgb(255 251 242);
+		text-shadow:
+			0 0 2px rgb(0 0 0 / 40%),
+			0 2px 16px rgb(0 0 0 / 70%);
+		transform: rotate(-5deg);
+		-webkit-text-stroke: 0.008em rgb(255 251 242);
+	}
+
+	.invitation-hero__details {
+		margin-top: 1.4rem;
+	}
+
+	.invitation-hero__date {
+		color: rgb(250 246 234);
+	}
+
+	.invitation-hero__venue {
+		color: rgb(250 246 234 / 88%);
+	}
+
+	// A gold thread runs off the foot of the screen with a light falling down it: the page goes on.
+	// The shared thread clips its light to one pixel, so this one draws its own.
+	.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+		right: auto;
+		bottom: 0;
+		left: 1.5rem;
+		width: 1px;
+		height: 3.75rem;
+		margin: 0;
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+		}
+
+		&::before {
+			inset: 0;
+			height: auto;
+			background: linear-gradient(180deg, transparent, rgb(233 199 126 / 85%) 55%);
+			animation: none;
+		}
+
+		&::after {
+			top: 0;
+			left: -2px;
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: rgb(255 244 212);
+			box-shadow: 0 0 10px 2px rgb(255 214 140 / 65%);
+			animation: serenata-thread-light 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+		}
+	}
+
+	// Phones and tablets: the frame, not the image, is shortened, because the envelope's photograph
+	// copies its proportion when it lands here. Date and place share one row, an edge each.
 	@media (width < 62rem) {
-		background: rgb(24 38 28);
+		align-items: stretch;
+		text-align: left;
+		background: $night;
 
 		.invitation-hero__background {
-			height: 78%;
+			height: 90%;
 
 			&::after {
 				background: linear-gradient(
 					0deg,
-					rgb(24 38 28) 1%,
-					rgb(24 38 28 / 55%) 20%,
-					transparent 44%
+					rgb(12 16 19) 0%,
+					rgb(12 16 19 / 84%) 14%,
+					rgb(12 16 19 / 40%) 30%,
+					transparent 46%
 				);
 			}
 		}
 
-		.invitation-hero__label {
-			position: static;
-			margin-bottom: 0.6rem;
+		.invitation-hero__content {
+			width: auto;
+			max-width: none;
+			margin: 0 1.5rem 5rem;
+		}
+
+		.invitation-hero__title {
+			font-size: min(48vw, 23svh);
+		}
+
+		.invitation-hero__details {
+			flex-flow: row wrap;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0 1rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			margin: 0;
+			font-size: 1.02rem;
+			letter-spacing: 0.02em;
+		}
+	}
+
+	// Tablets are wider than the photograph: it slides up to keep the sash above the numerals.
+	@media (width >= 40rem) and (width < 62rem) {
+		.invitation-hero__background img {
+			object-position: 50% 58%;
+		}
+	}
+
+	// Wide screens: the words stand between the guitarist and her, in a pool of shadow that dims the
+	// bulbs behind the numerals.
+	@media (width >= 62rem) {
+		// Under the numerals, clear of the lanterns and of her skirt.
+		.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+			left: calc(clamp(13rem, 42vw - 11rem, 31vw) + min(12.5vw, 25svh));
+
+			--serenata-thread: calc(14svh - 0.25rem);
+
+			height: 14svh;
+		}
+
+		.invitation-hero__background::after {
+			background:
+				radial-gradient(
+					ellipse 24% 30% at 45% 46%,
+					rgb(12 16 19 / 78%) 0%,
+					rgb(12 16 19 / 55%) 55%,
+					transparent 100%
+				),
+				linear-gradient(0deg, rgb(12 16 19 / 70%) 0%, transparent 34%),
+				linear-gradient(180deg, rgb(12 16 19 / 45%) 0%, transparent 18%);
+		}
+
+		.invitation-hero__content {
+			margin-left: clamp(13rem, 42vw - 11rem, 31vw);
+		}
+
+		.invitation-hero__title {
+			font-size: min(17vw, 34svh);
+		}
+
+		.invitation-hero__date {
+			font-size: clamp(1.1rem, 1.35vw, 1.6rem);
+		}
+
+		.invitation-hero__venue {
+			font-size: clamp(1.05rem, 1.2vw, 1.45rem);
 		}
 	}
 }
 
+.event--demo-xv-serenata {
+	@keyframes serenata-thread-light {
+		0% {
+			opacity: 0%;
+			transform: translateY(0);
+		}
+
+		25%,
+		70% {
+			opacity: 100%;
+		}
+
+		100% {
+			opacity: 0%;
+			transform: translateY(var(--serenata-thread, 3.5rem));
+		}
+	}
+}
+
+// The song starts with the envelope, so its control stays at hand on the cover; a filled disc there
+// outweighs her name. Over the photograph only a gold sound wave remains, on the margin of the
+// place; the disc returns with the header's ground, once the page leaves the night.
+.event--demo-xv-serenata .music-player {
+	.music-player__bars {
+		align-items: center;
+		gap: 3px;
+
+		&::before,
+		&::after {
+			content: '';
+			width: 2px;
+			height: 30%;
+			border-radius: var(--radius-pill);
+			background: currentcolor;
+		}
+
+		span {
+			width: 2px;
+			transform-origin: center;
+		}
+	}
+}
+
+.event--demo-xv-serenata:not(:has(.header-base--scrolled)) .music-player {
+	--music-player-button-bg: transparent;
+	--music-player-button-border: 1px solid transparent;
+	--music-player-button-shadow: none;
+	--music-player-button-color: rgb(233 199 126);
+	--music-player-idle-opacity: 85%;
+
+	right: max(0.8rem, env(safe-area-inset-right, 0px));
+	bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+
+	// Without the disc, the browser's own tap flash would draw a blue square.
+	.music-player__button--play {
+		-webkit-tap-highlight-color: transparent;
+
+		&::after {
+			content: none;
+		}
+	}
+}
+
+// The sales cards keep her face in frame: she stands right of centre in the dinner photograph and
+// high in the portrait that closes the page.
+.event--demo-xv-serenata .demo-conversion {
+	--demo-conversion-photo-position: 50% 26%;
+
+	&[data-placement='gallery'] {
+		--demo-conversion-photo-position: 80% 35%;
+	}
+}
+
 // The envelope's photograph lands on that shortened frame already fading at its foot, so it never
-// shows a hard lower edge over the forest night.
+// shows a hard lower edge over the dusk.
 @media (width < 62rem) {
 	// The guest's name on the envelope steps out first: that fading foot no longer covers it.
 	.event--demo-xv-serenata .is-handing-off .envelope-guest-external {
@@ -42,5 +296,21 @@
 
 	.event--demo-xv-serenata .night-envelope-flight {
 		mask-image: linear-gradient(180deg, rgb(0 0 0) 56%, rgb(0 0 0 / 45%) 80%, transparent 99%);
+	}
+}
+
+// Wide screens open on a landscape photograph: the card in the envelope frames it full width and
+// shortens to it, instead of a sliver of arch over blank paper.
+@media (width >= 62rem) {
+	.event--demo-xv-serenata.theme-preset--sage-champagne .envelope-reveal-stage {
+		--night-envelope-window-width: 100%;
+
+		.invitation-reveal-card {
+			aspect-ratio: 1;
+		}
+
+		.night-envelope-window {
+			border-radius: 0.3rem;
+		}
 	}
 }

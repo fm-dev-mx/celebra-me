@@ -27,6 +27,12 @@ const compositions: Record<string, DemoPreviewComposition> = {
 		zoom: 1.3,
 	},
 	'demo-xv-editorial': { verticalPosition: 0.45 },
+	'demo-xv-serenata': {
+		sourceKey: 'gallery05',
+		verticalPosition: 0.3,
+		focusX: 0.7,
+		zoom: 1.15,
+	},
 	'demo-xv-joyero': { sourceKey: 'gallery02', verticalPosition: 0.04 },
 	'demo-xv-enchanted-rose': { sourceKey: 'heroDesktop', verticalPosition: 0.5 },
 };

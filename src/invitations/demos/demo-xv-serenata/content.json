@@ -55,9 +55,10 @@
         "label": "Mis XV años",
         "scrollLabel": "Descubra más",
         "date": "2027-11-20T18:00:00.000Z",
-        "backgroundImage": "gallery04",
-        "focalPoint": "50% 0%",
-        "focalPointMobile": "50% 0%",
+        "backgroundImage": "gallery05",
+        "backgroundImageMobile": "hero",
+        "focalPoint": "100% 30%",
+        "focalPointMobile": "15% 0%",
         "presentation": {
             "venueIndex": 0,
             "timeFormat": "12h"
@@ -239,13 +240,13 @@
             },
             {
                 "image": "gallery04",
-                "alt": "Regina ríe con su ramo entre las manos.",
+                "alt": "Regina sonríe con su ramo entre las manos.",
                 "focalPoint": "50% 35%"
             },
             {
                 "image": "gallery05",
-                "alt": "Regina escucha su serenata bajo la pérgola iluminada.",
-                "focalPoint": "65% 40%"
+                "alt": "Regina escucha su serenata a la luz de los faroles, junto al guitarrista.",
+                "focalPoint": "72% 35%"
             }
         ]
     },
