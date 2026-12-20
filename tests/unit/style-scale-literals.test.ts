@@ -27,6 +27,7 @@ const RATCHETS = [
 			'src/styles/invitation-sections-by-preset',
 			'src/styles/themes/presets',
 			'src/styles/themes/sections',
+			'src/styles/tools',
 		],
 		baseline: invitationBaseline as Record<string, number>,
 	},
