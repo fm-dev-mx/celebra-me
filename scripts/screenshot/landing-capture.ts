@@ -26,7 +26,7 @@ const LANDING_FULLPAGE_SECTIONS: ReadonlyArray<{
 }> = [
 	{
 		id: 'hero',
-		selector: '[data-screenshot="landing-hero"], #inicio, .hero-prime',
+		selector: '[data-screenshot="landing-hero"], #inicio',
 		keepHeader: true,
 	},
 	{
@@ -35,13 +35,13 @@ const LANDING_FULLPAGE_SECTIONS: ReadonlyArray<{
 		keepHeader: false,
 	},
 	{
-		id: 'product-proof',
-		selector: '[data-screenshot="landing-product-proof"], #prueba-producto',
+		id: 'how-it-works',
+		selector: '[data-screenshot="landing-process"], #como-funciona',
 		keepHeader: false,
 	},
 	{
-		id: 'guest-experience',
-		selector: '[data-screenshot="landing-guest-experience"], #experiencia-invitados',
+		id: 'party-day',
+		selector: '[data-screenshot="landing-party-day"], #dia-de-la-fiesta',
 		keepHeader: false,
 	},
 	{
@@ -52,11 +52,6 @@ const LANDING_FULLPAGE_SECTIONS: ReadonlyArray<{
 	{
 		id: 'pricing',
 		selector: '[data-screenshot="landing-pricing"], #pricing',
-		keepHeader: false,
-	},
-	{
-		id: 'how-it-works',
-		selector: '[data-screenshot="landing-process"], #como-funciona',
 		keepHeader: false,
 	},
 	{
