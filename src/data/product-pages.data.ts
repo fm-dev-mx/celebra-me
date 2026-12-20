@@ -97,7 +97,7 @@ export const ALBUM_QR_PAGE: ProductPageData = {
 				text: 'Hay diez retos y tres medallas: Bronce, Plata y Oro. Son un juego en su celular, sin premios.',
 				screen: {
 					image: albumMedal,
-					alt: 'Tarjeta con la medalla de Bronce: se guardaron 3 recuerdos y faltan 3 para Plata.',
+					alt: 'Tarjeta con la medalla de Bronce: se guardaron 3 recuerdos y faltan 3 retos para Plata.',
 					kind: 'card',
 				},
 			},
@@ -174,7 +174,6 @@ export const PASE_QR_PAGE: ProductPageData = {
 		title: 'En la puerta saben quién llega y cuántos son',
 		lead: 'Cada invitado lleva en su invitación un pase con su nombre, sus lugares y un código QR. En la entrada lo escanean con un celular.',
 		note: 'Incluido en la Invitación Completa.',
-		demo: { label: 'Ver demos', href: '/demos' },
 		screen: {
 			image: passQr,
 			alt: 'Pase de acceso de María Fernanda Solís para 2 lugares, con su código QR.',
