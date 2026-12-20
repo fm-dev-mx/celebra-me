@@ -175,11 +175,11 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		name: 'Angelical',
 		ref: 'ANGELICAL',
 		tags: ['Suave', 'Familiar'],
-		description: 'Tonos suaves, padrinos y el programa del día.',
+		description: 'María en brazos de su mamá, padrinos y el programa del día.',
 		kicker: 'Mi bautizo',
 		person: 'María',
 		date: '2028-10-22',
-		focal: '55% 40%',
+		focal: '45% 62%',
 		cover: 'hero',
 	},
 	'demo-primera-comunion-angelic-presence': {

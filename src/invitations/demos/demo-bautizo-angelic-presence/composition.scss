@@ -1,181 +1,15 @@
-@use '../../../styles/tools/motion';
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/quiet-cover' as quiet;
 
-// Angelic Presence bautismo: the chapel-window hero, the «Camino de luz» venues, the paired album,
+// Moss ink of the name on the lime wall, bronze of the opening words, and the shade of the wall.
+$moss: rgb(44 58 42);
+$bronze: rgb(118 80 28);
+$wall: rgb(214 198 160);
+
+// Angelic Presence bautismo: the cover at the church wall, the «Camino de luz» venues, the paired album,
 // ink titles and the dawn envelope. Tokens live in the profile.
 
-// A small Latin cross in the gold token, for the medallion under the window.
-$bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' fill='none' stroke='%23B09452' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M7 1v16M2 6h10'/%3E%3C/svg%3E");
-
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
-	// Monogram: the initials sit inside a double gold ring so they read as a seal, not a caption.
-	.event-header__title {
-		display: grid;
-		place-items: center;
-		width: 3.25rem;
-		height: 3.25rem;
-		border: 1px solid rgb(var(--color-sacred-gold-rgb) / 62%);
-		border-radius: 50%;
-		background: rgb(var(--color-pure-ivory-rgb, 253 248 236) / 72%);
-		box-shadow:
-			inset 0 0 0 3px rgb(var(--color-pure-ivory-rgb, 253 248 236) / 90%),
-			inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 28%);
-	}
-
-	.event-header__title-initials {
-		font-size: 1.15rem;
-		font-weight: 500;
-		letter-spacing: 0.04em;
-		color: var(--color-eternal-ink);
-	}
-
-	// Mobile: a chapel window. The photograph dissolves into the paper without an arch line, warm
-	// window light breathes across it, and a gold cross medallion hinges photograph and letter.
-	@media (width < 992px) {
-		.invitation-hero[data-variant='framed-portrait'] {
-			background: var(--color-pure-ivory);
-			row-gap: 0.5rem;
-			align-items: start;
-
-			.framed-portrait-hero__layout {
-				position: relative;
-				gap: 0;
-			}
-
-			.framed-portrait-hero__photograph {
-				width: 100%;
-				mask-image: linear-gradient(black 60%, transparent 98%);
-
-				img {
-					object-fit: cover;
-					object-position: 52% 34%;
-				}
-
-				// Warm window light from the upper right, breathing slowly.
-				&::before {
-					content: '';
-					position: absolute;
-					z-index: 1;
-					inset: 0;
-					background:
-						radial-gradient(
-							120% 60% at 88% 0%,
-							rgb(255 250 235 / 75%),
-							transparent 60%
-						),
-						linear-gradient(
-							115deg,
-							transparent 52%,
-							rgb(255 252 240 / 34%) 60%,
-							transparent 70%
-						);
-					mix-blend-mode: screen;
-					opacity: 80%;
-					pointer-events: none;
-				}
-			}
-
-			.framed-portrait-hero__letter {
-				position: relative;
-				margin-top: -3.4rem;
-
-				// Gold cross medallion straddling the fade between photograph and letter.
-				&::before {
-					content: '';
-					display: block;
-					width: 3.4rem;
-					height: 3.4rem;
-					margin: 0 auto 0.9rem;
-					border: 1px solid rgb(var(--color-sacred-gold-rgb) / 70%);
-					border-radius: 50%;
-					background:
-						$bautizo-cross center / 1.1rem no-repeat,
-						var(--color-pure-ivory);
-					box-shadow:
-						inset 0 0 0 3px var(--color-pure-ivory),
-						inset 0 0 0 4px rgb(var(--color-sacred-gold-rgb) / 35%),
-						0 6px 18px -8px rgb(80 60 20 / 45%);
-				}
-			}
-
-			.framed-portrait-hero__occasion {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				gap: 0.8rem;
-				margin: 0 0 0.55rem;
-
-				&::before,
-				&::after {
-					content: '';
-					width: 2.4rem;
-					height: 1px;
-					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
-				}
-
-				&::after {
-					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
-				}
-			}
-
-			.framed-portrait-hero__name-rest {
-				display: block;
-				font-size: 0.66em;
-				font-style: italic;
-				font-weight: 400;
-				letter-spacing: 0;
-				color: rgb(var(--color-eternal-ink-rgb) / 88%);
-			}
-
-			// The date between gold rules, closed by a diamond on each side.
-			.framed-portrait-hero__details {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				gap: 0.75rem;
-				margin-top: 1.1rem;
-
-				p {
-					margin: 0;
-				}
-
-				&::before,
-				&::after {
-					content: '';
-					flex: 0 0 2rem;
-					height: 1px;
-					background: linear-gradient(90deg, transparent, var(--color-sacred-gold));
-				}
-
-				&::after {
-					background: linear-gradient(-90deg, transparent, var(--color-sacred-gold));
-				}
-			}
-
-			.framed-portrait-hero__invitation {
-				display: grid;
-				justify-items: center;
-				gap: 0.5rem;
-			}
-
-			@include motion.motion-safe {
-				.framed-portrait-hero__photograph::before {
-					animation: bautizo-window-light 7s ease-in-out infinite;
-				}
-			}
-		}
-	}
-
-	@keyframes bautizo-window-light {
-		0%,
-		100% {
-			opacity: 60%;
-		}
-
-		50% {
-			opacity: 100%;
-		}
-	}
-
 	// Location, «Camino de luz»: the day is read as one path. The shared date is said once on top,
 	// each venue is a photo band that fades into blue mist, an ivory glass tile rises over it with
 	// the hour as a gold marker on the left, and «después» links the two venues.
@@ -572,12 +406,154 @@ $bautizo-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 	}
 }
 
-// Wide screens: the photograph fills its window, so the rounded top is never cut flat.
-@media (width >= 992px) {
-	.event--demo-bautizo-angelic-presence
-		.invitation-hero[data-variant='framed-portrait']
-		.framed-portrait-hero__photograph
-		img {
-		object-fit: cover;
+.event--demo-bautizo-angelic-presence.event-theme-wrapper.theme-preset--angelic-presence {
+	// Cover: María in her mother's arms at the sunlit wall of the church, edge to edge. The wall
+	// holds one sentence, «El bautizo de María Santos», with the date and the parish under it.
+	.invitation-hero[data-variant='night-arch'] {
+		@include bleed.bleed-cover($wall, 50% 100%, 50% 50%);
+		@include quiet.thread(rgb(44 58 42 / 70%), rgb(255 250 232), rgb(118 80 28 / 50%));
+		@include quiet.name-layout($moss);
+
+		--cover-edge: 6.4vw;
+		--cover-top: 14.5%;
+		--cover-name-size: min(30vw, 16svh);
+		--hero-heading-paint: none;
+		--hero-heading-fill: currentcolor;
+
+		background: $wall;
+
+		// The theme's sepia would yellow the lime wall.
+		.invitation-hero__background img {
+			filter: none;
+		}
+
+		// The light stays on the wall: a breath of paper softens the leaves behind the menu and the opening words.
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				rgb(246 240 224 / 62%),
+				rgb(246 240 224 / 30%) 10%,
+				transparent 22%
+			);
+		}
+
+		.invitation-hero__nickname-badge {
+			display: none;
+		}
+
+		.invitation-hero__title-wrapper,
+		.invitation-hero__label {
+			top: var(--cover-top);
+			left: 1.35rem;
+		}
+
+		// «El bautizo de» opens the sentence; the shared layout would hide it.
+		.invitation-hero__label {
+			display: flex;
+			gap: 0.26em;
+			overflow: visible;
+			width: max-content;
+			height: auto;
+			margin: 0;
+			clip-path: none;
+			font-family: var(--font-display);
+			font-size: calc(var(--cover-name-size) * 0.27);
+			font-style: italic;
+			font-weight: 500;
+			line-height: 1;
+			letter-spacing: 0;
+			text-transform: none;
+
+			&,
+			& * {
+				color: $bronze;
+				text-shadow: none;
+			}
+
+			& * {
+				font: inherit;
+				letter-spacing: inherit;
+			}
+
+			&::after {
+				content: 'de' / '';
+			}
+		}
+
+		.invitation-hero__title-wrapper {
+			margin-top: calc(var(--cover-name-size) * 0.34);
+		}
+
+		.invitation-hero__title {
+			margin: 0;
+			font-size: var(--cover-name-size);
+			font-weight: 400;
+			line-height: 0.8;
+			letter-spacing: -0.045em;
+			text-transform: none;
+			text-shadow: none;
+			color: $moss;
+		}
+
+		.invitation-hero__title-word {
+			display: block;
+		}
+
+		.invitation-hero__title-word--santos {
+			margin: 0.06em 0 0 0.06em;
+			font-size: 0.4em;
+			font-style: italic;
+			line-height: 1;
+			letter-spacing: 0;
+		}
+
+		// Date and parish under the name, on the wall: the family keeps the foot of the photograph.
+		.invitation-hero__details {
+			inset: calc(var(--cover-top) + var(--cover-name-size) * 1.66) auto auto 1.5rem;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.15rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			text-align: left;
+		}
+
+		@media (width >= 62rem) {
+			--cover-top: 13svh;
+			--cover-name-size: min(10vw, 19svh);
+
+			.invitation-hero__title-wrapper,
+			.invitation-hero__label,
+			.invitation-hero__details {
+				left: var(--cover-edge);
+			}
+
+			.invitation-hero__details {
+				gap: 0.3rem;
+			}
+		}
+	}
+
+	@include quiet.sound-wave($moss);
+
+	&:not(:has(.header-base--scrolled)) .music-player__button--play {
+		border-color: transparent;
+	}
+
+	// Over the pale wall the menu writes in the same ink as the name, with no shade behind it.
+	&:not(:has(.header-base--scrolled)) .header-base {
+		--nav-transparent-scrim: none;
+		--header-nav-title-color: #{$moss};
+		--header-nav-color: #{$moss};
+		--header-nav-color-transparent: #{$moss};
+		--header-nav-shadow-transparent: none;
+		--header-nav-filter-transparent: none;
+		--header-nav-cta-color: #{$moss};
+		--header-nav-cta-border: #{$moss};
+		--header-nav-cta-hover-color: #{$moss};
+		--hamburger-color: #{$moss};
+		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 }

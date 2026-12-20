@@ -11,7 +11,7 @@ interface BautizoDemoContent {
 	sectionOrder: string[];
 	composition: unknown;
 	eventTiming: { localDateTime: string; timeZone: string; startsAtUtc: string };
-	hero: { variant: string; name: string; date: string };
+	hero: { variant: string; name: string; date: string; backgroundImageDesktop?: string };
 	family: { parents: { father: string; mother: string } };
 	gallery: { items: Array<{ caption?: string }> };
 	interludes: Array<{ afterSection: string }>;
@@ -59,8 +59,9 @@ describe('demo-bautizo-angelic-presence composition', () => {
 		expect(order.indexOf('rsvp') - order.indexOf('personalizedAccess')).toBe(1);
 	});
 
-	it('uses the arched portrait hero instead of the flat standard hero', () => {
-		expect(content.hero.variant).toBe('framed-portrait');
+	it('opens on the edge-to-edge cover with its own wide photograph', () => {
+		expect(content.hero.variant).toBe('night-arch');
+		expect(content.hero.backgroundImageDesktop).toBe('heroDesktop');
 	});
 
 	it('joins adjacent targets in an overlap, blend and arch cadence', () => {

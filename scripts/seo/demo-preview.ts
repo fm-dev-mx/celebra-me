@@ -16,7 +16,12 @@ interface DemoPreviewComposition {
 // Social crops are independent of the hero's viewport and never change client invitations.
 const compositions: Record<string, DemoPreviewComposition> = {
 	'demo-graduacion-siguiente-capitulo': { verticalPosition: 0.32, focusX: 0.8, zoom: 1.8 },
-	'demo-bautizo-angelic-presence': { verticalPosition: 0.4 },
+	'demo-bautizo-angelic-presence': {
+		sourceKey: 'heroDesktop',
+		verticalPosition: 0.3,
+		focusX: 0.45,
+		zoom: 1.4,
+	},
 	'demo-boda-anil': { sourceKey: 'heroDesktop', verticalPosition: 0.35, focusX: 0.72, zoom: 1.2 },
 	'demo-brisa': { sourceKey: 'heroDesktop', verticalPosition: 0.45, focusX: 0.85, zoom: 1.3 },
 	'demo-cumple-luxury-hacienda': {

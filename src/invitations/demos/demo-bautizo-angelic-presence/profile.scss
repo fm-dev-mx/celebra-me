@@ -1,6 +1,6 @@
 @use './composition';
 
-// Angelic Presence bautismo: a sacred linen-and-ivory page. The arched portrait opens the story,
+// Angelic Presence bautismo: a sacred linen-and-ivory page. María at the church wall opens the story,
 // the verse reads as quiet prose, and the family sits on the page without a boxed panel. Gold is a
 // hairline, never a fill. Tokens only; the window, the path of light, the album and the dawn
 // envelope live in the composition.
@@ -8,49 +8,6 @@
 	// Linen paper under the arch and the family.
 	--bautizo-linen: rgb(246 241 232);
 	--bautizo-linen-deep: rgb(236 228 214);
-
-	// Hero: the portrait carries no arch line and the name stays ink.
-	.invitation-hero[data-variant='framed-portrait'] {
-		--hero-arc-opacity: 0;
-		--hero-portrait-outline: none;
-
-		// Mobile: a chapel window. The photograph runs edge to edge; the name reads María large
-		// and Santos in italic beneath; the date sits between gold rules.
-		@media (width < 992px) {
-			--hero-arc-opacity: 0;
-			--hero-section-padding: 0 0 1.25rem;
-			--hero-portrait-outline: none;
-			--hero-portrait-margin: 0;
-			--hero-portrait-radius: 0;
-			--hero-portrait-max-width: none;
-			--hero-portrait-width-mobile: 100%;
-			--hero-portrait-height-mobile: clamp(22rem, 62svh, 36rem);
-			--hero-letter-align: center;
-			--hero-title-max-width: none;
-			--hero-title-size: 4.1rem;
-			--hero-name-margin: 0;
-			--hero-name-line-height: 0.9;
-			--hero-name-letter-spacing: -0.02em;
-			--hero-occasion-font: 600 0.72rem / 1.4 var(--font-body);
-			--hero-occasion-letter-spacing: 0.38em;
-			--hero-occasion-text-transform: uppercase;
-			--hero-occasion-color: var(--color-sacred-gold-readable);
-			--hero-details-font: 600 0.7rem / 1.4 var(--font-body);
-			--hero-details-letter-spacing: 0.26em;
-			--hero-details-text-transform: uppercase;
-			--hero-details-color: rgb(var(--color-eternal-ink-rgb) / 82%);
-			--hero-scroll-align: center;
-			--hero-scroll-font: 500 0.66rem / 1.5 var(--font-body);
-			--hero-scroll-letter-spacing: 0.34em;
-			--hero-scroll-text-transform: uppercase;
-			--hero-scroll-cue-font-size: 0;
-			--hero-scroll-cue-width: 1px;
-			--hero-scroll-cue-height: 1.6rem;
-			--hero-scroll-cue-margin: 0;
-			--hero-scroll-cue-overflow: hidden;
-			--hero-scroll-cue-bg: linear-gradient(var(--color-sacred-gold), transparent);
-		}
-	}
 
 	// Location, «Camino de luz»: venues without cards; the composition draws the path.
 	.event-location {
