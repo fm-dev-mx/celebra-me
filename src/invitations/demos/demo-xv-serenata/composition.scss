@@ -1,4 +1,5 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/quiet-cover' as quiet;
 
 // Ink of the night behind the photograph; the foot of the cover fades into it.
 $night: rgb(12 16 19);
@@ -8,10 +9,10 @@ $night: rgb(12 16 19);
 // so the embroidery, the sash and her hands stay clear. The hour lives in the venue and programme.
 .event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
 	@include bleed.bleed-cover($night, 15% 0%, 100% 30%);
+	@include quiet.thread(rgb(233 199 126 / 85%), rgb(255 244 212), rgb(255 214 140 / 65%));
 
 	.invitation-hero__time,
-	.invitation-hero__divider,
-	.invitation-hero__scroll-text {
+	.invitation-hero__divider {
 		display: none;
 	}
 
@@ -82,41 +83,6 @@ $night: rgb(12 16 19);
 		color: rgb(250 246 234 / 88%);
 	}
 
-	// A gold thread runs off the foot of the screen with a light falling down it: the page goes on.
-	// The shared thread clips its light to one pixel, so this one draws its own.
-	.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
-		right: auto;
-		bottom: 0;
-		left: 1.5rem;
-		width: 1px;
-		height: 3.75rem;
-		margin: 0;
-
-		&::before,
-		&::after {
-			content: '';
-			position: absolute;
-		}
-
-		&::before {
-			inset: 0;
-			height: auto;
-			background: linear-gradient(180deg, transparent, rgb(233 199 126 / 85%) 55%);
-			animation: none;
-		}
-
-		&::after {
-			top: 0;
-			left: -2px;
-			width: 5px;
-			height: 5px;
-			border-radius: 50%;
-			background: rgb(255 244 212);
-			box-shadow: 0 0 10px 2px rgb(255 214 140 / 65%);
-			animation: serenata-thread-light 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-		}
-	}
-
 	// Phones and tablets: the frame, not the image, is shortened, because the envelope's photograph
 	// copies its proportion when it lands here. Date and place share one row, an edge each.
 	@media (width < 62rem) {
@@ -177,7 +143,7 @@ $night: rgb(12 16 19);
 		.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
 			left: calc(clamp(13rem, 42vw - 11rem, 31vw) + min(12.5vw, 25svh));
 
-			--serenata-thread: calc(14svh - 0.25rem);
+			--cover-thread: calc(14svh - 0.25rem);
 
 			height: 14svh;
 		}
@@ -213,66 +179,7 @@ $night: rgb(12 16 19);
 }
 
 .event--demo-xv-serenata {
-	@keyframes serenata-thread-light {
-		0% {
-			opacity: 0%;
-			transform: translateY(0);
-		}
-
-		25%,
-		70% {
-			opacity: 100%;
-		}
-
-		100% {
-			opacity: 0%;
-			transform: translateY(var(--serenata-thread, 3.5rem));
-		}
-	}
-}
-
-// The song starts with the envelope, so its control stays at hand on the cover; a filled disc there
-// outweighs her name. Over the photograph only a gold sound wave remains, on the margin of the
-// place; the disc returns with the header's ground, once the page leaves the night.
-.event--demo-xv-serenata .music-player {
-	.music-player__bars {
-		align-items: center;
-		gap: 3px;
-
-		&::before,
-		&::after {
-			content: '';
-			width: 2px;
-			height: 30%;
-			border-radius: var(--radius-pill);
-			background: currentcolor;
-		}
-
-		span {
-			width: 2px;
-			transform-origin: center;
-		}
-	}
-}
-
-.event--demo-xv-serenata:not(:has(.header-base--scrolled)) .music-player {
-	--music-player-button-bg: transparent;
-	--music-player-button-border: 1px solid transparent;
-	--music-player-button-shadow: none;
-	--music-player-button-color: rgb(233 199 126);
-	--music-player-idle-opacity: 85%;
-
-	right: max(0.8rem, env(safe-area-inset-right, 0px));
-	bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
-
-	// Without the disc, the browser's own tap flash would draw a blue square.
-	.music-player__button--play {
-		-webkit-tap-highlight-color: transparent;
-
-		&::after {
-			content: none;
-		}
-	}
+	@include quiet.sound-wave(rgb(233 199 126));
 }
 
 // The sales cards keep her face in frame: she stands right of centre in the dinner photograph and

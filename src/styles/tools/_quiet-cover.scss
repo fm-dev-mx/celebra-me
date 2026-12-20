@@ -1,0 +1,106 @@
+// Furniture of a photographic cover: what stays beside the name without competing with it. Demos
+// include both mixins inside their own scope; every other invitation keeps the shared controls.
+
+// A thread that runs off the foot of the screen with a light falling down it: the page goes on.
+// The shared scroll thread clips its light to one pixel, so this one draws its own. Include it on
+// the hero. `--cover-thread` is the distance the light falls; set it when the height changes.
+// $line: color of the thread. $light / $glow: the falling light and its halo.
+@mixin thread($line, $light, $glow) {
+	.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+		right: auto;
+		bottom: 0;
+		left: 1.5rem;
+		width: 1px;
+		height: 3.75rem;
+		margin: 0;
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+		}
+
+		&::before {
+			inset: 0;
+			height: auto;
+			background: linear-gradient(180deg, transparent, $line 55%);
+			animation: none;
+		}
+
+		&::after {
+			top: 0;
+			left: -2px;
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: $light;
+			box-shadow: 0 0 10px 2px $glow;
+			animation: cover-thread-light 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+		}
+	}
+
+	.invitation-hero__scroll-text {
+		display: none;
+	}
+
+	@keyframes cover-thread-light {
+		0% {
+			opacity: 0%;
+			transform: translateY(0);
+		}
+
+		25%,
+		70% {
+			opacity: 100%;
+		}
+
+		100% {
+			opacity: 0%;
+			transform: translateY(var(--cover-thread, 3.5rem));
+		}
+	}
+}
+
+// The song starts with the envelope, so its control stays at hand on the cover; a filled disc there
+// outweighs the name. Only a sound wave of $ink remains over the photograph, and the disc returns
+// with the header's ground, once the page leaves the cover. Include it on the event scope.
+@mixin sound-wave($ink) {
+	.music-player .music-player__bars {
+		align-items: center;
+		gap: 3px;
+
+		&::before,
+		&::after {
+			content: '';
+			width: 2px;
+			height: 30%;
+			border-radius: var(--radius-pill);
+			background: currentcolor;
+		}
+
+		span {
+			width: 2px;
+			transform-origin: center;
+		}
+	}
+
+	&:not(:has(.header-base--scrolled)) .music-player {
+		--music-player-button-bg: transparent;
+		--music-player-button-border: 1px solid transparent;
+		--music-player-button-shadow: none;
+		--music-player-button-color: #{$ink};
+		--music-player-idle-opacity: 85%;
+
+		right: max(0.8rem, env(safe-area-inset-right, 0px));
+		bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+
+		// Without the disc, the browser's own tap flash would draw a blue square.
+		.music-player__button--play {
+			-webkit-tap-highlight-color: transparent;
+
+			&::after {
+				content: none;
+			}
+		}
+	}
+}

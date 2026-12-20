@@ -1,7 +1,215 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/quiet-cover' as quiet;
 
-// Brisa composition: the cover portrait runs edge to edge, with no arch, ring or moulding, and fades
-// into the sea green where the names and the details sit.
+// Deep sea ink of the names on the sky, and the wet sand where the cover ends.
+$sea-ink: rgb(24 62 62);
+$wet-sand: rgb(24 40 42);
+
+// Brisa composition: a light cover. The couple walks the shoreline with her veil on the wind, and
+// the empty sky above them holds their names. Phones and wide screens each get their own photograph.
+// The hour lives in the venue; date and place sit on the wet sand at the foot.
 .event--demo-brisa.theme-preset--jewelry-box-wedding .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover(rgb(22 66 64), 50% 50%, 50% 24%);
+	@include bleed.bleed-cover($wet-sand, 58% 100%, 50% 60%);
+	@include quiet.thread(rgb(236 222 194 / 85%), rgb(255 252 244), rgb(236 222 194 / 65%));
+
+	background: $wet-sand;
+
+	.invitation-hero__divider,
+	.invitation-hero__time {
+		display: none;
+	}
+
+	// Her veil and his hand already say it; screen readers still announce it.
+	.invitation-hero__label {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	// The photograph keeps its light: only the wet sand darkens, under the date.
+	.invitation-hero__background::after {
+		background: linear-gradient(
+			0deg,
+			color-mix(in srgb, $wet-sand 78%, transparent) 0%,
+			color-mix(in srgb, $wet-sand 35%, transparent) 14%,
+			transparent 28%
+		);
+	}
+
+	.invitation-hero__content {
+		position: absolute;
+		inset: 0;
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+	}
+
+	.invitation-hero__title-wrapper {
+		position: absolute;
+		top: 11.5%;
+		left: 1.25rem;
+		width: max-content;
+		max-width: none;
+		margin: 0;
+	}
+
+	.invitation-hero__title {
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-content: start;
+		margin: 0;
+		font-size: min(23.5vw, 12svh);
+		line-height: 0.9;
+		letter-spacing: -0.025em;
+		text-shadow: none;
+		color: $sea-ink;
+
+		br {
+			display: none;
+		}
+	}
+
+	.invitation-hero__title-line {
+		grid-column: 1 / -1;
+	}
+
+	.invitation-hero__ampersand {
+		margin: 0 0.05em 0 0.12em;
+		font-size: 1em;
+		font-style: italic;
+		line-height: inherit;
+		color: rgb(150 114 60);
+	}
+
+	.invitation-hero__secondary-name {
+		font-size: 1em;
+		line-height: inherit;
+	}
+
+	.invitation-hero__details {
+		position: absolute;
+		right: 1.5rem;
+		bottom: 5.4rem;
+		left: 1.5rem;
+		display: flex;
+		flex-direction: row;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin: 0;
+	}
+
+	.invitation-hero__date,
+	.invitation-hero__venue {
+		max-width: 9rem;
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(0.92rem, 4.2vw, 1.05rem);
+		line-height: 1.35;
+		text-wrap: balance;
+		color: rgb(250 246 236);
+	}
+
+	.invitation-hero__date {
+		flex-shrink: 0;
+		max-width: 8.2em;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		text-transform: none;
+	}
+
+	.invitation-hero__venue {
+		font-style: italic;
+		text-align: right;
+	}
+
+	// Tablets crop the tall photograph: lower it so the sky still holds the names.
+	@media (40rem <= width < 62rem) {
+		.invitation-hero__background img {
+			object-position: 58% 36%;
+		}
+	}
+
+	@media (width >= 62rem) {
+		.invitation-hero__title-wrapper {
+			top: 13svh;
+			left: 8vw;
+		}
+
+		.invitation-hero__title {
+			font-size: min(12vw, 21svh);
+		}
+
+		.invitation-hero__details {
+			right: auto;
+			bottom: 3.2rem;
+			left: calc(8vw + 2rem);
+			justify-content: flex-start;
+			gap: 3rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			font-size: clamp(1.15rem, 1.4vw, 1.6rem);
+		}
+
+		.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+			--cover-thread: calc(12svh - 0.25rem);
+
+			left: 8vw;
+			height: 12svh;
+		}
+	}
+}
+
+.event--demo-brisa {
+	@include quiet.sound-wave(rgb(236 222 194));
+
+	// Over the pale sky the menu writes in the same ink as the names, with no shade behind it.
+	&:not(:has(.header-base--scrolled)) .header-base {
+		--nav-transparent-scrim: none;
+		--header-nav-title-color: #{$sea-ink};
+		--header-nav-color: #{$sea-ink};
+		--header-nav-color-transparent: #{$sea-ink};
+		--header-nav-shadow-transparent: none;
+		--header-nav-filter-transparent: none;
+		--hamburger-color: #{$sea-ink};
+		--hamburger-color-menu-open: var(--color-text-primary);
+	}
+}
+
+// The card in the envelope frames the same photograph. Phones narrow the frame so both names fit
+// under it, without the date that the cover already gives; wide screens give the landscape the full
+// card and shorten the card to it.
+.event--demo-brisa.theme-preset--jewelry-box-wedding .envelope-reveal-stage {
+	--night-envelope-window-width: 41%;
+
+	.invitation-reveal-card__date {
+		display: none;
+	}
+
+	// The guest's name steps out before the photograph lands over it.
+	&.is-handing-off .envelope-guest-external {
+		opacity: 0%;
+		transition: opacity 200ms ease-out;
+	}
+
+	@media (width >= 62rem) {
+		--night-envelope-window-width: 100%;
+
+		.invitation-reveal-card {
+			aspect-ratio: 0.88;
+		}
+
+		.night-envelope-window {
+			border-radius: 0.3rem;
+		}
+	}
 }

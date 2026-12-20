@@ -17,7 +17,7 @@ interface DemoPreviewComposition {
 const compositions: Record<string, DemoPreviewComposition> = {
 	'demo-graduacion-siguiente-capitulo': { verticalPosition: 0.32, focusX: 0.8, zoom: 1.8 },
 	'demo-bautizo-angelic-presence': { verticalPosition: 0.4 },
-	'demo-brisa': { sourceKey: 'interlude02', verticalPosition: 0.5 },
+	'demo-brisa': { sourceKey: 'heroDesktop', verticalPosition: 0.45, focusX: 0.85, zoom: 1.3 },
 	'demo-cumple-luxury-hacienda': { verticalPosition: 0.2 },
 	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.6 },
 	'demo-xv-celestial-blue': {
