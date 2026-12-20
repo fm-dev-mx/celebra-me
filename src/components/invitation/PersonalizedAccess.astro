@@ -166,6 +166,9 @@ const doorSeatsWord = maxAllowedAttendees === 1 ? 'lugar' : 'lugares';
 				eventLabel={eventLabel}
 				eventDate={eventDate}
 				venues={venues}
+				qrPath={showCheckInQr ? qrPath : undefined}
+				qrSize={QR_SIZE}
+				qrOpensDoorPass={isDoorPass}
 			/>
 		)}
 		{!isKeepsake && (
