@@ -3,8 +3,13 @@
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/hacienda-scenes' as scenes;
 @use '../../../styles/tools/hacienda-sections' as sections;
+@use '../../../styles/tools/quiet-cover' as quiet;
 
-// Hacienda composition: scroll-linked section motion, the hero seal, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen. The garden photograph drifts slowly against the scroll.
+// Dark roast ink of the name on the sunset sky, and the brown earth where the cover ends.
+$roast: rgb(62 30 14);
+$earth: rgb(38 22 13);
+
+// Hacienda composition: scroll-linked section motion, the sunset cover, countdown figures and touch comfort. Sections enter as they rise into view and recede, shorter and quieter, as they leave; without scroll timelines the shared reveal keeps working, and reduced motion rests still. The exit only softens a section; it never empties the page while it is still on screen. The garden photograph drifts slowly against the scroll.
 $sections: '#invitation-sections-container > .invitation-section-wrapper[data-reveal]';
 $quote-ranges: (
 	quote-divider-top: entry 10% entry 60%,
@@ -89,87 +94,11 @@ $quote-ranges: (
 		);
 	}
 
-	// The music player in the house's night and gold: the prompt is a dark lacquer label with a gold
-	// hairline and one serif line, tied to the gold-rimmed medallion it names. While the prompt
-	// shows, the cover's «Descubra más» steps back so the two never meet; a filter fades it because
-	// its opacity belongs to the scroll-linked leave animation.
 	.music-player {
-		--music-player-prompt-bg: color-mix(in srgb, var(--hacienda-night-deep) 88%, transparent);
-		--music-player-prompt-color: var(--hacienda-cream);
-		--music-player-prompt-accent: var(--hacienda-gold);
-		--music-player-prompt-border: 1px solid
-			color-mix(in srgb, var(--hacienda-gold) 55%, transparent);
-		--music-player-prompt-shadow: 0 10px 28px rgb(0 0 0 / 35%);
-		--music-player-button-bg: radial-gradient(
-			circle at 32% 28%,
-			color-mix(in srgb, var(--hacienda-gold) 22%, var(--hacienda-night)) 0%,
-			var(--hacienda-night-deep) 100%
-		);
 		--music-player-button-color: var(--hacienda-gold);
-		--music-player-button-border: 1px solid
-			color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
-		--music-player-button-shadow:
-			0 8px 22px rgb(0 0 0 / 40%),
-			inset 0 1px 0 color-mix(in srgb, var(--hacienda-gold) 30%, transparent);
-		--music-player-ring-color: color-mix(in srgb, var(--hacienda-gold) 60%, transparent);
-	}
-
-	.music-player__prompt {
-		max-width: none;
-		padding: 0.4rem 1rem 0.45rem;
-		font-family: var(--font-display, serif);
-		font-size: 1.05rem;
-		font-style: italic;
-		font-weight: 500;
-		line-height: 1.2;
-		letter-spacing: 0.01em;
-		text-align: start;
-		text-transform: none;
-		white-space: nowrap;
-
-		&::before {
-			font-style: normal;
-		}
-	}
-
-	.invitation-hero__scroll-indicator {
-		transition: filter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-
-	&:has(.music-player__prompt:not([hidden])) .invitation-hero__scroll-indicator {
-		filter: opacity(0);
-	}
-
-	// The theme shrinks the button and turns it into a faint ring on phones; here it stays a whole
-	// 44 px medallion at full strength, so the prompt points at something solid.
-	.music-player .music-player__button {
-		&,
-		&:hover,
-		&:focus-visible {
-			transform: none;
-			opacity: 100%;
-			background: var(--music-player-button-bg);
-			border: var(--music-player-button-border);
-			box-shadow: var(--music-player-button-shadow);
-		}
-	}
-
-	.music-player__button {
-		@include press(opacity $std, transform $std, border-color $std, box-shadow $std);
-
-		&::before {
-			position: absolute;
-			inset: -8px;
-			content: '';
-			border-radius: 50%;
-		}
 	}
 
 	@include sections.night-plate-floating-controls;
-
-	.invitation-hero[data-variant='night-arch'] {
-		@include sections.hero-letter-room;
-	}
 
 	// The quote ends on its signature: the bell gable that rises from the next band crowns it, so
 	// the lower rule steps aside and the letter keeps room for the gable below the author. The
@@ -465,13 +394,170 @@ $quote-ranges: (
 .event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda
 	.envelope-wrapper[data-variant='night-envelope'] {
 	@include scenes.night-envelope-letter;
+
+	// Wide screens give the landscape photograph the full card and shorten the card to it.
+	@media (width >= 62rem) {
+		--night-envelope-window-width: 100%;
+
+		.invitation-reveal-card {
+			aspect-ratio: 0.88;
+		}
+
+		.night-envelope-window {
+			border-radius: 0.3rem;
+		}
+	}
 }
 
 .event--demo-cumple-luxury-hacienda.event-theme-wrapper.theme-preset--luxury-hacienda {
 	@include scenes.arch-cover-arrival;
 
-	// Cover: the portrait edge to edge, with no arch or moulding, fading into the hacienda brown.
+	// Cover: Don Alberto at sunset before the agave, edge to edge. The clean sky holds one sentence,
+	// «60 años de Alberto Valenzuela»; date and place sit on the dark earth at the foot.
 	.invitation-hero[data-variant='night-arch'] {
-		@include bleed.bleed-cover(rgb(32 20 12), 50% 20%, 58% 20%);
+		@include bleed.bleed-cover($earth, 50% 100%, 50% 0%);
+		@include quiet.thread(rgb(240 206 140 / 85%), rgb(255 248 230), rgb(240 206 140 / 65%));
+		@include quiet.name-layout(rgb(252 243 224));
+
+		--cover-edge: 6.4vw;
+		--cover-name-size: min(27.5vw, 15svh);
+		--hero-heading-paint: none;
+		--hero-heading-fill: currentcolor;
+
+		background: $earth;
+
+		// The theme's sepia would dull the sunset.
+		.invitation-hero__background img {
+			filter: none;
+		}
+
+		// The sky keeps its light: only the earth darkens, under the date.
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, $earth 88%, transparent) 0%,
+				color-mix(in srgb, $earth 52%, transparent) 14%,
+				transparent 30%
+			);
+		}
+
+		.invitation-hero__nickname-badge {
+			display: none;
+		}
+
+		.invitation-hero__title-wrapper,
+		.invitation-hero__label {
+			top: 11%;
+			left: 1.35rem;
+		}
+
+		// «60 años de» opens the sentence; the shared layout would hide it.
+		.invitation-hero__label {
+			display: flex;
+			gap: 0.26em;
+			overflow: visible;
+			width: max-content;
+			height: auto;
+			margin: 0;
+			clip-path: none;
+			font-family: var(--font-display);
+			font-size: calc(var(--cover-name-size) * 0.3);
+			font-style: italic;
+			font-weight: 500;
+			line-height: 1;
+			letter-spacing: 0;
+			text-transform: lowercase;
+
+			&,
+			& * {
+				color: rgb(150 62 22);
+				text-shadow: none;
+			}
+
+			& * {
+				font: inherit;
+				letter-spacing: inherit;
+			}
+
+			&::after {
+				content: 'de' / '';
+			}
+		}
+
+		.invitation-hero__title-wrapper {
+			margin-top: calc(var(--cover-name-size) * 0.36);
+		}
+
+		.invitation-hero__title {
+			margin: 0;
+			font-size: var(--cover-name-size);
+			font-weight: 500;
+			line-height: 0.8;
+			letter-spacing: -0.04em;
+			text-transform: none;
+			text-shadow: none;
+			color: $roast;
+		}
+
+		.invitation-hero__title-word {
+			display: block;
+		}
+
+		.invitation-hero__title-word--valenzuela {
+			margin: 0.02em 0 0 0.05em;
+			font-size: 0.615em;
+			line-height: 1;
+			letter-spacing: -0.025em;
+		}
+
+		// Narrow phones lay the place over the hat: the earth climbs a little higher there.
+		@media (width <= 360px) {
+			.invitation-hero__background::after {
+				background: linear-gradient(
+					0deg,
+					color-mix(in srgb, $earth 90%, transparent) 0%,
+					color-mix(in srgb, $earth 76%, transparent) 19%,
+					transparent 40%
+				);
+			}
+		}
+
+		// Tablets crop the tall photograph: keep its sky, so the name never meets his face.
+		@media (40rem <= width < 62rem) {
+			.invitation-hero__background img {
+				object-position: 50% 30%;
+			}
+		}
+
+		@media (width >= 62rem) {
+			--cover-name-size: min(14vw, 22svh);
+
+			.invitation-hero__title-wrapper,
+			.invitation-hero__label {
+				top: 12svh;
+				left: 6vw;
+			}
+		}
+	}
+
+	@include quiet.sound-wave(rgb(240 206 140));
+
+	&:not(:has(.header-base--scrolled)) .music-player__button--play {
+		border-color: transparent;
+	}
+
+	// Over the pale sky the menu writes in the same ink as the name, with no shade behind it.
+	&:not(:has(.header-base--scrolled)) .header-base {
+		--nav-transparent-scrim: none;
+		--header-nav-title-color: #{$roast};
+		--header-nav-color: #{$roast};
+		--header-nav-color-transparent: #{$roast};
+		--header-nav-shadow-transparent: none;
+		--header-nav-filter-transparent: none;
+		--header-nav-cta-color: #{$roast};
+		--header-nav-cta-border: #{$roast};
+		--header-nav-cta-hover-color: #{$roast};
+		--hamburger-color: #{$roast};
+		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 }

@@ -19,7 +19,12 @@ const compositions: Record<string, DemoPreviewComposition> = {
 	'demo-bautizo-angelic-presence': { verticalPosition: 0.4 },
 	'demo-boda-anil': { sourceKey: 'heroDesktop', verticalPosition: 0.35, focusX: 0.72, zoom: 1.2 },
 	'demo-brisa': { sourceKey: 'heroDesktop', verticalPosition: 0.45, focusX: 0.85, zoom: 1.3 },
-	'demo-cumple-luxury-hacienda': { verticalPosition: 0.2 },
+	'demo-cumple-luxury-hacienda': {
+		sourceKey: 'heroDesktop',
+		verticalPosition: 0.6,
+		focusX: 0.7,
+		zoom: 1.2,
+	},
 	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.6 },
 	'demo-xv-celestial-blue': {
 		sourceKey: 'heroDesktop',

@@ -6,54 +6,6 @@
 
 @use '../global/a11y';
 
-// The hero letter starts at the top on phones; short phones drop the scroll cue. «60 años» is a gold wax seal pressed on the arch's lower shoulder.
-@mixin hero-letter-room {
-	@media (width < 62rem) {
-		justify-content: flex-start;
-		padding-block: 0;
-	}
-
-	@media (width < 62rem) and (height < 46rem) {
-		.invitation-hero__scroll-indicator {
-			display: none;
-		}
-	}
-
-	.invitation-hero__label--age-lockup {
-		position: absolute;
-		z-index: 2;
-		top: var(--hero-seal-top);
-		right: auto;
-		left: var(--hero-seal-left);
-		display: grid;
-		place-content: center;
-		place-items: center;
-		gap: 0.1rem;
-		width: var(--hero-seal-size);
-		height: var(--hero-seal-size);
-		margin: 0;
-		color: var(--hacienda-night);
-		background: var(--hero-seal-ground);
-		border-radius: 50%;
-		box-shadow: var(--hero-seal-rim);
-		rotate: -8deg;
-	}
-
-	.invitation-hero__label-age {
-		font-family: var(--font-display, serif);
-		font-size: var(--hero-seal-age-size);
-		line-height: 0.9;
-		letter-spacing: 0;
-	}
-
-	.invitation-hero__label-unit {
-		margin-inline-start: 0.3em;
-		font-size: 0.65rem;
-		line-height: 1;
-		letter-spacing: 0.3em;
-	}
-}
-
 // The countdown is one bronze plaque: the four figures share a single dark panel with a double
 // gold rule, split by hairlines, in one row at every width. The date reads in gold on the
 // night, the closing line drops its stray quotation mark, and desktop keeps less empty night

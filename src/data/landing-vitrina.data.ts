@@ -197,12 +197,12 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		name: 'Hacienda',
 		ref: 'HACIENDA',
 		tags: ['Elegante', 'Campestre'],
-		description: 'Elegancia de hacienda para un cumpleaños de 60.',
+		description: 'Atardecer entre agaves para un cumpleaños de 60.',
 		kicker: '60 años',
 		person: 'Alberto',
 		date: '2028-02-19',
-		focal: '45% 40%',
-		cover: 'portrait',
+		focal: '50% 45%',
+		cover: 'hero',
 	},
 };
 
