@@ -145,8 +145,8 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		kicker: 'XV años',
 		person: 'Ivanna',
 		date: '2027-10-16',
-		focal: '50% 35%',
-		cover: 'hero',
+		focal: '50% 18%',
+		cover: 'gallery02',
 	},
 	'demo-brisa': {
 		name: 'Brisa',
