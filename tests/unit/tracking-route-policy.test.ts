@@ -3,6 +3,10 @@ import { classifyTrackingRoute } from '@/lib/tracking/route-policy';
 describe('tracking route policy', () => {
 	it.each([
 		['/', 'commercial'],
+		['/album-qr', 'commercial'],
+		['/album-qr/', 'commercial'],
+		['/pase-qr', 'commercial'],
+		['/puerta', 'unknown'],
 		['/privacidad', 'commercial'],
 		['/terminos', 'commercial'],
 		['/demos/xv', 'commercial'],

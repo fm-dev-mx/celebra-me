@@ -9,15 +9,22 @@
  * waits for each job's own log line in the wrangler output, which proves `scheduled()` reached it.
  *
  *   tsx scripts/ops/cloudflare-worker-local-check.ts --url http://127.0.0.1:8799 \
- *       --log .tmp/workerd/wrangler.log [--sha <commit>]
+ *       --log .tmp/workerd/wrangler.log [--sha <commit>] [--supabase-url <url>]
+ *       [--memories-upload-url <url>]
+ *
+ * The expected CSP allows the Local Supabase origin of `--supabase-url` and the memories upload
+ * origin of `--memories-upload-url` (default: `MEMORIES_PRIVATE_UPLOAD_ORIGIN` of this process).
+ * Pass the value the Worker runs with; the script does not read `.dev.vars`.
  */
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
+import { resolveMemoriesUploadOrigin } from '../../src/lib/server/middleware/route-guards.ts';
 import { SCHEDULED_JOB_CRONS, type ScheduledJobName } from '../../src/lib/server/scheduled-jobs.ts';
 import {
 	PERMANENT_REDIRECTS,
 	resolveSecurityHeaders,
+	type SecurityHeaderOptions,
 } from '../../src/lib/server/security-headers.ts';
 
 /** Wrangler's local endpoint for the `scheduled` handler (the older `/__scheduled` is gone). */
@@ -34,7 +41,7 @@ interface PageExpectation {
 	path: string;
 	status: number;
 	location?: string;
-	/** Served from static assets with `_headers`, so the middleware never adds the local origin. */
+	/** Served from static assets with `_headers`, so the middleware never adds extra origins. */
 	staticAsset?: boolean;
 }
 
@@ -64,10 +71,16 @@ export interface LocalCheckOptions {
 	sleep?: (ms: number) => Promise<void>;
 	/** Local Supabase origin the Worker talks to; its CSP then allows that origin. */
 	localSupabaseOrigin?: string;
+	/** Memories upload origin the Worker is configured with; its CSP then allows it. */
+	memoriesUploadOrigin?: string;
 }
 
-function headerFailures(path: string, response: Response, localSupabaseOrigin?: string): string[] {
-	return resolveSecurityHeaders(path, { localSupabaseOrigin }).flatMap(([name, value]) => {
+function headerFailures(
+	path: string,
+	response: Response,
+	origins: SecurityHeaderOptions = {},
+): string[] {
+	return resolveSecurityHeaders(path, origins).flatMap(([name, value]) => {
 		const actual = response.headers.get(name);
 		return actual === value ? [] : [`${path}: header ${name} is ${actual ?? 'missing'}`];
 	});
@@ -77,15 +90,11 @@ async function checkPage(
 	fetchImpl: typeof fetch,
 	origin: string,
 	page: PageExpectation,
-	localSupabaseOrigin?: string,
+	origins: SecurityHeaderOptions,
 ): Promise<string[]> {
 	const response = await fetchImpl(`${origin}${page.path}`, { redirect: 'manual' });
 	await response.text();
-	const failures = headerFailures(
-		page.path,
-		response,
-		page.staticAsset ? undefined : localSupabaseOrigin,
-	);
+	const failures = headerFailures(page.path, response, page.staticAsset ? {} : origins);
 	if (response.status !== page.status) {
 		failures.push(`${page.path}: status ${response.status}, expected ${page.status}`);
 	}
@@ -136,12 +145,12 @@ async function checkHealth(
 	fetchImpl: typeof fetch,
 	origin: string,
 	expectedSha: string | undefined,
-	localSupabaseOrigin?: string,
+	origins: SecurityHeaderOptions,
 ): Promise<string[]> {
 	const path = '/api/health';
 	const response = await fetchImpl(`${origin}${path}`);
 	const body = ((await response.json().catch(() => null)) ?? {}) as HealthBody;
-	const failures = headerFailures(path, response, localSupabaseOrigin);
+	const failures = headerFailures(path, response, origins);
 	if (response.status !== 200 || body.status !== 'healthy') {
 		failures.push(`${path}: status ${response.status} (${body.status ?? 'no JSON body'})`);
 	}
@@ -179,14 +188,19 @@ export async function runLocalWorkerChecks(options: LocalCheckOptions): Promise<
 	const fetchImpl = options.fetchImpl ?? fetch;
 	const origin = options.origin.replace(/\/$/, '');
 	const failures: string[] = [];
+	const { localSupabaseOrigin, memoriesUploadOrigin } = options;
+	const origins = { localSupabaseOrigin, memoriesUploadOrigin };
 	for (const page of PAGE_EXPECTATIONS)
-		failures.push(...(await checkPage(fetchImpl, origin, page, options.localSupabaseOrigin)));
+		failures.push(...(await checkPage(fetchImpl, origin, page, origins)));
 	failures.push(...(await checkContactRedirect(fetchImpl, origin)));
-	failures.push(
-		...(await checkHealth(fetchImpl, origin, options.expectedSha, options.localSupabaseOrigin)),
-	);
+	failures.push(...(await checkHealth(fetchImpl, origin, options.expectedSha, origins)));
 	failures.push(...(await checkScheduled({ ...options, origin, fetchImpl })));
 	return failures;
+}
+
+/** `--memories-upload-url` wins; without it, the variable of this process. */
+export function expectedUploadOrigin(uploadUrl: string | undefined): string | undefined {
+	return uploadUrl ? new URL(uploadUrl).origin : resolveMemoriesUploadOrigin();
 }
 
 async function main(): Promise<void> {
@@ -196,6 +210,7 @@ async function main(): Promise<void> {
 			log: { type: 'string' },
 			sha: { type: 'string' },
 			'supabase-url': { type: 'string' },
+			'memories-upload-url': { type: 'string' },
 		},
 	});
 	if (!values.url) throw new Error('--url is required (for example http://127.0.0.1:8799).');
@@ -204,6 +219,7 @@ async function main(): Promise<void> {
 	const failures = await runLocalWorkerChecks({
 		origin: values.url,
 		localSupabaseOrigin: supabaseUrl ? new URL(supabaseUrl).origin : undefined,
+		memoriesUploadOrigin: expectedUploadOrigin(values['memories-upload-url']),
 		expectedSha: values.sha,
 		readLog: logPath ? () => readFileSync(logPath, 'utf8') : undefined,
 	});

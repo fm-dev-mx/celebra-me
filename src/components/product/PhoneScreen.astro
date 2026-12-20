@@ -1,0 +1,26 @@
+---
+/**
+ * Real product screen inside a phone frame. Shorter captures keep their own ground below.
+ * A designed card (`kind: 'card'`) goes without the frame, so it never passes for a capture.
+ */
+import { Image } from 'astro:assets';
+import type { ProductScreen } from '@/data/product-pages.data';
+
+interface Props {
+	screen: ProductScreen;
+	loading?: 'eager' | 'lazy';
+}
+
+const { screen, loading = 'lazy' } = Astro.props;
+---
+
+<div class={screen.kind === 'card' ? 'product-card' : 'product-phone'}>
+	<Image
+		src={screen.image}
+		alt={screen.alt}
+		widths={[260, 520, 780]}
+		sizes="260px"
+		loading={loading}
+		fetchpriority={loading === 'eager' ? 'high' : 'auto'}
+	/>
+</div>

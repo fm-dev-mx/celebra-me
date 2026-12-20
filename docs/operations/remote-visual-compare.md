@@ -57,7 +57,7 @@ other third parties. Values are never printed.
 
 Built from the repository, then checked against the origin:
 
-- `/`, `/login`, `/privacidad`, `/terminos`;
+- `/`, `/album-qr`, `/login`, `/pase-qr`, `/privacidad`, `/terminos`;
 - the demo showrooms (`/demos/xv`, `/demos/boda`, `/demos/bautizo`, `/demos/cumpleanos`);
 - every demo in `src/invitations/demos/`;
 - every active invitation definition. Definitions marked `in_progress` are captured only when the

@@ -78,6 +78,9 @@ choreography (never flat e-cards or static template catalogs):
   intersection)
 - [Rohit & Anita — Save The Date](https://rohitbind.com/invitation/) — Illustrated scroll-led story
   chapters, one scene per chapter → `editorial` (`ScrollScene.astro` driven by `--scroll-scene`)
+- [Getting Married — Ju-an Kang](https://gettingmarried.fyi/) — Five-step vellum envelope reveal on
+  scroll (opening, portraits, and flipping card) with static paper fallback → `editorial`
+  (`ScrollScene.astro` with `data-scene-steps="5"` + `folio` intersection)
 
 ### Promoting a radar reference
 

@@ -14,6 +14,9 @@ describe('invitation slug policy', () => {
 		'demos',
 		'vista-previa',
 		'mi-invitacion',
+		'album-qr',
+		'pase-qr',
+		'puerta',
 		'XV',
 		' login ',
 	])('reserves %s', (slug) => {
