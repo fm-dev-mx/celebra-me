@@ -3,15 +3,16 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/night-stationery-variants' as stationery;
+@use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/indigo-stationery-gifts';
 @use '../../../styles/tools/indigo-stationery-register';
 @use '../../../styles/tools/indigo-stationery-scenes';
 
-// Añil demo: every section renders through a shared variant (hero veiled-arch, reveal
-// silver-thread, quote veiled-photo, family framed-groups, location pinned-program, gifts
-// framed-card, personalized-access framed-pass, rsvp framed-register, footer framed-closing). The
-// client keeps only its palette, art and strings, set as tokens in the profile. The variants
-// expect Cormorant Garamond, loaded here.
+// Indigo of the wall in shade; the foot of the cover falls into it.
+$wall-shade: rgb(14 22 58);
+
+// Añil demo: every section renders through a shared variant; the client keeps only its palette, art
+// and strings, set as tokens in the profile. The variants expect Cormorant Garamond, loaded here.
 
 // Family: an editorial, left-aligned page. The heading and its champagne sprig hang on the left
 // margin; each group stands on a silver hairline at its left edge, the script title a step above
@@ -41,9 +42,8 @@
 	}
 }
 
-// Cover and quote: shared indigo stationery scenes.
+// Quote: shared indigo stationery scene.
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
-	@include indigo-stationery-scenes.veiled-arch-hero;
 	@include indigo-stationery-scenes.veiled-photo-quote;
 
 	button,
@@ -395,8 +395,8 @@
 	}
 }
 
-// Thank-you on phones: a full-screen crop would cut both faces, so the portrait spans the width from
-// the top, whole and unframed (as the design asks), and fades into indigo where the words sit.
+// Thank-you: the day ends under the plaza's lights. On phones the photograph spans the width from the
+// top, unframed, and fades into indigo where the words sit.
 @media (width < 62rem) {
 	.event--demo-boda-anil.theme-preset--jewelry-box-wedding
 		.thank-you-section[data-variant='veiled-photo'] {
@@ -412,11 +412,16 @@
 		background: var(--indigo-indigo-deep);
 
 		.photo-frame {
-			--thank-you-focal-point: 50% 0%;
+			--thank-you-focal-point: 50% 70%;
 
 			inset: 0 0 auto;
 			height: auto;
 			aspect-ratio: 3 / 4;
+
+			// A squarer frame on tablets keeps the words under the couple, not across them.
+			@media (width >= 40rem) {
+				aspect-ratio: 1;
+			}
 		}
 
 		.hairline-frame {
@@ -448,7 +453,7 @@
 		background: var(--indigo-indigo-deep);
 
 		.photo-frame {
-			--thank-you-focal-point: 50% 12%;
+			--thank-you-focal-point: 50% 60%;
 
 			inset: var(--indigo-thanks-frame-top) auto var(--indigo-thanks-frame-bottom)
 				var(--indigo-thanks-gutter);
@@ -492,103 +497,111 @@
 	@include indigo-stationery-register.framed-register-rsvp;
 }
 
-// Cover: two portraits edge to edge, with no arch or moulding. The close portrait opens and
-// eases in on the couple, then resets unseen while the arch of lights, on a layer above it under the
-// shared veil (::after), covers it; the transform lifts the image above unstacked siblings, so both layers take a z-index.
-// Reduced motion: first, still.
+// Cover: the demo's name is the photograph. The couple laughs in daylight against an indigo wall that
+// holds their names, with a photograph for phones and another for wide screens.
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding
-	.invitation-hero[data-variant='veiled-arch'] {
-	@include bleed.bleed-cover(rgb(25 28 82), 50% 25%, 50% 22%);
+	.invitation-hero[data-variant='night-arch'] {
+	@include bleed.bleed-cover($wall-shade, 50% 100%, 0% 40%);
+	@include quiet.thread(rgb(224 200 150 / 85%), rgb(255 250 236), rgb(224 200 150 / 65%));
+	@include quiet.name-layout(var(--indigo-ivory));
 
-	// The date clears the music button, and takes two lines on the narrowest phones.
-	@media (width < 30rem) {
-		.invitation-hero__date::before {
-			font-size: clamp(0.6875rem, 3vw, 0.875rem);
-			letter-spacing: 0.1em;
-		}
-	}
+	--cover-edge: 6.6vw;
+	--cover-detail-size: clamp(1rem, 4.7vw, 1.18rem);
+	--cover-detail-size-wide: clamp(1.25rem, 1.65vw, 1.9rem);
 
-	@media (width < 22.5rem) {
-		.invitation-hero__date::before {
-			display: block;
-			max-width: 10rem;
-			line-height: 1.5;
-			white-space: normal;
-		}
-	}
+	background: $wall-shade;
 
-	// Wide screens: the photograph keeps to the right, so both faces stay clear of the names.
-	@media (width >= 62rem) {
-		background: rgb(25 28 82);
-
-		.invitation-hero__background {
-			inset: 0 0 0 32%;
-			width: auto;
-
-			&::after {
-				background:
-					linear-gradient(90deg, rgb(25 28 82) 0%, transparent 34%),
-					linear-gradient(0deg, rgb(25 28 82 / 84%) 0%, transparent 40%);
-			}
-		}
-	}
-}
-
-.event--demo-boda-anil.theme-preset--jewelry-box-wedding
-	.invitation-hero[data-variant='veiled-arch']
+	// The wall keeps its daylight: only the floor darkens, under the date.
 	.invitation-hero__background::after {
-	z-index: 2;
-}
-
-.event--demo-boda-anil.theme-preset--jewelry-box-wedding
-	.invitation-hero[data-variant='veiled-arch']
-	.invitation-hero__background
-	img {
-	transform-origin: 50% 35%;
-	animation: anil-hero-arch-zoom 14s ease-in-out 3s infinite;
-
-	@include motion.reduced-motion {
-		animation: none;
+		background: linear-gradient(
+			0deg,
+			color-mix(in srgb, $wall-shade 88%, transparent) 0%,
+			color-mix(in srgb, $wall-shade 60%, transparent) 14%,
+			transparent 30%
+		);
 	}
 
-	@keyframes anil-hero-arch-zoom {
-		33%,
-		60% {
-			transform: scale(1.08);
-		}
+	.invitation-hero__title-wrapper {
+		top: 10.5%;
+		left: 1rem;
+	}
 
-		// The reset lands while the second portrait is fully opaque (45%-85%), so no zoom-out shows.
-		0%,
-		60.5%,
-		100% {
-			transform: scale(1);
+	.invitation-hero__title {
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-content: start;
+		margin: 0;
+		font-size: min(26.8vw, 14svh);
+		font-weight: 500;
+		line-height: 0.82;
+		letter-spacing: -0.035em;
+		text-shadow: none;
+		color: var(--indigo-ivory);
+
+		br {
+			display: none;
 		}
 	}
-}
 
-.event--demo-boda-anil.theme-preset--jewelry-box-wedding
-	.invitation-hero[data-variant='veiled-arch']
-	.invitation-hero__background::before {
-	content: '';
-	position: absolute;
-	z-index: 1;
-	inset: 0;
-	background: url('./assets/hero.webp') 50% 25% / cover no-repeat;
-	filter: opacity(0%);
-	pointer-events: none;
-	animation: anil-crossfade 14s ease-in-out 3s infinite;
+	.invitation-hero__title-line {
+		grid-column: 1 / -1;
+	}
+
+	// The markup keeps the ampersand; the cover writes the script "y" of the opening monogram.
+	.invitation-hero__ampersand {
+		width: 0.8em;
+		margin: 0;
+		font-size: 1em;
+		line-height: inherit;
+		color: transparent;
+
+		&::before {
+			content: 'y' / '';
+			position: absolute;
+			margin: 0.04em 0 0 0.16em;
+			font: 400 0.62em/1 var(--font-calligraphy);
+			letter-spacing: 0;
+			color: var(--indigo-champagne-light);
+		}
+	}
+
+	.invitation-hero__secondary-name {
+		font-size: 1em;
+		line-height: inherit;
+	}
+
+	// Tablets keep the top of the tall photograph, where the bare wall is.
+	@media (40rem <= width < 62rem) {
+		.invitation-hero__background img {
+			object-position: 50% 0%;
+		}
+	}
+
+	// Squarer wide screens crop the landscape: slide it so his face stays whole.
+	@media (width >= 62rem) and (aspect-ratio < 3/2) {
+		.invitation-hero__background img {
+			object-position: 60% 40%;
+		}
+	}
 
 	@media (width >= 62rem) {
-		background-position: 50% 62%;
-	}
+		.invitation-hero__title-wrapper {
+			top: 23svh;
+			left: 6vw;
+		}
 
-	@include motion.reduced-motion {
-		display: none;
+		.invitation-hero__title {
+			font-size: min(11.8vw, 21svh);
+		}
 	}
+}
+
+.event--demo-boda-anil {
+	@include quiet.sound-wave(rgb(224 200 150));
 }
 
 // Quote: both portraits start at the section top (the header hides on scroll); the second crossfades
-// on the hero's rhythm via `filter: opacity()`, since `opacity` belongs to the scroll animations.
+// slowly via `filter: opacity()`, since `opacity` belongs to the scroll animations.
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding
 	.quote-section[data-variant='veiled-photo'] {
 	&::before {

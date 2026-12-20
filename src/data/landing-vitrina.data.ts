@@ -163,7 +163,8 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		name: 'Añil',
 		ref: 'ANIL',
 		tags: ['Elegante', 'Índigo'],
-		description: 'Papelería índigo con hilos de plata, portada en arco y pase enmarcado.',
+		description:
+			'Papelería índigo con hilos de plata, portada ante un muro añil y pase enmarcado.',
 		kicker: 'Nos casamos',
 		person: 'Natalia & Emilio',
 		date: '2027-11-13',

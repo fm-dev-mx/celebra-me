@@ -43,12 +43,13 @@
         }
     },
     "hero": {
-        "variant": "veiled-arch",
+        "variant": "night-arch",
         "name": "Natalia",
         "secondaryName": "Emilio",
         "label": "Nuestra boda",
         "date": "2027-11-13T12:00:00.000Z",
-        "backgroundImage": "interlude01",
+        "backgroundImage": "hero",
+        "backgroundImageDesktop": "heroDesktop",
         "focalPoint": "50% 25%",
         "focalPointMobile": "50% 25%"
     },

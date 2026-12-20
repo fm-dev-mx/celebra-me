@@ -1,6 +1,104 @@
 // Furniture of a photographic cover: what stays beside the name without competing with it. Demos
 // include both mixins inside their own scope; every other invitation keeps the shared controls.
 
+// The couple's names alone over the photograph, date and place on one row at the foot, an edge each.
+// The includer places the names (top or bottom, left, size). Include it on the hero, after `thread`.
+// `--cover-edge` is the left margin on wide screens. $ink: color of the date and the place.
+@mixin name-layout($ink) {
+	.invitation-hero__divider,
+	.invitation-hero__time {
+		display: none;
+	}
+
+	// The photograph already says it; screen readers still announce it.
+	.invitation-hero__label {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.invitation-hero__content {
+		position: absolute;
+		inset: 0;
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+	}
+
+	.invitation-hero__title-wrapper {
+		position: absolute;
+		width: max-content;
+		max-width: none;
+		margin: 0;
+	}
+
+	.invitation-hero__details {
+		position: absolute;
+		right: 1.5rem;
+		bottom: 5.4rem;
+		left: 1.5rem;
+		display: flex;
+		flex-direction: row;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin: 0;
+	}
+
+	.invitation-hero__date,
+	.invitation-hero__venue {
+		max-width: 9rem;
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: var(--cover-detail-size, clamp(0.92rem, 4.2vw, 1.05rem));
+		line-height: 1.35;
+		text-wrap: balance;
+		color: $ink;
+	}
+
+	.invitation-hero__date {
+		flex-shrink: 0;
+		max-width: 8.2em;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		text-transform: none;
+	}
+
+	.invitation-hero__venue {
+		font-style: italic;
+		text-align: right;
+	}
+
+	@media (width >= 62rem) {
+		.invitation-hero__details {
+			right: auto;
+			bottom: 3.2rem;
+			left: calc(var(--cover-edge) + 2rem);
+			justify-content: flex-start;
+			gap: 3rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			font-size: var(--cover-detail-size-wide, clamp(1.15rem, 1.4vw, 1.6rem));
+		}
+
+		.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+			--cover-thread: calc(12svh - 0.25rem);
+
+			left: var(--cover-edge);
+			height: 12svh;
+		}
+	}
+}
+
 // A thread that runs off the foot of the screen with a light falling down it: the page goes on.
 // The shared scroll thread clips its light to one pixel, so this one draws its own. Include it on
 // the hero. `--cover-thread` is the distance the light falls; set it when the height changes.
