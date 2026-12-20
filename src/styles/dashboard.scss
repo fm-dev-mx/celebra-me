@@ -23,3 +23,9 @@
 @use 'dashboard/platform';
 @use 'dashboard/engagement-ranking';
 @use 'intake/intake-form';
+
+// Big figures and headings use --font-display-elegant (Playfair Display); load it here so the
+// dashboard does not fall back to the browser serif.
+/* stylelint-disable no-invalid-position-at-import-rule */
+@import '@fontsource-variable/playfair-display/index.css';
+/* stylelint-enable no-invalid-position-at-import-rule */
