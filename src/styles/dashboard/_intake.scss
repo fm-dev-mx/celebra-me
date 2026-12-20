@@ -195,15 +195,6 @@
 	}
 }
 
-.intake-detail__submission-info {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1rem;
-	font-size: 0.875rem;
-	color: var(--color-text-secondary);
-	margin-bottom: 0.75rem;
-}
-
 .intake-detail__review-link {
 	display: inline-block;
 	padding: 0.625rem 1.25rem;
@@ -389,30 +380,6 @@
 	color: var(--color-text-muted);
 }
 
-.intake-review__previous-notes {
-	background: var(--color-state-warning-bg);
-	border: 1px solid var(--color-state-warning-border);
-	border-radius: 8px;
-	padding: 1rem;
-	margin-bottom: 1.25rem;
-
-	h4 {
-		margin: 0 0 0.5rem;
-		font-size: 0.875rem;
-		color: var(--color-state-warning-text);
-	}
-
-	p {
-		margin: 0;
-		font-size: 0.875rem;
-		color: var(--color-text-secondary);
-	}
-}
-
-.intake-review__sections {
-	margin-bottom: 1.5rem;
-}
-
 .intake-review__section {
 	background: var(--color-surface-secondary);
 	border: 1px solid var(--color-border-subtle);
@@ -497,10 +464,6 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
-}
-
-.intake-review__edit-btn {
-	margin-bottom: 1rem;
 }
 
 .intake-review__btn {

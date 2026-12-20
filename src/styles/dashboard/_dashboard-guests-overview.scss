@@ -541,13 +541,11 @@ $ov-of-size: 1.125rem;
 }
 
 @media (forced-colors: active) {
-	.guest-overview__stage,
-	.guest-overview__chip {
+	.guest-overview__stage {
 		border: 1px solid ButtonText;
 	}
 
-	.guest-overview__stage--active,
-	.guest-overview__chip--active {
+	.guest-overview__stage--active {
 		@include mixins.focus-ring(Highlight);
 	}
 }
@@ -579,43 +577,6 @@ $ov-of-size: 1.125rem;
 	color: var(--color-text-secondary);
 	font-size: $ov-small-size;
 	line-height: 1.3;
-}
-
-.guest-overview__shortcuts {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-}
-
-.guest-overview__chip {
-	@include mixins.touch-target;
-
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	padding: 0 0.875rem;
-	border: 1px solid var(--color-border-control);
-	border-radius: $ov-radius-pill;
-	background: var(--color-surface-elevated);
-	color: var(--color-text-primary);
-	font-family: var(--font-ui);
-	font-size: $ov-small-size;
-	font-weight: 600;
-	cursor: pointer;
-
-	&:focus-visible {
-		@include mixins.focus-ring;
-	}
-
-	&--active {
-		background: var(--dashboard-button-primary-bg);
-		border-color: var(--dashboard-button-primary-bg);
-		color: var(--dashboard-button-primary-text);
-	}
-}
-
-.guest-overview__chip-count {
-	font-variant-numeric: tabular-nums;
 }
 
 /* --- Next step: the one action, leading the overview --- */

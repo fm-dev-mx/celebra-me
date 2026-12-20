@@ -37,22 +37,6 @@
 	&--loading {
 		color: var(--color-state-info-text);
 	}
-
-	&--success {
-		color: var(--color-state-success-text);
-	}
-
-	&--warning {
-		color: var(--color-state-warning-text);
-	}
-
-	&--danger {
-		color: var(--color-state-danger-text);
-	}
-
-	&--info {
-		color: var(--color-state-info-text);
-	}
 }
 
 .dashboard-error {
@@ -63,10 +47,6 @@
 	border: 1px solid var(--color-state-danger-border);
 	border-radius: 8px;
 	margin: 0.5rem 0;
-
-	&--pre-line {
-		white-space: pre-line;
-	}
 }
 
 .dashboard-error--full,
