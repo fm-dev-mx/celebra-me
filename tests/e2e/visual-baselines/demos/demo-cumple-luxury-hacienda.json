@@ -10,9 +10,9 @@
             "preset": "luxury-hacienda",
             "viewport": "mobile",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-            "sha256": "6cf5fb49e1aa2b2bbc60baeea5ec58df07ffdf8b1dcd4bcabadb38991ee0aa5e",
-            "contentHash": "9ca6cd99e4f9dbbc3283323defc7d77a1effc61b409c969dda8a892d90dd56a8",
-            "assetHash": "59e4f26faacaa40809d5daae36fac384e31675c849187c5af04a4402bfdf3d61",
+            "sha256": "369978df774a40e8724185f6b95a029f07edaf224c3b8250fa468c5fa2130db1",
+            "contentHash": "8e6c6592b8b97041675a378f1201bed8ebb4341ae2420929e71ec7734c21f7fd",
+            "assetHash": "d5c5ed8c122604b3041c28ca075f6a947769526698d0be2861d050fd13f32671",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "luxury-hacienda",
             "viewport": "desktop",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
-            "sha256": "8e71b104ef47db6ef7b8a4b6af8cc6ffbe4b4e9625f3fd21c71886d0e9e0f457",
-            "contentHash": "9ca6cd99e4f9dbbc3283323defc7d77a1effc61b409c969dda8a892d90dd56a8",
-            "assetHash": "59e4f26faacaa40809d5daae36fac384e31675c849187c5af04a4402bfdf3d61",
+            "sha256": "1b2fa4520597dbbc52582399d13d1632ef837af741d6aeec23e433a390ef1054",
+            "contentHash": "8e6c6592b8b97041675a378f1201bed8ebb4341ae2420929e71ec7734c21f7fd",
+            "assetHash": "d5c5ed8c122604b3041c28ca075f6a947769526698d0be2861d050fd13f32671",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -36,9 +36,9 @@
             "preset": "luxury-hacienda",
             "viewport": "mobile",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-            "sha256": "6cf5fb49e1aa2b2bbc60baeea5ec58df07ffdf8b1dcd4bcabadb38991ee0aa5e",
-            "contentHash": "9ca6cd99e4f9dbbc3283323defc7d77a1effc61b409c969dda8a892d90dd56a8",
-            "assetHash": "59e4f26faacaa40809d5daae36fac384e31675c849187c5af04a4402bfdf3d61",
+            "sha256": "369978df774a40e8724185f6b95a029f07edaf224c3b8250fa468c5fa2130db1",
+            "contentHash": "8e6c6592b8b97041675a378f1201bed8ebb4341ae2420929e71ec7734c21f7fd",
+            "assetHash": "d5c5ed8c122604b3041c28ca075f6a947769526698d0be2861d050fd13f32671",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "luxury-hacienda",
             "viewport": "desktop",
             "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
-            "sha256": "8e71b104ef47db6ef7b8a4b6af8cc6ffbe4b4e9625f3fd21c71886d0e9e0f457",
-            "contentHash": "9ca6cd99e4f9dbbc3283323defc7d77a1effc61b409c969dda8a892d90dd56a8",
-            "assetHash": "59e4f26faacaa40809d5daae36fac384e31675c849187c5af04a4402bfdf3d61",
+            "sha256": "1b2fa4520597dbbc52582399d13d1632ef837af741d6aeec23e433a390ef1054",
+            "contentHash": "8e6c6592b8b97041675a378f1201bed8ebb4341ae2420929e71ec7734c21f7fd",
+            "assetHash": "d5c5ed8c122604b3041c28ca075f6a947769526698d0be2861d050fd13f32671",
             "comparisonResult": "CANDIDATE"
         }
     ]
