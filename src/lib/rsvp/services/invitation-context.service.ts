@@ -12,6 +12,7 @@ import type {
 	EventRecord,
 	GuestInvitationRecord,
 } from '@/interfaces/rsvp/domain.interface';
+import { isGuestCodeFormat } from '@/lib/invitation/guest-code';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { sanitize } from '@/lib/rsvp/core/utils';
 
@@ -99,13 +100,6 @@ export async function getInvitationContextByShortId(shortId: string): Promise<{
 	if (!event) throw new ApiError(404, 'not_found', 'Event not found.');
 
 	return toInvitationContext(invitation, event);
-}
-
-/** Guest codes are 4 characters from an alphabet without 0/o/1/l/i (see migration 20261020120000). */
-const GUEST_CODE_PATTERN = /^[a-hjkmnp-z2-9]{4}$/;
-
-export function isGuestCodeFormat(value: string): boolean {
-	return GUEST_CODE_PATTERN.test(value);
 }
 
 /**

@@ -16,24 +16,22 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
 {
   showBanner && (
     <div id="consent-banner-root">
-      {/* Banner bar — hidden until JS decides to show it */}
+      {/* Floating card — hidden until JS decides to show it */}
       <div id="consent-banner-bar" class="consent-banner-bar" role="region" aria-label="Aviso de cookies">
         <div class="consent-banner-inner">
-          <p class="consent-banner-text">
-            Utilizamos cookies para analítica y anuncios.
-          </p>
+          <p class="consent-banner-text">¿Unas cookies? Nos dicen qué diseños gustan y qué anuncios funcionan.</p>
           <div class="consent-banner-btn-group">
-            <button type="button" id="consent-open-preferences" class="consent-link-btn">Configurar</button>
-            <button type="button" id="consent-reject" class="consent-btn-outline">Rechazar opcionales</button>
-            <button type="button" id="consent-accept" class="consent-btn-primary">Aceptar todas</button>
+            <button type="button" id="consent-open-preferences" class="consent-link-btn" aria-haspopup="dialog">Configurar</button>
+            <button type="button" id="consent-accept" class="consent-btn consent-btn--primary">Aceptar</button>
           </div>
         </div>
       </div>
 
-      {/* Preferences modal — hidden until user clicks Configurar */}
-      <div id="consent-preferences-modal" class="consent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
-        <div class="consent-modal-card" tabindex="-1">
+      {/* Preferences — native modal dialog: focus trap, Escape and inert page come from the browser */}
+      <dialog id="consent-preferences-modal" class="consent-dialog" aria-labelledby="consent-modal-title" aria-describedby="consent-modal-intro">
+        <div class="consent-modal-card">
           <h2 id="consent-modal-title" class="consent-modal-title">Preferencias de cookies</h2>
+          <p id="consent-modal-intro" class="consent-modal-intro">Las opcionales empiezan apagadas.</p>
 
           {/* Necessary — always enabled */}
           <div class="consent-pref-row">
@@ -47,38 +45,33 @@ const showBanner = !Astro.url.searchParams.has('screenshot') && (routePolicy.rou
           {/* Analytics toggle */}
           <div class="consent-pref-row">
             <div>
-              <strong class="consent-pref-label">Analíticas</strong>
-              <span class="consent-pref-desc">Google Analytics 4 — comportamiento de navegación.</span>
+              <strong id="consent-analytics-label" class="consent-pref-label">Analíticas</strong>
+              <span id="consent-analytics-desc" class="consent-pref-desc">Google Analytics 4 — comportamiento de navegación.</span>
             </div>
             <label class="consent-toggle">
-              <input type="checkbox" id="consent-pref-analytics" class="consent-toggle-input" />
-              <span id="consent-analytics-track" class="consent-toggle-track">
-                <span id="consent-analytics-thumb" class="consent-toggle-thumb" />
-              </span>
+              <input type="checkbox" id="consent-pref-analytics" class="consent-toggle-input" aria-labelledby="consent-analytics-label" aria-describedby="consent-analytics-desc" />
+              <span id="consent-analytics-track" class="consent-toggle-track" aria-hidden="true"></span>
             </label>
           </div>
 
           {/* Marketing toggle */}
           <div class="consent-pref-row">
             <div>
-              <strong class="consent-pref-label">Marketing</strong>
-              <span class="consent-pref-desc">Meta Pixel — personalización de anuncios y medición.</span>
+              <strong id="consent-marketing-label" class="consent-pref-label">Marketing</strong>
+              <span id="consent-marketing-desc" class="consent-pref-desc">Meta Pixel — personalización de anuncios y medición.</span>
             </div>
             <label class="consent-toggle">
-              <input type="checkbox" id="consent-pref-marketing" class="consent-toggle-input" />
-              <span id="consent-marketing-track" class="consent-toggle-track">
-                <span id="consent-marketing-thumb" class="consent-toggle-thumb" />
-              </span>
+              <input type="checkbox" id="consent-pref-marketing" class="consent-toggle-input" aria-labelledby="consent-marketing-label" aria-describedby="consent-marketing-desc" />
+              <span id="consent-marketing-track" class="consent-toggle-track" aria-hidden="true"></span>
             </label>
           </div>
 
-          {/* Modal buttons */}
           <div class="consent-modal-actions">
-            <button type="button" id="consent-modal-cancel" class="consent-btn-outline">Cancelar</button>
-            <button type="button" id="consent-modal-save" class="consent-btn-primary">Guardar preferencias</button>
+            <button type="button" id="consent-reject" class="consent-btn">Rechazar</button>
+            <button type="button" id="consent-modal-save" class="consent-btn">Guardar</button>
           </div>
         </div>
-      </div>
+      </dialog>
     </div>
   )
 }
@@ -97,31 +90,19 @@ function initConsentBanner(): void {
   // A demo framed by the landing showroom: the landing around it already asks.
   if (window.self !== window.top) return;
   const bar = document.getElementById('consent-banner-bar');
-  const modal = document.getElementById('consent-preferences-modal');
-  if (!bar || !modal) return;
+  const dialog = document.getElementById('consent-preferences-modal');
+  if (!bar || !(dialog instanceof HTMLDialogElement)) return;
+  const modal: HTMLDialogElement = dialog;
 
   const analyticsCheckbox = document.getElementById('consent-pref-analytics') as HTMLInputElement | null;
   const marketingCheckbox = document.getElementById('consent-pref-marketing') as HTMLInputElement | null;
-  const analyticsTrack = document.getElementById('consent-analytics-track');
-  const analyticsThumb = document.getElementById('consent-analytics-thumb');
-  const marketingTrack = document.getElementById('consent-marketing-track');
-  const marketingThumb = document.getElementById('consent-marketing-thumb');
   const acceptBtn = document.getElementById('consent-accept');
   const rejectBtn = document.getElementById('consent-reject');
   const openPrefBtn = document.getElementById('consent-open-preferences');
   const saveBtn = document.getElementById('consent-modal-save');
-  const cancelBtn = document.getElementById('consent-modal-cancel');
-  const modalCard = modal.querySelector<HTMLElement>('.consent-modal-card');
   let lastFocusedElement: HTMLElement | null = null;
 
-  if (!acceptBtn || !rejectBtn || !openPrefBtn || !saveBtn || !cancelBtn) return;
-
-  function setCheckboxUI(checked: boolean, checkbox: HTMLInputElement | null, track: HTMLElement | null, thumb: HTMLElement | null): void {
-    if (!checkbox || !track || !thumb) return;
-    checkbox.checked = checked;
-    track.classList.toggle('consent-toggle-track--checked', checked);
-    thumb.classList.toggle('consent-toggle-thumb--checked', checked);
-  }
+  if (!acceptBtn || !rejectBtn || !openPrefBtn || !saveBtn) return;
 
   function showBannerBar(): void {
     bar!.style.display = 'block';
@@ -131,29 +112,35 @@ function initConsentBanner(): void {
     bar!.style.display = 'none';
   }
 
-  function isModalOpen(): boolean {
-    return modal!.style.display === 'flex';
-  }
-
   function showModal(): void {
+    if (modal.open) return;
     lastFocusedElement =
       document.activeElement instanceof HTMLElement && document.activeElement !== document.body
         ? document.activeElement
         : null;
     const current = readConsent();
-    setCheckboxUI(current.analytics, analyticsCheckbox, analyticsTrack, analyticsThumb);
-    setCheckboxUI(current.marketing, marketingCheckbox, marketingTrack, marketingThumb);
-    modal!.style.display = 'flex';
-    (modalCard ?? saveBtn)?.focus();
+    if (analyticsCheckbox) analyticsCheckbox.checked = current.analytics;
+    if (marketingCheckbox) marketingCheckbox.checked = current.marketing;
+    modal.showModal();
   }
 
-  function hideModal(): void {
-    modal!.style.display = 'none';
-    if (lastFocusedElement?.isConnected) {
-      lastFocusedElement.focus();
-    }
+  // Escape, the backdrop and both buttons all end in close(), so focus returns in one place.
+  modal.addEventListener('close', () => {
+    const target = lastFocusedElement;
     lastFocusedElement = null;
-  }
+    if (target?.isConnected && target.offsetParent !== null) {
+      target.focus();
+      return;
+    }
+    // After «Guardar» or «Rechazar» the card is gone: park focus on the page content instead of <body>.
+    const main = document.querySelector<HTMLElement>('main');
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+      // A landing spot, not a control: an outline around the whole page would be noise.
+      main.style.outline = 'none';
+      main.focus({ preventScroll: true });
+    }
+  });
 
   // --- Event handlers ---
 
@@ -165,53 +152,44 @@ function initConsentBanner(): void {
   rejectBtn.addEventListener('click', () => {
     saveConsent(false, false);
     hideBannerBar();
+    modal.close();
   });
 
-  openPrefBtn.addEventListener('click', () => {
-    showModal();
-  });
+  openPrefBtn.addEventListener('click', showModal);
 
   saveBtn.addEventListener('click', () => {
-    const analytics = analyticsCheckbox?.checked ?? false;
-    const marketing = marketingCheckbox?.checked ?? false;
-    saveConsent(analytics, marketing);
-    hideModal();
+    saveConsent(analyticsCheckbox?.checked ?? false, marketingCheckbox?.checked ?? false);
     hideBannerBar();
+    modal.close();
   });
 
-  cancelBtn.addEventListener('click', () => {
-    hideModal();
+  // The browser lets Tab leave a modal dialog for its own toolbar; keep it cycling inside instead.
+  modal.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(
+      modal.querySelectorAll<HTMLElement>('input:not([disabled]), button:not([disabled])'),
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === modal)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 
+  // A click on the backdrop lands on the dialog element itself, never on the card.
   modal.addEventListener('click', (event) => {
-    if (event.target === modal) hideModal();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isModalOpen()) hideModal();
+    if (event.target === modal) modal.close();
   });
 
   // Listen for "Configurar cookies" footer link
-  const externalTrigger = document.querySelector('[data-open-consent-preferences]');
-  if (externalTrigger) {
-    externalTrigger.addEventListener('click', () => {
-      showModal();
-    });
-  }
-  document.addEventListener('open-consent-preferences', () => {
-    showModal();
-  });
-
-  // Toggle live UI updates
-  [analyticsCheckbox, marketingCheckbox].forEach((cb) => {
-    if (!cb) return;
-    cb.addEventListener('change', () => {
-      const isAnalytics = cb.id === 'consent-pref-analytics';
-      const track = isAnalytics ? analyticsTrack : marketingTrack;
-      const thumb = isAnalytics ? analyticsThumb : marketingThumb;
-      setCheckboxUI(cb.checked, cb, track, thumb);
-    });
-  });
+  document.querySelector('[data-open-consent-preferences]')?.addEventListener('click', showModal);
+  document.addEventListener('open-consent-preferences', showModal);
 
   // Show banner after a short delay if no consent decision exists
   setTimeout(() => {

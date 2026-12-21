@@ -134,17 +134,6 @@
 	min-width: 90px;
 }
 
-.btn-secondary--postpone {
-	border: 1px solid var(--color-border-subtle);
-	color: var(--color-text-secondary);
-	background: transparent;
-
-	&:hover {
-		background: rgb(var(--color-text-secondary-rgb) / 6%);
-		border-color: rgb(var(--color-text-secondary-rgb) / 20%);
-	}
-}
-
 .btn--compact {
 	min-height: 36px;
 	padding: 0 0.75rem;

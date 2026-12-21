@@ -1,0 +1,823 @@
+// ==========================================================================
+// STORYBOOK — the preset body and theme shell shared by storybook-emerald, storybook-lilac and
+// storybook-blush. The three presets are the same storybook (paper chapters that turn into a lit
+// night); only the palette changes. Each preset keeps its own palette values and grain textures and
+// passes them as the `preset` mixin's content block; everything else reads palette roles from the
+// preset's map. Mixins only: nothing here emits CSS until a preset or section partial includes it.
+// ==========================================================================
+
+@use 'sass:list';
+@use 'sass:map';
+
+// Palette role -> the preset's own `--color-*` token name. `own-lamp` lights the itinerary's
+// stacked-cards lamp in the preset's leaf and shine tones; `leaf-borders` draws the borders in the
+// leaf tone instead of the deep one. `title` inks the night section titles, `countdown-ink` the
+// countdown, and `wax` holds the seal's four shades (light, base, deep, press) as RGB channels.
+$storybook-emerald: (
+	preset: storybook-emerald,
+	paper: ivory-paper,
+	mist: sage-mist,
+	veil: sage-veil,
+	glow: emerald-glow,
+	deep: emerald-deep,
+	ink: forest-ink,
+	ink-soft: forest-ink-soft,
+	dusk: emerald-dusk,
+	night: emerald-night,
+	midnight: emerald-midnight,
+	leaf: leaf-gold,
+	leaf-ink: gold-ink,
+	shine: pale-gold,
+	cream: pale-cream,
+	night-text: night-sage,
+	story: story-cream,
+	title: night-sage,
+	countdown-ink: pale-cream,
+	wax: (
+		250 236 186,
+		216 178 96,
+		146 106 46,
+		94 66 24,
+	),
+	own-lamp: true,
+	leaf-borders: false,
+);
+$storybook-lilac: (
+	preset: storybook-lilac,
+	paper: lilac-paper,
+	mist: lilac-mist,
+	veil: lilac-veil,
+	glow: lilac,
+	deep: lilac-deep,
+	ink: violet-ink,
+	ink-soft: violet-ink-soft,
+	dusk: violet-dusk,
+	night: violet-night,
+	midnight: violet-midnight,
+	leaf: leaf-gold,
+	leaf-ink: gold-ink,
+	shine: candle-gold,
+	cream: candle-cream,
+	night-text: night-lilac,
+	story: story-cream,
+	title: night-lilac,
+	countdown-ink: candle-cream,
+	wax: (
+		250 236 186,
+		216 178 96,
+		146 106 46,
+		94 66 24,
+	),
+	own-lamp: false,
+	leaf-borders: false,
+);
+$storybook-blush: (
+	preset: storybook-blush,
+	paper: blush-paper,
+	mist: rose-mist,
+	veil: rose-veil,
+	glow: rose-glow,
+	deep: rose-deep,
+	ink: plum-ink,
+	ink-soft: plum-ink-soft,
+	dusk: rose-dusk,
+	night: rose-night,
+	midnight: rose-midnight,
+	leaf: leaf-silver,
+	leaf-ink: silver-ink,
+	shine: pale-silver,
+	cream: pale-pearl,
+	night-text: night-blush,
+	story: story-pearl,
+	title: pale-silver,
+	countdown-ink: pale-silver,
+	wax: (
+		246 247 251,
+		206 209 220,
+		150 154 170,
+		98 102 120,
+	),
+	own-lamp: true,
+	leaf-borders: true,
+);
+
+@mixin preset($p) {
+	$preset: map.get($p, preset);
+	$paper: map.get($p, paper);
+	$mist: map.get($p, mist);
+	$veil: map.get($p, veil);
+	$glow: map.get($p, glow);
+	$deep: map.get($p, deep);
+	$ink: map.get($p, ink);
+	$ink-soft: map.get($p, ink-soft);
+	$dusk: map.get($p, dusk);
+	$night: map.get($p, night);
+	$midnight: map.get($p, midnight);
+	$leaf: map.get($p, leaf);
+	$leaf-ink: map.get($p, leaf-ink);
+	$shine: map.get($p, shine);
+	$cream: map.get($p, cream);
+	$night-text: map.get($p, night-text);
+	$story: map.get($p, story);
+	$title: map.get($p, title);
+	$countdown-ink: map.get($p, countdown-ink);
+	$wax: map.get($p, wax);
+
+	.theme-preset--#{$preset} {
+		// Motion recipe: slow, soft rises; nothing snaps.
+		--motion-reveal-distance: 18px;
+		--motion-reveal-duration: var(--duration-slower);
+		--motion-reveal-blur: 4px;
+		--motion-ambient-scale-to: 1.03;
+		--motion-ambient-duration: 18s;
+		--intersection-depth-fallback: clamp(3rem, 7vw, 6rem);
+		--intersection-arch-height-fallback: clamp(2.5rem, 5vw, 5.25rem);
+		--intersection-surface: var(--color-surface-primary);
+		--intersection-blend-fallback: radial-gradient(
+			ellipse 140% 100% at 50% 0%,
+			rgb(var(--color-#{$glow}-rgb) / 34%) 0%,
+			rgb(var(--color-#{$shine}-rgb) / 8%) 38%,
+			transparent 74%
+		);
+
+		// The preset's own palette and grain textures.
+		@content;
+
+		--storybook-paper: var(--storybook-paper-grain), var(--color-#{$paper});
+		--storybook-paper-mist: var(--storybook-paper-grain), var(--color-#{$mist});
+		--storybook-night: var(--storybook-night-grain), var(--color-#{$night});
+		--storybook-dusk:
+			var(--storybook-night-grain),
+			radial-gradient(
+				ellipse 90% 60% at 50% 100%,
+				rgb(var(--color-#{$shine}-rgb) / 16%) 0%,
+				transparent 70%
+			),
+			linear-gradient(180deg, var(--color-#{$dusk}) 0%, var(--color-#{$night}) 100%);
+		--invitation-paper: var(--storybook-paper);
+		--page-scrollbar-color: rgb(var(--color-#{$deep}-rgb) / 55%) transparent;
+
+		// ---------------------------------------------------------------------
+		// Semantic color bridge (day band)
+		// ---------------------------------------------------------------------
+		--color-surface-primary: var(--color-#{$paper});
+		--color-surface-primary-rgb: var(--color-#{$paper}-rgb);
+		--color-surface-secondary: var(--color-#{$mist});
+		--color-surface-secondary-rgb: var(--color-#{$mist}-rgb);
+		--color-surface-soft: var(--color-#{$veil});
+		--color-surface-elevated: var(--color-#{$story});
+		--color-surface-canvas: var(--color-#{$night});
+		--color-surface-dark: var(--color-#{$night});
+		--color-surface-dark-rgb: var(--color-#{$night}-rgb);
+		--color-action-primary: var(--color-#{$ink});
+		--color-action-primary-rgb: var(--color-#{$ink}-rgb);
+		--color-action-accent: var(--color-#{$deep});
+		--color-action-accent-rgb: var(--color-#{$deep}-rgb);
+		--color-text-primary: var(--color-#{$ink});
+		--color-text-primary-rgb: var(--color-#{$ink}-rgb);
+		--color-text-secondary: var(--color-#{$ink-soft});
+		--color-text-secondary-rgb: var(--color-#{$ink-soft}-rgb);
+		--color-text-emphasis: var(--color-#{$leaf-ink});
+		--color-text-muted: var(--color-#{$ink-soft});
+		--color-text-on-dark: var(--color-#{$cream});
+		--color-text-on-dark-rgb: var(--color-#{$cream}-rgb);
+		--color-text-on-light: var(--color-#{$ink});
+
+		@if map.get($p, leaf-borders) {
+			--color-border-subtle: rgb(var(--color-#{$leaf}-rgb) / 55%);
+			--color-border-premium: var(--color-#{$leaf});
+		} @else {
+			--color-border-subtle: rgb(var(--color-#{$deep}-rgb) / 18%);
+			--color-border-premium: rgb(var(--color-#{$leaf}-rgb) / 62%);
+		}
+
+		--color-envelope-paper-ivory: var(--color-#{$story});
+		--color-ornament-gold: var(--color-#{$leaf});
+
+		// Wax seal: the shine tone pressed over the leaf tone, so the sun reads as metal, not paint.
+		--storybook-wax-light: rgb(#{list.nth($wax, 1)});
+		--storybook-wax: rgb(#{list.nth($wax, 2)});
+		--storybook-wax-deep: rgb(#{list.nth($wax, 3)});
+		--storybook-wax-press: rgb(#{list.nth($wax, 4)});
+
+		// ---------------------------------------------------------------------
+		// Typography: engraved capitals for labels, Cormorant for display, Garamond for reading, a
+		// long-swash script reserved for the honoree's name and signature.
+		// ---------------------------------------------------------------------
+		--font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
+		--font-body: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
+		--font-ui: 'Instrument Sans Variable', system-ui, sans-serif;
+		--font-label: 'Cinzel Variable', 'Cinzel', georgia, serif;
+		--font-calligraphy: 'The Nautigal', 'Pinyon Script', cursive;
+
+		// ---------------------------------------------------------------------
+		// Glass, shadows and shared effects
+		// ---------------------------------------------------------------------
+		--color-glass-bg: rgb(var(--color-#{$story}-rgb) / 62%);
+		--color-glass-border: rgb(var(--color-#{$leaf}-rgb) / 34%);
+		--color-glass-shadow: rgb(var(--color-#{$ink}-rgb) / 8%);
+		--glass-blur: 6px;
+		--glass-saturate: 120%;
+		--shadow-premium:
+			0 22px 56px rgb(var(--color-#{$ink}-rgb) / 12%),
+			0 1px 0 rgb(var(--color-#{$story}-rgb) / 70%);
+		--shadow-editorial: 0 16px 40px rgb(var(--color-#{$ink}-rgb) / 10%);
+		--border-image: 1px solid rgb(var(--color-#{$leaf}-rgb) / 58%);
+		--color-frame-bg: linear-gradient(
+			135deg,
+			var(--color-#{$story}) 0%,
+			rgb(var(--color-#{$mist}-rgb) / 90%) 100%
+		);
+
+		// ---------------------------------------------------------------------
+		// Quote: an opening line on the same paper, leaf-ruled (tokens set on the section below).
+		// ---------------------------------------------------------------------
+
+		// ---------------------------------------------------------------------
+		// Gifts
+		// ---------------------------------------------------------------------
+		--gifts-bg-fallback: var(--storybook-night);
+		--gifts-text-color: var(--color-#{$cream});
+		--gifts-title-color-fallback: var(--color-#{$cream});
+		--gifts-subtitle-color-fallback: var(--color-#{$title});
+		--gifts-card-bg: rgb(var(--color-#{$story}-rgb) / 6%);
+		--gifts-card-border: 1px solid rgb(var(--color-#{$shine}-rgb) / 38%);
+		--gifts-card-radius: 2px;
+		--gifts-card-title-color: var(--color-#{$cream});
+		--gifts-icon-color-fallback: var(--color-#{$shine});
+		--gifts-account-bg: rgb(var(--color-#{$story}-rgb) / 8%);
+		--gifts-account-color: var(--color-#{$cream});
+
+		// ---------------------------------------------------------------------
+		// Countdown: dusk, where the night begins.
+		// ---------------------------------------------------------------------
+		--countdown-section-background: var(--storybook-dusk);
+		--countdown-section-color: var(--color-#{$countdown-ink});
+		--countdown-section-padding-block: clamp(5rem, 10vw, 8rem);
+		--countdown-written-bg: var(--storybook-dusk);
+		--countdown-written-padding-block: clamp(5.5rem, 14vw, 8.5rem);
+		--countdown-value-size-mobile: clamp(2.25rem, 12vw, 3.2rem);
+		--countdown-value-size-desktop: clamp(2.8rem, 4.5vw, 4rem);
+		--countdown-label-letter-spacing: 0.2em;
+
+		// ---------------------------------------------------------------------
+		// Family: mist paper, names in Cormorant, no panels.
+		// ---------------------------------------------------------------------
+		--family-bg-fallback: var(--storybook-paper-mist);
+		--family-padding-block-fallback: clamp(5rem, 10vw, 8rem);
+		--family-texture-opacity-fallback: 0;
+		--family-texture-image: none;
+		--family-vignette-bg-fallback: none;
+		--family-noise-opacity: 0;
+		--family-panel-bg-fallback: transparent;
+		--family-panel-border-fallback: 0;
+		--family-panel-shadow-fallback: none;
+		--family-panel-radius: 0;
+		--family-panel-spacing-fallback: clamp(1.25rem, 3vw, 2.25rem) clamp(1.15rem, 4vw, 3rem);
+		--family-panel-max-width: min(100%, 40rem);
+
+		// Kept on one line: a wrapped custom property keeps the line breaks in its value.
+		// prettier-ignore
+		--family-panel-width: min(calc(100% - clamp(2rem, 8vw, 6rem)), var(--family-panel-max-width));
+		--family-panel-margin-top-fallback: clamp(0.75rem, 2vw, 1.25rem);
+		--family-panel-rotate-fallback: none;
+		--family-panel-shadow-extra-display-fallback: none;
+		--family-media-bg: var(--color-#{$story});
+		--family-media-radius: 2px;
+		--family-media-border: 1px solid rgb(var(--color-#{$leaf}-rgb) / 40%);
+		--family-media-shadow: 0 16px 36px rgb(var(--color-#{$ink}-rgb) / 12%);
+		--family-media-inner-border: 1px solid rgb(var(--color-#{$leaf}-rgb) / 26%);
+		--family-media-filter-fallback: none;
+		--family-text-primary-fallback: var(--color-#{$ink});
+		--family-text-muted-fallback: var(--color-#{$ink-soft});
+		--family-accent-fallback: var(--color-#{$leaf});
+		--family-header-max-width: 46rem;
+		--family-header-filter-fallback: none;
+		--family-title-font-fallback: var(--font-display);
+		--family-title-style: italic;
+		--family-title-weight: 400;
+		--family-title-max-width: 26ch;
+		--family-title-size-fallback: clamp(2.1rem, 7vw, 3.4rem);
+		--family-title-line-height-fallback: 1.12;
+		--family-title-color-fallback: var(--color-#{$ink});
+		--family-title-text-shadow-fallback: none;
+		--family-eyebrow-color-fallback: var(--color-#{$leaf-ink});
+		--family-eyebrow-size: 0.78rem;
+		--family-eyebrow-letter-spacing: 0.22em;
+		--family-eyebrow-margin: clamp(0.8rem, 1.8vw, 1.1rem);
+		--family-divider: linear-gradient(
+			90deg,
+			transparent,
+			rgb(var(--color-#{$leaf}-rgb) / 70%),
+			transparent
+		);
+		--family-divider-width: clamp(4rem, 14vw, 7rem);
+		--family-divider-margin: clamp(1.1rem, 2.4vw, 1.6rem) auto 0;
+		--family-message-font: var(--font-body);
+		--family-message-color-fallback: var(--color-#{$ink-soft});
+		--family-message-size: clamp(1.12rem, 1.9vw, 1.28rem);
+		--family-message-line-height: 1.65;
+		--family-message-max-width: 34ch;
+		--family-message-margin: clamp(1.2rem, 2.6vw, 1.8rem) auto 0;
+		--family-group-title-color-fallback: var(--color-#{$leaf-ink});
+		--family-group-title-size: 0.78rem;
+		--family-group-title-letter-spacing: 0.2em;
+		--family-group-title-margin: 0 0 clamp(1rem, 2.4vw, 1.6rem);
+		--family-name-font-fallback: var(--font-display);
+		--family-name-size-fallback: clamp(1.6rem, 3.6vw, 2.3rem);
+		--family-lead-name-size: clamp(1.9rem, 4.4vw, 2.6rem);
+		--family-name-color: var(--color-#{$ink});
+		--family-name-line-height: 1.12;
+		--family-name-text-shadow-fallback: none;
+		--family-name-letter-spacing: 0;
+
+		// The group headings already say who is who; no role caption under each name.
+		--family-meta-display: none;
+		--family-content-gap: clamp(2.2rem, 5vw, 3.6rem);
+		--family-group-filter-fallback: none;
+		--family-group-padding: 0;
+		--family-group-border-left: 0;
+		--family-panel-surface-bg-fallback: transparent;
+		--family-panel-surface-filter: none;
+		--family-panel-surface-inset: 0;
+		--family-panel-surface-opacity: 1;
+		--family-panel-edge-border: none;
+		--family-panel-edge-shadow: none;
+		--family-panel-surface-after-border: none;
+		--family-panel-surface-after-shadow: none;
+		--family-panel-surface-after-opacity-fallback: 0;
+		--family-panel-surface-after-bg-fallback: none;
+		--family-panel-watermark-color: transparent;
+		--family-panel-watermark-font: var(--font-display);
+		--family-panel-watermark-size: 0;
+		--family-panel-watermark-top: 0;
+		--family-panel-watermark-right: 0;
+		--family-panel-watermark-opacity-fallback: 0;
+
+		// ---------------------------------------------------------------------
+		// Hero: the photograph stays natural; the letter below it is ivory paper.
+		// ---------------------------------------------------------------------
+		--hero-section-background: var(--color-surface-primary);
+		--hero-section-color: var(--color-text-primary);
+		--hero-split-plane-bg-fallback: var(--color-surface-dark);
+		--hero-split-overlay-strong-fallback: rgb(var(--color-#{$night}-rgb) / 92%);
+		--hero-split-overlay-mid-fallback: rgb(var(--color-#{$night}-rgb) / 70%);
+		--hero-split-overlay-soft-fallback: rgb(var(--color-#{$night}-rgb) / 18%);
+		--hero-title-color-start-fallback: var(--color-#{$cream});
+		--hero-title-color-mid-fallback: var(--color-#{$shine});
+		--hero-title-color-end-fallback: var(--color-#{$title});
+		--hero-badge-text-fallback: var(--color-text-on-dark);
+		--hero-label-color: var(--color-#{$leaf-ink});
+		--hero-bleed-bg: transparent;
+		--hero-bleed-muted: var(--color-#{$ink-soft});
+		--hero-bleed-rule: rgb(var(--color-#{$leaf}-rgb) / 60%);
+		--hero-name-font-family: var(--font-calligraphy);
+		--hero-name-font-weight: 400;
+		--hero-name-letter-spacing: 0;
+		--hero-name-line-height: 1.05;
+		--hero-occasion-color: var(--color-#{$leaf-ink});
+
+		// Bleed-portrait letter: the occasion in engraved capitals between two leaf rules, the script
+		// name close under it, the date in Cormorant italic over a short leaf rule, the hour in text
+		// italic and the venue in small capitals; the rules draw out and a short segment runs down the
+		// scroll line after the entrance.
+		--hero-occasion-font: 400 0.9rem / 1.4 var(--font-label);
+		--hero-bleed-occasion-display: inline-flex;
+		--hero-bleed-occasion-rule: 2rem;
+		--hero-bleed-occasion-size-wide: 1rem;
+		--hero-bleed-name-margin: 0.15rem 0 0;
+		--hero-bleed-title-size-desktop: clamp(6.5rem, 9vw, 9rem);
+		--hero-bleed-facts-margin: 0.4rem 0 0;
+		--hero-bleed-facts-padding-top: 0;
+		--hero-bleed-facts-rule-width: 0;
+		--hero-bleed-facts-gap: 1.75rem;
+		--hero-bleed-facts-divider-display: block;
+		--hero-bleed-facts-divider-width: 3.25rem;
+		--hero-bleed-facts-divider-gap: 0.65rem;
+		--hero-bleed-facts-row-gap: 0.45rem;
+		--hero-bleed-when-font-family: var(--font-display);
+		--hero-bleed-when-size: clamp(1.35rem, 5.4vw, 1.7rem);
+		--hero-bleed-when-style: italic;
+		--hero-bleed-when-color: var(--color-#{$ink});
+		--hero-bleed-time-display: block;
+		--hero-bleed-time-margin: 0;
+		--hero-bleed-time-font-family: var(--font-body);
+		--hero-bleed-time-size: clamp(1rem, 1.2vw, 1.12rem);
+		--hero-bleed-time-style: italic;
+		--hero-bleed-time-tracking: 0.01em;
+		--hero-bleed-time-color: var(--color-#{$ink-soft});
+		--hero-bleed-where-font-family: var(--font-label);
+		--hero-bleed-where-size: clamp(0.8rem, 1vw, 0.92rem);
+		--hero-bleed-where-tracking: 0.12em;
+		--hero-bleed-where-color: var(--color-#{$ink-soft});
+		--hero-bleed-rule-entrance: hero-bleed-rule-draw;
+		--hero-bleed-scroll-cue: hero-bleed-scroll-cue;
+		--hero-bleed-scroll-cue-duration: 1.8s;
+		--hero-bleed-scroll-cue-delay: 1.4s;
+		--hero-bleed-scroll-cue-iterations: 3;
+		--hero-bleed-scroll-cue-ink: var(--color-#{$leaf});
+		--hero-bleed-scroll-line: 3.5rem;
+		--hero-bleed-scroll-line-stack: 2rem;
+		--hero-bleed-scroll-line-margin: 0.75rem auto 0;
+
+		// ---------------------------------------------------------------------
+		// Gallery (night ground; photographs keep a thin leaf rule)
+		// ---------------------------------------------------------------------
+		--gallery-section-bg-fallback: var(--storybook-night);
+		--gallery-item-bg: var(--color-#{$midnight});
+		--gallery-title-font-fallback: var(--font-display);
+		--gallery-title-color-fallback: var(--color-#{$cream});
+		--gallery-subtitle-color-fallback: var(--color-#{$title});
+		--gallery-caption-bg: rgb(var(--color-#{$night}-rgb) / 86%);
+		--gallery-caption-color: var(--color-#{$cream});
+		--gallery-caption-font: var(--font-body);
+		--gallery-caption-size: 0.86rem;
+		--gallery-caption-letter-spacing: 0.01em;
+
+		// ---------------------------------------------------------------------
+		// Thank you (night)
+		// ---------------------------------------------------------------------
+		--thank-you-section-background: var(--storybook-night);
+		--thank-you-section-color: var(--color-#{$cream});
+		--thank-you-section-padding: clamp(6.5rem, 16svh, 9rem) clamp(1.15rem, 5vw, 4.5rem)
+			clamp(6rem, 13svh, 8.5rem);
+		--thank-you-frame-size-mobile: 220px;
+		--thank-you-frame-size-desktop: 280px;
+		--thank-you-image-fit: cover;
+		--thank-you-image-position: center;
+
+		// The closing portrait is cut as a door arch, the shape the story opened with.
+		--thank-you-keepsake-image-radius: 50% 50% 0 0 / 33.4% 33.4% 0 0;
+		--thank-you-ambient-display: none;
+		--thank-you-floor-fog-display: none;
+		--thank-you-print-sheen-display: none;
+		--thank-you-print-inner-rule-display: none;
+		--thank-you-photo-filter: none;
+		--thank-you-photo-filter-hover: none;
+		--thank-you-drop-cap-shadow: none;
+		--thank-you-closing-gradient: linear-gradient(
+			90deg,
+			var(--color-#{$shine}),
+			var(--color-#{$shine})
+		);
+
+		// ---------------------------------------------------------------------
+		// Music player: a night button with a leaf ring.
+		// ---------------------------------------------------------------------
+		--music-player-prompt-bg: rgb(var(--color-#{$story}-rgb) / 82%);
+		--music-player-prompt-color: var(--color-#{$ink-soft});
+		--music-player-prompt-border: 1px solid rgb(var(--color-#{$leaf}-rgb) / 34%);
+		--music-player-prompt-accent: var(--color-#{$leaf});
+		--music-player-button-bg:
+			radial-gradient(
+				circle at 32% 26%,
+				rgb(var(--color-#{$shine}-rgb) / 22%) 0%,
+				transparent 52%
+			),
+			rgb(var(--color-#{$night}-rgb) / 86%);
+		--music-player-button-color: var(--color-#{$cream});
+		--music-player-button-border: 1px solid rgb(var(--color-#{$shine}-rgb) / 40%);
+		--music-player-ring-color: rgb(var(--color-#{$shine}-rgb) / 52%);
+
+		// ---------------------------------------------------------------------
+		// Interludes: bleed photographs on the night; framed prints on a night mat.
+		// ---------------------------------------------------------------------
+		--interlude-bg: var(--color-#{$night});
+		--interlude-image-filter: none;
+		--interlude-overlay-opacity: 0.12;
+		--interlude-overlay: radial-gradient(
+			ellipse at center,
+			transparent 52%,
+			rgb(var(--color-#{$night}-rgb) / var(--interlude-overlay-opacity)) 100%
+		);
+		--interlude-framed-bg: var(--storybook-night);
+		--interlude-framed-mat-bg: var(--color-#{$story});
+
+		// ---------------------------------------------------------------------
+		// Texture and light
+		// ---------------------------------------------------------------------
+		--texture-silk: linear-gradient(
+			115deg,
+			rgb(var(--color-#{$story}-rgb) / 72%) 0%,
+			rgb(var(--color-#{$veil}-rgb) / 42%) 50%,
+			rgb(var(--color-#{$shine}-rgb) / 20%) 100%
+		);
+		--satin-sheen: linear-gradient(
+			120deg,
+			transparent 0%,
+			rgb(var(--color-#{$shine}-rgb) / 26%) 48%,
+			transparent 100%
+		);
+		--container-max-width-lg: 1280px;
+
+		// ---------------------------------------------------------------------
+		// Itinerary (night)
+		// ---------------------------------------------------------------------
+		@if map.get($p, own-lamp) {
+			// Emerald and blush light the stacked cards' lamp in their leaf and shine tones, never amber;
+			// lilac keeps the default lamp.
+			--stacked-cards-lantern-line: var(--color-#{$leaf});
+			--stacked-cards-lantern-fill: var(--color-#{$shine});
+		}
+
+		--itinerary-paper-white: var(--color-#{$story});
+		--itinerary-cream: var(--color-#{$mist});
+		--itinerary-ink-dark: var(--color-#{$ink});
+		--itinerary-ink-dark-rgb: var(--color-#{$ink}-rgb);
+		--itinerary-slate: var(--color-#{$ink-soft});
+		--itinerary-slate-rgb: var(--color-#{$ink-soft}-rgb);
+		--itinerary-paper-section-bg: var(--storybook-night);
+		--itinerary-paper-title-color: var(--color-#{$cream});
+		--itinerary-paper-subtitle-color: var(--color-#{$title});
+		--itinerary-paper-surface-bg: var(--storybook-paper-grain), var(--color-#{$story});
+		--itinerary-paper-rule: rgb(var(--color-#{$leaf}-rgb) / 40%);
+		--itinerary-paper-row-rule: rgb(var(--color-#{$leaf}-rgb) / 22%);
+		--itinerary-paper-desc-color: var(--color-#{$ink-soft});
+
+		// ---------------------------------------------------------------------
+		// Location (night): the program sheet reads in the cream tone with leaf rules.
+		// ---------------------------------------------------------------------
+		--location-bg-fallback: var(--storybook-night);
+		--location-text-color: var(--color-#{$cream});
+		--location-enclosure-swatch: var(--color-#{$glow});
+		--location-enclosure-ink: var(--color-#{$ink});
+		--location-enclosure-muted: var(--color-#{$ink-soft});
+		--location-enclosure-rule: rgb(var(--color-#{$leaf}-rgb) / 50%);
+		--location-padding-block-fallback: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 8vh, 6rem);
+		--location-padding-inline: clamp(1rem, 4vw, 1.5rem);
+		--location-card-bg-fallback: rgb(var(--color-#{$story}-rgb) / 5%);
+		--location-card-border-fallback: 1px solid rgb(var(--color-#{$shine}-rgb) / 30%);
+		--location-card-radius: 2px;
+		--location-card-shadow-fallback: none;
+		--location-image-aspect-ratio: 4 / 3.35;
+		--location-title-color: var(--color-#{$title});
+		--location-title-font-family-fallback: var(--font-label);
+		--location-place-color-fallback: var(--color-#{$cream});
+		--location-place-font-family-fallback: var(--font-display);
+		--location-date-color: var(--color-#{$shine});
+		--location-hour-color-fallback: var(--color-#{$night-text});
+		--location-address-color-fallback: var(--color-#{$night-text});
+		--location-address-border-top: 1px solid rgb(var(--color-#{$shine}-rgb) / 24%);
+		--location-flourish-color-fallback: var(--color-#{$shine});
+		--location-copy-button-color: var(--color-#{$shine});
+		--location-copy-button-border: 1px solid rgb(var(--color-#{$shine}-rgb) / 42%);
+		--location-nav-bg: transparent;
+		--location-nav-color: var(--color-#{$cream});
+		--location-nav-border: 1px solid rgb(var(--color-#{$shine}-rgb) / 46%);
+		--location-nav-hover-bg: var(--color-#{$shine});
+		--location-nav-hover-color: var(--color-#{$night});
+		--location-nav-hover-border-color: var(--color-#{$shine});
+		--location-indications-grid-template: repeat(2, minmax(0, 1fr));
+		--location-indications-heading-color-fallback: var(--color-#{$title});
+		--location-indication-item-bg: rgb(var(--color-#{$story}-rgb) / 5%);
+		--location-indication-item-border: 1px solid rgb(var(--color-#{$shine}-rgb) / 26%);
+		--location-indication-item-radius: 2px;
+		--location-indication-item-reserved-border-color: rgb(var(--color-#{$glow}-rgb) / 70%);
+		--location-indication-icon-color-fallback: var(--color-#{$shine});
+		--location-indication-text-color-fallback: var(--color-#{$cream});
+		--location-indication-strong-color: var(--color-#{$shine});
+
+		// ---------------------------------------------------------------------
+		// Personalized access and reply card: a cream card printed for the night.
+		// ---------------------------------------------------------------------
+		--pa-section-background: var(--storybook-night);
+		--rsvp-section-background: var(--storybook-night);
+		--rsvp-section-color: var(--color-#{$cream});
+		--rsvp-section-border: 0;
+		--pa-card-bg-color-fallback: var(--color-#{$story});
+		--pa-card-bg-image-fallback: var(--storybook-paper-grain);
+		--pa-card-border-fallback: 1px solid rgb(var(--color-#{$leaf}-rgb) / 40%);
+		--pa-card-border-radius: 2px;
+		--pa-card-shadow-fallback: 0 24px 60px -30px rgb(0 0 0 / 55%);
+		--pa-card-inset: 0.7rem;
+		--pa-card-inner-border-fallback: 1px solid rgb(var(--color-#{$leaf}-rgb) / 30%);
+		--pa-card-inner-radius: 0;
+		--pa-card-glow-fallback: none;
+		--pa-corner-opacity-fallback: 0%;
+		--pa-eyebrow-color-fallback: var(--color-#{$leaf-ink});
+		--pa-title-font: var(--font-display);
+		--pa-title-color-fallback: var(--color-#{$ink});
+		--pa-subtitle-font: var(--font-body);
+		--pa-subtitle-color-fallback: var(--color-#{$ink-soft});
+		--pa-guest-font: var(--font-display);
+		--pa-guest-color-fallback: var(--color-#{$ink});
+		--pa-divider-gradient-fallback: linear-gradient(
+			90deg,
+			transparent 0%,
+			rgb(var(--color-#{$leaf}-rgb) / 62%) 50%,
+			transparent 100%
+		);
+		--pa-divider-diamond-bg-fallback: var(--color-#{$story});
+		--pa-divider-diamond-border-color-fallback: rgb(var(--color-#{$leaf}-rgb) / 60%);
+		--pa-count-color-fallback: var(--color-#{$leaf-ink});
+		--pa-footer-text-color-fallback: var(--color-#{$ink-soft});
+		--pa-label-color-fallback: var(--color-#{$ink-soft});
+
+		// Formal chapter tokens (formal-pass / formal-register)
+		--formal-chapter-band: var(--color-#{$night});
+		--formal-chapter-band-rgb: var(--color-#{$night}-rgb);
+		--formal-chapter-cream: var(--color-#{$story});
+		--formal-chapter-cream-rgb: var(--color-#{$story}-rgb);
+		--formal-chapter-sand-rgb: var(--color-#{$mist}-rgb);
+		--formal-chapter-metal: var(--color-#{$leaf});
+		--formal-chapter-metal-rgb: var(--color-#{$leaf}-rgb);
+		--formal-chapter-ink: var(--color-#{$ink});
+		--formal-chapter-ink-rgb: var(--color-#{$ink}-rgb);
+		--formal-chapter-title: var(--color-#{$ink});
+		--formal-chapter-muted: var(--color-#{$ink-soft});
+		--formal-chapter-meta: var(--color-#{$leaf-ink});
+	}
+}
+
+// Theme-wide token blocks that need section DOM knowledge: the quote's own
+// component defaults, the header over the night, the night band itself (a remap of the semantic
+// color bridge per section kind, from the countdown on) and the reply card printed inside it.
+// Custom properties only; geometry stays with the section bases and registered variants.
+@mixin theme-shell($p) {
+	$preset: map.get($p, preset);
+	$deep: map.get($p, deep);
+	$ink: map.get($p, ink);
+	$ink-soft: map.get($p, ink-soft);
+	$dusk: map.get($p, dusk);
+	$night: map.get($p, night);
+	$midnight: map.get($p, midnight);
+	$leaf: map.get($p, leaf);
+	$leaf-ink: map.get($p, leaf-ink);
+	$shine: map.get($p, shine);
+	$cream: map.get($p, cream);
+	$night-text: map.get($p, night-text);
+
+	.theme-preset--#{$preset} {
+		// The quote section declares its own component defaults, so its tokens are set on it. An
+		// invitation may lay drawn art over the paper (`--storybook-quote-art`, background layers) and
+		// open room for it (`--storybook-quote-padding-block`); both default to the plain page.
+		.quote-section {
+			--quote-bg-fallback: var(--storybook-quote-art, none), var(--storybook-paper);
+			--quote-text-color-fallback: var(--color-#{$ink});
+			--quote-author-color-fallback: var(--color-#{$leaf-ink});
+			--quote-accent-color-fallback: var(--color-#{$leaf});
+
+			// Kept on one line: a wrapped custom property keeps the line breaks in its value.
+			// prettier-ignore
+			--quote-padding-block: var(--storybook-quote-padding-block, clamp(4.5rem, 12vh, 7.5rem));
+
+			// 30rem keeps the closing words of a two-sentence quote together on desktop.
+			--quote-content-max-width: 30rem;
+			--quote-content-font-fallback: var(--font-display);
+			--quote-content-size-fallback: clamp(1.55rem, 4.4vw, 2.35rem);
+			--quote-content-line-height-fallback: 1.35;
+			--quote-content-letter-spacing-fallback: 0;
+			--quote-divider-display-fallback: none;
+			--quote-ornament-color-fallback: var(--color-#{$leaf});
+			--quote-ornament-opacity: 0.6;
+			--quote-texture-bg: none;
+			--quote-texture-opacity: 0;
+			--quote-content-style: italic;
+		}
+
+		// Full names (two given names, two surnames) stay on one line wherever the column allows it.
+		.family {
+			--family-name-max-width: 30ch;
+		}
+
+		// The gallery section declares its own title defaults (tracked capitals), so the chapter
+		// title is set here, in the display italic of the other chapters.
+		.gallery-section {
+			--gallery-title-transform: none;
+			--gallery-title-letter-spacing: 0;
+			--gallery-title-style: italic;
+			--gallery-title-size: clamp(2.1rem, 5vw, 3.2rem);
+		}
+
+		// Header over the night: cream links, shine hover.
+		.header-base {
+			--header-bg-scrolled-fallback: rgb(var(--color-#{$night}-rgb) / 92%);
+			--header-border-color: rgb(var(--color-#{$shine}-rgb) / 18%);
+			--header-nav-title-color-fallback: var(--color-#{$cream});
+			--header-nav-color-fallback: var(--color-#{$cream});
+			--header-nav-color-transparent-fallback: var(--color-#{$cream});
+			--header-nav-hover-color-fallback: var(--color-#{$shine});
+			--header-nav-shadow-transparent: 0 1px 6px rgb(var(--color-#{$night}-rgb) / 34%);
+			--header-nav-cta-bg-fallback: rgb(var(--color-#{$cream}-rgb) / 10%);
+			--header-nav-cta-color-fallback: var(--color-#{$cream});
+			--header-nav-cta-border-fallback: rgb(var(--color-#{$shine}-rgb) / 50%);
+			--header-nav-cta-hover-bg-fallback: rgb(var(--color-#{$shine}-rgb) / 18%);
+			--header-nav-cta-hover-color-fallback: var(--color-#{$cream});
+			--header-nav-cta-hover-border-fallback: rgb(var(--color-#{$shine}-rgb) / 70%);
+			--mobile-drawer-bg: rgb(var(--color-#{$night}-rgb) / 97%);
+			--mobile-drawer-border: rgb(var(--color-#{$shine}-rgb) / 18%);
+			--mobile-drawer-link-color-fallback: var(--color-#{$cream});
+			--mobile-drawer-link-hover-fallback: var(--color-#{$shine});
+			--mobile-drawer-cta-bg-fallback: var(--color-#{$shine});
+			--mobile-drawer-cta-color-fallback: var(--color-#{$night});
+			--hamburger-color-fallback: var(--color-#{$cream});
+			--hamburger-color-menu-open-fallback: var(--color-#{$cream});
+		}
+
+		// Night band: from the countdown on, every section kind (and every framed print) reads
+		// against the night. Arch joins paint the night color, so a day section above closes on the
+		// silhouette of a door.
+		.invitation-section-wrapper:is(
+			[data-section-kind='countdown'],
+			[data-section-kind='location'],
+			[data-section-kind='dress-code'],
+			[data-section-kind='itinerary'],
+			[data-section-kind='gallery'],
+			[data-section-kind='gifts'],
+			[data-section-kind='personalized-access'],
+			[data-section-kind='rsvp'],
+			[data-section-kind='thankYou']
+		),
+		.invitation-interlude[data-presentation='framed'],
+		.invitation-footer {
+			--section-band-paper: var(--storybook-night);
+			--footer-logo-claro: none;
+			--footer-logo-oscuro: block;
+			--intersection-surface: var(--color-#{$night});
+			--intersection-surface-fill: var(--storybook-night);
+			--intersection-blend-fallback: radial-gradient(
+				ellipse 140% 100% at 50% 0%,
+				rgb(var(--color-#{$shine}-rgb) / 14%) 0%,
+				transparent 72%
+			);
+			--color-surface-primary: var(--color-#{$night});
+			--color-surface-primary-rgb: var(--color-#{$night}-rgb);
+			--color-surface-secondary: var(--color-#{$midnight});
+			--color-surface-secondary-rgb: var(--color-#{$midnight}-rgb);
+			--color-surface-soft: var(--color-#{$dusk});
+			--color-action-accent: var(--color-#{$shine});
+			--color-action-accent-rgb: var(--color-#{$shine}-rgb);
+			--color-text-primary: var(--color-#{$cream});
+			--color-text-primary-rgb: var(--color-#{$cream}-rgb);
+			--color-text-secondary: var(--color-#{$night-text});
+			--color-text-secondary-rgb: var(--color-#{$night-text}-rgb);
+			--color-text-emphasis: var(--color-#{$shine});
+			--color-text-muted: var(--color-#{$night-text});
+			--color-border-subtle: rgb(var(--color-#{$shine}-rgb) / 18%);
+			--color-border-premium: rgb(var(--color-#{$shine}-rgb) / 54%);
+			--color-ornament-gold: var(--color-#{$shine});
+
+			// The elevated surface stays cream, so the calendar menu needs its own night pair.
+			--location-calendar-menu-bg: var(--color-#{$midnight});
+			--location-calendar-menu-ink: var(--color-#{$cream});
+		}
+
+		// Radio rings read as controls on the cream card (the deep tone, above 3:1), and the chosen answer
+		// is inked in the shine tone. `.rsvp` declares these defaults itself, so they are set on it.
+		.rsvp {
+			--rsvp-radio-indicator-border: var(--color-#{$deep});
+			--rsvp-radio-selected-border: var(--color-#{$leaf-ink});
+			--rsvp-radio-indicator-dot: var(--color-#{$leaf-ink});
+			--rsvp-radio-selected-bg: rgb(var(--color-#{$shine}-rgb) / 14%);
+			--rsvp-radio-label-color-selected: var(--color-#{$ink});
+		}
+
+		// An arch between two night sections has no color edge, so it is drawn as a leaf door line,
+		// mirrored (crown right of center) so the closing answers the opening arch instead of copying it.
+		.invitation-section-wrapper[data-intersection='arch'][data-intersection-source='rsvp'] {
+			--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M100 24V16.2C87.5 16.2 77.2 9.4 62 8.2C51.5 7.4 43 7.8 33.5 8.8C21 10.2 9.5 12.8 0 15.4V24Z'/%3E%3C/svg%3E");
+			--intersection-arch-ink: rgb(var(--color-#{$shine}-rgb) / 62%);
+			--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M100 16.2C87.5 16.2 77.2 9.4 62 8.2C51.5 7.4 43 7.8 33.5 8.8C21 10.2 9.5 12.8 0 15.4'/%3E%3C/svg%3E");
+		}
+
+		// The reply card is printed paper inside the night: its sections return to the day inks.
+		.personalized-access,
+		.rsvp-section {
+			--color-action-accent: var(--color-#{$leaf-ink});
+			--color-action-accent-rgb: var(--color-#{$leaf-ink}-rgb);
+			--color-text-primary: var(--color-#{$ink});
+			--color-text-primary-rgb: var(--color-#{$ink}-rgb);
+			--color-text-secondary: var(--color-#{$ink-soft});
+			--color-text-secondary-rgb: var(--color-#{$ink-soft}-rgb);
+			--color-text-muted: var(--color-#{$ink-soft});
+			--color-border-subtle: rgb(var(--color-#{$leaf}-rgb) / 24%);
+			--color-border-premium: rgb(var(--color-#{$leaf}-rgb) / 58%);
+			--reply-card-ink: var(--color-#{$ink});
+			--reply-card-muted: var(--color-#{$ink-soft});
+			--reply-card-rule: rgb(var(--color-#{$leaf}-rgb) / 55%);
+			--reply-card-accent: var(--color-#{$leaf-ink});
+
+			// The two answers are ruled rows on the paper, not form boxes.
+			--reply-card-option-bg: transparent;
+
+			// The pass subtitle is a quiet line under the label, not a second heading.
+			--pa-subtitle-weight: 400;
+		}
+
+		// The signature gradient runs from the shine tone into cream, never into the night behind it.
+		// The closing copy shares the axis of the bow and plait under the signature, and the message
+		// opens without a drop cap, so no initial detaches from its word.
+		.thank-you-section {
+			--color-action-primary: var(--color-#{$cream});
+			--color-action-primary-rgb: var(--color-#{$cream}-rgb);
+			--thank-you-keepsake-copy-align: center;
+			--thank-you-keepsake-text-align: center;
+			--thank-you-drop-cap-float: none;
+			--thank-you-drop-cap-margin: 0;
+			--thank-you-drop-cap-size: 1em;
+			--thank-you-drop-cap-size-desktop: 1em;
+			--thank-you-drop-cap-weight: inherit;
+			--thank-you-drop-cap-line-height: inherit;
+		}
+	}
+}

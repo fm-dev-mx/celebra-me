@@ -13,7 +13,7 @@ export const INVITATION_DATA_ALLOWED_MIME_TYPES = [
 ] as const;
 
 export const INVITATION_DATA_MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-export const INVITATION_DATA_MAX_PHOTOS = 10;
+export const INVITATION_DATA_MAX_PHOTOS = 15;
 
 export interface InvitationDataPhoto {
 	id: string;
@@ -226,14 +226,14 @@ export const INVITATION_DATA_STEPS: readonly InvitationDataStep[] = [
 	{
 		id: 'fotos',
 		title: 'Fotos para su invitación',
-		intro: 'Suba las fotos que desea incluir en su diseño (máximo 10 fotos, hasta 10 MB cada una en formato JPG, PNG o WebP).',
+		intro: `Suba las fotos que desea incluir en su diseño (máximo ${INVITATION_DATA_MAX_PHOTOS} fotos, hasta 10 MB cada una en formato JPG, PNG o WebP). Si no tiene, puede continuar sin fotos.`,
 		fields: [
 			{
 				name: 'photos',
 				label: 'Fotos de la invitación',
 				kind: 'photos',
-				maxLength: 10,
-				help: 'Suba hasta 10 fotos en formato JPG, PNG o WebP (máximo 10 MB cada una).',
+				maxLength: INVITATION_DATA_MAX_PHOTOS,
+				help: `Suba hasta ${INVITATION_DATA_MAX_PHOTOS} fotos en formato JPG, PNG o WebP (máximo 10 MB cada una).`,
 			},
 		],
 	},

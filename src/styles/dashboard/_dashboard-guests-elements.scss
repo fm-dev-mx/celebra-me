@@ -1,40 +1,5 @@
 @use './common' as *;
-@use '../global/mixins' as mixins;
 @use '../tokens/type-scale';
-
-.guest-nota-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.3rem;
-	padding: 0.2rem 0.55rem;
-	border: 1px solid rgb(var(--color-action-accent-rgb) / 22%);
-	border-radius: 6px;
-	background: rgb(var(--color-action-accent-rgb) / 8%);
-	align-self: flex-start;
-	min-height: 32px;
-	margin-top: 0.25rem;
-	color: var(--color-text-emphasis);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	cursor: pointer;
-	transition:
-		background-color 0.2s ease,
-		border-color 0.2s ease;
-
-	&:hover {
-		background: rgb(var(--color-action-accent-rgb) / 14%);
-		border-color: rgb(var(--color-action-accent-rgb) / 32%);
-	}
-
-	svg {
-		flex-shrink: 0;
-	}
-
-	// Touch layouts keep the 44px target.
-	@include mixins.respond-below(lg) {
-		@include mixins.touch-target;
-	}
-}
 
 .guest-info {
 	display: flex;
@@ -93,13 +58,6 @@
 	letter-spacing: 0.01em;
 }
 
-.guest-tag--subtle {
-	background: transparent;
-	border-color: var(--color-border-subtle);
-	color: var(--color-text-muted);
-	font-weight: 500;
-}
-
 .guest-tag--overflow {
 	background: transparent;
 	border-color: var(--color-border-subtle);
@@ -145,16 +103,4 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.2rem;
-}
-
-.invitation-number {
-	font-family: var(--font-ui);
-	font-weight: 600;
-	color: var(--color-text-secondary);
-	background: rgb(var(--color-text-secondary-rgb) / 8%);
-	padding: 2px 5px;
-	border-radius: 4px;
-	font-size: 0.68rem;
-	margin-right: 0.4rem;
-	border: 1px solid rgb(var(--color-text-secondary-rgb) / 14%);
 }

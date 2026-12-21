@@ -1,0 +1,165 @@
+---
+/**
+ * Product page of the marketing site (`/album-qr`, `/pase-qr`): what it is, three steps with real
+ * screens, who does what, honest limits and one call to action. Works without JavaScript.
+ */
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import Logo from '@/components/ui/Logo.astro';
+import Layout from '@/layouts/Layout.astro';
+import type { ProductPageData } from '@/data/product-pages.data';
+import PhoneScreen from './PhoneScreen.astro';
+import WaxSeal from './WaxSeal.astro';
+import '@/styles/product.scss';
+
+interface Props {
+	page: ProductPageData;
+}
+
+const { page } = Astro.props;
+const { hero, steps, roles, limits, closing, whatsapp } = page;
+---
+
+<Layout
+	title={page.seo.title}
+	description={page.seo.description}
+	canonicalPath={page.path}
+	className="product-site"
+	hideHeader
+>
+	<header class="product-bar">
+		<div class="product-wrap product-bar__row">
+			<a class="product-bar__logo" href="/" aria-label="Celebra-me, ir al inicio">
+				<Logo version="compacto" tone="claro" width={128} />
+			</a>
+			<a
+				class="product-link"
+				href="/demos"
+				data-track-event="cta_clicked"
+				data-track-section="header"
+				data-track-cta={`${whatsapp.trackPrefix}_header_demos`}
+				data-track-intent="demo"
+			>
+				Ver demos
+			</a>
+		</div>
+	</header>
+
+	<section class="product-hero">
+		<div class="product-wrap product-hero__grid">
+			<div class="product-hero__copy">
+				<p class="product-hero__eyebrow">{hero.eyebrow}</p>
+				<h1>{hero.title}</h1>
+				<p class="product-hero__lead">{hero.lead}</p>
+				<p class="product-hero__note">{hero.note}</p>
+				<div class="product-actions">
+					<WhatsAppButton
+						className="product-button"
+						message={whatsapp.message}
+						trackCampaign={whatsapp.campaign}
+						trackSection="hero"
+						trackCta={`${whatsapp.trackPrefix}_hero_whatsapp`}
+						withoutPromo
+					/>
+					{hero.demo && (
+						<a
+							class="product-link"
+							href={hero.demo.href}
+							data-track-event="cta_clicked"
+							data-track-section="hero"
+							data-track-cta={`${whatsapp.trackPrefix}_hero_demo`}
+							data-track-intent="demo"
+						>
+							{hero.demo.label}
+						</a>
+					)}
+				</div>
+			</div>
+			<PhoneScreen screen={hero.screen} loading="eager" />
+		</div>
+	</section>
+
+	<section class="product-steps" aria-labelledby="pasos">
+		<div class="product-wrap">
+			<h2 id="pasos">{steps.title}</h2>
+			<ol class="product-steps__list" role="list">
+				{
+					steps.items.map((step, index) => (
+						<li>
+							<div class="product-step__copy">
+								<WaxSeal number={index + 1} />
+								<h3>{step.title}</h3>
+								<p>{step.text}</p>
+							</div>
+							<PhoneScreen screen={step.screen} />
+						</li>
+					))
+				}
+			</ol>
+			<p class="product-steps__note">{steps.note}</p>
+		</div>
+	</section>
+
+	<section class="product-section" aria-labelledby="personas">
+		<div class="product-wrap">
+			<h2 id="personas">{roles.title}</h2>
+			<div class="product-roles">
+				{
+					roles.items.map((role) => (
+						<div>
+							<h3>{role.who}</h3>
+							<ul role="list">
+								{role.tasks.map((task) => (
+									<li>{task}</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="product-section product-section--tinted" aria-labelledby="limites">
+		<div class="product-wrap product-limits">
+			<h2 id="limites">{limits.title}</h2>
+			<dl>
+				{
+					limits.items.map((limit) => (
+						<div>
+							<dt>{limit.title}</dt>
+							<dd>{limit.text}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</div>
+	</section>
+
+	<section class="product-section product-closing" aria-labelledby="cierre">
+		<div class="product-wrap">
+			<h2 id="cierre">{closing.title}</h2>
+			<p>{closing.text}</p>
+			<WhatsAppButton
+				className="product-button"
+				message={whatsapp.message}
+				trackCampaign={whatsapp.campaign}
+				trackSection="final"
+				trackCta={`${whatsapp.trackPrefix}_final_whatsapp`}
+				withoutPromo
+			/>
+			<p class="product-closing__also">
+				También viene incluido: <a href={closing.also.href}>{closing.also.label}</a>
+			</p>
+		</div>
+	</section>
+
+	<footer class="product-footer">
+		<div class="product-wrap product-footer__row">
+			<a class="product-link" href="/privacidad">Aviso de privacidad</a>
+			<a class="product-link" href="/terminos">Términos</a>
+			<button class="product-link" type="button" data-open-consent-preferences>
+				Configurar cookies
+			</button>
+		</div>
+	</footer>
+</Layout>

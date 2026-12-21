@@ -30,44 +30,6 @@
 	box-sizing: border-box;
 }
 
-/* Premium Utility Classes */
-.gold-foil {
-	background: linear-gradient(
-		135deg,
-		rgb(var(--color-action-accent-rgb, 220 180 60) / 10%) 0%,
-		rgb(var(--color-action-accent-rgb, 220 180 60) / 30%) 25%,
-		rgb(255 223 0 / 40%) 50%,
-		rgb(var(--color-action-accent-rgb, 220 180 60) / 30%) 75%,
-		rgb(var(--color-action-accent-rgb, 220 180 60) / 10%) 100%
-	);
-	background-size: 200% 200%;
-	animation: effect-shimmer 3s ease-in-out infinite;
-}
-
-.engraved-text {
-	color: transparent;
-	background-clip: text;
-	background-image: linear-gradient(
-		to bottom,
-		rgb(255 255 255 / 80%) 0%,
-		rgb(255 255 255 / 40%) 50%,
-		rgb(0 0 0 / 20%) 51%,
-		rgb(0 0 0 / 60%) 100%
-	);
-	text-shadow: 0 1px 1px rgb(0 0 0 / 30%);
-}
-
-.lift-on-hover {
-	transition:
-		transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-		box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-	&:hover {
-		transform: translateY(-4px);
-		box-shadow: 0 12px 24px rgb(0 0 0 / 20%);
-	}
-}
-
 /* Accessibility Utilities */
 .sr-only {
 	@include a11y.visually-hidden;
@@ -130,36 +92,12 @@ body {
 	overflow-x: clip;
 }
 
-/* Utility classes to replace repetitive CSS */
-.container-custom {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 0 1rem;
-}
-
 .section-padding {
 	padding: 4rem 0;
 
 	@media (width >= 768px) {
 		padding: 6rem 0;
 	}
-}
-
-/* General Animations - Using Motion Tokens */
-@keyframes fadeIn {
-	from {
-		opacity: 0%;
-		transform: translateY(20px);
-	}
-
-	to {
-		opacity: 100%;
-		transform: translateY(0);
-	}
-}
-
-.animate-fade-in {
-	animation: fadeIn var(--duration-standard) var(--ease-premium) forwards;
 }
 
 /* Landing page sections wrapper */
@@ -174,13 +112,4 @@ body {
 	color: var(--color-state-danger);
 	text-align: center;
 	padding: 5rem 0;
-}
-
-/* Placeholder sections */
-.wedding-placeholder {
-	// stylelint-disable-next-line scss/at-extend-no-missing-placeholder
-	@extend .container-custom;
-
-	padding: 5rem 0;
-	text-align: center;
 }

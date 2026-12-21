@@ -1,11 +1,36 @@
 ---
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import Layout from '@/layouts/Layout.astro';
+
+interface Props {
+	/** A catalog demo failed to load: offers the other demos and WhatsApp. A client's invitation does not. */
+	demo?: boolean;
+}
+
+const { demo = false } = Astro.props;
 ---
 
 <Layout title="Invitación no disponible" hideHeader={true} themeMode="dark">
 	<main class="invitation-error">
 		<h1>Invitación no disponible</h1>
-		<p>Lo sentimos, esta invitación no está disponible en este momento. Intenta de nuevo más tarde.</p>
+		{
+			demo ? (
+				<>
+					<p>Esta demo no está disponible en este momento. Mira otras demos o escríbenos por WhatsApp.</p>
+					<div class="invitation-error__actions">
+						<a class="invitation-error__demos" href="/demos" data-demo-error-demos>Ver otras demos</a>
+						<WhatsAppButton
+							label="Quiero mi invitación"
+							trackSection="demo_error"
+							trackCta="demo_error_whatsapp"
+							campaignSection="FINAL"
+						/>
+					</div>
+				</>
+			) : (
+				<p>Lo sentimos, esta invitación no está disponible en este momento. Intenta de nuevo más tarde.</p>
+			)
+		}
 	</main>
 	<style>
 		.invitation-error {
@@ -27,6 +52,22 @@ import Layout from '@/layouts/Layout.astro';
 			line-height: 1.6;
 			color: var(--color-text-muted);
 			max-width: 480px;
+		}
+		.invitation-error__actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1rem;
+			justify-content: center;
+			margin-top: 1.5rem;
+		}
+		.invitation-error__demos {
+			display: inline-flex;
+			align-items: center;
+			min-height: 48px;
+			padding: 0 1rem;
+			color: inherit;
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
 		}
 	</style>
 </Layout>

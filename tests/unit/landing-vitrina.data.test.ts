@@ -53,7 +53,7 @@ describe('landing showroom data', () => {
 		const brisa = boda.demos[0]!;
 		expect(buildVitrinaRef(boda, brisa, 'VITRINA')).toBe('BODA-BRISA-VITRINA');
 		expect(buildVitrinaMessage(boda, brisa, 'BARRA')).toBe(
-			'Hola, vi la demo Brisa de boda en su página y quiero una invitación así. Ref. BODA-BRISA-BARRA',
+			'Hola, vi la demo Brisa de boda en la página y quiero una invitación así. Ref. BODA-BRISA-BARRA',
 		);
 	});
 });

@@ -33,6 +33,7 @@ export default defineConfig({
 		'**/ga4-browser-regression.spec.ts',
 		'**/demo-opening-tracking.spec.ts',
 		'**/tracking-chain.spec.ts',
+		'**/whatsapp-direct.spec.ts',
 	],
 	workers: 1,
 	reporter: 'list',

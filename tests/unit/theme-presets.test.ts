@@ -1,10 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { compile } from 'sass-embedded';
 import { THEME_PRESETS } from '@/lib/theme/theme-contract';
 
 const projectRoot = process.cwd();
 const presetsDir = 'src/styles/themes/presets';
 const presetsPath = path.join(projectRoot, presetsDir);
+
+// A style file built from a shared recipe in src/styles/tools keeps its declarations in the
+// recipe's mixins, so its contracts are read from the CSS it compiles to.
+function readStyleSource(relativePath: string): string {
+	const absolutePath = path.join(projectRoot, relativePath);
+	const source = fs.readFileSync(absolutePath, 'utf8');
+	return /@use '(?:\.\.\/)+tools\//.test(source) ? compile(absolutePath).css : source;
+}
 
 const interludeContractVariables = [
 	'--interlude-bg',
@@ -193,13 +202,27 @@ describe('Angelic presence section coverage', () => {
 		'src/styles/themes/sections/footer/_angelic-presence.scss',
 	];
 
-	it('styles every visible demo section with angelic-presence selectors', () => {
+	it('styles every visible demo section through the shared sacramental mixins', () => {
+		const read = (relativePath: string) =>
+			fs.readFileSync(path.join(projectRoot, relativePath), 'utf8');
+		const mixins =
+			read('src/styles/tools/_sacramental-sections.scss') +
+			read('src/styles/tools/_sacramental-scenes.scss');
+		expect(mixins).toContain('preset: angelic-presence,');
+		expect(mixins).toContain('preset: eucharistic-grace,');
 		for (const relativePath of sectionThemeFiles) {
-			const filePath = path.join(projectRoot, relativePath);
-			const content = fs.readFileSync(filePath, 'utf8');
-			expect(content).toContain('.theme-preset--angelic-presence');
-			expect(content).not.toContain("[data-variant='angelic-presence']");
+			const section = relativePath.split('/').at(-2);
+			const content = read(relativePath);
+			expect(content).toContain(
+				`@include sacramental.${section}(sacramental.$angelic-presence);`,
+			);
+			expect(read(relativePath.replace('angelic-presence', 'eucharistic-grace'))).toContain(
+				`@include sacramental.${section}(sacramental.$eucharistic-grace);`,
+			);
+			expect(mixins).toContain(`@mixin ${section}($p) {`);
 		}
+		expect(mixins).toContain('.theme-preset--#{$preset}');
+		expect(mixins).not.toContain("[data-variant='angelic-presence']");
 	});
 
 	it('styles location through the base location contract', () => {
@@ -432,7 +455,7 @@ describe('Family section contract', () => {
 				).toBe(true);
 				continue;
 			}
-			const presetContent = fs.readFileSync(path.join(presetsDir, `_${preset}.scss`), 'utf8');
+			const presetContent = readStyleSource(path.join(presetsDir, `_${preset}.scss`));
 			expectFamilyContract(presetContent);
 		}
 	});
@@ -453,12 +476,31 @@ describe('Luxury hacienda interlude contract', () => {
 	});
 });
 
+describe('Storybook shared recipe', () => {
+	const storybookPresets = ['storybook-emerald', 'storybook-lilac', 'storybook-blush'];
+	const read = (relativePath: string) =>
+		fs.readFileSync(path.join(projectRoot, relativePath), 'utf8');
+
+	it('builds every storybook preset and theme shell from the shared storybook mixins', () => {
+		const recipe = read('src/styles/tools/_storybook.scss');
+		expect(recipe).toContain('@mixin preset($p) {');
+		expect(recipe).toContain('@mixin theme-shell($p) {');
+		expect(recipe).toContain('.theme-preset--#{$preset}');
+		for (const preset of storybookPresets) {
+			expect(recipe).toContain(`preset: ${preset},`);
+			expect(read(`${presetsDir}/_${preset}.scss`)).toContain(
+				`@include storybook.preset(storybook.$${preset}) {`,
+			);
+			expect(read(`src/styles/themes/sections/theme-shell/_${preset}.scss`)).toContain(
+				`@include storybook.theme-shell(storybook.$${preset});`,
+			);
+		}
+	});
+});
+
 describe('Storybook lilac theme isolation', () => {
 	const otherPresets = THEME_PRESETS.filter((preset) => preset !== 'storybook-lilac');
-	const storybookContent = fs.readFileSync(
-		path.join(presetsDir, '_storybook-lilac.scss'),
-		'utf8',
-	);
+	const storybookContent = readStyleSource(path.join(presetsDir, '_storybook-lilac.scss'));
 
 	it('defines the expected theme root scope only', () => {
 		expect(getTopLevelSelectors(storybookContent)).toEqual(['.theme-preset--storybook-lilac']);
@@ -485,11 +527,10 @@ describe('Storybook lilac theme isolation', () => {
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
-		const shell = fs.readFileSync(
-			path.join(projectRoot, 'src/styles/themes/sections/theme-shell/_storybook-lilac.scss'),
-			'utf8',
+		const shell = readStyleSource(
+			'src/styles/themes/sections/theme-shell/_storybook-lilac.scss',
 		);
-		expect(shell).toContain("[data-section-kind='countdown']");
+		expect(shell).toMatch(/\[data-section-kind='?countdown'?\]/);
 		expect(shell).toContain('--section-band-paper');
 		const declarations = shell
 			.replace(/\/\/.*$/gm, '')
@@ -563,7 +604,7 @@ describe('Sage champagne theme isolation', () => {
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
 		const shell = read('src/styles/themes/sections/theme-shell/_sage-champagne.scss');
-		expect(shell).toContain("[data-section-kind='countdown']");
+		expect(shell).toMatch(/\[data-section-kind='?countdown'?\]/);
 		const declarations = shell
 			.replace(/\/\/.*$/gm, '')
 			.split(/[;{}]/)
@@ -605,10 +646,7 @@ describe('Sage champagne theme isolation', () => {
 
 describe('Storybook emerald theme isolation', () => {
 	const otherPresets = THEME_PRESETS.filter((preset) => preset !== 'storybook-emerald');
-	const emeraldContent = fs.readFileSync(
-		path.join(presetsDir, '_storybook-emerald.scss'),
-		'utf8',
-	);
+	const emeraldContent = readStyleSource(path.join(presetsDir, '_storybook-emerald.scss'));
 	const ownFiles = [
 		`${presetsDir}/_storybook-emerald.scss`,
 		'src/styles/themes/sections/theme-shell/_storybook-emerald.scss',
@@ -652,8 +690,10 @@ describe('Storybook emerald theme isolation', () => {
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
-		const shell = read('src/styles/themes/sections/theme-shell/_storybook-emerald.scss');
-		expect(shell).toContain("[data-section-kind='countdown']");
+		const shell = readStyleSource(
+			'src/styles/themes/sections/theme-shell/_storybook-emerald.scss',
+		);
+		expect(shell).toMatch(/\[data-section-kind='?countdown'?\]/);
 		const declarations = shell
 			.replace(/\/\/.*$/gm, '')
 			.split(/[;{}]/)
@@ -693,7 +733,7 @@ describe('Storybook emerald theme isolation', () => {
 
 describe('Storybook blush theme isolation', () => {
 	const otherPresets = THEME_PRESETS.filter((preset) => preset !== 'storybook-blush');
-	const blushContent = fs.readFileSync(path.join(presetsDir, '_storybook-blush.scss'), 'utf8');
+	const blushContent = readStyleSource(path.join(presetsDir, '_storybook-blush.scss'));
 	const read = (file: string) => fs.readFileSync(path.join(projectRoot, file), 'utf8');
 	it('defines the expected theme root scope only', () => {
 		expect(getTopLevelSelectors(blushContent)).toEqual(['.theme-preset--storybook-blush']);
@@ -719,8 +759,10 @@ describe('Storybook blush theme isolation', () => {
 	});
 
 	it('paints its night band through tokens on section kinds, never through geometry', () => {
-		const shell = read('src/styles/themes/sections/theme-shell/_storybook-blush.scss');
-		expect(shell).toContain("[data-section-kind='countdown']");
+		const shell = readStyleSource(
+			'src/styles/themes/sections/theme-shell/_storybook-blush.scss',
+		);
+		expect(shell).toMatch(/\[data-section-kind='?countdown'?\]/);
 		const declarations = shell
 			.replace(/\/\/.*$/gm, '')
 			.split(/[;{}]/)

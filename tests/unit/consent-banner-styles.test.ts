@@ -29,16 +29,15 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(scssSource).toContain("@use '../global/a11y' as a11y;");
 		expect(scssSource).not.toMatch(/^\s*min-height:\s*44px\s*;/mu);
 		expect(scssSource).not.toMatch(/^\s*outline-offset:\s*2px\s*;/mu);
-		expect(scssSource.match(/@include a11y\.touch-target;/gu)).toHaveLength(4);
+		expect(scssSource.match(/@include a11y\.touch-target;/gu)).toHaveLength(3);
 		expect(scssSource).toContain('@include a11y.focus-ring(');
 		expect(scssSource).toContain('@include a11y.reduced-motion');
 	});
 
 	it('emits >=44px touch targets for banner and modal interactive controls', () => {
 		for (const selector of [
-			'#consent-banner-bar .consent-link-btn',
-			'#consent-banner-root .consent-btn-outline',
-			'#consent-banner-root .consent-btn-primary',
+			'#consent-banner-root .consent-link-btn',
+			'#consent-banner-root .consent-btn',
 		]) {
 			const body = findCssRuleBody(css, selector);
 			expect(body).toMatch(/\bmin-height:\s*44px\s*;/u);
@@ -62,7 +61,7 @@ describe('consent banner mobile compactness and touch targets', () => {
 		expect(textSectionMatch).not.toBeNull();
 		expect(textSectionMatch![1]).not.toContain('consent-open-preferences');
 		expect(barMatch![1]).toContain('id="consent-open-preferences"');
-		expect(barMatch![1]).toContain('id="consent-reject"');
+		expect(barMatch![1]).not.toContain('id="consent-reject"');
 		expect(barMatch![1]).toContain('id="consent-accept"');
 	});
 
@@ -75,5 +74,51 @@ describe('consent banner mobile compactness and touch targets', () => {
 			.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
 			.replace(/<[^>]+>/g, ' ');
 		expect(tuFormPattern.test(visibleText)).toBe(false);
+	});
+	it('fills Aceptar on the card and offers Rechazar next to Guardar in the preferences', () => {
+		const actions = astroSource.match(/<div class="consent-modal-actions">([\s\S]*?)<\/div>/u);
+		expect(actions?.[1]).toMatch(/id="consent-reject" class="consent-btn">Rechazar</u);
+		expect(actions?.[1]).toMatch(/id="consent-modal-save" class="consent-btn">Guardar</u);
+		expect(astroSource).toMatch(
+			/id="consent-accept" class="consent-btn consent-btn--primary"/u,
+		);
+		expect(astroSource).toMatch(/id="consent-open-preferences" class="consent-link-btn"/u);
+		const primary = findCssRuleBody(css, '#consent-banner-root .consent-btn--primary');
+		expect(primary).toMatch(/\bbackground:\s*var\(--color-text-primary\)/u);
+		expect(primary).toMatch(/(?:^|[\s;{])color:\s*var\(--color-surface-elevated/u);
+		expect(findCssRuleBody(css, '#consent-banner-bar .consent-banner-btn-group')).toMatch(
+			/\bflex-wrap:\s*wrap/u,
+		);
+		expect(primary).not.toMatch(/\b(padding|min-height|min-width|font-size|font-weight):/u);
+	});
+
+	it('renders a floating light card with 12px margins that does not block the page', () => {
+		const bar = findCssRuleBody(css, '#consent-banner-bar');
+		expect(bar).toMatch(/\bposition:\s*fixed\s*;/u);
+		expect(bar).toMatch(
+			/\binset:\s*auto 12px calc\(12px \+ env\(safe-area-inset-bottom\)\)\s*;/u,
+		);
+		expect(bar).toMatch(/\bborder-radius:/u);
+		expect(bar).toContain('var(--color-surface-elevated');
+		expect(astroSource).toContain(
+			'¿Unas cookies? Nos dicen qué diseños gustan y qué anuncios funcionan.',
+		);
+	});
+
+	it('uses semantic color variables only, with no hard-coded dark palette', () => {
+		expect(scssSource).not.toMatch(/rgb\(\s*(17 17 17|26 26 26|201 168 76)/u);
+		expect(scssSource).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
+		expect(scssSource).toContain('var(--color-action-primary)');
+	});
+
+	it('moves preferences into a native modal dialog with optional cookies off', () => {
+		expect(astroSource).toMatch(/<dialog id="consent-preferences-modal"/u);
+		expect(astroSource).not.toContain('role="dialog"');
+		expect(astroSource).toContain('showModal()');
+		expect(astroSource).not.toMatch(/<input[^>]*\bchecked\b/u);
+		expect(astroSource).toContain("addEventListener('close'");
+		// tracking-chain.spec.ts switches each purpose through its visible track.
+		expect(astroSource).toContain('id="consent-analytics-track"');
+		expect(astroSource).toContain('id="consent-marketing-track"');
 	});
 });

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
 	findMissingRequiredFields,
+	INVITATION_DATA_MAX_PHOTOS,
 	INVITATION_DATA_STEPS,
 	suggestMainMessages,
 	type InvitationDataAnswers,
@@ -140,8 +141,8 @@ function PhotoUploader({ token, photos, onPhotosChange, error }: PhotoUploaderPr
 		if (fileArray.length === 0) return;
 
 		setUploadError('');
-		if (photos.length + fileArray.length > 10) {
-			setUploadError('Puede subir como máximo 10 fotos en total.');
+		if (photos.length + fileArray.length > INVITATION_DATA_MAX_PHOTOS) {
+			setUploadError(`Puede subir como máximo ${INVITATION_DATA_MAX_PHOTOS} fotos en total.`);
 			return;
 		}
 
@@ -248,7 +249,7 @@ function PhotoUploader({ token, photos, onPhotosChange, error }: PhotoUploaderPr
 				</ul>
 			)}
 
-			{photos.length < 10 && (
+			{photos.length < INVITATION_DATA_MAX_PHOTOS && (
 				<div
 					className={`invitation-data__dropzone${dragOver ? ' invitation-data__dropzone--drag-over' : ''}${uploading ? ' invitation-data__dropzone--busy' : ''}`}
 					onDragOver={(e) => {
@@ -286,8 +287,8 @@ function PhotoUploader({ token, photos, onPhotosChange, error }: PhotoUploaderPr
 									Elegir fotos o arrastrarlas aquí
 								</span>
 								<span className="invitation-data__dropzone-hint">
-									JPG, PNG o WebP · Hasta 10 MB por foto ({10 - photos.length}{' '}
-									restantes)
+									JPG, PNG o WebP · Hasta 10 MB por foto (
+									{INVITATION_DATA_MAX_PHOTOS - photos.length} restantes)
 								</span>
 							</>
 						)}

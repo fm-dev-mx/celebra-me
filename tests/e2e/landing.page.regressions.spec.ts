@@ -825,7 +825,7 @@ test.describe('Landing page regressions', () => {
 		const terms = page.locator('.legal-page');
 		await expect(terms).toContainText('No solicitamos anticipo');
 		await expect(terms).toContainText('Invitado de prueba');
-		await expect(terms).toContainText('3 a 5 días hábiles');
+		await expect(terms).toContainText('2 a 3 días hábiles');
 		await expect(terms).toContainText(formatMxn(getExpressDelivery().price));
 	});
 
@@ -933,7 +933,11 @@ test.describe('Landing page regressions', () => {
 		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
 
 		// The Astro dev toolbar can overlap the banner buttons on narrow viewports in dev mode.
-		await page.locator('#consent-reject').evaluate((button) => (button as HTMLElement).click());
+		await page
+			.locator('#consent-open-preferences')
+			.evaluate((button) => (button as HTMLElement).click());
+		await page.locator('#consent-reject').click();
+		await expect(page.locator('#consent-preferences-modal')).toBeHidden();
 		await expect(page.locator('#consent-banner-bar')).toBeHidden();
 		await expect(bar).toHaveClass(/sticky-cta--visible/);
 
@@ -952,68 +956,104 @@ test.describe('Landing page regressions', () => {
 
 		const bar = page.locator('#consent-banner-bar');
 		await expect(bar).toBeVisible();
+		await expect(bar).toContainText(
+			'¿Unas cookies? Nos dicen qué diseños gustan y qué anuncios funcionan.',
+		);
 
+		// A floating card: 12px margins on each side, rounded, short, never wider than the screen.
 		const mobileBarBox = await bar.boundingBox();
 		expect(mobileBarBox).not.toBeNull();
-		expect(mobileBarBox!.height).toBeLessThanOrEqual(96);
+		expect(mobileBarBox!.height).toBeLessThanOrEqual(120);
+		expect(mobileBarBox!.x).toBeGreaterThanOrEqual(12 - 1);
+		expect(mobileBarBox!.x + mobileBarBox!.width).toBeLessThanOrEqual(375 - 12 + 1);
+		expect(667 - (mobileBarBox!.y + mobileBarBox!.height)).toBeGreaterThanOrEqual(12 - 1);
+		await expect(bar).not.toHaveCSS('border-top-left-radius', '0px');
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
 		).toBe(true);
 
-		const [cfgBox, rejBox, accBox] = await Promise.all([
+		await expect(page.locator('#consent-reject')).toBeHidden();
+		const [cfgBox, accBox] = await Promise.all([
 			page.locator('#consent-open-preferences').boundingBox(),
-			page.locator('#consent-reject').boundingBox(),
 			page.locator('#consent-accept').boundingBox(),
 		]);
-		for (const box of [cfgBox, rejBox, accBox]) {
+		for (const box of [cfgBox, accBox]) {
 			expect(box).not.toBeNull();
 			expect(box!.width).toBeGreaterThanOrEqual(44);
 			expect(box!.height).toBeGreaterThanOrEqual(44);
 		}
-		expect(Math.abs(cfgBox!.y - rejBox!.y)).toBeLessThanOrEqual(2);
-		expect(Math.abs(rejBox!.y - accBox!.y)).toBeLessThanOrEqual(2);
-		expect(cfgBox!.x + cfgBox!.width).toBeLessThanOrEqual(rejBox!.x);
-		expect(rejBox!.x + rejBox!.width).toBeLessThanOrEqual(accBox!.x);
+		expect(Math.abs(cfgBox!.y - accBox!.y)).toBeLessThanOrEqual(2);
+		expect(cfgBox!.x + cfgBox!.width).toBeLessThanOrEqual(accBox!.x);
 		expect(accBox!.x + accBox!.width).toBeLessThanOrEqual(375);
 
+		await expect(page.locator('#consent-accept')).not.toHaveCSS(
+			'background-color',
+			'rgba(0, 0, 0, 0)',
+		);
+
 		// The Astro dev toolbar can intercept clicks near the bottom edge in dev mode.
-		await page
-			.locator('#consent-open-preferences')
-			.evaluate((button) => (button as HTMLElement).click());
+		const trigger = page.locator('#consent-open-preferences');
+		await trigger.focus();
+		await trigger.evaluate((button) => (button as HTMLElement).click());
 		const modal = page.locator('#consent-preferences-modal');
 		await expect(modal).toBeVisible();
-		expect(
-			await page.evaluate(
-				() =>
-					document
-						.getElementById('consent-preferences-modal')
-						?.contains(document.activeElement) ?? false,
-			),
-		).toBe(true);
+		expect(await modal.evaluate((dialog) => (dialog as HTMLDialogElement).open)).toBe(true);
 
-		const [toggleBox, cancelBox, saveBox] = await Promise.all([
+		// Optional cookies start off.
+		await expect(page.locator('#consent-pref-analytics')).not.toBeChecked();
+		await expect(page.locator('#consent-pref-marketing')).not.toBeChecked();
+
+		const [toggleBox, rejectBox, saveBox] = await Promise.all([
 			page.locator('#consent-preferences-modal .consent-toggle').first().boundingBox(),
-			page.locator('#consent-modal-cancel').boundingBox(),
+			page.locator('#consent-reject').boundingBox(),
 			page.locator('#consent-modal-save').boundingBox(),
 		]);
-		for (const box of [toggleBox, cancelBox, saveBox]) {
+		for (const box of [toggleBox, rejectBox, saveBox]) {
 			expect(box).not.toBeNull();
 			expect(box!.width).toBeGreaterThanOrEqual(44);
 			expect(box!.height).toBeGreaterThanOrEqual(44);
 		}
+
+		// Focus stays trapped: tabbing around never leaves the dialog, and the page behind is inert.
+		for (let step = 0; step < 8; step += 1) {
+			await page.keyboard.press('Tab');
+			expect(
+				await page.evaluate(
+					() =>
+						document
+							.getElementById('consent-preferences-modal')
+							?.contains(document.activeElement) ?? false,
+				),
+			).toBe(true);
+		}
+
+		// Escape closes it and focus returns to the control that opened it.
 		await page.keyboard.press('Escape');
 		await expect(modal).toBeHidden();
+		await expect(trigger).toBeFocused();
+		await expect(bar).toBeVisible();
+
+		// Saving hides the card; focus must land on the page, not on <body>.
+		await trigger.evaluate((button) => (button as HTMLElement).click());
+		await page
+			.locator('#consent-modal-save')
+			.evaluate((button) => (button as HTMLElement).click());
+		await expect(modal).toBeHidden();
+		await expect(bar).toBeHidden();
+		// The dialog's close event fires in a later task, so wait for the focus move.
+		await expect(page.locator('main')).toBeFocused();
+		await expect(page.locator('main')).toHaveCSS('outline-style', 'none');
+		await page.evaluate(() => {
+			window.localStorage.removeItem('cm_consent');
+			document.getElementById('consent-banner-bar')!.style.display = 'block';
+		});
 
 		await page.setViewportSize({ width: 1280, height: 720 });
 		const desktopBarBox = await bar.boundingBox();
 		expect(desktopBarBox).not.toBeNull();
 		expect(desktopBarBox!.height).toBeLessThanOrEqual(72);
 
-		for (const selector of [
-			'#consent-open-preferences',
-			'#consent-reject',
-			'#consent-accept',
-		]) {
+		for (const selector of ['#consent-open-preferences', '#consent-accept']) {
 			const box = await page.locator(selector).boundingBox();
 			expect(box).not.toBeNull();
 			expect(box!.width).toBeGreaterThanOrEqual(44);

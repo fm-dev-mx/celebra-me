@@ -40,15 +40,6 @@
 			min-width: 100%;
 		}
 
-		&--compact {
-			min-width: 110px;
-			flex: 0 0 auto;
-
-			@media (width <= 576px) {
-				min-width: 100%;
-			}
-		}
-
 		&--search {
 			flex: 1;
 			min-width: 160px;

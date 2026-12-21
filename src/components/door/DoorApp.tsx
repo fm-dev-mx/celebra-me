@@ -10,7 +10,7 @@ import {
 	describeRsvp,
 	filterDoorGuests,
 	formatDoorTime,
-	parseDoorQrPayload,
+	doorLookupQuery,
 	passState,
 	remainingPlaces,
 } from '@/components/door/door-client';
@@ -506,11 +506,9 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 	}, []);
 
 	const openGuest = useCallback(
-		async (inviteId: string) => {
+		async (lookupQuery: string) => {
 			setView('loading');
-			const { status, body } = await getJson<unknown>(
-				`/api/puerta/guest?inviteId=${encodeURIComponent(inviteId)}`,
-			);
+			const { status, body } = await getJson<unknown>(`/api/puerta/guest?${lookupQuery}`);
 			if (status === 401) return show(EXPIRED_LINK);
 			if (status === 0) return show(OFFLINE);
 			if (status === 404) return show(NOT_ON_LIST);
@@ -527,6 +525,11 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 		[show],
 	);
 
+	const openInvite = useCallback(
+		(inviteId: string) => openGuest(`inviteId=${encodeURIComponent(inviteId)}`),
+		[openGuest],
+	);
+
 	const stopCamera = useCallback(() => {
 		cancelAnimationFrame(frameRef.current);
 		streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -539,8 +542,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 			// A scan proves the camera works: the next lost track gets the full retry budget.
 			cameraReopensRef.current = 0;
 			lastCodeRef.current = { data, absentSince: null };
-			const inviteId = parseDoorQrPayload(data);
-			if (inviteId) void openGuest(inviteId);
+			const lookupQuery = doorLookupQuery(data);
+			if (lookupQuery) void openGuest(lookupQuery);
 			else
 				show({
 					tone: 'stop',
@@ -678,8 +681,8 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 
 	useEffect(() => {
 		void loadStats();
-		if (initialInviteId) void openGuest(initialInviteId);
-	}, [initialInviteId, loadStats, openGuest]);
+		if (initialInviteId) void openInvite(initialInviteId);
+	}, [initialInviteId, loadStats, openInvite]);
 
 	useEffect(() => {
 		if (view !== 'outcome' || outcome?.tone !== 'go' || undoBusy) return;
@@ -782,7 +785,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 				<OutcomeScreen
 					outcome={outcome}
 					onNext={goHome}
-					onReopen={(inviteId) => void openGuest(inviteId)}
+					onReopen={(inviteId) => void openInvite(inviteId)}
 					backLabel={mode === 'list' ? 'Volver a la lista' : 'Volver a la cámara'}
 					extra={outcome.tone === 'go' ? undoBar : null}
 				/>
@@ -820,7 +823,7 @@ export default function DoorApp({ eventTitle, initialInviteId }: Props) {
 					filter={filter}
 					onQuery={setQuery}
 					onFilter={setFilter}
-					onPick={(inviteId) => void openGuest(inviteId)}
+					onPick={(inviteId) => void openInvite(inviteId)}
 					onRetry={() => setListTry((value) => value + 1)}
 				/>
 			</div>

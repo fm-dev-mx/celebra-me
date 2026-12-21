@@ -20,35 +20,4 @@
 		content: '';
 		background: var(--editorial-magazine-red);
 	}
-
-	.quote-section__content {
-		max-width: var(--quote-content-max-width);
-	}
-
-	.quote-section__text {
-		color: var(--quote-text-color, var(--quote-text-color-fallback));
-		font-family: var(--quote-content-font, var(--quote-content-font-fallback));
-		font-size: var(--quote-content-size, var(--quote-content-size-fallback));
-		font-style: italic;
-		font-weight: 500;
-		line-height: var(--quote-content-line-height, var(--quote-content-line-height-fallback));
-		text-transform: none;
-		letter-spacing: var(
-			--quote-content-letter-spacing,
-			var(--quote-content-letter-spacing-fallback)
-		);
-		text-wrap: pretty;
-	}
-
-	.quote-section__author {
-		margin-top: clamp(2rem, 6vw, 3.5rem);
-		padding-top: clamp(1rem, 3vw, 1.5rem);
-		border-top: 1px solid rgb(var(--editorial-magazine-white-rgb) / 16%);
-		color: var(--quote-author-color, var(--quote-author-color-fallback));
-		font-family: var(--font-label);
-		font-size: clamp(0.68rem, 1.2vw, 0.82rem);
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.24em;
-	}
 }

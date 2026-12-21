@@ -126,7 +126,9 @@ describe('remote route inventory', () => {
 		const routes = buildRouteCandidates(sources);
 		expect(routes.map((route) => route.path)).toEqual([
 			'/',
+			'/album-qr',
 			'/login',
+			'/pase-qr',
 			'/privacidad',
 			'/terminos',
 			'/editorial',

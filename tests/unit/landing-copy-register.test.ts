@@ -24,13 +24,14 @@ describe('landing copy register', () => {
 		'src/pages/privacidad.astro',
 		'src/pages/404.astro',
 		'src/pages/demos/index.astro',
-		'src/components/common/LeadCaptureDialog.astro',
 		'src/components/home/EnvelopeScene.astro',
 		'src/components/home/LandingShowroom.astro',
 		'src/components/home/StickyWhatsAppBar.astro',
 		'src/components/home/WhatsAppScene.astro',
 		'src/data/footer.data.ts',
 		'src/data/demo-showroom.data.ts',
+		'src/data/product-pages.data.ts',
+		'src/components/product/ProductPage.astro',
 	])('addresses visitors with "tú" in %s', (path) => {
 		const offenders = read(path)
 			.split('\n')

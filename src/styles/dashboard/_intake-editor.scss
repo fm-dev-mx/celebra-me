@@ -1479,10 +1479,6 @@
 .focal-point-control__device-tabs {
 	display: flex;
 	gap: 2px;
-
-	&-active {
-		border-color: var(--color-action-accent);
-	}
 }
 
 .focal-point-control__device-tab {

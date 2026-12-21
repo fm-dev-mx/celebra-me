@@ -10,6 +10,47 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.93.0] - 2026-12-20
+
+Adds the /album-qr and /pase-qr product pages, opens WhatsApp directly from every landing button and
+lets hosts print one QR per guest. No database migrations.
+
+### Added
+
+- Guests: hosts who send printed invitations can print one cut-out per guest with their name, their
+  own QR and its address, from the guest list options; the door scanner reads these links too
+  (#1419).
+- Landing: the /album-qr and /pase-qr product pages, prerendered and usable without JavaScript;
+  `album-qr`, `pase-qr` and `puerta` are reserved and cannot be invitation slugs (#1430, #1432).
+- Landing: a floating cookie card with «Aceptar» and «Configurar»; «Rechazar» lives in the
+  preferences dialog (#1421).
+
+### Changed
+
+- Landing: every WhatsApp button of the landing and the demos opens the chat at once; the «Aparta tu
+  fecha» form and `POST /api/leads/capture` are removed (#1420).
+- Landing: standard delivery reads «2 a 3 días hábiles» in the package card, the FAQ and the terms;
+  the customer form accepts up to 15 photos (#1428).
+- Themes: the sacramental presets and the three storybook presets share one set of section mixins;
+  published invitations render the same (#1434, #1435).
+- Themes: style rules that no component renders are removed (#1433).
+
+### Fixed
+
+- Dashboard: display figures and headings load Playfair Display instead of the fallback serif
+  (#1436).
+- Operations: the local Worker check expects the memories upload origin when it is configured
+  (#1431).
+
+### Security
+
+- Backups: the critical Production backup gives each account a random password at restore time, so
+  no password is stored in the copy (#1425).
+
+### Tests
+
+- Tracking: the first-event `_fbp` cookie write and its consent gate have unit tests (#1429).
+
 ## [0.92.0] - 2026-12-18
 
 Sells one package, «Invitación Completa», and speaks to landing visitors in «tú». No database

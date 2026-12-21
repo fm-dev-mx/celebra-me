@@ -149,7 +149,9 @@ async function backupAuthData(
 		) sub;`,
 		),
 	]);
-	writeFileSync(authPath, generateAuthDump(users, identities), { mode: 0o600 });
+	writeFileSync(authPath, generateAuthDump(users, identities, 'random-per-account'), {
+		mode: 0o600,
+	});
 	return { usersLength: users.length, identitiesLength: identities.length };
 }
 

@@ -7,6 +7,7 @@ import {
 	isDoorInviteId,
 	listHostGuestCheckIns,
 	lookupDoorGuest,
+	lookupDoorGuestByLink,
 	listDoorGuests,
 	resolveDoorEvent,
 	undoDoorCheckIn,
@@ -241,6 +242,34 @@ describe('lookupDoorGuest', () => {
 		repoMock.findDoorGuest.mockResolvedValue(null);
 		expect(await lookupDoorGuest('e1', INVITE)).toBeNull();
 		expect(repoMock.findDoorGuest).toHaveBeenCalledWith('e1', INVITE);
+	});
+});
+
+describe('lookupDoorGuestByLink', () => {
+	const door = { eventId: 'e1', slug: 'america' };
+
+	it('looks a guest code up inside the door event', async () => {
+		repoMock.findDoorGuest.mockResolvedValue({ invite_id: INVITE, full_name: 'Ana' } as never);
+		expect(await lookupDoorGuestByLink(door, { slug: 'america', code: 'k7q2' })).toMatchObject({
+			inviteId: INVITE,
+			fullName: 'Ana',
+		});
+		expect(repoMock.findDoorGuest).toHaveBeenCalledWith('e1', 'k7q2', 'guest_code');
+	});
+
+	it('looks a short id up inside the door event', async () => {
+		repoMock.findDoorGuest.mockResolvedValue(null);
+		expect(await lookupDoorGuestByLink(door, { shortId: 'AB12CD34' })).toBeNull();
+		expect(repoMock.findDoorGuest).toHaveBeenCalledWith('e1', 'AB12CD34', 'short_id');
+	});
+
+	it.each([
+		['the same code on a card of another event', { slug: 'otra-fiesta', code: 'k7q2' }],
+		['a malformed code', { slug: 'america', code: 'K7Q2' }],
+		['a malformed short id', { shortId: 'a&b' }],
+	])('does not query for %s', async (_label, link) => {
+		expect(await lookupDoorGuestByLink(door, link)).toBeNull();
+		expect(repoMock.findDoorGuest).not.toHaveBeenCalled();
 	});
 });
 

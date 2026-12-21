@@ -665,7 +665,6 @@
 	}
 
 	// The accent stays a hairline: the send button is an outlined light label, not a block.
-	.rsvp__submit,
 	button[type='submit'] {
 		background: transparent;
 		border: 1px solid rgb(var(--framed-register-gold-rgb, 201 174 118) / 85%);
