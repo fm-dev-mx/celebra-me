@@ -49,6 +49,44 @@ test.describe('Invitation access states', () => {
 		expect(response?.status()).toBe(404);
 		expect(response?.headers()['cache-control']).toBe('no-store, private');
 		await expect(page.locator('[data-invitation-unavailable]')).toBeVisible();
+		await expect(page.locator('[data-demo-error-demos]')).toHaveCount(0);
+		await expect(page.locator('.invitation-unavailable__text')).toHaveText(
+			'Si necesita ayuda, escríbanos.',
+		);
+	});
+
+	test('a retired demo link keeps the 404 and offers the other demos', async ({ page }) => {
+		const response = await page.goto('/xv/demo-no-existe');
+
+		expect(response?.status()).toBe(404);
+		expect(response?.headers()['cache-control']).toBe('no-store, private');
+		expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow, noarchive');
+		await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+		await expect(page.locator('[data-invitation-unavailable] h1')).toHaveText(
+			'Esta demo no está disponible en este momento.',
+		);
+		const exit = page.locator('[data-demo-error-demos]');
+		await expect(exit).toHaveText('Ver otras demos');
+		await expect(exit).toHaveAttribute('href', '/demos');
+		await expect(page.locator('.invitation-unavailable__contact')).toBeVisible();
+	});
+
+	test('a disabled invitation offers no other demos, even under a demo slug', async ({
+		page,
+	}) => {
+		for (const slug of [
+			CANONICAL_ACCESS_FIXTURE_SLUGS.disabled,
+			CANONICAL_ACCESS_FIXTURE_SLUGS.disabledDemo,
+		]) {
+			const response = await page.goto(`/${eventType}/${slug}`);
+
+			expect(response?.status()).toBe(403);
+			expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow, noarchive');
+			await expect(page.locator('[data-invitation-unavailable] h1')).toHaveText(
+				'Esta invitación no está disponible por el momento.',
+			);
+			await expect(page.locator('[data-demo-error-demos]')).toHaveCount(0);
+		}
 	});
 
 	test('an unpaid invitation stays reachable and is never indexed', async ({ page }) => {

@@ -116,6 +116,38 @@ function normalizeImportHeader(raw: string): string {
 		.replace(/[\s-]+/g, '_');
 }
 
+const UNKNOWN_COUNTRY_MESSAGE = 'No reconocemos el país. Escriba la clave, por ejemplo +52.';
+
+/** Country names a host may type instead of the key (compared after normalizeCountryName). */
+const COUNTRY_KEYS_BY_NAME: Record<string, string> = {
+	mexico: '+52',
+	mx: '+52',
+	'estados unidos': '+1',
+	'ee uu': '+1',
+	eeuu: '+1',
+	eua: '+1',
+	usa: '+1',
+	us: '+1',
+	espana: '+34',
+};
+
+/** Lower case, no accents, dots or extra spaces: «EE. UU.» → «ee uu». */
+function normalizeCountryName(raw: string): string {
+	return raw
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[.,]/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/** Key for a country written as a name («México», «USA»); the text itself when unknown. */
+export function resolveCountryCode(raw: string): string {
+	const text = raw.trim();
+	return COUNTRY_KEYS_BY_NAME[normalizeCountryName(text)] ?? text;
+}
+
 const IGNORED_EXPORT_HEADERS = new Set([
 	'guest_id',
 	'invite_id',
@@ -180,7 +212,7 @@ function normalizeInternationalPhone(phone: string, countryCode: string): PhoneN
 			return {
 				ok: false,
 				field: 'phoneCountryCode',
-				message: 'Código de país no válido.',
+				message: UNKNOWN_COUNTRY_MESSAGE,
 			};
 		}
 		if (!phone.startsWith(cc)) {
@@ -238,7 +270,7 @@ function normalizeNationalPhone(phone: string, countryCode: string): PhoneNormRe
 		return {
 			ok: false,
 			field: 'phoneCountryCode',
-			message: 'Código de país no válido.',
+			message: UNKNOWN_COUNTRY_MESSAGE,
 		};
 	}
 
@@ -350,7 +382,10 @@ function applyFieldValue(result: ParsedGuest, key: keyof ParsedGuest, value: str
 }
 
 function ensurePrefix(cc: string): string {
-	return cc && !cc.startsWith('+') ? '+' + cc : cc;
+	const resolved = resolveCountryCode(cc);
+	// Unknown text stays as typed so the row error can ask for a key.
+	if (/[^\d+\s-]/.test(resolved)) return resolved;
+	return resolved && !resolved.startsWith('+') ? '+' + resolved : resolved;
 }
 
 function parsePositional(parts: string[]): ParsedGuest {
@@ -376,6 +411,11 @@ function parsePositional(parts: string[]): ParsedGuest {
 	return result;
 }
 
+function isFilled(result: ParsedGuest, field: keyof ParsedGuest): boolean {
+	const current = result[field];
+	return typeof current === 'string' ? current !== '' : current != null;
+}
+
 export function parseMappedRow(
 	parts: string[],
 	columnMapping: Map<string, keyof ParsedGuest> | null,
@@ -390,7 +430,10 @@ export function parseMappedRow(
 	if (!columnMapping) return parsePositional(parts);
 
 	for (const [idxStr, field] of columnMapping.entries()) {
-		applyFieldValue(result, field, parts[Number(idxStr)]?.trim() ?? '');
+		const value = parts[Number(idxStr)]?.trim() ?? '';
+		// Two columns can name the same field (Teléfono and WhatsApp): an empty one never wipes a filled one.
+		if (!value && isFilled(result, field)) continue;
+		applyFieldValue(result, field, value);
 	}
 
 	result.phoneCountryCode = ensurePrefix(result.phoneCountryCode);

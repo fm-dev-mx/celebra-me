@@ -1,36 +1,18 @@
 import type { PromoPackageId } from '@/data/promo-campaign.data';
 
 export interface HeroData {
-	eyebrow?: string;
+	/** Shown while no promo is active; the promo label takes its place otherwise. */
+	eyebrow: string;
 	title: string;
+	/** Words of the title set in italics. */
+	titleEmphasis: string;
 	subtitle: string;
-	mobileTitle?: string;
-	mobileSubtitle?: string;
-	/** "Desde <starting price> <suffix>"; the price comes from the promo module. */
-	priceLine: {
-		prefix: string;
-		suffix: string;
-	};
+	/** Text after the starting price, which comes from the promo module. */
+	priceSuffix: string;
 	paymentNote: string;
-	primaryCtaLabel: string;
-	/** Reassurance line rendered right under the primary CTA. */
-	primaryCtaTrustLine: string;
-	/** Words of the title set in italics, e.g. "confirmación". */
-	titleEmphasis?: string;
-	/** Hint under the three phones; each phone opens its demo in the showroom. */
-	fanLabel: string;
-	proofLine?: string;
-}
-
-export interface ProductProofData {
-	eyebrow?: string;
-	title: string;
-	description: string;
-	/** What the host sees and does in the guest panel. */
-	features: Array<{
-		title: string;
-		text: string;
-	}>;
+	demosCtaLabel: string;
+	/** Hint under the three phones; each phone opens its full demo. */
+	phonesHint: string;
 }
 
 interface PricingTierDetail {
@@ -42,6 +24,13 @@ interface PricingTierDetail {
  * Package card copy. Names, prices, promo codes and WhatsApp messages are resolved from
  * `src/data/promo-campaign.data.ts` through `packageId`.
  */
+/** One icon tile of the price card; the icon name maps to a path in LandingPricing.astro. */
+interface PricingHighlight {
+	icon: 'design' | 'pass' | 'rsvp' | 'album';
+	label: string;
+	note: string;
+}
+
 interface PricingTier {
 	packageId: PromoPackageId;
 	badge?: string;
@@ -49,6 +38,10 @@ interface PricingTier {
 	isExclusive?: boolean;
 	/** Lead-in for incremental tiers, e.g. "Todo lo de Invitación Digital de Autor, más:". */
 	includesFrom?: string;
+	/** The few points shown on the card; `includes` then holds the rest, behind a disclosure. */
+	highlights?: PricingHighlight[];
+	/** Short reassurance shown next to the delivery time. */
+	assurance?: string;
 	includes: string[];
 	details: PricingTierDetail[];
 }
@@ -96,42 +89,12 @@ export interface FAQData {
 }
 
 export interface ContactData {
-	eyebrow?: string;
+	/** The closing sentence above the WhatsApp button. */
 	title: string;
-	subtitle?: string;
-	cta?: {
-		label: string;
-		message?: string;
-	};
-	microcopy?: string;
-	/** Heading of the WhatsApp card. */
-	cardIntro?: string;
-	/** Details the visitor can include in the WhatsApp message. */
-	checklist?: string[];
 	about?: {
 		title: string;
 		text: string;
 		email: string;
-	};
-}
-
-export interface HowItWorksData {
-	eyebrow?: string;
-	title: string;
-	subtitle?: string;
-	deliveryDossier?: {
-		title: string;
-		subtitle?: string;
-		rows: Array<{ label: string; status: string }>;
-		footnote?: string;
-	};
-	steps: Array<{
-		title: string;
-		description?: string;
-	}>;
-	cta?: {
-		label: string;
-		message?: string;
 	};
 }
 
@@ -144,14 +107,12 @@ export interface LandingPageData {
 		ogImage?: string;
 	};
 	hero: HeroData;
-	vitrina: {
+	demos: {
 		title: string;
 		description: string;
 	};
-	productProof: ProductProofData;
 	pricing: PricingData;
 	testimonials: TestimonialsData;
 	faq: FAQData;
 	contact: ContactData;
-	howItWorks: HowItWorksData;
 }

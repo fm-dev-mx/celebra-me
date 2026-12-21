@@ -10,6 +10,44 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.94.0] - 2026-12-21
+
+Rebuilds the home page around one path, see a demo and open WhatsApp, and redesigns the first screen
+of eight demos. No database migrations.
+
+### Added
+
+- Invitation: the keepsake pass prints the entry QR on its stub when `checkInQr` is on; the Joyero
+  demo turns it on (#1437).
+- Demos: an unavailable demo address offers a link to the other demos (#1440).
+
+### Changed
+
+- Landing: the home page is eight short sections, from the demos to one WhatsApp button; the old
+  showroom, promo band, contact section and their styles and images are removed (#1440).
+- Landing: the cover and the price card share one payment promise, «Sin anticipo: pagas al aprobarla
+  terminada» (#1454).
+- Demos: new first screens for Serenata, Brisa, Añil, Hacienda, Angelical, Joyero, Angelical
+  ilustrada and El siguiente capítulo; client invitations keep theirs (#1426).
+- Themes: the editorial and premiere-floral itineraries share one recipe with identical output
+  (#1439).
+- Tracking: the unused writer of the phone match key is removed; stored keys are still read until
+  they expire or consent is withdrawn (#1443).
+- Dependencies: Astro 7.5.1, Vite 8.4.4, Wrangler 4.173.1, two font packages and the development
+  tooling group (#1448, #1449, #1451, #1452).
+
+### Fixed
+
+- Guests: the import accepts country names such as «México» or «USA» in the País column, and an
+  empty second phone column no longer erases the phone (#1444).
+- Memories: keyboard focus stays inside the sheet and moves to the steps line after «Subir más»
+  (#1445).
+
+### Tests
+
+- Landing: a quality pass covers the renewed home page (#1453).
+- API: the intake delete test runs the real admin authorization (#1446).
+
 ## [0.93.0] - 2026-12-20
 
 Adds the /album-qr and /pase-qr product pages, opens WhatsApp directly from every landing button and

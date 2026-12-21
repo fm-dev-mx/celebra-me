@@ -47,7 +47,7 @@ async function waitForBackgroundImages(page: Page): Promise<void> {
 			// Prefer invitation/landing surfaces over a full DOM scan; dedupe URLs.
 			const roots = Array.from(
 				document.querySelectorAll(
-					'[data-screenshot-section], [data-screenshot^="landing-"], [data-screenshot="invitation-open-hero"], .invitation-hero, .hero-prime',
+					'[data-screenshot-section], [data-screenshot^="landing-"], [data-screenshot="invitation-open-hero"], .invitation-hero',
 				),
 			);
 			const scanRoots = roots.length > 0 ? roots : [document.documentElement];

@@ -42,13 +42,11 @@
         }
     },
     "hero": {
-        "variant": "passe-partout-portrait",
+        "variant": "night-arch",
         "name": "Ivanna Arizmendi Solórzano",
         "label": "Mis XV años",
         "date": "2027-10-16T12:00:00.000Z",
-        "backgroundImage": "hero",
-        "focalPoint": "50% 40%",
-        "focalPointMobile": "50% 40%",
+        "backgroundImage": "gallery02",
         "presentation": {
             "venueIndex": 0,
             "nameLeadWords": 1
@@ -328,6 +326,7 @@
             "footerText": "Confirme su asistencia justo debajo de este pase.",
             "presentationOptions": {
                 "passStyle": "rose",
+                "checkInQr": true,
                 "celebrantLeadWords": 1
             }
         },

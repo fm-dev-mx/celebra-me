@@ -1,0 +1,135 @@
+// «Cómo funciona» (LandingSteps.astro): the one dark section between the hero and the price. A wine
+// panel like the hero's, with the three screens as floating cards.
+@use '../global/mixins';
+
+.landing-steps {
+	--section-padding-y: clamp(24px, 4vw, 56px);
+
+	background: var(--landing-ground);
+	font: 400 1rem/1.5 var(--landing-sans);
+
+	&__panel {
+		display: grid;
+		justify-items: center;
+		width: min(100% - 16px, 1240px);
+		margin-inline: auto;
+		padding: 48px 20px 40px;
+		border-radius: var(--landing-radius-panel);
+		background: radial-gradient(
+			120% 70% at 50% 0%,
+			var(--landing-wine-mid),
+			var(--landing-wine) 70%
+		);
+		color: var(--landing-on-dark);
+
+		@media (width >= 860px) {
+			padding: 84px 60px 72px;
+		}
+	}
+
+	.landing-title.landing-steps__title {
+		color: var(--landing-paper);
+		text-align: center;
+	}
+
+	// Phones: the three steps slide sideways in one snapping row, with the next card peeking in.
+	&__list {
+		display: grid;
+		grid-auto-columns: 82%;
+		grid-auto-flow: column;
+		gap: 16px;
+		width: calc(100% + 40px);
+		margin: 28px -20px 0;
+		padding: 4px 20px 36px;
+		overflow-x: auto;
+		list-style: none;
+		overscroll-behavior-x: contain;
+		scroll-padding-inline: 20px;
+		scroll-snap-type: x mandatory;
+
+		@include mixins.hide-scrollbar;
+
+		@media (width >= 860px) {
+			grid-auto-flow: row;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 36px;
+			width: 100%;
+			margin: 56px 0 0;
+			padding: 0;
+			overflow: visible;
+		}
+	}
+
+	// Ivory on wine: the one button of this screen.
+	.landing-button.landing-steps__cta {
+		margin-top: 0;
+		background: var(--landing-paper);
+		box-shadow: 0 12px 28px rgb(0 0 0 / 22%);
+		color: var(--landing-title);
+
+		svg {
+			color: var(--landing-coral);
+		}
+
+		&:hover {
+			background: rgb(255 255 255);
+			box-shadow: 0 12px 28px rgb(0 0 0 / 22%);
+			color: var(--landing-title);
+		}
+
+		&:focus-visible {
+			outline-color: var(--landing-coral-light);
+		}
+
+		@media (width >= 860px) {
+			margin-top: 56px;
+		}
+	}
+}
+
+.landing-step {
+	display: grid;
+	align-content: space-between;
+	gap: 18px;
+	scroll-snap-align: start;
+
+	&__head {
+		display: grid;
+		grid-template-columns: 52px 1fr;
+		gap: 14px;
+		align-items: center;
+
+		.landing-seal {
+			width: 52px;
+		}
+
+		@media (width >= 860px) {
+			align-items: start;
+		}
+	}
+
+	&__title {
+		margin: 0;
+		color: var(--landing-paper);
+		font: 500 1.4rem/1.1 var(--landing-serif);
+
+		@media (width >= 860px) {
+			font-size: var(--landing-text-step);
+		}
+	}
+
+	&__text {
+		margin: 4px 0 0;
+		color: var(--landing-on-dark);
+	}
+
+	&__screen {
+		display: block;
+		width: 100%;
+		height: auto;
+		padding: 14px 12px;
+		border-radius: var(--landing-radius-card);
+		background: rgb(255 254 250);
+		box-shadow: 0 20px 44px rgb(0 0 0 / 30%);
+	}
+}

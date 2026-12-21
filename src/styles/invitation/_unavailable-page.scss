@@ -43,6 +43,16 @@
 	line-height: 1.6;
 }
 
+.invitation-unavailable__demos {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	color: inherit;
+	font-family: var(--font-body);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
 .invitation-unavailable__contact {
 	display: inline-flex;
 	align-items: center;

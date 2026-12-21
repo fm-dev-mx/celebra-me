@@ -12,7 +12,6 @@ import {
 	type PromoTheme,
 } from '@/data/promo-campaign.data';
 import {
-	buildPromoThemePattern,
 	buildPromoThemeSprite,
 	buildPromoThemeSymbols,
 	PROMO_THEME_ART,
@@ -53,9 +52,9 @@ function runBoot(input: { now: string; search?: string; allowPreview: boolean })
 
 describe('promo theme artwork', () => {
 	it.each(PROMO_THEMES)('keeps %s small, single-stroke and in currentColor', (theme) => {
-		const markup = buildPromoThemeSymbols(theme) + buildPromoThemePattern(theme);
+		const markup = buildPromoThemeSymbols(theme);
 		expect(Buffer.byteLength(markup, 'utf8')).toBeLessThan(PROMO_THEME_ART_MAX_BYTES);
-		expect(markup.match(/<path /g)).toHaveLength(3);
+		expect(markup.match(/<path /g)).toHaveLength(1);
 		expect(markup).not.toMatch(/#[0-9a-f]{3,6}\b|rgb\(|<text|<image|<style|<script/i);
 		for (const path of markup.match(/<path [^>]*>/g) ?? []) {
 			expect(path).toContain('fill="none" stroke="currentColor"');
@@ -64,15 +63,13 @@ describe('promo theme artwork', () => {
 
 	it('draws every theme of the type and nothing else', () => {
 		expect(Object.keys(PROMO_THEME_ART).sort()).toEqual([...PROMO_THEMES].sort());
-		expect(buildPromoThemeSprite().match(/<symbol /g)).toHaveLength(PROMO_THEMES.length * 2);
+		expect(buildPromoThemeSprite().match(/<symbol /g)).toHaveLength(PROMO_THEMES.length);
 	});
 
 	it('hides every artwork from assistive technology', () => {
 		for (const file of [
-			'src/components/home/PromoEmblem.astro',
-			'src/components/home/PromoOrnament.astro',
+			'src/components/home/LandingSeal.astro',
 			'src/components/home/PromoThemeSprite.astro',
-			'src/components/home/PromoBand.astro',
 		]) {
 			expect(read(file)).toMatch(/aria-hidden="true"/);
 		}
@@ -160,33 +157,16 @@ describe('promo share images', () => {
 });
 
 describe('promo theme placement', () => {
-	it('puts the band between Testimonials and Pricing and two ornaments at most', () => {
+	it('boots the theme in the head and ships the sprite the seal reads', () => {
 		const page = read('src/pages/index.astro');
-		const order = [
-			'<ProductProof',
-			'<PromoOrnament />',
-			'<Testimonials',
-			'<PromoBand />',
-			'<Pricing',
-			'<HowItWorks',
-			'<PromoOrnament />',
-			'<FAQ',
-		];
-		let cursor = 0;
-		for (const tag of order) {
-			const index = page.indexOf(tag, cursor);
-			expect(index).toBeGreaterThanOrEqual(cursor);
-			cursor = index + tag.length;
-		}
-		expect(page.match(/<PromoOrnament \/>/g)).toHaveLength(2);
 		expect(page).toContain('<PromoThemeBoot slot="head" />');
+		expect(page).toContain('<PromoThemeSprite />');
+		expect(read('src/components/home/LandingSeal.astro')).toContain('data-promo-art={theme}');
 	});
 
-	it('hides every themed surface until html[data-promo-theme] is set', () => {
+	it('hides every themed artwork until html[data-promo-theme] is set', () => {
 		const styles = read('src/styles/home/_promo-themes.scss');
-		expect(styles).toMatch(
-			/\.promo-band,\s*\.promo-ornament,\s*\.promo-emblem,\s*\.hero-promo-pill,\s*\.sticky-cta__promo,\s*\[data-promo-art\] \{\s*display: none;/,
-		);
+		expect(styles).toMatch(/\[data-promo-art\] \{\s*display: none;/);
 		expect(styles).not.toMatch(/@keyframes|animation:/);
 	});
 });

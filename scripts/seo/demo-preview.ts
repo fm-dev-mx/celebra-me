@@ -15,11 +15,22 @@ interface DemoPreviewComposition {
 
 // Social crops are independent of the hero's viewport and never change client invitations.
 const compositions: Record<string, DemoPreviewComposition> = {
-	'demo-graduacion-siguiente-capitulo': { verticalPosition: 0.32, focusX: 0.8, zoom: 1.8 },
-	'demo-bautizo-angelic-presence': { verticalPosition: 0.4 },
-	'demo-brisa': { sourceKey: 'interlude02', verticalPosition: 0.5 },
-	'demo-cumple-luxury-hacienda': { verticalPosition: 0.2 },
-	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.6 },
+	'demo-graduacion-siguiente-capitulo': { sourceKey: 'heroDesktop', verticalPosition: 0.3 },
+	'demo-bautizo-angelic-presence': {
+		sourceKey: 'heroDesktop',
+		verticalPosition: 0.3,
+		focusX: 0.45,
+		zoom: 1.4,
+	},
+	'demo-boda-anil': { sourceKey: 'heroDesktop', verticalPosition: 0.35, focusX: 0.72, zoom: 1.2 },
+	'demo-brisa': { sourceKey: 'heroDesktop', verticalPosition: 0.45, focusX: 0.85, zoom: 1.3 },
+	'demo-cumple-luxury-hacienda': {
+		sourceKey: 'heroDesktop',
+		verticalPosition: 0.6,
+		focusX: 0.7,
+		zoom: 1.2,
+	},
+	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.42 },
 	'demo-xv-celestial-blue': {
 		sourceKey: 'heroDesktop',
 		verticalPosition: 0.55,
@@ -27,6 +38,12 @@ const compositions: Record<string, DemoPreviewComposition> = {
 		zoom: 1.3,
 	},
 	'demo-xv-editorial': { verticalPosition: 0.45 },
+	'demo-xv-serenata': {
+		sourceKey: 'gallery05',
+		verticalPosition: 0.3,
+		focusX: 0.7,
+		zoom: 1.15,
+	},
 	'demo-xv-joyero': { sourceKey: 'gallery02', verticalPosition: 0.04 },
 	'demo-xv-enchanted-rose': { sourceKey: 'heroDesktop', verticalPosition: 0.5 },
 };

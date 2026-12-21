@@ -1,25 +1,21 @@
 @use '../global/a11y' as a11y;
 
-// Fixed mobile WhatsApp CTA (StickyWhatsAppBar.astro): the showroom's current demo and its quote.
-// Stays below the header, the mobile drawer and the cookie consent bar.
-
+// Floating mobile WhatsApp CTA (StickyWhatsAppBar.astro). Stays below the header and the cookie
+// consent bar.
 .sticky-cta {
-	--sticky-fs-label: 0.82rem;
-	--sticky-fs-text: 0.72rem;
-
 	position: fixed;
-	inset-inline: 0;
-	bottom: 0;
+	inset-inline: 12px;
+	bottom: calc(12px + env(safe-area-inset-bottom));
 	z-index: 950;
 	display: flex;
 	align-items: center;
-	gap: 0.625rem;
-	padding: 0.65rem max(1rem, env(safe-area-inset-right))
-		calc(0.65rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-	background: rgb(var(--color-ink-rgb, 31 16 24) / 94%);
-	border-top: 1px solid rgb(var(--color-action-accent-rgb) / 32%);
-	box-shadow: 0 -10px 28px rgb(0 0 0 / 28%);
-	transform: translateY(110%);
+	justify-content: space-between;
+	gap: 14px;
+	padding: 6px 6px 6px 22px;
+	border-radius: var(--landing-radius-pill);
+	background: var(--landing-paper);
+	box-shadow: 0 12px 34px rgb(43 11 23 / 26%);
+	transform: translateY(calc(100% + 24px));
 	visibility: hidden;
 	transition:
 		transform 0.3s ease,
@@ -33,40 +29,28 @@
 			visibility 0s;
 	}
 
-	.sticky-cta__thumb {
-		flex: none;
-		width: 38px;
-		height: 38px;
-		border-radius: var(--radius-md);
-		object-fit: cover;
-		object-position: var(--demo-focal, 50% 50%);
-	}
-
-	.sticky-cta__text {
-		flex: 1;
-		min-width: 0;
+	// The vw caps only act with enlarged text: the bar must not grow over the page it floats on.
+	&__text {
+		display: grid;
 		margin: 0;
-		color: rgb(var(--color-ivory-rgb) / 72%);
-		font-size: var(--sticky-fs-text);
-		line-height: 1.3;
+		color: var(--landing-text);
+		font: 400 0.8125rem/1.25 var(--landing-sans);
+		font-size: var(--landing-text-bar);
 
-		b {
-			display: block;
-			overflow: hidden;
-			color: var(--color-ivory);
-			font-size: var(--sticky-fs-label);
-			white-space: nowrap;
-			text-overflow: ellipsis;
+		strong {
+			color: var(--landing-title);
+			font: 500 1.4rem/1 var(--landing-serif);
+			font-size: var(--landing-text-bar-price);
+			font-variant-numeric: lining-nums;
 		}
 	}
 
-	.sticky-cta__button {
-		flex: none;
-		min-width: 0;
-
-		@include a11y.touch-target;
-
-		padding: 0.6rem 1rem;
+	.sticky-cta__button.whatsapp-button {
+		width: auto;
+		min-height: 48px;
+		padding: 10px 16px;
+		box-shadow: none;
+		font-size: var(--landing-text-bar-button);
 		white-space: nowrap;
 	}
 

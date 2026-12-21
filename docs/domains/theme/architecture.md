@@ -105,8 +105,11 @@ map of palette roles (`gold: sacred-gold` or `gold: grace-gold`) plus its few re
 section partials keep only the `@include` line. `storybook-emerald`, `storybook-lilac` and
 `storybook-blush` share their preset body and theme shell the same way through
 `src/styles/tools/_storybook.scss`; each preset file keeps only its own palette values and grain
-textures, passed as the mixin's content block. Such a merge must compile to the same CSS, byte for
-byte, as the copies it replaces. It shrinks this exception without moving any rule to a new owner.
+textures, passed as the mixin's content block. The itinerary sections of `editorial` and
+`premiere-floral` differed only in the preset class, so they share one mixin in
+`src/styles/tools/_itinerary-editorial.scss` that takes the preset name; each partial keeps its
+`@include` line. Such a merge must compile to the same CSS, byte for byte, as the copies it
+replaces. It shrinks this exception without moving any rule to a new owner.
 
 ### Commercial demo exception
 
@@ -304,10 +307,11 @@ Themes and states are not separate token layers. Themes override semantic tokens
 component tokens. States are represented inside component token contracts.
 
 Landing (`src/styles/home/**`) and dashboard (`src/styles/dashboard/**`) styles take `border-radius`
-from `--radius-*` and `font-size` from a `type-scale` text style or a font-size variable. Existing
-literals are frozen per file by `tests/unit/style-scale-literals.test.ts`: a file may only lower its
-count, and a migration that lowers it updates `tests/fixtures/style-scale-literals/baseline.json` in
-the same change.
+from `--radius-*` and `font-size` from a `type-scale` text style or a font-size variable. The
+landing keeps its own scale in `src/styles/home/_brand.scss` (`--landing-radius-*`,
+`--landing-text-*`). Existing literals are frozen per file by
+`tests/unit/style-scale-literals.test.ts`: a file may only lower its count, and a migration that
+lowers it updates `tests/fixtures/style-scale-literals/baseline.json` in the same change.
 
 ## Theme Presets
 
@@ -597,11 +601,10 @@ Only one invitation song plays at a time. `src/lib/invitation/music-session.ts` 
 `BroadcastChannel`: a player that starts announces itself, and every other player in any tab or
 frame pauses. A hidden tab pauses its song until it is visible again.
 
-A framed preview (`isFramedPreview()`, true inside the landing showroom iframe) never autoplays the
-song nor plays the envelope chime. The showroom offers an explicit "Escuchar música" button under
-the frame, and pauses the framed song when "Ver demo completa" opens or the frame scrolls out of
-view; the full demo then autoplays normally. Outside the hero, the track control folds into a
-bars-only chip (`.is-away`) so the song stays easy to pause.
+A framed preview (`isFramedPreview()`, true when a demo runs inside an iframe) never autoplays the
+song nor plays the envelope chime; the full demo autoplays normally. The landing and `/demos` show
+demo covers and open the demo itself, so no page of the site frames a demo today. Outside the hero,
+the track control folds into a bars-only chip (`.is-away`) so the song stays easy to pause.
 
 ## Hardcoded Values
 

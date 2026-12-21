@@ -1,0 +1,25 @@
+// Demo cover (DemoCover.astro): the first screen of a demo inside a phone, or its photo alone.
+
+.demo-cover {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 0;
+	}
+
+	&[data-cover-view='thumb'] img {
+		object-position: var(--demo-focal, 50% 50%);
+	}
+
+	// Shorter than the phone, whose lower part the card cuts off: full width, so no name is cropped.
+	&[data-cover-view='card'] img {
+		height: auto;
+	}
+}

@@ -71,11 +71,9 @@
     "src/styles/themes/sections/hero/_luxury-hacienda.scss": 10,
     "src/styles/themes/sections/hero/_sacred-keepsake.scss": 12,
     "src/styles/themes/sections/itinerary/_editorial-program.scss": 3,
-    "src/styles/themes/sections/itinerary/_editorial.scss": 2,
     "src/styles/themes/sections/itinerary/_enchanted-rose.scss": 6,
     "src/styles/themes/sections/itinerary/_jewelry-box.scss": 1,
     "src/styles/themes/sections/itinerary/_luxury-hacienda.scss": 3,
-    "src/styles/themes/sections/itinerary/_premiere-floral.scss": 2,
     "src/styles/themes/sections/itinerary/_sacred-keepsake.scss": 3,
     "src/styles/themes/sections/itinerary/_timeline-paper.scss": 2,
     "src/styles/themes/sections/location/_editorial-magazine.scss": 3,
@@ -111,10 +109,11 @@
     "src/styles/tools/_disco-photo-pass.scss": 7,
     "src/styles/tools/_disco-scenes.scss": 9,
     "src/styles/tools/_hacienda-scenes.scss": 10,
-    "src/styles/tools/_hacienda-sections.scss": 42,
+    "src/styles/tools/_hacienda-sections.scss": 41,
     "src/styles/tools/_indigo-stationery-gifts.scss": 6,
     "src/styles/tools/_indigo-stationery-register.scss": 8,
     "src/styles/tools/_indigo-stationery-scenes.scss": 3,
+    "src/styles/tools/_itinerary-editorial.scss": 2,
     "src/styles/tools/_jewel-box-accents.scss": 2,
     "src/styles/tools/_jewel-box-scenes.scss": 34,
     "src/styles/tools/_jewel-box-variants.scss": 15,
@@ -123,5 +122,6 @@
     "src/styles/tools/_pearl-stationery-register.scss": 22,
     "src/styles/tools/_pearl-stationery-sections.scss": 10,
     "src/styles/tools/_sacramental-scenes.scss": 44,
-    "src/styles/tools/_sacramental-sections.scss": 5
+    "src/styles/tools/_sacramental-sections.scss": 5,
+    "src/styles/tools/_vellum-sections.scss": 1
 }

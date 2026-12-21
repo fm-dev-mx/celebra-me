@@ -98,6 +98,13 @@ if (accessSource) {
 			slug: CANONICAL_ACCESS_FIXTURE_SLUGS.disabled,
 			invitation: accessEmbed('paid', 'disabled'),
 		},
+		{
+			...accessSource,
+			id: CANONICAL_ACCESS_FIXTURE_IDS.disabledDemo,
+			invitation_project_id: CANONICAL_ACCESS_FIXTURE_IDS.disabledDemo,
+			slug: CANONICAL_ACCESS_FIXTURE_SLUGS.disabledDemo,
+			invitation: accessEmbed('paid', 'disabled'),
+		},
 	);
 }
 

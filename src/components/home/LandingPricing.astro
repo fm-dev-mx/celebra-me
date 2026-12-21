@@ -1,0 +1,161 @@
+---
+/**
+ * src/components/home/LandingPricing.astro
+ *
+ * Price: one package card. A wine header holds the promo note (when a campaign runs), the package
+ * name and the price; below it, four icon tiles, the payment reassurance with the delivery time, the
+ * WhatsApp button, the full list behind a native disclosure and the optional extras on one line. It replaces the separate promo band. Prices come
+ * from `promo-campaign.data.ts`; PromoStatus.astro switches promo and regular price for the
+ * visitor's date, so without JavaScript the build-day price stays correct until the next build.
+ */
+import CheckIcon from '@/components/ui/CheckIcon.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import type { PricingData } from '@/interfaces/ui/sections/landing-page.interface';
+import {
+	formatMxn,
+	formatMxnAmount,
+	getCatalogPackage,
+	getPackagePrice,
+	getRenderCampaign,
+	getValidityNote,
+	PROMO_CURRENCY,
+} from '@/data/promo-campaign.data';
+
+import '@/styles/home/_landing-pricing.scss';
+
+interface Props {
+	data: PricingData;
+}
+
+const { data } = Astro.props;
+const tier = data.tiers[0];
+const pkg = getCatalogPackage(tier.packageId);
+const campaign = getRenderCampaign();
+const promoPrice = getPackagePrice(pkg.id, campaign);
+const currency = PROMO_CURRENCY;
+const delivery = tier.details.find((detail) => detail.label === 'Entrega');
+// 24px line icons of the tiles, drawn with the text colour.
+const ICON_PATHS = {
+	design: 'M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3',
+	pass: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z',
+	rsvp: 'M5 12l4 4 10-10',
+	album: 'M4 7h3l2-2h6l2 2h3v12H4zM12 16a3 3 0 100-6 3 3 0 000 6z',
+	shield: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
+} as const;
+---
+
+<section
+	id="pricing"
+	class="landing-price"
+	aria-labelledby="pricing-title"
+	data-track-section="pricing"
+	data-screenshot="landing-pricing"
+>
+	<div class="landing-wrap">
+		<h2 id="pricing-title" class="landing-title landing-price__title">{data.title}</h2>
+		<article
+			class="landing-price__card"
+			data-tier={pkg.id}
+			data-track-package-view
+			data-package-id={pkg.id}
+			data-package-name={pkg.name}
+			data-source-area="pricing"
+		>
+			<header class="landing-price__top">
+				{
+					campaign && (
+						<p class="landing-price__promo" data-promo-only>
+							<span data-promo-field="validity">{getValidityNote(campaign)}</span>
+							<span data-promo-days-left />
+						</p>
+					)
+				}
+				<h3 class="landing-price__name">{pkg.name}</h3>
+				{
+					campaign && (
+						<p
+							class="landing-price__amount"
+							data-promo-only
+							data-promo-price-label={pkg.id}
+							aria-label={`${formatMxn(promoPrice)} ${currency}`}
+						>
+							$<span data-promo-amount={pkg.id}>{formatMxnAmount(promoPrice)}</span>
+							<small>{currency}</small>
+						</p>
+					)
+				}
+				<p
+					class="landing-price__amount"
+					data-promo-fallback={campaign ? '' : undefined}
+					aria-label={`${formatMxn(pkg.regularPrice)} ${currency}`}
+				>
+					${formatMxnAmount(pkg.regularPrice)}
+					<small>{currency}</small>
+				</p>
+				{
+					campaign ? (
+						<p class="landing-price__regular">
+							<span data-promo-only>
+								Antes <s>{formatMxn(pkg.regularPrice)}</s> ·{' '}
+							</span>
+							pago único
+						</p>
+					) : (
+						<p class="landing-price__regular">pago único</p>
+					)
+				}
+			</header>
+			<ul class="landing-price__tiles">
+				{
+					(tier.highlights ?? []).map((item) => (
+						<li>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d={ICON_PATHS[item.icon]} />
+							</svg>
+							<strong>{item.label}</strong>
+							<span>{item.note}</span>
+						</li>
+					))
+				}
+			</ul>
+			<p class="landing-price__assurance">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d={ICON_PATHS.shield} />
+				</svg>
+				<span>
+					{tier.assurance}
+					{delivery && <> · Entrega en {delivery.value}</>}
+				</span>
+			</p>
+			<WhatsAppButton
+				className="landing-button landing-price__cta"
+				packageId={pkg.id}
+				label="Quiero mi invitación"
+				trackSection="pricing"
+				trackCta={`pricing_${pkg.id}`}
+				trackIntent="package_interest"
+				campaignSection="PRICING"
+			/>
+			<details class="landing-price__more">
+				<summary>Ver todo lo que incluye</summary>
+				<ul class="landing-price__list">
+					{
+						tier.includes.map((item) => (
+							<li>
+								<CheckIcon />
+								<span>{item}</span>
+							</li>
+						))
+					}
+				</ul>
+			</details>
+		</article>
+		{
+			data.extras && (
+				<p class="landing-price__extras">
+					{data.extras.title}: {data.extras.items.join(' · ')}
+				</p>
+			)
+		}
+	</div>
+</section>

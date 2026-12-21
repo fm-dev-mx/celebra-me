@@ -1,0 +1,174 @@
+---
+/**
+ * src/components/home/LandingDemos.astro
+ *
+ * Demos of the landing and of /demos: three event tabs, round thumbnails and one large phone at a
+ * time, with one button to open the full demo and a link that quotes it on WhatsApp with
+ * `Ref. EVENT-STYLE-VITRINA`. Tabs and thumbnails are radio buttons, so they work without
+ * JavaScript; the script only follows the `#<event>` links (e.g. `/#boda`).
+ */
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import DemoCover from '@/components/home/DemoCover.astro';
+import {
+	LANDING_DEMO_GROUPS,
+	VITRINA_EVENTS,
+	buildVitrinaDemoStyles,
+	buildVitrinaMessage,
+} from '@/data/landing-vitrina.data';
+import { landingData } from '@/data/landing-page.data';
+
+import '@/styles/home/_landing-demos.scss';
+
+const { title, description } = landingData.demos;
+---
+
+<style is:inline set:html={buildVitrinaDemoStyles()}></style>
+
+<section
+	class="landing-demos"
+	id="tipo-evento"
+	aria-labelledby="demos-title"
+	data-landing-demos
+	data-track-section="event-types"
+	data-screenshot="landing-event-selector"
+>
+	{VITRINA_EVENTS.map((event) => <span class="landing-demos__anchor" id={event.publicSlug} aria-hidden="true" />)}
+	<div class="landing-wrap">
+		<div class="landing-demos__head">
+			<h2 class="landing-title" id="demos-title">{title}</h2>
+			<p class="landing-demos__lead">{description}</p>
+		</div>
+
+		<div class="landing-demos__body">
+			{
+				LANDING_DEMO_GROUPS.map((group, index) => (
+					<input
+						class="landing-demos__radio"
+						type="radio"
+						name="landing-demos"
+						id={`demos-${group.id}`}
+						value={group.id}
+						checked={index === 0}
+					/>
+				))
+			}
+			<div class="landing-demos__tabs">
+				{
+					LANDING_DEMO_GROUPS.map((group) => (
+						<label
+							for={`demos-${group.id}`}
+							data-track-event="cta_clicked"
+							data-track-cta="event_showroom_tab"
+							data-track-label={group.label}
+							data-track-intent="demo_showroom"
+							data-track-destination="demo"
+						>
+							{group.label}
+						</label>
+					))
+				}
+			</div>
+
+			{
+				LANDING_DEMO_GROUPS.map((group) => (
+					<div class="landing-demos__panel" data-demo-group={group.id} role="group" aria-label={`Demos: ${group.label}`}>
+						{group.items.map(({ event, demo }, index) => (
+							<input
+								class="landing-demos__radio"
+								type="radio"
+								name={`landing-demos-${group.id}`}
+								id={`ver-${demo.slug}`}
+								value={demo.slug}
+								checked={index === 0}
+								data-demo-event={event.publicSlug}
+							/>
+						))}
+						<div class="landing-demos__picks">
+							{group.items.map(({ event, demo }) => (
+								<label
+									for={`ver-${demo.slug}`}
+									data-track-event="cta_clicked"
+									data-track-cta={`demo_pick_${demo.slug}`}
+									data-track-label={demo.name}
+									data-track-intent="demo_showroom"
+									data-track-destination="demo"
+								>
+									<span class="landing-demos__thumb">
+										<DemoCover demo={demo} view="thumb" widths={[180, 270]} sizes="88px" />
+									</span>
+									{group.id === 'otros' ? event.label : demo.name}
+								</label>
+							))}
+						</div>
+						{group.items.map(({ event, demo }) => {
+							const openDemo = {
+								href: demo.href,
+								'data-track-event': 'cta_clicked',
+								'data-track-cta': `demo_open_${demo.slug}`,
+								'data-track-label': 'Ver demo',
+								'data-track-intent': 'demo_showroom',
+								'data-track-destination': 'demo',
+								'data-demo-slug': demo.slug,
+								'data-event-type': event.eventType,
+							};
+							return (
+								<article class="landing-demo" data-demo-tone={demo.slug}>
+									{/* The phone repeats the link of the button, so only pointers get it. */}
+									<a class="landing-demo__stage" {...openDemo} tabindex="-1" aria-hidden="true">
+										<span class="landing-demo__phone">
+											<DemoCover
+												demo={demo}
+												view="card"
+												widths={[280, 480, 720]}
+												sizes="(min-width: 860px) 310px, 210px"
+											/>
+										</span>
+									</a>
+									<div class="landing-demo__info">
+										{group.id === 'otros' && <p class="landing-demo__event">{event.label}</p>}
+										<h3 class="landing-demo__name">{demo.name}</h3>
+										<a class="landing-button landing-demo__cta" {...openDemo}>
+											Ver demo<span class="landing-demo__context"> {demo.name}</span>
+										</a>
+										<WhatsAppButton
+											className="landing-link landing-demo__quote"
+											label="Quiero una así"
+											ariaLabel={`Quiero una así: ${demo.name}, por WhatsApp`}
+											message={buildVitrinaMessage(event, demo, 'VITRINA')}
+											trackSection="event-types"
+											trackCta="whatsapp-vitrina"
+											campaignSection="DEMO"
+											eventType={event.eventType}
+											eventLabel={event.label}
+										/>
+									</div>
+								</article>
+							);
+						})}
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	// `/#boda` and the other event links open the tab and the first demo of that event.
+	const root = document.querySelector<HTMLElement>('[data-landing-demos]');
+
+	const openFromHash = () => {
+		const pick = root?.querySelector<HTMLInputElement>(
+			`[data-demo-event='${CSS.escape(window.location.hash.slice(1))}']`,
+		);
+		const group = pick?.closest<HTMLElement>('[data-demo-group]')?.dataset.demoGroup;
+		const tab = document.getElementById(`demos-${group}`);
+		if (!pick || !(tab instanceof HTMLInputElement)) return;
+		tab.checked = true;
+		pick.checked = true;
+	};
+
+	// A return from a demo keeps the tab, the demo and the position the browser restored.
+	const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+	if (navigation?.type !== 'back_forward') openFromHash();
+	window.addEventListener('hashchange', openFromHash);
+</script>

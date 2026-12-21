@@ -581,7 +581,7 @@ export function getDefaultCriticalSelectors(pageType: PageType): ScreenshotSelec
 				required: false,
 			},
 			{
-				selector: '[data-screenshot="landing-guest-experience"], #experiencia-invitados',
+				selector: '[data-screenshot="landing-party-day"], #dia-de-la-fiesta',
 				required: false,
 			},
 			{

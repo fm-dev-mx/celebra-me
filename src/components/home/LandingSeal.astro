@@ -1,0 +1,59 @@
+---
+/**
+ * Wax seal of the landing. It carries a step number, a sample initial or the drawing of the active
+ * promo season (`html[data-promo-theme]`), never the logo or its «C».
+ */
+import { PROMO_THEMES } from '@/data/promo-campaign.data';
+import { promoEmblemSymbolId } from '@/data/promo-theme-art.data';
+
+interface Props {
+	/** Number or initial pressed in the wax. With `season`, shown only when no season is active. */
+	mark?: string;
+	season?: boolean;
+	small?: boolean;
+	class?: string;
+}
+
+const { mark, season = false, small = false, class: className } = Astro.props;
+const WAX_PATH =
+	'M98.6 50.0L98.5 54.2L97.4 58.4L95.5 62.2L93.3 65.8L91.0 69.1L88.9 72.4L86.9 75.8L84.8 79.2L82.5 82.5L79.7 85.4L76.5 87.8L72.8 89.6L69.0 90.8L65.2 91.8L61.4 92.6L57.6 93.3L53.8 93.8L50.0 94.0L46.2 93.7L42.4 93.1L38.7 92.2L35.0 91.3L31.2 90.4L27.1 89.6L23.0 88.6L18.8 87.2L15.0 85.0L11.9 81.9L9.7 78.2L8.5 74.0L7.8 69.7L7.6 65.4L7.3 61.4L7.0 57.6L6.6 53.8L6.3 50.0L6.3 46.2L6.7 42.4L7.6 38.6L8.7 35.0L9.9 31.3L11.3 27.6L12.8 24.0L14.8 20.4L17.2 17.2L20.2 14.5L23.7 12.4L27.3 10.7L31.0 9.2L34.6 7.7L38.2 6.0L41.9 4.3L45.9 2.7L50.0 1.6L54.2 1.5L58.4 2.4L62.3 4.2L65.8 6.7L69.0 9.4L71.9 12.0L74.8 14.6L77.6 17.1L80.3 19.7L82.9 22.4L85.2 25.4L87.3 28.4L89.4 31.6L91.6 34.9L93.8 38.3L96.0 41.9L97.7 45.8Z';
+---
+
+<svg
+	class:list={['landing-seal', { 'landing-seal--small': small }, className]}
+	viewBox="0 0 100 100"
+	aria-hidden="true"
+	focusable="false"
+>
+	<path class="landing-seal__shadow" d={WAX_PATH} transform="translate(1.2 3)"></path>
+	<path class="landing-seal__wax" d={WAX_PATH}></path>
+	<path class="landing-seal__light" d="M16 37A37 37 0 0 1 60 14"></path>
+	<circle class="landing-seal__ring" cx="50" cy="50" r="31"></circle>
+	{
+		season && (
+			<g class="landing-seal__season">
+				{PROMO_THEMES.map((theme) => (
+					<use
+						href={`#${promoEmblemSymbolId(theme)}`}
+						x="29"
+						y="29"
+						width="42"
+						height="42"
+						data-promo-art={theme}
+					/>
+				))}
+			</g>
+		)
+	}
+	{
+		mark && (
+			<text
+				class:list={['landing-seal__letter', { 'landing-seal__letter--fallback': season }]}
+				x="50"
+				y="51"
+			>
+				{mark}
+			</text>
+		)
+	}
+</svg>

@@ -1,9 +1,9 @@
 import { defineDemoInvitation } from '@/lib/invitation/demo-invitation';
 
-const THUMBNAIL_ALT = 'Natalia y Emilio bajo un arco de luces en una plaza de Puebla, de noche';
+const THUMBNAIL_ALT = 'Natalia y Emilio ríen frente a un muro añil, a plena luz del día';
 
 /**
- * Wedding demo of the veiled and framed jewelry-box-wedding variants (veiled-arch cover,
+ * Wedding demo of the veiled and framed jewelry-box-wedding variants (night-arch cover,
  * veiled-photo quote and thank-you, framed family, countdown, gifts, pass and register,
  * pinned-program location, rising-stack gallery) in indigo stationery with silver hairlines.
  * Couple, families, venues and photographs are fictional.
@@ -16,7 +16,7 @@ export default defineDemoInvitation({
 		title: 'Añil',
 		styleName: 'Añil',
 		description:
-			'Papelería índigo con hilos de plata: un velo sobre la portada en arco, tarjetas enmarcadas y un pase con sello.',
+			'Papelería índigo con hilos de plata: la portada ante un muro añil, tarjetas enmarcadas y un pase con sello.',
 		styleTags: ['Elegante', 'Clásica'],
 		views: 10,
 		visibility: 'featured',

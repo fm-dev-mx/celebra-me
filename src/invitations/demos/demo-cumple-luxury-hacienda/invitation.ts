@@ -6,7 +6,7 @@ export default defineDemoInvitation({
 	routeSlug: 'hacienda',
 	showroom: {
 		title: 'Cumpleaños estilo Hacienda',
-		description: 'Una noche de gala en hacienda, cálida y con carácter.',
+		description: 'Atardecer entre agaves y cena de gala en la hacienda.',
 		styleTags: ['hacienda', 'cálida'],
 		views: 2,
 		visibility: 'featured',
@@ -17,7 +17,7 @@ export default defineDemoInvitation({
 			'Hola, revisé la demo de cumpleaños Hacienda y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Vista principal del demo de cumpleaños estilo Hacienda',
+			alt: 'Don Alberto ríe al atardecer, con el sombrero en la mano, frente a los agaves',
 		},
 	},
 });

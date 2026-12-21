@@ -1,4 +1,4 @@
-import { landingData } from '@/data/landing-page.data';
+import { landingData, PRIMARY_CTA_LABEL } from '@/data/landing-page.data';
 import { CLIENT_TESTIMONIALS } from '@/data/testimonials.data';
 import {
 	formatMxn,
@@ -8,33 +8,20 @@ import {
 } from '@/data/promo-campaign.data';
 
 describe('landing product value data', () => {
-	it('states the hero promise without repeating the WhatsApp scene', () => {
+	it('states the hero promise', () => {
 		const hero = landingData.hero;
 
 		expect(hero.title).toBe('Diseñada para tu evento');
 		expect(hero.title).toContain(hero.titleEmphasis);
-		expect(hero.mobileSubtitle).toBe(
-			'Tus invitados la abren desde WhatsApp y tú sabes quién viene.',
-		);
+		expect(hero.subtitle).toBe('Tus invitados la abren desde WhatsApp y tú sabes quién viene.');
 		expect(hero.eyebrow).toBe('Invitaciones digitales');
-		expect(hero.paymentNote).toBe('Sin anticipo: pagas al verla terminada.');
+		expect(hero.paymentNote).toBe('Sin anticipo: pagas al aprobarla terminada.');
 		expect(landingData.seo.title).not.toMatch(/premium/i);
 
-		// The envelope scene carries the guest features; the section that repeated them is gone.
-		expect('guestExperience' in landingData).toBe(false);
-		expect('services' in landingData).toBe(false);
-	});
-
-	it('describes the guest panel with the labels the dashboard uses', () => {
-		const features = landingData.productProof.features;
-
-		expect(features.map((feature) => feature.title)).toEqual([
-			'Lista desde Excel',
-			'Envío por WhatsApp',
-			'Vistas y confirmaciones',
-			'Exportación',
-		]);
-		expect(JSON.stringify(landingData.productProof)).not.toMatch(/Abiertas/);
+		// «Cómo funciona» shows real screens; the old text-only blocks stay retired.
+		for (const retired of ['guestExperience', 'services', 'productProof', 'howItWorks']) {
+			expect(retired in landingData).toBe(false);
+		}
 	});
 });
 
@@ -48,11 +35,21 @@ describe('landing package catalog', () => {
 		]);
 		const [completa] = tiers;
 		expect(completa.includesFrom).toBeUndefined();
-		expect(completa.includes).toContain(
-			'Pase con QR para la entrada y lista impresa de respaldo',
-		);
+		expect(completa.highlights?.map((tile) => tile.label)).toEqual([
+			'Diseño a tu gusto',
+			'Pase con QR',
+			'Confirmaciones',
+			'Álbum QR',
+		]);
+		expect(completa.assurance).toBe('Sin anticipo: pagas al aprobarla terminada');
 		expect(completa.includes).toContain('Álbum QR de fotos y videos de tus invitados');
-		expect(JSON.stringify(landingData.pricing)).not.toMatch(/con marca|con publicidad/i);
+		expect(completa.includes).toContain('Lista impresa de respaldo para la entrada');
+		// Signature and validity left the FAQ: the card's disclosure answers them now.
+		expect(completa.includes).toContain('Un año en línea después de tu evento');
+		expect(completa.includes).toContain(
+			'Una firma discreta de Celebra-me al pie, sin publicidad',
+		);
+		expect(completa.details).toEqual([{ label: 'Entrega', value: '2 a 3 días hábiles' }]);
 	});
 
 	it('lists both extras under the card, priced from the promo module', () => {
@@ -65,17 +62,19 @@ describe('landing package catalog', () => {
 		]);
 	});
 
-	it('keeps the compact high-intent FAQ and process steps', () => {
+	it('keeps the five high-intent questions', () => {
 		expect(landingData.faq.faqs.map((faq) => faq.question)).toEqual([
 			'¿Cómo y cuándo pago?',
 			'¿Y si no me gusta?',
 			'¿Cuánto tarda?',
 			'¿Puedo pedir cambios?',
-			'¿Puedo quitar la firma de Celebra-me?',
-			'¿Cuánto tiempo estará disponible?',
 			'¿Qué necesito enviar?',
 		]);
-		expect(landingData.howItWorks.steps).toHaveLength(4);
+	});
+
+	it('promises nothing the product does not do', () => {
+		const copy = JSON.stringify(landingData);
+		expect(copy).not.toMatch(/\.xlsx|envío masivo|para siempre|sin conexión|sin internet/i);
 	});
 
 	it('speaks to the visitor as «tú», never «usted»', () => {
@@ -86,17 +85,22 @@ describe('landing package catalog', () => {
 
 describe('landing primary CTA and trust copy', () => {
 	it('uses a single primary WhatsApp CTA label', () => {
-		const labels = [landingData.hero.primaryCtaLabel, landingData.contact.cta?.label];
-		expect(new Set(labels)).toEqual(new Set(['Quiero mi invitación']));
-		// The sticky bar covers the middle of the page; those sections carry no button of their own.
-		expect('cta' in landingData.productProof).toBe(false);
-		expect(landingData.howItWorks.cta).toBeUndefined();
+		expect(PRIMARY_CTA_LABEL).toBe('Quiero mi invitación');
+		expect(landingData.hero.demosCtaLabel).toBe('Ver demos');
 	});
 
 	it('publishes real, anonymous testimonials with a privacy notice', () => {
 		const { testimonials, notice } = landingData.testimonials;
-		expect(testimonials).toBe(CLIENT_TESTIMONIALS);
-		expect(testimonials.length).toBeGreaterThan(0);
+		// Three fixed quotes, each one a client's words exactly as stored, never edited here.
+		expect(testimonials).toEqual([
+			CLIENT_TESTIMONIALS.xvPracticalSystem,
+			CLIENT_TESTIMONIALS.weddingAttentive,
+			CLIENT_TESTIMONIALS.beautifulDesign,
+		]);
+		for (const testimonial of testimonials) {
+			expect(Object.values(CLIENT_TESTIMONIALS)).toContain(testimonial);
+		}
+		expect(new Set(testimonials.map((testimonial) => testimonial.eventLabel)).size).toBe(3);
 		for (const testimonial of testimonials) {
 			expect(Object.keys(testimonial).sort()).toEqual(
 				testimonial.eventLabel ? ['eventLabel', 'role', 'text'] : ['role', 'text'],
@@ -106,8 +110,11 @@ describe('landing primary CTA and trust copy', () => {
 		expect(notice).toBe('Testimonios reales de clientes. Omitimos sus nombres por privacidad.');
 	});
 
-	it('introduces the responsible party in the about block', () => {
-		expect(landingData.contact.about?.text).toContain('Francisco Mendoza');
-		expect(landingData.contact.about?.text).toContain('Los Mochis, Sinaloa');
+	it('introduces the person who designs the invitation in the closing', () => {
+		expect(landingData.contact.title).toBe('¿Empezamos tu invitación?');
+		expect(landingData.contact.about?.text).toBe(
+			'Te atiende Francisco, quien diseña tu invitación.',
+		);
+		expect(landingData.contact.about?.email).toBe('contacto@celebra-me.com');
 	});
 });
