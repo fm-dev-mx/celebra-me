@@ -334,6 +334,8 @@ export const mountSilverThread = (
 			);
 		}
 
+		// Without an arch to close, the monogram leaves with the ground instead of resting on the cover.
+		const threadFadeFrom = arch ? THREAD_FADE_FROM_MS : GROUND_FADE_FROM_MS;
 		const start = performance.now();
 		let handedOver = false;
 		const frame = (now: number) => {
@@ -367,11 +369,7 @@ export const mountSilverThread = (
 			path.style.opacity = String(
 				1 -
 					easeInOutSine(
-						progress(
-							elapsed,
-							THREAD_FADE_FROM_MS,
-							THREAD_FADE_FROM_MS + THREAD_FADE_MS,
-						),
+						progress(elapsed, threadFadeFrom, threadFadeFrom + THREAD_FADE_MS),
 					),
 			);
 
@@ -379,7 +377,10 @@ export const mountSilverThread = (
 				handedOver = true;
 				onHandover();
 			}
-			if (elapsed < THREAD_FADE_FROM_MS + THREAD_FADE_MS) {
+			if (
+				elapsed <
+				Math.max(threadFadeFrom + THREAD_FADE_MS, GROUND_FADE_FROM_MS + GROUND_FADE_MS)
+			) {
 				window.requestAnimationFrame(frame);
 			}
 		};

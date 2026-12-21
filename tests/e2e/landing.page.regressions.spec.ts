@@ -182,6 +182,12 @@ test.describe('Landing page regressions', () => {
 		await expect(demosCta).toBeInViewport();
 		await expect(page.locator('[data-track-cta="whatsapp-hero"]')).toBeVisible();
 		await expect(page.locator('.landing-envelope__phone')).toHaveCount(3);
+		// One demo per tab of the demos section, each phone opening its own demo.
+		expect(
+			await page
+				.locator('.landing-envelope__phone')
+				.evaluateAll((phones) => phones.map((phone) => phone.getAttribute('aria-label'))),
+		).toEqual(['Ver demo Angelical', 'Ver demo Brisa', 'Ver demo Celestial']);
 	});
 
 	test('keeps the hero buttons in reach on narrow mobile', async ({ page }) => {

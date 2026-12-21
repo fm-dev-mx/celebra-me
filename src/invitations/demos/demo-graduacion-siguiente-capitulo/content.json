@@ -22,12 +22,13 @@
         "thankYou"
     ],
     "hero": {
-        "variant": "framed-portrait",
+        "variant": "night-arch",
         "name": "Lucía",
         "label": "El siguiente capítulo",
         "nickname": "Mi graduación · Un logro que quiero compartir con usted",
         "date": "2027-06-19T12:00:00.000Z",
         "backgroundImage": "hero",
+        "backgroundImageDesktop": "heroDesktop",
         "presentation": {
             "venueIndex": 0
         },
@@ -43,14 +44,14 @@
             "afterSection": "quote",
             "height": "medium",
             "presentation": "framed",
-            "alt": "Birrete, piezas de diseño y folder azul con un emblema en oro champaña."
+            "alt": "Birrete sobre una carpeta azul, junto a tarjetas de diseño con figuras geométricas."
         },
         {
             "image": "interlude02",
             "afterSection": "rsvp",
             "height": "medium",
             "presentation": "framed",
-            "alt": "Lucía al cerrar la celebración ficticia, con toga y folder de graduación."
+            "alt": "Lucía sentada con toga y el birrete en las manos, frente a un lienzo azul."
         }
     ],
     "gallery": {
@@ -61,28 +62,28 @@
         "items": [
             {
                 "image": "portrait",
-                "alt": "Retrato de Lucía, egresada ficticia de 24 años.",
+                "alt": "Retrato de Lucía, egresada ficticia de 24 años, frente a un lienzo azul.",
                 "caption": "Detrás de cada proyecto hubo una idea, muchas pruebas y la ilusión de seguir aprendiendo."
             },
             {
-                "image": "gallery01",
-                "alt": "Lucía camina con su toga y birrete en una escena sintética de graduación.",
-                "caption": "Hoy camino con gratitud por lo aprendido y curiosidad por todo lo que viene."
-            },
-            {
                 "image": "gallery02",
-                "alt": "Lucía y sus compañeros ficticios posan con sus folders de graduación.",
+                "alt": "Lucía y dos compañeros ficticios sonríen con sus togas en un patio de muros azules.",
                 "caption": "Con mis compañeros, las entregas largas también se volvieron recuerdos compartidos."
             },
             {
                 "image": "gallery03",
-                "alt": "Lucía junto a su hermana Irene en una fotografía sintética.",
+                "alt": "Lucía, con toga, abrazada a su hermana Irene.",
                 "caption": "Irene, mi hermana: gracias por escuchar cada idea y celebrar incluso los pequeños avances."
             },
             {
                 "image": "gallery04",
-                "alt": "Lucía acompañada por sus padres ficticios.",
+                "alt": "Lucía, con toga, entre sus padres ficticios.",
                 "caption": "A mis padres, por su confianza y por recordarme que siempre había un lugar al que volver."
+            },
+            {
+                "image": "gallery01",
+                "alt": "Lucía camina con toga y birrete en mano por un patio de muros azules.",
+                "caption": "Hoy camino con gratitud por lo aprendido y curiosidad por todo lo que viene."
             }
         ]
     },

@@ -16,7 +16,7 @@ export default defineDemoInvitation({
 			'Hola, revisé la demo de primera comunión Angelical ilustrada y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Vista principal de la demo de primera comunión estilo Angelical ilustrada',
+			alt: 'Ilustración de Camila Aurora en oración ante el altar, entre rosas',
 		},
 	},
 });

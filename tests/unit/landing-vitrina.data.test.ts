@@ -7,7 +7,6 @@ import {
 	buildVitrinaMessage,
 	buildVitrinaRef,
 	getVitrinaEvent,
-	getVitrinaLeadDemo,
 } from '@/data/landing-vitrina.data';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
 import { listFeaturedDemoRouteSlugs } from '@/lib/seo/demo-sitemap-pages';
@@ -31,7 +30,6 @@ describe('landing showroom data', () => {
 		const xv = getVitrinaEvent('xv');
 		expect(xv?.demos[0]?.href).toBe('/serenata');
 		expect(xv?.demos[0]?.slug).toBe(VITRINA_LEAD_DEMO_SLUG);
-		expect(getVitrinaLeadDemo().slug).toBe(VITRINA_LEAD_DEMO_SLUG);
 		const leads = VITRINA_EVENTS.flatMap((event) => event.demos.filter((demo) => demo.isLead));
 		expect(leads.map((demo) => demo.slug)).toEqual([VITRINA_LEAD_DEMO_SLUG]);
 	});
