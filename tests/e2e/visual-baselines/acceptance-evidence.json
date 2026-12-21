@@ -1,33 +1,31 @@
 {
-    "referenceSha": "a59cd8fa94442c4a37b98f7669b33c29ca8fc16c",
-    "acceptedAt": "2026-12-13T23:33:04.397Z",
+    "referenceSha": "90a80e38a0e5ecdc4b4c19592e8298f167573434",
+    "acceptedAt": "2026-12-20T23:42:36.157Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "04d421eb04d9a7f1b25af12c871056c752bef5219e021ab79958fdf8535513f3",
-    "acceptedManifestSha256": "cb6d14d49246f8eb3dcb7a844ea3335758983f9eba6bb03a7230bede47b4948d",
+    "candidateManifestSha256": "dd11c4cd3beabc428d036a60be1be3a6565211d4f7b1196b4d5c96f9bd44991c",
+    "acceptedManifestSha256": "b38985151b150219c9f3ad7b1c1a3f1e3cb357d1eccd56274b4fa5e51feb07d4",
     "reviewedPaths": [
-        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
+        "pages/demo-xv-demo-xv-joyero-desktop.png",
+        "pages/demo-xv-demo-xv-joyero-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
+            "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "status": "changed",
-            "sha256": "7fa2e3b7d29c69452e48f9427ef5bf11dc70e01521394a0c77d0544fc3d8609b",
-            "previousSha256": "0f22facf8f2ce3d667927f031cc1077d9245f20cc87550841f32943481b8801d",
-            "differentPixels": 179940,
-            "pixelRatio": 0.03767020047229061,
-            "heightDelta": 45
+            "sha256": "d11e727542ac71bfb96e6a59fd9e3a455306233b1834f03fb4e356b9895565a8",
+            "previousSha256": "ed797f75da385d9a10853bd807ee9608f5a16f415c475c2ef4e33c6aff98c2d6",
+            "differentPixels": 37996,
+            "pixelRatio": 0.0019128687190888148
         },
         {
-            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
+            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
             "status": "changed",
-            "sha256": "546ede08be1ab0e78832e29f8d2d592ce2d9233e8af922f4cff6334d8ea08a74",
-            "previousSha256": "436962cd0aacd9a1e9ae02db9b73e852e833240fbd602de48977f424abd424d2",
-            "differentPixels": 217067,
-            "pixelRatio": 0.009515274095582768,
-            "heightDelta": 18
+            "sha256": "7dbe5ef505e6c061e2a6a17d7d0d8c047a6ea5061ad4c2a4ec27ed6780e6438e",
+            "previousSha256": "b61baa4d2e5819394670418b98e96486ff4096bc0d03329a76af08f5ac7db58f",
+            "differentPixels": 7070,
+            "pixelRatio": 0.0011914692821692492
         }
     ],
-    "renderNoise": 153,
+    "renderNoise": 150,
     "removed": []
 }

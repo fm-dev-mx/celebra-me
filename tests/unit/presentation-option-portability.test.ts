@@ -520,6 +520,20 @@ describe('personalized access passStyle', () => {
 		}
 		expect(styles).not.toContain('data-pass-style');
 	});
+
+	it('prints the entry QR on the keepsake stub only when checkInQr is on', () => {
+		const access = readSource('src/components/invitation/PersonalizedAccess.astro');
+		expect(access).toContain('qrPath={showCheckInQr ? qrPath : undefined}');
+		expect(access).toContain('qrOpensDoorPass={isDoorPass}');
+		const markup = readSource('src/components/invitation/KeepsakePass.astro');
+		// A real guest's code opens the door-pass dialog; a demo pattern stays decorative.
+		expect(markup).toMatch(/qrOpensDoorPass \? \(\s*<button[\s\S]*?data-door-pass-open/);
+		expect(markup).toMatch(/<div class="kp__qr" aria-hidden="true">/);
+		const styles = readSource(
+			'src/styles/themes/sections/personalized-access/_keepsake-pass.scss',
+		);
+		expect(styles).toContain('.kp .kp__stub:has(.kp__qr) :is(.kp__seal, .kp__stamp)');
+	});
 });
 
 describe('personalized access checkInQr', () => {
