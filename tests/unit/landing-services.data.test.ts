@@ -15,7 +15,7 @@ describe('landing product value data', () => {
 		expect(hero.title).toContain(hero.titleEmphasis);
 		expect(hero.subtitle).toBe('Tus invitados la abren desde WhatsApp y tú sabes quién viene.');
 		expect(hero.eyebrow).toBe('Invitaciones digitales');
-		expect(hero.paymentNote).toBe('Sin anticipo: pagas al verla terminada.');
+		expect(hero.paymentNote).toBe('Sin anticipo: pagas al aprobarla terminada.');
 		expect(landingData.seo.title).not.toMatch(/premium/i);
 
 		// «Cómo funciona» shows real screens; the old text-only blocks stay retired.
@@ -92,9 +92,13 @@ describe('landing primary CTA and trust copy', () => {
 	it('publishes real, anonymous testimonials with a privacy notice', () => {
 		const { testimonials, notice } = landingData.testimonials;
 		// Three fixed quotes, each one a client's words exactly as stored, never edited here.
-		expect(testimonials).toHaveLength(3);
+		expect(testimonials).toEqual([
+			CLIENT_TESTIMONIALS.xvPracticalSystem,
+			CLIENT_TESTIMONIALS.weddingAttentive,
+			CLIENT_TESTIMONIALS.beautifulDesign,
+		]);
 		for (const testimonial of testimonials) {
-			expect(CLIENT_TESTIMONIALS).toContain(testimonial);
+			expect(Object.values(CLIENT_TESTIMONIALS)).toContain(testimonial);
 		}
 		expect(new Set(testimonials.map((testimonial) => testimonial.eventLabel)).size).toBe(3);
 		for (const testimonial of testimonials) {

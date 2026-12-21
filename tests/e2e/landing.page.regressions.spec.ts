@@ -174,7 +174,7 @@ test.describe('Landing page regressions', () => {
 			formatMxn(getStartingPrice(CAMPAIGN)),
 		);
 		await expect(page.locator('.landing-hero__payment')).toHaveText(
-			'Sin anticipo: pagas al verla terminada.',
+			'Sin anticipo: pagas al aprobarla terminada.',
 		);
 		const demosCta = page.locator('.landing-hero__actions a.landing-button');
 		await expect(demosCta).toHaveText('Ver demos');
@@ -815,7 +815,7 @@ test.describe('Landing page regressions', () => {
 
 		await expect(cards).toHaveCount(3);
 		for (const [index, item] of chosen.entries()) {
-			expect(CLIENT_TESTIMONIALS).toContain(item);
+			expect(Object.values(CLIENT_TESTIMONIALS)).toContain(item);
 			await expect(cards.nth(index).locator('blockquote')).toHaveText(item.text);
 			await expect(cards.nth(index).locator('.landing-quotes__who')).toContainText(item.role);
 		}
