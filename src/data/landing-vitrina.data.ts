@@ -9,7 +9,7 @@ import {
 import { DEMO_INVITATIONS } from '@/invitations/demos';
 
 /**
- * Landing showroom ("vitrina"): event tabs, a device mockup with the live demo, and a WhatsApp
+ * Demos section of the landing ("vitrina"): event tabs, one phone per demo, and a WhatsApp
  * quote whose message carries a reference code, `Ref. XV-SERENATA-VITRINA`
  * (event, style, entry point), so each conversation says which demo and which button started it.
  */
