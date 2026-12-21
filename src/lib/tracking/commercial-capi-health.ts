@@ -19,6 +19,8 @@ export function buildCapiHealthChecks(
 	capiModeLabel: string,
 ): CommercialHealthCheck[] {
 	const counts = summary.conversionStatusCounts;
+	const recent = summary.recentConversionStatusCounts;
+	const olderFailures = counts.failed + counts.ambiguous - recent.failed - recent.ambiguous;
 	return [
 		{ label: 'Modo actual', status: capiStatus, value: capiModeLabel },
 		{
@@ -28,14 +30,20 @@ export function buildCapiHealthChecks(
 		},
 		{ label: 'Ignorados', status: 'safe-disabled', value: count(counts.skipped) },
 		{
-			label: 'Por confirmar',
-			status: counts.ambiguous > 0 ? 'error' : 'correct',
-			value: count(counts.ambiguous),
+			label: 'Por confirmar (últimos 7 días)',
+			status: recent.ambiguous > 0 ? 'error' : 'correct',
+			value: count(recent.ambiguous),
 		},
 		{
-			label: 'Fallidos',
-			status: counts.failed > 0 ? 'error' : 'correct',
-			value: count(counts.failed),
+			label: 'Fallidos (últimos 7 días)',
+			status: recent.failed > 0 ? 'error' : 'correct',
+			value: count(recent.failed),
+		},
+		{
+			label: 'Fallidos o por confirmar anteriores (histórico)',
+			status: 'safe-disabled',
+			value: count(olderFailures),
+			helper: 'No cuentan para el estado actual; siguen en la cola para su revisión.',
 		},
 		{
 			label: 'Órdenes sin fila de conversión',

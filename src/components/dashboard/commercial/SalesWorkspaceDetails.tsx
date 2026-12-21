@@ -5,7 +5,8 @@ import type { CrmTimelineEntry } from '@/lib/commercial/crm-timeline.service';
 import type { SalesOrder } from '@/components/dashboard/commercial/CustomerOrdersBox';
 import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 import { getUsableWhatsAppE164 } from '@/lib/commercial/phone';
-import { labelLeadChannel, labelLeadStatus } from '@/lib/tracking/commercial-dashboard';
+import { labelLeadStage } from '@/lib/commercial/lead-record';
+import { labelLeadChannel } from '@/lib/tracking/commercial-dashboard';
 import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
 import { LEAD_CODE_PATTERN } from '@/lib/tracking/lead-origin';
 
@@ -68,7 +69,7 @@ export const CustomerCommercialSummary: React.FC<CustomerCommercialSummaryProps>
 			<div className="sales-customer-summary" aria-label="Contexto comercial del cliente">
 				<div>
 					<span>Estado</span>
-					<strong>{labelLeadStatus(lead?.status)}</strong>
+					<strong>{labelLeadStage(lead?.stage)}</strong>
 				</div>
 				<div>
 					<span>Contacto</span>
@@ -143,7 +144,7 @@ export const ProspectCommercialDetail: React.FC<ProspectCommercialDetailProps> =
 						</a>
 					)}
 				</div>
-				<span className="crm-prospect-status">{labelLeadStatus(lead.status)}</span>
+				<span className="crm-prospect-status">{labelLeadStage(lead.stage)}</span>
 			</header>
 			<div className="crm-prospect-contact">
 				<div>
@@ -164,7 +165,7 @@ export const ProspectCommercialDetail: React.FC<ProspectCommercialDetailProps> =
 			<dl>
 				<div>
 					<dt>Estado</dt>
-					<dd>{labelLeadStatus(lead.status)}</dd>
+					<dd>{labelLeadStage(lead.stage)}</dd>
 				</div>
 				<div>
 					<dt>Evento</dt>

@@ -1,19 +1,27 @@
-import type {
-	CommercialDashboardRows,
-	ConversionSummaryRow,
-	SalesOrderSummaryRow,
-} from '@/lib/tracking/commercial-dashboard';
-
 export interface CommercialRecordClassification {
 	record_type: 'lead' | 'customer' | 'sales_order' | 'meta_conversion_event';
 	record_id: string;
 }
 
-export function excludeClassifiedTestRecords(
-	rows: Pick<CommercialDashboardRows, 'leads'> & {
-		orders: SalesOrderSummaryRow[];
-		conversions: ConversionSummaryRow[];
-	},
+interface LeadLink {
+	id?: string;
+	customer_id?: string | null;
+}
+interface OrderLink {
+	id: string;
+	customer_id?: string | null;
+	lead_id?: string | null;
+}
+interface ConversionLink extends OrderLink {
+	order_id?: string | null;
+}
+
+export function excludeClassifiedTestRecords<
+	Lead extends LeadLink,
+	Order extends OrderLink,
+	Conversion extends ConversionLink,
+>(
+	rows: { leads: Lead[]; orders: Order[]; conversions: Conversion[] },
 	classifications: CommercialRecordClassification[],
 ) {
 	const classified = new Set(classifications.map((row) => `${row.record_type}:${row.record_id}`));

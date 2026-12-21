@@ -23,6 +23,7 @@ function sessions(
 		const events: DemoTrackingEvent[] = [
 			{
 				session_id: session,
+				route_path: `/${eventType}/${slug}`,
 				event_name: 'demo_viewed',
 				event_properties: { demo_slug: slug, event_type: eventType },
 			},
@@ -31,6 +32,7 @@ function sessions(
 			if (bucket <= depth) {
 				events.push({
 					session_id: session,
+					route_path: `/${eventType}/${slug}`,
 					event_name: 'scroll_depth_reached',
 					event_properties: { depth_bucket: bucket },
 				});
@@ -39,8 +41,9 @@ function sessions(
 		if (index < contacts) {
 			events.push({
 				session_id: session,
+				route_path: `/${eventType}/${slug}`,
 				event_name: 'whatsapp_contact_clicked',
-				event_properties: {},
+				event_properties: { demo_slug: slug },
 			});
 		}
 		return events;
@@ -50,7 +53,7 @@ function sessions(
 const repeat = (depth: number, count: number) => Array.from({ length: count }, () => depth);
 
 describe('summarizeDemoEngagement', () => {
-	it('attributes depth and contacts through the viewing session', () => {
+	it('attributes depth and contacts to the demo they happened on', () => {
 		const events = sessions(
 			'demo-a',
 			[...repeat(100, 50), ...repeat(75, 30), ...repeat(25, 20)],
@@ -152,5 +155,58 @@ describe('summarizeDemoEngagement', () => {
 			eventType: 'xv',
 		});
 		expect(rows.map((row) => row.slug)).toEqual(['demo-b', 'demo-a']);
+	});
+
+	describe('two demos in one session', () => {
+		const event = (
+			slug: string,
+			event_name: string,
+			event_properties: Record<string, unknown> = {},
+		): DemoTrackingEvent => ({
+			session_id: 'one-visitor',
+			route_path: `/xv/${slug}`,
+			event_name,
+			event_properties,
+		});
+		const visit = [
+			event('demo-a', 'demo_viewed', { demo_slug: 'demo-a', event_type: 'xv' }),
+			...[25, 50, 75, 90, 100].map((depth_bucket) =>
+				event('demo-a', 'scroll_depth_reached', { depth_bucket }),
+			),
+			event('demo-a', 'cta_clicked', { cta_id: 'demo_next', demo_slug: 'demo-b' }),
+			event('demo-b', 'demo_viewed', { demo_slug: 'demo-b', event_type: 'xv' }),
+		];
+		const rowsOf = (events: DemoTrackingEvent[]) =>
+			Object.fromEntries(
+				summarizeDemoEngagement(events, catalog, { sort: 'sessions', eventType: 'xv' }).map(
+					(row) => [row.slug, row],
+				),
+			);
+
+		it('keeps the depth of demo A out of demo B', () => {
+			const rows = rowsOf(visit);
+			expect(rows['demo-a']).toMatchObject({ sessions: 1, reach100: 1, bounce: 0 });
+			expect(rows['demo-b']).toMatchObject({
+				sessions: 1,
+				reach50: 0,
+				reach100: 0,
+				bounce: 1,
+			});
+		});
+
+		it('does not read «siguiente demo» as a contact', () => {
+			const rows = rowsOf(visit);
+			expect(rows['demo-a']?.contactSessions).toBe(0);
+			expect(rows['demo-b']?.contactSessions).toBe(0);
+		});
+
+		it('counts a WhatsApp tap only for the demo it names', () => {
+			const rows = rowsOf([
+				...visit,
+				event('demo-b', 'whatsapp_contact_clicked', { demo_slug: 'demo-b' }),
+			]);
+			expect(rows['demo-a']?.contactSessions).toBe(0);
+			expect(rows['demo-b']).toMatchObject({ contactSessions: 1, contactsPer100: 100 });
+		});
 	});
 });

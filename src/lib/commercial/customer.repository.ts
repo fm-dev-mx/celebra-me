@@ -27,6 +27,7 @@ interface CommercialLeadRow {
 	lead_code: string;
 	channel: string;
 	status: string;
+	stage?: string | null;
 	customer_id?: string | null;
 	name?: string | null;
 	email?: string | null;
@@ -57,7 +58,7 @@ interface CommercialCustomerRow {
 }
 
 const LEAD_SELECT =
-	'id,lead_code,channel,status,customer_id,name,email,phone,phone_e164,event_type,package_interest,utm_source,utm_medium,utm_campaign,created_at,is_past_sale,referred_by_customer_id,referral_code_used,referrer_external_id';
+	'id,lead_code,channel,status,stage,customer_id,name,email,phone,phone_e164,event_type,package_interest,utm_source,utm_medium,utm_campaign,created_at,is_past_sale,referred_by_customer_id,referral_code_used,referrer_external_id';
 
 function toLeadCandidate(row: CommercialLeadRow): CommercialLeadCandidate {
 	return {
@@ -65,6 +66,7 @@ function toLeadCandidate(row: CommercialLeadRow): CommercialLeadCandidate {
 		leadCode: row.lead_code,
 		channel: row.channel,
 		status: row.status,
+		stage: row.stage,
 		customerId: row.customer_id,
 		name: row.name,
 		email: row.email,

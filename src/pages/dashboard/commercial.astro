@@ -3,13 +3,13 @@ import DashboardLayout from '@/layouts/DashboardLayout.astro';
 import {
 	buildCommercialDashboardViewModel,
 	labelLeadChannel,
-	labelLeadStatus,
 	type CommercialDashboardSummary,
 	type CountItem,
 	formatCount,
 	formatCurrency,
 	formatDateTime,
 } from '@/lib/tracking/commercial-dashboard';
+import { labelLeadStage } from '@/lib/commercial/lead-record';
 import {
 	labelCommercialEventType,
 	presentCommercialAttribution,
@@ -132,6 +132,7 @@ const initialSalesLeads: LeadCandidate[] = dashboardData?.recentLeads.map((lead,
 	leadCode: lead.lead_code || 'Sin código',
 	channel: lead.channel,
 	status: lead.status,
+	stage: lead.stage,
 	customerId: lead.customer_id,
 	name: lead.name,
 	email: lead.email,
@@ -188,7 +189,7 @@ const revenueAttribution = dashboardData
 					<section class="commercial-dashboard__priority">
 						<header class="commercial-dashboard__command-header">
 							<div class="commercial-dashboard__quality-header">
-								<p class="commercial-dashboard__eyebrow">Hoy</p>
+								<p class="commercial-dashboard__eyebrow">Histórico</p>
 								<h3>Prioridades comerciales</h3>
 								<p>Empieza por los seguimientos y cobros que pueden mover una venta.</p>
 							</div>
@@ -197,18 +198,18 @@ const revenueAttribution = dashboardData
 						<div class="commercial-dashboard__priority-list">
 							<article class="commercial-dashboard__priority-item">
 								<span>Leads por revisar</span>
-								<strong>{formatCount(dashboardData.recentLeads.length)}</strong>
+								<strong>{formatCount(dashboardData.totals.newLeads)}</strong>
 								<small>Abre Ventas para buscar un prospecto y continuar el seguimiento.</small>
 							</article>
 							<article class="commercial-dashboard__priority-item">
 								<span>Órdenes con saldo pendiente</span>
 								<strong>{formatCount(dashboardData.ordersWithPendingBalance)}</strong>
-								<small>Consulta cada cliente para registrar anticipos o confirmar su cobro.</small>
+								<small>Consulta cada cliente para registrar un pago o confirmar su cobro.</small>
 							</article>
 							<article class="commercial-dashboard__priority-item">
-								<span>Anticipos registrados</span>
-								<strong>{formatCount(dashboardData.sales.depositsPaid)}</strong>
-								<small>{formatCurrency(dashboardData.sales.totalRevenue, 0)} registrados en órdenes con anticipo.</small>
+								<span>Pedidos con pago</span>
+								<strong>{formatCount(dashboardData.sales.paidOrders)}</strong>
+								<small>Cobrado: {formatCurrency(dashboardData.sales.collected, 0)}.</small>
 							</article>
 							<article class:list={['commercial-dashboard__priority-item', viewModel.activeAlerts > 0 ? 'commercial-dashboard__priority-item--alert' : '']}>
 								<span>Alertas comerciales</span>
@@ -220,8 +221,8 @@ const revenueAttribution = dashboardData
 
 					<section class="commercial-dashboard__quality">
 						<header class="commercial-dashboard__quality-header">
-							<h3>Indicadores del periodo</h3>
-							<p>Contexto de ventas e ingresos para acompañar las prioridades.</p>
+							<h3>Histórico</h3>
+							<p>Todo lo registrado hasta hoy. No incluye pedidos cancelados ni ventas pasadas; estas aparecen en el menú «Ventas», cada una en su propio mes.</p>
 						</header>
 					<div class="commercial-dashboard__metrics commercial-dashboard__metrics--executive">
 							{viewModel.executiveMetrics.filter((card) => card.id !== 'commercialAlerts').map((card) => (
@@ -261,7 +262,7 @@ const revenueAttribution = dashboardData
 												<td>{lead.name || 'Sin nombre'}</td>
 												<td>{lead.email || lead.phone || 'Sin contacto'}</td>
 											<td>{lead.event_type ? labelCommercialEventType(lead.event_type) : 'Sin clasificar'}</td>
-												<td>{labelLeadStatus(lead.status)}</td>
+												<td>{labelLeadStage(lead.stage)}</td>
 												<td>{labelLeadChannel(lead.channel)}</td>
 											</tr>
 										))
@@ -320,7 +321,7 @@ const revenueAttribution = dashboardData
 							<section class="dashboard-card">
 								<h3>Leads por estado</h3>
 								<ul class="commercial-dashboard__list">
-									{renderList(dashboardData.leadsByStatus).map((item) => (
+									{renderList(dashboardData.leadsByStage).map((item) => (
 										<li><span>{item.label}</span><strong>{formatCount(item.count)}</strong></li>
 									))}
 								</ul>
