@@ -47,6 +47,9 @@
 	--landing-text-numeral: 4rem;
 	--landing-text-tab: clamp(0.9375rem, 4.4vw, 1.0625rem);
 	--landing-text-chip: clamp(0.75rem, 3.6vw, 0.9375rem);
+	--landing-text-bar: min(var(--landing-text-caption), 4.1vw);
+	--landing-text-bar-price: min(1.4rem, 7vw);
+	--landing-text-bar-button: min(var(--landing-text-body), 4.7vw);
 }
 
 .landing-wrap {

@@ -35,12 +35,12 @@
 		margin: 0;
 		color: var(--landing-text);
 		font: 400 0.8125rem/1.25 var(--landing-sans);
-		font-size: min(0.8125rem, 4.1vw);
+		font-size: var(--landing-text-bar);
 
 		strong {
 			color: var(--landing-title);
 			font: 500 1.4rem/1 var(--landing-serif);
-			font-size: min(1.4rem, 7vw);
+			font-size: var(--landing-text-bar-price);
 			font-variant-numeric: lining-nums;
 		}
 	}
@@ -50,7 +50,7 @@
 		min-height: 48px;
 		padding: 10px 16px;
 		box-shadow: none;
-		font-size: min(var(--landing-text-body), 4.7vw);
+		font-size: var(--landing-text-bar-button);
 		white-space: nowrap;
 	}
 
