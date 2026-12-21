@@ -1,39 +1,154 @@
-// Primera comunión composition: the name and the details rise to the clear paper above the
-// illustrated girls instead of falling on them.
-.event--demo-primera-comunion-angelic-presence.theme-preset--eucharistic-grace
-	.invitation-hero[data-variant='standard'] {
-	// A clearer wash gives the girls and the flowers back their depth.
-	.invitation-hero__background img {
-		filter: contrast(1.2) saturate(1.1);
-	}
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/quiet-cover' as quiet;
 
-	.invitation-hero__label,
-	.invitation-hero__date,
-	.invitation-hero__time,
-	.invitation-hero__venue {
-		color: rgb(70 54 30);
-		font-weight: 600;
-	}
+// Cocoa ink of the name, bronze of the opening words and the cream paper the picture ends in.
+$cocoa: rgb(82 50 38);
+$bronze: rgb(106 62 26);
+$paper: rgb(252 244 235);
 
-	.invitation-hero__content {
-		align-content: start;
-		padding-block-start: clamp(4.5rem, 10svh, 7rem);
-	}
+// Primera comunión cover: Camila in prayer before the altar. The illustration melts into cream
+// paper, and the paper holds «Mi primera comunión / Camila Aurora», the date and the parish.
+.event--demo-primera-comunion-angelic-presence.event-theme-wrapper.theme-preset--eucharistic-grace {
+	.invitation-hero[data-variant='night-arch'] {
+		@include bleed.bleed-cover($paper, 50.5% 30%, 50% 20%);
+		@include quiet.thread(rgb(82 50 38 / 70%), rgb(255 250 240), rgb(118 70 30 / 50%));
+		@include quiet.name-layout($cocoa);
 
-	// Date and time share a line, so the venue closes above the girls' heads.
-	.invitation-hero__details {
-		flex-flow: row wrap;
-		column-gap: 1.25rem;
-	}
+		--cover-edge: 55vw;
+		--cover-name-size: min(29vw, 14svh);
+		--hero-heading-paint: none;
+		--hero-heading-fill: currentcolor;
 
-	// Wide screens: clear of the fixed header, with the three facts on one line.
-	@media (width >= 62rem) {
-		.invitation-hero__content {
-			padding-block-start: 10rem;
+		background: $paper;
+
+		// The picture closes above the name; only its lower edge fades.
+		.invitation-hero__background {
+			inset: 0 0 auto;
+			height: 72svh;
+			mask-image: linear-gradient(black 72%, transparent);
+
+			img {
+				filter: none;
+			}
+
+			&::after {
+				background: none;
+			}
 		}
 
-		.invitation-hero__details {
-			max-width: none;
+		.invitation-hero__title-wrapper {
+			bottom: 9.1rem;
+			left: 1.35rem;
 		}
+
+		// The shared layout hides the opening words; here they are part of the sentence.
+		.invitation-hero__label {
+			top: auto;
+			bottom: calc(9.1rem + var(--cover-name-size) * 1.53);
+			left: 1.35rem;
+			overflow: visible;
+			width: max-content;
+			height: auto;
+			margin: 0;
+			clip-path: none;
+			font-family: var(--font-display);
+			font-size: min(6vw, 3.2svh);
+			font-style: italic;
+			font-weight: 600;
+			line-height: 1;
+			letter-spacing: 0;
+			text-transform: none;
+			text-shadow: none;
+			color: $bronze;
+		}
+
+		.invitation-hero__title {
+			margin: 0;
+			font-family: var(--font-display);
+			font-size: var(--cover-name-size);
+			font-weight: 500;
+			line-height: 0.8;
+			letter-spacing: -0.045em;
+			text-align: left;
+			text-transform: none;
+			text-shadow: none;
+			color: $cocoa;
+		}
+
+		.invitation-hero__title-word {
+			display: block;
+		}
+
+		.invitation-hero__title-word--aurora {
+			margin: 0.06em 0 0 1.15em;
+			font-size: 0.62em;
+			font-style: italic;
+			font-weight: 400;
+			line-height: 0.95;
+			letter-spacing: -0.01em;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			font-weight: 600;
+		}
+
+		// Wide screens: the picture takes the left half and the name faces her on the paper.
+		@media (width >= 62rem) {
+			--cover-name-size: min(13vw, 24svh);
+
+			.invitation-hero__background {
+				inset: 0 auto 0 0;
+				width: 54vw;
+				height: 100%;
+				mask-image: linear-gradient(270deg, transparent, black 26%);
+			}
+
+			.invitation-hero__title-wrapper,
+			.invitation-hero__label {
+				bottom: auto;
+				left: var(--cover-edge);
+			}
+
+			.invitation-hero__label {
+				top: 28svh;
+				font-size: min(2.5vw, 4.4svh);
+			}
+
+			.invitation-hero__title-wrapper {
+				top: 37svh;
+			}
+
+			.invitation-hero__details {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 0.1rem;
+			}
+
+			.invitation-hero__venue {
+				text-align: left;
+			}
+		}
+	}
+
+	@include quiet.sound-wave($cocoa);
+
+	&:not(:has(.header-base--scrolled)) .music-player__button--play {
+		border-color: transparent;
+	}
+
+	// Over the picture and the paper the menu writes in the ink of the name.
+	&:not(:has(.header-base--scrolled)) .header-base {
+		--nav-transparent-scrim: none;
+		--header-nav-title-color: #{$cocoa};
+		--header-nav-color: #{$cocoa};
+		--header-nav-color-transparent: #{$cocoa};
+		--header-nav-shadow-transparent: none;
+		--header-nav-filter-transparent: none;
+		--header-nav-cta-color: #{$cocoa};
+		--header-nav-cta-border: #{$cocoa};
+		--header-nav-cta-hover-color: #{$cocoa};
+		--hamburger-color: #{$cocoa};
+		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 }

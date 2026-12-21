@@ -30,7 +30,7 @@ const compositions: Record<string, DemoPreviewComposition> = {
 		focusX: 0.7,
 		zoom: 1.2,
 	},
-	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.6 },
+	'demo-primera-comunion-angelic-presence': { verticalPosition: 0.42 },
 	'demo-xv-celestial-blue': {
 		sourceKey: 'heroDesktop',
 		verticalPosition: 0.55,
