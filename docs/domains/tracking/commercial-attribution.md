@@ -467,16 +467,15 @@ same-named cities («Guadalupe, Zac.»), otherwise the larger one wins. `ct` is 
 names (`coahuila`, `coahuiladezaragoza`); an unlisted city sends no `st`. CRM lead-stage events do
 not send them.
 
-Before T1986, a successful «Aparta su fecha» submission with marketing consent called
-`rememberMetaPhoneMatchKey()`, which stored only `ph` (the SHA-256 hex of the phone's E.164 digits,
-`normalizeCommercialPhone()` then digits only, the value `normalizeAndHashPhone()` sends for
-`customers.phone_e164`) and an expiry 90 days out (Meta's `_fbp` lifetime) in the first-party
-`cm_meta_ph` localStorage key. Every later Pixel initialization in that browser adds it:
-`fbq('init', id, { external_id, ph })`. The plain phone is never stored in the browser. The key is
-read only while marketing consent holds; an expired, malformed or consent-less value is deleted on
-read, and `saveConsent()` deletes it when marketing consent is withdrawn. On the server side,
-browser rows of the same session get the lead's customer (see step 1 above), so CAPI sends the same
-`ph`.
+Since T1986 nothing writes the `cm_meta_ph` localStorage key: the «Aparta su fecha» form that wrote
+it was retired and its writer function removed. Browsers that stored it earlier still hold `ph` (the
+SHA-256 hex of the phone's E.164 digits, the value `normalizeAndHashPhone()` sends for
+`customers.phone_e164`) with an expiry 90 days after it was written, so `readMetaPhoneMatchKey()`
+keeps adding it until then: `fbq('init', id, { external_id, ph })`. The plain phone was never stored
+in the browser. The key is read only while marketing consent holds; an expired, malformed or
+consent-less value is deleted on read, and `saveConsent()` deletes it when marketing consent is
+withdrawn. On the server side, browser rows of the same session get the lead's customer (see step 1
+above), so CAPI sends the same `ph`.
 
 `visitor_sessions.client_ip_address` and `client_user_agent` (migration
 `20261024180000_visitor_sessions_client_signals`) are written by tracking ingestion only when the
