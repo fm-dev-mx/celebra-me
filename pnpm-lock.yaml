@@ -62,8 +62,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@fontsource/special-elite':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/the-nautigal':
         specifier: ^5.3.0
         version: 5.3.0
@@ -1424,8 +1424,8 @@ packages:
   '@fontsource/pinyon-script@5.3.0':
     resolution: {integrity: sha512-ilhy4l5apzyDkfuKb7PZBUT5Sf6nfxucdXT5TQ0wQDyWtDPlouLy1lQq3lMEPk1lPsHHVrd11EkPnEG8FqDgUA==}
 
-  '@fontsource/special-elite@5.3.0':
-    resolution: {integrity: sha512-fOQ9XU8m4KnqzcLibAXCxTsKzbxePNDjPqVss5GSMcPVCY1TuCv+Wq8gm1ebqIR6XS1rhMbQ7ECP9ocKVEEpTA==}
+  '@fontsource/special-elite@5.3.1':
+    resolution: {integrity: sha512-FhXVJhNc+h6NCekbrLItM74x7maX1qg0PxCYVjJ9E20a5O6qqXJcH9BMvzoZlt3Cha9+y0Yio7rTsGerK5eTQA==}
 
   '@fontsource/the-nautigal@5.3.0':
     resolution: {integrity: sha512-sWu5W7yhDb0YXzoI21R2vczMKfglh+yjXmAT2W2COsd+ncYRMqyI/Mpamux1rWmC786ezhfdF3RN3/O+5T527g==}
@@ -7516,7 +7516,7 @@ snapshots:
 
   '@fontsource/pinyon-script@5.3.0': {}
 
-  '@fontsource/special-elite@5.3.0': {}
+  '@fontsource/special-elite@5.3.1': {}
 
   '@fontsource/the-nautigal@5.3.0': {}
 
