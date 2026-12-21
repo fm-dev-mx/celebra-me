@@ -4,6 +4,9 @@ import { CLIENT_TESTIMONIALS } from '@/data/testimonials.data';
 
 export const PRIMARY_CTA_LABEL = 'Quiero mi invitación';
 
+/** Payment promise, worded the same in the hero and in the price card. */
+const PAYMENT_PROMISE = 'Sin anticipo: pagas al aprobarla terminada';
+
 const expressDelivery = getPromoExtra('express-24h');
 const formatExtraPrice = (price: number) => `+${formatMxn(price)} MXN`;
 
@@ -24,7 +27,7 @@ export const landingData: LandingPageData = {
 		titleEmphasis: 'tu evento',
 		subtitle: 'Tus invitados la abren desde WhatsApp y tú sabes quién viene.',
 		priceSuffix: 'MXN, pago único',
-		paymentNote: 'Sin anticipo: pagas al verla terminada.',
+		paymentNote: `${PAYMENT_PROMISE}.`,
 		demosCtaLabel: 'Ver demos',
 		phonesHint: 'Toca un celular para abrir su demo',
 	},
@@ -36,7 +39,11 @@ export const landingData: LandingPageData = {
 		title: 'Lo que dicen nuestros clientes',
 		// Three fixed quotes, unchanged, from three different clients: a XV años, a wedding and one that
 		// praises the design itself.
-		testimonials: [CLIENT_TESTIMONIALS[1], CLIENT_TESTIMONIALS[0], CLIENT_TESTIMONIALS[6]],
+		testimonials: [
+			CLIENT_TESTIMONIALS.xvPracticalSystem,
+			CLIENT_TESTIMONIALS.weddingAttentive,
+			CLIENT_TESTIMONIALS.beautifulDesign,
+		],
 		notice: 'Testimonios reales de clientes. Omitimos sus nombres por privacidad.',
 	},
 	pricing: {
@@ -63,7 +70,7 @@ export const landingData: LandingPageData = {
 					},
 					{ icon: 'album', label: 'Álbum QR', note: 'Fotos y videos de tus invitados' },
 				],
-				assurance: 'Sin anticipo: pagas al aprobarla terminada',
+				assurance: PAYMENT_PROMISE,
 				includes: [
 					'Diseño hecho por una persona para tu evento, con cambios hasta que lo apruebes',
 					'Pase con el nombre de cada invitado, sus lugares y QR para la entrada',
