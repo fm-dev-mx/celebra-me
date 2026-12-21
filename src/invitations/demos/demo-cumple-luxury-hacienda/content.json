@@ -67,6 +67,7 @@
         "nickname": "Una noche en honor a Don Alberto",
         "date": "2028-02-19T20:00:00.000Z",
         "backgroundImage": "hero",
+        "backgroundImageDesktop": "heroDesktop",
         "scrollLabel": "Descubra más",
         "presentation": {
             "venueIndex": 0,
@@ -271,12 +272,13 @@
     "thankYou": {
         "message": "Contar con su presencia es mi mayor regalo. Gracias por ser parte de mi historia y por llenar mi vida de recuerdos inolvidables.",
         "closingName": "Don Alberto",
-        "image": "portrait",
+        "image": "thankYouPortrait",
         "variant": "standard"
     },
     "music": {
         "url": "https://media.celebra-me.com/shared/music/el-rey-ddbb46180bad18f92b4533fc109edb590c0bee2dd142ab142cb9dc3f2862cd45.mp3",
         "autoPlay": false,
+        "control": "equalizer",
         "title": "Música de fondo"
     },
     "itinerary": {

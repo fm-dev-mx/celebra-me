@@ -196,10 +196,7 @@ function parseJsonFlag(argv: string[]): boolean {
 	return argv.includes('--json');
 }
 
-export function collectStatus(
-	lanes: LaneConfig[] = LANES,
-	runner: GitRunner = runGit,
-): LaneStatus[] {
+function collectStatus(lanes: LaneConfig[] = LANES, runner: GitRunner = runGit): LaneStatus[] {
 	return lanes.map((lane) => inspectLane(lane, runner));
 }
 

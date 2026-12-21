@@ -1,201 +1,188 @@
 # Graduation image delivery
 
-The nine selected photographs are optimized product exports. Sources remain in the creative-ops
-session identified below. Crops describe full-source export bounds; responsive rendering and social
-preview crops still require visual review. Eight exports use interpolation and do not recover native
-detail.
+Ten optimized exports from nine photographs of one session with the same adult fictional model.
+Sources remain in the creative-ops media session identified below. Crops are in source pixels. No
+export is enlarged, and no photograph carries a school emblem.
 
 ```json
 {
-  "sourceSession": "demo-photo-sessions/graduacion-el-siguiente-capitulo",
-  "selectionSha256": "337d0d450e39e5b8ce8b028ad8e3489e70aa58cc43a802307cd458fba500d5bf",
-  "emblemArtwork": {
-    "treatment": "Unchanged source compositions; no independent logo edits."
-  },
+  "sourceSession": "demo/graduacion-el-siguiente-capitulo/sesion-modelo5",
   "recipe": {
-    "engine": "sharp 0.35.5",
-    "resize": "Aspect-preserving Lanczos3; full source; no crop",
-    "encoding": "WebP quality 88, effort 6",
-    "notice": "Eight exports are interpolated upscales, not recovered native detail."
+    "engine": "Pillow Lanczos",
+    "encoding": "WebP quality 88 (covers 90), effort 6",
+    "colour": "Blue channel lifted on warm pixels to cool the skin; the blue canvas is untouched."
   },
   "assets": [
     {
-      "shot": "01",
-      "source": "01-retrato_nativa.png",
-      "sourceSha256": "8ac1bd7a96ee970e59dcbe74f2e2751eec4a02a74b57c58e7c321afc500f5157",
-      "sourceDimensions": [1122, 1402],
-      "file": "assets/portrait.webp",
-      "sha256": "a732a6c2c01b0db779d03b57b95de1ef6b09713d2ffbe0dd04063625a9622356",
-      "width": 1280,
-      "height": 1600,
-      "bytes": 149248,
-      "upscaled": true,
-      "crop": {
-        "left": 0,
-        "top": 0,
-        "width": 1122,
-        "height": 1402
-      }
-    },
-    {
-      "shot": "03",
-      "source": "03-portada-v2_nativa.png",
-      "sourceSha256": "25bf45a734d55b93a895984c175b42ee1b668389e0af4c1f3e8627a9709bb812",
-      "sourceDimensions": [941, 1672],
+      "source": "portada-telefono.png",
+      "sourceSha256": "0b871f9a5db1740dd87f816a6e1ba1528299d54ca8bb48579cbebe78695f48a6",
+      "sourceDimensions": [1120, 1968],
       "file": "assets/hero.webp",
-      "sha256": "98ed816728fa0152726c454258292d920f213090d687301f9d47db51441517c3",
-      "width": 1441,
-      "height": 2560,
-      "bytes": 243214,
-      "upscaled": true,
+      "sha256": "30f2bf167a54fa4076119161a988c8b775018d143dc2c41c4502ab35148b12ab",
+      "width": 1120,
+      "height": 1968,
+      "bytes": 163504,
       "crop": {
         "left": 0,
         "top": 0,
-        "width": 941,
-        "height": 1672
+        "width": 1120,
+        "height": 1968
+      },
+      "note": "Canvas fades to dark above the studio floor."
+    },
+    {
+      "source": "portada.png",
+      "sourceSha256": "88d32fe4911351de9bc6bcfea44e6e29bd8605c21c4031e0d07d1cfacbd693fe",
+      "sourceDimensions": [1120, 1968],
+      "file": "assets/hero-desktop.webp",
+      "sha256": "affe8ac946115b3f9be9cee20f6b10e5ab578074f99eaacfc31542137b27f067",
+      "width": 1120,
+      "height": 1266,
+      "bytes": 138542,
+      "crop": {
+        "left": 0,
+        "top": 40,
+        "width": 1120,
+        "height": 1266
       }
     },
     {
-      "shot": "04",
-      "source": "04-detalle-emblema.png",
-      "sourceSha256": "004588f5c70806e45a347db24b33330572ef8d57ddf4cf5105e366c0994f4bcb",
-      "sourceDimensions": [1122, 1402],
-      "file": "assets/interlude-01.webp",
-      "sha256": "70d0890b64d18119e12bc77fcf9ea12eb8e1d98ecdd66cff7ce3c8f579fc70a7",
+      "source": "retrato-22.png",
+      "sourceSha256": "a4b89d864743146bc31e663d997c052f083e1667c2521473db137c76d9acaa20",
+      "sourceDimensions": [1328, 1664],
+      "file": "assets/portrait.webp",
+      "sha256": "f1d0bbb8e4c8fd2f4c15a91ff64c74befe770d868379c5b2867f34db246a9fe7",
       "width": 1280,
       "height": 1600,
-      "bytes": 129958,
-      "upscaled": true,
+      "bytes": 167858,
       "crop": {
         "left": 0,
-        "top": 0,
-        "width": 1122,
-        "height": 1402
+        "top": 2,
+        "width": 1328,
+        "height": 1660
       }
     },
     {
-      "shot": "05",
-      "source": "05-caminata-v2_nativa.png",
-      "sourceSha256": "88ba1bb3d3509e000c98834d49bf800b8d8c30b9e9836c573c9adad9b7c66f47",
-      "sourceDimensions": [1536, 1024],
-      "file": "assets/gallery-01.webp",
-      "sha256": "8a0589538bdab242476c3ba9160e94d3bd7477fe8f03afeff02ba1265f6c052b",
-      "width": 1600,
-      "height": 1067,
-      "bytes": 238400,
-      "upscaled": true,
-      "crop": {
-        "left": 0,
-        "top": 0,
-        "width": 1536,
-        "height": 1024
-      }
-    },
-    {
-      "shot": "06",
-      "source": "06-hermanas-v2_nativa.png",
-      "sourceSha256": "74d6ae558606bfd229c5e621b82446f108b76100e87af31e95214b5d11870253",
-      "sourceDimensions": [1536, 1024],
+      "source": "hermana-22.png",
+      "sourceSha256": "dc06a5c9a8d4cf280b470dc7d8bdc90696a6fb188c9ac714ae3113a0609d9441",
+      "sourceDimensions": [1824, 1216],
       "file": "assets/gallery-03.webp",
-      "sha256": "b1b415330ef6a48822b5716674d4de96098861a786773bcb982622010a7df782",
+      "sha256": "249ec793f0acf493510d22b0d74803c01a3a792f5dab1b90a1f8838e4527c1d2",
       "width": 1600,
       "height": 1067,
-      "bytes": 131796,
-      "upscaled": true,
+      "bytes": 130340,
       "crop": {
         "left": 0,
         "top": 0,
-        "width": 1536,
-        "height": 1024
+        "width": 1823,
+        "height": 1216
       }
     },
     {
-      "shot": "07",
-      "source": "07-sede-emblema.png",
-      "sourceSha256": "7702b55f21a98b19b2f7036ba1629441560f099bcbc72c1eedcb671344a3fd22",
-      "sourceDimensions": [1672, 941],
+      "source": "detalle-11.png",
+      "sourceSha256": "4f97145e9223c1e843278def072d31a0a759effd5902c740ac3c49bf2526837b",
+      "sourceDimensions": [1328, 1664],
+      "file": "assets/interlude-01.webp",
+      "sha256": "a19bfc0edaca54a62a3e1ce14fc419a40090d7445e8c6638b685486665834b08",
+      "width": 1280,
+      "height": 1600,
+      "bytes": 80638,
+      "crop": {
+        "left": 0,
+        "top": 2,
+        "width": 1328,
+        "height": 1660
+      }
+    },
+    {
+      "source": "cierre-11.png",
+      "sourceSha256": "b73148ddc252a95d29c0a6117491209d400956f382fe42ef4bd0c402f2890d40",
+      "sourceDimensions": [1824, 1216],
+      "file": "assets/interlude-02.webp",
+      "sha256": "c699be3170bc38ec2450ca97793dacea10eab6ec67f2e2fde6bed326ea7b5db8",
+      "width": 1600,
+      "height": 1067,
+      "bytes": 57092,
+      "crop": {
+        "left": 100,
+        "top": 33,
+        "width": 1724,
+        "height": 1150
+      }
+    },
+    {
+      "source": "sede-11.png",
+      "sourceSha256": "69f5c0242f15f14d4d76db7a6f0010d8eebbb392eec72f342b221009b194ec85",
+      "sourceDimensions": [1968, 1120],
       "file": "assets/venue.webp",
-      "sha256": "de0758b0d05111ac82a9892cecf92a3ea053a283b95d12804544b841c1c02904",
+      "sha256": "7ad9b4cd555c53569dec85b2d5e08d04080a592ecc83c69ec5ee5e8c39790243",
       "width": 1672,
       "height": 941,
-      "bytes": 179350,
-      "upscaled": false,
+      "bytes": 126718,
       "crop": {
         "left": 0,
-        "top": 0,
-        "width": 1672,
-        "height": 941
+        "top": 6,
+        "width": 1968,
+        "height": 1108
       }
     },
     {
-      "shot": "08",
-      "source": "08-cierre-emblema.png",
-      "sourceSha256": "96a98b5b5520adb77517d159951e599b671fd328c907c23729eb234a83a4dab3",
-      "sourceDimensions": [1536, 1024],
-      "file": "assets/interlude-02.webp",
-      "sha256": "88f170fc052338bee5511ceea226d167f94be11d081b6f90c72f8b7f0fca4771",
-      "width": 1600,
-      "height": 1067,
-      "bytes": 202346,
-      "upscaled": true,
-      "crop": {
-        "left": 0,
-        "top": 0,
-        "width": 1536,
-        "height": 1024
-      }
-    },
-    {
-      "shot": "09",
-      "source": "09-papas_nativa.png",
-      "sourceSha256": "83edc80bdef975861d70fa5fa340635349b3a86a39dc10d65f706e419e47a345",
-      "sourceDimensions": [1536, 1024],
-      "file": "assets/gallery-04.webp",
-      "sha256": "2e43639b9b350f4d8072daf2aff2150ebb1d7a90c131fc01db4a9d4d1db869c8",
-      "width": 1600,
-      "height": 1067,
-      "bytes": 156394,
-      "upscaled": true,
-      "crop": {
-        "left": 0,
-        "top": 0,
-        "width": 1536,
-        "height": 1024
-      }
-    },
-    {
-      "shot": "10",
-      "source": "10-companeros-emblema.png",
-      "sourceSha256": "41dfcc4d25df3b9b0bdac9d6e2019a0e6914d1a672b54ba4026964dfd83b030c",
-      "sourceDimensions": [1536, 1024],
+      "source": "companeros-33.png",
+      "sourceSha256": "185b386fbaeed42e53158de9d66dd80941aeb7e871ebeeb42246920d3d786159",
+      "sourceDimensions": [1824, 1216],
       "file": "assets/gallery-02.webp",
-      "sha256": "1bfca83548aa4a6fee44d90564fcf52cd342d3cc1515fffd6bf422bec60362c2",
+      "sha256": "ed365aa6eaa24accaf2e7fdcc3abd1f7252a420a96413307821a4c3de300de76",
       "width": 1600,
       "height": 1067,
-      "bytes": 115358,
-      "upscaled": true,
+      "bytes": 80344,
       "crop": {
         "left": 0,
         "top": 0,
-        "width": 1536,
-        "height": 1024
+        "width": 1823,
+        "height": 1216
+      }
+    },
+    {
+      "source": "padres-33.png",
+      "sourceSha256": "0b119f7951b83782de730581bcf552a16426ccc6a66a921c89880a212d462c41",
+      "sourceDimensions": [1824, 1216],
+      "file": "assets/gallery-04.webp",
+      "sha256": "2ec775a2ebf209ecc03efda3c9c90ccf526c5d44cb032cf31273ee0537ff827d",
+      "width": 1600,
+      "height": 1067,
+      "bytes": 147874,
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1823,
+        "height": 1216
+      }
+    },
+    {
+      "source": "caminata-44.png",
+      "sourceSha256": "a16e7f782249aa8ca9bd5fe69864c1ebd5f9f9892d0b2930ff2edf3f970b0d13",
+      "sourceDimensions": [1824, 1216],
+      "file": "assets/gallery-01.webp",
+      "sha256": "c618235343441805488509e1edebecf42dffcec1c8171d5dc325e6bd3cc498e6",
+      "width": 1600,
+      "height": 1067,
+      "bytes": 212118,
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1823,
+        "height": 1216
       }
     }
   ],
   "socialPreview": {
     "file": "public/images/demo-previews/el-siguiente-capitulo.jpg",
-    "source": "assets/hero.webp",
-    "crop": {
-      "left": 0,
-      "top": 577,
-      "width": 1441,
-      "height": 757
-    },
+    "source": "assets/hero-desktop.webp",
     "width": 1200,
     "height": 630,
-    "bytes": 67143,
-    "sha256": "56da8bce5d421a5bd73d5915caaac9b657501e3066eaaf05a27e11929f0bc6f4",
-    "verticalPosition": 0.32
+    "bytes": 65303,
+    "sha256": "88b9683542946c6f285e85f501ecd45338e5f2e7c234e2be6d8a7bfcc9193044",
+    "verticalPosition": 0.3
   }
 }
 ```

@@ -50,12 +50,12 @@
         "startsAtUtc": "2028-09-09T17:00:00.000Z"
     },
     "hero": {
-        "presentation": { "venueIndex": 1 },
+        "presentation": { "venueIndex": 0 },
         "name": "Camila Aurora",
-        "label": "Primera Comunión",
+        "label": "Mi primera comunión",
         "date": "2028-09-09T11:00:00.000Z",
         "backgroundImage": "hero",
-        "variant": "standard"
+        "variant": "night-arch"
     },
     "location": {
         "accessPolicy": { "visibility": "public" },
@@ -243,7 +243,7 @@
         {
             "image": "interlude01",
             "afterSection": "personalizedAccess",
-            "alt": "Detalle floral que acompaña la invitación de Primera Comunión",
+            "alt": "Ilustración de Camila Aurora con el cáliz, entre flores",
             "presentation": "framed",
             "focalPoint": "50% 58%"
         },

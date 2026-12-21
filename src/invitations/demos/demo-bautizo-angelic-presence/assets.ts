@@ -1,4 +1,5 @@
 import hero from './assets/hero.webp';
+import heroDesktop from './assets/hero-desktop.webp';
 import ceremony from './assets/ceremony.webp';
 import reception from './assets/reception.webp';
 import family from './assets/family.webp';
@@ -15,6 +16,7 @@ import gallery06 from './assets/gallery-06.webp';
 
 export const assets = {
 	hero,
+	heroDesktop,
 	ceremony,
 	reception,
 	family,

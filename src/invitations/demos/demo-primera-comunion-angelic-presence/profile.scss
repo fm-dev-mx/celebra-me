@@ -1,3 +1,5 @@
+@use './composition';
+
 // ==========================================================================
 // DEMO PRIMERA COMUNIÓN — EUCHARISTIC GRACE
 // Visual profile: pearl, gold, sage — communion sacrament
@@ -21,11 +23,6 @@
 			transparent 80%
 		);
 		--intersection-depth: clamp(3.5rem, 7vw, 6.5rem);
-	}
-
-	// ---- Hero focal point for mobile ----
-	.invitation-hero[data-variant='standard'] {
-		--hero-focal-point-default: 50% 30%;
 	}
 
 	// ---- Envelope ----

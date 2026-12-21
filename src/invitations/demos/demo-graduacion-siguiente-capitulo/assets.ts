@@ -1,4 +1,5 @@
 import hero from './assets/hero.webp';
+import heroDesktop from './assets/hero-desktop.webp';
 import portrait from './assets/portrait.webp';
 import interlude01 from './assets/interlude-01.webp';
 import gallery01 from './assets/gallery-01.webp';
@@ -10,6 +11,7 @@ import interlude02 from './assets/interlude-02.webp';
 
 export const assets = {
 	hero,
+	heroDesktop,
 	portrait,
 	interlude01,
 	gallery01,
