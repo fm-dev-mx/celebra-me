@@ -101,5 +101,6 @@ These are **non-overridable** unless a cited owning rule explicitly marks a narr
   (`validate:changed`, `type-check`, `pnpm run ci`).
 - Completion requires the requested outcome, passing applicable checks, and explicit reporting of
   failures, skips, and remaining risks. Preserve required human acceptance gates.
-- Before edits, read `docs/core/git-safety-session.md` and run `pnpm agent:git-safety:start`; close
-  the mutable session with `pnpm agent:git-safety:finish`.
+- Before edits, read `docs/core/git-safety-session.md` and run
+  `pnpm agent:git-safety:start --session=<branch>`; close the mutable session with
+  `pnpm agent:git-safety:finish --session=<branch>`.

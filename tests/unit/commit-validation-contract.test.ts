@@ -152,6 +152,33 @@ describe('Commit validation contract', () => {
 			expect(result.status).toBe(0);
 		});
 
+		it('skips a signed-off single-package bump whose header names only the package', () => {
+			const result = lintMessage(
+				[
+					'chore(deps): bump @fontsource-variable/cormorant-garamond',
+					'',
+					'Bumps [@fontsource-variable/cormorant-garamond](https://github.com/fontsource/font-files/tree/HEAD/fonts/variable/cormorant-garamond) from 5.3.0 to 5.3.1.',
+					'- [Changelog](https://github.com/fontsource/font-files/blob/main/CHANGELOG.md)',
+					'',
+					SIGN_OFF,
+				].join('\n'),
+			);
+
+			expect(result.status).toBe(0);
+		});
+
+		it('still lints the same single-package header without the Dependabot sign-off', () => {
+			const result = lintMessage(
+				[
+					'chore(deps): bump @fontsource-variable/cormorant-garamond',
+					'',
+					'Bumps [@fontsource-variable/cormorant-garamond](https://github.com/fontsource/font-files) from 5.3.0 to 5.3.1.',
+				].join('\n'),
+			);
+
+			expect(result.status).not.toBe(0);
+		});
+
 		it('still lints a human commit shaped like a bump', () => {
 			const result = lintMessage(
 				'chore(deps): Bump zod from 4.6.5 to 4.7.0\n\nRaise the schema library version.',

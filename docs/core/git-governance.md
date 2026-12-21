@@ -542,9 +542,9 @@ this repo keeps no copy. They follow this document for everything specific to Ce
   row.
 - A `Large-Change: retire` commit only deletes. Moving a step to another workflow, or rewriting a
   script for the remaining platform, is its own commit.
-- Wrap agent commits in `pnpm agent:git-safety:start` and
-  `pnpm agent:git-safety:finish --authorized-operation=commit` (add `branch-switch` and
-  `--branch=<name>` when the session also created the task branch); see
+- Wrap agent commits in `pnpm agent:git-safety:start --session=<branch>` and
+  `pnpm agent:git-safety:finish --session=<branch> --authorized-operation=commit` (add
+  `branch-switch` and `--branch=<name>` when the session also created the task branch); see
   `.agent/rules/git-safety.md`.
 - Pre-validate each message with
   `echo "type(scope): subject" | node node_modules/@commitlint/cli/cli.js --verbose`, and check the

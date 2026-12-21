@@ -26,15 +26,17 @@ Before routing, read:
    `.agent/plans/README.md`. State file boundaries explicitly. Gather every material owner decision
    and ask them all in one round now (at most four questions, recommended option first); ask again
    only when new evidence appears. Approval gates keep their explicit yes. For mutable sessions, run
-   `pnpm agent:git-safety:start` (interactive plumbing; see `.agent/rules/git-safety.md`).
+   `pnpm agent:git-safety:start --session=<branch>` (interactive plumbing; see
+   `.agent/rules/git-safety.md`).
 4. **Implement Narrowly:** Edit only authorized files within scope. Keep the implementation simple,
    avoid duplicate owners and speculative legacy compatibility, and do not clean unrelated working
    tree changes. Update only the canonical documents and discovery references whose contracts
    changed.
 5. **Verify Proportionally:** Run the Gatekeeper validation tier matching the change scope (Tier A:
    `validate:changed`, Tier B: `type-check`, Tier C: `pnpm run ci`).
-6. **Finish Session:** Close the mutable session with `pnpm agent:git-safety:finish`. On failure,
-   preserve evidence, report drift, and do not auto-remediate.
+6. **Finish Session:** Close the mutable session with
+   `pnpm agent:git-safety:finish --session=<branch>`. On failure, preserve evidence, report drift,
+   and do not auto-remediate.
 7. **Report:** Close with the Handoff Contract fields that apply (completed work, evidence,
    validation passed/failed/not run, risks, authorization/exceptions, git/worktree state, next
    decision) per `.agent/plans/README.md`.

@@ -34,22 +34,22 @@ authority. See the [lane guide](worktrees/README.md).
 ### Start mutable session
 
 ```sh
-pnpm agent:git-safety:start
+pnpm agent:git-safety:start --session=<branch>
 ```
 
-When another agent session may work in the same checkout, pass `--session=<id>` (for example the
-task branch, or set `CELEBRA_GIT_SAFETY_SESSION`) to `start`, `check` and `finish`. Each session
-then keeps its own `.agent/tmp/git-safety-baseline.<id>.json`, so closing one session never consumes
-another session's evidence. Without it, sessions share the legacy baseline file. A branch name is a
-valid id: each `/` becomes `-` in the file name, so `--session=feat/x` keeps
-`.agent/tmp/git-safety-baseline.feat-x.json`.
+`start` and `finish` require a session id: pass `--session=<id>` (for example the task branch) or
+set `CELEBRA_GIT_SAFETY_SESSION`; without one they exit with an error that says so. Each session
+keeps its own `.agent/tmp/git-safety-baseline.<id>.json`, so closing one session never consumes
+another session's evidence, even on one branch. A branch name is a valid id: each `/` becomes `-` in
+the file name, so `--session=feat/x` keeps `.agent/tmp/git-safety-baseline.feat-x.json`. `check`
+still falls back to the legacy shared baseline when no id is given.
 
 Replaces an existing baseline only when it shows no protected drift; a drifted or invalid baseline
-fails closed and is preserved. Writes `.agent/tmp/git-safety-baseline.json` with schema version,
-creation time, HEAD, branch/detached state, and index fingerprint. Underlying command:
+fails closed and is preserved. Writes the session baseline with schema version, creation time, HEAD,
+branch/detached state, and index fingerprint. Underlying command:
 
 ```
-node scripts/agent/git-safety.mjs start
+node scripts/agent/git-safety.mjs start --session=<branch>
 ```
 
 ### From the board (code tasks)
@@ -62,7 +62,7 @@ run `finish --session=<branch>`. See the [coordinator guide](coordinator-board.m
 ### Finish session (verify, then clean on PASS)
 
 ```sh
-pnpm agent:git-safety:finish
+pnpm agent:git-safety:finish --session=<branch>
 ```
 
 Fails if no baseline exists. Compares protected state. On unexpected drift: FAIL, preserve the
@@ -70,7 +70,7 @@ baseline and evidence, report, and perform **no** remediation. On PASS: remove t
 leave no task-authorization state. Underlying command:
 
 ```
-node scripts/agent/git-safety.mjs finish
+node scripts/agent/git-safety.mjs finish --session=<branch>
 ```
 
 The read-only `check` command reports whether the active baseline still matches protected state; it
@@ -93,11 +93,11 @@ When `finish` must interpret an already-authorized mutation for detection only, 
 declaration for that invocation:
 
 ```sh
-pnpm agent:git-safety:finish --authorized-operation=stage --paths=path/a,path/b
-pnpm agent:git-safety:finish --authorized-operation=commit
-pnpm agent:git-safety:finish --authorized-operation=history
-pnpm agent:git-safety:finish --authorized-operation=branch-switch,commit --branch=feat/x
-pnpm agent:git-safety:finish --authorized-operation=branch-switch --branch=detached@e05def3
+pnpm agent:git-safety:finish --session=feat/x --authorized-operation=stage --paths=path/a,path/b
+pnpm agent:git-safety:finish --session=feat/x --authorized-operation=commit
+pnpm agent:git-safety:finish --session=feat/x --authorized-operation=history
+pnpm agent:git-safety:finish --session=feat/x --authorized-operation=branch-switch,commit --branch=feat/x
+pnpm agent:git-safety:finish --session=feat/x --authorized-operation=branch-switch --branch=detached@e05def3
 ```
 
 Rules:
