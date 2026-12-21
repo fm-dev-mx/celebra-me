@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-export interface StoredEvent {
+interface StoredEvent {
 	eventId: string;
 	eventName: string;
 	sessionId: string;
