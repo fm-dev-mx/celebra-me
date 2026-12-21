@@ -25,6 +25,18 @@ function Harness() {
 }
 
 describe('MemoriesSheet', () => {
+	it('pulls Shift+Tab back inside the sheet when the focus is outside it', async () => {
+		const user = userEvent.setup();
+		render(<Harness />);
+		await user.click(screen.getByRole('button', { name: 'Abrir' }));
+		screen.getByRole('button', { name: 'Detrás' }).focus();
+
+		await user.tab({ shift: true });
+
+		const panel = screen.getByRole('dialog');
+		expect(panel).toContainElement(document.activeElement as HTMLElement);
+	});
+
 	it('keeps Tab inside the sheet and returns focus to the opener', async () => {
 		const user = userEvent.setup();
 		render(<Harness />);

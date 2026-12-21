@@ -1434,6 +1434,22 @@ describe('MemoriesCapture island', () => {
 			expect(celebration()).not.toBeInTheDocument();
 		});
 
+		it('moves the focus to the steps line when «Subir más» goes back to step 2', async () => {
+			const user = userEvent.setup();
+			seed(first.id);
+			renderCapture('open', { challenges });
+			await pickFiles(user, pngFile());
+			await uploadPicked(user);
+			await screen.findByText(copy.successCount(1));
+
+			await user.click(screen.getByRole('button', { name: copy.uploadAnother }));
+
+			expect(document.body).not.toHaveFocus();
+			expect(
+				screen.getByRole('navigation', { name: copy.stepsLabel }).querySelector('p'),
+			).toHaveFocus();
+		});
+
 		it("does not carry a medal note into the next guest's batch on a shared phone", async () => {
 			const user = userEvent.setup();
 			seed(first.id);

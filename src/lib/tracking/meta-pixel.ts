@@ -25,10 +25,10 @@
  * Manual match keys:
  *   - `external_id`: the SHA-256 of the first-party visitor ID, the value the Conversions API
  *     sends for the same browser.
- *   - `ph`: after the «Aparta su fecha» form, the SHA-256 of the phone's E.164 digits, the value
- *     the Conversions API sends for the lead's customer. Only the hash is stored, in first-party
- *     localStorage, with marketing consent and for PHONE_MATCH_TTL_MS; withdrawing consent
- *     deletes it (consent-client.ts). It applies from the next Pixel initialization on.
+ *   - `ph`: the SHA-256 of the phone's E.164 digits, read from first-party localStorage while
+ *     marketing consent holds and the stored expiry has not passed. Nothing writes it any more
+ *     (the «Aparta su fecha» form was retired); browsers that stored it earlier keep sending it
+ *     until it expires, and withdrawing consent deletes it (consent-client.ts).
  *   - `country`: always `mx`, the country every customer is served in; the Pixel hashes it and the
  *     Conversions API sends the same hash.
  *
@@ -50,7 +50,6 @@
  */
 
 import { sha256 } from '@noble/hashes/sha2.js';
-import { normalizeCommercialPhone } from '@/lib/commercial/phone';
 import {
 	META_PHONE_MATCH_STORAGE_KEY,
 	readConsent,
@@ -138,40 +137,10 @@ export function hashVisitorIdForMeta(visitorId: string): string {
 	return sha256Hex(visitorId.trim().toLowerCase());
 }
 
-/** How long the hashed phone stays usable after the form: Meta's own `_fbp` cookie lifetime. */
-export const PHONE_MATCH_TTL_MS = 90 * 86_400_000;
-
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
 /** ISO 3166-1 alpha-2 country of every customer, sent as an advanced-matching key. */
 const META_PIXEL_COUNTRY = 'mx';
-
-/**
- * SHA-256 hex of the phone's E.164 digits (country code included, no `+`), the same value
- * `normalizeAndHashPhone` in the CAPI service sends for the customer's `phone_e164`.
- */
-export function hashPhoneForMeta(phone: string): string | undefined {
-	const normalized = normalizeCommercialPhone(phone);
-	return normalized ? sha256Hex(normalized.e164.replace(/\D/g, '')) : undefined;
-}
-
-/**
- * Store the hashed phone from a submitted «Aparta su fecha» form so later Pixel initializations
- * in this browser send it as `ph`. Without marketing consent nothing is stored.
- */
-export function rememberMetaPhoneMatchKey(phone: string, now = Date.now()): void {
-	if (!readConsent().marketing) return;
-	const hash = hashPhoneForMeta(phone);
-	if (!hash) return;
-	try {
-		localStorage.setItem(
-			META_PHONE_MATCH_STORAGE_KEY,
-			JSON.stringify({ ph: hash, expiresAt: now + PHONE_MATCH_TTL_MS }),
-		);
-	} catch {
-		// Storage can be blocked; the Pixel keeps working with its other match keys.
-	}
-}
 
 /** The stored hashed phone while consent holds and it has not expired; otherwise deletes it. */
 export function readMetaPhoneMatchKey(now = Date.now()): string | undefined {
