@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ga4Events, interceptTracking, rememberConsent } from './harness/tracking-network';
+import {
+	ga4Events,
+	interceptTracking,
+	pixelEvents,
+	rememberConsent,
+} from './harness/tracking-network';
 
 const DEMO = '/xv/demo-xv-celestial-blue';
 
@@ -98,6 +103,11 @@ test.describe('first visit, with no cookie decision yet', () => {
 		expect(new Set(own.map((event) => event.sessionId)).size).toBe(1);
 		const ga4 = await ga4Events(page);
 		expect(ga4.filter((name) => name === 'page_view')).toHaveLength(1);
+		// One Pixel PageView, with the ID of the stored view so Meta can match the server copy.
+		const pixel = await pixelEvents(page);
+		expect(pixel.filter((event) => event.name === 'PageView')).toEqual([
+			{ name: 'PageView', eventID: named('page_viewed')[0].eventId },
+		]);
 	});
 
 	test('rejecting stores nothing, even after opening the envelope', async ({ page }) => {

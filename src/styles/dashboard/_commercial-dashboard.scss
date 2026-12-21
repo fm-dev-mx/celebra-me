@@ -8,6 +8,9 @@
 
 .commercial-dashboard {
 	display: grid;
+
+	// Wide tables scroll in their own region instead of stretching the page past a phone screen.
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1.5rem;
 }
 

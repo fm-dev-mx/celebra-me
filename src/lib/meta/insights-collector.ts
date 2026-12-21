@@ -81,6 +81,19 @@ function metric(value: unknown): number {
 	return parsed;
 }
 
+const CONVERSATION_ACTION = 'onsite_conversion.messaging_conversation_started_7d';
+
+/** Meta leaves out an action it has nothing to report for; that is unknown, not zero. */
+function conversationsStarted(actions: unknown): number | null {
+	if (!Array.isArray(actions)) return null;
+	const action = actions.find((item) => item?.action_type === CONVERSATION_ACTION);
+	try {
+		return action ? metric(action.value) : null;
+	} catch {
+		return null; // The day's spend is still worth storing.
+	}
+}
+
 function nextDay(date: string): string {
 	const day = new Date(`${date}T00:00:00Z`);
 	day.setUTCDate(day.getUTCDate() + 1);
@@ -109,7 +122,7 @@ async function collectAds(
 	const rows: AdsRow[] = [];
 	for await (const page of client.pages(`${accountId}/insights`, {
 		level: 'campaign',
-		fields: 'campaign_id,campaign_name,spend,impressions,clicks,account_currency,date_start',
+		fields: 'campaign_id,campaign_name,spend,impressions,clicks,actions,account_currency,date_start',
 		time_range: JSON.stringify({ since: date, until: date }),
 		time_increment: '1',
 		use_unified_attribution_setting: 'true',
@@ -136,6 +149,7 @@ async function collectAds(
 					spend: metric(item.spend ?? '0'),
 					impressions: metric(item.impressions ?? '0'),
 					clicks: metric(item.clicks ?? '0'),
+					conversations_started: conversationsStarted(item.actions),
 				},
 				collected_at: collectedAt,
 			});

@@ -59,6 +59,13 @@ const healthyBodies = () => ({
 					clicks: '42',
 					account_currency: 'MXN',
 					date_start: DAY,
+					actions: [
+						{ action_type: 'link_click', value: '40' },
+						{
+							action_type: 'onsite_conversion.messaging_conversation_started_7d',
+							value: '6',
+						},
+					],
 				},
 				{
 					campaign_id: 'c2',
@@ -140,12 +147,14 @@ describe('runMetaInsightsCollector', () => {
 					spend: 120.5,
 					impressions: 3000,
 					clicks: 42,
+					conversations_started: 6,
 				},
 				collected_at: NOW.toISOString(),
 			}),
 			expect.objectContaining({
 				object_id: 'c2',
-				raw: expect.objectContaining({ spend: 9.5 }),
+				// Meta sent no actions: unknown, never zero.
+				raw: expect.objectContaining({ spend: 9.5, conversations_started: null }),
 			}),
 		]);
 		expect(page.pathWithQuery).toBe(
@@ -165,6 +174,29 @@ describe('runMetaInsightsCollector', () => {
 				platform: 'instagram',
 				level: 'ig_user',
 				raw: { reach: 455 },
+			}),
+		]);
+	});
+
+	it.each([
+		['other actions only', [{ action_type: 'link_click', value: '3' }]],
+		[
+			'a malformed count',
+			[{ action_type: 'onsite_conversion.messaging_conversation_started_7d', value: 'x' }],
+		],
+		['a malformed list', 'none'],
+	])('keeps conversations unknown and the spend stored with %s', async (_case, actions) => {
+		const { fetchImpl, urls } = graph({
+			...healthyBodies(),
+			'act_111/insights': () =>
+				json({ data: [{ campaign_id: 'c1', spend: '5', date_start: DAY, actions }] }),
+		});
+		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
+		expect(result.sources.ads).toEqual({ status: 'completed', rows: 1 });
+		expect(urls[0].searchParams.get('fields')?.split(',')).toContain('actions');
+		expect(upsertMock.mock.calls[0][0].body).toEqual([
+			expect.objectContaining({
+				raw: expect.objectContaining({ spend: 5, conversations_started: null }),
 			}),
 		]);
 	});

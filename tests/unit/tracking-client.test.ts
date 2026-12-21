@@ -331,8 +331,12 @@ describe('consent accepted with the page open', () => {
 
 		// A real observer reports an element again only when it is observed anew.
 		const observe = jest.spyOn(observer, 'observe');
+		const unobserve = jest.spyOn(observer, 'unobserve');
+		const orderOf = (spy: jest.SpyInstance) =>
+			spy.mock.invocationCallOrder[spy.mock.calls.findIndex(([seen]) => seen === element)];
 		choose(true);
 		expect(observe).toHaveBeenCalledWith(element);
+		expect(orderOf(unobserve)).toBeLessThan(orderOf(observe));
 		observer.trigger(element, 0.6);
 		observer.trigger(element, 0.6);
 		expect(sent(name)).toEqual([expect.objectContaining(properties)]);

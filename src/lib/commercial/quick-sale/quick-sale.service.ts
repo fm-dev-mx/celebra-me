@@ -5,6 +5,7 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
 	createCommercialSalesOrder,
@@ -279,21 +280,6 @@ const QUICK_SALE_SELECT = [
 	'invitations(title)',
 ].join(',');
 
-const PAGE_SIZE = 1000;
-
-/** Reads every row of a PostgREST query, one page at a time. */
-async function readAllPages<T>(pathWithQuery: string): Promise<T[]> {
-	const rows: T[] = [];
-	for (let offset = 0; ; offset += PAGE_SIZE) {
-		const page = await supabaseRestRequest<T[]>({
-			pathWithQuery: `${pathWithQuery}&limit=${PAGE_SIZE}&offset=${offset}`,
-			useServiceRole: true,
-		});
-		rows.push(...page);
-		if (page.length < PAGE_SIZE) return rows;
-	}
-}
-
 /** Ids of orders, and of customers, marked as QA tests. */
 interface TestQaIds {
 	orders: Set<string>;
@@ -341,11 +327,21 @@ function toQuickSaleRecord(row: QuickSaleRow, testIds: TestQaIds): QuickSaleReco
 	};
 }
 
+/** Same date as `saleDate`: sold, else confirmed, else created. `end` is exclusive. */
+function saleDateFilter({ start, end }: { start: string; end: string }): string {
+	const within = (column: string) =>
+		`${column}.gte.${encodeURIComponent(start)},${column}.lt.${encodeURIComponent(end)}`;
+	return `&or=(and(${within('sold_at')}),and(sold_at.is.null,${within('confirmed_at')}),and(sold_at.is.null,confirmed_at.is.null,${within('created_at')}))`;
+}
+
 /** Sales that count or were cancelled; drafts, quotes and lost deals are not sales. */
-export async function listQuickSales(): Promise<QuickSaleRecord[]> {
+export async function listQuickSales(range?: {
+	start: string;
+	end: string;
+}): Promise<QuickSaleRecord[]> {
 	const [rows, testIds] = await Promise.all([
 		readAllPages<QuickSaleRow>(
-			`sales_orders?select=${QUICK_SALE_SELECT}&status=in.(confirmed,deposit_paid,paid,cancelled)&order=created_at.desc,id.desc`,
+			`sales_orders?select=${QUICK_SALE_SELECT}&status=in.(confirmed,deposit_paid,paid,cancelled)${range ? saleDateFilter(range) : ''}&order=created_at.desc,id.desc`,
 		),
 		listTestQaIds(),
 	]);

@@ -58,7 +58,9 @@ export interface SalesSummary {
 }
 
 /** The date a sale counts for: the recorded sale date, else confirmation, else creation. */
-function saleDate(record: Pick<QuickSaleRecord, 'soldAt' | 'confirmedAt' | 'createdAt'>): string {
+export function saleDate(
+	record: Pick<QuickSaleRecord, 'soldAt' | 'confirmedAt' | 'createdAt'>,
+): string {
 	return record.soldAt ?? record.confirmedAt ?? record.createdAt;
 }
 

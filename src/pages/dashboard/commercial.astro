@@ -17,6 +17,7 @@ import {
 import SalesWorkspace from '@/components/dashboard/commercial/SalesWorkspace';
 import DemoConversionReport from '@/components/dashboard/commercial/DemoConversionReport.astro';
 import MetaInsightsReport from '@/components/dashboard/commercial/MetaInsightsReport.astro';
+import WeeklyFunnel from '@/components/dashboard/commercial/WeeklyFunnel.astro';
 import MetaWeeklyReview from '@/components/dashboard/commercial/MetaWeeklyReview.astro';
 import { loadMetaWeeklyReview } from '@/lib/meta/weekly-review.server';
 import type { MetaInsightsTable } from '@/lib/meta/insights-dashboard';
@@ -49,6 +50,7 @@ const [
 	leadOriginRead,
 	dashboardRead,
 	outboxRead,
+	weeklyFunnelRead,
 ] = await Promise.allSettled([
 	loadDemoLinks(),
 	loadMetaWeeklyReview(),
@@ -59,6 +61,7 @@ const [
 		: Promise.resolve(null),
 	dashboardServer.loadCommercialDashboardData(),
 	dashboardServer.loadCommercialDashboardOutbox(),
+	import('@/lib/commercial/weekly-funnel.server').then((m) => m.loadWeeklyFunnel()),
 ]);
 
 if (demoLinksRead.status === 'rejected') throw demoLinksRead.reason;
@@ -73,6 +76,9 @@ if (metaInsightsRead.status === 'fulfilled') {
 } else {
 	console.error('[commercial-dashboard] Unable to load Meta insights.', safeErr(metaInsightsRead.reason));
 }
+
+// Its own sources already fail one by one; a rejection here means the module itself failed.
+const weeklyFunnel = weeklyFunnelRead.status === 'fulfilled' ? weeklyFunnelRead.value : null;
 
 let leadOrigin: LeadOriginResult | null = null;
 let leadOriginFailed = false;
@@ -175,6 +181,7 @@ const revenueAttribution = dashboardData
 				</p>
 			</div>
 		)}
+		{loadError && <WeeklyFunnel funnel={weeklyFunnel} />}
 
 		{dashboardData && viewModel && (
 			<>
@@ -186,6 +193,7 @@ const revenueAttribution = dashboardData
 				</div>
 
 				<div class="tab-content" id="tab-resumen" role="tabpanel" aria-labelledby="commercial-tab-resumen" tabindex="0" hidden>
+					<WeeklyFunnel funnel={weeklyFunnel} />
 					<section class="commercial-dashboard__priority">
 						<header class="commercial-dashboard__command-header">
 							<div class="commercial-dashboard__quality-header">
