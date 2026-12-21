@@ -19,19 +19,19 @@ const STEPS = [
 		title: 'Tu invitado ve su pase',
 		text: 'Su nombre y sus lugares ya vienen escritos.',
 		image: passScreen,
-		alt: 'Pase de María Fernanda Solís con 2 lugares y un botón para ver su QR de acceso.',
+		alt: 'Boleto dorado de unos XV años para María Fernanda Solís, con 4 accesos y el código QR para mostrar al llegar.',
 	},
 	{
 		title: 'Confirma su asistencia',
 		text: 'Responde desde su celular, sin crear una cuenta.',
 		image: rsvpScreen,
-		alt: 'Dos opciones para responder: «Con gusto asistiré» y «Lamento no poder asistir».',
+		alt: 'Pregunta de asistencia con «Sí, asistiré» y «No podré asistir», y el aviso «Gracias por confirmar».',
 	},
 	{
 		title: 'Tú ves quién viene',
 		text: 'Tu panel muestra quién ya confirmó y quién falta.',
 		image: panelScreen,
-		alt: 'Panel con 20 invitados: 10 asistirán, 3 no asistirán y 7 están sin confirmar.',
+		alt: 'Panel con 150 invitados: 128 asistirán, 8 no asistirán y 14 sin confirmar; María Fernanda Solís viene con 2 de 2.',
 	},
 ];
 ---
@@ -60,7 +60,7 @@ const STEPS = [
 							class="landing-step__screen"
 							src={step.image}
 							alt={step.alt}
-							widths={[350, 528, 700, 900]}
+							widths={[350, 528, 700, 1050]}
 							sizes="(min-width: 860px) 320px, 80vw"
 							loading="lazy"
 						/>
