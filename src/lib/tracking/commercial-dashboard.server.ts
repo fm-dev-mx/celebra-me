@@ -63,7 +63,7 @@ export async function loadCommercialDashboardData(): Promise<CommercialDashboard
 			'tracking_events?select=id,event_name,event_properties,source,medium,campaign,consent_snapshot,occurred_at,is_internal',
 		),
 		loadCommercialRows<CommercialLeadRow & { id: string }>(
-			'leads?select=id,lead_code,customer_id,name,email,phone,phone_e164,event_type,package_interest,status,stage,channel,utm_source,utm_medium,utm_campaign,created_at',
+			'leads?select=id,lead_code,customer_id,name,email,phone,phone_e164,event_type,package_interest,status,stage,is_past_sale,channel,utm_source,utm_medium,utm_campaign,created_at',
 		),
 		loadCommercialRows<SalesOrderSummaryRow & { id: string }>(
 			'sales_orders?select=id,order_number,customer_id,lead_id,status,event_type,package_name,total_amount,amount_paid,deposit_amount,created_at,deposit_paid_at,is_past_sale,is_courtesy,discount_amount,refunded_amount,sale_source,sold_at,confirmed_at',

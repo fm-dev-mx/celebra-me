@@ -180,6 +180,32 @@ describe('SalesWorkspace', () => {
 		expect(screen.queryByLabelText('Código de lead')).not.toBeVisible();
 	});
 
+	it.each([
+		['new', 'Contactar y calificar'],
+		['qualified', 'Preparar cotización'],
+		['paid_delivered', 'Revisar historial comercial'],
+	])('suggests the next step of a linked lead in stage %s', async (stage, action) => {
+		render(
+			<SalesWorkspace
+				initialLeads={[
+					{
+						id: 'lead-1',
+						leadCode: 'CM-ABC123',
+						channel: 'whatsapp',
+						status: 'new',
+						stage,
+						customerId: 'c1',
+						name: 'María Ejemplo',
+					},
+				]}
+			/>,
+		);
+		await act(async () => {});
+		expect(screen.getByRole('button', { name: /María Ejemplo/ })).toHaveTextContent(
+			`Siguiente: ${action}`,
+		);
+	});
+
 	it('moves focus to identity resolution when the operator chooses the next action', async () => {
 		render(
 			<SalesWorkspace

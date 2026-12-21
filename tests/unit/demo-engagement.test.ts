@@ -1,3 +1,9 @@
+jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+
+import { getCollection } from 'astro:content';
+import { supabaseRestRequest } from '@/lib/server/supabase';
+import { getDemoEngagement } from '@/lib/tracking/demo-engagement.server';
+import { selectAwareRest } from '../helpers/select-aware-rest';
 import {
 	DEMO_MIN_SESSIONS,
 	summarizeDemoEngagement,
@@ -208,5 +214,33 @@ describe('summarizeDemoEngagement', () => {
 			expect(rows['demo-a']?.contactSessions).toBe(0);
 			expect(rows['demo-b']).toMatchObject({ contactSessions: 1, contactsPer100: 100 });
 		});
+	});
+});
+
+describe('getDemoEngagement', () => {
+	it('asks for the route that separates two demos read in one session', async () => {
+		const row = (id: string, slug: string, event_name: string, properties: object) => ({
+			id,
+			session_id: 'one-visit',
+			route_path: `/xv/${slug}`,
+			event_name,
+			event_properties: properties,
+		});
+		const [first, second] = ['demo-xv-celestial-blue', 'demo-xv-joyero'];
+		jest.mocked(getCollection).mockResolvedValue(
+			[first, second].map((slug) => ({ id: slug, data: { eventType: 'xv' } })) as never,
+		);
+		jest.mocked(supabaseRestRequest).mockImplementation(
+			selectAwareRest({
+				tracking_events: [
+					row('1', first, 'demo_viewed', { demo_slug: first, event_type: 'xv' }),
+					row('2', first, 'scroll_depth_reached', { depth_bucket: 100 }),
+					row('3', second, 'demo_viewed', { demo_slug: second, event_type: 'xv' }),
+				],
+			}) as never,
+		);
+		const { demos } = await getDemoEngagement({});
+		expect(demos.find((demo) => demo.slug === first)).toMatchObject({ reach100: 1 });
+		expect(demos.find((demo) => demo.slug === second)).toMatchObject({ reach100: 0 });
 	});
 });

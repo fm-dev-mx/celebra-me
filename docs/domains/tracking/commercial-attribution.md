@@ -943,18 +943,18 @@ Recent lists remain short presentation lists, not data-source limits. Neither su
 hosting-provider data. Its figures are labelled «Histórico» and are defined as follows
 (`commercial-dashboard.ts`):
 
-| Figure                            | Definition                                                                                                           |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Pedidos confirmados               | Orders in `confirmed`, `deposit_paid` or `paid`, without QA records or past sales                                    |
-| Ingresos, Cobrado, Ticket         | `buildSalesSummary` over those orders: agreed total, payments minus refunds, and the average without courtesy orders |
-| Pedidos con pago                  | Those orders with `amount_paid` above zero                                                                           |
-| Saldo pendiente                   | Those orders whose total is above the paid amount; drafts, quotes, cancelled and lost orders never owe               |
-| Leads por revisar                 | Every lead with `stage = 'new'`, not only the ten listed                                                             |
-| Leads por estado                  | `leads.stage` (the legacy `leads.status` is only ever written as `new`)                                              |
-| Leads registrados                 | All leads; the ones from the site are taps on the WhatsApp button, not conversations                                 |
-| Campañas, «Tráfico»               | External sessions only; their events and leads are not added on top                                                  |
-| Eventos externos y consentimiento | Visitor events; `lead_created` is written by the server with a fixed consent snapshot and is left out                |
-| Estado de CAPI                    | `failed` and `ambiguous` rows of the last 7 days; older ones appear as «histórico». Queued rows count at any age     |
+| Figure                            | Definition                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Pedidos confirmados               | Orders in `confirmed`, `deposit_paid` or `paid`, without QA records or past sales                                |
+| Ingresos, Cobrado, Ticket         | `buildSalesSummary` over those orders: agreed total, amount paid, and the average without courtesy orders        |
+| Pedidos con pago                  | Those orders with `amount_paid` above zero                                                                       |
+| Saldo pendiente                   | Confirmed or paid orders, past sales included (that debt is real), whose total is above the paid amount          |
+| Leads por revisar                 | Every lead with `stage = 'new'`, not only the ten listed; past-sale leads are left out of every lead figure      |
+| Leads por estado                  | `leads.stage` (the legacy `leads.status` is only ever written as `new`)                                          |
+| Leads registrados                 | All leads but those of past sales; the ones from the site are taps on the WhatsApp button, not conversations     |
+| Campañas, «Tráfico»               | External sessions only; their events and leads are not added on top                                              |
+| Eventos externos y consentimiento | Visitor events; `lead_created` is written by the server with a fixed consent snapshot and is left out            |
+| Estado de CAPI                    | `failed` and `ambiguous` rows of the last 7 days; older ones appear as «histórico». Queued rows count at any age |
 
 Past sales appear only in the sales registry (`/dashboard/ventas`), each in the month it happened.
 **Cut-off 2026-12-21:** the earlier figures added cancelled orders and past sales to revenue, mixed

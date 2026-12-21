@@ -3,7 +3,11 @@ jest.mock('@/lib/server/supabase', () => ({
 }));
 
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import { listCustomersWithConfirmedSales } from '@/lib/commercial/customer.repository';
+import {
+	findCommercialLeadByCode,
+	listCustomersWithConfirmedSales,
+} from '@/lib/commercial/customer.repository';
+import { selectAwareRest } from '../helpers/select-aware-rest';
 
 const rest = jest.mocked(supabaseRestRequest);
 
@@ -64,5 +68,16 @@ describe('listCustomersWithConfirmedSales', () => {
 		mockReads([order('o-1', 'c-1'), order('o-2', 'c-1')], []);
 		const customers = await listCustomersWithConfirmedSales();
 		expect(customers).toHaveLength(1);
+	});
+});
+
+it('reads the stage of a lead, not only the status that never changes', async () => {
+	rest.mockImplementation(
+		selectAwareRest({
+			leads: [{ id: 'lead-1', lead_code: 'CM-ABC123', status: 'new', stage: 'qualified' }],
+		}) as never,
+	);
+	await expect(findCommercialLeadByCode('CM-ABC123')).resolves.toMatchObject({
+		stage: 'qualified',
 	});
 });

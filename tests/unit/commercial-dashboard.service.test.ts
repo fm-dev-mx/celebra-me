@@ -543,6 +543,23 @@ describe('commercial metrics tell the truth', () => {
 		expect(summary.totals.newLeads).toBe(0);
 	});
 
+	it('leaves the leads of past sales out of every lead figure', () => {
+		const lead = (id: string, is_past_sale: boolean) => ({
+			id,
+			status: 'new',
+			stage: 'new',
+			channel: 'manual',
+			is_past_sale,
+		});
+		const summary = summarize({
+			leads: [lead('past-1', true), lead('past-2', true), lead('real', false)],
+		});
+		expect(summary.totals).toMatchObject({ leads: 1, newLeads: 1 });
+		expect(summary.leadsByStage).toEqual([{ label: 'Nuevo', count: 1 }]);
+		expect(summary.leadsByChannel.reduce((sum, item) => sum + item.count, 0)).toBe(1);
+		expect(summary.recentLeads.map((row) => row.id)).toEqual(['real']);
+	});
+
 	it('counts only external sessions as campaign traffic', () => {
 		const campaign = { source: 'facebook', medium: 'paid', campaign: 'xv' };
 		const summary = summarize({

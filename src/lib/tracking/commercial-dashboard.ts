@@ -31,6 +31,8 @@ export interface CommercialLeadRow {
 	/** Legacy column the code only writes as `new`; the real progress is `stage`. */
 	status: string;
 	stage?: string | null;
+	/** Set when the lead belongs to a sale registered after the fact; nobody has to review it. */
+	is_past_sale?: boolean | null;
 	channel: string;
 	customer_id?: string | null;
 	utm_source?: string | null;
@@ -571,7 +573,7 @@ export function summarizeCommercialAnalytics(
 	const externalSessions = rows.sessions.filter((session) => !session.is_internal);
 	const internalSessions = rows.sessions.filter((session) => session.is_internal);
 	const externalEvents = rows.events.filter((event) => event.is_internal !== true);
-	const leads = rows.leads;
+	const leads = rows.leads.filter((lead) => lead.is_past_sale !== true);
 	const orders = rows.orders ?? [];
 	const conversions = rows.conversions ?? [];
 
