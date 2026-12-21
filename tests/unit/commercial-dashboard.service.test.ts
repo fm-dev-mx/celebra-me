@@ -100,6 +100,7 @@ describe('summarizeCommercialAnalytics', () => {
 			leads: [
 				{
 					status: 'new',
+					stage: 'new',
 					channel: 'contact_form',
 					utm_source: 'instagram',
 					utm_medium: 'paid',
@@ -119,11 +120,11 @@ describe('summarizeCommercialAnalytics', () => {
 		expect(summary.topDemos[0]).toEqual({ label: 'demo-xv-editorial', count: 1 });
 		expect(summary.scrollDepth[0]).toEqual({ label: '75%', count: 1 });
 		expect(summary.sections[0]).toEqual({ label: 'pricing', count: 1 });
-		expect(summary.campaigns[0]).toEqual({
+		expect(summary.campaigns).toContainEqual({
 			label: 'instagram / paid / summer',
-			count: 4,
+			count: 1,
 		});
-		expect(summary.leadsByStatus[0]).toEqual({ label: 'Nuevo', count: 1 });
+		expect(summary.leadsByStage[0]).toEqual({ label: 'Nuevo', count: 1 });
 		expect(summary.leadsByChannel[0]).toEqual({ label: 'Formulario', count: 1 });
 	});
 
@@ -136,10 +137,10 @@ describe('summarizeCommercialAnalytics', () => {
 		});
 
 		expect(summary.sales.orders).toBe(0);
-		expect(summary.sales.depositsPaid).toBe(0);
-		expect(summary.sales.totalRevenue).toBe(0);
-		expect(summary.sales.averageTicket).toBe(0);
-		expect(summary.sales.conversionLeadToOrder).toBe(0);
+		expect(summary.sales.paidOrders).toBe(0);
+		expect(summary.sales.revenue).toBe(0);
+		expect(summary.sales.collected).toBe(0);
+		expect(summary.sales.averageTicket).toBeNull();
 		expect(summary.ordersByStatus).toEqual([]);
 		expect(summary.topRevenueByEventType).toEqual([]);
 	});
@@ -161,20 +162,11 @@ describe('summarizeCommercialAnalytics', () => {
 		expect(summary.outboxRowsMissingOrder).toBe(2);
 	});
 
-	it('builds honest sales labels and helper text for weak attribution metrics', () => {
+	it('names the sales metrics by what they count, without deposits', () => {
 		const summary = summarizeCommercialAnalytics({
 			sessions: [],
 			events: [],
-			leads: [
-				{
-					status: 'new',
-					channel: 'contact_form',
-				},
-				{
-					status: 'new',
-					channel: 'whatsapp',
-				},
-			],
+			leads: [{ status: 'new', stage: 'new', channel: 'whatsapp' }],
 			orders: [
 				{
 					id: 'order-1',
@@ -184,31 +176,27 @@ describe('summarizeCommercialAnalytics', () => {
 					event_type: 'xv',
 					package_name: 'Premium',
 					created_at: '2026-07-09T10:00:00.000Z',
-					deposit_paid_at: '2026-07-09T11:00:00.000Z',
+				},
+				{
+					id: 'order-2',
+					status: 'confirmed',
+					total_amount: 2000,
+					amount_paid: 0,
+					created_at: '2026-07-10T10:00:00.000Z',
 				},
 			],
 		});
 
-		const viewModel = buildCommercialDashboardViewModel(summary, {
-			capiDeliveryMode: 'disabled',
-		});
+		const { executiveMetrics } = buildCommercialDashboardViewModel(summary);
+		const byId = Object.fromEntries(executiveMetrics.map((card) => [card.id, card]));
 
-		expect(viewModel.salesCards).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ id: 'depositOrders', label: 'Órdenes con anticipo' }),
-				expect.objectContaining({ id: 'depositRevenue', label: 'Ingresos por anticipos' }),
-				expect.objectContaining({
-					id: 'averageDeposit',
-					label: 'Anticipo promedio',
-					helper: 'Calculado sobre órdenes con monto pagado mayor a cero.',
-				}),
-				expect.objectContaining({
-					id: 'leadOrderRatio',
-					label: 'Relación general Lead → Orden',
-					helper: 'Calculada con totales generales; todavía no es una atribución uno-a-uno.',
-				}),
-			]),
-		);
+		expect(byId.orders).toMatchObject({ label: 'Pedidos confirmados', value: '2' });
+		expect(byId.revenue).toMatchObject({ label: 'Ingresos', value: '$3,800.00' });
+		expect(byId.paidOrders).toMatchObject({ label: 'Pedidos con pago', value: '1' });
+		expect(byId.collected).toMatchObject({ label: 'Cobrado', value: '$899.00' });
+		expect(byId.averageTicket).toMatchObject({ label: 'Ticket promedio', value: '$1,900.00' });
+		expect(byId.leads.helper).toContain('toques al botón de WhatsApp');
+		expect(JSON.stringify(executiveMetrics)).not.toMatch(/anticipo/i);
 	});
 
 	it('surfaces data scope, freshness, and query-limit transparency', () => {
@@ -314,7 +302,6 @@ describe('summarizeCommercialAnalytics', () => {
 		});
 
 		// Executive metrics for Resumen tab
-		expect(viewModel.executiveMetrics).toHaveLength(6);
 		expect(viewModel.executiveMetrics).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({ id: 'sessions', label: 'Sesiones externas' }),
@@ -389,7 +376,7 @@ describe('summarizeCommercialAnalytics', () => {
 		expect(viewModel.health.tracking.checks).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
-					label: 'Página inicial',
+					label: 'Páginas vistas',
 					status: 'attention',
 					value: '0',
 				}),
@@ -422,7 +409,258 @@ describe('summarizeCommercialAnalytics', () => {
 		expect(helperText).not.toContain('page_viewed');
 		expect(helperText).not.toContain('demo_viewed');
 		expect(helperText).not.toContain('cta_clicked');
-		expect(helperText).toContain('Se registraron vistas de la página inicial.');
+		expect(helperText).toContain('Se registraron vistas de página.');
+	});
+});
+
+describe('commercial metrics tell the truth', () => {
+	const NOW = new Date('2026-12-21T18:00:00.000Z');
+	const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
+	const order = (id: string, overrides: Record<string, unknown> = {}) => ({
+		id,
+		status: 'paid',
+		total_amount: 1000,
+		amount_paid: 1000,
+		event_type: 'xv',
+		package_name: 'Premium',
+		created_at: '2026-12-01T18:00:00.000Z',
+		...overrides,
+	});
+	const summarize = (rows: Partial<Parameters<typeof summarizeCommercialAnalytics>[0]>) =>
+		summarizeCommercialAnalytics({ sessions: [], events: [], leads: [], ...rows }, NOW);
+
+	it('leaves cancelled orders and past sales out of the headline money', () => {
+		const summary = summarize({
+			orders: [
+				order('paid'),
+				order('cancelled', { status: 'cancelled', amount_paid: 500 }),
+				order('past', { total_amount: 900, amount_paid: 900, is_past_sale: true }),
+			],
+		});
+
+		expect(summary.sales).toEqual({
+			orders: 1,
+			paidOrders: 1,
+			revenue: 1000,
+			collected: 1000,
+			averageTicket: 1000,
+		});
+		expect(summary.topRevenueByEventType).toEqual([{ label: 'Premium', count: 1000 }]);
+	});
+
+	it('takes revenue from the agreed total and never from drafts, quotes or lost deals', () => {
+		const summary = summarize({
+			orders: [
+				order('confirmed', { status: 'confirmed', total_amount: 1500, amount_paid: 0 }),
+				order('draft', { status: 'draft', amount_paid: 300 }),
+				order('quoted', { status: 'quoted', amount_paid: 0 }),
+				order('lost', { status: 'lost', amount_paid: 0 }),
+			],
+		});
+
+		expect(summary.sales).toMatchObject({
+			orders: 1,
+			paidOrders: 0,
+			revenue: 1500,
+			collected: 0,
+		});
+	});
+
+	it('keeps courtesy orders out of the average ticket', () => {
+		const summary = summarize({
+			orders: [order('a'), order('gift', { is_courtesy: true, total_amount: 500 })],
+		});
+		expect(summary.sales.averageTicket).toBe(1000);
+	});
+
+	it('counts a pending balance only for confirmed, deposit-paid and paid orders', () => {
+		const owed = { total_amount: 1000, amount_paid: 200 };
+		const statuses = [
+			'confirmed',
+			'deposit_paid',
+			'paid',
+			'draft',
+			'quoted',
+			'cancelled',
+			'lost',
+		];
+		const summary = summarize({
+			orders: [
+				...statuses.map((status) => order(status, { ...owed, status })),
+				order('settled'),
+			],
+		});
+		expect(summary.ordersWithPendingBalance).toBe(3);
+
+		const onlyDraft = summarize({ orders: [order('draft', { ...owed, status: 'draft' })] });
+		expect(buildCommercialDashboardViewModel(onlyDraft).activeAlerts).toBe(0);
+	});
+
+	it('does not count QA orders or leads', () => {
+		const rows = excludeClassifiedTestRecords(
+			{
+				leads: [
+					{ id: 'lead-qa', status: 'new', stage: 'new', channel: 'whatsapp' },
+					{ id: 'lead-real', status: 'new', stage: 'new', channel: 'whatsapp' },
+				],
+				orders: [order('order-qa', { lead_id: 'lead-qa' }), order('order-real')],
+				conversions: [],
+			},
+			[{ record_type: 'lead', record_id: 'lead-qa' }],
+		);
+		const summary = summarize(rows);
+		expect(summary.sales).toMatchObject({ orders: 1, revenue: 1000, collected: 1000 });
+		expect(summary.totals).toMatchObject({ leads: 1, newLeads: 1 });
+	});
+
+	it('counts every new lead, not only the ten listed', () => {
+		const leads = Array.from({ length: 12 }, (_, index) => ({
+			id: `lead-${index}`,
+			status: 'new',
+			stage: 'new',
+			channel: 'whatsapp',
+		}));
+		const summary = summarize({
+			leads: [
+				...leads,
+				{ id: 'lead-q', status: 'new', stage: 'qualified', channel: 'manual' },
+			],
+		});
+		expect(summary.recentLeads).toHaveLength(10);
+		expect(summary.totals.newLeads).toBe(12);
+	});
+
+	it('reads the lead stage, not the status that is always new', () => {
+		const lead = (stage: string) => ({ status: 'new', stage, channel: 'whatsapp' });
+		const summary = summarize({
+			leads: [lead('qualified'), lead('qualified'), lead('lost'), lead('paid_delivered')],
+		});
+		expect(summary.leadsByStage).toEqual([
+			{ label: 'Lead calificado', count: 2 },
+			{ label: 'Pagado y entregado', count: 1 },
+			{ label: 'Perdido', count: 1 },
+		]);
+		expect(summary.totals.newLeads).toBe(0);
+	});
+
+	it('leaves the leads of past sales out of every lead figure', () => {
+		const lead = (id: string, is_past_sale: boolean) => ({
+			id,
+			status: 'new',
+			stage: 'new',
+			channel: 'manual',
+			is_past_sale,
+		});
+		const summary = summarize({
+			leads: [lead('past-1', true), lead('past-2', true), lead('real', false)],
+		});
+		expect(summary.totals).toMatchObject({ leads: 1, newLeads: 1 });
+		expect(summary.leadsByStage).toEqual([{ label: 'Nuevo', count: 1 }]);
+		expect(summary.leadsByChannel.reduce((sum, item) => sum + item.count, 0)).toBe(1);
+		expect(summary.recentLeads.map((row) => row.id)).toEqual(['real']);
+	});
+
+	it('counts only external sessions as campaign traffic', () => {
+		const campaign = { source: 'facebook', medium: 'paid', campaign: 'xv' };
+		const summary = summarize({
+			sessions: [
+				{ id: 's1', route_class: 'commercial', is_internal: false, ...campaign },
+				{ id: 's2', route_class: 'commercial', is_internal: true, ...campaign },
+			],
+			events: ['page_viewed', 'demo_viewed', 'cta_clicked'].map((event_name) => ({
+				event_name,
+				event_properties: {},
+				...campaign,
+			})),
+			leads: [
+				{
+					status: 'new',
+					stage: 'new',
+					channel: 'whatsapp',
+					utm_source: 'facebook',
+					utm_medium: 'paid',
+					utm_campaign: 'xv',
+				},
+			],
+		});
+		expect(summary.campaigns).toEqual([{ label: 'facebook / paid / xv', count: 1 }]);
+	});
+
+	it('leaves the server-written lead_created event out of the consent figures', () => {
+		const summary = summarize({
+			events: [
+				{
+					event_name: 'page_viewed',
+					event_properties: {},
+					consent_snapshot: { analytics: true, marketing: false },
+				},
+				{
+					event_name: 'lead_created',
+					event_properties: {},
+					consent_snapshot: { analytics: false, marketing: false },
+				},
+			],
+		});
+		expect(summary.trackingQuality).toEqual({
+			totalEvents: 1,
+			analyticsConsented: 1,
+			analyticsBlocked: 0,
+			marketingConsented: 0,
+			marketingBlocked: 1,
+		});
+	});
+
+	describe('CAPI status', () => {
+		const failure = (id: string, days: number) => ({
+			id,
+			order_id: 'paid',
+			status: 'failed' as const,
+			created_at: daysAgo(30),
+			updated_at: daysAgo(days),
+		});
+		const capiOf = (conversions: ReturnType<typeof failure>[]) =>
+			buildCommercialDashboardViewModel(summarize({ orders: [order('paid')], conversions }), {
+				capiDeliveryMode: 'production',
+			}).health.capi;
+
+		it('shows a failure from 8 days ago as history, not as a current error', () => {
+			const capi = capiOf([failure('old', 8)]);
+			expect(capi.status).toBe('correct');
+			expect(capi.label).toBe('CAPI operativo');
+			expect(capi.checks).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({
+						label: 'Fallidos (últimos 7 días)',
+						status: 'correct',
+						value: '0',
+					}),
+					expect.objectContaining({
+						label: 'Fallidos o por confirmar anteriores (histórico)',
+						status: 'safe-disabled',
+						value: '1',
+					}),
+				]),
+			);
+		});
+
+		it('still reports a failure from the last 7 days', () => {
+			const capi = capiOf([failure('old', 8), failure('recent', 6)]);
+			expect(capi.status).toBe('error');
+			expect(capi.checks).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({
+						label: 'Fallidos (últimos 7 días)',
+						status: 'error',
+						value: '1',
+					}),
+				]),
+			);
+		});
+
+		it('counts a failure without a date as current', () => {
+			const undated = { id: 'x', order_id: 'paid', status: 'failed' as const };
+			expect(capiOf([undated as ReturnType<typeof failure>]).status).toBe('error');
+		});
 	});
 });
 

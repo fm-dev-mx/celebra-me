@@ -30,7 +30,8 @@ import {
 	EMPTY_CUSTOMER_ORIGIN,
 	buildCustomerOriginPayload,
 } from '@/components/dashboard/commercial/ReferralFields';
-import { labelLeadChannel, labelLeadStatus } from '@/lib/tracking/commercial-dashboard';
+import { labelLeadStage } from '@/lib/commercial/lead-record';
+import { labelLeadChannel } from '@/lib/tracking/commercial-dashboard';
 import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
 
 interface ReconciliationResult {
@@ -47,9 +48,8 @@ interface SalesWorkspaceProps {
 
 function getSuggestedAction(lead: LeadCandidate): string {
 	if (!lead.customerId) return 'Vincular o crear cliente';
-	if (lead.status === 'new') return 'Contactar y calificar';
-	if (lead.status === 'contacted') return 'Preparar cotización';
-	if (lead.status === 'quoted') return 'Dar seguimiento a cotización';
+	if (lead.stage === 'new') return 'Contactar y calificar';
+	if (lead.stage === 'qualified') return 'Preparar cotización';
 	return 'Revisar historial comercial';
 }
 
@@ -519,7 +519,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 											<small>{lead.leadCode}</small>
 										</span>
 										<small className="crm-record__status">
-											{labelLeadStatus(lead.status)}
+											{labelLeadStage(lead.stage)}
 										</small>
 									</span>
 									<span className="crm-record__context">

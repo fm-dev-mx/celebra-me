@@ -1,3 +1,6 @@
+import { labelLeadStage } from '@/lib/commercial/lead-record';
+import { buildSalesSummary, type QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
+import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 import { buildCapiHealthChecks } from '@/lib/tracking/commercial-capi-health';
 
 type EventProperties = Record<string, unknown>;
@@ -25,7 +28,11 @@ export interface CommercialEventRow {
 
 export interface CommercialLeadRow {
 	id?: string;
+	/** Legacy column the code only writes as `new`; the real progress is `stage`. */
 	status: string;
+	stage?: string | null;
+	/** Set when the lead belongs to a sale registered after the fact; nobody has to review it. */
+	is_past_sale?: boolean | null;
 	channel: string;
 	customer_id?: string | null;
 	utm_source?: string | null;
@@ -63,6 +70,12 @@ export interface SalesOrderSummaryRow {
 	created_at?: string;
 	deposit_paid_at?: string | null;
 	is_past_sale?: boolean | null;
+	is_courtesy?: boolean | null;
+	discount_amount?: number | string | null;
+	refunded_amount?: number | string | null;
+	sale_source?: SaleSource | null;
+	sold_at?: string | null;
+	confirmed_at?: string | null;
 }
 
 export interface ConversionSummaryRow {
@@ -108,16 +121,18 @@ export interface CommercialDashboardSummary {
 		internalSessions: number;
 		ctaClicks: number;
 		whatsappClicks: number;
-		formSubmissions: number;
 		demoViews: number;
 		leads: number;
+		/** Every lead still in the first stage, not only the ones listed in `recentLeads`. */
+		newLeads: number;
 	};
+	/** Confirmed orders of the whole history, without QA, cancelled orders or past sales. */
 	sales: {
 		orders: number;
-		depositsPaid: number;
-		totalRevenue: number;
-		averageTicket: number;
-		conversionLeadToOrder: number;
+		paidOrders: number;
+		revenue: number;
+		collected: number;
+		averageTicket: number | null;
 	};
 	ordersByStatus: CountItem[];
 	topRevenueByEventType: CountItem[];
@@ -126,10 +141,12 @@ export interface CommercialDashboardSummary {
 	scrollDepth: CountItem[];
 	sections: CountItem[];
 	campaigns: CountItem[];
-	leadsByStatus: CountItem[];
+	leadsByStage: CountItem[];
 	leadsByChannel: CountItem[];
 	recentLeads: CommercialLeadRow[];
 	conversionStatusCounts: Record<ConversionSummaryRow['status'], number>;
+	/** Same counts for rows whose last change is within `CAPI_STATUS_WINDOW_DAYS`. */
+	recentConversionStatusCounts: Record<ConversionSummaryRow['status'], number>;
 	ordersWithPendingBalance: number;
 	ordersWithDepositMissingCapi: number;
 	ordersWithInconsistentValues: number;
@@ -143,7 +160,7 @@ export interface CommercialDashboardSummary {
 	keyTrackingEventCounts: KeyTrackingEventCounts;
 	lastConversionAttemptAt: string | null;
 	dataContext: DataContextSummary;
-	/** Tracking quality — consent distribution */
+	/** Consent distribution of the visitor events; `lead_created` is written by the server. */
 	trackingQuality: {
 		totalEvents: number;
 		analyticsConsented: number;
@@ -187,8 +204,6 @@ interface CommercialHealthWarning {
 }
 
 export interface CommercialDashboardViewModel {
-	trafficCards: CommercialMetricCard[];
-	salesCards: CommercialMetricCard[];
 	trackingQualityCards: CommercialMetricCard[];
 	executiveMetrics: CommercialMetricCard[];
 	activeAlerts: number;
@@ -214,26 +229,11 @@ export interface CommercialDashboardViewModel {
 	};
 }
 
-const LEAD_STATUS_LABELS: Record<string, string> = {
-	new: 'Nuevo',
-	contacted: 'Contactado',
-	quoted: 'Cotizado',
-	production_authorized: 'Producción autorizada',
-	paid: 'Pagado',
-	converted_to_demo: 'Convertido a demo',
-	lost: 'Perdido',
-	spam: 'Spam',
-};
-
 const LEAD_CHANNEL_LABELS: Record<string, string> = {
 	contact_form: 'Formulario',
 	whatsapp: 'WhatsApp',
 	manual: 'Manual',
 };
-
-export function labelLeadStatus(status: string | undefined | null): string {
-	return status ? (LEAD_STATUS_LABELS[status] ?? status) : 'Sin estado';
-}
 
 export function labelLeadChannel(channel: string | undefined | null): string {
 	return channel ? (LEAD_CHANNEL_LABELS[channel] ?? channel) : 'Sin canal';
@@ -283,10 +283,16 @@ const TRACKING_EVENT = {
 	DEMO_VIEWED: 'demo_viewed',
 	CTA_CLICKED: 'cta_clicked',
 	WHATSAPP_CONTACT_CLICKED: 'whatsapp_contact_clicked',
-	FORM_SUBMITTED: 'form_submitted',
+	LEAD_CREATED: 'lead_created',
 	SCROLL_DEPTH_REACHED: 'scroll_depth_reached',
 	SECTION_SEEN: 'section_seen',
 } as const;
+
+/** Orders that count as a sale: confirmed or with a payment recorded on a live order. */
+const SALE_STATUSES: ReadonlySet<string> = new Set(['confirmed', 'deposit_paid', 'paid']);
+
+/** Failures older than this are history and no longer mark the CAPI as failing today. */
+const CAPI_STATUS_WINDOW_DAYS = 7;
 
 export function formatCount(value: number): string {
 	return new Intl.NumberFormat('es-MX').format(value);
@@ -311,6 +317,13 @@ function latestDate(values: Array<string | null | undefined>): string | null {
 	return sorted[0] ?? null;
 }
 
+/** A row without a date cannot be proven old, so it counts as recent. */
+function isRecentConversion(conversion: ConversionSummaryRow, now: Date): boolean {
+	const changedAt = conversion.updated_at ?? conversion.created_at;
+	if (!changedAt) return true;
+	return Date.parse(changedAt) >= now.getTime() - CAPI_STATUS_WINDOW_DAYS * 86_400_000;
+}
+
 function countConversionsByStatus(
 	conversions: ConversionSummaryRow[],
 ): Record<ConversionSummaryRow['status'], number> {
@@ -330,18 +343,17 @@ function summarizeEventMetrics(externalEvents: CommercialEventRow[]) {
 	const topDemos = new Map<string, number>();
 	const scrollDepth = new Map<string, number>();
 	const sections = new Map<string, number>();
-	const campaignMap = new Map<string, number>();
 	const eventCounts: Record<string, number> = {};
 
 	let analyticsConsented = 0;
 	let analyticsBlocked = 0;
 	let marketingConsented = 0;
 	let marketingBlocked = 0;
+	let visitorEvents = 0;
 	let lastEventAt: string | null = null;
 
 	for (const event of externalEvents) {
 		eventCounts[event.event_name] = (eventCounts[event.event_name] ?? 0) + 1;
-		increment(campaignMap, campaignLabel(event.source, event.medium, event.campaign));
 
 		if (
 			event.event_name === TRACKING_EVENT.CTA_CLICKED ||
@@ -360,17 +372,15 @@ function summarizeEventMetrics(externalEvents: CommercialEventRow[]) {
 			increment(sections, propertyAsString(event.event_properties, 'section_id'));
 		}
 
-		// Consent distribution.
-		const snapshot = event.consent_snapshot;
-		if (snapshot?.analytics === true) {
-			analyticsConsented += 1;
-		} else {
-			analyticsBlocked += 1;
-		}
-		if (snapshot?.marketing === true) {
-			marketingConsented += 1;
-		} else {
-			marketingBlocked += 1;
+		// Consent distribution. The server writes lead_created with a fixed snapshot, so it says
+		// nothing about what the visitor chose.
+		if (event.event_name !== TRACKING_EVENT.LEAD_CREATED) {
+			const snapshot = event.consent_snapshot;
+			visitorEvents += 1;
+			if (snapshot?.analytics === true) analyticsConsented += 1;
+			else analyticsBlocked += 1;
+			if (snapshot?.marketing === true) marketingConsented += 1;
+			else marketingBlocked += 1;
 		}
 
 		// Latest event timestamp (single-pass, no sort needed).
@@ -384,7 +394,7 @@ function summarizeEventMetrics(externalEvents: CommercialEventRow[]) {
 		topDemos,
 		scrollDepth,
 		sections,
-		campaignMap,
+		visitorEvents,
 		analyticsConsented,
 		analyticsBlocked,
 		marketingConsented,
@@ -394,22 +404,78 @@ function summarizeEventMetrics(externalEvents: CommercialEventRow[]) {
 	};
 }
 
-function processOrderMetrics(orders: SalesOrderSummaryRow[], conversions: ConversionSummaryRow[]) {
-	const ordersByStatus = new Map<string, number>();
+function toSaleRecord(order: SalesOrderSummaryRow): QuickSaleRecord {
+	return {
+		id: order.id,
+		orderNumber: order.order_number ?? '',
+		status: order.status,
+		customerName: null,
+		eventType: order.event_type ?? '',
+		packageId: null,
+		packageName: order.package_name ?? null,
+		totalAmount: Number(order.total_amount) || 0,
+		discountAmount: Number(order.discount_amount) || 0,
+		amountPaid: Number(order.amount_paid) || 0,
+		refundedAmount: Number(order.refunded_amount) || 0,
+		saleSource: order.sale_source ?? null,
+		isPastSale: order.is_past_sale === true,
+		isCourtesy: order.is_courtesy === true,
+		// QA records leave the rows before they get here (excludeClassifiedTestRecords).
+		isTestQa: false,
+		soldAt: order.sold_at ?? null,
+		confirmedAt: order.confirmed_at ?? null,
+		createdAt: order.created_at ?? '1970-01-01T00:00:00.000Z',
+		cancelledAt: null,
+		cancelReason: null,
+		invitationId: null,
+		invitationTitle: null,
+	};
+}
+
+/**
+ * Headline sales, computed by the same summary as the sales registry. Past sales are left out here
+ * because this block has no months; the registry shows each one in the month it happened.
+ */
+function summarizeSales(orders: SalesOrderSummaryRow[]) {
+	const sales = orders
+		.filter((order) => SALE_STATUSES.has(order.status) && order.is_past_sale !== true)
+		.map(toSaleRecord);
+	const { totals } = buildSalesSummary(sales);
 	const revenueByEventType = new Map<string, number>();
+	for (const sale of sales) {
+		const label = sale.packageName || sale.eventType;
+		if (!label || sale.totalAmount <= 0) continue;
+		revenueByEventType.set(label, (revenueByEventType.get(label) ?? 0) + sale.totalAmount);
+	}
+	return {
+		sales: {
+			orders: totals.count,
+			paidOrders: sales.filter((sale) => sale.amountPaid > 0).length,
+			revenue: totals.revenue,
+			collected: totals.collected,
+			averageTicket: totals.averageTicket,
+		},
+		revenueByEventType,
+	};
+}
+
+function processOrderMetrics(
+	orders: SalesOrderSummaryRow[],
+	conversions: ConversionSummaryRow[],
+	at: Date,
+) {
+	const ordersByStatus = new Map<string, number>();
 	const conversionOrderIds = new Set(
 		conversions
 			.map((c) => c.order_id)
 			.filter((id): id is string => typeof id === 'string' && id.length > 0),
 	);
 
-	let totalRevenue = 0;
-	let depositsPaid = 0;
 	let ordersWithPendingBalance = 0;
 	let ordersWithDepositMissingCapi = 0;
 	let ordersWithInconsistentValues = 0;
 	const orderIds = new Set(orders.map((order) => order.id));
-	const now = Date.now();
+	const now = at.getTime();
 	// Browser Contact and Lead rows have no order by design; only a Purchase needs one.
 	const outboxRowsMissingOrder = conversions.filter(
 		(conversion) =>
@@ -441,31 +507,23 @@ function processOrderMetrics(orders: SalesOrderSummaryRow[], conversions: Conver
 
 		const paid = Number(order.amount_paid) || 0;
 		const total = Number(order.total_amount) || 0;
-		if (total > paid) ordersWithPendingBalance++;
+		if (SALE_STATUSES.has(order.status) && total > paid) ordersWithPendingBalance++;
 		if (paid > total) ordersWithInconsistentValues++;
-		if (paid > 0) {
-			totalRevenue += paid;
-			depositsPaid++;
-		}
 		if (paid > 0 && !conversionOrderIds.has(order.id)) {
 			ordersWithDepositMissingCapi++;
-		}
-		if (order.event_type && paid > 0) {
-			const label = `${order.package_name || order.event_type}`;
-			revenueByEventType.set(label, (revenueByEventType.get(label) ?? 0) + paid);
 		}
 	}
 
 	const conversionStatusCounts = countConversionsByStatus(conversions);
+	const recentConversionStatusCounts = countConversionsByStatus(
+		conversions.filter((conversion) => isRecentConversion(conversion, at)),
+	);
 	const lastConversionAttemptAt = latestDate(
 		conversions.map((c) => c.updated_at ?? c.created_at),
 	);
 
 	return {
 		ordersByStatus,
-		revenueByEventType,
-		totalRevenue,
-		depositsPaid,
 		ordersWithPendingBalance,
 		ordersWithDepositMissingCapi,
 		ordersWithInconsistentValues,
@@ -474,6 +532,7 @@ function processOrderMetrics(orders: SalesOrderSummaryRow[], conversions: Conver
 		futureRetryEvents,
 		terminalEventsWithActiveDeliveryState,
 		conversionStatusCounts,
+		recentConversionStatusCounts,
 		lastConversionAttemptAt,
 	};
 }
@@ -509,15 +568,16 @@ function computeDataContext(
 /** @internal Not part of public API — only used by loadCommercialDashboardData and tests */
 export function summarizeCommercialAnalytics(
 	rows: CommercialDashboardRows,
+	now: Date = new Date(),
 ): CommercialDashboardSummary {
 	const externalSessions = rows.sessions.filter((session) => !session.is_internal);
 	const internalSessions = rows.sessions.filter((session) => session.is_internal);
 	const externalEvents = rows.events.filter((event) => event.is_internal !== true);
-	const leads = rows.leads;
+	const leads = rows.leads.filter((lead) => lead.is_past_sale !== true);
 	const orders = rows.orders ?? [];
 	const conversions = rows.conversions ?? [];
 
-	// Campaigns from sessions.
+	// Campaign traffic counts external sessions only; events and leads belong to those sessions.
 	const campaignMap = new Map<string, number>();
 	externalSessions.forEach((session) => {
 		increment(campaignMap, campaignLabel(session.source, session.medium, session.campaign));
@@ -525,26 +585,18 @@ export function summarizeCommercialAnalytics(
 
 	// Events: everything in one pass.
 	const eventMetrics = summarizeEventMetrics(externalEvents);
-	// Merge session-based campaigns with event-derived ones.
-	for (const [label, count] of eventMetrics.campaignMap) {
-		campaignMap.set(label, (campaignMap.get(label) ?? 0) + count);
-	}
 
 	// Leads.
-	const leadsByStatus = new Map<string, number>();
+	const leadsByStage = new Map<string, number>();
 	const leadsByChannel = new Map<string, number>();
 	leads.forEach((lead) => {
-		increment(leadsByStatus, labelLeadStatus(lead.status));
+		increment(leadsByStage, labelLeadStage(lead.stage));
 		increment(leadsByChannel, labelLeadChannel(lead.channel));
-		increment(campaignMap, campaignLabel(lead.utm_source, lead.utm_medium, lead.utm_campaign));
 	});
 
 	// Orders & conversions.
-	const salesMetrics = processOrderMetrics(orders, conversions);
-
-	const leadsCount = leads.length;
-	const conversionLeadToOrder =
-		leadsCount > 0 ? Math.round((orders.length / leadsCount) * 100) : 0;
+	const salesMetrics = processOrderMetrics(orders, conversions, now);
+	const { sales, revenueByEventType } = summarizeSales(orders);
 
 	const keyTrackingEventCounts: KeyTrackingEventCounts = {
 		pageViewed: eventMetrics.eventCounts[TRACKING_EVENT.PAGE_VIEWED] ?? 0,
@@ -559,31 +611,23 @@ export function summarizeCommercialAnalytics(
 			internalSessions: internalSessions.length,
 			ctaClicks: eventMetrics.eventCounts[TRACKING_EVENT.CTA_CLICKED] ?? 0,
 			whatsappClicks: eventMetrics.eventCounts[TRACKING_EVENT.WHATSAPP_CONTACT_CLICKED] ?? 0,
-			formSubmissions: eventMetrics.eventCounts[TRACKING_EVENT.FORM_SUBMITTED] ?? 0,
 			demoViews: eventMetrics.eventCounts[TRACKING_EVENT.DEMO_VIEWED] ?? 0,
-			leads: leadsCount,
+			leads: leads.length,
+			newLeads: leads.filter((lead) => lead.stage === 'new').length,
 		},
-		sales: {
-			orders: orders.length,
-			depositsPaid: salesMetrics.depositsPaid,
-			totalRevenue: salesMetrics.totalRevenue,
-			averageTicket:
-				salesMetrics.depositsPaid > 0
-					? Math.round(salesMetrics.totalRevenue / salesMetrics.depositsPaid)
-					: 0,
-			conversionLeadToOrder,
-		},
+		sales,
 		ordersByStatus: toCountItems(salesMetrics.ordersByStatus),
-		topRevenueByEventType: toCountItems(salesMetrics.revenueByEventType).slice(0, 8),
+		topRevenueByEventType: toCountItems(revenueByEventType).slice(0, 8),
 		topCtas: toCountItems(eventMetrics.topCtas).slice(0, 8),
 		topDemos: toCountItems(eventMetrics.topDemos).slice(0, 8),
 		scrollDepth: toCountItems(eventMetrics.scrollDepth),
 		sections: toCountItems(eventMetrics.sections).slice(0, 10),
 		campaigns: toCountItems(campaignMap).slice(0, 10),
-		leadsByStatus: toCountItems(leadsByStatus),
+		leadsByStage: toCountItems(leadsByStage),
 		leadsByChannel: toCountItems(leadsByChannel),
 		recentLeads: leads.slice(0, 10),
 		conversionStatusCounts: salesMetrics.conversionStatusCounts,
+		recentConversionStatusCounts: salesMetrics.recentConversionStatusCounts,
 		ordersWithPendingBalance: salesMetrics.ordersWithPendingBalance,
 		ordersWithDepositMissingCapi: salesMetrics.ordersWithDepositMissingCapi,
 		ordersWithInconsistentValues: salesMetrics.ordersWithInconsistentValues,
@@ -602,7 +646,7 @@ export function summarizeCommercialAnalytics(
 			eventMetrics.lastEventAt,
 		),
 		trackingQuality: {
-			totalEvents: externalEvents.length,
+			totalEvents: eventMetrics.visitorEvents,
 			analyticsConsented: eventMetrics.analyticsConsented,
 			analyticsBlocked: eventMetrics.analyticsBlocked,
 			marketingConsented: eventMetrics.marketingConsented,
@@ -622,10 +666,10 @@ function normalizeCapiDeliveryMode(
 function buildKeyTrackingEvents(summary: CommercialDashboardSummary) {
 	return [
 		{
-			label: 'Página inicial',
+			label: 'Páginas vistas',
 			count: summary.keyTrackingEventCounts.pageViewed,
-			detectedHelper: 'Se registraron vistas de la página inicial.',
-			missingHelper: 'Sin vistas de página inicial registradas todavía.',
+			detectedHelper: 'Se registraron vistas de página.',
+			missingHelper: 'Sin vistas de página registradas todavía.',
 		},
 		{
 			label: 'Demos',
@@ -648,13 +692,19 @@ function buildKeyTrackingEvents(summary: CommercialDashboardSummary) {
 	];
 }
 
+/**
+ * Failures count for the recent window only, so an old one does not mark the CAPI as failing
+ * forever. A row still waiting in the queue is a current state whatever its age.
+ */
 function resolveCapiStatus(
 	capiMode: 'disabled' | 'test' | 'production',
-	conversionCounts: Record<ConversionSummaryRow['status'], number>,
+	summary: CommercialDashboardSummary,
 ): HealthSeverity {
 	if (capiMode === 'disabled') return 'safe-disabled';
-	if (conversionCounts.failed + conversionCounts.ambiguous > 0) return 'error';
-	if (conversionCounts.pending + conversionCounts.sending > 0) return 'attention';
+	const recent = summary.recentConversionStatusCounts;
+	if (recent.failed + recent.ambiguous > 0) return 'error';
+	const queued = summary.conversionStatusCounts;
+	if (queued.pending + queued.sending > 0) return 'attention';
 	return 'correct';
 }
 
@@ -686,56 +736,6 @@ function resolveCommercialStatus(warnings: CommercialHealthWarning[]): HealthSev
 	return warnings.length > 0 ? 'attention' : 'correct';
 }
 
-function buildTrafficCards(summary: CommercialDashboardSummary): CommercialMetricCard[] {
-	return [
-		{ id: 'sessions', label: 'Sesiones externas', value: formatCount(summary.totals.sessions) },
-		{ id: 'ctaClicks', label: 'Clics CTA', value: formatCount(summary.totals.ctaClicks) },
-		{
-			id: 'whatsappIntent',
-			label: 'Intenciones WhatsApp',
-			value: formatCount(summary.totals.whatsappClicks),
-		},
-		{
-			id: 'formSubmissions',
-			label: 'Formularios enviados',
-			value: formatCount(summary.totals.formSubmissions),
-		},
-		{ id: 'demoViews', label: 'Demos vistas', value: formatCount(summary.totals.demoViews) },
-		{ id: 'leads', label: 'Leads registrados', value: formatCount(summary.totals.leads) },
-	];
-}
-
-function buildSalesCards(summary: CommercialDashboardSummary): CommercialMetricCard[] {
-	return [
-		{ id: 'orders', label: 'Órdenes totales', value: formatCount(summary.sales.orders) },
-		{
-			id: 'depositOrders',
-			label: 'Órdenes con anticipo',
-			value: formatCount(summary.sales.depositsPaid),
-			helper: 'Cuenta órdenes con monto pagado mayor a cero.',
-		},
-		{
-			id: 'depositRevenue',
-			label: 'Ingresos por anticipos',
-			value: formatCurrency(summary.sales.totalRevenue),
-		},
-		{
-			id: 'averageDeposit',
-			label: 'Anticipo promedio',
-			value: formatCurrency(summary.sales.averageTicket),
-			helper: 'Calculado sobre órdenes con monto pagado mayor a cero.',
-			muted: true,
-		},
-		{
-			id: 'leadOrderRatio',
-			label: 'Relación general Lead → Orden',
-			value: `${summary.sales.conversionLeadToOrder}%`,
-			helper: 'Calculada con totales generales; todavía no es una atribución uno-a-uno.',
-			muted: true,
-		},
-	];
-}
-
 function buildTrackingQualityCards(summary: CommercialDashboardSummary): CommercialMetricCard[] {
 	return [
 		{
@@ -762,7 +762,7 @@ function buildTrackingQualityCards(summary: CommercialDashboardSummary): Commerc
 		},
 		{
 			id: 'totalEvents',
-			label: 'Eventos externos persistidos',
+			label: 'Eventos externos del visitante',
 			value: formatCount(summary.trackingQuality.totalEvents),
 		},
 	];
@@ -775,18 +775,14 @@ export function buildCommercialDashboardViewModel(
 	const capiMode = normalizeCapiDeliveryMode(options.capiDeliveryMode);
 	const capiModeLabel =
 		capiMode === 'disabled' ? 'Desactivado' : capiMode === 'test' ? 'Prueba' : 'Producción';
-	const conversionCounts = summary.conversionStatusCounts;
 	const keyEvents = buildKeyTrackingEvents(summary);
 	const missingKeyEvents = keyEvents.filter((event) => event.count === 0);
 	const hasTracking = summary.trackingQuality.totalEvents > 0;
 	const trackingStatus: HealthSeverity =
 		hasTracking && missingKeyEvents.length === 0 ? 'correct' : 'attention';
-	const capiStatus = resolveCapiStatus(capiMode, conversionCounts);
+	const capiStatus = resolveCapiStatus(capiMode, summary);
 	const commercialWarnings = buildCommercialWarnings(summary);
 	const commercialStatus = resolveCommercialStatus(commercialWarnings);
-
-	const trafficCards = buildTrafficCards(summary);
-	const salesCards = buildSalesCards(summary);
 
 	const executiveMetrics: CommercialMetricCard[] = [
 		{
@@ -803,16 +799,36 @@ export function buildCommercialDashboardViewModel(
 			id: 'leads',
 			label: 'Leads registrados',
 			value: formatCount(summary.totals.leads),
+			helper: 'Los de la web son toques al botón de WhatsApp, no conversaciones.',
 		},
 		{
-			id: 'depositOrders',
-			label: 'Órdenes con anticipo',
-			value: formatCount(summary.sales.depositsPaid),
+			id: 'orders',
+			label: 'Pedidos confirmados',
+			value: formatCount(summary.sales.orders),
 		},
 		{
-			id: 'depositRevenue',
-			label: 'Ingresos por anticipos',
-			value: formatCurrency(summary.sales.totalRevenue),
+			id: 'revenue',
+			label: 'Ingresos',
+			value: formatCurrency(summary.sales.revenue),
+			helper: 'Total acordado de los pedidos confirmados.',
+		},
+		{
+			id: 'paidOrders',
+			label: 'Pedidos con pago',
+			value: formatCount(summary.sales.paidOrders),
+		},
+		{
+			id: 'collected',
+			label: 'Cobrado',
+			value: formatCurrency(summary.sales.collected),
+		},
+		{
+			id: 'averageTicket',
+			label: 'Ticket promedio',
+			value:
+				summary.sales.averageTicket === null
+					? 'Sin dato'
+					: formatCurrency(summary.sales.averageTicket),
 		},
 		{
 			id: 'commercialAlerts',
@@ -826,8 +842,6 @@ export function buildCommercialDashboardViewModel(
 	];
 
 	return {
-		trafficCards,
-		salesCards,
 		trackingQualityCards: buildTrackingQualityCards(summary),
 		executiveMetrics,
 		activeAlerts: commercialWarnings.length,

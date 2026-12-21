@@ -283,7 +283,12 @@ Notes:
   (`(totalSales / totalLeads) × (totalRevenue / totalSales) = totalRevenue / totalLeads`),
   recalculated monthly by a scheduled job (`runMetaEstimatedLeadValueRecalculation` / cron
   `0 3 1 * *` and daily analytics maintenance). While there is no data or zero sales/leads, a
-  constant fallback value (`150 MXN`, `DEFAULT_FALLBACK_ESTIMATED_LEAD_VALUE_MXN`) applies.
+  constant fallback value (`150 MXN`, `DEFAULT_FALLBACK_ESTIMATED_LEAD_VALUE_MXN`) applies. A sale
+  is an order in `confirmed`, `deposit_paid` or `paid`, valued by its agreed `total_amount` even
+  before any payment. Cancelled orders, past sales (`is_past_sale`) and active `test_qa` records
+  never count; leads also exclude spam, past sales and `test_qa`. Before 2026-12-21 the value used
+  paid amounts and included cancelled orders, past sales and QA records, so stored values from both
+  sides of that date are not comparable.
 - Pixel loading stays route-gated and consent-gated through `route-policy.ts`, `consent-client.ts`,
   and `meta-pixel.ts`.
 - `package_viewed` fires once per package per browser session: the seen package IDs live in
@@ -928,14 +933,33 @@ access. Server-side `Contact` and `Lead` delivery through the outbox was added o
 
 ### Existing dashboard and administrative persistence
 
-The report in `/dashboard/commercial` offers 30/60 complete calendar days in `America/Chihuahua`,
+The report in `/dashboard/commercial` offers 30/60 complete calendar days in `America/Mazatlan`,
 excluding today. The inventory is the canonical demo collection, including demos not listed in the
 showroom. Keyset pagination continues to an empty page; query errors, non-advancing cursors or
 safety overflow produce unavailable data, never partial totals.
 
 The older operational overview remains explicitly all-history; it also uses complete pagination.
 Recent lists remain short presentation lists, not data-source limits. Neither surface sums GA4 and
-hosting-provider data.
+hosting-provider data. Its figures are labelled «Histórico» and are defined as follows
+(`commercial-dashboard.ts`):
+
+| Figure                            | Definition                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Pedidos confirmados               | Orders in `confirmed`, `deposit_paid` or `paid`, without QA records or past sales                                |
+| Ingresos, Cobrado, Ticket         | `buildSalesSummary` over those orders: agreed total, amount paid, and the average without courtesy orders        |
+| Pedidos con pago                  | Those orders with `amount_paid` above zero                                                                       |
+| Saldo pendiente                   | Confirmed or paid orders, past sales included (that debt is real), whose total is above the paid amount          |
+| Leads por revisar                 | Every lead with `stage = 'new'`, not only the ten listed; past-sale leads are left out of every lead figure      |
+| Leads por estado                  | `leads.stage` (the legacy `leads.status` is only ever written as `new`)                                          |
+| Leads registrados                 | All leads but those of past sales; the ones from the site are taps on the WhatsApp button, not conversations     |
+| Campañas, «Tráfico»               | External sessions only; their events and leads are not added on top                                              |
+| Eventos externos y consentimiento | Visitor events; `lead_created` is written by the server with a fixed consent snapshot and is left out            |
+| Estado de CAPI                    | `failed` and `ambiguous` rows of the last 7 days; older ones appear as «histórico». Queued rows count at any age |
+
+Past sales appear only in the sales registry (`/dashboard/ventas`), each in the month it happened.
+**Cut-off 2026-12-21:** the earlier figures added cancelled orders and past sales to revenue, mixed
+sessions, events and leads as traffic, and divided every order by every lead. Do not compare figures
+noted before that date with the current ones.
 
 An observed view establishes that measurement exists for that demo in the selected period; absent
 views are unknown coverage, not proof of zero traffic. A zero contact count means no administrative
