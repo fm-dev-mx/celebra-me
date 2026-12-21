@@ -10,6 +10,12 @@ import { UNAVAILABLE_INVITATION_ROBOTS } from '@/lib/invitation/access/invitatio
 import { getContactPhone, getWhatsAppLink, isPlaceholderContactPhone } from '@/utils/whatsapp';
 import '@/styles/invitation/_unavailable-page.scss';
 
+interface Props {
+	/** A demo link that no longer exists: offers the other demos. A client's invitation does not. */
+	demo?: boolean;
+}
+
+const { demo = false } = Astro.props;
 const whatsappLink = getWhatsAppLink(
 	'Hola, intento abrir una invitación de Celebra-me y aparece como no disponible.',
 );
@@ -27,12 +33,23 @@ const showContact = !isPlaceholderContactPhone(getContactPhone());
 		<div class="invitation-unavailable__card">
 			<Logo version="compacto" tone="claro" width={136} class="invitation-unavailable__logo" />
 			<h1 class="invitation-unavailable__title">
-				Esta invitación no está disponible por el momento.
+				{
+					demo
+						? 'Esta demo no está disponible en este momento.'
+						: 'Esta invitación no está disponible por el momento.'
+				}
 			</h1>
+			{
+				demo && (
+					<a class="invitation-unavailable__demos" href="/demos" data-demo-error-demos>
+						Ver otras demos
+					</a>
+				)
+			}
 			{
 				showContact && (
 					<>
-						<p class="invitation-unavailable__text">Si necesita ayuda, escríbanos.</p>
+						<p class="invitation-unavailable__text">{demo ? 'Mira otras demos o escríbenos por WhatsApp.' : 'Si necesita ayuda, escríbanos.'}</p>
 						<a
 							class="invitation-unavailable__contact"
 							href={whatsappLink}
