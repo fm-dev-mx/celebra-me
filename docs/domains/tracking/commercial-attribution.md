@@ -75,7 +75,8 @@ from the landing URL, keeps them in `sessionStorage` for the tab, and sends them
 resolve to the ad through `session_id`. Long values are shortened (120 characters for source and
 medium, 180 for the rest), never rejected. A value with an unexpanded macro such as `{{ad.id}}` is
 dropped, so it never counts as an ad. Nothing is kept before consent: a visitor who leaves the
-landing URL before accepting cookies arrives without UTMs.
+landing URL before accepting cookies arrives without UTMs. One who accepts while still on it keeps
+them, because the page view sent at that moment reads that URL.
 
 ## Lead Sources
 
@@ -232,10 +233,12 @@ Verification: `tests/unit/ga4-forwarder.test.ts` pins the `gtag` command shape (
 `send_page_view: false`, exactly one `page_view`) in jsdom. `pnpm test:e2e:ga4` repeats both consent
 scenarios in a real browser against a production-mode server on port 4340, through the consent
 banner and the `gtag` loader. The same command runs `tests/e2e/demo-opening-tracking.spec.ts` (one
-stored opening per demo page) and `tests/e2e/tracking-chain.spec.ts` (one view and one click per
-tap, the Pixel `eventID` equal to our `eventId`, rejected, analytics-only and withdrawn consent, and
-no send from a real invitation). Repository CI runs it whenever the browser tier runs, so every
-change to `src/**` is covered.
+stored opening per demo page, and a first visit through the banner: one page view, one demo view and
+one opening after accepting, nothing after rejecting, no repeats after withdrawing and accepting
+again) and `tests/e2e/tracking-chain.spec.ts` (one view and one click per tap, the Pixel `eventID`
+equal to our `eventId`, rejected, analytics-only and withdrawn consent, and no send from a real
+invitation). Repository CI runs it whenever the browser tier runs, so every change to `src/**` is
+covered.
 
 ## Exclusions
 
@@ -263,8 +266,8 @@ secrets are exposed client-side.
 
 | First-party event          | Meta event    | When it fires                                                                  | Metadata sent                                                                                                       | Dedup key                 |
 | -------------------------- | ------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `page_viewed`              | `PageView`    | Commercial/demo page load after marketing consent                              | `content_category=page`, optional `content_name`, `source_area`                                                     | —                         |
-| `demo_viewed`              | `ViewContent` | Demo page load on real showroom/demo routes                                    | `content_name`, `content_category=demo`, `event_type`, `source_area`                                                | —                         |
+| `page_viewed`              | `PageView`    | Page load with marketing consent, or its acceptance                            | `content_category=page`, optional `content_name`, `source_area`                                                     | —                         |
+| `demo_viewed`              | `ViewContent` | Same moments as `page_viewed`, on demo routes                                  | `content_name`, `content_category=demo`, `event_type`, `source_area`                                                | —                         |
 | `package_viewed`           | `ViewContent` | Pricing/package card first becomes visible in the browser session              | `content_name`, `content_category=package`, `source_area`                                                           | —                         |
 | `whatsapp_contact_clicked` | `Contact`     | Commercial WhatsApp CTA click; then the custom `WhatsAppClick` copy            | `content_name`, `content_category`, optional `event_type`, `source_area`, `value`, `currency=MXN`                   | Technical `event_id` UUID |
 | `form_submitted`           | `Lead`        | Retired: no page sends it since T1986; old rows still map; also `lead_created` | `content_name=contact`, `content_category=lead_form`, optional `event_type`, `source_area`, `value`, `currency=MXN` | Technical `event_id` UUID |
@@ -361,10 +364,11 @@ admins.
    `20261025120000_meta_conversion_contact_lead` and `20261026000000_meta_conversion_view_events`;
    the shape check pairs each event with its own triggers and keeps Purchase rows as strict as
    before). Contact and Lead rows additionally carry an estimated lead value (`value`,
-   `currency='MXN'`) recalculated monthly, while PageView and ViewContent keep `value: null`. The
-   late-consent `PageView` the Pixel sends after a page loaded without marketing consent has no
-   `eventID` and no server copy, because that page's `page_viewed` was stored without marketing
-   consent.
+   `currency='MXN'`) recalculated monthly, while PageView and ViewContent keep `value: null`. A
+   visitor who accepts marketing with the page open gets one `PageView`, with the `eventID` of the
+   `page_viewed` stored at that moment. Only when analytics was accepted first and marketing later
+   does the Pixel send its own `PageView`, without `eventID` or server copy, because that page's
+   `page_viewed` was already stored without marketing consent.
 3. Delivery sends `action_source=website`, the click path as `event_source_url` (route policy still
    applies), the row creation time as `event_time`, and `custom_data` with `value` and `currency`
    whenever `value` is non-null (Contact and Lead). It skips with `CONSENT_REQUIRED` when the
@@ -908,16 +912,24 @@ causality.
 - `data-preserve-message=true` protects the exact style message from promotional and folio rewrites.
   No new commercial CTA is added to real invitations. Links do not depend on JavaScript or
   analytics.
-- `demo_viewed` still means demo page load, not envelope opening. One initialization per document
-  prevents hydration/reopening duplicates. A genuine second activation has a new technical UUID.
+- `demo_viewed` still means demo page load, not envelope opening. A page that loads without consent
+  sends it, with `page_viewed`, when the visitor accepts, once per load. One initialization per
+  document prevents hydration/reopening duplicates. A genuine second activation has a new technical
+  UUID.
 - **Envelope opening.** The first tap that opens a demo's envelope or cover sends `envelope_opened`
   once per document, with `demo_slug`, to GA4 (`envelope_open`) and to `tracking_events`, so one
   `session_id` joins the demo view, the opening and the WhatsApp click. It never reaches Meta. An
-  opening before the visitor accepts cookies is not stored, so the stored share is a floor, not the
-  real opening rate. The demo report divides the sessions that opened by the sessions that viewed
-  the demo since the first stored opening; before that instant it reads «Sin medición», never zero.
+  opening before the visitor accepts cookies is not stored: that visit counts as a view without an
+  opening, so the stored share is a floor, not the real opening rate. The demo report divides the
+  sessions that opened by the sessions that viewed the demo since the first stored opening; before
+  that instant it reads «Sin medición», never zero.
 - First-party browser events require analytics or marketing consent. GA4 and Meta retain their
-  individual consent gates. No pre-consent click/view history is reconstructed.
+  individual consent gates. On acceptance only the open page counts, from that moment: its view, and
+  the sections and packages on screen. Earlier taps, scrolling and openings are not reconstructed; a
+  depth is reported by the next scroll after accepting.
+- **Cut-off 2026-12-21:** before the release that carries this change, a first visit was not counted
+  until a reload or a second page, so views were too low and some openings had no view. Do not
+  compare views, sessions or opening rates from before it with later ones.
 - The first-party event UUID is the tracking row ID. Repeated ingestion returns the existing row
   only for the same session and event name. Purchase idempotency is not modified.
 
@@ -956,10 +968,10 @@ hosting-provider data. Its figures are labelled «Histórico» and are defined a
 | Eventos externos y consentimiento | Visitor events; `lead_created` is written by the server with a fixed consent snapshot and is left out            |
 | Estado de CAPI                    | `failed` and `ambiguous` rows of the last 7 days; older ones appear as «histórico». Queued rows count at any age |
 
-Past sales appear only in the sales registry (`/dashboard/ventas`), each in the month it happened.
-**Cut-off 2026-12-21:** the earlier figures added cancelled orders and past sales to revenue, mixed
-sessions, events and leads as traffic, and divided every order by every lead. Do not compare figures
-noted before that date with the current ones.
+The revenue of past sales appears only in the sales registry (`/dashboard/ventas`), each in the
+month it happened. **Cut-off 2026-12-21:** the earlier figures added cancelled orders and past sales
+to revenue, mixed sessions, events and leads as traffic, and divided every order by every lead. Do
+not compare figures noted before that date with the current ones.
 
 An observed view establishes that measurement exists for that demo in the selected period; absent
 views are unknown coverage, not proof of zero traffic. A zero contact count means no administrative

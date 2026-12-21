@@ -769,6 +769,95 @@ describe('late consent PageView [T8] and no pre-consent replay [T9]', () => {
 });
 
 /* ================================================================
+ * Late consent together with the client's own page_viewed [T8b]
+ *
+ * On acceptance the client sends the page_viewed of the open page, so the
+ * late PageView only fills in when no page_viewed reached the Pixel.
+ * ================================================================ */
+
+describe('late consent with the page_viewed of the client [T8b]', () => {
+	const consentMod = jest.requireMock('@/lib/tracking/consent-client') as {
+		readConsent: jest.Mock;
+		subscribeConsentChange: jest.Mock;
+	};
+	const state = (analytics: boolean, marketing: boolean) => ({
+		necessary: true as const,
+		analytics,
+		marketing,
+		updatedAt: '2026-01-01T00:00:00.000Z',
+	});
+	const scripts = () =>
+		Array.from(document.querySelectorAll<HTMLScriptElement>('script[src*="fbevents.js"]'));
+
+	const VIEW_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+	/** A page that loaded with no consent, with its own copy of the module. */
+	function openPage() {
+		scripts().forEach((script) => script.remove());
+		document.body.dataset.trackingRouteClass = 'commercial';
+		let listener: (next: ReturnType<typeof state>) => void = () => {};
+		consentMod.readConsent.mockReturnValue(state(false, false));
+		consentMod.subscribeConsentChange.mockImplementation(((fn: typeof listener) => {
+			listener = fn;
+			return () => {};
+		}) as never);
+		let pixel!: typeof import('@/lib/tracking/meta-pixel');
+		jest.isolateModules(() => {
+			// eslint-disable-next-line @typescript-eslint/no-require-imports
+			pixel = require('@/lib/tracking/meta-pixel');
+		});
+		pixel.initMetaPixel();
+		return {
+			viewPage: (event_id: string) => pixel.forwardToMetaPixel('page_viewed', { event_id }),
+			choose: (analytics: boolean, marketing: boolean) => {
+				consentMod.readConsent.mockReturnValue(state(analytics, marketing));
+				listener(state(analytics, marketing));
+			},
+			finishLoading: async (outcome: 'load' | 'error' = 'load') => {
+				const fbqMock = setFbqMock();
+				scripts()
+					.at(-1)
+					?.[`on${outcome}`]?.(new Event(outcome) as never);
+				await flushPromises();
+				return fbqMock.mock.calls.filter((call) => call[1] === 'PageView');
+			},
+		};
+	}
+
+	afterEach(() => {
+		consentMod.readConsent.mockReturnValue(state(true, true));
+		consentMod.subscribeConsentChange.mockImplementation(jest.fn());
+	});
+
+	it('sends one PageView with the eventID of the stored view when the visitor accepts', async () => {
+		const page = openPage();
+		page.choose(true, true);
+		page.viewPage(VIEW_ID);
+		const pageViews = await page.finishLoading();
+		expect(pageViews).toHaveLength(1);
+		expect(pageViews[0][3]).toEqual({ eventID: VIEW_ID });
+	});
+
+	it('keeps the late PageView when analytics came first and marketing later', async () => {
+		const page = openPage();
+		page.choose(true, false);
+		page.viewPage(VIEW_ID);
+		page.choose(true, true);
+		const pageViews = await page.finishLoading();
+		expect(pageViews).toEqual([['track', 'PageView', { content_category: 'page' }]]);
+	});
+
+	it('still sends the late PageView on a retry when the first load lost the queued one', async () => {
+		const page = openPage();
+		page.choose(true, true);
+		page.viewPage(VIEW_ID);
+		expect(await page.finishLoading('error')).toHaveLength(0);
+		page.choose(true, true);
+		expect(await page.finishLoading()).toHaveLength(1);
+	});
+});
+
+/* ================================================================
  * No duplicate script injection [T11]
  * ================================================================ */
 
