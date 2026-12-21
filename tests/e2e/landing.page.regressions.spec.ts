@@ -730,9 +730,7 @@ test.describe('Landing page regressions', () => {
 			links.map((link) => link.getAttribute('data-track-label')),
 		);
 		expect(labels.length).toBeGreaterThanOrEqual(5);
-		expect(new Set(labels.filter((label) => label !== landingData.hero.whatsappLabel))).toEqual(
-			new Set(['Quiero mi invitación', 'Quiero una así']),
-		);
+		expect(new Set(labels)).toEqual(new Set(['Quiero mi invitación', 'Quiero una así']));
 		for (const section of ['hero', 'event-types', 'pricing', 'contact']) {
 			expect(
 				await page

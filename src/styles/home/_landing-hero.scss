@@ -16,6 +16,7 @@
 
 	&__grid {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 26px;
 		padding-block: 30px 28px;
 
@@ -29,6 +30,7 @@
 
 	&__copy {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: start;
 		align-content: center;
 		min-width: 0;

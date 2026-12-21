@@ -11,7 +11,6 @@ export interface HeroData {
 	priceSuffix: string;
 	paymentNote: string;
 	demosCtaLabel: string;
-	whatsappLabel: string;
 	/** Hint under the three phones; each phone opens its full demo. */
 	phonesHint: string;
 }

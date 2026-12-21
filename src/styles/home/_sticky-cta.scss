@@ -29,25 +29,28 @@
 			visibility 0s;
 	}
 
+	// The vw caps only act with enlarged text: the bar must not grow over the page it floats on.
 	&__text {
 		display: grid;
 		margin: 0;
 		color: var(--landing-text);
 		font: 400 0.8125rem/1.25 var(--landing-sans);
+		font-size: min(0.8125rem, 4.1vw);
 
 		strong {
 			color: var(--landing-title);
 			font: 500 1.4rem/1 var(--landing-serif);
+			font-size: min(1.4rem, 7vw);
 			font-variant-numeric: lining-nums;
 		}
 	}
 
-	.sticky-cta__button {
+	.sticky-cta__button.whatsapp-button {
 		width: auto;
 		min-height: 48px;
-		padding: 10px 20px;
+		padding: 10px 16px;
 		box-shadow: none;
-		font-size: var(--landing-text-body);
+		font-size: min(var(--landing-text-body), 4.7vw);
 		white-space: nowrap;
 	}
 
