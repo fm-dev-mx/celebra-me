@@ -58,10 +58,10 @@ describe('invitation:release Production dispatch', () => {
 	});
 
 	it('does not tell operators to apply Production with invitation:release', () => {
-		const cli = readFileSync(
-			resolve(process.cwd(), 'scripts/provision/invitation-release-cli.ts'),
-			'utf8',
-		);
+		// Usage text lives in invitation-release-help.ts; check it together with the CLI.
+		const cli = ['invitation-release-cli.ts', 'invitation-release-help.ts']
+			.map((file) => readFileSync(resolve(process.cwd(), 'scripts/provision', file), 'utf8'))
+			.join('\n');
 		const promote = readFileSync(
 			resolve(process.cwd(), 'scripts/provision/invitation-promote.ts'),
 			'utf8',
