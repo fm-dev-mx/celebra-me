@@ -1,0 +1,58 @@
+---
+/**
+ * First screen of a demo as the landing draws it. This is the only place that decides what a demo
+ * cover looks like: the hero phones and the demo cards all render it.
+ */
+import { Image } from 'astro:assets';
+import type { VitrinaDemo } from '@/data/landing-vitrina.data';
+import { getEventAsset } from '@/lib/assets/asset-registry';
+
+// Display faces of the sample names, one per demo style (see `_demo-cover.scss`).
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
+import '@fontsource-variable/cinzel/wght.css';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@/styles/home/_demo-cover.scss';
+
+interface Props {
+	demo: VitrinaDemo;
+	sizes: string;
+	widths: number[];
+	/** First-screen covers load at once: a tilted side phone can be the LCP element on mobile. */
+	eager?: boolean;
+	/** Thumbnails are too small for the sample name. */
+	photoOnly?: boolean;
+}
+
+const { demo, sizes, widths, eager = false, photoOnly = false } = Astro.props;
+const image = getEventAsset(demo.slug, demo.cover);
+if (!image) throw new Error(`Demo ${demo.slug} has no cover image.`);
+---
+
+<span class="demo-cover" data-cover-style={demo.slug}>
+	<Image
+		src={image}
+		alt=""
+		widths={widths}
+		sizes={sizes}
+		loading={eager ? 'eager' : 'lazy'}
+		fetchpriority={eager ? 'high' : undefined}
+		data-demo-style={demo.slug}
+	/>
+	{
+		!photoOnly && (
+			<span class="demo-cover__title" aria-hidden="true">
+				<span class="demo-cover__kicker">{demo.kicker}</span>
+				<span class="demo-cover__name">
+					{
+						demo.person.split(' & ').map((name, line) => (
+							<span class="demo-cover__line">
+								{line > 0 && <span class="demo-cover__amp">&amp; </span>}
+								{name}
+							</span>
+						))
+					}
+				</span>
+			</span>
+		)
+	}
+</span>

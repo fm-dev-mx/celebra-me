@@ -2,83 +2,47 @@
 /**
  * src/components/home/HomeHeader.astro
  *
- * Landing Page implementation of the Header.
- * Consumes HeaderBase and injects marketing content.
+ * Header of the landing and the other marketing pages, on HeaderBase (auto-hide on scroll and the
+ * published `--nav-current-height`). Phones show the logo and WhatsApp only; the page is short.
  */
 
 import HeaderBase from '@/components/common/HeaderBase.astro';
-import NavBarMobile from '@/components/ui/header/NavBarMobile.astro';
 import Logo from '@/components/ui/Logo.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
-import { PRIMARY_CTA_TRUST_LINE } from '@/data/landing-page.data';
 import '@styles/home/_home-header.scss';
 
 interface Props {
-    transparentOnHero?: boolean;
+	transparentOnHero?: boolean;
 }
 
 const { transparentOnHero = true } = Astro.props;
 
 const navLinks = [
-    { label: 'Demos', href: '/#tipo-evento' },
-    { label: 'Planes', href: '/#pricing' },
-    { label: 'Nosotros', href: '/#nosotros' },
+	{ label: 'Demos', href: '/#tipo-evento' },
+	{ label: 'Cómo funciona', href: '/#como-funciona' },
+	{ label: 'Precio', href: '/#pricing' },
+	{ label: 'Preguntas', href: '/#faq-section' },
 ];
-
-const loginLink = '/login?next=%2Fdashboard%2Finvitados';
 ---
 
-<HeaderBase
-    transparentOnHero={transparentOnHero}
-    headerId="home-header"
->
+<HeaderBase transparentOnHero={transparentOnHero} headerId="home-header">
+	<a href="/" slot="logo" class="home-header__logo" aria-label="Celebra-me Inicio">
+		<Logo version="compacto" tone="claro" width={128} />
+	</a>
 
-    <!-- SLOT: Logo -->
-    <a href="/" slot="logo" class="home-header__logo-container" aria-label="Celebra-me Inicio">
-        <Logo version="compacto" tone="oscuro" width={128} class="home-header__logo" />
-    </a>
+	<div slot="desktop-nav" class="home-header__nav">
+		{navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+	</div>
 
-    <!-- SLOT: Desktop Nav -->
-    <div slot="desktop-nav" class="home-header__desktop">
-        <div class="home-nav">
-            {navLinks.map(link => (
-                <a href={link.href} class="home-nav__link">{link.label}</a>
-            ))}
-        </div>
-
-        <div class="home-nav-actions">
-            <a href={loginLink} class="home-nav-actions__login">
-                Iniciar sesión
-            </a>
-            <div class="home-nav-actions__cta-group">
-                <WhatsAppButton
-                    className="home-nav-actions__cta"
-                    trackSection="header"
-                    trackCta="whatsapp-header"
-                    campaignSection="HEADER"
-                />
-                <span class="home-nav-actions__trust">{PRIMARY_CTA_TRUST_LINE}</span>
-            </div>
-        </div>
-    </div>
-
-    <div slot="mobile-nav-premium">
-        <NavBarMobile
-            links={navLinks}
-            headerId="home-header"
-            loginLink={loginLink}
-            loginLabel="Iniciar sesión"
-        >
-            <div slot="cta" class="mobile-nav-actions__cta-group">
-                <WhatsAppButton
-                    className="mobile-nav-actions__cta"
-                    trackSection="header"
-                    trackCta="whatsapp-header-menu"
-                    campaignSection="HEADER"
-                />
-                <span class="mobile-nav-actions__trust">{PRIMARY_CTA_TRUST_LINE}</span>
-            </div>
-        </NavBarMobile>
-    </div>
-
+	<WhatsAppButton
+		slot="mobile-nav-premium"
+		className="home-header__whatsapp"
+		label="WhatsApp"
+		ariaLabel="Escríbenos por WhatsApp"
+		trackSection="header"
+		trackCta="whatsapp-header"
+		campaignSection="HEADER"
+	>
+		<span class="home-header__whatsapp-label">WhatsApp</span>
+	</WhatsAppButton>
 </HeaderBase>

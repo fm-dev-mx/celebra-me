@@ -1,0 +1,132 @@
+---
+/**
+ * src/components/home/LandingPartyDay.astro
+ *
+ * «El día de tu fiesta»: the two tools used during the event, each told as the three moments a guest
+ * lives through, with the real screen of each moment. The album's first moment is the table card a
+ * guest scans; its QR opens the Álbum QR page, so a visitor who scans it lands somewhere useful.
+ */
+import { Image } from 'astro:assets';
+import QRCode from 'qrcode';
+import albumName from '@/assets/images/product/fiesta-album-nombre.webp';
+import albumPhotos from '@/assets/images/product/fiesta-album-fotos.webp';
+import passQr from '@/assets/images/product/fiesta-pase-qr.webp';
+import passValid from '@/assets/images/product/fiesta-pase-valido.webp';
+import doorWelcome from '@/assets/images/product/fiesta-puerta.webp';
+
+import '@/styles/home/_landing-party-day.scss';
+
+const tableQr = await QRCode.toString('https://www.celebra-me.com/album-qr', {
+	type: 'svg',
+	margin: 0,
+	color: { dark: '#2b1a1f', light: '#0000' },
+});
+
+const TOOLS = [
+	{
+		tone: 'album',
+		title: 'Álbum QR',
+		text: 'Las fotos que toman tus invitados, juntas en un solo álbum.',
+		link: 'Conoce el Álbum QR',
+		href: '/album-qr',
+		steps: [
+			{ caption: 'Escanean el QR de su mesa', image: null, alt: '' },
+			{
+				caption: 'Escriben su nombre',
+				image: albumName,
+				alt: 'Álbum en el celular: campo con el nombre María Fernanda y el botón Continuar.',
+			},
+			{
+				caption: 'Suben sus fotos y videos',
+				image: albumPhotos,
+				alt: 'Tres fotos elegidas para subir al álbum, con la opción de agregar más.',
+			},
+		],
+	},
+	{
+		tone: 'door',
+		title: 'Pase con QR',
+		text: 'En la entrada saben quién llega y cuántos son.',
+		link: 'Conoce el Pase con QR',
+		href: '/pase-qr',
+		steps: [
+			{
+				caption: 'Tu invitado muestra su pase',
+				image: passQr,
+				alt: 'Pase de acceso de María Fernanda Solís para 2 lugares, con su código QR.',
+			},
+			{
+				caption: 'Lo escanean en la puerta',
+				image: passValid,
+				alt: 'Pase válido de María Fernanda Solís: confirmó 2 personas.',
+			},
+			{
+				caption: 'Adelante, entran 2',
+				image: doorWelcome,
+				alt: 'Pantalla verde que dice Adelante, 2, María Fernanda Solís.',
+			},
+		],
+	},
+];
+---
+
+<section
+	class="landing-party"
+	id="dia-de-la-fiesta"
+	aria-labelledby="party-title"
+	data-track-section="party-day"
+	data-screenshot="landing-party-day"
+>
+	<div class="landing-wrap">
+		<header class="landing-party__head">
+			<h2 class="landing-title" id="party-title">El día de tu fiesta</h2>
+			<p class="landing-party__lead">Dos herramientas incluidas en tu invitación.</p>
+		</header>
+		<div class="landing-party__grid">
+			{
+				TOOLS.map((tool) => (
+					<article class="landing-party__card" data-party-tone={tool.tone}>
+						<h3 class="landing-party__name">{tool.title}</h3>
+						<p class="landing-party__text">{tool.text}</p>
+						<ol class="landing-party__steps">
+							{tool.steps.map((step, index) => (
+								<li class="landing-party__step">
+									<div class="landing-party__frame">
+										{step.image ? (
+											<Image
+												class="landing-party__screen"
+												src={step.image}
+												alt={step.alt}
+												widths={[200, 300, 400]}
+												sizes="(min-width: 860px) 150px, 28vw"
+												loading="lazy"
+											/>
+										) : (
+											<div class="landing-party__table-card">
+												<span class="landing-party__table-label">Comparte tus fotos</span>
+												<span
+													class="landing-party__table-qr"
+													role="img"
+													aria-label="Código QR impreso en la tarjeta de la mesa."
+													set:html={tableQr}
+												/>
+												<span class="landing-party__table-hint">Escanea con tu cámara</span>
+											</div>
+										)}
+									</div>
+									<p class="landing-party__caption">
+										<span class="landing-party__number">{index + 1}</span>
+										{step.caption}
+									</p>
+								</li>
+							))}
+						</ol>
+						<a class="landing-link landing-party__link" href={tool.href}>
+							{tool.link}
+						</a>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>

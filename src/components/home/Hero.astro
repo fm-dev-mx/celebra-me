@@ -1,12 +1,12 @@
 ---
 /**
  * src/components/home/Hero.astro
- * Landing hero: promise, price, WhatsApp CTA and a fan of three demo phones. The phones are links to
- * the showroom (`#<event>`); the showroom script selects the event and demo. Each screen carries
- * the demo's sample name in its own layout, face and colour, placed where it covers no one.
+ * Landing hero: promise, price, the way to the demos and an open envelope with three demo phones.
+ * Each phone is a plain link to its full demo, so it works without JavaScript.
  */
-import { Image } from 'astro:assets';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import DemoCover from '@/components/home/DemoCover.astro';
+import LandingSeal from '@/components/home/LandingSeal.astro';
 import type { HeroData } from '@/interfaces/ui/sections/landing-page.interface';
 import type { VitrinaDemo } from '@/data/landing-vitrina.data';
 import {
@@ -15,120 +15,105 @@ import {
 	getRenderCampaign,
 	getStartingRegularPrice,
 } from '@/data/promo-campaign.data';
-import { getEventAsset } from '@/lib/assets/asset-registry';
-
-// Display faces of the fan's sample names, one per demo style (see `_landing-hero.scss`).
-import '@fontsource-variable/bodoni-moda/wght-italic.css';
-import '@fontsource-variable/cinzel/wght.css';
-import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '@/styles/home/_landing-hero.scss';
 
 interface Props {
 	data: HeroData;
-	/**
-	 * Left, right and center phones; the center one is the largest. All three sit in the first
-	 * screen and load eagerly: a tilted side phone can be the LCP element on mobile.
-	 */
-	fan: readonly VitrinaDemo[];
+	/** Left, center and right phones. */
+	phones: readonly VitrinaDemo[];
 }
 
-const { data, fan } = Astro.props;
+const { data, phones } = Astro.props;
 // Built with the campaign of the build day; PromoStatus.astro switches it for the visitor's date.
 const campaign = getRenderCampaign();
-
-const [titleLead, titleTail] =
-	data.titleEmphasis && data.title.includes(data.titleEmphasis)
-		? data.title.split(data.titleEmphasis)
-		: [data.title, undefined];
-
-const fanPhones = fan.map((demo, index) => ({
-	demo,
-	image: getEventAsset(demo.slug, demo.cover),
-	isCenter: index === fan.length - 1,
-}));
+const regularPrice = formatMxn(getStartingRegularPrice());
+const [titleLead, titleTail] = data.title.split(data.titleEmphasis);
+const sampleInitial = phones[1]?.person.charAt(0);
 ---
 
 <section
-	class="hero-prime"
+	class="landing-hero"
 	id="inicio"
-	role="region"
 	aria-labelledby="hero-title"
 	data-track-section="hero"
 	data-screenshot="landing-hero"
 >
-	<div class="hero-prime__content">
-		<div class="hero-prime__left">
-			{data.eyebrow && <p class="hero-prime__eyebrow">{data.eyebrow}</p>}
+	<div class="landing-wrap landing-hero__grid">
+		<div class="landing-hero__copy">
+			{
+				campaign && (
+					<p class="landing-hero__pill" data-promo-only>
+						<LandingSeal season small />
+						<span data-promo-field="label">{campaign.label}</span>
+					</p>
+				)
+			}
+			<p class="landing-hero__eyebrow" data-promo-fallback={campaign ? '' : undefined}>{data.eyebrow}</p>
 
-			<h1 class="hero-prime__title" id="hero-title">
-				{titleLead}{titleTail !== undefined && <em>{data.titleEmphasis}</em>}{titleTail}
+			<h1 class="landing-hero__title" id="hero-title">
+				{titleLead}<em>{data.titleEmphasis}</em>{titleTail}
 			</h1>
+			<p class="landing-hero__lead">{data.subtitle}</p>
 
-			<p class="hero-prime__subtitle">
-				<span class="hero-prime__copy-desktop">{data.subtitle}</span>
-				<span class="hero-prime__copy-mobile">{data.mobileSubtitle ?? data.subtitle}</span>
-			</p>
-
-			<p class="hero-prime__price-line">
-				{data.priceLine.prefix}{' '}
+			<p class="landing-hero__price">
 				<strong>
-					{campaign && <span data-promo-only data-promo-field="starting-price">{formatMxn(getStartingPrice(campaign))}</span>}<span data-promo-fallback={campaign ? '' : undefined}>{formatMxn(getStartingRegularPrice())}</span>
-				</strong>{' '}
-				{data.priceLine.suffix}
-				{/* Text pill of the promo theme; shown only while html[data-promo-theme] is set. */}
-				<span class="hero-promo-pill" data-promo-field="label">{campaign?.label}</span>
+					{campaign && <span data-promo-only data-promo-field="starting-price">{formatMxn(getStartingPrice(campaign))}</span>}<span data-promo-fallback={campaign ? '' : undefined}>{regularPrice}</span>
+				</strong>
+				<span>{data.priceSuffix}</span>
+				{campaign && <s data-promo-only aria-label={`Precio regular ${regularPrice}`}>{regularPrice}</s>}
 			</p>
+			<p class="landing-hero__payment">{data.paymentNote}</p>
 
-			<div class="hero-prime__actions">
+			<div class="landing-hero__actions">
+				<a class="landing-button" href="#tipo-evento">{data.demosCtaLabel}</a>
 				<WhatsAppButton
-					label={data.primaryCtaLabel}
+					className="landing-link"
+					label={data.whatsappLabel}
+					ariaLabel={data.whatsappLabel}
 					trackSection="hero"
 					trackCta="whatsapp-hero"
 					campaignSection="HERO"
 				/>
-				<p class="hero-prime__trust-line">{data.primaryCtaTrustLine}</p>
-				<p class="hero-prime__payment-note">{data.paymentNote}</p>
 			</div>
-
 		</div>
 
-		<div class="hero-prime__fan">
-			{
-				fanPhones.map(({ demo, image, isCenter }) =>
-					image ? (
-						<a
-							class:list={['hero-prime__phone', { 'hero-prime__phone--center': isCenter }]}
-							href={`#${demo.publicSlug}`}
-							data-vitrina-event={demo.publicSlug}
-							data-vitrina-pick={demo.slug}
-							data-hero-style={demo.slug}
-							aria-label={`Ver la demo ${demo.name}`}
-						>
-							<Image
-								src={image}
-								alt=""
-								widths={[240, 420]}
-								sizes="(min-width: 900px) 210px, 118px"
-								loading="eager"
-								fetchpriority="high"
-								data-demo-style={demo.slug}
-							/>
-							<span class="hero-prime__phone-title" aria-hidden="true">
-								<span class="hero-prime__phone-kicker">{demo.kicker}</span>
-								<span class="hero-prime__phone-name">
-									{demo.person.split(' & ').map((name, line) => (
-										<span class="hero-prime__phone-line">
-											{line > 0 && <span class="hero-prime__phone-amp">&amp; </span>}
-											{name}
-										</span>
-									))}
-								</span>
-							</span>
-						</a>
-					) : null,
-				)
-			}
-			<span class="hero-prime__fan-label">{data.fanLabel}</span>
+		<div class="landing-hero__scene">
+			<div class="landing-envelope">
+				<svg class="landing-envelope__back" viewBox="0 0 600 400" aria-hidden="true" focusable="false">
+					<path class="landing-envelope__flap" d="M10 160L262 22q38-20 76 0L590 160z"></path>
+					<path class="landing-envelope__inside" d="M4 172q0-14 14-14h564q14 0 14 14v190q0 34-34 34H38q-34 0-34-34z"></path>
+				</svg>
+				<div class="landing-envelope__phones">
+					{
+						phones.map((demo) => (
+							<a class="landing-envelope__phone" href={demo.href} aria-label={`Ver demo ${demo.name}`}>
+								<DemoCover
+									demo={demo}
+									widths={[240, 420]}
+									sizes="(min-width: 860px) 205px, 144px"
+									eager
+								/>
+							</a>
+						))
+					}
+				</div>
+				<svg class="landing-envelope__pocket" viewBox="0 0 600 400" aria-hidden="true" focusable="false">
+					<defs>
+						<linearGradient id="landing-envelope-side" x1="0" y1="0" x2="0" y2="1">
+							<stop stop-color="#fffdf8"></stop>
+							<stop offset="1" stop-color="#f7e6dc"></stop>
+						</linearGradient>
+						<linearGradient id="landing-envelope-front" x1="0" y1="0" x2="0" y2="1">
+							<stop stop-color="#fff"></stop>
+							<stop offset="1" stop-color="#fdf3ec"></stop>
+						</linearGradient>
+					</defs>
+					<path fill="url(#landing-envelope-side)" d="M4 172q0-24 22-13L270 284q30 15 60 0L574 159q22-11 22 13v190q0 34-34 34H38q-34 0-34-34z"></path>
+					<path class="landing-envelope__front" fill="url(#landing-envelope-front)" d="M16 388L262 276q38-17 76 0L584 388q-9 8-22 8H38q-13 0-22-8z"></path>
+				</svg>
+				<LandingSeal season mark={sampleInitial} class="landing-envelope__seal" />
+			</div>
+			<p class="landing-hero__hint">{data.phonesHint}</p>
 		</div>
 	</div>
 </section>

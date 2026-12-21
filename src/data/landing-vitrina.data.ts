@@ -258,6 +258,38 @@ export function findVitrinaDemo(slug: string): VitrinaDemo | undefined {
 	return VITRINA_EVENTS.flatMap((event) => event.demos).find((demo) => demo.slug === slug);
 }
 
+/** Tabs of the landing demos, in order. Demos left out keep their own address. */
+const DEMO_GROUPS = [
+	{
+		id: 'xv',
+		label: 'XV años',
+		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero'],
+	},
+	{ id: 'boda', label: 'Boda', slugs: ['demo-brisa', 'demo-boda-anil'] },
+	{
+		id: 'otros',
+		label: 'Otros eventos',
+		slugs: [
+			'demo-bautizo-angelic-presence',
+			'demo-primera-comunion-angelic-presence',
+			'demo-cumple-luxury-hacienda',
+			'demo-graduacion-siguiente-capitulo',
+		],
+	},
+] as const;
+
+export const LANDING_DEMO_GROUPS = DEMO_GROUPS.map(({ id, label, slugs }) => ({
+	id,
+	label,
+	items: slugs.map((slug) => {
+		const event = VITRINA_EVENTS.find(({ demos }) => demos.some((demo) => demo.slug === slug));
+		const demo = findVitrinaDemo(slug);
+		if (!event || !demo)
+			throw new Error(`Landing demo ${slug} is not in the showroom catalog.`);
+		return { event, demo };
+	}),
+}));
+
 /**
  * Per-demo photo focal point as `[data-demo-style]` rules, rendered once by the
  * showroom for the hero fan, the showroom and the sticky bar (inline style attributes are not

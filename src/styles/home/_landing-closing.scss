@@ -1,0 +1,48 @@
+// Closing (LandingClosing.astro): a coral panel on the light ground with one sentence, the WhatsApp
+// button and the e-mail, centred at every width.
+.landing-closing {
+	background: var(--landing-ground);
+	font: 400 1rem/1.5 var(--landing-sans);
+
+	&__panel {
+		display: grid;
+		justify-items: center;
+		gap: 18px;
+		max-width: 760px;
+		margin-inline: auto;
+		padding: 32px 20px 24px;
+		border-radius: var(--landing-radius-panel);
+		background: rgb(251 233 227);
+		text-align: center;
+
+		@media (width >= 860px) {
+			padding: 48px 56px 36px;
+		}
+	}
+
+	&__title {
+		max-width: 16ch;
+		margin: 0;
+
+		@media (width >= 860px) {
+			max-width: none;
+		}
+	}
+
+	&__contact {
+		display: grid;
+		gap: 2px;
+		margin: 0;
+		color: var(--landing-text);
+		font-size: var(--landing-text-small);
+
+		> span:last-child {
+			color: var(--landing-muted);
+			font-size: var(--landing-text-caption);
+		}
+
+		.landing-link {
+			display: inline-flex;
+		}
+	}
+}

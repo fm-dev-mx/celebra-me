@@ -438,7 +438,7 @@ function getTrackedClickProperties(
 	leadCode: string,
 ): TrackingPayload['eventProperties'] {
 	// event_type se lee del propio anchor; cae a 'general' cuando el CTA
-	// no pertenece a un selector de evento (Pricing, ProductProof, etc.).
+	// no pertenece a un selector de evento (precio, portada, etc.).
 	const eventType = target.dataset.eventType ?? 'general';
 	return {
 		cta_id: target.dataset.trackCta ?? '',
