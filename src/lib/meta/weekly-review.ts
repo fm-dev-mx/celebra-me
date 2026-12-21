@@ -32,8 +32,11 @@ export const metaWeeklyReviewSchema = z.object({
 			pending: z.number().int().nonnegative(),
 			failed: z.number().int().nonnegative(),
 			ambiguous: z.number().int().nonnegative(),
-			leads: z.number().int().nonnegative(),
-			orders: z.number().int().nonnegative(),
+			/** Reports without it hold totals of the whole history in `leads` and `orders`. */
+			scope: z.literal('week').optional(),
+			/** Qualified leads and confirmed orders of the week; null when they could not be read. */
+			leads: z.number().int().nonnegative().nullable(),
+			orders: z.number().int().nonnegative().nullable(),
 		})
 		.nullable(),
 	notice: z.enum(['pending', 'sent', 'unconfigured', 'failed']),
@@ -97,6 +100,8 @@ export function metaReviewNeedsAttention(report: MetaWeeklyReview): boolean {
 				(event.dedupCoverage !== null && event.dedupCoverage < 75),
 		) ||
 		!report.commercial ||
+		report.commercial.leads === null ||
+		report.commercial.orders === null ||
 		report.commercial.capiStatus !== 'correct'
 	);
 }

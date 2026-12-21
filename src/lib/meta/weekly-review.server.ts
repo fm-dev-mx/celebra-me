@@ -8,6 +8,7 @@ import {
 	normalizeMetaQuality,
 	type MetaWeeklyReview,
 } from './weekly-review';
+import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
 import { buildCommercialDashboardViewModel } from '@/lib/tracking/commercial-dashboard';
@@ -53,7 +54,7 @@ async function save(report: MetaWeeklyReview): Promise<void> {
 async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeeklyReview> {
 	const week = metaReviewWeek(commercialPeriod(30, now).endDate);
 	// Each source is independent; failures are unknown rather than healthy or zero.
-	const [insights, quality, commercial] = await Promise.allSettled([
+	const [insights, quality, commercial, funnel] = await Promise.allSettled([
 		loadMetaInsightsTable(now),
 		(async () => {
 			const client = new MetaGraphClient({
@@ -63,6 +64,7 @@ async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeekly
 			return normalizeMetaQuality(await client.datasetQuality(META_REVIEW_PIXEL));
 		})(),
 		loadCommercialDashboardData(),
+		loadWeeklyFunnel(now),
 	]);
 	const days =
 		insights.status === 'fulfilled'
@@ -71,6 +73,8 @@ async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeekly
 				)
 			: null;
 	const summary = commercial.status === 'fulfilled' ? commercial.value : null;
+	// The newest funnel week is the week of this report.
+	const figures = funnel.status === 'fulfilled' ? funnel.value.weeks[0] : null;
 	return metaWeeklyReviewSchema.parse({
 		version: 1,
 		...week,
@@ -94,8 +98,9 @@ async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeekly
 					pending: summary.conversionStatusCounts.pending,
 					failed: summary.conversionStatusCounts.failed,
 					ambiguous: summary.conversionStatusCounts.ambiguous,
-					leads: summary.totals.leads,
-					orders: summary.sales.orders,
+					scope: 'week',
+					leads: figures?.leads?.qualified ?? null,
+					orders: figures?.orders?.confirmed ?? null,
 				}
 			: null,
 	});

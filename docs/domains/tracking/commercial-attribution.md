@@ -366,9 +366,10 @@ admins.
    before). Contact and Lead rows additionally carry an estimated lead value (`value`,
    `currency='MXN'`) recalculated monthly, while PageView and ViewContent keep `value: null`. A
    visitor who accepts marketing with the page open gets one `PageView`, with the `eventID` of the
-   `page_viewed` stored at that moment. Only when analytics was accepted first and marketing later
-   does the Pixel send its own `PageView`, without `eventID` or server copy, because that page's
-   `page_viewed` was already stored without marketing consent.
+   `page_viewed` stored at that moment. The Pixel sends its own `PageView`, without `eventID` or
+   server copy, in two cases: analytics was accepted first and marketing later, because that page's
+   `page_viewed` was already stored without marketing consent; and `fbevents.js` failed to load and
+   the visitor saved the preferences again on the same page, which starts the Pixel anew.
 3. Delivery sends `action_source=website`, the click path as `event_source_url` (route policy still
    applies), the row creation time as `event_time`, and `custom_data` with `value` and `currency`
    whenever `value` is non-null (Contact and Lead). It skips with `CONSENT_REQUIRED` when the
@@ -1007,10 +1008,48 @@ Existing order and Purchase transitions remain owned by the Sales Workspace.
 - Exact Preview artifact approval, separately authorized Production publication, and measurement
   cutover timestamp. Local source and tests do not prove deployed behavior.
 
+## Weekly business funnel
+
+First block of **Comercial > Resumen**: what the business spends, what it gets and what each result
+costs. `src/lib/commercial/weekly-funnel.ts` calculates, `weekly-funnel.server.ts` reads only the
+weeks shown and `weekly-funnel-view.ts` writes the texts. Scroll, sections, CTA, CAPI and the demo
+ranking are diagnosis and come after it.
+
+It covers the last eight **completed** Monday–Sunday weeks (America/Mazatlan) and compares the last
+four with the four before them. The week in progress is left out.
+
+| Figure                             | Source                                                 | Rule                                                                                            |
+| ---------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Spend                              | `meta_ads_insights_daily`, `campaign` level, `unified` | Sum of `raw.spend`; the internal snapshots of the same table use other windows and are not read |
+| Conversations                      | Same rows, `raw.conversations_started`                 | Sum of `onsite_conversion.messaging_conversation_started_7d`                                    |
+| Cost per conversation              | Both                                                   | Spend / conversations, only when every day with spend was collected with conversations          |
+| Qualified leads                    | `leads.qualified_at`                                   | Not sent back to «Nuevo»                                                                        |
+| Lost leads                         | `leads.lost_at`, `lost_reason`                         | Still in stage `lost`                                                                           |
+| Orders, revenue, collected         | `listQuickSales` → `buildSalesSummary`                 | Same sale date and totals as the sales registry; cancelled orders out                           |
+| Cost per Meta order                | Spend and orders                                       | Spend / orders from `meta_whatsapp`, `meta_messenger` and `meta_instagram`                      |
+| Sessions, demo sessions, WhatsApp  | `tracking_events`, `is_internal = false`               | Distinct `session_id` with `page_viewed`, `demo_viewed` or `whatsapp_contact_clicked`           |
+| Orders of unknown source           | `sales_orders.sale_source`                             | Empty or `unknown`, out of all orders of the range                                              |
+| Leads without a stage after 7 days | `leads.stage`                                          | Still «Nuevo», out of the leads of the eight weeks that arrived at least seven days ago         |
+
+- **Unknown is never zero.** A source that fails, a week with nothing stored from Meta or a zero
+  denominator shows «Sin dato»; the other figures still show. Meta omits an action it has nothing to
+  report for, so the collector stores `conversations_started: null` in that case.
+- **Partial weeks** show the sum with «N de 7 días». Meta sends no row for a day without delivery,
+  so a paused campaign looks the same as a missed collection.
+- **Four-week totals** count a web session once even when it visits in two weeks, so they can be
+  lower than the sum of the weeks.
+- **Collected** is what those orders have paid so far, not the cash received in that week.
+- QA records are left out of leads and orders, and past-sale leads out of leads.
+- Meta days follow the time zone of the ad account and are frozen at the next-day collection: a
+  conversation that Meta attributes later is not added.
+- **Cut-off 2026-12-21:** conversations exist only for days collected from the release that carries
+  this change; earlier days are «Sin dato». Web sessions before that release miss first visits that
+  accepted cookies, so do not compare them with later weeks.
+
 ## Automated weekly Meta review
 
 The daily analytics cron (`43 10 * * *`) creates one persisted report for the last completed
-Monday–Sunday commercial week (America/Chihuahua). It runs after the existing Insights collector, on
+Monday–Sunday commercial week (America/Mazatlan). It runs after the existing Insights collector, on
 Production only, and catches up on the next daily run if Monday was missed. No additional cron
 trigger or migration is needed. The dashboard is super-admin only and reads the stored report;
 viewing it never calls Meta or sends a notice.
@@ -1023,11 +1062,16 @@ aggregates only, with no commercial identity fields, provider envelopes or crede
 retention follows the existing Insights table (no automatic purge is introduced).
 
 Weekly spend/clicks use the persisted collector's daily rows. Missing days are not zero; incomplete
-totals are not displayed. Dataset quality and commercial/CAPI health are observations taken when the
-report is generated, explicitly distinguished from that week's ad totals. Dataset quality reads
-Graph v26 `dataset_quality` for pixel `1348260657445453`: per-event EMQ, event coverage and the
-browser/server/overall `event_id` deduplication feedback. Missing metrics and source errors stay
-unknown. The report is a weekly snapshot; it is not recomputed when retrying a notice.
+totals are not displayed, and spend is shown as pesos. Qualified leads and confirmed orders are
+those of the reported week, read from the newest week of the
+[weekly funnel](#weekly-business-funnel); a source that could not be read is stored as `null`, shown
+as «Sin dato» and marks the report for attention. Reports stored before 2026-12-21 hold totals of
+the whole history in the same fields, have no `commercial.scope`, and keep the label «En todo el
+historial». Dataset quality and CAPI health are observations taken when the report is generated,
+explicitly distinguished from that week's totals. Dataset quality reads Graph v26 `dataset_quality`
+for pixel `1348260657445453`: per-event EMQ, event coverage and the browser/server/overall
+`event_id` deduplication feedback. Missing metrics and source errors stay unknown. The report is a
+weekly snapshot; it is not recomputed when retrying a notice.
 
 Attention means a missing source/metric, incomplete daily coverage, non-correct dashboard CAPI
 health, EMQ below 6/10, event coverage below 75%, or deduplication coverage below 75%. These are

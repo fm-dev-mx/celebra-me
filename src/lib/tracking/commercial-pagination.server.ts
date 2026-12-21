@@ -20,3 +20,18 @@ export async function loadCommercialRows<T extends { id: string }>(query: string
 	}
 	throw new Error('Commercial pagination is incomplete.');
 }
+
+const PAGE_SIZE = 1000;
+
+/** Reads every row one page at a time; the query sets its own total order, with or without `id`. */
+export async function readAllPages<T>(pathWithQuery: string): Promise<T[]> {
+	const rows: T[] = [];
+	for (let offset = 0; ; offset += PAGE_SIZE) {
+		const page = await supabaseRestRequest<T[]>({
+			pathWithQuery: `${pathWithQuery}&limit=${PAGE_SIZE}&offset=${offset}`,
+			useServiceRole: true,
+		});
+		rows.push(...page);
+		if (page.length < PAGE_SIZE) return rows;
+	}
+}

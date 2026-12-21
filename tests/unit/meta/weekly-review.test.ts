@@ -10,15 +10,17 @@ import { supabaseRestRequest } from '@/lib/server/supabase';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 import { getEnv } from '@/lib/server/env';
 import { loadMetaInsightsTable } from '@/lib/meta/insights-dashboard.server';
+import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
 
 jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn() }));
 jest.mock('@/lib/server/deploy-identity', () => ({ readDeployEnvironment: jest.fn() }));
 jest.mock('@/lib/meta/insights-dashboard.server', () => ({ loadMetaInsightsTable: jest.fn() }));
+jest.mock('@/lib/commercial/weekly-funnel.server', () => ({ loadWeeklyFunnel: jest.fn() }));
 jest.mock('@/lib/tracking/commercial-dashboard.server', () => ({
 	loadCommercialDashboardData: jest.fn(async () => ({
-		totals: { leads: 2 },
-		sales: { orders: 1 },
+		totals: { leads: 200 },
+		sales: { orders: 100 },
 		conversionStatusCounts: { pending: 1, failed: 0, ambiguous: 0 },
 		recentLeads: [{ email: 'private@example.test' }],
 	})),
@@ -75,6 +77,9 @@ describe('weekly Meta review', () => {
 			totals: { spend: 7, clicks: 14 },
 			collectedDays: 7,
 		});
+		jest.mocked(loadWeeklyFunnel).mockResolvedValue({
+			weeks: [{ leads: { qualified: 2 }, orders: { confirmed: 1 } }],
+		} as never);
 		jest.mocked(supabaseRestRequest).mockImplementation(async (request) => {
 			if (request.method === 'POST') {
 				const rows = request.body as { raw: unknown }[];
@@ -179,6 +184,25 @@ describe('weekly Meta review', () => {
 			).toBe(true);
 		}
 		expect(metaReviewNeedsAttention({ ...report, commercial: null })).toBe(true);
+	});
+	it('reports the qualified leads and orders of that week, not of the whole history', async () => {
+		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
+		expect(loadWeeklyFunnel).toHaveBeenCalledWith(now);
+		expect(stored).toMatchObject({ commercial: { scope: 'week', leads: 2, orders: 1 } });
+	});
+	it('keeps the week unknown when its leads or orders could not be read', async () => {
+		jest.mocked(loadWeeklyFunnel).mockResolvedValueOnce({
+			weeks: [{ leads: null, orders: { confirmed: 1 } }],
+		} as never);
+		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
+		expect(stored).toMatchObject({ commercial: { leads: null, orders: 1 } });
+		expect(metaReviewNeedsAttention(metaWeeklyReviewSchema.parse(stored))).toBe(true);
+	});
+	it('still reads a report stored with historical totals', async () => {
+		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
+		const { scope: _scope, ...historical } = metaWeeklyReviewSchema.parse(stored).commercial!;
+		stored = { ...(stored as object), commercial: { ...historical, leads: 200, orders: 100 } };
+		expect((await loadMetaWeeklyReview())?.commercial?.scope).toBeUndefined();
 	});
 	it('records missing source as unknown and still notifies about the available report', async () => {
 		jest.mocked(loadMetaInsightsTable).mockRejectedValueOnce(new Error('private failure'));
