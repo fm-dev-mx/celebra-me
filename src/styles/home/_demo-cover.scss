@@ -1,200 +1,25 @@
-// Demo cover (DemoCover.astro): the photo of a demo with its sample name set in the demo's own face.
+// Demo cover (DemoCover.astro): the first screen of a demo inside a phone, or its photo alone.
 
 .demo-cover {
-	// Text drawn on the miniature screen scales with it (container units), with a legible floor.
-	--cover-fs-label: max(8px, 4.6cqi);
-	--cover-fs-label-script: max(10px, 6cqi);
-	--cover-fs-name: 15cqi;
-	--cover-fs-name-garden: 22cqi;
-	--cover-fs-name-crest: 11cqi;
-	--cover-fs-name-coast: 13.5cqi;
-
-	position: relative;
 	display: block;
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
-	container-type: inline-size;
 
 	img {
 		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: 50% 0;
+	}
+
+	&[data-cover-view='thumb'] img {
 		object-position: var(--demo-focal, 50% 50%);
 	}
 
-	// Sample name on each screen. Every demo sets its own placement, scale, label and colour, always in
-	// the open part of its photo (sky, garden, wall) so the text never covers a face or a body.
-	&__title {
-		position: absolute;
-		inset: 0 0 auto;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2cqi;
-		padding: 9cqi 5cqi 16cqi;
-		background: linear-gradient(to bottom, rgb(43 20 28 / 58%), rgb(43 20 28 / 0%));
-		color: rgb(255 253 248);
-		text-align: center;
-		pointer-events: none;
-	}
-
-	&__kicker {
-		font-size: var(--cover-fs-label);
-		line-height: 1.2;
-		white-space: nowrap;
-	}
-
-	&__name {
-		font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
-		font-size: var(--cover-fs-name);
-		font-style: italic;
-		font-weight: 600;
-		line-height: 1;
-		white-space: nowrap;
-	}
-
-	&__line {
-		display: block;
-	}
-
-	// XV in a garden: a large romantic italic hung at the top left like a botanical label, with a
-	// vine drawn under it; the label is a soft italic line, not capitals.
-	&[data-cover-style='demo-xv-serenata'] {
-		.demo-cover__title {
-			align-items: flex-start;
-			gap: 1.5cqi;
-			padding: 10cqi 8cqi 16cqi;
-			text-align: left;
-			background: radial-gradient(
-				120% 100% at 0% 0%,
-				rgb(248 246 238 / 62%) 30%,
-				rgb(248 246 238 / 0%) 75%
-			);
-		}
-
-		.demo-cover__kicker {
-			font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
-			font-size: var(--cover-fs-label-script);
-			font-style: italic;
-			font-weight: 600;
-			letter-spacing: 0.04em;
-			color: hsl(36deg 36% 36%);
-		}
-
-		.demo-cover__name {
-			font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
-			font-size: var(--cover-fs-name-garden);
-			font-style: italic;
-			font-weight: 600;
-			letter-spacing: -0.01em;
-			color: hsl(150deg 22% 26%);
-
-			&::after {
-				content: '';
-				display: block;
-				width: 2.6em;
-				height: 0.32em;
-				margin-top: 0.06em;
-				background: hsl(140deg 18% 42% / 75%);
-				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cpath d='M2 14 C30 4 58 20 118 6' fill='none' stroke='black' stroke-width='2'/%3E%3Cellipse cx='34' cy='7' rx='6' ry='2.6' transform='rotate(-28 34 7)'/%3E%3Cellipse cx='62' cy='16' rx='6' ry='2.6' transform='rotate(24 62 16)'/%3E%3Cellipse cx='90' cy='6' rx='6' ry='2.6' transform='rotate(-22 90 6)'/%3E%3C/svg%3E")
-					left center / contain no-repeat;
-			}
-		}
-	}
-
-	// XV in navy and gold: a small engraved crest. Gold capitals centred above the tiara, the label
-	// set beneath them between two gold rules, as on an embossed card.
-	&[data-cover-style='demo-xv-celestial-blue'] {
-		.demo-cover__title {
-			align-items: center;
-			gap: 2cqi;
-			padding: 7cqi 6cqi 12cqi;
-			text-align: center;
-			background: linear-gradient(to bottom, rgb(10 12 24 / 52%), rgb(10 12 24 / 0%));
-		}
-
-		.demo-cover__name {
-			order: -1;
-			font-family: 'Cinzel Variable', Cinzel, serif;
-			font-size: var(--cover-fs-name-crest);
-			font-weight: 600;
-			letter-spacing: 0.16em;
-			color: hsl(40deg 46% 70%);
-			text-shadow: 0 1px 6px rgb(10 12 24 / 70%);
-		}
-
-		.demo-cover__kicker {
-			display: flex;
-			align-items: center;
-			gap: 0.6em;
-			font-family: 'Cinzel Variable', Cinzel, serif;
-			font-weight: 500;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			color: hsl(40deg 36% 70% / 85%);
-
-			&::before,
-			&::after {
-				content: '';
-				width: 1.4em;
-				height: 1px;
-				background: currentcolor;
-			}
-		}
-	}
-
-	// Beach wedding: an editorial pair set flush right over the sky, the second name stepped in
-	// after a sunset ampersand, and the label last with a short rule, like a magazine caption.
-	&[data-cover-style='demo-brisa'] {
-		.demo-cover__title {
-			align-items: flex-end;
-			gap: 2.5cqi;
-			padding: 9cqi 8cqi 12cqi;
-			text-align: right;
-			background: radial-gradient(
-				120% 100% at 100% 0%,
-				rgb(242 245 248 / 52%) 28%,
-				rgb(242 245 248 / 0%) 72%
-			);
-		}
-
-		.demo-cover__name {
-			font-family: 'Bodoni Moda Variable', 'Bodoni Moda', serif;
-			font-size: var(--cover-fs-name-coast);
-			font-style: italic;
-			font-weight: 500;
-			color: hsl(212deg 30% 26%);
-		}
-
-		.demo-cover__line + .demo-cover__line {
-			margin-top: 0.08em;
-		}
-
-		.demo-cover__amp {
-			font-size: 1.3em;
-			font-weight: 400;
-			color: hsl(14deg 48% 52%);
-		}
-
-		.demo-cover__kicker {
-			order: 1;
-			display: flex;
-			align-items: center;
-			gap: 0.5em;
-			font-family: var(--landing-sans);
-			font-weight: 600;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-			color: hsl(24deg 30% 38%);
-
-			&::before {
-				content: '';
-				width: 1.4em;
-				height: 1px;
-				background: currentcolor;
-			}
-		}
+	// Shorter than the phone, whose lower part the card cuts off: full width, so no name is cropped.
+	&[data-cover-view='card'] img {
+		height: auto;
 	}
 }

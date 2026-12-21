@@ -17,17 +17,18 @@ import PromoThemeSprite from '@/components/home/PromoThemeSprite.astro';
 import StickyWhatsAppBar from '@/components/home/StickyWhatsAppBar.astro';
 import { landingData } from '@/data/landing-page.data';
 import { footerData } from '@/data/footer.data';
-import { findVitrinaDemo, getVitrinaLeadDemo } from '@/data/landing-vitrina.data';
+import { findVitrinaDemo } from '@/data/landing-vitrina.data';
 import { buildLandingSchemaJsonLd, DEFAULT_SITE_ORIGIN } from '@/lib/seo/landing-schema';
 import { getActiveCampaign, getPromoShareImage } from '@/data/promo-campaign.data';
 import '@/styles/landing.scss';
 
 const siteOrigin = DEFAULT_SITE_ORIGIN;
-const leadDemo = getVitrinaLeadDemo();
-// Left, center and right phones of the hero.
-const heroPhones = ['demo-xv-celestial-blue', leadDemo.slug, 'demo-brisa'].flatMap(
-	(slug) => findVitrinaDemo(slug) ?? [],
-);
+// Left, center and right phones of the hero: one demo per tab of the demos section.
+const heroPhones = [
+	'demo-bautizo-angelic-presence',
+	'demo-brisa',
+	'demo-xv-celestial-blue',
+].flatMap((slug) => findVitrinaDemo(slug) ?? []);
 const schemaJsonLd = buildLandingSchemaJsonLd(siteOrigin);
 // Share image of the campaign active on the build day; WhatsApp caches it per URL.
 const shareImage =

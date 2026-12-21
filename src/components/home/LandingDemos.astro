@@ -94,7 +94,7 @@ const { title, description } = landingData.demos;
 									data-track-destination="demo"
 								>
 									<span class="landing-demos__thumb">
-										<DemoCover demo={demo} photoOnly widths={[180, 270]} sizes="88px" />
+										<DemoCover demo={demo} view="thumb" widths={[180, 270]} sizes="88px" />
 									</span>
 									{group.id === 'otros' ? event.label : demo.name}
 								</label>
@@ -118,8 +118,9 @@ const { title, description } = landingData.demos;
 										<span class="landing-demo__phone">
 											<DemoCover
 												demo={demo}
+												view="card"
 												widths={[280, 480, 720]}
-												sizes="(min-width: 860px) 310px, 230px"
+												sizes="(min-width: 860px) 310px, 210px"
 											/>
 										</span>
 									</a>
