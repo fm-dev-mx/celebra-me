@@ -197,14 +197,12 @@ describe('weekly funnel figures', () => {
 			spendDays: 5,
 			conversations: 8,
 			conversationDays: 2,
-			conversationsComplete: false,
 			costPerConversation: null, // two days of spend have no count to divide by
 		});
 		expect(weeks[1].ads).toMatchObject({
 			spend: 350,
 			conversations: 30,
 			conversationDays: 6,
-			conversationsComplete: true,
 		});
 		expect(weeks[1].ads?.costPerConversation).toBeCloseTo(350 / 30, 2);
 	});
@@ -349,18 +347,70 @@ describe('weekly funnel view', () => {
 		expect(card('Costo por pedido de Meta').value).toBe('Sin dato');
 	});
 
-	it('gives no change in conversations while some spend has no count stored', () => {
-		const helper = (previous: FunnelAdsRow[]) =>
-			text({ ads: [...adsDays('2026-12-14', 7, 100, 5), ...previous] }).card(
+	const FOUR_WEEKS = { last: '2026-11-23', previous: '2026-10-26' };
+
+	it('gives a change in ads figures only when both ranges have every day stored', () => {
+		const helpers = (previousDays: number) => {
+			const { card } = text({
+				ads: [
+					...adsDays(FOUR_WEEKS.last, 28, 100, 5),
+					...adsDays(FOUR_WEEKS.previous, previousDays, 50, 1),
+				],
+				sales: [sale(), sale({ soldAt: '2026-11-01T18:00:00Z' })],
+			});
+			return [
+				'Gasto en anuncios',
 				'Conversaciones por anuncios',
-			).helper;
-		expect(helper(adsDays('2026-11-16', 7, 50, 1))).toContain('7 (+400 %)');
-		const partial = helper([
-			...adsDays('2026-11-09', 7, 50),
-			...adsDays('2026-11-16', 7, 50, 1),
+				'Costo por conversación',
+				'Costo por pedido de Meta',
+			].map((label) => card(label).helper);
+		};
+		expect(helpers(28)).toEqual([
+			expect.stringContaining('anteriores: $1,400.00 (+100 %).'),
+			expect.stringContaining('anteriores: 28 (+400 %).'),
+			expect.stringContaining('anteriores: $50.00 (-60 %).'),
+			expect.stringContaining('anteriores: $1,400.00 (+100 %).'),
 		]);
-		expect(partial).toContain('anteriores: 7.');
-		expect(partial).not.toContain('%');
+		expect(helpers(2)).toEqual([
+			expect.stringContaining('anteriores: $100.00 (2 de 28 días).'),
+			expect.stringContaining('anteriores: 2 (2 de 28 días).'),
+			expect.stringContaining('anteriores: $50.00 (2 de 28 días).'),
+			expect.stringContaining('anteriores: $100.00 (2 de 28 días).'),
+		]);
+		expect(helpers(2).join(' ')).not.toContain('%');
+	});
+
+	it('says how many days of spend a cost has behind it', () => {
+		const { card, rows, columns } = text({
+			ads: adsDays('2026-12-14', 1, 100, 5),
+			sales: Array.from({ length: 4 }, () => sale()),
+		});
+		expect(card('Costo por pedido de Meta')).toMatchObject({ value: '$25.00' });
+		expect(card('Costo por pedido de Meta').helper).toContain('gasto de 1 de 28 días');
+		expect(card('Costo por conversación').helper).toContain('gasto de 1 de 28 días');
+		expect(rows[0].cells[columns.indexOf('Costo por pedido de Meta')]).toBe(
+			'$25.00 (1 de 7 días)',
+		);
+		expect(rows[0].cells[columns.indexOf('Costo por conversación')]).toBe(
+			'$20.00 (1 de 7 días)',
+		);
+	});
+
+	it('gives no change in web sessions, undercounted before the first-visit fix', () => {
+		const { card } = text({
+			web: ['page_viewed', 'demo_viewed', 'whatsapp_contact_clicked'].flatMap((event) => [
+				view('s1', event, '2026-12-15T18:00:00Z'),
+				view('s2', event, '2026-12-15T18:00:00Z'),
+				view('s3', event, '2026-11-10T18:00:00Z'),
+			]),
+		});
+		for (const label of [
+			'Sesiones en el sitio',
+			'Sesiones que vieron una demo',
+			'Sesiones que tocaron WhatsApp',
+		]) {
+			expect(card(label).helper).toBe('En las 4 semanas anteriores: 1.');
+		}
 	});
 
 	it('shows the count next to every percentage and cost', () => {
@@ -382,7 +432,7 @@ describe('weekly funnel view', () => {
 		});
 		expect(card('Gasto en anuncios')).toMatchObject({ value: '$700.00' });
 		expect(card('Gasto en anuncios').helper).toContain('7 de 28 días');
-		expect(card('Gasto en anuncios').helper).toContain('$350.00 (+100 %)');
+		expect(card('Gasto en anuncios').helper).toContain('$350.00 (7 de 28 días)');
 		expect(card('Costo por conversación')).toMatchObject({ value: '$20.00' });
 		expect(card('Costo por conversación').helper).toContain('$700.00 entre 35 conversaciones');
 		expect(card('Costo por pedido de Meta')).toMatchObject({ value: '$700.00' });

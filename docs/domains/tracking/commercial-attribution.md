@@ -1034,8 +1034,13 @@ four with the four before them. The week in progress is left out.
 - **Unknown is never zero.** A source that fails, a week with nothing stored from Meta or a zero
   denominator shows «Sin dato»; the other figures still show. Meta omits an action it has nothing to
   report for, so the collector stores `conversations_started: null` in that case.
-- **Partial weeks** show the sum with «N de 7 días». Meta sends no row for a day without delivery,
-  so a paused campaign looks the same as a missed collection.
+- **Partial days** travel with every ads figure: «N de 7 días» in the table and «N de 28 días» in
+  the cards, costs included. Meta sends no row for a day without delivery, so a paused campaign
+  looks the same as a missed collection, and a cost over missed days reads lower than the real one.
+- **The change in percent** of an ads figure or cost needs all 28 days stored in both ranges. Web
+  sessions never show it, because earlier weeks were undercounted (see the cut-off below).
+- **Stage dates** keep the last time a lead entered each stage. A lead moved from «Nuevo» straight
+  to a later stage has no `qualified_at` and is not counted as qualified.
 - **Four-week totals** count a web session once even when it visits in two weeks, so they can be
   lower than the sum of the weeks.
 - **Collected** is what those orders have paid so far, not the cash received in that week.
@@ -1064,14 +1069,14 @@ retention follows the existing Insights table (no automatic purge is introduced)
 Weekly spend/clicks use the persisted collector's daily rows. Missing days are not zero; incomplete
 totals are not displayed, and spend is shown as pesos. Qualified leads and confirmed orders are
 those of the reported week, read from the newest week of the
-[weekly funnel](#weekly-business-funnel); a source that could not be read is stored as `null`, shown
-as «Sin dato» and marks the report for attention. Reports stored before 2026-12-21 hold totals of
-the whole history in the same fields, have no `commercial.scope`, and keep the label «En todo el
-historial». Dataset quality and CAPI health are observations taken when the report is generated,
-explicitly distinguished from that week's totals. Dataset quality reads Graph v26 `dataset_quality`
-for pixel `1348260657445453`: per-event EMQ, event coverage and the browser/server/overall
-`event_id` deduplication feedback. Missing metrics and source errors stay unknown. The report is a
-weekly snapshot; it is not recomputed when retrying a notice.
+[weekly funnel](#weekly-business-funnel), apart from the CAPI state; a source that could not be read
+is stored as `null`, shown as «Sin dato» and marks the report for attention. Reports stored before
+2026-12-21 hold totals of the whole history in the same fields, have no `commercial.scope`, and keep
+the label «En todo el historial». Dataset quality and CAPI health are observations taken when the
+report is generated, explicitly distinguished from that week's totals. Dataset quality reads Graph
+v26 `dataset_quality` for pixel `1348260657445453`: per-event EMQ, event coverage and the
+browser/server/overall `event_id` deduplication feedback. Missing metrics and source errors stay
+unknown. The report is a weekly snapshot; it is not recomputed when retrying a notice.
 
 Attention means a missing source/metric, incomplete daily coverage, non-correct dashboard CAPI
 health, EMQ below 6/10, event coverage below 75%, or deduplication coverage below 75%. These are

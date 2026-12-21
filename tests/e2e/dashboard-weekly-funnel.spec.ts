@@ -6,14 +6,22 @@ const CARDS: Array<[label: string, value: string, helper: string]> = [
 	[
 		'Gasto en anuncios',
 		'$1,200.00',
-		'12 de 28 días. En las 4 semanas anteriores: $420.00 (+186 %)',
+		'12 de 28 días. En las 4 semanas anteriores: $420.00 (7 de 28 días).',
 	],
 	// The four weeks before have spend but were stored without conversations.
 	['Conversaciones por anuncios', '55', '4 semanas anteriores: Sin dato.'],
-	['Costo por conversación', '$21.82', '$1,200.00 entre 55 conversaciones'],
+	[
+		'Costo por conversación',
+		'$21.82',
+		'$1,200.00 entre 55 conversaciones, con gasto de 12 de 28 días',
+	],
 	['Leads calificados', '2', '4 semanas anteriores: 0.'],
 	['Pedidos confirmados', '4', 'De Meta: 2.'],
-	['Costo por pedido de Meta', '$600.00', '$1,200.00 entre 2 pedidos de Meta'],
+	[
+		'Costo por pedido de Meta',
+		'$600.00',
+		'$1,200.00 entre 2 pedidos de Meta, con gasto de 12 de 28 días',
+	],
 	['Ingresos', '$4,400.00', 'Precio acordado de 4 pedidos'],
 	['Cobrado', '$2,900.00', '4 semanas anteriores: $1,000.00'],
 	['Perdidos', '2', 'Precio 1, Dejó de contestar 1'],
@@ -86,7 +94,7 @@ for (const viewport of [
 		expect((await cells(1)).slice(0, 3)).toEqual([
 			'$500.00 (5 de 7 días)',
 			'20 (5 de 7 días)',
-			'$25.00',
+			'$25.00 (5 de 7 días)',
 		]);
 		// A week with nothing stored from Meta is unknown; its orders are a real zero.
 		expect((await cells(2)).slice(0, 7)).toEqual([

@@ -4,6 +4,7 @@ import { LEAD_LOST_REASON_LABELS } from '@/lib/commercial/lead-record';
 import { formatCount, formatCurrency } from '@/lib/tracking/commercial-dashboard';
 
 const NO_DATA = 'Sin dato';
+const RANGE_DAYS = 28;
 
 interface FunnelCard {
 	label: string;
@@ -34,21 +35,41 @@ function share(part: number | null | undefined, total: number | null | undefined
 type Figure = number | null | undefined;
 type Read = (figures: FunnelFigures) => Figure;
 
+type Days = (figures: FunnelFigures) => number | undefined;
+
+const spendDays: Days = ({ ads }) => ads?.spendDays;
+const conversationDays: Days = ({ ads }) => ads?.conversationDays;
+
+/** A figure with some of its days missing says how many it has. */
+function partial(text: string, days: number | undefined, total: number): string {
+	return text !== NO_DATA && days && days < total ? `${text} (${days} de ${total} días)` : text;
+}
+
+interface CardOptions {
+	/** What the figure is made of, when it is known. */
+	behind?: string | false | null;
+	/** Days stored behind a daily source; the change needs all of them in both ranges. */
+	days?: Days;
+	/** False when the two ranges were not measured the same way. */
+	change?: boolean;
+}
+
 /** «En las 4 semanas anteriores: 5 (+20 %)»; the change needs two comparable figures. */
 function before(
 	funnel: WeeklyFunnel,
 	read: Read,
 	format: (value: Figure) => string,
-	comparable: boolean,
+	{ days, change: comparable = true }: CardOptions,
 ): string {
-	const current = read(funnel.last4);
-	const previous = read(funnel.previous4);
-	const change =
-		comparable && current != null && previous
-			? Math.round(((current - previous) / previous) * 100)
-			: null;
-	const sign = change !== null && change > 0 ? '+' : '';
-	return `En las 4 semanas anteriores: ${format(previous)}${change === null ? '' : ` (${sign}${change} %)`}.`;
+	const { last4, previous4 } = funnel;
+	const current = read(last4);
+	const previous = read(previous4);
+	const text = partial(format(previous), days?.(previous4), RANGE_DAYS);
+	const complete = !days || (days(last4) === RANGE_DAYS && days(previous4) === RANGE_DAYS);
+	if (!comparable || !complete || current == null || !previous)
+		return `En las 4 semanas anteriores: ${text}.`;
+	const change = Math.round(((current - previous) / previous) * 100);
+	return `En las 4 semanas anteriores: ${text} (${change > 0 ? '+' : ''}${change} %).`;
 }
 
 /** One card: the figure, what is behind it when it is known, and the four weeks before. */
@@ -57,13 +78,12 @@ function card(
 	label: string,
 	read: Read,
 	format: (value: Figure) => string,
-	behind?: string | false | null,
-	comparable = true,
+	options: CardOptions = {},
 ): FunnelCard {
 	return {
 		label,
 		value: format(read(funnel.last4)),
-		helper: [behind, before(funnel, read, format, comparable)].filter(Boolean).join(' '),
+		helper: [options.behind, before(funnel, read, format, options)].filter(Boolean).join(' '),
 	};
 }
 
@@ -72,83 +92,66 @@ const lostReasons = (leads: FunnelFigures['leads']) =>
 		.map((entry) => `${LEAD_LOST_REASON_LABELS[entry.reason]} ${formatCount(entry.count)}`)
 		.join(', ');
 
+/** Paused days have no spend stored either, so a cost says how many days it covers. */
+const costOf = (ads: FunnelFigures['ads'], results: string) =>
+	`${money(ads?.spend)} entre ${results}, con gasto de ${ads?.spendDays} de ${RANGE_DAYS} días.`;
+
 function adsCards(funnel: WeeklyFunnel): FunnelCard[] {
 	const { ads } = funnel.last4;
-	const perConversation =
-		ads?.conversations != null &&
-		ads.costPerConversation !== null &&
-		`${money(ads.spend)} entre ${plural(ads.conversations, 'conversación', 'conversaciones')}.`;
 	return [
-		card(
-			funnel,
-			'Gasto en anuncios',
-			(range) => range.ads?.spend,
-			money,
-			ads && `Días con gasto guardado: ${ads.spendDays} de 28 días.`,
-		),
-		card(
-			funnel,
-			'Conversaciones por anuncios',
-			(range) => range.ads?.conversations,
-			count,
-			ads && `Días con el dato de Meta: ${ads.conversationDays} de 28 días.`,
-			// A count for only part of the spend cannot be compared with a full one.
-			[funnel.last4, funnel.previous4].every((range) => range.ads?.conversationsComplete),
-		),
-		card(
-			funnel,
-			'Costo por conversación',
-			(range) => range.ads?.costPerConversation,
-			money,
-			perConversation,
-		),
+		card(funnel, 'Gasto en anuncios', (range) => range.ads?.spend, money, {
+			behind: ads && `Días con gasto guardado: ${ads.spendDays} de ${RANGE_DAYS} días.`,
+			days: spendDays,
+		}),
+		card(funnel, 'Conversaciones por anuncios', (range) => range.ads?.conversations, count, {
+			behind:
+				ads && `Días con el dato de Meta: ${ads.conversationDays} de ${RANGE_DAYS} días.`,
+			days: conversationDays,
+		}),
+		card(funnel, 'Costo por conversación', (range) => range.ads?.costPerConversation, money, {
+			behind:
+				ads?.conversations != null &&
+				ads.costPerConversation !== null &&
+				costOf(ads, plural(ads.conversations, 'conversación', 'conversaciones')),
+			days: spendDays,
+		}),
 	];
 }
 
 function orderCards(funnel: WeeklyFunnel): FunnelCard[] {
 	const { ads, orders, costPerOrder } = funnel.last4;
 	return [
-		card(
-			funnel,
-			'Pedidos confirmados',
-			(range) => range.orders?.confirmed,
-			count,
-			orders && `De Meta: ${formatCount(orders.fromMeta)}.`,
-		),
-		card(
-			funnel,
-			'Costo por pedido de Meta',
-			(range) => range.costPerOrder,
-			money,
-			orders &&
+		card(funnel, 'Pedidos confirmados', (range) => range.orders?.confirmed, count, {
+			behind: orders && `De Meta: ${formatCount(orders.fromMeta)}.`,
+		}),
+		card(funnel, 'Costo por pedido de Meta', (range) => range.costPerOrder, money, {
+			behind:
+				orders &&
 				costPerOrder !== null &&
-				`${money(ads?.spend)} entre ${plural(orders.fromMeta, 'pedido', 'pedidos')} de Meta.`,
-		),
-		card(
-			funnel,
-			'Ingresos',
-			(range) => range.orders?.revenue,
-			money,
-			orders && `Precio acordado de ${plural(orders.confirmed, 'pedido', 'pedidos')}.`,
-		),
-		card(
-			funnel,
-			'Cobrado',
-			(range) => range.orders?.collected,
-			money,
-			'Pagado hasta hoy de esos pedidos.',
-		),
+				costOf(ads, `${plural(orders.fromMeta, 'pedido', 'pedidos')} de Meta`),
+			days: spendDays,
+		}),
+		card(funnel, 'Ingresos', (range) => range.orders?.revenue, money, {
+			behind:
+				orders && `Precio acordado de ${plural(orders.confirmed, 'pedido', 'pedidos')}.`,
+		}),
+		card(funnel, 'Cobrado', (range) => range.orders?.collected, money, {
+			behind: 'Pagado hasta hoy de esos pedidos.',
+		}),
 	];
 }
 
+/** Without a change: earlier weeks miss the first visits that accepted cookies. */
 function webCards(funnel: WeeklyFunnel): FunnelCard[] {
 	const { web } = funnel.last4;
 	const sessionCard = (label: string, read: Read): FunnelCard => ({
-		...card(funnel, label, read, count),
+		...card(funnel, label, read, count, { change: false }),
 		value: share(read(funnel.last4), web?.sessions),
 	});
 	return [
-		card(funnel, 'Sesiones en el sitio', (range) => range.web?.sessions, count),
+		card(funnel, 'Sesiones en el sitio', (range) => range.web?.sessions, count, {
+			change: false,
+		}),
 		sessionCard('Sesiones que vieron una demo', (range) => range.web?.demoSessions),
 		sessionCard('Sesiones que tocaron WhatsApp', (range) => range.web?.whatsappSessions),
 	];
@@ -179,13 +182,9 @@ function buildCards(funnel: WeeklyFunnel): FunnelCard[] {
 		...adsCards(funnel),
 		card(funnel, 'Leads calificados', (range) => range.leads?.qualified, count),
 		...orderCards(funnel),
-		card(
-			funnel,
-			'Perdidos',
-			(range) => range.leads?.lost,
-			count,
-			leads && leads.lost > 0 && `${lostReasons(leads)}.`,
-		),
+		card(funnel, 'Perdidos', (range) => range.leads?.lost, count, {
+			behind: leads && leads.lost > 0 && `${lostReasons(leads)}.`,
+		}),
 		...webCards(funnel),
 		...confidenceCards(funnel),
 	];
@@ -196,19 +195,20 @@ const shortDate = (date: string) =>
 		new Date(`${date}T00:00:00Z`),
 	);
 
-/** A week with some days missing says how many it has. */
-function partial(text: string, days: number | undefined): string {
-	return days && days < 7 ? `${text} (${days} de 7 días)` : text;
-}
-
 const COLUMNS: [string, (week: FunnelFigures) => string][] = [
-	['Gasto', ({ ads }) => partial(money(ads?.spend), ads?.spendDays)],
-	['Conversaciones', ({ ads }) => partial(count(ads?.conversations), ads?.conversationDays)],
-	['Costo por conversación', ({ ads }) => money(ads?.costPerConversation)],
+	['Gasto', ({ ads }) => partial(money(ads?.spend), ads?.spendDays, 7)],
+	['Conversaciones', ({ ads }) => partial(count(ads?.conversations), ads?.conversationDays, 7)],
+	[
+		'Costo por conversación',
+		({ ads }) => partial(money(ads?.costPerConversation), ads?.spendDays, 7),
+	],
 	['Leads calificados', ({ leads }) => count(leads?.qualified)],
 	['Pedidos', ({ orders }) => count(orders?.confirmed)],
 	['Pedidos de Meta', ({ orders }) => count(orders?.fromMeta)],
-	['Costo por pedido de Meta', ({ costPerOrder }) => money(costPerOrder)],
+	[
+		'Costo por pedido de Meta',
+		({ ads, costPerOrder }) => partial(money(costPerOrder), ads?.spendDays, 7),
+	],
 	['Ingresos', ({ orders }) => money(orders?.revenue)],
 	['Cobrado', ({ orders }) => money(orders?.collected)],
 	[

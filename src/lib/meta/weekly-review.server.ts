@@ -8,6 +8,7 @@ import {
 	normalizeMetaQuality,
 	type MetaWeeklyReview,
 } from './weekly-review';
+import type { FunnelFigures } from '@/lib/commercial/weekly-funnel';
 import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
@@ -51,6 +52,28 @@ async function save(report: MetaWeeklyReview): Promise<void> {
 	});
 }
 
+/** The CAPI state and the figures of the week come from two reads; either can be missing. */
+function commercialState(
+	summary: Awaited<ReturnType<typeof loadCommercialDashboardData>> | null,
+	week: FunnelFigures | null,
+): MetaWeeklyReview['commercial'] {
+	if (!summary && !week) return null;
+	const queue = summary?.conversionStatusCounts;
+	return {
+		capiStatus: summary
+			? buildCommercialDashboardViewModel(summary, {
+					capiDeliveryMode: getEnv('META_CAPI_DELIVERY_MODE'),
+				}).health.capi.status
+			: null,
+		pending: queue?.pending ?? null,
+		failed: queue?.failed ?? null,
+		ambiguous: queue?.ambiguous ?? null,
+		scope: 'week',
+		leads: week?.leads?.qualified ?? null,
+		orders: week?.orders?.confirmed ?? null,
+	};
+}
+
 async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeeklyReview> {
 	const week = metaReviewWeek(commercialPeriod(30, now).endDate);
 	// Each source is independent; failures are unknown rather than healthy or zero.
@@ -90,19 +113,7 @@ async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeekly
 					instagramDays: days.filter((day) => day.instagramReach !== null).length,
 				}
 			: null,
-		commercial: summary
-			? {
-					capiStatus: buildCommercialDashboardViewModel(summary, {
-						capiDeliveryMode: getEnv('META_CAPI_DELIVERY_MODE'),
-					}).health.capi.status,
-					pending: summary.conversionStatusCounts.pending,
-					failed: summary.conversionStatusCounts.failed,
-					ambiguous: summary.conversionStatusCounts.ambiguous,
-					scope: 'week',
-					leads: figures?.leads?.qualified ?? null,
-					orders: figures?.orders?.confirmed ?? null,
-				}
-			: null,
+		commercial: commercialState(summary, figures),
 	});
 }
 

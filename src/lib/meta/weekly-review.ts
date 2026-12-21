@@ -28,10 +28,11 @@ export const metaWeeklyReviewSchema = z.object({
 		.nullable(),
 	commercial: z
 		.object({
-			capiStatus: z.enum(['correct', 'attention', 'error', 'safe-disabled']),
-			pending: z.number().int().nonnegative(),
-			failed: z.number().int().nonnegative(),
-			ambiguous: z.number().int().nonnegative(),
+			/** The delivery state is read apart from the week; null when it could not be read. */
+			capiStatus: z.enum(['correct', 'attention', 'error', 'safe-disabled']).nullable(),
+			pending: z.number().int().nonnegative().nullable(),
+			failed: z.number().int().nonnegative().nullable(),
+			ambiguous: z.number().int().nonnegative().nullable(),
 			/** Reports without it hold totals of the whole history in `leads` and `orders`. */
 			scope: z.literal('week').optional(),
 			/** Qualified leads and confirmed orders of the week; null when they could not be read. */

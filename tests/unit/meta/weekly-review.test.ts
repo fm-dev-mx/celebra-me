@@ -11,6 +11,7 @@ import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 import { getEnv } from '@/lib/server/env';
 import { loadMetaInsightsTable } from '@/lib/meta/insights-dashboard.server';
 import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
+import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
 
 jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn() }));
@@ -196,6 +197,16 @@ describe('weekly Meta review', () => {
 		} as never);
 		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
 		expect(stored).toMatchObject({ commercial: { leads: null, orders: 1 } });
+		expect(metaReviewNeedsAttention(metaWeeklyReviewSchema.parse(stored))).toBe(true);
+	});
+	it('keeps the leads and orders of the week when the CAPI state could not be read', async () => {
+		jest.mocked(loadCommercialDashboardData).mockRejectedValueOnce(
+			new Error('private failure'),
+		);
+		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
+		expect(stored).toMatchObject({
+			commercial: { capiStatus: null, pending: null, leads: 2, orders: 1 },
+		});
 		expect(metaReviewNeedsAttention(metaWeeklyReviewSchema.parse(stored))).toBe(true);
 	});
 	it('still reads a report stored with historical totals', async () => {
