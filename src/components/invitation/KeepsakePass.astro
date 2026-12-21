@@ -23,6 +23,11 @@ interface Props {
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
+	/** Entry QR modules (`checkInQr`): the real door code on a guest pass, a pattern on a demo. */
+	qrPath?: string;
+	qrSize?: number;
+	/** A real guest pass: the printed code opens the door-pass dialog, where it shows large. */
+	qrOpensDoorPass?: boolean;
 }
 
 const {
@@ -38,6 +43,9 @@ const {
 	eventLabel,
 	eventDate,
 	venues = [],
+	qrPath,
+	qrSize = 25,
+	qrOpensDoorPass = false,
 } = Astro.props;
 
 const style = passStyle;
@@ -411,8 +419,41 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 						<span class="kp__acc-text">
 							<span class="kp__w">{accessWord}</span>
 							{breakdown && <span class="kp__d">{breakdown}</span>}
+							{qrPath && <span class="kp__scan">Muestre este código al llegar</span>}
 						</span>
 					</div>
+
+					{
+						qrPath &&
+							(qrOpensDoorPass ? (
+								<button
+									type="button"
+									class="kp__qr"
+									aria-haspopup="dialog"
+									aria-label="Ver su código QR de entrada en grande"
+									data-door-pass-open
+								>
+									<svg
+										class="kp__qr-code"
+										viewBox={`-2 -2 ${qrSize + 4} ${qrSize + 4}`}
+										shape-rendering="crispEdges"
+										aria-hidden="true"
+									>
+										<path d={qrPath} fill="currentColor" />
+									</svg>
+								</button>
+							) : (
+								<div class="kp__qr" aria-hidden="true">
+									<svg
+										class="kp__qr-code"
+										viewBox={`-2 -2 ${qrSize + 4} ${qrSize + 4}`}
+										shape-rendering="crispEdges"
+									>
+										<path d={qrPath} fill="currentColor" />
+									</svg>
+								</div>
+							))
+					}
 
 					{
 						style === 'rose' && initials && (
