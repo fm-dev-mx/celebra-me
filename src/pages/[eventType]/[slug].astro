@@ -58,8 +58,9 @@ const demoRouteSlug = getDemoRouteSlug(slug);
 if (demoRouteSlug && Astro.originPathname.replace(/\/+$/, '') !== `/${demoRouteSlug}`) {
 	return Astro.redirect(`/${encodeURIComponent(demoRouteSlug)}${Astro.url.search}`, 301);
 }
-// A failing catalog demo gets an exit to the other demos; a client's invitation keeps the plain notice.
-const isCatalogDemo = demoRouteSlug !== undefined || findDemoByRouteSlug(slug) !== undefined;
+// A failing demo, also a retired or mistyped `demo-*` link, gets an exit to the other demos; a
+// client's invitation keeps the plain notice.
+const isCatalogDemo = slug.startsWith('demo-') || findDemoByRouteSlug(slug) !== undefined;
 const inviteId = Astro.url.searchParams.get('invite');
 const hasInviteParam = Astro.url.searchParams.has('invite');
 const skipEnvelope = Astro.url.searchParams.get('skipEnvelope') === 'true';
@@ -400,6 +401,6 @@ const storedRevealInlineScript = `(function() {
 					</div>
 		</Layout>
 	) : (
-		<InvitationUnavailable />
+		<InvitationUnavailable demo={isCatalogDemo && Astro.response.status === 404} />
 	)
 }

@@ -1,0 +1,47 @@
+---
+/**
+ * src/components/home/LandingTestimonials.astro
+ *
+ * Three fixed client quotes, in the clients' own words, with no carousel: every quote is visible
+ * without JavaScript and nothing moves.
+ */
+import type { TestimonialsData } from '@/interfaces/ui/sections/landing-page.interface';
+
+import '@/styles/home/_landing-testimonials.scss';
+
+interface Props {
+	data: TestimonialsData;
+}
+
+const { data } = Astro.props;
+---
+
+<section
+	class="landing-quotes"
+	id="testimonios"
+	aria-labelledby="quotes-title"
+	data-track-section="testimonials"
+	data-screenshot="landing-testimonials"
+>
+	<div class="landing-wrap">
+		<h2 class="landing-title landing-quotes__title" id="quotes-title">{data.title}</h2>
+		<ul class="landing-quotes__list" tabindex="0" aria-label="Testimonios; desliza para ver más">
+			{
+				data.testimonials.map((item) => (
+					<li class="landing-quotes__card">
+						<figure>
+							<blockquote class="landing-quotes__text">
+								<p>{item.text}</p>
+							</blockquote>
+							<figcaption class="landing-quotes__who">
+								{item.role}
+								{item.eventLabel && <span> · {item.eventLabel}</span>}
+							</figcaption>
+						</figure>
+					</li>
+				))
+			}
+		</ul>
+		{data.notice && <p class="landing-quotes__notice">{data.notice}</p>}
+	</div>
+</section>

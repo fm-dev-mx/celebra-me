@@ -1,398 +1,272 @@
-// Landing hero (Hero.astro): copy, price, WhatsApp CTA and event chips beside a fan of three demo
-// phones. Light ivory band under the solid header; the phones and chips open the showroom below.
-@use '../tokens/type-scale';
+// Landing hero (Hero.astro): promise, price and two ways forward beside an open envelope that holds
+// three demo phones.
 @use '../global/a11y' as a11y;
 
-.hero-prime {
-	--hero-fs-title: clamp(1.85rem, 6.2vw, 3.2rem);
-	--hero-fs-lede: 1rem;
-	--hero-fs-small: 0.84rem;
-	--hero-fs-tiny: 0.72rem;
-
-	// Miniature steps for the text drawn on the phone screens: they scale with the phone (container
-	// units), with a floor that keeps the label legible on the smallest fan. Each demo's name has
-	// its own step: a large garden script, a small engraved crest, a two-line coastal pair.
-	--hero-fs-phone-label: max(8px, 4.6cqi);
-	--hero-fs-phone-label-script: max(10px, 6cqi);
-	--hero-fs-phone-name-garden: 22cqi;
-	--hero-fs-phone-name-crest: 11cqi;
-	--hero-fs-phone-name-coast: 13.5cqi;
-	--hero-phone-width: 118px;
-	--hero-phone-radius: 20px;
-	--hero-screen-radius: 16px;
-
+.landing-hero {
 	position: relative;
-	width: 100%;
 	overflow: clip;
-	color: var(--color-text-dark);
-	background:
-		radial-gradient(90% 70% at 90% 10%, rgb(var(--color-champagne-rgb) / 20%), transparent 60%),
-		radial-gradient(70% 60% at 5% 95%, rgb(var(--color-blush-rgb) / 18%), transparent 65%),
-		var(--color-ivory);
+	padding-top: var(--landing-header-height);
+	background: var(--landing-ground);
+	color: var(--landing-text);
+	font: 400 1rem/1.55 var(--landing-sans);
 
-	&__content {
-		width: min(100%, 1140px);
-		margin: 0 auto;
-		padding: calc(var(--landing-header-height) + 1.5rem) 1rem 2rem;
+	:where(h1, p) {
+		margin: 0;
+	}
+
+	&__grid {
 		display: grid;
-		gap: 1.5rem;
-		align-items: center;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 26px;
+		padding-block: 30px 28px;
 
-		@media (width >= 900px) {
-			grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-			gap: 2.5rem;
-			padding: calc(var(--landing-header-height) + 3rem) 1.5rem 3.5rem;
+		@media (width >= 860px) {
+			grid-template-columns: 1fr 1.02fr;
+			align-items: center;
+			gap: 40px;
+			padding-top: 36px;
 		}
 	}
 
-	&__left {
+	&__copy {
 		display: grid;
-		gap: 0.9rem;
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: start;
+		align-content: center;
 		min-width: 0;
-
-		// Tablet: one column, so the copy centres over the centred phone fan instead of hugging
-		// the left edge with an empty right half.
-		@media (600px <= width < 900px) {
-			justify-items: center;
-			text-align: center;
-		}
 	}
 
 	&__eyebrow {
-		@include type-scale.text(eyebrow);
+		display: grid;
+		align-items: center;
+		min-height: 32px;
+		color: var(--landing-link);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
 
-		margin: 0;
-		color: var(--color-rose-deep);
+	&__pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 36px;
+		padding: 4px 16px 4px 5px;
+		border-radius: var(--landing-radius-pill);
+		background: var(--landing-paper);
+		box-shadow: var(--landing-shadow-soft);
+		color: var(--landing-title);
+		font-size: var(--landing-text-note);
+		font-weight: 600;
 	}
 
 	&__title {
-		margin: 0;
-		max-width: 17ch;
-		font-family: var(--font-display);
-		font-size: var(--hero-fs-title);
-		font-weight: 600;
-		line-height: 1.12;
+		margin-top: 14px;
+		color: var(--landing-title);
+		font-family: var(--landing-serif);
+		font-size: var(--landing-h1-size);
+		font-weight: 500;
+		line-height: 0.94;
+		letter-spacing: -0.02em;
 		text-wrap: balance;
 
 		em {
+			color: var(--landing-coral);
 			font-style: italic;
-			font-weight: 500;
-			color: var(--color-rose-deep);
+			font-weight: 450;
+		}
+
+		@media (width >= 860px) {
+			margin-top: 20px;
 		}
 	}
 
-	&__subtitle {
-		margin: 0;
-		max-width: 44ch;
-		color: rgb(var(--color-text-dark-rgb) / 78%);
-		font-size: var(--hero-fs-lede);
-		line-height: 1.55;
-	}
+	&__lead {
+		max-width: 34ch;
+		font-size: var(--landing-text-lead);
+		line-height: 1.5;
 
-	&__copy-desktop {
-		@media (width < 768px) {
-			display: none;
+		.landing-hero__copy & {
+			margin-top: 12px;
+		}
+
+		@media (width >= 860px) {
+			font-size: var(--landing-text-lead-lg);
+
+			.landing-hero__copy & {
+				margin-top: 18px;
+			}
 		}
 	}
 
-	&__copy-mobile {
-		@media (width >= 768px) {
-			display: none;
-		}
-	}
+	&__price {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 10px;
 
-	&__price-line {
-		margin: 0;
-		font-size: var(--hero-fs-small);
+		.landing-hero__copy & {
+			margin-top: 14px;
+		}
 
 		strong {
-			font-size: 1.3em;
+			color: var(--landing-title);
+			font: 500 2.2rem/1.1 var(--landing-serif);
+			font-variant-numeric: lining-nums;
+		}
+
+		s {
+			color: var(--landing-muted);
 		}
 	}
 
-	&__actions {
-		display: grid;
-		justify-items: start;
-		gap: 0.35rem;
-
-		.whatsapp-button {
-			min-width: 240px;
-			min-height: 48px;
-		}
-
-		@media (width < 600px) {
-			justify-items: stretch;
-			text-align: center;
-		}
-
-		@media (600px <= width < 900px) {
-			justify-items: center;
-		}
-	}
-
-	&__trust-line,
-	&__payment-note {
-		margin: 0;
-		font-size: var(--hero-fs-small);
-		color: rgb(var(--color-text-dark-rgb) / 72%);
-	}
-
-	&__trust-line {
+	&__payment {
+		color: var(--landing-title);
 		font-weight: 600;
 	}
 
-	&__fan {
-		position: relative;
-		height: 250px;
+	&__actions {
 		display: flex;
-		justify-content: center;
-		align-items: flex-end;
-		margin-bottom: 1.25rem;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 22px;
+		width: 100%;
+		margin-top: 18px;
 
-		@media (width >= 900px) {
-			--hero-phone-width: 210px;
-			--hero-phone-radius: 32px;
-			--hero-screen-radius: 25px;
-
-			height: 470px;
+		.landing-link svg {
+			display: none;
 		}
+
+		@media (width < 700px) {
+			justify-content: center;
+		}
+
+		@media (width >= 860px) {
+			margin-top: 26px;
+		}
+	}
+
+	// Wine panel that holds the envelope; on phones it reaches closer to the screen edges.
+	&__scene {
+		margin-inline: -12px;
+		padding: 34px 14px 26px;
+		border-radius: var(--landing-radius-panel);
+		background:
+			radial-gradient(80% 70% at 70% 10%, var(--landing-wine-light) 0, transparent 70%),
+			linear-gradient(160deg, var(--landing-wine-mid), var(--landing-wine) 70%);
+
+		@media (width >= 860px) {
+			margin-inline: 0;
+			padding: 44px 30px 34px;
+		}
+	}
+
+	&__hint {
+		color: var(--landing-on-dark);
+		font-size: var(--landing-text-small);
+		text-align: center;
+
+		.landing-hero__scene & {
+			margin-top: 16px;
+		}
+	}
+}
+
+.landing-envelope {
+	position: relative;
+	width: min(100%, 350px);
+	margin-inline: auto;
+	aspect-ratio: 350 / 392;
+
+	@media (width >= 860px) {
+		width: min(100%, 460px);
+	}
+
+	&__back,
+	&__pocket {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	&__pocket {
+		filter: drop-shadow(0 22px 34px rgb(43 11 23 / 35%));
+	}
+
+	&__flap {
+		fill: rgb(217 142 131);
+	}
+
+	&__inside {
+		fill: rgb(185 103 95);
+	}
+
+	&__front {
+		filter: drop-shadow(0 -3px 8px rgb(91 26 48 / 10%));
+	}
+
+	&__phones {
+		position: absolute;
+		inset: 0;
+		isolation: isolate;
 	}
 
 	&__phone {
 		position: absolute;
-		bottom: 0;
-		width: var(--hero-phone-width);
-		aspect-ratio: 9 / 19;
-		padding: calc(var(--hero-phone-width) * 0.04);
-		border-radius: var(--hero-phone-radius);
-		background: var(--color-ink);
-		box-shadow: 0 24px 40px -18px rgb(var(--color-espresso-rgb) / 55%);
-		transform-origin: bottom center;
-		transition: transform 420ms var(--ease-premium, ease);
-		container-type: inline-size;
+		top: 11%;
+		display: block;
+		width: 41%;
+		aspect-ratio: 9 / 19.6;
+		padding: 1.1%;
+		border-radius: var(--landing-radius-hero-phone);
+		background: var(--landing-phone-frame);
+		box-shadow: 0 18px 40px rgb(43 11 23 / 40%);
+		transition: translate 0.25s;
 
-		img {
-			display: block;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			object-position: var(--demo-focal, 50% 50%);
-			border-radius: var(--hero-screen-radius);
+		.demo-cover {
+			border-radius: var(--landing-radius-hero-screen);
 		}
 
 		&:nth-child(1) {
-			transform: translateX(-62%) rotate(-9deg) scale(0.88);
+			left: 3%;
+			transform: rotate(-8deg);
 		}
 
 		&:nth-child(2) {
-			transform: translateX(62%) rotate(9deg) scale(0.88);
+			top: 3.5%;
+			left: 29.5%;
+			z-index: 2;
 		}
 
-		&--center {
-			z-index: 2;
-			transform: translateY(-4%);
+		&:nth-child(3) {
+			right: 3%;
+			transform: rotate(8deg);
+		}
+
+		&:hover,
+		&:focus-visible {
+			translate: 0 -8px;
 		}
 
 		&:focus-visible {
-			@include a11y.focus-ring(var(--color-border-gold));
-
-			outline-offset: 4px;
+			outline: 3px solid var(--landing-paper);
+			outline-offset: 3px;
 		}
 
-		@media (hover: hover) {
-			&:nth-child(1):hover {
-				transform: translateX(-66%) rotate(-11deg) scale(0.9);
-			}
-
-			&:nth-child(2):hover {
-				transform: translateX(66%) rotate(11deg) scale(0.9);
-			}
-
-			&--center:hover {
-				transform: translateY(-8%);
-			}
-		}
-	}
-
-	// Sample name on each screen. Every demo sets its own placement, scale, label and colour, always in
-	// the open part of its photo (sky, garden, wall) so the text never covers a face or a body.
-	&__phone-title {
-		position: absolute;
-		inset: calc(var(--hero-phone-width) * 0.04) calc(var(--hero-phone-width) * 0.04) auto;
-		display: flex;
-		flex-direction: column;
-		border-radius: var(--hero-screen-radius) var(--hero-screen-radius) 0 0;
-		overflow: clip;
-		pointer-events: none;
-	}
-
-	&__phone-kicker {
-		font-size: var(--hero-fs-phone-label);
-		line-height: 1.2;
-		white-space: nowrap;
-	}
-
-	&__phone-name {
-		line-height: 1;
-		white-space: nowrap;
-	}
-
-	&__phone-line {
-		display: block;
-	}
-
-	// XV in a garden: a large romantic italic hung at the top left like a botanical label, with a
-	// vine drawn under it; the label is a soft italic line, not capitals.
-	[data-hero-style='demo-xv-serenata'] {
-		.hero-prime__phone-title {
-			align-items: flex-start;
-			gap: 1.5cqi;
-			padding: 10cqi 8cqi 16cqi;
-			text-align: left;
-			background: radial-gradient(
-				120% 100% at 0% 0%,
-				rgb(248 246 238 / 62%) 30%,
-				rgb(248 246 238 / 0%) 75%
-			);
-		}
-
-		.hero-prime__phone-kicker {
-			font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
-			font-size: var(--hero-fs-phone-label-script);
-			font-style: italic;
-			font-weight: 600;
-			letter-spacing: 0.04em;
-			color: hsl(36deg 36% 36%);
-		}
-
-		.hero-prime__phone-name {
-			font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', serif;
-			font-size: var(--hero-fs-phone-name-garden);
-			font-style: italic;
-			font-weight: 600;
-			letter-spacing: -0.01em;
-			color: hsl(150deg 22% 26%);
-
-			&::after {
-				content: '';
-				display: block;
-				width: 2.6em;
-				height: 0.32em;
-				margin-top: 0.06em;
-				background: hsl(140deg 18% 42% / 75%);
-				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cpath d='M2 14 C30 4 58 20 118 6' fill='none' stroke='black' stroke-width='2'/%3E%3Cellipse cx='34' cy='7' rx='6' ry='2.6' transform='rotate(-28 34 7)'/%3E%3Cellipse cx='62' cy='16' rx='6' ry='2.6' transform='rotate(24 62 16)'/%3E%3Cellipse cx='90' cy='6' rx='6' ry='2.6' transform='rotate(-22 90 6)'/%3E%3C/svg%3E")
-					left center / contain no-repeat;
-			}
-		}
-	}
-
-	// XV in navy and gold: a small engraved crest. Gold capitals centred above the tiara, the label
-	// set beneath them between two gold rules, as on an embossed card.
-	[data-hero-style='demo-xv-celestial-blue'] {
-		.hero-prime__phone-title {
-			align-items: center;
-			gap: 2cqi;
-			padding: 7cqi 6cqi 12cqi;
-			text-align: center;
-			background: linear-gradient(to bottom, rgb(10 12 24 / 52%), rgb(10 12 24 / 0%));
-		}
-
-		.hero-prime__phone-name {
-			order: -1;
-			font-family: 'Cinzel Variable', Cinzel, serif;
-			font-size: var(--hero-fs-phone-name-crest);
-			font-weight: 600;
-			letter-spacing: 0.16em;
-			color: hsl(40deg 46% 70%);
-			text-shadow: 0 1px 6px rgb(10 12 24 / 70%);
-		}
-
-		.hero-prime__phone-kicker {
-			display: flex;
-			align-items: center;
-			gap: 0.6em;
-			font-family: 'Cinzel Variable', Cinzel, serif;
-			font-weight: 500;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			color: hsl(40deg 36% 70% / 85%);
-
-			&::before,
-			&::after {
-				content: '';
-				width: 1.4em;
-				height: 1px;
-				background: currentcolor;
-			}
-		}
-	}
-
-	// Beach wedding: an editorial pair set flush right over the sky, the second name stepped in
-	// after a sunset ampersand, and the label last with a short rule, like a magazine caption.
-	[data-hero-style='demo-brisa'] {
-		.hero-prime__phone-title {
-			align-items: flex-end;
-			gap: 2.5cqi;
-			padding: 9cqi 8cqi 12cqi;
-			text-align: right;
-			background: radial-gradient(
-				120% 100% at 100% 0%,
-				rgb(242 245 248 / 52%) 28%,
-				rgb(242 245 248 / 0%) 72%
-			);
-		}
-
-		.hero-prime__phone-name {
-			font-family: 'Bodoni Moda Variable', 'Bodoni Moda', serif;
-			font-size: var(--hero-fs-phone-name-coast);
-			font-style: italic;
-			font-weight: 500;
-			color: hsl(212deg 30% 26%);
-		}
-
-		.hero-prime__phone-line + .hero-prime__phone-line {
-			margin-top: 0.08em;
-		}
-
-		.hero-prime__phone-amp {
-			font-size: 1.3em;
-			font-weight: 400;
-			color: hsl(14deg 48% 52%);
-		}
-
-		.hero-prime__phone-kicker {
-			order: 1;
-			display: flex;
-			align-items: center;
-			gap: 0.5em;
-			font-family: var(--font-ui);
-			font-weight: 600;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-			color: hsl(24deg 30% 38%);
-
-			&::before {
-				content: '';
-				width: 1.4em;
-				height: 1px;
-				background: currentcolor;
-			}
-		}
-	}
-
-	&__fan-label {
-		position: absolute;
-		left: 50%;
-		bottom: 0;
-		translate: -50% 130%;
-		font-size: var(--hero-fs-tiny);
-		color: rgb(var(--color-text-dark-rgb) / 70%);
-		white-space: nowrap;
-	}
-
-	@include a11y.reduced-motion {
-		&__phone {
+		@include a11y.reduced-motion {
 			transition: none;
 		}
+	}
+
+	&__seal {
+		position: absolute;
+		bottom: 13.2%;
+		left: 50%;
+		z-index: 3;
+		width: 19%;
+		translate: -50% 0;
+		pointer-events: none;
 	}
 }

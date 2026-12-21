@@ -1,0 +1,46 @@
+---
+/**
+ * First screen of a demo as the landing shows it: a capture of the demo itself. This is the only
+ * place that decides what a demo cover looks like: the hero phones and the demo cards all render it.
+ * To replace a cover, replace its file in `src/assets/images/demo-covers/`, named after the demo.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { VitrinaDemo } from '@/data/landing-vitrina.data';
+import { getEventAsset } from '@/lib/assets/asset-registry';
+import '@/styles/home/_demo-cover.scss';
+
+interface Props {
+	demo: VitrinaDemo;
+	/** `phone`: the whole screen; `card`: the screen without the demo's header; `thumb`: photo only. */
+	view: 'phone' | 'card' | 'thumb';
+	sizes: string;
+	widths: number[];
+	/** First-screen covers load at once: a tilted side phone can be the LCP element on mobile. */
+	eager?: boolean;
+}
+
+const captures = import.meta.glob<ImageMetadata>('../../assets/images/demo-covers/*/*.webp', {
+	eager: true,
+	import: 'default',
+});
+
+const { demo, view, sizes, widths, eager = false } = Astro.props;
+const image =
+	view === 'thumb'
+		? getEventAsset(demo.slug, demo.cover)
+		: captures[`../../assets/images/demo-covers/${view}/${demo.slug}.webp`];
+if (!image) throw new Error(`Demo ${demo.slug} has no ${view} cover.`);
+---
+
+<span class="demo-cover" data-cover-view={view}>
+	<Image
+		src={image}
+		alt=""
+		widths={widths}
+		sizes={sizes}
+		loading={eager ? 'eager' : 'lazy'}
+		fetchpriority={eager ? 'high' : undefined}
+		data-demo-style={view === 'thumb' ? demo.slug : undefined}
+	/>
+</span>

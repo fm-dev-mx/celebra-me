@@ -15,7 +15,6 @@ import {
 	getStartingPrice,
 	getStartingRegularPrice,
 	getValidityNote,
-	PACKAGE_CATALOG,
 	PROMO_SCHEDULE,
 	type PromoCampaign,
 } from '../../src/data/promo-campaign.data';
@@ -44,8 +43,8 @@ const decodeWhatsAppText = (href: string | null) =>
 	new URL(href ?? '/api/whatsapp', 'https://www.celebra-me.com').searchParams.get('text') ?? '';
 
 test.describe('Landing page regressions', () => {
-	const expectedNavLabels = ['Demos', 'Planes', 'Nosotros'];
-	const expectedMobileNavLabels = ['DEMOS', 'PLANES', 'NOSOTROS'];
+	const expectedNavLabels = ['Demos', 'Cómo funciona', 'Precio', 'Preguntas'];
+	const expectedNavHrefs = ['/#tipo-evento', '/#como-funciona', '/#pricing', '/#faq-section'];
 	const loginHref = '/login?next=%2Fdashboard%2Finvitados';
 	const loginLabel = 'Iniciar sesión';
 	const sectionHeaderIsBelowStickyHeader = async (page: Page, headingSelector: string) => {
@@ -90,7 +89,9 @@ test.describe('Landing page regressions', () => {
 		});
 	});
 
-	test('keeps the correct navigation at mobile and tablet breakpoints', async ({ page }) => {
+	test('shows only the logo and WhatsApp in the header on phones and tablets', async ({
+		page,
+	}) => {
 		for (const viewport of [
 			{ width: 390, height: 844 },
 			{ width: 768, height: 1024 },
@@ -98,195 +99,110 @@ test.describe('Landing page regressions', () => {
 			await page.setViewportSize(viewport);
 			await page.goto('/', { waitUntil: 'load' });
 
-			await expect(page.locator('[data-nav-mobile-toggle]')).toBeVisible();
 			await expect(page.locator('.header-base__desktop-nav')).toBeHidden();
-			await expect(
-				page.locator('#prueba-producto .proof-rail-flow__item').first(),
-			).toBeVisible();
-
-			await page.locator('[data-nav-mobile-toggle]').click();
-			await expect(page.locator('[data-nav-mobile-menu]')).toBeVisible();
-			await expect(page.locator('.mobile-nav-links__link')).toHaveText(
-				expectedMobileNavLabels,
-				{
-					useInnerText: true,
-				},
-			);
-			await expect(page.locator('.mobile-nav-actions__login')).toHaveText(loginLabel);
-			await expect(page.locator('.mobile-nav-actions__login')).toHaveAttribute(
-				'href',
-				loginHref,
-			);
-			const menuCta = page.locator('.mobile-nav-actions__cta');
-			await expect(menuCta).toHaveText('Quiero mi invitación');
-			await expect(menuCta).toHaveAttribute(
-				'aria-label',
-				'Quiero mi invitación por WhatsApp',
-			);
-			await expect(menuCta).toHaveAttribute('href', WHATSAPP_HREF);
-			await expect(menuCta).toHaveAttribute(
+			await expect(page.locator('[data-nav-mobile-toggle]')).toHaveCount(0);
+			const headerCta = page.locator('#home-header [data-track-cta="whatsapp-header"]');
+			await expect(headerCta).toBeVisible();
+			await expect(headerCta).toHaveAttribute('aria-label', 'Escríbenos por WhatsApp');
+			await expect(headerCta).toHaveAttribute('href', WHATSAPP_HREF);
+			await expect(headerCta).toHaveAttribute(
 				'data-campaign-code',
 				buildCampaignCode('HEADER', GENERAL_CODE),
 			);
-			await expect(page.locator('#home-header')).toHaveClass(/header-base--menu-open/);
+			const box = await headerCta.boundingBox();
+			expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 		}
 	});
 
 	test('keeps the desktop navigation visible and readable on desktop', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await page.goto('/', { waitUntil: 'load' });
-		await page
-			.locator('[data-nav-mobile-toggle]')
-			.waitFor({ state: 'attached', timeout: 5000 });
 		await scrollLandingHeader(page);
 
+		const links = page.locator('.home-header__nav a');
 		await expect(page.locator('.header-base__desktop-nav')).toBeVisible();
-		// Mobile toggle is always shown on the home page (design: animated
-		// hamburger for all viewports). Assert it exists and is visible.
-		await expect(page.locator('[data-nav-mobile-toggle]')).toBeVisible();
-		await expect(page.locator('.home-nav__link')).toHaveText(expectedNavLabels);
-		await expect(page.locator('.home-nav-actions__login')).toHaveText(loginLabel);
-		await expect(page.locator('.home-nav-actions__login')).toHaveAttribute('href', loginHref);
-		const headerCta = page.locator('.home-nav-actions__cta');
-		await expect(headerCta).toHaveText('Quiero mi invitación');
-		await expect(headerCta).toHaveAttribute('aria-label', 'Quiero mi invitación por WhatsApp');
-		await expect(headerCta).toHaveAttribute('href', WHATSAPP_HREF);
-		await expect(headerCta).toHaveAttribute('data-track-cta', 'whatsapp-header');
-		await expect(headerCta).toHaveAttribute(
-			'data-campaign-code',
-			buildCampaignCode('HEADER', GENERAL_CODE),
-		);
-		await expect(page.locator('.home-nav__link', { hasText: 'Nosotros' })).toHaveAttribute(
-			'href',
-			'/#nosotros',
-		);
+		await expect(links).toHaveText(expectedNavLabels);
+		expect(
+			await links.evaluateAll((items) => items.map((a) => a.getAttribute('href'))),
+		).toEqual(expectedNavHrefs);
+		const headerCta = page.locator('#home-header [data-track-cta="whatsapp-header"]');
+		await expect(headerCta).toBeVisible();
+		await expect(headerCta).toHaveAttribute('data-track-event', 'whatsapp_contact_clicked');
 
-		const navLinkStyles = await page
-			.locator('.home-nav__link')
-			.first()
-			.evaluate((element) => {
-				const styles = window.getComputedStyle(element);
-				return {
-					color: styles.color,
-					opacity: styles.opacity,
-					borderBottomColor: styles.borderBottomColor,
-				};
-			});
-
-		const ctaStyles = await page.locator('.home-nav-actions__cta').evaluate((element) => {
+		const linkStyles = await links.first().evaluate((element) => {
 			const styles = window.getComputedStyle(element);
-			return {
-				color: styles.color,
-				backgroundColor: styles.backgroundColor,
-				opacity: styles.opacity,
-			};
+			return { color: styles.color, opacity: styles.opacity };
 		});
-
-		expect(navLinkStyles.opacity).toBe('1');
-		expect(navLinkStyles.color).not.toBe('rgba(0, 0, 0, 0)');
-		expect(navLinkStyles.borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
-		expect(ctaStyles.opacity).toBe('1');
-		expect(ctaStyles.color).not.toBe(ctaStyles.backgroundColor);
+		expect(linkStyles.opacity).toBe('1');
+		expect(linkStyles.color).not.toBe('rgba(0, 0, 0, 0)');
 	});
 
-	test('keeps the FAQ accordion stable while toggling', async ({ page }) => {
+	test('opens and closes the native FAQ answers', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/', { waitUntil: 'load' });
 
-		const faqItem = page.locator('.faq-item').first();
-		const faqButton = faqItem.locator('.faq-question-btn');
-		const faqAnswer = faqItem.locator('.faq-answer-wrapper');
+		const items = page.locator('#faq-section .landing-faq__item');
+		await expect(items).toHaveCount(landingData.faq.faqs.length);
+		const first = items.first();
+		const answer = first.locator('p');
+		await first.scrollIntoViewIfNeeded();
+		await expect(answer).toBeHidden();
 
-		await faqItem.scrollIntoViewIfNeeded();
-		await expect(faqAnswer).toHaveAttribute('hidden', '');
+		const closedBox = await first.boundingBox();
+		await first.locator('summary').click();
+		await expect(first).toHaveAttribute('open', '');
+		await expect(answer).toBeVisible();
+		const openBox = await first.boundingBox();
+		await first.locator('summary').click();
+		await expect(answer).toBeHidden();
+		const closedAgainBox = await first.boundingBox();
 
-		const closedBox = await faqItem.boundingBox();
-		await faqButton.click();
-		await expect(faqButton).toHaveAttribute('aria-expanded', 'true');
-		await expect(faqAnswer).toHaveAttribute('aria-hidden', 'false');
-		await expect(faqItem).toHaveClass(/is-open/);
-		await expect(faqAnswer).toBeVisible();
-
-		const openBox = await faqItem.boundingBox();
-		await faqButton.click();
-		await expect(faqButton).toHaveAttribute('aria-expanded', 'false');
-		await expect(faqAnswer).toHaveAttribute('aria-hidden', 'true');
-		await expect(faqItem).not.toHaveClass(/is-open/);
-		await expect(faqAnswer).toHaveAttribute('hidden', '');
-		await expect(faqAnswer).toBeHidden();
-
-		const closedAgainBox = await faqItem.boundingBox();
-
-		expect(closedBox).not.toBeNull();
-		expect(openBox).not.toBeNull();
-		expect(closedAgainBox).not.toBeNull();
-
-		if (closedBox && openBox && closedAgainBox) {
-			expect(openBox.height).toBeGreaterThan(closedBox.height);
-			expect(Math.abs(openBox.width - closedBox.width)).toBeLessThan(1);
-			expect(Math.abs(closedAgainBox.height - closedBox.height)).toBeLessThan(2);
-		}
+		expect(openBox!.height).toBeGreaterThan(closedBox!.height);
+		expect(Math.abs(openBox!.width - closedBox!.width)).toBeLessThan(1);
+		expect(Math.abs(closedAgainBox!.height - closedBox!.height)).toBeLessThan(2);
 	});
 
-	test('closes the mobile menu when resizing up to desktop', async ({ page }) => {
-		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/', { waitUntil: 'load' });
-
-		const toggle = page.locator('[data-nav-mobile-toggle]');
-		const menu = page.locator('[data-nav-mobile-menu]');
-		const overlay = page.locator('[data-nav-mobile-overlay]');
-
-		await toggle.click();
-		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-		await expect(menu).toBeVisible();
-		await expect(overlay).toBeVisible();
-
-		await page.setViewportSize({ width: 1280, height: 900 });
-
-		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-		await expect(menu).toBeHidden();
-		await expect(overlay).toBeHidden();
-		await expect(page.locator('.header-base__desktop-nav')).toBeVisible();
-	});
-
-	test('states the operational product promise above the fold', async ({ page }) => {
+	test('states the promise, the price and the way to the demos above the fold', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/', { waitUntil: 'load' });
 
 		await expect(page.locator('#hero-title')).toContainText('Diseñada para tu evento');
-		await expect(page.locator('.hero-prime__eyebrow')).toHaveText(landingData.hero.eyebrow!);
-		await expect(page.locator('.hero-prime__subtitle')).toContainText(
-			landingData.hero.mobileSubtitle!,
+		await expect(page.locator('.landing-hero__lead')).toHaveText(landingData.hero.subtitle);
+		await expect(page.locator('.landing-hero__price')).toContainText(
+			formatMxn(getStartingPrice(CAMPAIGN)),
 		);
-		await expect(page.locator('.hero-prime__price-line')).toContainText(
-			`Desde ${formatMxn(getStartingPrice(CAMPAIGN))} MXN, pago único.`,
-			{ useInnerText: true },
-		);
-		await expect(page.locator('.hero-prime__payment-note')).toHaveText(
+		await expect(page.locator('.landing-hero__payment')).toHaveText(
 			'Sin anticipo: pagas al verla terminada.',
 		);
-		const heroCta = page.locator('[data-track-cta="whatsapp-hero"]');
-		await expect(heroCta).toBeVisible();
-		// The phone fan opens the showroom below; the showroom tabs are the only event selector.
-		await expect(page.locator('.hero-prime__chip')).toHaveCount(0);
-		await expect(page.locator('.hero-prime__phone')).toHaveCount(3);
-		await expect(page.locator('#tipo-evento .vitrina__events')).toBeVisible();
-		await expect(
-			page.locator('#tipo-evento .vitrina__poster[data-vitrina-for]:not([hidden])'),
-		).toHaveCount(1);
+		const demosCta = page.locator('.landing-hero__actions a.landing-button');
+		await expect(demosCta).toHaveText('Ver demos');
+		await expect(demosCta).toHaveAttribute('href', '#tipo-evento');
+		await expect(demosCta).toBeInViewport();
+		await expect(page.locator('[data-track-cta="whatsapp-hero"]')).toBeVisible();
+		await expect(page.locator('.landing-envelope__phone')).toHaveCount(3);
+		// One demo per tab of the demos section, each phone opening its own demo.
+		expect(
+			await page
+				.locator('.landing-envelope__phone')
+				.evaluateAll((phones) => phones.map((phone) => phone.getAttribute('aria-label'))),
+		).toEqual(['Ver demo Angelical', 'Ver demo Brisa', 'Ver demo Celestial']);
 	});
 
-	test('keeps the hero CTA in reach on narrow mobile', async ({ page }) => {
+	test('keeps the hero buttons in reach on narrow mobile', async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 740 });
 		await page.goto('/', { waitUntil: 'load' });
 
-		const heroCta = page.locator('[data-track-cta="whatsapp-hero"]');
-		await expect(heroCta).toBeVisible();
-		const ctaBox = await heroCta.boundingBox();
-
-		expect(ctaBox).not.toBeNull();
-		expect(ctaBox!.y).toBeLessThanOrEqual(740);
-		expect(ctaBox!.y + ctaBox!.height).toBeLessThanOrEqual(780);
+		for (const selector of [
+			'.landing-hero__actions a.landing-button',
+			'[data-track-cta="whatsapp-hero"]',
+		]) {
+			const box = await page.locator(selector).boundingBox();
+			expect(box).not.toBeNull();
+			expect(box!.y + box!.height).toBeLessThanOrEqual(780);
+			expect(box!.height).toBeGreaterThanOrEqual(44);
+		}
 	});
 
 	test('uses the promo reference and structured tracking on WhatsApp CTAs', async ({ page }) => {
@@ -295,6 +211,7 @@ test.describe('Landing page regressions', () => {
 
 		const heroCta = page.locator('[data-track-cta="whatsapp-hero"]');
 		await expect(heroCta).toHaveAttribute('data-track-event', 'whatsapp_contact_clicked');
+		await expect(heroCta).toHaveAttribute('data-track-section', 'hero');
 		await expect(heroCta).toHaveAttribute('data-promo-code', GENERAL_CODE);
 		await expect(heroCta).toHaveAttribute(
 			'data-campaign-code',
@@ -320,35 +237,22 @@ test.describe('Landing page regressions', () => {
 		expect(clickedHref).toBe(heroHref);
 	});
 
-	test('opens the showroom on the chosen event and quotes the style with its reference', async ({
+	test('opens the demos on the event of the link and quotes the style with its reference', async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/', { waitUntil: 'load' });
+		await page.goto('/#boda', { waitUntil: 'load' });
 
-		await page.locator('.hero-prime__phone[href="#boda"]').click();
-		await expect(page).toHaveURL(/#boda$/);
-		await expect(page.locator('.vitrina__event[href="#boda"]')).toHaveAttribute(
-			'aria-current',
-			'true',
-		);
-		await expect(
-			page.locator('.vitrina__poster[data-vitrina-for="demo-brisa"]'),
-		).not.toHaveAttribute('hidden');
-
-		await expect(page.locator('.vitrina__open:visible')).toHaveAttribute(
+		const demo = page.locator('#tipo-evento .landing-demo:visible');
+		await expect(demo).toHaveCount(1);
+		await expect(demo.locator('.landing-demo__name')).toHaveText('Brisa');
+		await expect(demo.locator('.landing-demo__cta')).toHaveAttribute(
 			'data-track-cta',
 			'demo_open_demo-brisa',
 		);
-		const quote = page.locator('#tipo-evento [data-track-cta="event_showroom_whatsapp"]');
-		await expect(quote).toHaveCount(1);
+		const quote = demo.locator('[data-track-cta="whatsapp-vitrina"]');
+		await expect(quote).toHaveText('Quiero una así');
 		await expect(quote).toHaveAttribute('data-event-type', 'boda');
-		// The sticky bar starts on another event and must follow the chosen one.
-		const sticky = page.locator('[data-sticky-cta] [data-track-cta="whatsapp-sticky"]');
-		await expect(sticky).toHaveAttribute('data-event-type', 'boda');
-		expect(decodeWhatsAppText(await sticky.getAttribute('href'))).toMatch(
-			/Ref\. BODA-[A-Z]+-BARRA$/,
-		);
 		await expect(quote).toHaveAttribute(
 			'data-campaign-code',
 			buildCampaignCode('DEMO', GENERAL_CODE),
@@ -357,159 +261,110 @@ test.describe('Landing page regressions', () => {
 			'Ref. BODA-BRISA-VITRINA',
 		);
 
-		// Once the visitor picks an event, the header quote names that style.
-		const headerCta = page.locator('#home-header a.whatsapp-button').first();
-		expect(decodeWhatsAppText(await headerCta.getAttribute('href'))).toContain(
-			'Ref. BODA-BRISA-HEADER',
-		);
+		// The next style of the same event is one tap away.
+		await page.locator('label[for="ver-demo-boda-anil"]').click();
+		await expect(demo.locator('.landing-demo__name')).toHaveText('Añil');
 	});
 
-	test('shows the real demo inside the device frame', async ({ page }) => {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/#boda', { waitUntil: 'load' });
-		await page.locator('.vitrina__device').scrollIntoViewIfNeeded();
+	test('switches demos without JavaScript', async ({ browser }) => {
+		const context = await browser.newContext({
+			javaScriptEnabled: false,
+			viewport: { width: 390, height: 844 },
+		});
+		const page = await context.newPage();
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-		const live = page.locator('[data-vitrina-live]');
-		await expect(live).toHaveAttribute('src', '/brisa');
-		await expect(page.locator('.vitrina__screen')).toHaveAttribute('data-live', 'ready');
-		await expect(live).toHaveAttribute('title', 'Invitación demo Brisa en vivo');
-
-		const frame = live.contentFrame();
-		await expect(frame.locator('body')).toContainText('Ximena');
-		// The landing asks for cookies once; the framed demo stays clean.
-		await expect(frame.locator('#consent-banner-bar')).toBeHidden();
-	});
-
-	test('answers old showroom links with the landing anchor', async ({ page }) => {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/#cumpleanos', { waitUntil: 'load' });
-
-		await expect(page.locator('.vitrina__event[href="#cumpleanos"]')).toHaveAttribute(
-			'aria-current',
-			'true',
-		);
-		await page.locator('[data-vitrina-device="pc"]').click();
-		await expect(page.locator('[data-vitrina]')).toHaveAttribute('data-device', 'pc');
-	});
-
-	test('shows event categories before product proof', async ({ page }) => {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/', { waitUntil: 'load' });
-
-		// Single evaluate reads both positions atomically so a layout shift
-		// between the two lookups can't make the comparison racy.
-		const { proofTop, eventSelectorTop } = await page.evaluate(() => ({
-			proofTop:
-				document.getElementById('prueba-producto')!.getBoundingClientRect().top +
-				window.scrollY,
-			eventSelectorTop:
-				document.getElementById('tipo-evento')!.getBoundingClientRect().top +
-				window.scrollY,
-		}));
-
-		expect(eventSelectorTop).toBeLessThan(proofTop);
-		await expect(page.locator('#product-proof-title')).toContainText(
-			'La invitación también organiza tu evento',
-		);
-		await expect(page.locator('.proof-rail-flow__item')).toHaveCount(4);
-		await expect(page.locator('.proof-rail-flow__item').first()).toContainText(
-			'Lista desde Excel',
-		);
-		await expect(page.locator('#prueba-producto')).toContainText('Quién ya vio tu invitación');
-		await expect(page.locator('#prueba-producto')).toHaveAttribute(
-			'data-track-section',
-			'product-proof',
-		);
-		await expect(page.locator('#tipo-evento')).toHaveAttribute(
-			'data-track-section',
-			'event-types',
-		);
-		// The sticky bar is the quote button over the middle of the page.
+		const visibleName = page.locator('#tipo-evento .landing-demo:visible .landing-demo__name');
+		await expect(visibleName).toHaveCount(1);
+		await page.locator('.landing-demos__tabs label', { hasText: 'Boda' }).click();
+		await expect(visibleName).toHaveText('Brisa');
 		await expect(
-			page.locator('#prueba-producto [data-track-event="whatsapp_contact_clicked"]'),
-		).toHaveCount(0);
+			page.locator('#tipo-evento .landing-demo:visible .landing-demo__cta'),
+		).toHaveAttribute('href', /brisa/);
+
+		await context.close();
 	});
 
-	test('orders sections from product proof to the decision', async ({ page }) => {
+	test('answers the old event anchors inside the demos section', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		for (const anchor of [
+			'xv',
+			'boda',
+			'bautizo',
+			'primera-comunion',
+			'cumpleanos',
+			'graduacion',
+		]) {
+			await page.goto(`/#${anchor}`, { waitUntil: 'load' });
+			await expect(page.locator(`#tipo-evento #${anchor}`)).toHaveCount(1);
+		}
+	});
+
+	test('orders the eight sections from the cover to the closing', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/', { waitUntil: 'load' });
 
-		const order = await page.evaluate(() =>
-			[
-				'inicio',
-				'tipo-evento',
-				'envelope-title',
-				'chat-scene-title',
-				'prueba-producto',
-				'testimonios',
-				'pricing',
-				'como-funciona',
-				'faq-section',
-				'contacto',
-			].map(
-				(id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY,
-			),
+		const ids = [
+			'inicio',
+			'tipo-evento',
+			'como-funciona',
+			'dia-de-la-fiesta',
+			'testimonios',
+			'pricing',
+			'faq-section',
+			'contacto',
+		];
+		const order = await page.evaluate(
+			(sectionIds) =>
+				sectionIds.map(
+					(id) =>
+						document.getElementById(id)!.getBoundingClientRect().top + window.scrollY,
+				),
+			ids,
 		);
 		expect(order).toEqual([...order].sort((a, b) => a - b));
-		await expect(page.locator('#servicios, .photo-interlude')).toHaveCount(0);
-		await expect(page.locator('#experiencia-invitados')).toHaveCount(0);
-		// Middle sections leave the quote to the sticky bar; the contact section keeps its own.
-		for (const [id, count] of [
-			['prueba-producto', 0],
-			['como-funciona', 0],
-			['contacto', 1],
-		] as const) {
-			await expect(
-				page.locator(`#${id} [data-track-event="whatsapp_contact_clicked"]`),
-			).toHaveCount(count);
-		}
-		// The envelope scene points at what sets the invitation apart, one note per stage.
-		await expect(page.locator('.envelope-notes__item')).toHaveCount(4);
+		await expect(page.locator('#prueba-producto, .promo-band, .contact-form')).toHaveCount(0);
+		// The party day links to its two pages; no section opens a form.
+		await expect(page.locator('#dia-de-la-fiesta a[href="/album-qr"]')).toHaveCount(1);
+		await expect(page.locator('#dia-de-la-fiesta a[href="/pase-qr"]')).toHaveCount(1);
+		await expect(page.locator('main form')).toHaveCount(0);
 	});
 
-	test('sends pricing CTAs directly to WhatsApp with package context', async ({ page }) => {
+	test('sends the price button directly to WhatsApp with package context', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await page.goto('/', { waitUntil: 'load' });
 		await page.locator('#pricing').scrollIntoViewIfNeeded();
 
-		await expect(page.locator('.pricing-note')).toContainText(getValidityNote(CAMPAIGN));
+		const pkg = getCatalogPackage('completa');
+		const card = page.locator('.landing-price__card');
+		const cta = card.locator('[data-track-cta="pricing_completa"]');
+		const code = getPromoCode(pkg.id, CAMPAIGN) ?? '';
 
-		for (const [index, pkg] of PACKAGE_CATALOG.entries()) {
-			const card = page.locator('.pricing-card').nth(index);
-			const cta = card.locator('[data-track-cta^="pricing_"]');
-			const code = getPromoCode(pkg.id, CAMPAIGN) ?? '';
-
-			await expect(card.locator('.tier-name')).toHaveText(pkg.name);
-			await expect(card.locator('.tier-price[data-promo-only] .amount')).toHaveText(
-				formatMxnAmount(getPackagePrice(pkg.id, CAMPAIGN)),
-			);
-			await expect(card.locator('.regular-price s')).toContainText(
-				formatMxnAmount(pkg.regularPrice),
-			);
-			await expect(cta).toHaveAttribute('data-track-event', 'whatsapp_contact_clicked');
-			await expect(cta).toHaveAttribute('href', WHATSAPP_HREF);
-			await expect(cta).toHaveAttribute(
-				'data-campaign-code',
-				buildCampaignCode('PRICING', code),
-			);
-			await expect(cta).toHaveAttribute('data-promo-code', code);
-			await expect(cta).toHaveAttribute('data-package-name', pkg.name);
-			await expect(cta).toHaveAttribute(
-				'data-track-value',
-				String(getPackagePrice(pkg.id, CAMPAIGN)),
-			);
-			expect(decodeWhatsAppText(await cta.getAttribute('href'))).toBe(
-				buildPackageMessage(pkg.id, CAMPAIGN),
-			);
-		}
-
-		await expect(page.locator('.pricing-card')).toHaveCount(1);
-		await expect(page.locator('.pricing-card.is-primary .tier-name')).toHaveText(
-			getCatalogPackage('completa').name,
+		await expect(card).toHaveCount(1);
+		await expect(card.locator('.landing-price__name')).toHaveText(pkg.name);
+		await expect(card.locator('.landing-price__promo')).toContainText(
+			getValidityNote(CAMPAIGN),
 		);
-		await expect(page.locator('.pricing-extras')).toContainText(
-			'A tu nombre, sin firma de Celebra-me',
+		await expect(card.locator('[data-promo-amount="completa"]')).toHaveText(
+			formatMxnAmount(getPackagePrice(pkg.id, CAMPAIGN)),
 		);
+		await expect(card.locator('.landing-price__regular s')).toContainText(
+			formatMxnAmount(pkg.regularPrice),
+		);
+		await expect(cta).toHaveText('Quiero mi invitación');
+		await expect(cta).toHaveAttribute('href', WHATSAPP_HREF);
+		await expect(cta).toHaveAttribute('data-campaign-code', buildCampaignCode('PRICING', code));
+		await expect(cta).toHaveAttribute('data-promo-code', code);
+		await expect(cta).toHaveAttribute('data-package-name', pkg.name);
+		await expect(cta).toHaveAttribute(
+			'data-track-value',
+			String(getPackagePrice(pkg.id, CAMPAIGN)),
+		);
+		expect(decodeWhatsAppText(await cta.getAttribute('href'))).toBe(
+			buildPackageMessage(pkg.id, CAMPAIGN),
+		);
+		await expect(card).toContainText('Entrega en 2 a 3 días hábiles');
+		await expect(page.locator('.landing-price__extras')).toContainText('Extras opcionales');
 		await expect(page.locator('#pricing')).not.toContainText(/con marca|con publicidad/i);
 	});
 
@@ -519,7 +374,7 @@ test.describe('Landing page regressions', () => {
 
 		const { daysLeft, showCountdown } = getPromoStatus(COUNTDOWN_DAY);
 		expect(showCountdown).toBe(true);
-		await expect(page.locator('.pricing-note [data-promo-days-left]')).toHaveText(
+		await expect(page.locator('.landing-price__promo [data-promo-days-left]')).toHaveText(
 			formatDaysLeft(daysLeft),
 		);
 	});
@@ -533,15 +388,13 @@ test.describe('Landing page regressions', () => {
 		await page.clock.setFixedTime(new Date(Date.parse(steady.endsAt) - DAY_MS / 2));
 		await page.goto('/', { waitUntil: 'load' });
 
-		await expect(page.locator('.pricing-note')).toContainText(getValidityNote(steady));
-		await expect(page.locator('.pricing-note [data-promo-days-left]')).toHaveText('');
+		await expect(page.locator('.landing-price__promo')).toContainText(getValidityNote(steady));
+		await expect(page.locator('.landing-price__promo [data-promo-days-left]')).toHaveText('');
 	});
 
-	test('switches prices and WhatsApp quotes on each calendar date', async ({ page }) => {
+	test('switches prices, seal and WhatsApp quotes on each calendar date', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		const heroCta = page.locator(
-			'.hero-prime__actions [data-track-event="whatsapp_contact_clicked"]',
-		);
+		const heroCta = page.locator('[data-track-cta="whatsapp-hero"]');
 		const packageCta = page.locator('[data-track-cta="pricing_completa"]');
 
 		for (const campaign of PROMO_SCHEDULE) {
@@ -549,15 +402,17 @@ test.describe('Landing page regressions', () => {
 			await page.goto('/', { waitUntil: 'load' });
 
 			await expect(page.locator('html')).toHaveAttribute('data-promo-state', 'active');
-			await expect(
-				page.locator('.pricing-card').first().locator('.tier-promo-label'),
-			).toHaveText(campaign.label);
-			await expect(
-				page
-					.locator('.pricing-card')
-					.first()
-					.locator('.tier-price[data-promo-only] .amount'),
-			).toHaveText(formatMxnAmount(getPackagePrice('completa', campaign)));
+			if (campaign.theme) {
+				await expect(page.locator('html')).toHaveAttribute(
+					'data-promo-theme',
+					campaign.theme,
+				);
+			} else {
+				await expect(page.locator('html')).not.toHaveAttribute('data-promo-theme');
+			}
+			await expect(page.locator('[data-promo-amount="completa"]')).toHaveText(
+				formatMxnAmount(getPackagePrice('completa', campaign)),
+			);
 			expect(decodeWhatsAppText(await heroCta.getAttribute('href'))).toBe(
 				buildGeneralMessage(campaign),
 			);
@@ -575,72 +430,22 @@ test.describe('Landing page regressions', () => {
 		}
 	});
 
-	test('draws the row theme and quotes from the promo band on each calendar date', async ({
-		page,
-	}) => {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		const band = page.locator('.promo-band');
-		const bandCta = band.locator('[data-track-event="whatsapp_contact_clicked"]');
-		const ornaments = page.locator('.promo-ornament');
-
-		for (const campaign of PROMO_SCHEDULE) {
-			await page.clock.setFixedTime(new Date(Date.parse(campaign.startsAt) + DAY_MS / 2));
-			await page.goto('/', { waitUntil: 'load' });
-
-			if (!campaign.theme) {
-				await expect(page.locator('html')).not.toHaveAttribute('data-promo-theme');
-				await expect(band).toBeHidden();
-				await expect(ornaments.first()).toBeHidden();
-				continue;
-			}
-			await expect(page.locator('html')).toHaveAttribute('data-promo-theme', campaign.theme);
-			await expect(band).toBeVisible();
-			await expect(ornaments).toHaveCount(2);
-			await expect(ornaments.first()).toBeVisible();
-			await expect(band.locator('.promo-band__title')).toHaveText(campaign.label);
-			await expect(band.locator('.promo-band__tagline')).toHaveText(campaign.tagline);
-			await expect(band.locator('.promo-band__validity')).toContainText(
-				getValidityNote(campaign),
-			);
-			await expect(bandCta).toHaveAttribute('data-track-section', 'promo-band');
-			await expect(bandCta).toHaveAttribute(
-				'data-campaign-code',
-				buildCampaignCode('PROMO', getGeneralPromoCode(campaign)),
-			);
-			await expect(bandCta).toHaveAttribute(
-				'data-promo-code',
-				getGeneralPromoCode(campaign) ?? '',
-			);
-			await expect(bandCta).toHaveAttribute(
-				'data-track-value',
-				String(getStartingPrice(campaign)),
-			);
-			expect(decodeWhatsAppText(await bandCta.getAttribute('href'))).toBe(
-				buildGeneralMessage(campaign),
-			);
-			const ctaBox = await bandCta.boundingBox();
-			expect(ctaBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-		}
-	});
-
-	test('hides the promo and shows regular prices once the campaign ends', async ({ page }) => {
+	test('hides the promo and shows the regular price once the campaign ends', async ({ page }) => {
 		await page.clock.setFixedTime(AFTER_CAMPAIGN);
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await page.goto('/', { waitUntil: 'load' });
 		await page.locator('#pricing').scrollIntoViewIfNeeded();
 
 		await expect(page.locator('html')).toHaveAttribute('data-promo-state', 'none');
-		await expect(page.locator('.pricing-note')).toBeHidden();
 		await expect(page.locator('html')).not.toHaveAttribute('data-promo-theme');
-		await expect(page.locator('.promo-band')).toBeHidden();
-		await expect(page.locator('.promo-ornament').first()).toBeHidden();
-		await expect(page.locator('.hero-promo-pill')).toBeHidden();
-		const firstCard = page.locator('.pricing-card').first();
-		await expect(firstCard.locator('.tier-promo-label')).toBeHidden();
-		await expect(firstCard.locator('.regular-price')).toBeHidden();
-		await expect(firstCard.locator('.tier-price[data-promo-fallback] .amount')).toHaveText(
-			formatMxnAmount(getStartingRegularPrice()),
+		await expect(page.locator('.landing-price__promo')).toBeHidden();
+		await expect(page.locator('.landing-hero__pill')).toBeHidden();
+		const regular = formatMxnAmount(getStartingRegularPrice());
+		await expect(page.locator('.landing-price__amount[data-promo-fallback]')).toContainText(
+			regular,
 		);
+		await expect(page.locator('.landing-price__amount[data-promo-only]')).toBeHidden();
+		await expect(page.locator('.landing-hero__price')).toContainText(regular);
 
 		const packageCta = page.locator('[data-track-cta="pricing_completa"]');
 		expect(decodeWhatsAppText(await packageCta.getAttribute('href'))).toBe(
@@ -658,7 +463,9 @@ test.describe('Landing page regressions', () => {
 		);
 	});
 
-	test('keeps pricing visible without JavaScript', async ({ browser }) => {
+	test('keeps the price and its WhatsApp button working without JavaScript', async ({
+		browser,
+	}) => {
 		const context = await browser.newContext({
 			javaScriptEnabled: false,
 			viewport: { width: 390, height: 844 },
@@ -666,55 +473,34 @@ test.describe('Landing page regressions', () => {
 		const page = await context.newPage();
 
 		await page.goto('/', { waitUntil: 'domcontentloaded' });
-		await page.locator('#pricing').scrollIntoViewIfNeeded();
-		await expect(page.locator('.pricing-card').first()).toBeVisible({ timeout: 5000 });
-		await expect(page.locator('.pricing-card')).toHaveCount(1);
-		await expect(page.locator('.pricing-card').first()).toBeVisible();
-		for (const [index, pkg] of PACKAGE_CATALOG.entries()) {
-			await expect(page.locator('.pricing-card').nth(index)).toContainText(pkg.name);
-		}
-		await expect(page.locator('.pricing-note')).toBeVisible();
-		await expect
-			.poll(async () =>
-				page
-					.locator('.pricing-card')
-					.first()
-					.evaluate((element) => {
-						return window.getComputedStyle(element).opacity;
-					}),
-			)
-			.toBe('1');
+		const card = page.locator('.landing-price__card');
+		await card.scrollIntoViewIfNeeded();
+		await expect(card).toBeVisible();
+		await expect(card).toContainText(getCatalogPackage('completa').name);
+		await expect(card.locator('[data-track-cta="pricing_completa"]')).toHaveAttribute(
+			'href',
+			WHATSAPP_HREF,
+		);
+		await card.locator('summary').click();
+		await expect(card.locator('.landing-price__list')).toBeVisible();
+		expect(await card.evaluate((element) => window.getComputedStyle(element).opacity)).toBe(
+			'1',
+		);
 
 		await context.close();
 	});
 
-	test('keeps pricing visible with reduced motion', async ({ page }) => {
+	test('keeps the cover and the price visible with reduced motion', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/', { waitUntil: 'load' });
 
-		await page.locator('#pricing').scrollIntoViewIfNeeded();
-		await expect(page.locator('.pricing-card').first()).toBeVisible({ timeout: 5000 });
-		await expect(page.locator('.pricing-card')).toHaveCount(1);
-		await expect(page.locator('.pricing-card').first()).toBeVisible();
-		await expect
-			.poll(async () =>
-				page
-					.locator('.pricing-card')
-					.first()
-					.evaluate((element) => {
-						return window.getComputedStyle(element).opacity;
-					}),
-			)
-			.toBe('1');
-	});
-
-	test('keeps hero content visible with reduced motion', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/', { waitUntil: 'load' });
-
-		for (const selector of ['#hero-title', '.hero-prime__subtitle', '.hero-prime__actions']) {
+		for (const selector of [
+			'#hero-title',
+			'.landing-hero__lead',
+			'.landing-hero__actions',
+			'.landing-price__card',
+		]) {
 			await expect
 				.poll(async () =>
 					page
@@ -723,73 +509,48 @@ test.describe('Landing page regressions', () => {
 				)
 				.toBe('1');
 		}
-		await page.locator('#tipo-evento').scrollIntoViewIfNeeded();
-		await page.locator('.vitrina__event[href="#cumpleanos"]').click();
-		await expect(page.locator('.vitrina__event[href="#cumpleanos"]')).toHaveAttribute(
-			'aria-current',
-			'true',
-		);
 	});
 
 	test('does not create horizontal overflow on narrow mobile', async ({ page }) => {
-		await page.setViewportSize({ width: 360, height: 740 });
-		await page.goto('/', { waitUntil: 'load' });
+		for (const width of [320, 360, 375]) {
+			await page.setViewportSize({ width, height: 740 });
+			await page.goto('/', { waitUntil: 'load' });
 
-		const overflow = await page.evaluate(() => {
-			return document.documentElement.scrollWidth - window.innerWidth;
-		});
-
-		expect(overflow).toBeLessThanOrEqual(1);
+			const overflow = await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+			);
+			expect(overflow).toBeLessThanOrEqual(1);
+		}
 	});
 
-	test('fits a 375 px viewport with the hero CTA and pricing cards in bounds', async ({
-		page,
-	}) => {
+	test('keeps the price card centred on a 375 px phone', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 812 });
 		await page.goto('/', { waitUntil: 'load' });
-
-		const overflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-		);
-		expect(overflow).toBeLessThanOrEqual(1);
-
-		const heroCta = page.locator('[data-track-cta="whatsapp-hero"]');
-		const heroBox = await heroCta.boundingBox();
-		expect(heroBox).not.toBeNull();
-		expect(heroBox!.x).toBeGreaterThanOrEqual(0);
-		expect(heroBox!.x + heroBox!.width).toBeLessThanOrEqual(375);
-		const clippedText = await heroCta.evaluate((cta) => cta.scrollWidth - cta.clientWidth);
-		expect(clippedText).toBeLessThanOrEqual(1);
-
 		await page.locator('#pricing').scrollIntoViewIfNeeded();
+
 		// Measure against the root box so a classic desktop scrollbar does not skew the centering.
-		const offsets = await page.locator('.pricing-card').evaluateAll((cards) => {
+		const offset = await page.locator('.landing-price__card').evaluate((card) => {
 			const root = document.documentElement.getBoundingClientRect();
-			return cards.map((card) => {
-				const box = card.getBoundingClientRect();
-				return Math.abs(box.left - root.left - (root.right - box.right));
-			});
+			const box = card.getBoundingClientRect();
+			return Math.abs(box.left - root.left - (root.right - box.right));
 		});
-		expect(offsets).toHaveLength(PACKAGE_CATALOG.length);
-		for (const offset of offsets) expect(offset).toBeLessThanOrEqual(2);
+		expect(offset).toBeLessThanOrEqual(2);
+		const cta = page.locator('[data-track-cta="pricing_completa"]');
+		const clipped = await cta.evaluate((element) => element.scrollWidth - element.clientWidth);
+		expect(clipped).toBeLessThanOrEqual(1);
 	});
 
-	test('keeps the testimonials rotator height stable across quotes', async ({ page }) => {
-		await page.setViewportSize({ width: 375, height: 812 });
+	test('fits the page budget on a 390 px phone', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/', { waitUntil: 'load' });
-		await page.locator('#testimonios').scrollIntoViewIfNeeded();
 
-		const heights = await page.locator('.testimonials__rotator').evaluate((rotator) => {
-			const cards = [...rotator.querySelectorAll('.testimonials__card')];
-			return cards.map((card) => {
-				cards.forEach((other) =>
-					other.classList.toggle('testimonials__card--active', other === card),
-				);
-				return Math.round(rotator.getBoundingClientRect().height);
-			});
-		});
-		expect(heights.length).toBeGreaterThan(1);
-		expect(new Set(heights).size).toBe(1);
+		const { height, words } = await page.evaluate(() => ({
+			height: document.documentElement.scrollHeight,
+			words: (document.querySelector('main')?.innerText ?? '').split(/\s+/u).filter(Boolean)
+				.length,
+		}));
+		expect(height).toBeLessThanOrEqual(6500);
+		expect(words).toBeLessThanOrEqual(500);
 	});
 
 	test('loads the Playfair Display and Montserrat web fonts', async ({ page }) => {
@@ -827,122 +588,6 @@ test.describe('Landing page regressions', () => {
 		await expect(terms).toContainText('Invitado de prueba');
 		await expect(terms).toContainText('2 a 3 días hábiles');
 		await expect(terms).toContainText(formatMxn(getExpressDelivery().price));
-	});
-
-	test('shows real social links and a full-width copyright row without repeating contact', async ({
-		page,
-	}) => {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/', { waitUntil: 'load' });
-		const footer = page.locator('.footer-section');
-		await footer.scrollIntoViewIfNeeded();
-
-		const socialHrefs = await footer
-			.locator('.social-link')
-			.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-		expect(socialHrefs).toEqual(footerData.socialLinks?.links.map((link) => link.href));
-		// On the landing the contact section carries WhatsApp, email and city; the footer does not repeat them.
-		await expect(footer.locator('.footer-contact')).toHaveCount(0);
-		await expect(page.locator('#contacto')).toContainText(footerData.contact!.email);
-
-		const rowWidths = await footer.evaluate((element) => {
-			const containers = element.querySelectorAll('.container');
-			const bottom = element.querySelector('.footer-bottom');
-			return {
-				container: containers[0]?.getBoundingClientRect().width ?? 0,
-				bottom: bottom?.getBoundingClientRect().width ?? 0,
-			};
-		});
-		// The copyright row spans the same width as the link columns above it.
-		expect(rowWidths.bottom).toBeGreaterThan(rowWidths.container * 0.9);
-		await expect(footer.locator('.footer-link--cookie')).toHaveCSS('cursor', 'pointer');
-	});
-
-	test('labels every quote CTA by intent and tracks it', async ({ page }) => {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/', { waitUntil: 'load' });
-
-		const labels = await page
-			.locator(
-				'main [data-track-event="whatsapp_contact_clicked"]:not([data-track-cta="whatsapp-sticky"]):not([data-track-cta="footer_whatsapp"])',
-			)
-			.evaluateAll((links) => links.map((link) => link.getAttribute('data-track-label')));
-		expect(labels.length).toBeGreaterThanOrEqual(5);
-		expect(new Set(labels)).toEqual(
-			new Set([
-				'Quiero mi invitación',
-				'Quiero una así',
-				...PACKAGE_CATALOG.map((pkg) => `Quiero la ${pkg.name}`),
-			]),
-		);
-
-		const heroCta = page.locator('#inicio [data-track-event="whatsapp_contact_clicked"]');
-		await expect(heroCta).toHaveAttribute('data-track-cta', 'whatsapp-hero');
-		await expect(heroCta).toHaveAttribute('data-track-section', 'hero');
-		await expect(heroCta).toHaveAttribute(
-			'data-campaign-code',
-			buildCampaignCode('HERO', GENERAL_CODE),
-		);
-		await expect(heroCta).toHaveAttribute('data-promo-code', GENERAL_CODE);
-		await expect(heroCta).toContainText('Quiero mi invitación');
-	});
-
-	test('shows the sticky WhatsApp bar after the hero and hides it over the contact form', async ({
-		page,
-	}) => {
-		await page.addInitScript(() => {
-			window.localStorage.setItem(
-				'cm_consent',
-				JSON.stringify({
-					necessary: true,
-					analytics: false,
-					marketing: false,
-					updatedAt: new Date().toISOString(),
-				}),
-			);
-		});
-		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/', { waitUntil: 'load' });
-
-		const bar = page.locator('[data-sticky-cta]');
-		const cta = bar.locator('[data-track-cta="whatsapp-sticky"]');
-		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
-		await expect(cta).toHaveAttribute(
-			'data-campaign-code',
-			buildCampaignCode('STICKY', GENERAL_CODE),
-		);
-
-		await page.locator('#pricing').scrollIntoViewIfNeeded();
-		await expect(bar).toHaveClass(/sticky-cta--visible/);
-		await expect(cta).toContainText('Quiero una así');
-		expect(decodeWhatsAppText(await cta.getAttribute('href'))).toMatch(
-			/Ref\. XV-[A-Z]+-BARRA$/,
-		);
-
-		await page.locator('#contacto .contact-whatsapp-card').scrollIntoViewIfNeeded();
-		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
-	});
-
-	test('keeps the sticky bar clear of the cookie banner and off desktop', async ({ page }) => {
-		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/', { waitUntil: 'load' });
-		await expect(page.locator('#consent-banner-bar')).toBeVisible();
-
-		const bar = page.locator('[data-sticky-cta]');
-		await page.locator('#pricing').scrollIntoViewIfNeeded();
-		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
-
-		// The Astro dev toolbar can overlap the banner buttons on narrow viewports in dev mode.
-		await page
-			.locator('#consent-open-preferences')
-			.evaluate((button) => (button as HTMLElement).click());
-		await page.locator('#consent-reject').click();
-		await expect(page.locator('#consent-preferences-modal')).toBeHidden();
-		await expect(page.locator('#consent-banner-bar')).toBeHidden();
-		await expect(bar).toHaveClass(/sticky-cta--visible/);
-
-		await page.setViewportSize({ width: 1280, height: 900 });
-		await expect(bar).toBeHidden();
 	});
 
 	test('keeps the cookie banner compact on 375px phones with 44px touch targets', async ({
@@ -1061,20 +706,120 @@ test.describe('Landing page regressions', () => {
 		}
 	});
 
-	test('shows anonymous client testimonials with the privacy notice', async ({ page }) => {
+	test('shows real social links, the login link and the copyright without repeating contact', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto('/', { waitUntil: 'load' });
+		const footer = page.locator('.footer-section');
+		await footer.scrollIntoViewIfNeeded();
+
+		const socialHrefs = await footer
+			.locator('.social-link')
+			.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+		expect(socialHrefs).toEqual(footerData.socialLinks?.links.map((link) => link.href));
+		await expect(footer).toContainText('Síguenos');
+		await expect(footer.locator(`a[href="${loginHref}"]`)).toHaveText(loginLabel);
+		// The closing section carries WhatsApp and email; the footer does not repeat them.
+		await expect(footer.locator('.footer-contact')).toHaveCount(0);
+		await expect(page.locator('#contacto')).toContainText(footerData.contact!.email);
+		await expect(footer.locator('.footer-bottom')).toBeVisible();
+		await expect(footer.locator('.footer-link--cookie')).toHaveCSS('cursor', 'pointer');
+	});
+
+	test('labels every quote CTA by intent and tracks it', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto('/', { waitUntil: 'load' });
+
+		const ctas = page.locator('main [data-track-event="whatsapp_contact_clicked"]');
+		const labels = await ctas.evaluateAll((links) =>
+			links.map((link) => link.getAttribute('data-track-label')),
+		);
+		expect(labels.length).toBeGreaterThanOrEqual(5);
+		expect(new Set(labels)).toEqual(new Set(['Quiero mi invitación', 'Quiero una así']));
+		for (const section of ['hero', 'event-types', 'pricing', 'contact']) {
+			expect(
+				await page
+					.locator(
+						`main [data-track-event="whatsapp_contact_clicked"][data-track-section="${section}"]`,
+					)
+					.count(),
+			).toBeGreaterThan(0);
+		}
+	});
+
+	test('shows the sticky WhatsApp bar after the hero and hides it over the closing', async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			window.localStorage.setItem(
+				'cm_consent',
+				JSON.stringify({
+					necessary: true,
+					analytics: false,
+					marketing: false,
+					updatedAt: new Date().toISOString(),
+				}),
+			);
+		});
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/', { waitUntil: 'load' });
+
+		const bar = page.locator('[data-sticky-cta]');
+		const cta = bar.locator('[data-track-cta="whatsapp-sticky"]');
+		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
+		await expect(cta).toHaveAttribute(
+			'data-campaign-code',
+			buildCampaignCode('STICKY', GENERAL_CODE),
+		);
+
+		await page.locator('#pricing').scrollIntoViewIfNeeded();
+		await expect(bar).toHaveClass(/sticky-cta--visible/);
+		await expect(cta).toContainText('Quiero mi invitación');
+		const box = await cta.boundingBox();
+		expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+		await page.locator('#contacto').scrollIntoViewIfNeeded();
+		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
+	});
+
+	test('keeps the sticky bar clear of the cookie banner and off desktop', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/', { waitUntil: 'load' });
+		await expect(page.locator('#consent-banner-bar')).toBeVisible();
+
+		const bar = page.locator('[data-sticky-cta]');
+		await page.locator('#pricing').scrollIntoViewIfNeeded();
+		await expect(bar).not.toHaveClass(/sticky-cta--visible/);
+
+		// The Astro dev toolbar can overlap the banner buttons on narrow viewports in dev mode.
+		await page
+			.locator('#consent-open-preferences')
+			.evaluate((button) => (button as HTMLElement).click());
+		await page.locator('#consent-reject').click();
+		await expect(page.locator('#consent-preferences-modal')).toBeHidden();
+		await expect(page.locator('#consent-banner-bar')).toBeHidden();
+		await expect(bar).toHaveClass(/sticky-cta--visible/);
+
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await expect(bar).toBeHidden();
+	});
+
+	test('shows the three client testimonials unchanged with the privacy notice', async ({
+		page,
+	}) => {
 		await page.goto('/', { waitUntil: 'load' });
 		const section = page.locator('#testimonios');
+		const cards = section.locator('.landing-quotes__card');
+		const chosen = landingData.testimonials.testimonials;
 
-		await expect(section.locator('.testimonials__card')).toHaveCount(
-			CLIENT_TESTIMONIALS.length,
-		);
-		await expect(section.locator('.testimonials__card').first()).toContainText(
-			CLIENT_TESTIMONIALS[0].text,
-		);
-		await expect(section.locator('.testimonials__footer').first()).toContainText(
-			CLIENT_TESTIMONIALS[0].role,
-		);
-		await expect(section.locator('.testimonials__notice')).toHaveText(
+		await expect(cards).toHaveCount(3);
+		for (const [index, item] of chosen.entries()) {
+			expect(CLIENT_TESTIMONIALS).toContain(item);
+			await expect(cards.nth(index).locator('blockquote')).toHaveText(item.text);
+			await expect(cards.nth(index).locator('.landing-quotes__who')).toContainText(item.role);
+		}
+		await expect(section.locator('.landing-quotes__notice')).toHaveText(
 			'Testimonios reales de clientes. Omitimos sus nombres por privacidad.',
 		);
 	});
@@ -1083,22 +828,17 @@ test.describe('Landing page regressions', () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/', { waitUntil: 'load' });
-
-		await page.locator('[data-nav-mobile-toggle]').click();
-		await page.locator('.mobile-nav-links__link', { hasText: 'PLANES' }).click();
-		await sectionHeaderIsBelowStickyHeader(page, '.pricing-title');
-
-		await page.goto('/#faq-section', { waitUntil: 'load' });
-		await sectionHeaderIsBelowStickyHeader(page, '.faq-title');
-
-		await page.goto('/#testimonios', { waitUntil: 'load' });
-		await sectionHeaderIsBelowStickyHeader(page, '#testimonios h2');
-
-		await page.goto('/#contacto', { waitUntil: 'load' });
-		await sectionHeaderIsBelowStickyHeader(page, '.contact-title');
-
-		await page.goto('/#nosotros', { waitUntil: 'load' });
-		await sectionHeaderIsBelowStickyHeader(page, '#nosotros .contact-about__title');
+		for (const [anchor, heading] of [
+			['tipo-evento', '#demos-title'],
+			['como-funciona', '#steps-title'],
+			['dia-de-la-fiesta', '#party-title'],
+			['testimonios', '#quotes-title'],
+			['pricing', '#pricing-title'],
+			['faq-section', '#faq-title'],
+			['contacto', '#closing-title'],
+		] as const) {
+			await page.goto(`/#${anchor}`, { waitUntil: 'load' });
+			await sectionHeaderIsBelowStickyHeader(page, heading);
+		}
 	});
 });

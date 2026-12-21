@@ -7,10 +7,8 @@ import {
 	buildVitrinaMessage,
 	buildVitrinaRef,
 	getVitrinaEvent,
-	getVitrinaLeadDemo,
 } from '@/data/landing-vitrina.data';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
-import { eventFromHash, withWhatsAppText } from '@/lib/landing/vitrina';
 import { listFeaturedDemoRouteSlugs } from '@/lib/seo/demo-sitemap-pages';
 
 describe('landing showroom data', () => {
@@ -32,7 +30,6 @@ describe('landing showroom data', () => {
 		const xv = getVitrinaEvent('xv');
 		expect(xv?.demos[0]?.href).toBe('/serenata');
 		expect(xv?.demos[0]?.slug).toBe(VITRINA_LEAD_DEMO_SLUG);
-		expect(getVitrinaLeadDemo().slug).toBe(VITRINA_LEAD_DEMO_SLUG);
 		const leads = VITRINA_EVENTS.flatMap((event) => event.demos.filter((demo) => demo.isLead));
 		expect(leads.map((demo) => demo.slug)).toEqual([VITRINA_LEAD_DEMO_SLUG]);
 	});
@@ -54,24 +51,6 @@ describe('landing showroom data', () => {
 		expect(buildVitrinaRef(boda, brisa, 'VITRINA')).toBe('BODA-BRISA-VITRINA');
 		expect(buildVitrinaMessage(boda, brisa, 'BARRA')).toBe(
 			'Hola, vi la demo Brisa de boda en la página y quiero una invitación así. Ref. BODA-BRISA-BARRA',
-		);
-	});
-});
-
-describe('landing showroom helpers', () => {
-	it('reads the event from the location hash only when the showroom has it', () => {
-		expect(eventFromHash('#boda', ['xv', 'boda'])).toBe('boda');
-		expect(eventFromHash('#tipo-evento', ['xv', 'boda'])).toBeUndefined();
-		expect(eventFromHash('', ['xv'])).toBeUndefined();
-	});
-
-	it('swaps the WhatsApp text and keeps the link host', () => {
-		const base = 'https://celebra-me.com/';
-		expect(withWhatsAppText('/api/whatsapp?text=Hola', 'Ref. XV', base)).toBe(
-			'/api/whatsapp?text=Ref.+XV',
-		);
-		expect(withWhatsAppText('https://wa.me/521?text=Hola', 'Adiós', base)).toBe(
-			'https://wa.me/521?text=Adi%C3%B3s',
 		);
 	});
 });

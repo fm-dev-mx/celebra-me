@@ -39,13 +39,10 @@ export interface VitrinaEventConfig {
 interface VitrinaDemoPresentation {
 	name: string;
 	ref: string;
-	tags: readonly string[];
-	description: string;
-	kicker: string;
 	person: string;
 	/** Preview date, `YYYY-MM-DD`. */
 	date: string;
-	/** Focal point of the phone cover, so the face stays centered on every frame. */
+	/** Focal point of the photo in the round thumbnail, so the face stays inside. */
 	focal: string;
 	cover: EventAssetKey;
 }
@@ -84,9 +81,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-graduacion-siguiente-capitulo': {
 		name: 'El siguiente capítulo',
 		ref: 'CAPITULO',
-		tags: ['Editorial', 'Portafolio'],
-		description: 'Un logro compartido, retratos de familia y una nueva historia por escribir.',
-		kicker: 'Mi graduación',
 		person: 'Lucía',
 		date: '2027-06-19',
 		focal: '50% 25%',
@@ -95,21 +89,14 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-xv-serenata': {
 		name: 'Serenata',
 		ref: 'SERENATA',
-		tags: ['Jardín', 'Elegante'],
-		description:
-			'Verde salvia y champaña bajo un olivar, con sobre, música y una canción dedicada.',
-		kicker: 'Mis XV años',
 		person: 'Regina',
 		date: '2027-11-20',
-		focal: '72% 55%',
+		focal: '50% 14%',
 		cover: 'hero',
 	},
 	'demo-xv-celestial-blue': {
 		name: 'Celestial',
 		ref: 'CELESTIAL',
-		tags: ['Clásica', 'Azul y dorado'],
-		description: 'Azul noche y dorado, con sobre, música y galería.',
-		kicker: 'Mis XV años',
 		person: 'Camila',
 		date: '2027-09-12',
 		focal: '50% 25%',
@@ -118,9 +105,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-xv-enchanted-rose': {
 		name: 'Rosa encantada',
 		ref: 'ROSE',
-		tags: ['Romántica', 'Rosas'],
-		description: 'Rosas y tonos cálidos para una fiesta de cuento.',
-		kicker: 'Mis XV años',
 		person: 'Isabella',
 		date: '2027-11-20',
 		focal: '62% 38%',
@@ -129,9 +113,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-xv-editorial': {
 		name: 'Editorial',
 		ref: 'EDITORIAL',
-		tags: ['Moderna', 'Blanco y negro'],
-		description: 'Letras grandes y fotos de revista, en blanco y negro.',
-		kicker: 'XV años',
 		person: 'Valentina',
 		date: '2027-09-18',
 		focal: '50% 40%',
@@ -140,9 +121,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-xv-joyero': {
 		name: 'Joyero',
 		ref: 'JOYERO',
-		tags: ['Elegante', 'Clásica'],
-		description: 'Marfil y oro champaña, sobre sellado con medallón de cera.',
-		kicker: 'XV años',
 		person: 'Ivanna',
 		date: '2027-10-16',
 		focal: '50% 18%',
@@ -151,9 +129,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-brisa': {
 		name: 'Brisa',
 		ref: 'BRISA',
-		tags: ['Playa', 'Luminosa'],
-		description: 'Boda frente al mar, con padrinos, vestimenta y pase personal.',
-		kicker: 'Nos casamos',
 		person: 'Ximena & Diego',
 		date: '2027-11-13',
 		focal: '50% 35%',
@@ -162,10 +137,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-boda-anil': {
 		name: 'Añil',
 		ref: 'ANIL',
-		tags: ['Elegante', 'Índigo'],
-		description:
-			'Papelería índigo con hilos de plata, portada ante un muro añil y pase enmarcado.',
-		kicker: 'Nos casamos',
 		person: 'Natalia & Emilio',
 		date: '2027-11-13',
 		focal: '50% 70%',
@@ -174,9 +145,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-bautizo-angelic-presence': {
 		name: 'Angelical',
 		ref: 'ANGELICAL',
-		tags: ['Suave', 'Familiar'],
-		description: 'María en brazos de su mamá, padrinos y el programa del día.',
-		kicker: 'Mi bautizo',
 		person: 'María',
 		date: '2028-10-22',
 		focal: '45% 62%',
@@ -185,9 +153,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-primera-comunion-angelic-presence': {
 		name: 'Angelical ilustrada',
 		ref: 'ANGELICAL',
-		tags: ['Ilustrada', 'Serena'],
-		description: 'Ilustraciones serenas, familia y padrinos.',
-		kicker: 'Mi primera comunión',
 		person: 'Camila Aurora',
 		date: '2028-09-09',
 		focal: '50% 70%',
@@ -196,9 +161,6 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 	'demo-cumple-luxury-hacienda': {
 		name: 'Hacienda',
 		ref: 'HACIENDA',
-		tags: ['Elegante', 'Campestre'],
-		description: 'Atardecer entre agaves para un cumpleaños de 60.',
-		kicker: '60 años',
 		person: 'Alberto',
 		date: '2028-02-19',
 		focal: '50% 45%',
@@ -249,19 +211,45 @@ export function getVitrinaEvent(publicSlug: string): VitrinaEvent | undefined {
 	return VITRINA_EVENTS.find((event) => event.publicSlug === publicSlug);
 }
 
-export function getVitrinaLeadDemo(): VitrinaDemo {
-	const lead = VITRINA_EVENTS.flatMap((event) => event.demos).find((demo) => demo.isLead);
-	if (!lead) throw new Error(`Missing vitrina lead demo: ${VITRINA_LEAD_DEMO_SLUG}`);
-	return lead;
-}
-
 export function findVitrinaDemo(slug: string): VitrinaDemo | undefined {
 	return VITRINA_EVENTS.flatMap((event) => event.demos).find((demo) => demo.slug === slug);
 }
 
+/** Tabs of the landing demos, in order. Demos left out keep their own address. */
+const DEMO_GROUPS = [
+	{
+		id: 'xv',
+		label: 'XV años',
+		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero'],
+	},
+	{ id: 'boda', label: 'Boda', slugs: ['demo-brisa', 'demo-boda-anil'] },
+	{
+		id: 'otros',
+		label: 'Otros eventos',
+		slugs: [
+			'demo-bautizo-angelic-presence',
+			'demo-primera-comunion-angelic-presence',
+			'demo-cumple-luxury-hacienda',
+			'demo-graduacion-siguiente-capitulo',
+		],
+	},
+] as const;
+
+export const LANDING_DEMO_GROUPS = DEMO_GROUPS.map(({ id, label, slugs }) => ({
+	id,
+	label,
+	items: slugs.map((slug) => {
+		const event = VITRINA_EVENTS.find(({ demos }) => demos.some((demo) => demo.slug === slug));
+		const demo = findVitrinaDemo(slug);
+		if (!event || !demo)
+			throw new Error(`Landing demo ${slug} is not in the showroom catalog.`);
+		return { event, demo };
+	}),
+}));
+
 /**
  * Per-demo photo focal point as `[data-demo-style]` rules, rendered once by the
- * showroom for the hero fan, the showroom and the sticky bar (inline style attributes are not
+ * showroom for its thumbnails (inline style attributes are not
  * allowed in components).
  */
 export function buildVitrinaDemoStyles(): string {
