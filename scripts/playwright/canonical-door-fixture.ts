@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 
 /** 43 base64url characters, the shape `isWellFormedDoorToken` accepts. */
 export const CANONICAL_DOOR_TOKEN = 'canonical-door-fixture-not-a-credential-000';
-export const CANONICAL_DOOR_EVENT_ID = 'dddddddd-0000-4000-8000-000000000001';
+const CANONICAL_DOOR_EVENT_ID = 'dddddddd-0000-4000-8000-000000000001';
 /** Slug of the event; a guest link with a short code only counts with it. */
 export const CANONICAL_DOOR_SLUG = 'puerta-fixture';
 export const CANONICAL_DOOR_RESET_PATH = '/__fixture/door/reset';

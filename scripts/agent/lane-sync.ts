@@ -104,7 +104,7 @@ const SYNC_COMMANDS: Record<SyncMode, { args: string[]; failure: string; success
 	},
 };
 
-export function resolveSyncMode(options: { ffOnly?: boolean; rebase?: boolean }): SyncMode {
+function resolveSyncMode(options: { ffOnly?: boolean; rebase?: boolean }): SyncMode {
 	if (options.ffOnly && options.rebase)
 		throw new Error('Choose only one of --ff-only or --rebase.');
 	return options.ffOnly ? 'ff-only' : options.rebase ? 'rebase' : 'merge';
