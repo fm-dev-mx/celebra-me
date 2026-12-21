@@ -39,7 +39,11 @@ async function tapToChat(page: Page, selector: string): Promise<string> {
 
 async function openEnvelopeIfPresent(page: Page): Promise<void> {
 	const seal = page.getByRole('button', { name: 'Abrir sobre de la invitación' });
-	if (await seal.isVisible({ timeout: 4000 }).catch(() => false)) {
+	const hasEnvelope = await seal
+		.waitFor({ state: 'visible', timeout: 4000 })
+		.then(() => true)
+		.catch(() => false);
+	if (hasEnvelope) {
 		await expect(seal).toBeEnabled();
 		await seal.click();
 		await expect(page.locator('.event-theme-wrapper')).toHaveAttribute(
@@ -63,23 +67,17 @@ for (const [name, device] of [
 		test.use({ ...device });
 		test.setTimeout(90_000);
 
-		test('cover → demo → envelope → WhatsApp in 2 taps, with demo, Ref. and folio', async ({
-			page,
-		}) => {
+		test('cover → demo → envelope → WhatsApp, with demo, Ref. and folio', async ({ page }) => {
 			await interceptTracking(page);
 			await rememberConsent(page, { analytics: true, marketing: false });
 			await page.goto('/');
-			let taps = 0;
 			await page
 				.locator('a.landing-demo__cta', { hasText: 'Ver demo Serenata' })
 				.first()
 				.tap();
-			taps += 1;
 			await page.waitForURL(/serenata/u);
 			await openEnvelopeIfPresent(page);
 			const message = await demoQuote(page);
-			taps += 1;
-			expect(taps).toBeLessThanOrEqual(3);
 			expect(message).toContain('Ref.');
 			expect(message).toMatch(/serenata/iu);
 			expect(message).toMatch(FOLIO);
@@ -358,7 +356,7 @@ test.describe('keyboard and names', () => {
 		await page.goto('/');
 		const seen = new Set<string>();
 		let noFocusRing = 0;
-		for (let i = 0; i < 120; i += 1) {
+		for (let i = 0; i < 300; i += 1) {
 			await page.keyboard.press('Tab');
 			const info = await page.evaluate(() => {
 				const el = document.activeElement as HTMLElement | null;
@@ -368,7 +366,7 @@ test.describe('keyboard and names', () => {
 					(style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) ||
 					style.boxShadow !== 'none';
 				return {
-					key: `${el.tagName}|${el.getAttribute('href') ?? el.id ?? ''}|${el.textContent?.trim().slice(0, 30)}`,
+					key: `${el.closest('section')?.id ?? ''}|${el.tagName}|${el.getAttribute('href') ?? el.id ?? ''}|${el.textContent?.trim().slice(0, 30)}`,
 					ring,
 				};
 			});
@@ -379,6 +377,7 @@ test.describe('keyboard and names', () => {
 		const all = Array.from(seen).join('\n');
 		expect(all).toMatch(/\/serenata/u);
 		expect(all).toMatch(/Quiero mi invitación/u);
+		expect(all).toMatch(/^faq-section\|/mu);
 		expect(noFocusRing).toBe(0);
 	});
 });
