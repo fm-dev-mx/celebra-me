@@ -1,5 +1,6 @@
 import hero from './assets/hero.webp';
-import portrait from './assets/portrait.webp';
+import heroDesktop from './assets/hero-desktop.webp';
+import thankYouPortrait from './assets/thank-you.webp';
 import signature from './assets/signature.webp';
 import jardin from './assets/jardin.webp';
 import family from './assets/family.webp';
@@ -18,10 +19,11 @@ import dressCodeGallery05 from './assets/inspiracion-detalle.webp';
 
 export const assets = {
 	hero,
-	portrait,
+	heroDesktop,
+	thankYouPortrait,
 	jardin,
-	// The closing demo banner picks `interlude02` before `portrait`; pointing it at the garden
-	// keeps the farewell portrait from showing twice in a row.
+	// The closing demo banner picks `interlude02` first; pointing it at the garden keeps
+	// the farewell photograph from showing twice in a row.
 	interlude02: jardin,
 	signature,
 	family,

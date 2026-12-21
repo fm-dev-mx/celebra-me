@@ -52,16 +52,14 @@
         "startsAtUtc": "2028-10-22T16:00:00.000Z"
     },
     "hero": {
-        "variant": "framed-portrait",
+        "variant": "night-arch",
         "name": "María Santos",
-        "label": "Bautismo",
+        "label": "El bautizo",
         "date": "2028-10-22T10:00:00.000Z",
         "backgroundImage": "hero",
-        "focalPoint": "50% 40%",
-        "focalPointMobile": "50% 40%",
+        "backgroundImageDesktop": "heroDesktop",
         "presentation": {
-            "venueIndex": 0,
-            "nameLeadWords": 1
+            "venueIndex": 0
         },
         "scrollLabel": "Acompáñenos"
     },
@@ -138,7 +136,7 @@
         },
         "variant": "standard",
         "presentation": "with-photo",
-        "featuredImageAlt": "María en brazos de sus padres, vestidos de lino claro, frente a una cortina de luz."
+        "featuredImageAlt": "María en brazos de su mamá, junto a su papá, en la capilla de la parroquia."
     },
     "gallery": {
         "eyebrow": "Galería",
@@ -147,7 +145,7 @@
         "items": [
             {
                 "image": "gallery01",
-                "caption": "Pureza y ternura"
+                "caption": "Risas con papá"
             },
             {
                 "image": "gallery04",
@@ -155,19 +153,19 @@
             },
             {
                 "image": "gallery06",
-                "caption": "Bendición en familia"
+                "caption": "Su primera cruz"
             },
             {
-                "image": "gallery03",
-                "caption": "Un instante de calma"
+                "image": "gallery05",
+                "caption": "Mirando a mamá"
             },
             {
                 "image": "gallery02",
                 "caption": "Su ropón de encaje"
             },
             {
-                "image": "gallery05",
-                "caption": "Inocencia y pureza"
+                "image": "gallery03",
+                "caption": "Un instante de calma"
             }
         ],
         "variant": "uniform-grid"

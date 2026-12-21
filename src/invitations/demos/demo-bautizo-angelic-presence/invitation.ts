@@ -6,7 +6,8 @@ export default defineDemoInvitation({
 	routeSlug: 'angelical',
 	showroom: {
 		title: 'Bautizo estilo Angelical',
-		description: 'Delicada y luminosa, con padrinos y programa del día.',
+		description:
+			'Delicada y luminosa: María en brazos de su mamá, padrinos y programa del día.',
 		styleTags: ['delicada', 'familiar'],
 		views: 4,
 		visibility: 'featured',
@@ -17,7 +18,7 @@ export default defineDemoInvitation({
 			'Hola, revisé la demo de bautizo Angelical y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Vista principal del demo de bautizo estilo Angelical',
+			alt: 'María sonríe en brazos de su mamá junto al muro de la iglesia',
 		},
 	},
 });

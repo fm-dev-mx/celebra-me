@@ -1,0 +1,193 @@
+@use 'motion';
+
+// ==========================================================================
+// VELLUM SECTIONS — the editorial entrance and the guest pass of the Joyero demo.
+// Mixins only: nothing here emits CSS until a composition includes them on its own scope.
+// ==========================================================================
+
+$sections: "> .invitation-section-wrapper[data-reveal='editorial']";
+
+// Reversible scroll-tied motion; plays once without view timelines, at rest under reduced motion.
+// Include it on the sections container, e.g. `.event--<slug> #invitation-sections-container`.
+@mixin scroll-reveal {
+	@include motion.motion-safe {
+		@supports (animation-timeline: view()) {
+			#{$sections}.has-motion {
+				// `clip`, not `hidden`: a scroll container would capture `view()` so it never advances.
+				> * {
+					overflow: clip;
+				}
+
+				[data-reveal-pending]:not([data-reveal-role='title'], [data-reveal-role='media']),
+				[data-reveal-role='title'][data-reveal-pending] .word {
+					opacity: 100%;
+				}
+
+				[data-reveal-role='media'][data-reveal-pending] {
+					clip-path: none;
+				}
+
+				[data-reveal-role='label'] {
+					animation: editorial-rise-label linear both;
+					animation-range: entry 0% entry 100%;
+					animation-timeline: view();
+				}
+
+				[data-reveal-role='title'] .word {
+					animation: editorial-word linear both;
+					animation-range: entry calc(10% + 8% * var(--i, 0)) entry
+						calc(70% + 8% * var(--i, 0));
+					animation-timeline: view();
+				}
+
+				[data-reveal-role='lede'] {
+					animation: editorial-rise linear both;
+					animation-range: entry 20% entry 100%;
+					animation-timeline: view();
+				}
+
+				[data-reveal-role='media'] {
+					animation: editorial-media linear both;
+					animation-range: entry 0% cover 40%;
+					animation-timeline: view();
+				}
+
+				// The media clip-path would cut the closing portrait's foil arch; it rises and fades instead.
+				.thank-you-editorial__media[data-reveal-role='media'] {
+					animation-name: vellum-closing-media;
+				}
+
+				:is([data-reveal-item], [data-reveal-role='item']) {
+					animation: editorial-rise linear both;
+					animation-range: entry calc(10% + 6% * var(--editorial-order, 0)) entry
+						calc(80% + 6% * var(--editorial-order, 0));
+					animation-timeline: view();
+				}
+			}
+
+			#{$sections}.has-motion:not(:has([data-reveal-item], [data-reveal-role])) {
+				animation: editorial-rise linear both;
+				animation-range: entry 0% entry 60%;
+				animation-timeline: view();
+			}
+		}
+	}
+
+	// Reduced motion: no entrance at all, every element is at rest from the start.
+	@include motion.reduced-motion {
+		#{$sections} {
+			&,
+			[data-reveal-pending],
+			[data-reveal-role],
+			[data-reveal-role] .word,
+			[data-reveal-item] {
+				/* stylelint-disable-next-line declaration-no-important */
+				animation: none !important;
+				clip-path: none;
+				opacity: 100%;
+			}
+		}
+	}
+}
+
+// Guest pass: the rose keepsake pass in espresso and deep champagne, closed like a jewel case.
+// Include it on the pass, e.g. `.event--<slug> .kp[data-keepsake-style='rose']`.
+@mixin keepsake-pass {
+	--kp-paper: rgb(251 246 237);
+	--kp-ink: rgb(48 34 25);
+	--kp-soft: rgb(124 94 52);
+	--kp-accent: rgb(74 52 38);
+	--kp-pase-color: rgb(74 52 38);
+	--kp-script-color: rgb(74 52 38);
+
+	// Depth: soft cast shadow plus a tight contact shadow, so the pass reads as a laid card.
+	--kp-edge: drop-shadow(0 1px 1px rgb(48 34 25 / 30%)) drop-shadow(0 6px 8px rgb(48 34 25 / 22%))
+		drop-shadow(0 24px 34px rgb(48 34 25 / 26%));
+	--kp-contact: rgb(48 34 25 / 42%);
+
+	// Laid slightly askew, the way a card lands on a table.
+	.kp__stage {
+		rotate: -1deg;
+	}
+
+	.kp__stage::after {
+		inset: auto 4% -1.25rem;
+		height: 2.25rem;
+	}
+
+	// Light falls from the top: the ivory warms and darkens towards the perforation.
+	.kp__main > .kp__paper {
+		background: radial-gradient(
+			ellipse 120% 90% at 45% 0%,
+			rgb(255 252 246),
+			rgb(250 243 231) 55%,
+			rgb(240 228 208)
+		);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 95%),
+			inset 0 0 0 1px rgb(190 158 102 / 35%),
+			inset 0 -16px 24px -14px rgb(74 52 38 / 42%),
+			inset 10px 0 18px -16px rgb(74 52 38 / 22%);
+	}
+
+	.kp__pase,
+	.kp__lab,
+	.kp__celeb {
+		color: rgb(124 94 52);
+	}
+
+	.kp__celeb b {
+		color: rgb(74 52 38);
+		font-size: 3.75rem;
+		line-height: 1.05;
+
+		// Engraved into the card: a light lip below, a faint shade above.
+		text-shadow:
+			0 1px 0 rgb(255 255 255 / 95%),
+			0 2px 1px rgb(255 255 255 / 50%),
+			0 -1px 1px rgb(48 34 25 / 25%);
+	}
+
+	.kp__guest {
+		color: rgb(48 34 25);
+	}
+
+	.kp__when {
+		color: rgb(98 78 60);
+	}
+
+	.kp__bud,
+	.kp__crown-gem {
+		fill: rgb(74 52 38);
+	}
+
+	.kp__bud-line {
+		stroke: rgb(190 158 102);
+	}
+
+	// Espresso velvet, the inside of the jewel case.
+	.kp__stub > .kp__paper {
+		background:
+			linear-gradient(115deg, transparent 30%, rgb(255 236 200 / 9%) 48%, transparent 62%),
+			radial-gradient(ellipse at 30% 25%, rgb(98 70 50), rgb(36 25 18));
+
+		// The lid's shadow falls on the velvet just below the perforation.
+		box-shadow:
+			inset 0 18px 22px -10px rgb(0 0 0 / 60%),
+			inset 0 -1px 0 rgb(255 236 200 / 18%),
+			inset 0 -12px 20px -14px rgb(0 0 0 / 45%);
+	}
+
+	// The wax seal sits on the velvet instead of being printed on it.
+	.kp__seal {
+		filter: drop-shadow(0 2px 2px rgb(0 0 0 / 50%)) drop-shadow(0 10px 14px rgb(0 0 0 / 40%));
+	}
+
+	.kp__n {
+		filter: drop-shadow(0 2px 2px rgb(0 0 0 / 45%));
+	}
+
+	.kp__seal-text {
+		fill: rgb(66 46 32 / 88%);
+	}
+}
