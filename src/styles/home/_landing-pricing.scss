@@ -56,6 +56,7 @@
 		font: 600 3.4rem/1 var(--landing-serif);
 
 		small {
+			display: inline-block;
 			margin-left: 4px;
 			font: 500 0.875rem var(--landing-sans);
 		}
@@ -137,7 +138,7 @@
 	.landing-button.landing-price__cta {
 		width: calc(100% - 40px);
 		margin: 4px 20px 0;
-		white-space: nowrap;
+		padding-inline: 12px;
 	}
 
 	&__more {

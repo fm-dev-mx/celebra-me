@@ -7,6 +7,7 @@
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import DemoCover from '@/components/home/DemoCover.astro';
 import LandingSeal from '@/components/home/LandingSeal.astro';
+import { PRIMARY_CTA_LABEL } from '@/data/landing-page.data';
 import type { HeroData } from '@/interfaces/ui/sections/landing-page.interface';
 import type { VitrinaDemo } from '@/data/landing-vitrina.data';
 import {
@@ -68,8 +69,7 @@ const sampleInitial = phones[1]?.person.charAt(0);
 				<a class="landing-button" href="#tipo-evento">{data.demosCtaLabel}</a>
 				<WhatsAppButton
 					className="landing-link"
-					label={data.whatsappLabel}
-					ariaLabel={data.whatsappLabel}
+					label={PRIMARY_CTA_LABEL}
 					trackSection="hero"
 					trackCta="whatsapp-hero"
 					campaignSection="HERO"

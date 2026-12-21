@@ -26,7 +26,6 @@ export const landingData: LandingPageData = {
 		priceSuffix: 'MXN, pago único',
 		paymentNote: 'Sin anticipo: pagas al verla terminada.',
 		demosCtaLabel: 'Ver demos',
-		whatsappLabel: 'Escríbenos por WhatsApp',
 		phonesHint: 'Toca un celular para abrir su demo',
 	},
 	demos: {

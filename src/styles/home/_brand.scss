@@ -23,8 +23,10 @@
 	--landing-wax-light: rgb(222 95 85);
 	--landing-serif: 'EB Garamond Variable', georgia, serif;
 	--landing-sans: 'Instrument Sans Variable', system-ui, sans-serif;
-	--landing-h1-size: clamp(2.95rem, 1.7rem + 4.3vw, 5.2rem);
-	--landing-h2-size: clamp(2.4rem, 1.6rem + 2.8vw, 3.9rem);
+
+	// The vw caps only act with enlarged text, so that a long word still fits a narrow phone.
+	--landing-h1-size: min(clamp(2.95rem, 1.7rem + 4.3vw, 5.2rem), 22vw);
+	--landing-h2-size: min(clamp(2.4rem, 1.6rem + 2.8vw, 3.9rem), 16vw);
 	--landing-radius-panel: clamp(36px, 4vw, 48px);
 	--landing-radius-pill: 999px;
 	--landing-radius-chip: 14px;

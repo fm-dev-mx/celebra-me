@@ -67,8 +67,9 @@ $table-hint-size: 8cqi;
 	}
 
 	&__steps {
+		// Three columns; with enlarged text, as many as still fit a caption.
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, max(30%, 4.5rem)), 1fr));
 		gap: 10px;
 		margin: 18px 0 4px;
 
