@@ -6,11 +6,13 @@ jest.mock('@/lib/tracking/meta-pixel', () => ({
 jest.mock('@/lib/tracking/consent-client', () => ({
 	VISITOR_STORAGE_KEY: 'cm_visitor_id',
 	readConsent: jest.fn(),
+	subscribeConsentChange: jest.fn(),
 }));
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readConsent } from '@/lib/tracking/consent-client';
-import { forwardToGA4 } from '@/lib/tracking/ga4-forwarder';
+import { readConsent, subscribeConsentChange } from '@/lib/tracking/consent-client';
+import { forwardToGA4, initGA4 } from '@/lib/tracking/ga4-forwarder';
+import { initMetaPixel } from '@/lib/tracking/meta-pixel';
 import { initCommercialTracking } from '@/lib/tracking/client';
 import { hasUnsafeEventProperties } from '@/lib/tracking/event-contract';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
@@ -24,6 +26,14 @@ const grant = (analytics: boolean, marketing: boolean) =>
 		marketing,
 		updatedAt: '2026-09-25T00:00:00Z',
 	});
+/** What the banner does: store the choice, then notify every observer of the open page. */
+const choose = (analytics: boolean, marketing: boolean) => {
+	grant(analytics, marketing);
+	for (const [listener] of jest.mocked(subscribeConsentChange).mock.calls) {
+		listener(readConsent());
+	}
+};
+const names = () => payloads().map((p) => p.eventName);
 const payloads = () =>
 	fetchMock.mock.calls.map((args) =>
 		JSON.parse(String((args as unknown as [string, RequestInit])[1].body)),
@@ -41,10 +51,14 @@ beforeEach(() => {
 	Reflect.set(globalThis, 'fetch', fetchMock);
 	grant(true, true);
 });
-// A page opens once; here every test shares one window, so drop the listener a test left unused.
+// A page opens once; here every test shares one window. The listener leaves only after an accepted
+// send, so give the ones a test left unused an accepted opening.
 afterEach(() => {
-	grant(false, false);
+	document.cookie = 'cm_ignore_tracking=; max-age=0; path=/';
+	document.body.dataset.trackingRouteClass = 'demo';
+	grant(true, true);
 	window.dispatchEvent(new CustomEvent('envelope:open-requested'));
+	Reflect.set(window, 'dataLayer', []);
 });
 it('emits one view per navigation and one event per activation after repeated initialization', () => {
 	initCommercialTracking();
@@ -88,7 +102,7 @@ it.each(
 			.map((p) => p.eventProperties.demo_slug),
 	).toEqual([slug, slug]);
 });
-it('keeps navigation available without consent and does not reconstruct a pre-consent view', () => {
+it('registers one view of the open page on acceptance and none of the earlier taps', () => {
 	grant(false, false);
 	initCommercialTracking();
 	const link = document.querySelector('a')!;
@@ -97,13 +111,42 @@ it('keeps navigation available without consent and does not reconstruct a pre-co
 	expect(fetchMock).not.toHaveBeenCalled();
 	expect(localStorage.length).toBe(0);
 	expect(sessionStorage.length).toBe(0);
-	grant(true, false);
+
+	choose(true, false);
+	expect(names()).toEqual(['page_viewed', 'demo_viewed']);
+	expect(payloads()[1].eventProperties).toMatchObject({ demo_slug: 'demo-xv-celestial-blue' });
+
 	link.click();
-	expect(payloads().map((p) => p.eventName)).toEqual(['whatsapp_contact_clicked']);
-	expect(payloads()[0].metaAttribution).toBeUndefined();
+	expect(names()).toEqual(['page_viewed', 'demo_viewed', 'whatsapp_contact_clicked']);
+	expect(payloads()[2].metaAttribution).toBeUndefined();
+	expect(new Set(payloads().map((p) => p.sessionId)).size).toBe(1);
+
+	choose(false, false);
+	link.click();
+	expect(fetchMock).toHaveBeenCalledTimes(3);
+});
+it('sends the view once per load however often the choice changes', () => {
 	grant(false, false);
-	link.click();
-	expect(fetchMock).toHaveBeenCalledTimes(1);
+	initCommercialTracking();
+	choose(false, false);
+	expect(fetchMock).not.toHaveBeenCalled();
+	choose(true, false);
+	choose(true, true);
+	choose(false, false);
+	choose(true, true);
+	expect(names()).toEqual(['page_viewed', 'demo_viewed']);
+});
+it('does not repeat the view of a page that loaded with consent', () => {
+	initCommercialTracking();
+	choose(false, false);
+	choose(true, true);
+	expect(names()).toEqual(['page_viewed', 'demo_viewed']);
+});
+it('subscribes after GA4 and the Pixel, so both are loading when the late view is sent', () => {
+	initCommercialTracking();
+	const [subscribed] = jest.mocked(subscribeConsentChange).mock.invocationCallOrder;
+	expect(jest.mocked(initGA4).mock.invocationCallOrder[0]).toBeLessThan(subscribed);
+	expect(jest.mocked(initMetaPixel).mock.invocationCallOrder[0]).toBeLessThan(subscribed);
 });
 it('accepts digit-heavy UUIDs while still rejecting phone numbers in properties', () => {
 	expect(hasUnsafeEventProperties({ event_id: '11111111-1111-4111-8111-111111111111' })).toBe(
@@ -174,6 +217,17 @@ it('sends no opening from an opted-out device or a page that is not a demo', () 
 	initCommercialTracking();
 	openEnvelope();
 	expect(openings()).toEqual([]);
+});
+it('counts the opening after acceptance once, and never the one before it', () => {
+	grant(false, false);
+	initCommercialTracking();
+	openEnvelope();
+	choose(true, true);
+	expect(names()).toEqual(['page_viewed', 'demo_viewed']);
+
+	openEnvelope();
+	openEnvelope();
+	expect(openings()).toHaveLength(1);
 });
 it('neither stores nor forwards an envelope opening without consent', () => {
 	grant(false, false);

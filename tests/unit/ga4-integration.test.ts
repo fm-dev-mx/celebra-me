@@ -27,6 +27,7 @@ jest.mock('@/lib/tracking/consent-client', () => ({
 		marketing: true,
 		updatedAt: '2026-07-07T00:00:00.000Z',
 	})),
+	subscribeConsentChange: jest.fn(),
 }));
 
 import { initCommercialTracking } from '@/lib/tracking/client';

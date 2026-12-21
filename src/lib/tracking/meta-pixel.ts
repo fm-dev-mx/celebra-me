@@ -89,9 +89,8 @@ let pixelId = '';
 const pendingEvents: PendingMetaEvent[] = [];
 
 /**
- * Path for which a late-consent PageView has already been sent.
- * Empty string means no late-consent PageView has been sent yet.
- * Prevents duplicate PageViews when consent fires more than once.
+ * Path whose PageView was already sent or queued, by `page_viewed` or by the late consent.
+ * Empty string means none yet. Prevents a second PageView when the visitor accepts.
  */
 let pageViewSentForPath = '';
 
@@ -286,6 +285,8 @@ function loadPixelScript(): Promise<void> {
 			pixelFailed = true;
 			// Discard queued events — they cannot be delivered after a terminal failure.
 			pendingEvents.splice(0);
+			// A queued PageView was lost with them, so a retry may still send it.
+			pageViewSentForPath = '';
 			reject(new Error('Meta Pixel script failed to load'));
 		};
 
@@ -299,8 +300,9 @@ function loadPixelScript(): Promise<void> {
  * Initialize Meta Pixel: check gates and load script.
  *
  * On initial page load with marketing consent, triggers script loading.
- * On late consent (granted after page load), loads the script and fires one PageView
- * for the current page — the only safe recovery for events that occurred before consent.
+ * On late consent (granted after page load), loads the script. The PageView is the one the client's
+ * `page_viewed` queues, with its eventID. When that event was already sent without marketing consent
+ * (analytics accepted first, marketing later), fires one PageView for the current page instead.
  * Pre-consent interactions (scroll, section views, etc.) are NOT replayed.
  */
 export function initMetaPixel(): void {
@@ -316,7 +318,7 @@ export function initMetaPixel(): void {
 	}
 
 	// React to consent changes: load the Pixel if newly granted,
-	// then fire exactly one PageView for the current page.
+	// then make sure the current page has exactly one PageView.
 	subscribeConsentChange((state: ConsentState) => {
 		if (!state.marketing) return; // Consent rejected or withdrawn — no action.
 		if (!shouldLoad()) return; // Route check or configuration check failed.
@@ -326,8 +328,7 @@ export function initMetaPixel(): void {
 
 		void loadPixelScript()
 			.then(() => {
-				// Send a late-consent PageView for the current page.
-				// This is the only pre-consent interaction we replay: the page itself.
+				// The queue was flushed by now, so a PageView from `page_viewed` is already marked.
 				// Scroll events, section views, and click interactions are NOT replayed.
 				if (pageViewSentForPath !== currentPath) {
 					pageViewSentForPath = currentPath;
@@ -352,21 +353,23 @@ export function initMetaPixel(): void {
  * Standard Meta events (PageView, ViewContent, Lead, Contact) are sent via
  * fbq('track', ...). Any other mapped event is sent via fbq('trackCustom', ...)
  * and appears as a custom event in Events Manager.
+ *
+ * Returns whether the event was sent or queued.
  */
 function trackMetaEvent(
 	eventName: string,
 	parameters?: Record<string, string | number | boolean>,
 	options?: { eventID?: string },
-): void {
+): boolean {
 	const consent = readConsent();
-	if (!consent.marketing) return;
-	if (!environmentAllowsMeta()) return;
-	if (!deviceAllowsMeta()) return;
-	if (!routeAllowsMeta()) return; // Respect route boundaries and do not track on disallowed pages.
+	if (!consent.marketing) return false;
+	if (!environmentAllowsMeta()) return false;
+	if (!deviceAllowsMeta()) return false;
+	if (!routeAllowsMeta()) return false; // Respect route boundaries and do not track on disallowed pages.
 
 	if (pixelFailed) {
 		// Terminal failure path — drop silently. No marketing events after failure.
-		return;
+		return false;
 	}
 
 	if (pixelLoading) {
@@ -380,17 +383,18 @@ function trackMetaEvent(
 			parameters: parameters ?? {},
 			options,
 		});
-		return;
+		return true;
 	}
 
-	if (!pixelLoaded) return;
+	if (!pixelLoaded) return false;
 
 	const method = STANDARD_META_EVENTS.has(eventName) ? 'track' : 'trackCustom';
 	if (options?.eventID) {
 		window.fbq?.(method, eventName, parameters ?? {}, options);
-		return;
+		return true;
 	}
 	window.fbq?.(method, eventName, parameters ?? {});
+	return true;
 }
 
 /**
@@ -405,7 +409,8 @@ export function forwardToMetaPixel(
 	if (!metaEvent) return;
 
 	const payload = buildMetaPayload(eventName, eventProperties);
-	trackMetaEvent(metaEvent, payload.parameters, payload.options);
+	const accepted = trackMetaEvent(metaEvent, payload.parameters, payload.options);
+	if (accepted && metaEvent === 'PageView') pageViewSentForPath = window.location.pathname;
 	for (const copy of META_EVENT_COPIES[eventName] ?? []) {
 		trackMetaEvent(copy, payload.parameters, payload.options);
 	}
