@@ -167,6 +167,15 @@ test.describe('sad paths', () => {
 		await expect(page.locator('a[href="/demos"], a[href="/#tipo-evento"]')).toHaveCount(1);
 	});
 
+	test('a missing client and a disabled demo do not offer the demo exit', async ({ page }) => {
+		const missing = await page.goto('/xv/cliente-que-no-existe');
+		expect(missing?.status()).toBe(404);
+		await expect(page.locator('a[href="/demos"]')).toHaveCount(0);
+		const disabled = await page.goto('/xv/demo-fixture-disabled');
+		expect(disabled?.status()).toBe(403);
+		await expect(page.locator('a[href="/demos"]')).toHaveCount(0);
+	});
+
 	test('failing images and a slow network keep text and buttons visible without jumps', async ({
 		page,
 	}) => {
