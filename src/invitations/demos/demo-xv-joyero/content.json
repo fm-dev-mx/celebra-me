@@ -326,6 +326,7 @@
             "footerText": "Confirme su asistencia justo debajo de este pase.",
             "presentationOptions": {
                 "passStyle": "rose",
+                "checkInQr": true,
                 "celebrantLeadWords": 1
             }
         },

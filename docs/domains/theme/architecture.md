@@ -98,13 +98,18 @@ the CSS visual-parity gate. The exception ends when every rule is owned by a sec
 registered semantic variant, or preset tokens. Frozen delivered profiles follow their own rule
 above.
 
-Two presets whose section modules are copies of each other with only the palette changed share one
-mixin per section instead of two copies. `angelic-presence` and `eucharistic-grace` do this through
+Presets whose section modules are copies of each other with only the palette changed share one mixin
+per section instead of one copy each. `angelic-presence` and `eucharistic-grace` do this through
 `src/styles/tools/_sacramental-sections.scss` and `_sacramental-scenes.scss`. Each preset passes a
 map of palette roles (`gold: sacred-gold` or `gold: grace-gold`) plus its few real differences. The
-section partials keep only the `@include` line. Such a merge must compile to the same CSS, byte for
-byte, as the two copies it replaces. It shrinks this exception without moving any rule to a new
-owner.
+section partials keep only the `@include` line. `storybook-emerald`, `storybook-lilac` and
+`storybook-blush` share their preset body and theme shell the same way through
+`src/styles/tools/_storybook.scss`; each preset file keeps only its own palette values and grain
+textures, passed as the mixin's content block. The itinerary sections of `editorial` and
+`premiere-floral` differed only in the preset class, so they share one mixin in
+`src/styles/tools/_itinerary-editorial.scss` that takes the preset name; each partial keeps its
+`@include` line. Such a merge must compile to the same CSS, byte for byte, as the copies it
+replaces. It shrinks this exception without moving any rule to a new owner.
 
 ### Commercial demo exception
 

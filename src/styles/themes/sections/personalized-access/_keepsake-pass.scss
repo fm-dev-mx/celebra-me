@@ -7,6 +7,7 @@
 @use '@fontsource-variable/playfair-display/index.css' as playfair-display;
 @use '@fontsource-variable/playfair-display/wght-italic.css' as playfair-display-italic;
 @use '@fontsource/pinyon-script/400.css' as pinyon-script;
+@use '../../../global/a11y' as a11y;
 
 // Personalized Access keepsake-pass: a vertical printed pass with a tear-off stub, in eight styles
 // (`data-keepsake-style`). Every measure is drawn on a 640-unit artboard (`--kp-w`) and scaled to
@@ -346,6 +347,49 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	flex: none;
 	width: var(--kp-seal-w);
 	height: auto;
+}
+
+// Entry QR (`checkInQr`): printed on the stub as a light tile, dark modules on paper so a door
+// scanner reads it. On a guest's own pass the tile is a button that opens the door-pass dialog.
+.kp__qr {
+	display: block;
+	flex: none;
+	width: var(--kp-qr-w, #{u(176)});
+	padding: u(10);
+	border: var(--kp-qr-border, #{u(2)} solid var(--kp-accent));
+	border-radius: var(--kp-qr-radius, calc(10 * var(--kp-u)));
+	background: var(--kp-qr-paper, rgb(255 253 248));
+	color: var(--kp-qr-ink, rgb(28 20 16));
+	font: inherit;
+}
+
+button.kp__qr {
+	cursor: zoom-in;
+
+	&:focus-visible {
+		@include a11y.focus-ring(var(--kp-qr-focus, currentcolor), 3px);
+
+		outline-offset: 4px;
+	}
+}
+
+.kp__qr-code {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+}
+
+// The entry QR takes the stub ornament's place (rose and angelical seal, hacienda stamp).
+.kp .kp__stub:has(.kp__qr) :is(.kp__seal, .kp__stamp) {
+	display: none;
+}
+
+.kp__scan {
+	margin-top: u(14);
+	color: var(--kp-scan-color, var(--kp-soft));
+	font: 500 max(11px, #{u(20)}) / 1.25 $sans;
+	letter-spacing: 0.06em;
 }
 
 // Playfair-led styles: the lead and the date set in the display serif.
@@ -703,6 +747,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	// and a foil sweep for the numeral.
 	--kp-accent: rgb(146 112 56);
 	--kp-accent-hi: rgb(216 186 126);
+	--kp-scan-color: rgb(251 250 247 / 72%);
 	--kp-foil: linear-gradient(
 		165deg,
 		rgb(240 218 166) 0%,
@@ -901,6 +946,12 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-ink: rgb(52 18 28);
 	--kp-soft: rgb(138 90 58);
 	--kp-accent: rgb(107 26 45);
+	--kp-qr-w: #{u(172)};
+	--kp-qr-border: #{u(3)} solid rgb(214 184 112);
+	--kp-qr-paper: rgb(250 242 236);
+	--kp-qr-ink: rgb(52 18 28);
+	--kp-qr-focus: rgb(243 223 160);
+	--kp-scan-color: rgb(230 201 131 / 88%);
 	--kp-pase-color: rgb(107 26 45);
 	--kp-script-color: rgb(107 26 45);
 	--kp-perf: rgb(214 184 112 / 70%);
@@ -1067,6 +1118,20 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		stroke: rgb(243 223 160);
 		stroke-width: 0.8;
 	}
+
+	// Entry QR: a blush tile framed in gold on the wine stub.
+	.kp__qr {
+		box-shadow:
+			0 0 0 #{u(2)} rgb(72 14 29),
+			0 #{u(6)} #{u(18)} rgb(20 4 8 / 45%);
+	}
+
+	.kp__scan {
+		max-width: u(220);
+		font-family: $serif-display;
+		font-style: italic;
+		letter-spacing: 0.02em;
+	}
 }
 
 // Hacienda: guilloché paper, branding iron in the corner and a caramel leather stub. The text sets
@@ -1076,6 +1141,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-ink: rgb(42 26 14);
 	--kp-soft: rgb(120 92 64);
 	--kp-accent: rgb(91 50 22);
+	--kp-scan-color: rgb(236 214 170 / 80%);
 	--kp-brass: rgb(150 108 52);
 	--kp-perf: rgb(150 108 52 / 60%);
 	--kp-radius: #{u(12)};
@@ -1745,6 +1811,7 @@ $olive-leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 	--kp-ink: rgb(44 61 52);
 	--kp-soft: rgb(75 92 82);
 	--kp-accent: rgb(63 90 63);
+	--kp-scan-color: rgb(240 232 210 / 80%);
 	--kp-script-color: rgb(63 90 63);
 	--kp-perf: rgb(44 61 52 / 40%);
 	--kp-perf-inset: #{u(30)};
