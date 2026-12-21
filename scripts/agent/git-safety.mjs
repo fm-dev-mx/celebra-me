@@ -746,12 +746,12 @@ export function cmdCheck(options = {}) {
 
 function printUsage() {
 	console.error(`Usage:
-  node scripts/agent/git-safety.mjs start [--session=<id>]
+  node scripts/agent/git-safety.mjs start --session=<id>
   node scripts/agent/git-safety.mjs check [--session=<id>]
-  node scripts/agent/git-safety.mjs finish [--session=<id>] [--authorized-operation=<op>[,<op>...]] [--paths=a,b] [--branch=<name>|detached@<sha>]
+  node scripts/agent/git-safety.mjs finish --session=<id> [--authorized-operation=<op>[,<op>...]] [--paths=a,b] [--branch=<name>|detached@<sha>]
 
---session keeps a separate baseline per concurrent agent session in one checkout
-(defaults to CELEBRA_GIT_SAFETY_SESSION, else the shared baseline); a branch name such as
+--session keeps a separate baseline per concurrent agent session in one checkout. start and
+finish require it (or CELEBRA_GIT_SAFETY_SESSION); check falls back to the shared baseline. A branch name such as
 feat/x is accepted and stored as git-safety-baseline.feat-x.json.
 
 Supported authorized operations (ephemeral, non-persistent, not proof of consent; combinable):
@@ -777,6 +777,19 @@ function main() {
 		process.exit(1);
 	}
 	const session = parsed.session ?? undefined;
+
+	// Two sessions on one branch share one baseline, so the CLI never falls back to the shared file.
+	if (
+		(cmd === 'start' || cmd === 'finish') &&
+		!session &&
+		!process.env.CELEBRA_GIT_SAFETY_SESSION
+	) {
+		console.error(
+			`${cmd} needs a session id: pass --session=<branch or task id> (for example ` +
+				`\`pnpm agent:git-safety:${cmd} --session=feat/x\`) or set CELEBRA_GIT_SAFETY_SESSION.`,
+		);
+		process.exit(1);
+	}
 
 	if (cmd === 'start') {
 		if (parsed.rest.length > 0) {
