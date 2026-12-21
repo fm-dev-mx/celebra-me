@@ -324,6 +324,19 @@ test.describe('keyboard and names', () => {
 				.filter(
 					(el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed',
 				)
+				// A decorative duplicate link passes only when it is hidden from assistive
+				// technology and the keyboard, and a named link in the same card does the job.
+				.filter(
+					(el) =>
+						!(
+							el.getAttribute('aria-hidden') === 'true' &&
+							el.getAttribute('tabindex') === '-1' &&
+							el
+								.closest('.landing-demo')
+								?.querySelector('a[href]:not([aria-hidden="true"])')
+								?.textContent?.trim()
+						),
+				)
 				.filter((el) => {
 					const label =
 						el.getAttribute('aria-label') ||
