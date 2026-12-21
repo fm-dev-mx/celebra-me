@@ -16,8 +16,8 @@ export default defineDemoInvitation({
 			'Hola, vi la demo El siguiente capítulo y me gustaría una invitación para mi graduación.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Lucía con toga azul marino y birrete en una escena ficticia de graduación',
-			objectPosition: '70% 45%',
+			alt: 'Lucía sonríe con toga negra y el birrete entre las manos, frente a un lienzo azul',
+			objectPosition: '50% 25%',
 		},
 	},
 });

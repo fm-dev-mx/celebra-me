@@ -89,7 +89,7 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		kicker: 'Mi graduación',
 		person: 'Lucía',
 		date: '2027-06-19',
-		focal: '70% 45%',
+		focal: '50% 25%',
 		cover: 'hero',
 	},
 	'demo-xv-serenata': {

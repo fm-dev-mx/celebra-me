@@ -1,17 +1,116 @@
-// El siguiente capítulo composition: the cover photograph is framed closer on Lucía, so her face
-// reads on a phone.
+@use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/quiet-cover' as quiet;
+
+// Page ground where the phone cover ends, and the painted canvas behind Lucía.
+$night: rgb(20 30 47);
+$canvas: rgb(2 42 110);
+$cream: rgb(250 242 232);
+$champagne: rgb(236 204 164);
+
+// El siguiente capítulo cover: Lucía with her cap before a blue painted canvas, edge to edge on
+// phones. Wide screens extend the canvas to the left, where the name stands.
 .event--demo-graduacion-siguiente-capitulo.theme-preset--editorial
-	.invitation-hero[data-variant='framed-portrait']
-	.framed-portrait-hero__photograph {
-	img {
-		transform: scale(1.75);
-		transform-origin: 80% 44%;
+	.invitation-hero[data-variant='night-arch'] {
+	@include bleed.bleed-cover($night, 50% 0%, 50% 20%);
+	@include quiet.thread(rgb(236 204 164 / 80%), rgb(255 246 232), rgb(236 204 164 / 60%));
+	@include quiet.name-layout($cream);
+
+	--cover-edge: 6.4vw;
+	--cover-name-size: min(36vw, 16.5svh);
+	--hero-heading-paint: none;
+	--hero-heading-fill: currentcolor;
+
+	background: $night;
+
+	.invitation-hero__background img {
+		filter: none;
 	}
 
-	// Phones and tablets: the frame lines up with the name below it.
-	@media (width < 62rem) {
-		width: 100%;
-		max-width: none;
-		margin-inline: 0;
+	.invitation-hero__background::after {
+		background:
+			linear-gradient(
+				0deg,
+				$night 12%,
+				rgb(20 30 47 / 90%) max(27%, 13.5rem),
+				rgb(20 30 47 / 72%) max(38%, 18.5rem),
+				transparent max(50%, 24rem)
+			),
+			linear-gradient(180deg, rgb(20 30 47 / 45%), transparent 14%);
+	}
+
+	.invitation-hero__nickname-badge {
+		display: none;
+	}
+
+	// «El siguiente capítulo de» opens the sentence; the shared layout would hide it.
+	.invitation-hero__label {
+		inset: auto auto calc(9.9rem + var(--cover-name-size) * 0.9) 1.35rem;
+		overflow: visible;
+		width: max-content;
+		height: auto;
+		margin: 0;
+		clip-path: none;
+		font: italic 500 1.35rem/1 var(--font-display);
+		letter-spacing: 0;
+		text-transform: none;
+		color: $champagne;
+		text-shadow: none;
+
+		&::after {
+			content: ' de' / '';
+		}
+	}
+
+	.invitation-hero__title-wrapper {
+		bottom: 9.2rem;
+		left: 1.35rem;
+	}
+
+	.invitation-hero__title {
+		margin: 0 0 0 -0.03em;
+		font: 500 var(--cover-name-size) / 0.86 var(--font-display);
+		letter-spacing: -0.04em;
+		text-transform: none;
+		color: $cream;
+		text-shadow: none;
+	}
+
+	@media (width >= 62rem) {
+		--cover-name-size: min(17vw, 32svh);
+
+		background: $canvas;
+
+		.invitation-hero__background {
+			left: 44%;
+			width: 56%;
+
+			&::after {
+				background: linear-gradient(90deg, $canvas, transparent 30%);
+			}
+		}
+
+		.invitation-hero__label {
+			inset: 30svh auto auto var(--cover-edge);
+			font-size: min(2.3vw, 4svh);
+		}
+
+		.invitation-hero__title-wrapper {
+			top: calc(30svh + min(2.3vw, 4svh) + var(--cover-name-size) * 0.08);
+			bottom: auto;
+			left: var(--cover-edge);
+		}
+	}
+}
+
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial {
+	@include quiet.sound-wave($cream);
+}
+
+// The commercial panels keep her face in frame: she stands right of centre in both photographs.
+.event--demo-graduacion-siguiente-capitulo .demo-conversion {
+	--demo-conversion-photo-position: 55% 20%;
+
+	&[data-placement='closing'] {
+		--demo-conversion-photo-position: 72% 12%;
 	}
 }
