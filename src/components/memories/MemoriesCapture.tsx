@@ -193,6 +193,12 @@ function Steps({
 		// Only a step forward takes the focus; step 3 focuses its own heading, and a retry that
 		// goes back to step 2 leaves the focus on the summary until it returns.
 		else if (step > previous && step !== 3) ref.current?.focus();
+		// A step back (e.g. «Subir más») removed the control that held the focus: land on the
+		// steps line instead of the page body.
+		else if (step < previous && step !== 3) {
+			const active = document.activeElement;
+			if (!active || active === document.body) ref.current?.focus();
+		}
 	}, [step, skipNextFocus]);
 	const names = copy.stepNames;
 	return (

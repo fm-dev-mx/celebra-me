@@ -36,7 +36,10 @@ export default function MemoriesSheet({
 			const last = focusable[focusable.length - 1];
 			if (!first || !last) return;
 			const active = document.activeElement;
-			if (event.shiftKey && (active === first || active === headingRef.current)) {
+			if (
+				event.shiftKey &&
+				(active === first || active === headingRef.current || !panel.contains(active))
+			) {
 				event.preventDefault();
 				last.focus();
 			} else if (!event.shiftKey && (active === last || !panel.contains(active))) {
