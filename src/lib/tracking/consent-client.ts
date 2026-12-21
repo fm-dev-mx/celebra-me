@@ -22,8 +22,9 @@ const STORAGE_KEY = 'cm_consent';
 export const VISITOR_STORAGE_KEY = 'cm_visitor_id';
 
 /**
- * localStorage key of the hashed phone the Meta Pixel sends as `ph` after the «Aparta su fecha»
- * form (meta-pixel.ts). It is deleted here when marketing consent is withdrawn.
+ * localStorage key of the hashed phone the Meta Pixel sends as `ph` (meta-pixel.ts). Nothing writes
+ * it since the «Aparta su fecha» form was retired; browsers that stored it keep it until it expires.
+ * It is deleted here when marketing consent is withdrawn.
  */
 export const META_PHONE_MATCH_STORAGE_KEY = 'cm_meta_ph';
 
