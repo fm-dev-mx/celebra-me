@@ -133,7 +133,7 @@ inside the `43 10 * * *` analytics cron, for the last completed day in `America/
 campaign-level `spend`, `impressions` and `clicks` with `use_unified_attribution_setting=true`
 (stored as attribution window `unified`). It upserts by the table key, so a rerun of the same day
 refreshes its rows. Without `META_GRAPH_ACCESS_TOKEN` or a valid `META_AD_ACCOUNT_ID` the run skips:
-the job stays green and logs one warning naming the unset variables (names only).
+the job stays green, and a warning names the variables that are unset (names only).
 `META_AD_ACCOUNT_ID` may carry the `act_` prefix once or none. A usage limit or other Graph failure
 fails the run, writes nothing, and logs the failure kind, HTTP status and recovery delay, never the
 token, URLs or bodies. A missed day is not backfilled automatically. The commercial dashboard reads
@@ -142,9 +142,8 @@ the last 30 days server-side only.
 Primary references:
 [Meta SDK version](https://github.com/facebook/facebook-python-business-sdk/blob/main/facebook_business/apiconfig.py),
 [pagination](https://developers.facebook.com/docs/graph-api/results/),
-[usage limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/),
-[Marketing insights](https://developers.facebook.com/docs/marketing-api/insights/), and
-[Instagram insights](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/insights/).
+[usage limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/), and
+[Marketing insights](https://developers.facebook.com/docs/marketing-api/insights/).
 
 ### General categories
 

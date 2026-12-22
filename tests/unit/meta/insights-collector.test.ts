@@ -224,6 +224,23 @@ describe('runMetaInsightsCollector', () => {
 		expect(upsertMock).not.toHaveBeenCalled();
 	});
 
+	it('keeps the status and code of a refused token without leaking it', async () => {
+		const { fetchImpl } = graph(() =>
+			json({ error: { code: 190, message: `refused ${TOKEN}` } }, 400),
+		);
+		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
+
+		expect(result).toMatchObject({
+			status: 'failed',
+			kind: 'response',
+			httpStatus: 400,
+			code: 190,
+			retryAfterMs: null,
+		});
+		expect(JSON.stringify(result)).not.toContain(TOKEN);
+		expect(upsertMock).not.toHaveBeenCalled();
+	});
+
 	it('rejects rows for another day', async () => {
 		const { fetchImpl } = graph(() =>
 			json({ data: [{ campaign_id: 'c1', spend: '1', date_start: '2026-10-23' }] }),
