@@ -2,7 +2,11 @@ import { resolveCommercialView } from '@/lib/commercial/commercial-views';
 import { buildNumbersAttention, type CommercialNumbers } from '@/lib/commercial/numbers-attention';
 import { dateRange } from '@/lib/commercial/numbers-text';
 import { presentNumbers } from '@/lib/commercial/numbers-view';
-import type { FunnelFigures, WeeklyFunnel } from '@/lib/commercial/weekly-funnel';
+import {
+	buildWeeklyFunnel,
+	type FunnelFigures,
+	type WeeklyFunnel,
+} from '@/lib/commercial/weekly-funnel';
 
 // Wednesday; the last closed day is Tuesday 22.
 const NOW = new Date('2026-12-23T18:00:00Z');
@@ -17,6 +21,7 @@ const figures = (startDate: string, endDate: string, extra: Overrides = {}): Fun
 		spendDays: 28,
 		conversations: 28,
 		conversationDays: 28,
+		conversationsComplete: true,
 		costPerConversation: 10,
 	},
 	leads: { qualified: 4, lost: 1, lostByReason: [{ reason: 'price', count: 1 }] },
@@ -57,6 +62,7 @@ const NO_SPEND = {
 	spendDays: 0,
 	conversations: null,
 	conversationDays: 0,
+	conversationsComplete: true,
 	costPerConversation: null,
 };
 
@@ -146,6 +152,7 @@ describe('numbers view', () => {
 			spendDays: 1,
 			conversations,
 			conversationDays: conversations === null ? 0 : 1,
+			conversationsComplete: true,
 			costPerConversation: conversations ? spend / conversations : null,
 		});
 		const campaigns = [campaign('a', 60, 3), campaign('b', 30, 6), campaign('c', 10, null)];
@@ -172,6 +179,34 @@ describe('numbers view', () => {
 		);
 		const alone = presentNumbers(funnel({}, {}, { campaigns: campaigns.slice(1, 2) }));
 		expect(alone.campaigns!.takeaway).toBeNull();
+	});
+
+	it('never reads days stored before conversations were collected as no conversations', () => {
+		const takeaway = (days: [date: string, conversations?: number | null][]) => {
+			const ads = days.map(([insight_date, conversations]) => ({
+				object_id: 'a',
+				insight_date,
+				raw: {
+					campaign_name: 'Campaña a',
+					spend: 50,
+					...(conversations === undefined
+						? {}
+						: { conversations_started: conversations }),
+				},
+			}));
+			return presentNumbers(buildWeeklyFunnel({ ads, leads: [], sales: [] }, NOW)).campaigns!
+				.takeaway;
+		};
+		expect(takeaway([['2026-12-14'], ['2026-12-15', 12], ['2026-12-16', 9]])).toBeNull();
+		expect(takeaway([['2026-12-14'], ['2026-12-15']])).toBeNull();
+		expect(takeaway([['2026-12-14'], ['2026-12-15', null]])).toBeNull();
+		// Every day was asked and Meta sent none, or sent a zero.
+		expect(
+			takeaway([
+				['2026-12-14', null],
+				['2026-12-15', 0],
+			]),
+		).toBe('Con gasto y sin conversaciones registradas: «Campaña a» ($100.00).');
 	});
 
 	it('lists where the orders came from, most orders first', () => {

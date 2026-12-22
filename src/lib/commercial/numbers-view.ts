@@ -155,10 +155,14 @@ const COLUMNS: [string, (week: FunnelFigures) => Cell][] = [
 
 const campaignName = (campaign: CampaignFigures) => campaign.name ?? `Campaña ${campaign.id}`;
 
-/** Spend without a conversation has no cost to rank, yet it is the worst answer of all. */
+/**
+ * Spend without a conversation has no cost to rank, yet it is the worst answer of all. Days stored
+ * before conversations were collected say nothing, so a campaign with any of them is left out.
+ */
 function unansweredSpend(campaigns: CampaignFigures[]): string | null {
 	const silent = campaigns.filter(
-		(campaign) => campaign.costPerConversation === null && (campaign.spend ?? 0) > 0,
+		(campaign) =>
+			campaign.conversationsComplete && !campaign.conversations && (campaign.spend ?? 0) > 0,
 	);
 	if (silent.length === 0) return null;
 	const names = silent.map(

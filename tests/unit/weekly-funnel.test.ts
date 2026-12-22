@@ -198,6 +198,7 @@ describe('weekly funnel figures', () => {
 			spendDays: 5,
 			conversations: 8,
 			conversationDays: 2,
+			conversationsComplete: false,
 			costPerConversation: null, // two days of spend have no count to divide by
 		});
 		expect(weeks[1].ads).toMatchObject({
@@ -310,6 +311,7 @@ describe('weekly funnel figures', () => {
 				spendDays: 2,
 				conversations: 5,
 				conversationDays: 1,
+				conversationsComplete: true,
 				costPerConversation: 40,
 			},
 			{
@@ -319,6 +321,7 @@ describe('weekly funnel figures', () => {
 				spendDays: 2,
 				conversations: 6,
 				conversationDays: 2,
+				conversationsComplete: true,
 				costPerConversation: 10,
 			},
 			{
@@ -328,6 +331,7 @@ describe('weekly funnel figures', () => {
 				spendDays: 1,
 				conversations: null,
 				conversationDays: 0,
+				conversationsComplete: false,
 				costPerConversation: null,
 			},
 		]);

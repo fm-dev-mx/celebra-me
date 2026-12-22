@@ -67,6 +67,8 @@ interface AdsFigures {
 	spendDays: number;
 	conversations: number | null;
 	conversationDays: number;
+	/** False when a day with spend was stored before conversations were collected. */
+	conversationsComplete: boolean;
 	costPerConversation: number | null;
 }
 
@@ -174,6 +176,7 @@ function adsFigures(rows: FunnelAdsRow[], range: FunnelRange): AdsFigures {
 		spendDays: new Set(spent.map((row) => row.date)).size,
 		conversations,
 		conversationDays: new Set(counted.map((row) => row.date)).size,
+		conversationsComplete,
 		// Spend from days without a stored count would inflate the cost.
 		costPerConversation: conversationsComplete ? ratio(spend, conversations) : null,
 	};
