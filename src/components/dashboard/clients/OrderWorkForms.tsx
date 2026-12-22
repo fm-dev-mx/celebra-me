@@ -354,6 +354,8 @@ export function CancelOrderForm(props: WorkFormProps) {
 						<strong>{formatMoney(order.totalAmount)}</strong>?{' '}
 						{hasPaid &&
 							`Pagó ${formatMoney(order.amountPaid)} y se le devuelven ${formatMoney(refundedAmount ?? 0)}. `}
+						{(order.referrerCreditAwarded ?? 0) > 0 &&
+							`Se retira el saldo a favor de ${formatMoney(order.referrerCreditAwarded ?? 0)} que este pedido dio a quien recomendó; lo que ya haya usado no se le cobra. `}
 						Esto no se puede deshacer.
 					</CancelQuestion>
 					<WorkButtons
