@@ -16,7 +16,7 @@ import type { InvitationForSale } from '@/components/dashboard/sales/quick-sale-
 import type { OrderDraft, OrderDraftField } from '@/lib/client/order-draft';
 import type { ClientDetail } from '@/lib/commercial/client-view';
 import { normalizeCommercialPhone } from '@/lib/commercial/phone';
-import type { LeadReferral, SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
+import type { SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
 import { SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import { normalizeLeadCode } from '@/lib/tracking/lead-origin';
@@ -178,19 +178,19 @@ export function toSaleForm(
 }
 
 /**
- * What a past sale cannot be: a quote, or an order with a reward. `referral`: who recommended the
- * client; without their code or another, the order says that nobody is rewarded.
+ * What a past sale cannot be: a quote, or an order with a reward. `isCodeDecided`: the code was in
+ * sight or somebody wrote on it, so an empty one says that nobody is rewarded.
  */
 export function toOrderExtras(
 	form: OrderFormState,
-	referral: LeadReferral | null,
+	isCodeDecided: boolean,
 ): Partial<QuickSalePayload> {
 	const eventDate = form.eventDate ? { eventDate: form.eventDate } : {};
 	if (form.isRetroactive) return eventDate;
 	const referralCode = form.referralCode.trim().toUpperCase();
 	return {
 		...eventDate,
-		...(referralCode || referral ? { referralCode } : {}),
+		...(referralCode || isCodeDecided ? { referralCode } : {}),
 		// A quote never spends the client's credit: it may not become a sale.
 		...(form.orderStatus === 'quoted'
 			? { isQuote: true }

@@ -192,7 +192,7 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 		isForAnother && !edited.includes('referralCode') ? { ...form, referralCode: '' } : form;
 	const payload = {
 		...buildQuickSalePayload(toSaleForm(form, foundFolio, isForAnother), idempotencyKey),
-		...toOrderExtras(order, referral),
+		...toOrderExtras(order, referral !== null || edited.includes('referralCode')),
 		...(customerId ? { customerId } : {}),
 	};
 

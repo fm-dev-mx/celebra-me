@@ -346,7 +346,8 @@ describe('new order', () => {
 		expect({ customerId, leadCode }).toEqual(sent);
 	});
 
-	it('does not give the folio it was opened from to the owner of the email', async () => {
+	it('does not give the folio it was opened from, nor its code, to the owner of the email', async () => {
+		desk.referral = { name: 'Ana Soto', code: OTHER_REFERRAL_CODE };
 		open('?cliente=gaby&pedido=nuevo');
 		await waitFor(() =>
 			expect(orderPanel().getByLabelText('Folio o teléfono')).toHaveValue('CM-AB12CD'),
@@ -369,9 +370,13 @@ describe('new order', () => {
 		answerPaid('Mariana Torres, tiene el correo');
 		await saveOrder();
 		await waitFor(() => expect(desk.sales).toHaveLength(2));
-		expect(desk.sales[0].leadCode).toBe('CM-AB12CD');
+		expect(desk.sales[0]).toMatchObject({
+			leadCode: 'CM-AB12CD',
+			referralCode: OTHER_REFERRAL_CODE,
+		});
 		expect(desk.sales[1]).toMatchObject({ customerId: 'mariana' });
 		expect(desk.sales[1].leadCode).toBeUndefined();
+		expect(desk.sales[1].referralCode).toBeUndefined();
 	});
 
 	it('registers a recommended client, and explains a code nobody has', async () => {
@@ -439,6 +444,19 @@ describe('new order', () => {
 			press('Revisar pedido');
 			await screen.findByText('Sin código: no hay descuento ni saldo para Mariana Torres.');
 			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
+		});
+
+		it('still rewards nobody when the draft comes back without who recommended', async () => {
+			type(/^Código de recomendación/, '');
+			cleanup();
+			desk.referral = null;
+			open('?cliente=gaby&pedido=nuevo');
+			await screen.findByText(/Aquí está lo que dejó sin guardar/);
+			await screen.findByText(/^Prospecto CM-AB12CD/);
+			answerPaid('Aún no');
+			await saveOrder();
 			await (await clientPanel()).findByText(/registrado\.$/);
 			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
 		});
