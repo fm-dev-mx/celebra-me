@@ -12,6 +12,10 @@ jest.mock('@/lib/commercial/orders.service', () => ({
 	markCommercialOrderDepositPaid: jest.fn(),
 }));
 
+jest.mock('@/lib/commercial/lead-card-sync.service', () => ({
+	syncLeadCardFromOrder: jest.fn(async () => ({ status: 'moved', stage: 'order_confirmed' })),
+}));
+
 jest.mock('@/lib/commercial/commercial-tracking', () => ({
 	emitCommercialTrackingEvent: jest.fn(),
 }));
@@ -26,6 +30,7 @@ import {
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
 } from '@/lib/commercial/orders.service';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import { findSalesOrdersByCustomerId } from '@/lib/commercial/orders.repository';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { POST as createOrder, GET as listOrders } from '@/pages/api/dashboard/commercial/orders';
@@ -147,6 +152,29 @@ describe('/api/dashboard/commercial/orders', () => {
 			{ after: null },
 		);
 		expect(body.data.orderNumber).toBe('CMO-20260708-ABC123');
+		expect(syncLeadCardFromOrder).toHaveBeenCalledWith('order-id', { reopen: true });
+		expect(body.data.leadCard).toEqual({ status: 'moved', stage: 'order_confirmed' });
+	});
+
+	it('answers with the saved order when its card fails', async () => {
+		jest.mocked(syncLeadCardFromOrder).mockResolvedValueOnce({ status: 'failed' });
+		const request = new Request('https://www.celebra-me.com/api/dashboard/commercial/orders', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({
+				customerId: 'customer-id',
+				leadId: 'lead-id',
+				eventType: 'wedding',
+				totalAmount: 1699,
+				idempotencyKey: '11111111-1111-4111-8111-111111111111',
+			}),
+		});
+		const response = await createOrder(createApiContext(request) as never);
+		expect(response.status).toBe(201);
+		expect((await response.json()).data).toMatchObject({
+			id: 'order-id',
+			leadCard: { status: 'failed' },
+		});
 	});
 
 	it('rejects order creation when customerId is missing', async () => {
@@ -240,6 +268,8 @@ describe('/api/dashboard/commercial/orders/[orderId]/deposit-paid', () => {
 			{ after: null },
 		);
 		expect(body.data.conversionEvent.eventId).toBe('purchase:order-id:deposit_paid');
+		expect(syncLeadCardFromOrder).toHaveBeenCalledWith('order-id', { reopen: true });
+		expect(body.data.leadCard.status).toBe('moved');
 	});
 
 	it('rejects deposit paid when amount exceeds order total with controlled Spanish error', async () => {

@@ -1,4 +1,6 @@
 import { dashboardApi } from '@/lib/dashboard/api-client';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
+import type { SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
 import type { CustomerChoice, SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 import type { QuickSaleRecord, SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import { OrdersMutationError, getData, postData } from '@/components/dashboard/orders/orders-api';
@@ -36,10 +38,38 @@ export function loadInvitationsForSale(): Promise<InvitationForSale[]> {
 }
 
 /** `replayed`: an earlier attempt with the same key had already saved the sale. */
-export function createQuickSale(
-	payload: QuickSalePayload,
-): Promise<{ orderId: string; orderNumber: string; replayed?: boolean }> {
+export function createQuickSale(payload: QuickSalePayload): Promise<{
+	orderId: string;
+	orderNumber: string;
+	replayed?: boolean;
+	leadCard?: LeadCardSync;
+}> {
 	return postData(BASE, payload);
+}
+
+const LEAD_CODE_REJECTED = 'lead_code_rejected';
+
+export type LeadLookup =
+	| { status: 'found'; lead: SaleLead }
+	| { status: 'rejected'; message: string }
+	| { status: 'offline' };
+
+/** `offline` is any failure that says nothing about the folio itself. */
+export async function lookUpLead(leadCode: string): Promise<LeadLookup> {
+	const result = await dashboardApi.get<{ data: SaleLead }>(
+		`${BASE}?view=lead&folio=${encodeURIComponent(leadCode)}`,
+	);
+	if (result.ok) return { status: 'found', lead: result.data.data };
+	return result.code === LEAD_CODE_REJECTED
+		? { status: 'rejected', message: result.message }
+		: { status: 'offline' };
+}
+
+/** Why the folio was refused when saving, to show it next to the field. */
+export function leadCodeError(error: unknown): string | null {
+	return error instanceof OrdersMutationError && error.code === LEAD_CODE_REJECTED
+		? error.message
+		: null;
 }
 
 /** A lost answer or a server error: the request may have been saved, so its key must be kept. */
@@ -63,13 +93,25 @@ export function customerChoices(error: unknown): CustomerChoice[] {
 	return (error.details as { customers?: CustomerChoice[] } | undefined)?.customers ?? [];
 }
 
-export async function editQuickSale(orderId: string, changes: QuickSaleEdit): Promise<void> {
-	const result = await dashboardApi.patch<{ data: unknown }>(`${BASE}/${orderId}`, changes);
+/** What a change did to the client's card; absent when it does not touch it. */
+interface QuickSaleChange {
+	leadCard?: LeadCardSync;
+}
+
+export async function editQuickSale(
+	orderId: string,
+	changes: QuickSaleEdit,
+): Promise<QuickSaleChange> {
+	const result = await dashboardApi.patch<{ data: QuickSaleChange }>(
+		`${BASE}/${orderId}`,
+		changes,
+	);
 	if (!result.ok)
 		throw new OrdersMutationError(
 			result.message || 'No se pudo guardar. Intente de nuevo.',
 			result.status,
 		);
+	return result.data.data;
 }
 
 export type QuickSaleAction =
@@ -78,7 +120,10 @@ export type QuickSaleAction =
 	| { action: 'correct-price'; newTotal: number; reason: string; courtesy: boolean }
 	| { action: 'payment'; amount: number; paidAt: string; idempotencyKey: string };
 
-export function runQuickSaleAction(orderId: string, body: QuickSaleAction): Promise<unknown> {
+export function runQuickSaleAction(
+	orderId: string,
+	body: QuickSaleAction,
+): Promise<QuickSaleChange> {
 	return postData(`${BASE}/${orderId}`, body);
 }
 

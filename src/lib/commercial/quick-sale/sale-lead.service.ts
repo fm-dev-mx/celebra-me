@@ -1,0 +1,81 @@
+/**
+ * Checks the folio (CM-XXXXXX) written on a sale: it exists, no other sale uses it and its card
+ * belongs to the sale's client. Server-only; writes nothing about the sale.
+ */
+import {
+	findCommercialCustomerById,
+	findCommercialLeadByCode,
+	updateCommercialCustomerAttributes,
+} from '@/lib/commercial/customer.repository';
+import type { CommercialCustomer, CommercialLeadCandidate } from '@/lib/commercial/customer.types';
+import { findLiveSaleForLead } from '@/lib/commercial/lead-card-sync.service';
+import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
+import { ApiError } from '@/lib/rsvp/core/errors';
+import { normalizeLeadCode } from '@/lib/tracking/lead-origin';
+import { LEAD_CODE_FORMAT_MESSAGE } from './sale-lead';
+
+/** One code for every refusal, so the form shows the message next to the folio. */
+function rejected(status: number, message: string): ApiError {
+	return new ApiError(status, 'lead_code_rejected', message);
+}
+
+export async function findLeadForSale(folio: string): Promise<CommercialLeadCandidate> {
+	const leadCode = normalizeLeadCode(folio);
+	if (!leadCode) throw rejected(400, LEAD_CODE_FORMAT_MESSAGE);
+	const lead = await findCommercialLeadByCode(leadCode);
+	if (!lead) {
+		throw rejected(404, `No existe el folio ${leadCode}. Revíselo o deje el campo vacío.`);
+	}
+	const sale = await findLiveSaleForLead(lead.id);
+	if (sale) throw rejected(409, `El folio ${leadCode} ya está en la venta ${sale.orderNumber}.`);
+	return lead;
+}
+
+export interface SaleClient {
+	customerName: string;
+	customerPhone?: string;
+	customerEmail?: string;
+}
+
+/**
+ * One matching contact is enough: that is how an earlier sale found the customer, and it leaves
+ * the other contact as it was. Names decide only when there is no contact to compare, because two
+ * people can share one.
+ */
+export function isSameCustomer(customer: CommercialCustomer, client: SaleClient): boolean {
+	const phone = normalizeCommercialPhone(client.customerPhone)?.e164;
+	const email = normalizeCommercialEmail(client.customerEmail);
+	const savedEmail = normalizeCommercialEmail(customer.email ?? undefined);
+	if (phone && phone === customer.phoneE164) return true;
+	if (email && email === savedEmail) return true;
+	if ((phone && customer.phoneE164) || (email && savedEmail)) return false;
+	const plain = (name: string) => name.trim().toLocaleLowerCase('es-MX');
+	return plain(customer.displayName) === plain(client.customerName);
+}
+
+/**
+ * The customer a card already belongs to, or null when nobody owns it yet. Another client's card
+ * is refused before anything is saved.
+ */
+export async function findLeadCustomer(
+	lead: CommercialLeadCandidate,
+	client: SaleClient & { customerId?: string },
+	isPastClient: boolean,
+): Promise<CommercialCustomer | null> {
+	const customer = lead.customerId ? await findCommercialCustomerById(lead.customerId) : null;
+	if (!customer) return null;
+	const isClient = client.customerId
+		? client.customerId === customer.id
+		: isSameCustomer(customer, client);
+	if (!isClient) {
+		throw rejected(
+			409,
+			`El folio ${lead.leadCode} es de ${customer.displayName}, no de este cliente. Corrija el folio, escriba el WhatsApp o correo de ${customer.displayName}, o deje el folio vacío.`,
+		);
+	}
+	if (!isPastClient || customer.isPastClient) return customer;
+	return (
+		(await updateCommercialCustomerAttributes({ customerId: customer.id, isPastClient })) ??
+		customer
+	);
+}

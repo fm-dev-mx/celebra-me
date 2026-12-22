@@ -89,7 +89,110 @@ describe('QuickSaleForm', () => {
 		save();
 		await screen.findByRole('alert');
 		save();
-		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('Venta CM-1 registrada.'));
+		await waitFor(() =>
+			expect(onSaved).toHaveBeenCalledWith('Venta CM-1 registrada.', {
+				orderId: 'o1',
+				leadCard: undefined,
+			}),
+		);
+	});
+
+	describe('with a folio', () => {
+		const folio = () => screen.getByLabelText(/^Folio/);
+		const found = (lead: object = {}) => ({
+			ok: true as const,
+			status: 200,
+			data: {
+				data: {
+					leadCode: 'CM-AB12CD',
+					name: 'Ana Pérez',
+					origin: 'Llegó por meta / xv',
+					saleSource: 'meta_whatsapp',
+					createdAt: null,
+					...lead,
+				},
+			},
+		});
+		let get: jest.SpyInstance;
+
+		beforeEach(() => {
+			get = jest.spyOn(dashboardApi, 'get').mockResolvedValue(found());
+			type('Origen', '');
+		});
+
+		it('shows whose card it is, fills the origin and sends the folio', async () => {
+			post.mockResolvedValueOnce(
+				saved({ leadCard: { status: 'moved', stage: 'order_confirmed' } }),
+			);
+			type(/^Folio/, 'cm-ab12cd');
+			await screen.findByText('Ficha de Ana Pérez. Llegó por meta / xv.');
+			expect(get).toHaveBeenCalledWith(expect.stringContaining('view=lead&folio=CM-AB12CD'));
+			expect(screen.getByLabelText('Origen')).toHaveValue('meta_whatsapp');
+
+			save();
+			await waitFor(() =>
+				expect(onSaved).toHaveBeenCalledWith('Venta CM-1 registrada.', {
+					orderId: 'o1',
+					leadCard: { status: 'moved', stage: 'order_confirmed' },
+				}),
+			);
+			expect(sentBody(0).leadCode).toBe('CM-AB12CD');
+		});
+
+		it('never replaces an origin the person chose', async () => {
+			type('Origen', 'other');
+			type(/^Folio/, 'CM-AB12CD');
+			await screen.findByText(/^Ficha de Ana Pérez/);
+			expect(screen.getByLabelText('Origen')).toHaveValue('other');
+		});
+
+		it('replaces the origin another folio had filled in', async () => {
+			type(/^Folio/, 'CM-AB12CD');
+			await screen.findByText(/^Ficha de Ana Pérez/);
+			get.mockResolvedValueOnce(found({ name: 'Beto Ruiz', saleSource: 'referral' }));
+			type(/^Folio/, 'CM-ZZ99ZZ');
+			await screen.findByText(/^Ficha de Beto Ruiz/);
+			expect(screen.getByLabelText('Origen')).toHaveValue('referral');
+		});
+
+		it('explains a malformed folio next to the field and sends nothing', () => {
+			type(/^Folio/, 'CM-12');
+			fireEvent.blur(folio());
+			expect(screen.getByText(/El folio lleva CM- y 6 letras/)).toBeVisible();
+			expect(folio()).toHaveAttribute('aria-invalid', 'true');
+			save();
+			expect(get).not.toHaveBeenCalled();
+			expect(post).not.toHaveBeenCalled();
+		});
+
+		it('shows the refusal of the search next to the field', async () => {
+			get.mockResolvedValueOnce({
+				ok: false,
+				status: 404,
+				code: 'lead_code_rejected',
+				message: 'No existe el folio CM-AB12CD.',
+			});
+			type(/^Folio/, 'CM-AB12CD');
+			expect(await screen.findByText('No existe el folio CM-AB12CD.')).toBeVisible();
+		});
+
+		it('shows the refusal of the save next to the field and keeps the data', async () => {
+			get.mockResolvedValueOnce(lost);
+			type('Origen', 'other');
+			type(/^Folio/, 'CM-AB12CD');
+			await screen.findByText(/No se pudo buscar el folio ahora/);
+			post.mockResolvedValueOnce({
+				ok: false,
+				status: 409,
+				code: 'lead_code_rejected',
+				message: 'El folio CM-AB12CD ya está en la venta CMQ-0007.',
+			});
+			save();
+			expect(await screen.findByText(/ya está en la venta CMQ-0007/)).toBeVisible();
+			expect(folio()).toHaveAttribute('aria-invalid', 'true');
+			expect(screen.getByLabelText('Nombre del cliente')).toHaveValue('Ana Pérez');
+			expect(onSaved).not.toHaveBeenCalled();
+		});
 	});
 
 	it('asks whose sale it is when the email and the phone disagree', async () => {

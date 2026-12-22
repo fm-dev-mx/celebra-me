@@ -102,6 +102,18 @@ describe('validateQuickSaleForm', () => {
 		});
 	});
 
+	it('takes the folio in any case, leaves it out when empty and refuses a wrong shape', () => {
+		const folioError = (leadCode: string) =>
+			validateQuickSaleForm(form({ leadCode }), TODAY).leadCode;
+		expect(folioError('')).toBeUndefined();
+		expect(folioError(' cm-ab12cd ')).toBeUndefined();
+		expect(folioError('CM-12')).toContain('6 letras o números');
+		expect(buildQuickSalePayload(form({ leadCode: ' cm-ab12cd ' }), 'key').leadCode).toBe(
+			'CM-AB12CD',
+		);
+		expect(buildQuickSalePayload(form(), 'key')).not.toHaveProperty('leadCode');
+	});
+
 	it('rejects a future sale date', () => {
 		expect(validateQuickSaleForm(form({ soldAt: '2026-11-30' }), TODAY).soldAt).toBe(
 			'La fecha no puede ser futura.',

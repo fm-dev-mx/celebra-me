@@ -5,6 +5,8 @@ import {
 	type FunnelLeadRow,
 	type FunnelSources,
 } from '@/lib/commercial/weekly-funnel';
+import { planLeadCard } from '@/lib/commercial/lead-card-sync';
+import { buildLeadStageUpdate, type LeadStage } from '@/lib/commercial/lead-record';
 import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
 
 // Wednesday. The last completed week is Monday 2026-12-14 to Sunday 2026-12-20.
@@ -286,6 +288,76 @@ describe('weekly funnel figures', () => {
 		});
 		expect(weeks.slice(0, 4).map((week) => week.leads?.qualified)).toEqual([0, 2, 1, 0]);
 		expect(last4.leads?.qualified).toBe(3);
+	});
+
+	describe('with cards moved by their sale', () => {
+		type SyncedOrder = Parameters<typeof planLeadCard>[1];
+		const order: SyncedOrder = {
+			status: 'confirmed',
+			totalAmount: 1000,
+			amountPaid: 0,
+			isCourtesy: false,
+			wasConfirmed: true,
+			invitationPublished: false,
+			hasOtherLiveSale: false,
+		};
+		const paid = { ...order, status: 'paid', amountPaid: 1000 };
+
+		/** Moves the card as the server does: the same plan and the same stored columns. */
+		function moved(row: FunnelLeadRow, changes: [SyncedOrder, string][]): FunnelLeadRow {
+			return changes.reduce((current, [change, at]) => {
+				const stage = current.stage as LeadStage;
+				const steps = planLeadCard({ stage, packageValue: null }, change);
+				return steps.reduce(
+					(card, step) => ({
+						...card,
+						...buildLeadStageUpdate(card.stage as LeadStage, step, new Date(at)),
+					}),
+					current,
+				);
+			}, row);
+		}
+		const untouched = () => lead({ stage: 'new', qualified_at: null });
+
+		it('counts the client once, in the week of the sale, through delivery', () => {
+			const row = moved(untouched(), [
+				[order, '2026-12-09T18:00:00Z'],
+				[paid, '2026-12-15T18:00:00Z'],
+				[{ ...paid, invitationPublished: true }, '2026-12-17T18:00:00Z'],
+			]);
+			expect(row.stage).toBe('paid_delivered');
+			const { weeks, last4 } = build({ leads: [row] });
+			expect(weeks.slice(0, 2).map((week) => week.leads?.qualified)).toEqual([0, 1]);
+			expect(last4.leads).toMatchObject({ qualified: 1, lost: 0 });
+		});
+
+		it('keeps the week a person had already qualified the client', () => {
+			const row = moved(lead({ qualified_at: '2026-12-09T18:00:00Z' }), [
+				[order, '2026-12-16T18:00:00Z'],
+			]);
+			const { weeks } = build({ leads: [row] });
+			expect(weeks.slice(0, 2).map((week) => week.leads?.qualified)).toEqual([0, 1]);
+		});
+
+		it('takes a cancelled sale out of the orders, not the client out of the qualified', () => {
+			const row = moved(untouched(), [
+				[order, '2026-12-15T18:00:00Z'],
+				[{ ...order, status: 'cancelled' }, '2026-12-17T18:00:00Z'],
+			]);
+			expect(row.stage).toBe('order_cancelled');
+			const { weeks } = build({ leads: [row], sales: [sale({ status: 'cancelled' })] });
+			expect(weeks[0]).toMatchObject({
+				leads: { qualified: 1, lost: 0 },
+				orders: { confirmed: 0 },
+			});
+		});
+
+		it('leaves out the card of a past sale', () => {
+			const row = moved({ ...untouched(), is_past_sale: true }, [
+				[paid, '2026-12-16T18:00:00Z'],
+			]);
+			expect(build({ leads: [row] }).weeks[0].leads?.qualified).toBe(0);
+		});
 	});
 
 	it('adds up each campaign of the last four weeks, highest spend first', () => {

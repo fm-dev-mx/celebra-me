@@ -457,6 +457,18 @@ export async function setSalesOrderEventDate(
 	return rows[0] ? toSalesOrder(rows[0]) : null;
 }
 
+/** Confirms an order only while it is still a quote; null when there was no quote to confirm. */
+export async function confirmQuotedSalesOrder(orderId: string): Promise<SalesOrder | null> {
+	const rows = await supabaseRestRequest<SalesOrderRow[]>({
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}&status=eq.quoted&select=${ORDER_SELECT}`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=representation',
+		body: { status: 'confirmed', confirmed_at: new Date().toISOString() },
+	});
+	return rows[0] ? toSalesOrder(rows[0]) : null;
+}
+
 /** The invitation production signals the order line derives its late stages from. */
 export async function findOrderProductionSources(orderId: string): Promise<{
 	dataRequestStatus: string | null;

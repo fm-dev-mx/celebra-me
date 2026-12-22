@@ -5,8 +5,7 @@ import {
 	buildAgenda,
 	daysUntil,
 	groupOrdersByStage,
-	pendingOf,
-	URGENT_WINDOW_DAYS,
+	isUrgentOn,
 	type FollowUpOrder,
 } from '@/lib/commercial/order-follow-up';
 import { formatMxn as money } from '@/lib/shared/dashboard-format';
@@ -18,13 +17,6 @@ function whenLabel(eventDate: string, today: string) {
 	if (days === 1) return 'Mañana';
 	return `En ${days} días`;
 }
-
-const isUrgent = (order: FollowUpOrder, today: string) =>
-	Boolean(
-		order.eventDate &&
-		pendingOf(order).length > 0 &&
-		daysUntil(order.eventDate, today) <= URGENT_WINDOW_DAYS,
-	);
 
 /** The seven stages as columns. A card that needs action this week says so in words. */
 export function OrdersStageBoard({ orders, today }: { orders: FollowUpOrder[]; today: string }) {
@@ -45,7 +37,7 @@ export function OrdersStageBoard({ orders, today }: { orders: FollowUpOrder[]; t
 						<article
 							key={order.id}
 							className="orders-workspace__card"
-							data-urgent={isUrgent(order, today)}
+							data-urgent={isUrgentOn(order, today)}
 						>
 							<strong>{order.orderNumber}</strong>
 							{order.eventDate && (
@@ -55,7 +47,7 @@ export function OrdersStageBoard({ orders, today }: { orders: FollowUpOrder[]; t
 								</p>
 							)}
 							{balanceOf(order) > 0 && <p>Saldo: {money(balanceOf(order))}</p>}
-							{isUrgent(order, today) && (
+							{isUrgentOn(order, today) && (
 								<p className="orders-workspace__flag">
 									Requiere acción esta semana
 								</p>

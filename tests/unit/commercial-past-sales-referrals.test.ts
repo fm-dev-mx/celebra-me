@@ -8,6 +8,7 @@ jest.mock('@/lib/commercial/orders.repository', () => ({
 jest.mock('@/lib/commercial/customer.repository', () => ({
 	findCommercialCustomerById: jest.fn(),
 	findCommercialCustomerByReferralCode: jest.fn(),
+	linkCommercialLeadToCustomer: jest.fn(),
 }));
 
 jest.mock('@/lib/commercial/meta-capi/service', () => ({

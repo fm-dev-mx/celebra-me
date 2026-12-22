@@ -140,6 +140,42 @@ describe('lead record service', () => {
 		consoleError.mockRestore();
 	});
 
+	it('changes nothing when the card already left the expected stage', async () => {
+		mockRestRequest.mockResolvedValueOnce([{ stage: 'paid_delivered' }]);
+		await expect(
+			updateLeadStage(
+				{ leadId: LEAD_ID, stage: 'order_confirmed' },
+				{ expectedStage: 'new' },
+			),
+		).rejects.toMatchObject({ status: 409 });
+		expect(mockRestRequest).toHaveBeenCalledTimes(1);
+	});
+
+	it('reports a card that changed between the read and the write', async () => {
+		mockRestRequest.mockResolvedValueOnce([{ stage: 'new' }]).mockResolvedValueOnce([]);
+		await expect(
+			updateLeadStage(
+				{ leadId: LEAD_ID, stage: 'order_confirmed' },
+				{ expectedStage: 'new' },
+			),
+		).rejects.toMatchObject({ status: 409 });
+		expect(pathOf(1)).toContain('&stage=eq.new&');
+		expect(mockEnqueueStageEvents).not.toHaveBeenCalled();
+	});
+
+	it('moves the card without telling Meta when asked to', async () => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ stage: 'new' }])
+			.mockResolvedValueOnce([row({ route: 'landing', stage: 'order_confirmed' })]);
+		await expect(
+			updateLeadStage(
+				{ leadId: LEAD_ID, stage: 'order_confirmed' },
+				{ suppressEvents: true },
+			),
+		).resolves.toMatchObject({ stage: 'order_confirmed' });
+		expect(mockEnqueueStageEvents).not.toHaveBeenCalled();
+	});
+
 	it('returns 404 for an unknown lead', async () => {
 		mockRestRequest.mockResolvedValueOnce([]);
 		await expect(

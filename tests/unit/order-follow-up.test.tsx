@@ -4,6 +4,7 @@ import {
 	buildAgenda,
 	daysUntil,
 	groupOrdersByStage,
+	isUrgentOn,
 	pendingOf,
 	type FollowUpOrder,
 } from '@/lib/commercial/order-follow-up';
@@ -134,6 +135,31 @@ describe('order follow-up helpers', () => {
 		]);
 		expect(agenda.map((entry) => entry.urgent)).toEqual([false, true, true, false]);
 		expect(agenda[1].pending).toEqual(['data', 'design']);
+	});
+
+	it('asks for no data or design once the event has passed, only for a balance', () => {
+		const past = { eventDate: '2026-11-01', stage: 'settled' as const, amountPaid: 1000 };
+		const orders = [
+			order({ ...past, id: 'paid' }),
+			order({ ...past, id: 'past-sale', isPastSale: true }),
+			order({ ...past, id: 'past-sale-unpaid', isPastSale: true, amountPaid: 0 }),
+			order({ ...past, id: 'owes', stage: 'deposit', amountPaid: 400 }),
+		];
+		expect(orders.map((item) => isUrgentOn(item, TODAY))).toEqual([false, false, false, true]);
+		const agenda = buildAgenda(orders, TODAY);
+		expect(agenda.map((entry) => [entry.order.id, entry.pending])).toEqual([
+			['owes', ['balance']],
+		]);
+	});
+
+	it('keeps the work of a past sale whose event is still ahead', () => {
+		const upcoming = order({
+			stage: 'settled',
+			amountPaid: 1000,
+			isPastSale: true,
+			eventDate: '2026-11-13',
+		});
+		expect(isUrgentOn(upcoming, TODAY)).toBe(true);
 	});
 });
 

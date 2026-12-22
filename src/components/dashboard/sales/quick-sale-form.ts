@@ -9,6 +9,8 @@ import {
 	priceQuickSale,
 	type SaleSource,
 } from '@/lib/commercial/quick-sale/sale-sources';
+import { LEAD_CODE_FORMAT_MESSAGE } from '@/lib/commercial/quick-sale/sale-lead';
+import { normalizeLeadCode } from '@/lib/tracking/lead-origin';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
 
@@ -17,6 +19,8 @@ export type PaymentChoice = 'full' | 'partial' | 'none';
 export interface QuickSaleFormState {
 	isRetroactive: boolean;
 	invitationId: string;
+	/** Folio (CM-XXXXXX) of the client's card, as typed. */
+	leadCode: string;
 	customerName: string;
 	customerPhone: string;
 	customerEmail: string;
@@ -38,6 +42,7 @@ export interface QuickSaleFormState {
 
 export interface QuickSalePayload {
 	invitationId?: string;
+	leadCode?: string;
 	customerName: string;
 	customerPhone?: string;
 	customerEmail?: string;
@@ -70,6 +75,7 @@ export function emptyQuickSaleForm(today: string): QuickSaleFormState {
 	return {
 		isRetroactive: false,
 		invitationId: '',
+		leadCode: '',
 		customerName: '',
 		customerPhone: '',
 		customerEmail: '',
@@ -139,6 +145,8 @@ export function validateQuickSaleForm(
 	today: string,
 ): QuickSaleFormErrors {
 	const errors: QuickSaleFormErrors = {};
+	if (form.leadCode.trim() && !normalizeLeadCode(form.leadCode))
+		errors.leadCode = LEAD_CODE_FORMAT_MESSAGE;
 	if (form.customerName.trim().length < 2) errors.customerName = 'Escriba el nombre del cliente.';
 	const email = form.customerEmail.trim();
 	if (email && !EMAIL_PATTERN.test(email)) errors.customerEmail = 'Correo inválido.';
@@ -160,7 +168,9 @@ export function buildQuickSalePayload(
 	const charged = parseMoney(form.chargedAmount) ?? 0;
 	const saleSource: SaleSource =
 		form.saleSource && SALE_SOURCES.includes(form.saleSource) ? form.saleSource : 'unknown';
+	const leadCode = normalizeLeadCode(form.leadCode);
 	return {
+		...(leadCode ? { leadCode } : {}),
 		invitationId: form.invitationId || undefined,
 		customerName: form.customerName.trim(),
 		customerPhone: form.customerPhone.trim() || undefined,

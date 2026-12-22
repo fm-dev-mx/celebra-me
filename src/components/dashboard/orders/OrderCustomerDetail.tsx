@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SalesOrder } from '@/lib/commercial/orders.repository';
 import type { Customer } from '@/lib/commercial/customer.types';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
+import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import CustomerOrdersBox from '@/components/dashboard/commercial/CustomerOrdersBox';
 import { CustomerReferralPanel } from '@/components/dashboard/commercial/ReferralFields';
 import {
@@ -19,7 +21,7 @@ export default function OrderCustomerDetail({
 	onChanged,
 }: {
 	order: SalesOrder;
-	onChanged: () => void;
+	onChanged: (outcome?: LeadCardOutcome) => void;
 }) {
 	const [customer, setCustomer] = useState<Customer | null>(null);
 	const [amounts, setAmounts] = useState<Record<string, string>>({});
@@ -43,13 +45,13 @@ export default function OrderCustomerDetail({
 		setMarking(true);
 		setError('');
 		try {
-			await postData(`${API}/orders/${orderId}/deposit-paid`, {
-				amountPaid: value,
-				idempotencyKey: depositKey.current,
-			});
+			const { leadCard } = await postData<{ leadCard?: LeadCardSync }>(
+				`${API}/orders/${orderId}/deposit-paid`,
+				{ amountPaid: value, idempotencyKey: depositKey.current },
+			);
 			depositKey.current = '';
 			setMessage('Anticipo registrado.');
-			onChanged();
+			onChanged({ orderId, leadCard });
 		} catch (failure) {
 			// A rejected request (4xx) never ran: the retry gets a fresh key, not an idempotency conflict.
 			if (

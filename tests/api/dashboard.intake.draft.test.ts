@@ -27,6 +27,11 @@ jest.mock('@/lib/server/runtime-mutation-context', () => ({
 	createRuntimeMutationCommandContext: jest.fn(),
 }));
 
+jest.mock('@/lib/commercial/lead-card-sync.service', () => ({
+	syncLeadCardsForInvitation: jest.fn(),
+}));
+
+import { syncLeadCardsForInvitation } from '@/lib/commercial/lead-card-sync.service';
 import { GET, PATCH, POST } from '@/pages/api/dashboard/intake/[id]/draft';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
@@ -140,6 +145,7 @@ describe('/api/dashboard/intake/[id]/draft', () => {
 				draft: { id: 'draft-2', mapped: true },
 			});
 			expect(mockCreateRevision).toHaveBeenCalledWith(INVITATION_ID);
+			expect(syncLeadCardsForInvitation).not.toHaveBeenCalled();
 		});
 
 		it('publishes a draft for an authenticated admin', async () => {
@@ -172,6 +178,7 @@ describe('/api/dashboard/intake/[id]/draft', () => {
 				}),
 				COMMAND_CONTEXT,
 			);
+			expect(syncLeadCardsForInvitation).toHaveBeenCalledWith(INVITATION_ID);
 		});
 	});
 

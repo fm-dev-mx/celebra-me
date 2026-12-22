@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { QuickSaleRecord, SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
+import LeadCardNotice, {
+	leadCardText,
+	pendingLeadCard,
+	type LeadCardOutcome,
+} from '@/components/dashboard/commercial/LeadCardNotice';
 import PastSalesImport from '@/components/dashboard/sales/PastSalesImport';
 import QuickSaleForm from '@/components/dashboard/sales/QuickSaleForm';
 import QuickSaleList from '@/components/dashboard/sales/QuickSaleList';
@@ -27,6 +32,7 @@ export default function QuickSaleWorkspace() {
 	const [preset, setPreset] = useState<string | null>(null);
 	const [error, setError] = useState('');
 	const [notice, setNotice] = useState('');
+	const [failedCard, setFailedCard] = useState<LeadCardOutcome | null>(null);
 	const [formKey, setFormKey] = useState(0);
 	const generation = useRef(0);
 
@@ -56,8 +62,9 @@ export default function QuickSaleWorkspace() {
 		void reload();
 	}, [reload]);
 
-	function handleChanged(text: string) {
-		setNotice(text);
+	function handleChanged(text: string, outcome?: LeadCardOutcome) {
+		setNotice([text, leadCardText(outcome?.leadCard)].filter(Boolean).join(' '));
+		setFailedCard((current) => pendingLeadCard(current, outcome));
 		void reload();
 	}
 
@@ -80,9 +87,9 @@ export default function QuickSaleWorkspace() {
 						today={today}
 						invitations={invitations}
 						initialInvitationId={formKey === 0 ? preset : null}
-						onSaved={(text) => {
+						onSaved={(text, outcome) => {
 							setFormKey((value) => value + 1);
-							handleChanged(text);
+							handleChanged(text, outcome);
 						}}
 					/>
 				) : (
@@ -95,6 +102,7 @@ export default function QuickSaleWorkspace() {
 					{notice}
 				</p>
 			) : null}
+			<LeadCardNotice outcome={failedCard} />
 
 			<details className="quick-sales__card">
 				<summary>

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import {
 	addQuickSalePayment,
 	cancelQuickSale,
@@ -53,6 +54,7 @@ export const QuickSaleActionSchema = z.discriminatedUnion('action', [
 		reason,
 		courtesy: z.boolean().default(false),
 	}),
+	z.object({ action: z.literal('sync-lead') }),
 	z.object({
 		action: z.literal('payment'),
 		amount: z.number().positive('Escriba un monto mayor a cero.').max(MAX_AMOUNT),
@@ -81,8 +83,8 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
 		if (!orderId) return badRequest('Venta inválida.');
 		const parsed = await validateBodyOrRespond(request, UpdateQuickSaleSchema);
 		if (parsed instanceof Response) return parsed;
-		await updateQuickSale(orderId, parsed, { actorId: session.userId });
-		return successResponse({ orderId });
+		const result = await updateQuickSale(orderId, parsed, { actorId: session.userId });
+		return successResponse({ orderId, ...result });
 	} catch (error) {
 		return errorResponse(error);
 	}
@@ -90,7 +92,7 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
 
 /**
  * Records a payment, cancels (with an optional refund), corrects the price (or makes the sale a
- * courtesy) or marks a sale as a QA test.
+ * courtesy), marks a sale as a QA test or retries moving the client's card.
  */
 export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 	try {
@@ -128,12 +130,19 @@ export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 			const result = await markQuickSaleAsTest(orderId, { reason: parsed.reason }, context);
 			return successResponse({ orderId, ...result });
 		}
-		await addQuickSalePayment(
+		if (parsed.action === 'sync-lead') {
+			const leadCard = await syncLeadCardFromOrder(orderId, {
+				reopen: true,
+				refreshValue: true,
+			});
+			return successResponse({ orderId, leadCard });
+		}
+		const result = await addQuickSalePayment(
 			orderId,
 			{ amount: parsed.amount, paidAt: parsed.paidAt, idempotencyKey: parsed.idempotencyKey },
 			context,
 		);
-		return successResponse({ orderId });
+		return successResponse({ orderId, ...result });
 	} catch (error) {
 		return errorResponse(error);
 	}

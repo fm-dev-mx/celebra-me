@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import { markCommercialOrderDepositPaid } from '@/lib/commercial/orders.service';
 import { requireAdminMutationAccess } from '@/lib/server/authorization';
 import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
@@ -39,7 +40,8 @@ export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 			{ after: resolveAfterResponseContext(locals) },
 		);
 
-		return successResponse(result);
+		const leadCard = await syncLeadCardFromOrder(orderId, { reopen: true });
+		return successResponse({ ...result, leadCard });
 	} catch (error) {
 		return errorResponse(error);
 	}

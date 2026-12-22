@@ -4,10 +4,14 @@
  */
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { safeErr } from '@/lib/server/safe-error';
-import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
+import { supabaseRestRequest } from '@/lib/server/supabase';
 import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
-import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
+import {
+	skipLeadEventsOfTestSale,
+	syncLeadCardFromOrder,
+} from '@/lib/commercial/lead-card-sync.service';
 import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
@@ -20,7 +24,7 @@ import {
 	findSalesOrderByIdempotencyKey,
 	type SalesOrder,
 } from '@/lib/commercial/orders.repository';
-import type { CommercialCustomer } from '@/lib/commercial/customer.types';
+import type { CommercialCustomer, CommercialLeadCandidate } from '@/lib/commercial/customer.types';
 import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
 import {
 	CUSTOM_PACKAGE_NAME,
@@ -30,6 +34,8 @@ import {
 	type CustomerChoice,
 	type SaleSource,
 } from './sale-sources';
+import { findLeadCustomer, findLeadForSale, isSameCustomer } from './sale-lead.service';
+import { rpcError } from './sale-rpc-error';
 import { buildSalesSummary, type QuickSaleRecord, type SalesSummary } from './sales-summary';
 
 export interface RegisterQuickSaleInput {
@@ -39,6 +45,8 @@ export interface RegisterQuickSaleInput {
 	customerEmail?: string;
 	/** Whose sale it is when the email and the phone belong to different customers. */
 	customerId?: string;
+	/** Folio (CM-XXXXXX) of the client's card; the sale moves that card. */
+	leadCode?: string;
 	eventType: string;
 	packageId: string;
 	chargedAmount: number;
@@ -60,7 +68,11 @@ export interface RegisteredQuickSale {
 	orderNumber: string;
 	/** An earlier request with the same key had already saved this sale. */
 	replayed?: boolean;
+	/** What the sale did to the client's card; the sale is saved whatever it says. */
+	leadCard: LeadCardSync;
 }
+
+type SavedQuickSale = Omit<RegisteredQuickSale, 'leadCard'>;
 
 export interface QuickSaleContext {
 	actorId: string;
@@ -149,10 +161,19 @@ function cancelledSaleReason(input: RegisterQuickSaleInput): string | undefined 
 	return reason;
 }
 
+/** Saves the sale and then moves the client's card, also when a retry finds the sale saved. */
 export async function registerQuickSale(
 	input: RegisterQuickSaleInput,
 	context: QuickSaleContext,
 ): Promise<RegisteredQuickSale> {
+	const saved = await saveQuickSale(input, context);
+	return { ...saved, leadCard: await syncLeadCardFromOrder(saved.orderId, { reopen: true }) };
+}
+
+async function saveQuickSale(
+	input: RegisterQuickSaleInput,
+	context: QuickSaleContext,
+): Promise<SavedQuickSale> {
 	const pkg = findQuickSalePackage(input.packageId);
 	if (!pkg) throw new ApiError(400, 'bad_request', 'Elija un paquete.');
 	if (!input.isRetroactive && input.chargedAmount <= 0) {
@@ -182,21 +203,19 @@ export async function registerQuickSale(
 		});
 	}
 
-	const customerResult = await createCommercialCustomer({
-		displayName: input.customerName,
-		email: input.customerEmail,
-		phone: input.customerPhone,
-		isPastClient: input.isRetroactive || saleSource === 'past_client',
-	});
-	const customer =
-		customerResult.outcome === 'conflict'
-			? chosenCustomer(customerResult.matches, input.customerId)
-			: customerResult.customer;
+	// Checked before anything is written, so a wrong folio never leaves a sale behind.
+	const lead = input.leadCode ? await findLeadForSale(input.leadCode) : null;
+	const customer = await resolveSaleCustomer(
+		input,
+		lead,
+		input.isRetroactive || saleSource === 'past_client',
+	);
 
 	const pricing = priceQuickSale(pkg.id, input.chargedAmount);
 	const order = await createCommercialSalesOrder(
 		{
 			customerId: customer.id,
+			leadId: lead?.id,
 			status: 'confirmed',
 			eventType: input.eventType,
 			packageId: pkg.id === 'custom' ? undefined : pkg.id,
@@ -231,13 +250,33 @@ export async function registerQuickSale(
 	return completeSale(order, input, cancelReason, context);
 }
 
+/** The card's own customer when it has one; otherwise the one found or created by contact. */
+async function resolveSaleCustomer(
+	input: RegisterQuickSaleInput,
+	lead: CommercialLeadCandidate | null,
+	isPastClient: boolean,
+): Promise<CommercialCustomer> {
+	const leadCustomer = lead && (await findLeadCustomer(lead, input, isPastClient));
+	if (leadCustomer) return leadCustomer;
+	const result = await createCommercialCustomer({
+		displayName: input.customerName,
+		email: input.customerEmail,
+		phone: input.customerPhone,
+		isPastClient,
+		createdFromLeadId: lead?.id,
+	});
+	return result.outcome === 'conflict'
+		? chosenCustomer(result.matches, input.customerId)
+		: result.customer;
+}
+
 /** Records the first payment, or the cancellation, that follows a saved order. */
 async function completeSale(
 	order: SalesOrder,
 	input: RegisterQuickSaleInput,
 	cancelReason: string | undefined,
 	context: QuickSaleContext,
-): Promise<RegisteredQuickSale> {
+): Promise<SavedQuickSale> {
 	if (input.amountPaid > 0 && order.amountPaid === 0) {
 		await markCommercialOrderDepositPaid(
 			{
@@ -251,31 +290,18 @@ async function completeSale(
 		);
 	}
 	if (cancelReason) {
-		await cancelQuickSale(order.id, { reason: cancelReason, refundedAmount: 0 }, context);
+		await cancelOrder(order.id, { reason: cancelReason, refundedAmount: 0 }, context);
 	}
 	return { orderId: order.id, orderNumber: order.orderNumber };
 }
 
-/**
- * One matching contact is enough: that is how the first attempt found the customer, and it leaves
- * the other contact as it was. Names decide only when there is no contact to compare, because two
- * people can share one.
- */
 async function belongsToAnotherCustomer(
 	order: SalesOrder,
 	input: RegisterQuickSaleInput,
 ): Promise<boolean> {
 	if (input.customerId) return order.customerId !== input.customerId;
 	const customer = await findCommercialCustomerById(order.customerId);
-	if (!customer) return true;
-	const phone = normalizeCommercialPhone(input.customerPhone)?.e164;
-	const email = normalizeCommercialEmail(input.customerEmail);
-	const savedEmail = normalizeCommercialEmail(customer.email ?? undefined);
-	if (phone && phone === customer.phoneE164) return false;
-	if (email && email === savedEmail) return false;
-	if ((phone && customer.phoneE164) || (email && savedEmail)) return true;
-	const plain = (name: string) => name.trim().toLocaleLowerCase('es-MX');
-	return plain(customer.displayName) !== plain(input.customerName);
+	return !customer || !isSameCustomer(customer, input);
 }
 
 /**
@@ -288,7 +314,7 @@ async function resumeSavedSale(
 	input: RegisterQuickSaleInput,
 	cancelReason: string | undefined,
 	context: QuickSaleContext,
-): Promise<RegisteredQuickSale> {
+): Promise<SavedQuickSale> {
 	const saved = { orderId: order.id, orderNumber: order.orderNumber, replayed: true };
 	if (order.status === 'cancelled') return saved;
 	const missesPayment = input.amountPaid > 0 && order.amountPaid === 0;
@@ -588,11 +614,12 @@ function priceChangeColumns(
 	return columns;
 }
 
+/** `leadCard` is absent when the change says nothing about the client's card. */
 export async function updateQuickSale(
 	orderId: string,
 	input: UpdateQuickSaleInput,
 	context?: QuickSaleContext,
-): Promise<void> {
+): Promise<{ leadCard?: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
 	const { customerName: _customerName, ...changes } = input;
 	const onlyName = Object.values(changes).every((value) => value === undefined);
@@ -601,10 +628,16 @@ export async function updateQuickSale(
 		throw new ApiError(409, 'conflict', 'Una venta cancelada ya no se puede editar.');
 	}
 	if (!onlyName) await saveSaleChanges(order, changes);
-	if (input.customerName === undefined) return;
+	const changesPrice = input.chargedAmount !== undefined || input.packageId !== undefined;
+	const leadCard =
+		changesPrice || input.invitationId
+			? await syncLeadCardFromOrder(orderId, { refreshValue: changesPrice })
+			: undefined;
+	if (input.customerName === undefined) return { leadCard };
 	// Renamed last, so a refused change never leaves the new name behind.
 	try {
 		await renameQuickSaleCustomer(orderId, input.customerName, context);
+		return { leadCard };
 	} catch (error) {
 		if (onlyName) throw error;
 		console.error('[quick-sale] Sale saved but the client was not renamed:', safeErr(error));
@@ -659,8 +692,20 @@ export async function addQuickSalePayment(
 	orderId: string,
 	input: { amount: number; paidAt: string; idempotencyKey: string },
 	context: QuickSaleContext,
-): Promise<void> {
+): Promise<{ leadCard: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
+	await savePayment(order, input, context);
+	// Only the first payment brings back a card marked as lost; later ones respect it.
+	const reopen = order.status === 'confirmed';
+	return { leadCard: await syncLeadCardFromOrder(orderId, { reopen }) };
+}
+
+async function savePayment(
+	order: EditableOrderRow,
+	input: { amount: number; paidAt: string; idempotencyKey: string },
+	context: QuickSaleContext,
+): Promise<void> {
+	const orderId = order.id;
 	if (order.status === 'cancelled') {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada no recibe pagos.');
 	}
@@ -716,17 +761,6 @@ export async function addQuickSalePayment(
 	);
 }
 
-/** Maps the errors a sales RPC raises to the API's answers. */
-function rpcError(error: unknown, fallback: string): unknown {
-	if (error instanceof SupabaseHttpError && error.code === '22023') {
-		return new ApiError(400, 'bad_request', databaseMessage(error) ?? fallback);
-	}
-	if (error instanceof SupabaseHttpError && error.code === 'P0002') {
-		return new ApiError(404, 'not_found', 'No se encontró la venta.');
-	}
-	return error;
-}
-
 /**
  * Lowers the price of a sale (also one already paid) or makes it a courtesy at no cost. The
  * database keeps the payment ledger in step and writes an audit row with the reason.
@@ -735,7 +769,7 @@ export async function correctQuickSalePrice(
 	orderId: string,
 	input: { newTotal: number; reason: string; courtesy: boolean },
 	context: QuickSaleContext,
-): Promise<{ updatedEvents: number }> {
+): Promise<{ updatedEvents: number; leadCard: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
 	if (order.status === 'cancelled') {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada no se corrige.');
@@ -759,7 +793,10 @@ export async function correctQuickSalePrice(
 				p_courtesy: input.courtesy,
 			},
 		});
-		return { updatedEvents: result?.updatedEvents ?? 0 };
+		return {
+			updatedEvents: result?.updatedEvents ?? 0,
+			leadCard: await syncLeadCardFromOrder(orderId, { refreshValue: true }),
+		};
 	} catch (error) {
 		throw rpcError(error, 'Revise el precio y el motivo.');
 	}
@@ -787,16 +824,16 @@ async function renameQuickSaleCustomer(
 	}
 }
 
-function databaseMessage(error: SupabaseHttpError): string | null {
-	try {
-		const parsed = JSON.parse(error.body) as { message?: unknown };
-		return typeof parsed.message === 'string' ? parsed.message : null;
-	} catch {
-		return null;
-	}
+export async function cancelQuickSale(
+	orderId: string,
+	input: { reason: string; refundedAmount: number },
+	context: QuickSaleContext,
+): Promise<{ skippedEvents: number; leadCard: LeadCardSync }> {
+	const result = await cancelOrder(orderId, input, context);
+	return { ...result, leadCard: await syncLeadCardFromOrder(orderId) };
 }
 
-export async function cancelQuickSale(
+async function cancelOrder(
 	orderId: string,
 	input: { reason: string; refundedAmount: number },
 	context: QuickSaleContext,
@@ -872,6 +909,10 @@ export async function markQuickSaleAsTest(
 			next_attempt_at: null,
 			updated_at: new Date().toISOString(),
 		},
+	});
+	// The sale is marked already; the events of its client's card are a separate, best-effort step.
+	await skipLeadEventsOfTestSale(orderId).catch((error: unknown) => {
+		console.error('[quick-sale] Test sale left lead events in the outbox:', safeErr(error));
 	});
 	return { alreadyMarked };
 }

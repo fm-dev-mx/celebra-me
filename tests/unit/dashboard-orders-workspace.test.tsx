@@ -103,6 +103,37 @@ test.each(['server', 'network'])(
 		expect(post.mock.calls.filter(([path]) => path.endsWith('/orders'))).toHaveLength(1);
 	},
 );
+test('confirms a new order without a payment and opens its invitation data', async () => {
+	render(<OrdersWorkspace />);
+	await reachPayment();
+	post.mockResolvedValueOnce(
+		ok({ order: { ...order, status: 'confirmed' }, leadCard: { status: 'failed' } }),
+	);
+	fireEvent.click(screen.getByText('Confirmar sin anticipo'));
+	await screen.findByText('Pedido confirmado sin anticipo');
+	expect(post).toHaveBeenLastCalledWith(expect.stringContaining('/order-1/confirm'), {});
+	expect(screen.getByText(/CMO-TEST · Confirmado · Saldo pendiente/)).toBeInTheDocument();
+	expect(screen.getByText('Datos de su invitación: order-1')).toBeInTheDocument();
+	expect(screen.getByText('Reintentar')).toBeInTheDocument();
+});
+
+test('offers to confirm only quoted orders of the list', async () => {
+	get.mockResolvedValue(
+		ok({
+			items: [order, { ...order, id: 'order-2', status: 'confirmed' }],
+			nextOffset: null,
+		}),
+	);
+	render(<OrdersWorkspace />);
+	const buttons = await screen.findAllByText('Confirmar sin anticipo');
+	expect(buttons).toHaveLength(1);
+	fireEvent.click(buttons[0]);
+	await waitFor(() =>
+		expect(post).toHaveBeenCalledWith(expect.stringContaining('/order-1/confirm'), {}),
+	);
+	expect(screen.getByText('Paso 1: Cliente')).toBeInTheDocument();
+});
+
 test('searches a standalone customer and changes the server-side list filter', async () => {
 	get.mockImplementation(async (path) =>
 		ok(
