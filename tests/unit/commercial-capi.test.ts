@@ -1107,6 +1107,119 @@ describe('Meta CAPI browser events', () => {
 		);
 	});
 
+	const orderEventRow = (overrides: Record<string, unknown> = {}) => ({
+		...contactRow,
+		event_name: 'Purchase',
+		event_id: 'purchase:order-id:deposit_paid',
+		trigger_status: 'deposit_paid',
+		order_id: 'order-id',
+		value: 2490,
+		sales_orders: { session_id: 'session-id' },
+		leads: { consent_marketing: true, session_id: 'session-id' },
+		...overrides,
+	});
+	const completeRegistration = {
+		event_name: 'CompleteRegistration',
+		trigger_status: 'invitation_data_submitted',
+	};
+	const orderSettled = { event_name: 'OrderSettled', trigger_status: 'order_settled' };
+
+	it.each([
+		['Purchase', {}],
+		['CompleteRegistration', completeRegistration],
+		['OrderSettled', orderSettled],
+	])('skips the order %s when the visitor withdrew after the lead', async (_name, overrides) => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([orderEventRow(overrides)])
+			.mockResolvedValueOnce([sessionRow(false)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: 'CONSENT_REQUIRED' }),
+			}),
+		);
+	});
+
+	it('sends the order Purchase when the visitor still accepts, or accepted again', async () => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([orderEventRow({ lead_id: 'lead-id' })])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('sent');
+	});
+
+	it.each([
+		['another session', { session_id: 'order-session-id' }],
+		['no session', { session_id: null }],
+	])('checks the session of the lead when the order has %s', async (_case, order) => {
+		mockRestRequest.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }]);
+		mockRestRequest.mockResolvedValueOnce([orderEventRow({ sales_orders: order })]);
+		if (order.session_id)
+			mockRestRequest.mockResolvedValueOnce([{ ...sessionRow(true), id: order.session_id }]);
+		mockRestRequest
+			.mockResolvedValueOnce([sessionRow(false)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathWithQuery: expect.stringContaining('visitor_sessions?id=eq.session-id&'),
+			}),
+		);
+	});
+
+	it.each([
+		[
+			'a past-sale order',
+			orderEventRow({
+				...completeRegistration,
+				sales_orders: { session_id: 'session-id', is_past_sale: true },
+			}),
+			'PAST_SALE',
+		],
+		[
+			'a courtesy order',
+			orderEventRow({
+				...completeRegistration,
+				sales_orders: { session_id: 'session-id', is_courtesy: true },
+			}),
+			'ORDER_COURTESY',
+		],
+		[
+			'a stage of a past-sale lead',
+			orderEventRow({
+				event_name: 'LeadPaid',
+				trigger_status: 'crm_lead_paid',
+				sales_orders: null,
+				leads: { consent_marketing: true, session_id: 'session-id', is_past_sale: true },
+			}),
+			'PAST_SALE',
+		],
+	])('never sends %s, even with consent', async (_case, row, errorCode) => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([row])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: errorCode }),
+			}),
+		);
+	});
+
 	const crmLead = {
 		consent_marketing: true,
 		session_id: 'session-id',

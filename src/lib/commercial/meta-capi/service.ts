@@ -1,4 +1,5 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
+import { findUnreportableSale, hasLeadMarketingConsent } from './delivery-guards';
 import { findTestQaClassification } from './test-qa-guard';
 import { ORDER_SETTLED_EVENT_NAME } from '@/lib/commercial/meta-capi/order-settled';
 import { isProductionDeployment } from '@/lib/server/deploy-identity';
@@ -49,6 +50,8 @@ interface OutboxDetail {
 		session_id?: string | null;
 		deposit_paid_at?: string | null;
 		created_at?: string | null;
+		is_past_sale?: boolean | null;
+		is_courtesy?: boolean | null;
 	} | null;
 	leads: {
 		consent_marketing?: boolean | null;
@@ -57,6 +60,7 @@ interface OutboxDetail {
 		fbp?: string | null;
 		fbc?: string | null;
 		fbclid?: string | null;
+		is_past_sale?: boolean | null;
 	} | null;
 }
 
@@ -136,29 +140,22 @@ function resolveSessionId(detail: OutboxDetail): string | null | undefined {
 	return detail.sales_orders?.session_id;
 }
 
-/**
- * Purchases and CRM stages follow lead consent; a CRM stage also rechecks its linked session.
- * Browser events follow the session's latest consent, so withdrawn visitors are not sent.
- */
-function hasMarketingConsent(detail: OutboxDetail, session: SessionDetail | null): boolean {
-	if (isBrowserEvent(detail)) return session?.consent_snapshot?.marketing === true;
-	if (getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status)) {
-		if (detail.leads?.consent_marketing !== true) return false;
-		return detail.leads.session_id ? session?.consent_snapshot?.marketing === true : true;
-	}
-	return detail.leads?.consent_marketing === true;
-}
-
-function getDeliveryIneligibility(
+async function getDeliveryIneligibility(
 	detail: OutboxDetail,
 	session: SessionDetail | null,
-): { errorCode: string; errorMessage: string } | undefined {
-	if (!hasMarketingConsent(detail, session)) {
+): Promise<{ errorCode: string; errorMessage: string } | undefined> {
+	// Browser events follow their session's latest consent; orders and CRM stages, their lead's.
+	const hasMarketingConsent = isBrowserEvent(detail)
+		? session?.consent_snapshot?.marketing === true
+		: await hasLeadMarketingConsent(detail.leads, session);
+	if (!hasMarketingConsent) {
 		return {
 			errorCode: 'CONSENT_REQUIRED',
 			errorMessage: 'Marketing consent is required before preparing Meta user data.',
 		};
 	}
+	const unreportableSale = findUnreportableSale(detail);
+	if (unreportableSale) return unreportableSale;
 	if (
 		getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status) &&
 		!normalizeAndHashPhone(detail.leads?.phone_e164)
@@ -449,7 +446,7 @@ export async function processPendingMetaConversionEvents(): Promise<ProcessResul
 
 async function fetchEventDetails(outboxId: string): Promise<OutboxDetail | null> {
 	const details = await supabaseRestRequest<OutboxDetail[]>({
-		pathWithQuery: `meta_conversion_events?id=eq.${encodeURIComponent(outboxId)}&select=id,event_name,event_id,trigger_status,order_id,customer_id,lead_id,session_id,event_source_path,created_at,value,currency,customers(email,phone_e164,display_name,city),sales_orders(session_id,deposit_paid_at,created_at),leads(consent_marketing,session_id,phone_e164,fbp,fbc,fbclid)`,
+		pathWithQuery: `meta_conversion_events?id=eq.${encodeURIComponent(outboxId)}&select=id,event_name,event_id,trigger_status,order_id,customer_id,lead_id,session_id,event_source_path,created_at,value,currency,customers(email,phone_e164,display_name,city),sales_orders(session_id,deposit_paid_at,created_at,is_past_sale,is_courtesy),leads(consent_marketing,session_id,phone_e164,fbp,fbc,fbclid,is_past_sale)`,
 		method: 'GET',
 		useServiceRole: true,
 	});
@@ -777,7 +774,7 @@ export async function deliverMetaConversionEvent(
 	const session = sessionId ? await fetchSessionDetails(sessionId) : null;
 
 	const ineligibility =
-		getDeliveryIneligibility(detail, session) ??
+		(await getDeliveryIneligibility(detail, session)) ??
 		(await findTestQaClassification(detail)) ??
 		(await findDuplicatePurchase(detail)) ??
 		(await findDuplicateLead(detail));
