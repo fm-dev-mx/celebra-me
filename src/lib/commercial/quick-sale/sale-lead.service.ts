@@ -37,20 +37,44 @@ export interface SaleClient {
 	customerEmail?: string;
 }
 
+/** Whether a contact matches; null when the two sides share no kind of contact to compare. */
+function sharesContact(
+	saved: { phoneE164?: string | null; email?: string | null },
+	client: SaleClient,
+): boolean | null {
+	const phone = normalizeCommercialPhone(client.customerPhone)?.e164;
+	const email = normalizeCommercialEmail(client.customerEmail);
+	const savedEmail = normalizeCommercialEmail(saved.email ?? undefined);
+	if (phone && phone === saved.phoneE164) return true;
+	if (email && email === savedEmail) return true;
+	return (phone && saved.phoneE164) || (email && savedEmail) ? false : null;
+}
+
 /**
  * One matching contact is enough: that is how an earlier sale found the customer, and it leaves
  * the other contact as it was. Names decide only when there is no contact to compare, because two
  * people can share one.
  */
 export function isSameCustomer(customer: CommercialCustomer, client: SaleClient): boolean {
-	const phone = normalizeCommercialPhone(client.customerPhone)?.e164;
-	const email = normalizeCommercialEmail(client.customerEmail);
-	const savedEmail = normalizeCommercialEmail(customer.email ?? undefined);
-	if (phone && phone === customer.phoneE164) return true;
-	if (email && email === savedEmail) return true;
-	if ((phone && customer.phoneE164) || (email && savedEmail)) return false;
+	const sameContact = sharesContact(customer, client);
+	if (sameContact !== null) return sameContact;
 	const plain = (name: string) => name.trim().toLocaleLowerCase('es-MX');
 	return plain(customer.displayName) === plain(client.customerName);
+}
+
+/**
+ * A card nobody owns yet still carries the contact the person wrote from. Its name is not compared:
+ * it is often a WhatsApp nickname.
+ */
+function assertUnownedLeadMatches(lead: CommercialLeadCandidate, client: SaleClient): void {
+	const phoneE164 =
+		lead.phoneE164 ?? normalizeCommercialPhone(lead.phone ?? undefined)?.e164 ?? null;
+	if (sharesContact({ phoneE164, email: lead.email }, client) !== false) return;
+	const owner = lead.name?.trim() || 'otra persona';
+	throw rejected(
+		409,
+		`El folio ${lead.leadCode} es de ${owner}, con otro WhatsApp o correo. Corrija el folio, escriba el contacto de esa ficha, o deje el folio vacío.`,
+	);
 }
 
 /**
@@ -63,7 +87,10 @@ export async function findLeadCustomer(
 	isPastClient: boolean,
 ): Promise<CommercialCustomer | null> {
 	const customer = lead.customerId ? await findCommercialCustomerById(lead.customerId) : null;
-	if (!customer) return null;
+	if (!customer) {
+		assertUnownedLeadMatches(lead, client);
+		return null;
+	}
 	const isClient = client.customerId
 		? client.customerId === customer.id
 		: isSameCustomer(customer, client);
