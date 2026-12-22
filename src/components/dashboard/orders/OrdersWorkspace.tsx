@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { SalesOrder, SalesOrderListItem } from '@/lib/commercial/orders.repository';
 import { OrdersAgenda, OrdersStageBoard } from '@/components/dashboard/orders/OrdersFollowUp';
 import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import InvitationDataPanel from '@/components/dashboard/commercial/InvitationDataPanel';
+import LeadCardNotice, {
+	pendingLeadCard,
+	type LeadCardOutcome,
+} from '@/components/dashboard/commercial/LeadCardNotice';
 import OrderDetailPanel from '@/components/dashboard/orders/OrderDetailPanel';
 import OrderCustomerDetail, {
 	eventDateLabel,
@@ -87,6 +92,7 @@ export default function OrdersWorkspace() {
 	const [loading, setLoading] = useState(false);
 	const [nextOffset, setNextOffset] = useState<number | null>(null);
 	const [refresh, setRefresh] = useState(0);
+	const [failedCard, setFailedCard] = useState<LeadCardOutcome | null>(null);
 	const keys = useRef({ order: '', payment: '' });
 	const paymentAttempt = useRef<{ amountPaid: number; paidAt: string } | null>(null);
 	const orderAttempt = useRef<Record<string, unknown> | null>(null);
@@ -267,11 +273,15 @@ export default function OrdersWorkspace() {
 			amountPaid: Number(amount),
 			paidAt: commercialNoon(date),
 		};
-		const result = await postData<{ order: SalesOrder }>(
+		const result = await postData<{ order: SalesOrder; leadCard?: LeadCardSync }>(
 			`${API}/orders/${order.id}/deposit-paid`,
 			{ ...paymentAttempt.current, idempotencyKey: keys.current.payment },
 		);
 		setPaidOrder(result.order);
+		handleChanged({ orderId: order.id, leadCard: result.leadCard });
+	}
+	function handleChanged(outcome?: LeadCardOutcome) {
+		setFailedCard((current) => pendingLeadCard(current, outcome));
 		setRefresh((value) => value + 1);
 	}
 	function startNew() {
@@ -343,6 +353,7 @@ export default function OrdersWorkspace() {
 						{error.replace(/anticipo/gi, 'pago')}
 					</p>
 				)}
+				<LeadCardNotice outcome={failedCard} />
 				{paidOrder ? (
 					<>
 						<p>
@@ -575,7 +586,7 @@ export default function OrdersWorkspace() {
 				orders={orders}
 				filters={filters}
 				setFilters={setFilters}
-				onChanged={() => setRefresh((value) => value + 1)}
+				onChanged={handleChanged}
 				listError={listError}
 				loading={loading}
 				nextOffset={nextOffset}
@@ -604,7 +615,7 @@ function OrdersList({
 	orders: SalesOrderListItem[];
 	filters: OrderFilters;
 	setFilters: (value: OrderFilters) => void;
-	onChanged: () => void;
+	onChanged: (outcome?: LeadCardOutcome) => void;
 	listError: string;
 	loading: boolean;
 	nextOffset: number | null;

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import { dashboardApi } from '@/lib/dashboard/api-client';
 import type { SalesOrder, SalesOrderPayment } from '@/lib/commercial/orders.repository';
 import type { OrderStageProgress } from '@/lib/commercial/order-stages';
@@ -49,7 +51,7 @@ export default function OrderDetailPanel({
 	onChanged,
 }: {
 	orderId: string;
-	onChanged?: () => void;
+	onChanged?: (outcome?: LeadCardOutcome) => void;
 }) {
 	const [detail, setDetail] = useState<OrderDetail | null>(null);
 	const [error, setError] = useState('');
@@ -104,11 +106,14 @@ export default function OrderDetailPanel({
 			};
 		setBusy(true);
 		setError('');
-		const result = await dashboardApi.post(`${API}/${orderId}/payments`, {
-			amount: attempt.current.amount,
-			paidAt: attempt.current.paidAt,
-			idempotencyKey: attempt.current.key,
-		});
+		const result = await dashboardApi.post<{ data: { leadCard?: LeadCardSync } }>(
+			`${API}/${orderId}/payments`,
+			{
+				amount: attempt.current.amount,
+				paidAt: attempt.current.paidAt,
+				idempotencyKey: attempt.current.key,
+			},
+		);
 		setBusy(false);
 		if (!result.ok) {
 			if (result.status >= 400 && result.status < 500) attempt.current = null;
@@ -116,7 +121,7 @@ export default function OrderDetailPanel({
 		}
 		attempt.current = null;
 		await load();
-		onChanged?.();
+		onChanged?.({ orderId, leadCard: result.data.data?.leadCard });
 	}
 
 	if (!detail) return error ? <p role="alert">{error}</p> : <p role="status">Cargando…</p>;

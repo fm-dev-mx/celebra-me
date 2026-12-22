@@ -25,7 +25,17 @@ interface SalesBackend {
 	/** Fails the next create once: a dropped connection or a server answer. */
 	failNextCreate:
 		'abort' | { status: number; message: string; code?: string; details?: Body } | null;
+	/** What the next sale or retry does to the client's card. */
+	leadCard: Body;
 }
+
+const LEAD = {
+	leadCode: 'CM-AB12CD',
+	name: 'Gabriela Luna',
+	origin: 'Llegó por meta / XV diciembre',
+	saleSource: 'meta_whatsapp',
+	createdAt: '2026-12-18T18:00:00.000Z',
+};
 
 const INVITATION = {
 	id: 'invitation-quick-sale-fixture',
@@ -122,22 +132,49 @@ async function fulfillCreate(route: Route, backend: SalesBackend, body: Body): P
 	backend.sales.unshift(created);
 	return route.fulfill({
 		status: 201,
-		json: { success: true, data: { orderId: created.id, orderNumber: created.orderNumber } },
+		json: {
+			success: true,
+			data: {
+				orderId: created.id,
+				orderNumber: created.orderNumber,
+				leadCard: body.leadCode ? backend.leadCard : { status: 'no_lead' },
+			},
+		},
 	});
 }
 
+function readSales(backend: SalesBackend, params: URLSearchParams): object {
+	const view = params.get('view');
+	if (view === 'invitations') return { success: true, data: [INVITATION] };
+	if (view !== 'lead')
+		return {
+			success: true,
+			data: { sales: backend.sales, summary: buildSalesSummary(backend.sales) },
+		};
+	if (params.get('folio') === LEAD.leadCode) return { success: true, data: LEAD };
+	return {
+		success: false,
+		error: {
+			code: 'lead_code_rejected',
+			message: `No existe el folio ${params.get('folio')}. Revíselo o deje el campo vacío.`,
+		},
+	};
+}
+
 async function mockSalesApi(page: Page, seeded: QuickSaleRecord[] = []): Promise<SalesBackend> {
-	const backend: SalesBackend = { sales: [...seeded], writes: [], failNextCreate: null };
+	const backend: SalesBackend = {
+		sales: [...seeded],
+		writes: [],
+		failNextCreate: null,
+		leadCard: { status: 'moved', stage: 'order_confirmed' },
+	};
 	await page.route('**/api/dashboard/commercial/quick-sales**', async (route) => {
 		const request = route.request();
 		const url = new URL(request.url());
 		const method = request.method();
 		if (method === 'GET') {
-			const data =
-				url.searchParams.get('view') === 'invitations'
-					? [INVITATION]
-					: { sales: backend.sales, summary: buildSalesSummary(backend.sales) };
-			return route.fulfill({ json: { success: true, data } });
+			const json = readSales(backend, url.searchParams);
+			return route.fulfill({ status: 'error' in json ? 404 : 200, json });
 		}
 		const body = (request.postDataJSON() ?? {}) as Body;
 		backend.writes.push({ method, path: url.pathname, body });
@@ -147,7 +184,8 @@ async function mockSalesApi(page: Page, seeded: QuickSaleRecord[] = []): Promise
 		if (!target) return route.fulfill({ status: 404, json: { success: false } });
 		if (method === 'PATCH') Object.assign(target, body);
 		else applyAction(target, body);
-		return route.fulfill({ json: { success: true, data: { orderId } } });
+		const leadCard = body.action === 'sync-lead' ? backend.leadCard : undefined;
+		return route.fulfill({ json: { success: true, data: { orderId, leadCard } } });
 	});
 	return backend;
 }
@@ -420,6 +458,62 @@ test.describe('dashboard quick sales', () => {
 		await expect(saleItem(page, 'CMQ-0001')).toBeVisible();
 		expect(creates(backend)[1]).toMatchObject({ customerId: 'customer-phone' });
 	});
+
+	for (const [name, width] of [
+		['phone', 375],
+		['desktop', 1280],
+	] as const) {
+		test(`links a sale to its folio and retries its card on a ${name}`, async ({
+			page,
+		}, testInfo) => {
+			await page.setViewportSize({ width, height: 844 });
+			const shoot = (step: string) =>
+				page.screenshot({
+					path: testInfo.outputPath(`folio-${step}-${name}.png`),
+					fullPage: true,
+				});
+			const fits = () =>
+				page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+			const backend = await mockSalesApi(page);
+			backend.leadCard = { status: 'failed' };
+			await openSales(page);
+			const form = saleForm(page);
+			const folio = form.getByLabel(/^Folio/);
+
+			await folio.fill('CM-ZZ99ZZ');
+			await expect(form.getByText(/No existe el folio CM-ZZ99ZZ/)).toBeVisible();
+			await expect(folio).toHaveAttribute('aria-invalid', 'true');
+			await shoot('refused');
+			expect(await fits()).toBe(true);
+
+			await folio.fill('cm-ab12cd');
+			await expect(
+				form.getByText('Ficha de Gabriela Luna. Llegó por meta / XV diciembre.'),
+			).toBeVisible();
+			await expect(form.getByLabel(/^Origen/)).toHaveValue('meta_whatsapp');
+			await shoot('found');
+			await form.getByLabel('Nombre del cliente').fill('Gabriela Luna');
+			await submitSale(page);
+
+			await expect(saleItem(page, 'CMQ-0001')).toBeVisible();
+			expect(creates(backend)[0]).toMatchObject({ leadCode: 'CM-AB12CD' });
+			const notice = page
+				.getByRole('alert')
+				.filter({ hasText: 'La venta sí quedó guardada' });
+			await expect(notice).toBeVisible();
+			await shoot('failed');
+			expect(await fits()).toBe(true);
+
+			backend.leadCard = { status: 'moved', stage: 'order_confirmed' };
+			await notice.getByRole('button', { name: 'Reintentar' }).click();
+			await expect(
+				page.getByRole('status').filter({ hasText: 'Ficha del cliente:' }),
+			).toBeVisible();
+			await expect(notice).toHaveCount(0);
+			expect(backend.sales).toHaveLength(1);
+			await shoot('retried');
+		});
+	}
 
 	test('keeps the data and the idempotency key after a network error', async ({ page }) => {
 		const backend = await mockSalesApi(page);

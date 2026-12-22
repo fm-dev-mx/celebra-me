@@ -2,6 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import DemoFollowupForm from '@/components/dashboard/commercial/DemoFollowupForm';
 import type { DemoInventoryItem } from '@/lib/tracking/demo-conversion-report';
 
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
+import LeadCardNotice, {
+	pendingLeadCard,
+	type LeadCardOutcome,
+} from '@/components/dashboard/commercial/LeadCardNotice';
 import CrmTimeline from '@/components/dashboard/commercial/CrmTimeline';
 import QuoteReminders from '@/components/dashboard/commercial/QuoteReminders';
 import InvitationDataInbox, {
@@ -98,6 +103,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 	const [markingDepositPaid, setMarkingDepositPaid] = useState<Record<string, boolean>>({});
 	const [errorMessage, setErrorMessage] = useState('');
 	const [successMessage, setSuccessMessage] = useState('');
+	const [failedCard, setFailedCard] = useState<LeadCardOutcome | null>(null);
 	const [customerLookupError, setCustomerLookupError] = useState('');
 	const [timelineEntries, setTimelineEntries] = useState<CrmTimelineEntry[]>([]);
 	const [loadingTimeline, setLoadingTimeline] = useState(false);
@@ -400,7 +406,11 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 		setSuccessMessage('');
 		try {
 			const response = await dashboardApi.post<{
-				data: { order: SalesOrder; conversionEvent: { id: string; status: string } | null };
+				data: {
+					order: SalesOrder;
+					conversionEvent: { id: string; status: string } | null;
+					leadCard?: LeadCardSync;
+				};
 			}>(`/api/dashboard/commercial/orders/${orderId}/deposit-paid`, {
 				amountPaid: amount,
 				idempotencyKey,
@@ -423,6 +433,8 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 				setSuccessMessage(
 					`Anticipo registrado. ${conversionNote} Ya puede enviar el enlace para los datos de la invitación.`,
 				);
+				const outcome = { orderId, leadCard: response.data.data.leadCard };
+				setFailedCard((current) => pendingLeadCard(current, outcome));
 				setAutoIssueInvitationDataOrderId(orderId);
 				if (activeCustomer) {
 					void fetchCustomerOrders(activeCustomer.id);
@@ -486,6 +498,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 						{successMessage}
 					</div>
 				)}
+				<LeadCardNotice outcome={failedCard} />
 			</div>
 
 			<div className="sales-workspace-grid">

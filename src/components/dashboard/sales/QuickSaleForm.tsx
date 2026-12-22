@@ -10,10 +10,14 @@ import {
 	type SaleSource,
 } from '@/lib/commercial/quick-sale/sale-sources';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
+import type { SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
+import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
+import LeadCodeField from '@/components/dashboard/sales/LeadCodeField';
 import {
 	createQuickSale,
 	customerChoices,
 	isSaleAlreadySaved,
+	leadCodeError,
 	mayHaveBeenSaved,
 	type InvitationForSale,
 } from '@/components/dashboard/sales/quick-sale-api';
@@ -36,7 +40,7 @@ interface Props {
 	invitations: InvitationForSale[];
 	initialInvitationId: string | null;
 	/** Receives the text that tells what was saved; the parent then starts a clean form. */
-	onSaved: (notice: string) => void;
+	onSaved: (notice: string, outcome: LeadCardOutcome) => void;
 }
 
 const EVENT_TYPES = Object.entries(EVENT_TYPE_LABELS);
@@ -222,6 +226,8 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 	// and only the same key lets the server find it instead of recording the sale twice.
 	const idempotencyKey = useRef<string | null>(null);
 	const failedPayloads = useRef(new Set<string>());
+	/** Origin filled in from the folio, so another folio can replace it. */
+	const suggestedSource = useRef<SaleSource | null>(null);
 
 	const hint = useMemo(
 		() => discountHint(form.packageId, form.chargedAmount),
@@ -233,6 +239,28 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 	function update<K extends keyof QuickSaleFormState>(key: K, value: QuickSaleFormState[K]) {
 		setForm((current) => ({ ...current, [key]: value }));
 		if (key === 'customerEmail' || key === 'customerPhone') forgetChoices();
+	}
+
+	function changeLeadCode(leadCode: string) {
+		update('leadCode', leadCode);
+		setErrors((current) => ({ ...current, leadCode: undefined }));
+	}
+
+	/** Fills in the origin the card tells, never over one the person chose. */
+	function suggestSource(lead: SaleLead) {
+		const previous = suggestedSource.current;
+		suggestedSource.current = lead.saleSource;
+		setForm((current) => {
+			const isEmpty = current.saleSource === '' || current.saleSource === 'unknown';
+			if (!isEmpty && current.saleSource !== previous) return current;
+			const fallback = isEmpty ? current.saleSource : '';
+			return { ...current, saleSource: lead.saleSource ?? fallback };
+		});
+	}
+
+	function chooseSource(saleSource: SaleSource | '') {
+		suggestedSource.current = null;
+		update('saleSource', saleSource);
 	}
 
 	function forgetChoices() {
@@ -303,8 +331,16 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 		setMessage('');
 		try {
 			const saved = await createQuickSale(payload);
-			onSaved(savedNotice(saved.orderNumber, saved.replayed === true, sent));
+			onSaved(savedNotice(saved.orderNumber, saved.replayed === true, sent), {
+				orderId: saved.orderId,
+				leadCard: saved.leadCard,
+			});
 		} catch (error) {
+			const refusedFolio = leadCodeError(error);
+			if (refusedFolio) {
+				setErrors({ leadCode: refusedFolio });
+				return setMessage('Revise el folio.');
+			}
 			failedPayloads.current.add(sent);
 			if (isSaleAlreadySaved(error)) {
 				idempotencyKey.current = null;
@@ -364,6 +400,13 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 					))}
 				</select>
 			</label>
+
+			<LeadCodeField
+				value={form.leadCode}
+				error={errors.leadCode}
+				onChange={changeLeadCode}
+				onFound={suggestSource}
+			/>
 
 			<label className="quick-sale-form__field quick-sale-form__field--wide">
 				<span>Nombre del cliente</span>
@@ -506,9 +549,7 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 				<span>{form.isRetroactive ? 'Origen (opcional)' : 'Origen'}</span>
 				<select
 					value={form.saleSource}
-					onChange={(event) =>
-						update('saleSource', event.target.value as SaleSource | '')
-					}
+					onChange={(event) => chooseSource(event.target.value as SaleSource | '')}
 					aria-invalid={Boolean(errors.saleSource)}
 					aria-describedby="quick-sale-source-error"
 				>
