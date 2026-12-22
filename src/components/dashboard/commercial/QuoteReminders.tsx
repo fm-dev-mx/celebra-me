@@ -83,7 +83,7 @@ export default function QuoteReminders({
 			{loading ? (
 				<p role="status">Cargando cotizaciones…</p>
 			) : (
-				<ul className="commercial-dashboard__list commercial-dashboard__list--quote-reminders">
+				<ul className="commercial-dashboard__list">
 					{items.map((item) => (
 						<li key={item.id}>
 							<div>
