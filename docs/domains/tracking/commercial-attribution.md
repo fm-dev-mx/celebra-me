@@ -767,8 +767,12 @@ counted.
 
 **Cancel or refund.** Cancelling needs a reason (3–500 characters) and caps the refund at
 `amount_paid`. It skips the order's Meta events that are still `pending` or `failed`; events already
-`sent` cannot be withdrawn from Meta. Cancelling twice is a no-op. A cancelled sale cannot be
-edited.
+`sent` cannot be withdrawn from Meta. It also takes back the referral credit the order gave
+(`referrer_credit_awarded`) from what the referrer has not spent: the balance stops at $0 and
+nothing is charged for the rest. The order keeps that amount as history, and both cancel screens say
+so before saving. Orders cancelled before migration
+`20261222180000_cancel_retires_referral_credit.sql` keep the referrer's balance as it was.
+Cancelling twice is a no-op. A cancelled sale cannot be edited.
 
 **Correct a price.** «Editar» raises the price of a sale that still has a balance, even when part of
 it is paid; the balance grows by the difference. Lowering a price after a payment (other than on a
@@ -878,7 +882,8 @@ Everything is saved through the endpoints the older screens already use:
   again.
 - **«Más acciones» of an order:** confirm a quote, ask for the invitation data and open its draft,
   edit, correct the price or give it as a courtesy (with a reason), cancel and mark as test.
-  Cancelling asks for the refund and then for a yes that names the client, the price and the refund.
+  Cancelling asks for the refund and then for a yes that names the client, the price, the refund and
+  the referral credit it takes back.
 - **«Ficha CM-…»:** stage, reason, package value, dates of each stage, origin and click identifiers.
   «Permiso para anuncios» withdraws the marketing consent of someone who asks in writing.
   «Recomendaciones y saldo a favor» has the client's code and credit.

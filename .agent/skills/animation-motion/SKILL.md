@@ -88,7 +88,8 @@ Promote only references explicitly marked **Me gusta** by the owner in the radar
 For each approved reference, submit a separate PR from `docs/radar-<slug>` to `develop`, adding it
 to the benchmark list above with its URL, the motion it contributes, and the existing canonical
 recipe that translates it. Do not introduce new recipes or change the invitation creation contract.
-Merge only after green CI and approval by another agent at the PR's exact head SHA; the coordinator
-performs the merge. The merged skill preserves the reference across machines and worktrees. Radar
-reports and `radar-evaluated-urls.json` under `.agent/tmp/reports/` remain ignored drafts, never
-sources of truth. Benchmarks remain non-authoritative; `motion.md` owns the motion contract.
+Merge only after green CI and the head review of the [board rule](../../rules/board.md); the
+coordinator performs the merge. The merged skill preserves the reference across machines and
+worktrees. Radar reports and `radar-evaluated-urls.json` under `.agent/tmp/reports/` remain ignored
+drafts, never sources of truth. Benchmarks remain non-authoritative; `motion.md` owns the motion
+contract.

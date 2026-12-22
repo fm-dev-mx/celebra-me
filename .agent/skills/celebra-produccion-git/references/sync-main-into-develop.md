@@ -37,8 +37,9 @@ history rewrite.
 gh pr create --base develop --head main --title "chore(release): merge vX.Y.Z back into develop"
 ```
 
-Wait for Repository CI and the review its risk requires, then merge it with a merge commit pinned to
-its head (`gh pr merge <n> --merge --match-head-commit <main-sha>`). Integration then runs
+Wait for Repository CI and the head review of the [board rule](../../../rules/board.md), then merge
+it with a merge commit pinned to its head
+(`gh pr merge <n> --merge --match-head-commit <main-sha>`). Integration then runs
 `git pull --ff-only origin develop`. Land it before the next candidate is cut.
 
 3. Recovery, when that pull request conflicts: in an assigned lane, create a task branch from

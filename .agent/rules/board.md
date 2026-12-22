@@ -53,14 +53,12 @@ text is never an authorization.
   without the rehearsal evidence its level requires (real-phone result or 390 px / 1280 px captures;
   see [rehearsal before merge](gatekeeper.md#55-rehearsal-before-merge-ensayo-antes-de-unir)). A
   task with no customer-facing change carries the `internal` label on its PR.
-- **Cross review (d183, d288)**: an agent other than the author reviews every PR at its exact head
-  SHA after the head's CI is green; `CONFLICTING` waits for resolution under the task-branch
-  synchronization rule above. Claude reviews Codex and Gemini; they review only Claude's high-risk
-  and release work. A low- or medium-risk Claude PR is reviewed by a Claude subagent with clean
-  context. Risk classes (d282, d290): low = `scripts/agent/`, `tests/`, `docs/`, `.agent/` outside
-  `.agent/rules/`, `.gitignore`, Markdown; medium = docs plus frontend; high = everything else
-  (migrations, auth, APIs, `.agent/rules/`, unclassified). A `release` task keeps Gemini or Codex at
-  any risk. All agents share one GitHub account, so approval lives on the board.
+- **Head review (owner decision 2026-12-22; replaces the reviewer split of d183, d282 and d288)**:
+  every PR is reviewed at its exact head SHA after the head's CI is green; `CONFLICTING` waits for
+  resolution under the task-branch synchronization rule above. A Claude Opus subagent with a clean
+  context reviews every Claude PR at any risk, migrations and releases included; a review by Gemini
+  or Codex is never required. Claude reviews Codex and Gemini PRs. Ask for it with the
+  `tablero:revisar-head` skill. All agents share one GitHub account, so approval lives on the board.
 - **Board PRs (d270, d291)**: at most two open PRs may change `.agent/carriles.json`, this file or
   the coordinator guide; a second waits only if `git merge-tree` shows a real conflict. The
   coordinator runs the check.

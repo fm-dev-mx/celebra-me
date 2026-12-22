@@ -905,6 +905,17 @@ describe('changes to an order', () => {
 		expect(panel().getByText('Falta').nextElementSibling).toHaveTextContent('$0');
 	});
 
+	it('says which referral credit cancelling takes back', async () => {
+		desk.rows.orders[0].referrerCreditAwarded = 200;
+		await openWork('cancelar');
+		write('Motivo', 'Ya no hará fiesta');
+		write('¿Cuánto se le devuelve?', '0');
+		press('Revisar cancelación');
+		expect(panel().getByText(/^¿Cancelar el pedido/)).toHaveTextContent(
+			'Se retira el saldo a favor de $200 que este pedido dio a quien recomendó; lo que ya haya usado no se le cobra.',
+		);
+	});
+
 	it('takes a test order off the screen without calling it an error', async () => {
 		await openWork('prueba');
 		write('Motivo', 'Prueba interna');

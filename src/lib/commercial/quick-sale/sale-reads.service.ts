@@ -26,6 +26,7 @@ interface QuickSaleRow {
 	discount_amount: number | string | null;
 	amount_paid: number | string | null;
 	refunded_amount: number | string | null;
+	referrer_credit_awarded?: number | string | null;
 	sale_source: SaleSource | null;
 	is_past_sale: boolean | null;
 	is_courtesy: boolean | null;
@@ -51,6 +52,7 @@ const QUICK_SALE_SELECT = [
 	'discount_amount',
 	'amount_paid',
 	'refunded_amount',
+	'referrer_credit_awarded',
 	'sale_source',
 	'is_past_sale',
 	'is_courtesy',
@@ -96,6 +98,7 @@ function toQuickSaleRecord(row: QuickSaleRow, testIds: TestQaIds): QuickSaleReco
 		discountAmount: money(discount),
 		amountPaid: money(Number(row.amount_paid ?? 0)),
 		refundedAmount: money(Number(row.refunded_amount ?? 0)),
+		referrerCreditAwarded: money(Number(row.referrer_credit_awarded ?? 0)),
 		saleSource: row.sale_source,
 		isPastSale: Boolean(row.is_past_sale),
 		isCourtesy: Boolean(row.is_courtesy),
