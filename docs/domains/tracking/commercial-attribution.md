@@ -677,8 +677,9 @@ customer who opts out before the next upload.
 4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el pedido nuevo muestra quién lo
    recomendó con su código ya puesto; si no, escríbalo en «Código de recomendación». El código del
    pedido decide quién recibe los $200 MXN de saldo: si lo cambia, son para el dueño del código
-   nuevo; si lo borra, no hay descuento ni saldo. El descuento de 10 % se ve en la tarjeta de la
-   orden.
+   nuevo; si lo borra, no hay descuento ni saldo. En la pantalla anterior de pedidos el código no
+   aparece puesto: si lo deja vacío, los $200 son para quien compartió el enlace. El descuento se ve
+   en la tarjeta de la orden y es de 10 %.
 5. **Lista para Meta:** «Descargar lista de clientes para Meta (CSV)» descarga el archivo para
    subirlo a una audiencia personalizada.
 
@@ -841,9 +842,10 @@ are listed under «Vistas anteriores» inside it.
 - **Steps:** `client-journey.ts` derives Contactó, Pidió, Datos, Diseño and Pagada from the order,
   its data request and its invitation. Diseño ends when the invitation is published; the editor's
   `approved` status does not count. The payment has its own label.
-- **Delivery:** a paid order whose invitation is not marked as paid in `invitation_access_controls`
-  (a missing row counts as unpaid) asks for «Marcar como pagada y entregar», which opens the
-  invitation. Nothing marks it automatically.
+- **Delivery:** it is the last step. A paid order still asks for the data and then for the design;
+  once its invitation is published and not marked as paid in `invitation_access_controls` (a missing
+  row counts as unpaid), it asks for «Marcar como pagada y entregar», which opens the invitation.
+  Nothing marks it automatically.
 
 | Filter            | Who is in it                                                                           |
 | ----------------- | -------------------------------------------------------------------------------------- |

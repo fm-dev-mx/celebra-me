@@ -45,6 +45,11 @@ a new temporary password, shown once. Each step is the existing audited endpoint
 sessions stop working until the client sets their own password. If a later step fails, the
 invitation stays paid and the credentials are reset from Usuarios.
 
+The client card in `/dashboard/ventas/nueva` proposes this step last: an order already paid asks for
+the client's data, then for the design, and only a published invitation is proposed for delivery
+(owner decision 2026-12-22). The client sends the data through a private link that needs no account,
+and the temporary password expires after 24 hours.
+
 ## Server control points
 
 - `resolvePublicInvitation` reads the access state in the single published-content read. Disabled or
