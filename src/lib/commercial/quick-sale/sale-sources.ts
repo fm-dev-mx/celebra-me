@@ -4,8 +4,9 @@
  */
 import {
 	PACKAGE_CATALOG,
-	PRICE_TIERS,
 	RETIRED_PACKAGES,
+	getActiveCampaign,
+	getPackagePrice,
 	type PromoPackageId,
 	type RetiredPackageId,
 } from '@/data/promo-campaign.data';
@@ -48,8 +49,13 @@ export interface QuickSalePackageOption {
 	id: QuickSalePackageId;
 	name: string;
 	regularPrice: number | null;
-	/** Campaign promo price; a sale at it is stored as a discount from the regular price. */
-	promoPrice: number | null;
+}
+
+/** One of the two customers an email and a phone point to, for the person to choose. */
+export interface CustomerChoice {
+	id: string;
+	name: string;
+	matchedBy: 'email' | 'phone';
 }
 
 /** Options offered in the sale form: the packages on sale today and an off-catalog price. */
@@ -58,9 +64,8 @@ export const QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = [
 		id: pkg.id,
 		name: pkg.name,
 		regularPrice: pkg.regularPrice,
-		promoPrice: PRICE_TIERS.promo[pkg.id],
 	})),
-	{ id: 'custom', name: CUSTOM_PACKAGE_NAME, regularPrice: null, promoPrice: null },
+	{ id: 'custom', name: CUSTOM_PACKAGE_NAME, regularPrice: null },
 ];
 
 /** Retired packages: not offered, but orders and past-sale imports that name them still resolve. */
@@ -69,7 +74,6 @@ export const RETIRED_QUICK_SALE_PACKAGES: readonly QuickSalePackageOption[] = RE
 		id: pkg.id,
 		name: pkg.name,
 		regularPrice: pkg.regularPrice,
-		promoPrice: pkg.promoPrice,
 	}),
 );
 
@@ -78,6 +82,17 @@ export function findQuickSalePackage(id: string): QuickSalePackageOption | undef
 		QUICK_SALE_PACKAGES.find((pkg) => pkg.id === id) ??
 		RETIRED_QUICK_SALE_PACKAGES.find((pkg) => pkg.id === id)
 	);
+}
+
+/**
+ * What a package cost on a business day (`YYYY-MM-DD`): the price of the campaign running that
+ * day, or the regular one. Retired packages only keep their regular price; off catalog has none.
+ */
+export function packagePriceOn(packageId: string, day: string): number | null {
+	const onSale = PACKAGE_CATALOG.find((pkg) => pkg.id === packageId);
+	if (!onSale) return findQuickSalePackage(packageId)?.regularPrice ?? null;
+	// Campaigns start and end at local midnight (UTC-7), so any hour of the day gives its price.
+	return getPackagePrice(onSale.id, getActiveCampaign(new Date(`${day}T12:00:00-07:00`)));
 }
 
 /**

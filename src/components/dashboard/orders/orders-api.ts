@@ -12,6 +12,8 @@ export class OrdersMutationError extends Error {
 	constructor(
 		message: string,
 		readonly status: number,
+		readonly code?: string,
+		readonly details?: unknown,
 	) {
 		super(message);
 	}
@@ -23,6 +25,8 @@ export async function postData<T>(path: string, body: unknown): Promise<T> {
 		throw new OrdersMutationError(
 			result.message || 'No se pudo guardar. Intente de nuevo.',
 			result.status,
+			result.code,
+			result.details,
 		);
 	return result.data.data;
 }

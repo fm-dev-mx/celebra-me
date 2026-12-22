@@ -1,15 +1,20 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { PRICE_HOLD_DAYS } from '@/data/promo-campaign.data';
 import {
+	packagePriceOn,
 	quickSalePackageOptions,
 	SALE_SOURCES,
 	SALE_SOURCE_LABELS,
 	findQuickSalePackage,
+	type CustomerChoice,
 	type SaleSource,
 } from '@/lib/commercial/quick-sale/sale-sources';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import {
 	createQuickSale,
-	QuickSaleMutationError,
+	customerChoices,
+	isSaleAlreadySaved,
+	mayHaveBeenSaved,
 	type InvitationForSale,
 } from '@/components/dashboard/sales/quick-sale-api';
 import {
@@ -19,6 +24,7 @@ import {
 	emptyQuickSaleForm,
 	formatMoney,
 	parseMoney,
+	proposedPrice,
 	validateQuickSaleForm,
 	type PaymentChoice,
 	type QuickSaleFormErrors,
@@ -29,7 +35,8 @@ interface Props {
 	today: string;
 	invitations: InvitationForSale[];
 	initialInvitationId: string | null;
-	onSaved: (orderNumber: string) => void;
+	/** Receives the text that tells what was saved; the parent then starts a clean form. */
+	onSaved: (notice: string) => void;
 }
 
 const EVENT_TYPES = Object.entries(EVENT_TYPE_LABELS);
@@ -110,14 +117,111 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 	);
 }
 
+/** The price in force on the day the client wrote, next to the regular one. */
+function PriceSuggestion({
+	form,
+	today,
+	onQuotedOn,
+	onPrice,
+}: {
+	form: QuickSaleFormState;
+	today: string;
+	onQuotedOn: (day: string) => void;
+	onPrice: (price: string) => void;
+}) {
+	const regular = findQuickSalePackage(form.packageId)?.regularPrice;
+	const day = form.quotedOn || today;
+	const inForce = packagePriceOn(form.packageId, day);
+	if (!regular || inForce === null) return null;
+	const inForceLabel = day === today ? 'Precio vigente' : 'Precio de ese día';
+	const options = [{ label: inForceLabel, price: inForce }];
+	if (regular !== inForce) options.push({ label: 'Precio regular', price: regular });
+	return (
+		<>
+			<label className="quick-sale-form__field">
+				<span>Día en que escribió el cliente</span>
+				<input
+					type="date"
+					value={form.quotedOn}
+					max={today}
+					onChange={(event) => onQuotedOn(event.target.value)}
+					aria-describedby="quick-sale-quoted-hint"
+				/>
+				<small className="quick-sale-form__hint" id="quick-sale-quoted-hint">
+					Propone el precio de ese día, que se respeta {PRICE_HOLD_DAYS} días.
+				</small>
+			</label>
+			<div
+				className="quick-sale-form__price-presets"
+				role="group"
+				aria-label="Precio propuesto"
+			>
+				{options.map(({ label, price }) => (
+					<button
+						key={label}
+						type="button"
+						className="quick-sale-form__preset"
+						aria-pressed={parseMoney(form.chargedAmount) === price}
+						onClick={() => onPrice(String(price))}
+					>
+						{label} {formatMoney(price)}
+					</button>
+				))}
+				<small className="quick-sale-form__hint">
+					Un precio menor al regular se guarda como descuento.
+				</small>
+			</div>
+		</>
+	);
+}
+
+/** Asks whose sale it is when the email and the phone belong to different customers. */
+function CustomerChoiceField({
+	choices,
+	customerId,
+	onChoose,
+}: {
+	choices: CustomerChoice[];
+	customerId: string;
+	onChoose: (id: string) => void;
+}) {
+	if (choices.length === 0) return null;
+	return (
+		<fieldset className="quick-sale-form__choice">
+			<legend>¿De quién es la venta?</legend>
+			{choices.map((choice) => (
+				<label key={choice.id} className="quick-sale-form__check">
+					<input
+						type="radio"
+						name="quick-sale-customer"
+						checked={customerId === choice.id}
+						onChange={() => onChoose(choice.id)}
+					/>
+					<span>
+						{choice.name}
+						<small>
+							{choice.matchedBy === 'email'
+								? 'Tiene el correo que escribió'
+								: 'Tiene el WhatsApp que escribió'}
+						</small>
+					</span>
+				</label>
+			))}
+		</fieldset>
+	);
+}
+
 export default function QuickSaleForm({ today, invitations, initialInvitationId, onSaved }: Props) {
 	const [form, setForm] = useState(() => initialForm(today, invitations, initialInvitationId));
 	const [errors, setErrors] = useState<QuickSaleFormErrors>({});
 	const [saving, setSaving] = useState(false);
-	const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(
-		null,
-	);
+	const [message, setMessage] = useState('');
+	const [choices, setChoices] = useState<CustomerChoice[]>([]);
+	const [customerId, setCustomerId] = useState('');
+	// One key per sale, whatever is edited between attempts: a failed attempt may have been saved,
+	// and only the same key lets the server find it instead of recording the sale twice.
 	const idempotencyKey = useRef<string | null>(null);
+	const failedPayloads = useRef(new Set<string>());
 
 	const hint = useMemo(
 		() => discountHint(form.packageId, form.chargedAmount),
@@ -128,27 +232,40 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 
 	function update<K extends keyof QuickSaleFormState>(key: K, value: QuickSaleFormState[K]) {
 		setForm((current) => ({ ...current, [key]: value }));
-		idempotencyKey.current = null;
+		if (key === 'customerEmail' || key === 'customerPhone') forgetChoices();
+	}
+
+	function forgetChoices() {
+		setChoices([]);
+		setCustomerId('');
 	}
 
 	function choosePackage(packageId: string) {
-		const pkg = findQuickSalePackage(packageId);
 		setForm((current) => ({
 			...current,
 			packageId,
-			chargedAmount: pkg?.regularPrice ? String(pkg.regularPrice) : '',
+			chargedAmount: proposedPrice(packageId, current.quotedOn || today),
 		}));
-		idempotencyKey.current = null;
+	}
+
+	function chooseQuotedOn(quotedOn: string) {
+		setForm((current) => ({
+			...current,
+			quotedOn,
+			chargedAmount: quotedOn
+				? proposedPrice(current.packageId, quotedOn)
+				: current.chargedAmount,
+		}));
 	}
 
 	function chooseInvitation(invitationId: string) {
+		forgetChoices();
 		setForm((current) =>
 			formFromInvitation(
 				current,
 				invitations.find((item) => item.id === invitationId),
 			),
 		);
-		idempotencyKey.current = null;
 	}
 
 	function toggleRetroactive(isRetroactive: boolean) {
@@ -158,52 +275,57 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 			isCancelled: isRetroactive ? current.isCancelled : false,
 			saleSource: isRetroactive && !current.saleSource ? 'unknown' : current.saleSource,
 		}));
-		idempotencyKey.current = null;
+	}
+
+	/** Text for a saved sale. One saved by an earlier attempt may not hold the last edits. */
+	function savedNotice(orderNumber: string, foundSaved: boolean, payload: string): string {
+		const edited = [...failedPayloads.current].some((failed) => failed !== payload);
+		if (foundSaved && edited)
+			return `La venta ${orderNumber} ya había quedado guardada en un intento anterior y no se creó otra. Revísela en «Ventas recientes»: si le faltan sus últimos cambios, use «Editar».`;
+		return cancelledPastSale(form)
+			? `Venta ${orderNumber} registrada como cancelada.`
+			: `Venta ${orderNumber} registrada.`;
 	}
 
 	async function submit(event: FormEvent) {
 		event.preventDefault();
 		const found = validateQuickSaleForm(form, today);
 		setErrors(found);
-		if (Object.keys(found).length > 0) {
-			setMessage({ tone: 'error', text: 'Revise los campos marcados.' });
-			return;
-		}
+		if (Object.keys(found).length > 0) return setMessage('Revise los campos marcados.');
+		if (choices.length > 0 && !customerId) return setMessage('Elija de quién es la venta.');
 		idempotencyKey.current ??= crypto.randomUUID();
+		const payload = {
+			...buildQuickSalePayload(form, idempotencyKey.current),
+			...(customerId ? { customerId } : {}),
+		};
+		const sent = JSON.stringify(payload);
 		setSaving(true);
-		setMessage(null);
+		setMessage('');
 		try {
-			const saved = await createQuickSale(
-				buildQuickSalePayload(form, idempotencyKey.current),
-			);
-			idempotencyKey.current = null;
-			setForm({ ...emptyQuickSaleForm(today), isRetroactive: form.isRetroactive });
-			setMessage({
-				tone: 'success',
-				text: cancelledPastSale(form)
-					? `Venta ${saved.orderNumber} registrada como cancelada.`
-					: `Venta ${saved.orderNumber} registrada.`,
-			});
-			onSaved(saved.orderNumber);
+			const saved = await createQuickSale(payload);
+			onSaved(savedNotice(saved.orderNumber, saved.replayed === true, sent));
 		} catch (error) {
-			// Network failures and server errors keep the same key, so a retry cannot duplicate the sale.
-			const retryable =
-				!(error instanceof QuickSaleMutationError) ||
-				error.status >= 500 ||
-				error.status === 408;
-			setMessage({
-				tone: 'error',
-				text: retryable
-					? 'No se pudo guardar por un problema de conexión. Sus datos siguen aquí; intente de nuevo.'
-					: error.message,
-			});
+			failedPayloads.current.add(sent);
+			if (isSaleAlreadySaved(error)) {
+				idempotencyKey.current = null;
+				failedPayloads.current.clear();
+			}
+			const customers = customerChoices(error);
+			if (customers.length > 0) {
+				setChoices(customers);
+				setCustomerId('');
+			}
+			setMessage(
+				error instanceof Error && !mayHaveBeenSaved(error)
+					? error.message
+					: 'No se pudo guardar por un problema de conexión. Sus datos siguen aquí; intente de nuevo.',
+			);
 		} finally {
 			setSaving(false);
 		}
 	}
 
 	const pkg = findQuickSalePackage(form.packageId);
-	const packageOptions = quickSalePackageOptions(form.packageId);
 	return (
 		<form className="quick-sale-form" onSubmit={submit} noValidate aria-label="Registrar venta">
 			<label className="quick-sale-form__check">
@@ -299,11 +421,9 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 					value={form.packageId}
 					onChange={(event) => choosePackage(event.target.value)}
 				>
-					{packageOptions.map((item) => (
+					{quickSalePackageOptions(form.packageId).map((item) => (
 						<option key={item.id} value={item.id}>
-							{item.regularPrice
-								? `${item.name} · ${formatMoney(item.regularPrice)}`
-								: item.name}
+							{item.name}
 						</option>
 					))}
 				</select>
@@ -332,33 +452,12 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 				) : null}
 				<FieldError id="quick-sale-price-error" message={errors.chargedAmount} />
 			</label>
-			{pkg?.regularPrice && pkg.promoPrice ? (
-				<div
-					className="quick-sale-form__price-presets"
-					role="group"
-					aria-label="Precio rápido"
-				>
-					<button
-						type="button"
-						className="quick-sale-form__preset"
-						aria-pressed={parseMoney(form.chargedAmount) === pkg.regularPrice}
-						onClick={() => update('chargedAmount', String(pkg.regularPrice))}
-					>
-						Precio regular {formatMoney(pkg.regularPrice)}
-					</button>
-					<button
-						type="button"
-						className="quick-sale-form__preset"
-						aria-pressed={parseMoney(form.chargedAmount) === pkg.promoPrice}
-						onClick={() => update('chargedAmount', String(pkg.promoPrice))}
-					>
-						Precio promoción {formatMoney(pkg.promoPrice)}
-					</button>
-					<small className="quick-sale-form__hint">
-						El precio promoción se guarda como descuento sobre el precio regular.
-					</small>
-				</div>
-			) : null}
+			<PriceSuggestion
+				form={form}
+				today={today}
+				onQuotedOn={chooseQuotedOn}
+				onPrice={(price) => update('chargedAmount', price)}
+			/>
 
 			{cancelledPastSale(form) ? null : (
 				<label className="quick-sale-form__field">
@@ -423,16 +522,22 @@ export default function QuickSaleForm({ today, invitations, initialInvitationId,
 				<FieldError id="quick-sale-source-error" message={errors.saleSource} />
 			</label>
 
+			<CustomerChoiceField
+				choices={choices}
+				customerId={customerId}
+				onChoose={setCustomerId}
+			/>
+
 			<div className="quick-sale-form__actions">
 				<button type="submit" className="btn-primary" disabled={saving}>
 					{saving ? 'Guardando…' : 'Registrar venta'}
 				</button>
 				{message ? (
 					<p
-						className={`quick-sale-form__message quick-sale-form__message--${message.tone}`}
-						role={message.tone === 'error' ? 'alert' : 'status'}
+						className="quick-sale-form__message quick-sale-form__message--error"
+						role="alert"
 					>
-						{message.text}
+						{message}
 					</p>
 				) : null}
 			</div>

@@ -1,6 +1,7 @@
 import {
 	QUICK_SALE_PACKAGES,
 	findQuickSalePackage,
+	packagePriceOn,
 	priceQuickSale,
 	quickSalePackageOptions,
 	saleSourceLabel,
@@ -45,8 +46,18 @@ describe('quick sale catalog and pricing', () => {
 		expect(findQuickSalePackage('missing')).toBeUndefined();
 	});
 
-	it('offers the campaign promo price per catalog package, stored as a discount', () => {
-		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.promoPrice)).toEqual([999, null]);
+	it('knows what each package cost on a given day', () => {
+		expect(packagePriceOn('completa', '2026-12-21')).toBe(999);
+		// First and last day of `ano-nuevo-2027`, the day before it and a day without a campaign.
+		expect(packagePriceOn('completa', '2026-12-15')).toBe(899);
+		expect(packagePriceOn('completa', '2026-12-16')).toBe(999);
+		expect(packagePriceOn('completa', '2027-01-31')).toBe(999);
+		expect(packagePriceOn('completa', '2027-03-15')).toBe(2299);
+		expect(packagePriceOn('signature', '2026-12-21')).toBe(2299);
+		expect(packagePriceOn('custom', '2026-12-21')).toBeNull();
+	});
+
+	it('stores a campaign price as a discount', () => {
 		expect(QUICK_SALE_PACKAGES.map((pkg) => pkg.name)).toEqual([
 			'Invitación Completa',
 			'Otro precio',
@@ -63,7 +74,6 @@ describe('quick sale catalog and pricing', () => {
 		expect(findQuickSalePackage('signature')).toMatchObject({
 			name: 'Invitación + Álbum QR de fotos',
 			regularPrice: 2299,
-			promoPrice: 1399,
 		});
 		expect(quickSalePackageOptions('signature').map((pkg) => pkg.id)).toEqual([
 			'signature',

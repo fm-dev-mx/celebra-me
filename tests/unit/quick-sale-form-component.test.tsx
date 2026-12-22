@@ -1,0 +1,174 @@
+import { randomUUID } from 'node:crypto';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+
+import QuickSaleActions from '@/components/dashboard/sales/QuickSaleActions';
+import QuickSaleForm from '@/components/dashboard/sales/QuickSaleForm';
+import { dashboardApi } from '@/lib/dashboard/api-client';
+import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
+
+const TODAY = '2026-12-21';
+
+type PostResult = Awaited<ReturnType<typeof dashboardApi.post>>;
+
+const saved = (extra: object = {}): PostResult => ({
+	ok: true,
+	status: 201,
+	data: { data: { orderId: 'o1', orderNumber: 'CM-1', ...extra } },
+});
+const lost: PostResult = {
+	ok: false,
+	status: 503,
+	code: 'http_error',
+	message: 'Sin respuesta',
+};
+
+let post: jest.SpyInstance;
+
+beforeAll(() => {
+	if (!globalThis.crypto.randomUUID)
+		Object.defineProperty(globalThis.crypto, 'randomUUID', { value: randomUUID });
+});
+beforeEach(() => {
+	post = jest.spyOn(dashboardApi, 'post');
+});
+afterEach(() => jest.restoreAllMocks());
+
+function sentBody(call: number): Record<string, unknown> {
+	return post.mock.calls[call][1] as Record<string, unknown>;
+}
+
+describe('QuickSaleForm', () => {
+	const onSaved = jest.fn();
+	const save = () => fireEvent.click(screen.getByRole('button', { name: 'Registrar venta' }));
+	const type = (label: string | RegExp, value: string) =>
+		fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+	beforeEach(() => {
+		onSaved.mockReset();
+		render(
+			<QuickSaleForm
+				today={TODAY}
+				invitations={[]}
+				initialInvitationId={null}
+				onSaved={onSaved}
+			/>,
+		);
+		type('Nombre del cliente', 'Ana Pérez');
+		type('Origen', 'meta_whatsapp');
+	});
+
+	it('shows the current price and takes the price of the day the client wrote', () => {
+		expect(screen.getByLabelText(/^Precio cobrado/)).toHaveValue('999');
+		expect(screen.getByRole('button', { name: 'Precio vigente $999' })).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		);
+
+		type(/Día en que escribió el cliente/, '2026-12-15');
+		expect(screen.getByLabelText(/^Precio cobrado/)).toHaveValue('899');
+		expect(screen.getByRole('button', { name: 'Precio de ese día $899' })).toBeVisible();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Precio regular $2,299' }));
+		expect(screen.getByLabelText(/^Precio cobrado/)).toHaveValue('2299');
+	});
+
+	it('keeps the same key after a lost answer, even when a field is edited', async () => {
+		post.mockResolvedValueOnce(lost).mockResolvedValueOnce(saved({ replayed: true }));
+		save();
+		await screen.findByRole('alert');
+		type('Nombre del cliente', 'Ana Pérez López');
+		save();
+		await waitFor(() => expect(onSaved).toHaveBeenCalled());
+
+		expect(sentBody(1).idempotencyKey).toBe(sentBody(0).idempotencyKey);
+		expect(onSaved.mock.calls[0][0]).toMatch(/CM-1 ya había quedado guardada/);
+	});
+
+	it('reports an unchanged retry as an ordinary sale', async () => {
+		post.mockResolvedValueOnce(lost).mockResolvedValueOnce(saved({ replayed: true }));
+		save();
+		await screen.findByRole('alert');
+		save();
+		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('Venta CM-1 registrada.'));
+	});
+
+	it('asks whose sale it is when the email and the phone disagree', async () => {
+		post.mockResolvedValueOnce({
+			ok: false,
+			status: 409,
+			code: 'customer_conflict',
+			message: 'El correo es de Ana Pérez y el WhatsApp es de Beto Ruiz.',
+			details: {
+				customers: [
+					{ id: 'c1', name: 'Ana Pérez', matchedBy: 'email' },
+					{ id: 'c2', name: 'Beto Ruiz', matchedBy: 'phone' },
+				],
+			},
+		}).mockResolvedValueOnce(saved());
+		save();
+		const choice = await screen.findByRole('group', { name: '¿De quién es la venta?' });
+
+		save();
+		expect(post).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(within(choice).getByLabelText(/Beto Ruiz/));
+		save();
+		await waitFor(() => expect(onSaved).toHaveBeenCalled());
+		expect(sentBody(0)).not.toHaveProperty('customerId', expect.anything());
+		expect(sentBody(1).customerId).toBe('c2');
+	});
+
+	it('forgets the choice when the contact changes', async () => {
+		post.mockResolvedValueOnce({
+			ok: false,
+			status: 409,
+			code: 'customer_conflict',
+			message: 'El correo es de Ana Pérez y el WhatsApp es de Beto Ruiz.',
+			details: { customers: [{ id: 'c1', name: 'Ana Pérez', matchedBy: 'email' }] },
+		});
+		save();
+		await screen.findByRole('group', { name: '¿De quién es la venta?' });
+		type('Correo (opcional)', '');
+		type('WhatsApp (opcional)', '6681112233');
+		expect(screen.queryByRole('group', { name: '¿De quién es la venta?' })).toBeNull();
+	});
+});
+
+describe('QuickSaleActions payment', () => {
+	const sale = {
+		id: 'o1',
+		orderNumber: 'CM-1',
+		status: 'confirmed',
+		totalAmount: 1000,
+		amountPaid: 0,
+	} as QuickSaleRecord;
+
+	it('keeps the payment key after a lost answer and renews it after a refusal', async () => {
+		post.mockResolvedValueOnce(lost)
+			.mockResolvedValueOnce({ ok: false, status: 409, message: 'Ya se guardó $1,000.' })
+			.mockResolvedValueOnce(saved());
+		const onDone = jest.fn();
+		render(
+			<QuickSaleActions
+				sale={sale}
+				panel="payment"
+				today={TODAY}
+				onDone={onDone}
+				onClose={jest.fn()}
+			/>,
+		);
+		const submit = () =>
+			fireEvent.click(screen.getByRole('button', { name: 'Registrar pago' }));
+		submit();
+		await screen.findByText(/problema de conexión/);
+		fireEvent.change(screen.getByLabelText('Monto del pago'), { target: { value: '500' } });
+		submit();
+		await screen.findByText('Ya se guardó $1,000.');
+		submit();
+		await waitFor(() => expect(onDone).toHaveBeenCalled());
+
+		const keys = [0, 1, 2].map((call) => sentBody(call).idempotencyKey);
+		expect(keys[1]).toBe(keys[0]);
+		expect(keys[2]).not.toBe(keys[0]);
+	});
+});

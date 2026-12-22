@@ -7,6 +7,8 @@ export type ApiErrorCode =
 	| 'not_found'
 	| 'invitation_unavailable'
 	| 'conflict'
+	| 'customer_conflict'
+	| 'sale_already_saved'
 	| 'rate_limited'
 	| 'limit_reached'
 	| 'internal_error'
