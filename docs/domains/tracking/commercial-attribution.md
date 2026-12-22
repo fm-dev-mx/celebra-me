@@ -336,7 +336,7 @@ Notes:
   constant fallback value (`150 MXN`, `DEFAULT_FALLBACK_ESTIMATED_LEAD_VALUE_MXN`) applies. A sale
   is an order in `confirmed`, `deposit_paid` or `paid`, valued by its agreed `total_amount` even
   before any payment. Cancelled orders, past sales (`is_past_sale`) and active `test_qa` records
-  never count; leads also exclude spam, past sales and `test_qa`. Before 2026-12-21 the value used
+  never count; leads also exclude spam, past sales and `test_qa`. Before 2026-12-22 the value used
   paid amounts and included cancelled orders, past sales and QA records, so stored values from both
   sides of that date are not comparable.
 - Pixel loading stays route-gated and consent-gated through `route-policy.ts`, `consent-client.ts`,
@@ -1163,9 +1163,9 @@ causality.
   individual consent gates. On acceptance only the open page counts, from that moment: its view, and
   the sections and packages on screen. Earlier taps, scrolling and openings are not reconstructed; a
   depth is reported by the next scroll after accepting.
-- **Cut-off 2026-12-21:** before the release that carries this change, a first visit was not counted
-  until a reload or a second page, so views were too low and some openings had no view. Do not
-  compare views, sessions or opening rates from before it with later ones.
+- **Cut-off 2026-12-22 (v0.95.0):** before that release, a first visit was not counted until a
+  reload or a second page, so views were too low and some openings had no view. Do not compare
+  views, sessions or opening rates from before it with later ones.
 - The first-party event UUID is the tracking row ID. Repeated ingestion returns the existing row
   only for the same session and event name. Purchase idempotency is not modified.
 
@@ -1289,8 +1289,8 @@ four with the four before them. The week in progress is left out.
 - QA records are left out of leads and orders, and past-sale leads out of leads.
 - Meta days follow the time zone of the ad account and are frozen at the next-day collection: a
   conversation that Meta attributes later is not added.
-- **Cut-off 2026-12-21:** conversations exist only for days collected from the release that carries
-  that change; earlier days are «Sin dato».
+- **Cut-off 2026-12-22 (v0.95.0):** conversations exist only for days collected from the release
+  that carries that change; earlier days are «Sin dato».
 
 ## Automated weekly Meta review
 
@@ -1310,7 +1310,7 @@ retention follows the existing Insights table (no automatic purge is introduced)
 The report holds how many days of the week have collected ads, the state of the deliveries to Meta
 and the dataset quality. A source that could not be read is stored as `null` and marks the report
 for attention. The business figures of the week are not copied into it: Comercial > Números reads
-them live. Reports stored before 2026-12-21 carry extra totals that are ignored. Dataset quality and
+them live. Reports stored before 2026-12-22 carry extra totals that are ignored. Dataset quality and
 delivery state are observations taken when the report is made. Dataset quality reads Graph v26
 `dataset_quality` for pixel `1348260657445453`: per-event EMQ, event coverage and the
 browser/server/overall `event_id` deduplication feedback. Missing metrics and source errors stay
