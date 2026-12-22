@@ -1,15 +1,18 @@
 /**
- * Synthetic answers for the weekly funnel's own reads. Any other CRM read stays empty, so the rest
+ * Synthetic answers for the reads of the «Números» view. Any other CRM read stays empty, so the rest
  * of the dashboard and the sales registry still start without records.
  */
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAZATLAN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
+const localToday = () => new Date(Date.now() - MAZATLAN_OFFSET_MS);
+const daysSinceMonday = () => (localToday().getUTCDay() + 6) % 7;
+
 /** Date of a day (0 = Monday) of the completed week `weeksAgo` back (0 = the last one). */
 function dayOf(weeksAgo: number, day: number): string {
-	const today = new Date(Date.now() - MAZATLAN_OFFSET_MS);
-	const sinceMonday = (today.getUTCDay() + 6) % 7;
-	return new Date(today.getTime() - (sinceMonday + 7 * (weeksAgo + 1) - day) * DAY_MS)
+	return new Date(
+		localToday().getTime() - (daysSinceMonday() + 7 * (weeksAgo + 1) - day) * DAY_MS,
+	)
 		.toISOString()
 		.slice(0, 10);
 }
@@ -18,10 +21,16 @@ function dayOf(weeksAgo: number, day: number): string {
 const during = (weeksAgo: number) => `${dayOf(weeksAgo, 2)}T18:00:00Z`;
 
 function adsWeek(weeksAgo: number, days: number, raw: Record<string, number>) {
-	return Array.from({ length: days }, (_, day) => ({ insight_date: dayOf(weeksAgo, day), raw }));
+	return Array.from({ length: days }, (_, day) => ({
+		insight_date: dayOf(weeksAgo, day),
+		object_id: 'funnel-campaign',
+		raw: { campaign_name: 'XV de prueba', ...raw },
+	}));
 }
 
 const ads = () => [
+	// The week in progress up to yesterday: outside every figure, and it proves the spend is current.
+	...adsWeek(-1, daysSinceMonday(), { spend: 999, conversations_started: 99 }),
 	...adsWeek(0, 7, { spend: 100, conversations_started: 5 }),
 	...adsWeek(1, 5, { spend: 100, conversations_started: 4 }),
 	// Stored before conversations were collected.
@@ -103,24 +112,6 @@ const classifications = [
 	{ id: 'funnel-qa-2', record_type: 'sales_order', record_id: 'funnel-order-qa' },
 ];
 
-function webEvent(session_id: string, event_name: string, weeksAgo: number) {
-	return {
-		id: `${session_id}-${event_name}-${weeksAgo}`,
-		session_id,
-		event_name,
-		occurred_at: during(weeksAgo),
-	};
-}
-
-const web = () => [
-	webEvent('funnel-session-1', 'page_viewed', 0),
-	webEvent('funnel-session-1', 'demo_viewed', 0),
-	webEvent('funnel-session-1', 'page_viewed', 1),
-	webEvent('funnel-session-2', 'page_viewed', 0),
-	webEvent('funnel-session-2', 'whatsapp_contact_clicked', 0),
-	webEvent('funnel-session-3', 'page_viewed', 1),
-];
-
 /** Rows for a funnel read, or `undefined` when the request is not one. */
 export function resolveFunnelRead(url: URL): unknown[] | undefined {
 	const param = (name: string) => url.searchParams.get(name) ?? '';
@@ -134,13 +125,21 @@ export function resolveFunnelRead(url: URL): unknown[] | undefined {
 			case '/rest/v1/leads':
 				return param('or').startsWith('(and(qualified_at.gte.') ? leads() : undefined;
 			case '/rest/v1/sales_orders':
+				if (param('status') === 'in.(confirmed,deposit_paid)')
+					return orders().filter((row) => row.status === 'confirmed');
 				return param('or').startsWith('(and(sold_at.gte.') ? orders() : undefined;
 			case '/rest/v1/commercial_record_classifications':
 				return param('classification') === 'eq.test_qa' ? classifications : undefined;
-			case '/rest/v1/tracking_events':
-				return param('event_name') ===
-					'in.(page_viewed,demo_viewed,whatsapp_contact_clicked)'
-					? web()
+			case '/rest/v1/meta_conversion_events':
+				return param('status') === 'in.(failed,ambiguous)'
+					? [
+							{
+								id: 'funnel-delivery-1',
+								customer_id: null,
+								lead_id: null,
+								order_id: null,
+							},
+						]
 					: undefined;
 			default:
 				return undefined;
