@@ -9,6 +9,7 @@ export type ApiErrorCode =
 	| 'conflict'
 	| 'customer_conflict'
 	| 'sale_already_saved'
+	| 'payment_already_saved'
 	| 'rate_limited'
 	| 'limit_reached'
 	| 'internal_error'

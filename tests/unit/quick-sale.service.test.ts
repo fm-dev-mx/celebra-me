@@ -15,6 +15,9 @@ jest.mock('@/lib/server/supabase', () => {
 	return { supabaseRestRequest: jest.fn(), SupabaseHttpError };
 });
 jest.mock('@/lib/commercial/customer.service', () => ({ createCommercialCustomer: jest.fn() }));
+jest.mock('@/lib/commercial/customer.repository', () => ({
+	findCommercialCustomerById: jest.fn(),
+}));
 jest.mock('@/lib/commercial/orders.service', () => ({
 	createCommercialSalesOrder: jest.fn(),
 	markCommercialOrderDepositPaid: jest.fn(),
@@ -29,6 +32,7 @@ jest.mock('@/lib/intake/repositories/invitation.repository', () => ({
 
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
 import {
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
@@ -53,6 +57,7 @@ import {
 
 const rest = jest.mocked(supabaseRestRequest);
 const mockCustomer = jest.mocked(createCommercialCustomer);
+const mockFindCustomer = jest.mocked(findCommercialCustomerById);
 const mockCreateOrder = jest.mocked(createCommercialSalesOrder);
 const mockDeposit = jest.mocked(markCommercialOrderDepositPaid);
 const mockPayment = jest.mocked(registerCommercialOrderPayment);
@@ -112,6 +117,9 @@ beforeEach(() => {
 	mockDeposit.mockResolvedValue(undefined as never);
 	mockFindInvitation.mockResolvedValue({ id: INV_ID } as never);
 	mockFindByKey.mockResolvedValue(null);
+	mockFindCustomer.mockResolvedValue({ id: 'cust-first', displayName: 'Ana Pérez' } as never);
+	rest.mockImplementation((async (arg: { method?: string }) =>
+		arg.method === 'PATCH' ? [{ id: ORDER_ID }] : undefined) as never);
 });
 
 describe('saleDateToTimestamp', () => {
@@ -359,6 +367,50 @@ describe('registerQuickSale', () => {
 			expect(mockDeposit).not.toHaveBeenCalled();
 		});
 
+		it('refuses to record the payment on the sale of another customer', async () => {
+			mockFindByKey.mockResolvedValue({
+				...saved,
+				status: 'confirmed',
+				amountPaid: 0,
+			} as never);
+			const promise = registerQuickSale(baseInput({ customerName: 'Beto Ruiz' }), context);
+			await expectApiError(promise, 409);
+			await expect(promise).rejects.toMatchObject({ code: 'sale_already_saved' });
+			expect(mockDeposit).not.toHaveBeenCalled();
+		});
+
+		it('refuses to cancel a paid sale whose price is another', async () => {
+			mockFindByKey.mockResolvedValue(saved as never);
+			await expectApiError(
+				registerQuickSale(
+					baseInput({
+						isRetroactive: true,
+						chargedAmount: 999,
+						amountPaid: 0,
+						cancelReason: 'Cambió de planes',
+					}),
+					context,
+				),
+				409,
+			);
+			expect(rest).not.toHaveBeenCalled();
+		});
+
+		it('completes the payment when the name was corrected but the phone is the same', async () => {
+			mockFindCustomer.mockResolvedValue({
+				id: 'cust-first',
+				displayName: 'Ana Peres',
+				phoneE164: '+526681112233',
+			} as never);
+			mockFindByKey.mockResolvedValue({
+				...saved,
+				status: 'confirmed',
+				amountPaid: 0,
+			} as never);
+			await registerQuickSale(baseInput({ customerPhone: '668 111 2233' }), context);
+			expect(mockDeposit).toHaveBeenCalled();
+		});
+
 		it('does not charge a saved sale that was cancelled since', async () => {
 			mockFindByKey.mockResolvedValue({
 				...saved,
@@ -533,6 +585,21 @@ describe('updateQuickSale', () => {
 		await updateQuickSale(ORDER_ID, { chargedAmount: 1899 });
 		expect(lastPatchBody()).toMatchObject({ total_amount: 1899, discount_amount: 0 });
 		expect(lastPatchBody()).not.toHaveProperty('status');
+	});
+
+	it('refuses the new price when a payment arrived since the sale was read', async () => {
+		rest.mockResolvedValueOnce([
+			editableRow({ status: 'deposit_paid', amount_paid: 500 }),
+		] as never);
+		rest.mockResolvedValueOnce([] as never);
+		await expectApiError(updateQuickSale(ORDER_ID, { chargedAmount: 1899 }), 409);
+		expect(rest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				pathWithQuery: expect.stringContaining(
+					'&status=eq.deposit_paid&amount_paid=eq.500',
+				),
+			}),
+		);
 	});
 
 	it('refuses to raise the price of a settled sale', async () => {

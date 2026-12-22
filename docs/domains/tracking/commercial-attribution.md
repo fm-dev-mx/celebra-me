@@ -632,10 +632,11 @@ The day the client wrote is not stored; it only picks the price to propose. The 
 
 **Retries.** The server looks the key up before it writes anything. If the sale exists, it returns
 that sale with `replayed: true`, adding the first payment or the cancellation if the earlier attempt
-stopped before them. If that payment is missing and the price sent now is another one, it answers
-`409 sale_already_saved` and the person continues from the list. Payments follow the same rule: the
-same key and amount return the saved payment, including the first one (stored as `deposit:<key>`);
-the same key with another amount is refused with the amount already saved.
+stopped before them. If either is missing and the price or the customer sent now is another one, it
+answers `409 sale_already_saved` and the person continues from the list. Payments follow the same
+rule: the same key and amount return the saved payment, including the first one (stored as
+`deposit:<key>`); the same key with another amount answers `409 payment_already_saved` with the
+amount already saved. The payment form renews its key only after that answer.
 
 **Customer choice.** When the email and the phone belong to different customers, the API answers
 `409 customer_conflict` with both in `details.customers`, and saves nothing. The form asks whose
@@ -654,7 +655,9 @@ edited.
 **Correct a price.** «Editar» raises the price of a sale that still has a balance, even when part of
 it is paid; the balance grows by the difference. Lowering a price after a payment (other than on a
 past sale) goes through «Corregir precio», which asks for a reason. The price of a settled sale
-cannot go up: cancel it and record it again.
+cannot go up: cancel it and record it again. The new price is saved only if the status and the
+amount paid are still the ones it was checked against; otherwise the API answers `409` and saves
+nothing.
 
 **Mark as QA test.** «Marcar como prueba (QA)» writes a `test_qa` classification on the
 `sales_order` with a reason. The CAPI sender checks `findTestQaClassification`

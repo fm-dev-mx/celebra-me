@@ -405,6 +405,8 @@ test.describe('dashboard quick sales', () => {
 
 		const choice = form.getByRole('group', { name: '¿De quién es la venta?' });
 		await expect(choice).toBeVisible();
+		// The names decide who owes the money, so none of them may spill out of the box.
+		expect(await choice.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
 		await page.screenshot({
 			path: testInfo.outputPath('quick-sale-customer-choice.png'),
 			fullPage: true,

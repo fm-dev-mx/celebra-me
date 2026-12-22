@@ -4,7 +4,9 @@
  */
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
+import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
 import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
@@ -253,9 +255,25 @@ async function completeSale(
 	return { orderId: order.id, orderNumber: order.orderNumber };
 }
 
+async function belongsToAnotherCustomer(
+	order: SalesOrder,
+	input: RegisterQuickSaleInput,
+): Promise<boolean> {
+	if (input.customerId) return order.customerId !== input.customerId;
+	const customer = await findCommercialCustomerById(order.customerId);
+	if (!customer) return true;
+	const phone = normalizeCommercialPhone(input.customerPhone)?.e164;
+	const email = normalizeCommercialEmail(input.customerEmail);
+	if (phone && phone === customer.phoneE164) return false;
+	if (email && email === customer.email) return false;
+	const plain = (name: string) => name.trim().toLocaleLowerCase('es-MX');
+	return plain(customer.displayName) !== plain(input.customerName);
+}
+
 /**
- * The same attempt arrived again. The saved sale is returned as it is, finishing only the step an
- * interrupted attempt left out; data edited since then is never applied to it.
+ * The same attempt arrived again. The saved sale is returned as it is, finishing only the payment
+ * or the cancellation an interrupted attempt left out. Both are refused when the price or the
+ * customer changed since then: they would land on a sale the person is no longer looking at.
  */
 async function resumeSavedSale(
 	order: SalesOrder,
@@ -266,11 +284,15 @@ async function resumeSavedSale(
 	const saved = { orderId: order.id, orderNumber: order.orderNumber, replayed: true };
 	if (order.status === 'cancelled') return saved;
 	const missesPayment = input.amountPaid > 0 && order.amountPaid === 0;
-	if (missesPayment && money(order.totalAmount) !== money(input.chargedAmount)) {
+	if (
+		(missesPayment || cancelReason) &&
+		(money(order.totalAmount) !== money(input.chargedAmount) ||
+			(await belongsToAnotherCustomer(order, input)))
+	) {
 		throw new ApiError(
 			409,
 			'sale_already_saved',
-			`La venta ${order.orderNumber} ya quedó guardada con otro precio y sin pago. Búsquela en «Ventas recientes» para corregirla y registrar su pago.`,
+			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela en «Ventas recientes» para corregirla, cancelarla o registrar su pago.`,
 		);
 	}
 	await completeSale(order, input, cancelReason, context);
@@ -582,18 +604,29 @@ export async function updateQuickSale(
 		if (input.invitationId) await assertInvitationAvailable(input.invitationId, { orderId });
 		body.invitation_id = input.invitationId;
 	}
-	if (input.chargedAmount !== undefined || input.packageId !== undefined) {
-		Object.assign(body, priceChangeColumns(order, input));
-	}
+	const changesPrice = input.chargedAmount !== undefined || input.packageId !== undefined;
+	if (changesPrice) Object.assign(body, priceChangeColumns(order, input));
 	if (Object.keys(body).length === 0) return;
 	body.updated_at = new Date().toISOString();
-	await supabaseRestRequest<unknown>({
-		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}`,
+	// The new price was checked against the payments read above, so it is written only while they
+	// still hold: a payment that settles the sale in between would leave a balance nobody can charge.
+	const unchanged = changesPrice
+		? `&status=eq.${order.status}&amount_paid=eq.${Number(order.amount_paid ?? 0)}`
+		: '';
+	const updated = await supabaseRestRequest<{ id: string }[]>({
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}${unchanged}&select=id`,
 		method: 'PATCH',
 		useServiceRole: true,
-		prefer: 'return=minimal',
+		prefer: 'return=representation',
 		body,
 	});
+	if (updated.length === 0) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'La venta cambió mientras la editaba y no se guardó el cambio. Actualice la página e intente de nuevo.',
+		);
+	}
 }
 
 export async function addQuickSalePayment(
@@ -622,7 +655,7 @@ export async function addQuickSalePayment(
 		if (money(Number(recorded.amount)) === money(input.amount)) return;
 		throw new ApiError(
 			409,
-			'conflict',
+			'payment_already_saved',
 			`Ya había quedado guardado un pago de $${Number(recorded.amount)}. Actualice la página y revise el saldo antes de registrar otro.`,
 		);
 	}

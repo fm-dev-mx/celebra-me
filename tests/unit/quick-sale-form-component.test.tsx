@@ -143,9 +143,15 @@ describe('QuickSaleActions payment', () => {
 		amountPaid: 0,
 	} as QuickSaleRecord;
 
-	it('keeps the payment key after a lost answer and renews it after a refusal', async () => {
+	it('keeps the payment key until the server says that payment is saved', async () => {
 		post.mockResolvedValueOnce(lost)
-			.mockResolvedValueOnce({ ok: false, status: 409, message: 'Ya se guardó $1,000.' })
+			.mockResolvedValueOnce({ ok: false, status: 429, message: 'Espere un minuto.' })
+			.mockResolvedValueOnce({
+				ok: false,
+				status: 409,
+				code: 'payment_already_saved',
+				message: 'Ya se guardó $1,000.',
+			})
 			.mockResolvedValueOnce(saved());
 		const onDone = jest.fn();
 		render(
@@ -163,12 +169,15 @@ describe('QuickSaleActions payment', () => {
 		await screen.findByText(/problema de conexión/);
 		fireEvent.change(screen.getByLabelText('Monto del pago'), { target: { value: '500' } });
 		submit();
+		await screen.findByText('Espere un minuto.');
+		submit();
 		await screen.findByText('Ya se guardó $1,000.');
 		submit();
 		await waitFor(() => expect(onDone).toHaveBeenCalled());
 
-		const keys = [0, 1, 2].map((call) => sentBody(call).idempotencyKey);
+		const keys = [0, 1, 2, 3].map((call) => sentBody(call).idempotencyKey);
 		expect(keys[1]).toBe(keys[0]);
-		expect(keys[2]).not.toBe(keys[0]);
+		expect(keys[2]).toBe(keys[0]);
+		expect(keys[3]).not.toBe(keys[0]);
 	});
 });

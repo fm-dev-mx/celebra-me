@@ -8,6 +8,7 @@ import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary'
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import {
 	editQuickSale,
+	isPaymentAlreadySaved,
 	mayHaveBeenSaved,
 	runQuickSaleAction,
 	type QuickSaleEdit,
@@ -211,9 +212,9 @@ function PaymentPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 			});
 			onDone(`Pago de ${formatMoney(value)} registrado en ${sale.orderNumber}.`);
 		} catch (caught) {
-			// Only a refusal proves this attempt saved nothing; a lost answer keeps its key even
-			// if the amount is edited, so the payment cannot be recorded twice.
-			if (!mayHaveBeenSaved(caught)) key.current = null;
+			// Any other refusal says nothing about an earlier attempt whose answer was lost, so the
+			// key stays, even if the amount is edited: the payment cannot be recorded twice.
+			if (isPaymentAlreadySaved(caught)) key.current = null;
 			setError(errorText(caught));
 		} finally {
 			setBusy(false);
