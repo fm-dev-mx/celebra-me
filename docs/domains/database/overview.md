@@ -294,10 +294,10 @@ Behavior: [`payment-access-and-preview.md`](../invitations/payment-access-and-pr
 ### Scheduled Analytics, Platform Usage & Operational Ledgers
 
 - **Engagement snapshots & Meta Insights** (`invitation_engagement_snapshots`,
-  `invitation_engagement_historical_estimates`, `meta_ads_insights_daily`,
-  `meta_organic_insights_daily`): maintained by the unified daily cron `43 10 * * *`
-  (`engagement_maintenance` in `src/lib/server/scheduled-jobs.ts`; Meta Insights runs on Production
-  only).
+  `invitation_engagement_historical_estimates`, `meta_ads_insights_daily`): maintained by the
+  unified daily cron `43 10 * * *` (`engagement_maintenance` in `src/lib/server/scheduled-jobs.ts`;
+  Meta Insights runs on Production only). `meta_organic_insights_daily` keeps its stored rows and
+  has no writer or reader.
 - **Platform usage snapshots** (`platform_usage_snapshots`): written every 15 minutes by the unified
   Production-only cron `*/15 * * * *` (`platform_usage` in `src/lib/server/scheduled-jobs.ts`, which
   also sweeps the Meta CAPI conversion outbox and purges expired conversion rows).

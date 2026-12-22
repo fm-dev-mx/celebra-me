@@ -78,7 +78,8 @@ schema defaults; no runtime code assumes an internal JSON shape).
     - `src/lib/commercial/weekly-funnel.server.ts` (selects `raw` where
       `attribution_window='unified'`), evaluated in `src/lib/commercial/weekly-funnel.ts`
       (`raw.spend`, `raw.conversations_started` via `counter()`, `raw.campaign_name` when it is a
-      string; anything else reads as unknown). `meta_organic_insights_daily.raw` has no reader
+      string; anything else reads as unknown). `meta_organic_insights_daily.raw` has no reader or
+      writer
     - `src/lib/meta/weekly-review.server.ts:25` (selects `raw` where
       `attribution_window='weekly_review_v1'`), parsed strictly with `metaWeeklyReviewSchema.parse`
       in `src/lib/meta/weekly-review.ts:14-41`

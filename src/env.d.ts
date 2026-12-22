@@ -49,10 +49,8 @@ interface ImportMetaEnv {
 	readonly META_WEEKLY_REVIEW_WEBHOOK_URL: string;
 	/** Server-only system-user dataset read token, independent of Insights and CAPI. */
 	readonly META_DATASET_QUALITY_ACCESS_TOKEN: string;
-	/** Server-only asset identifiers for aggregate insight reads. */
+	/** Server-only ad account identifier for aggregate insight reads. */
 	readonly META_AD_ACCOUNT_ID: string;
-	readonly META_PAGE_ID: string;
-	readonly META_IG_USER_ID: string;
 	readonly META_PIXEL_ID: string;
 	readonly META_TEST_EVENT_CODE: string;
 	readonly TRUST_DEVICE_SECRET: string;

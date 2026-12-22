@@ -97,10 +97,10 @@ async function runMetaInsightsJob(): Promise<ScheduledJobOutcome['status']> {
 	}
 	try {
 		const result = await runMetaInsightsCollector();
-		// An unconfigured source is skipped, not failed; name the missing variables so it is visible.
+		// An unconfigured collector is skipped, not failed; name the missing variables so it is visible.
 		if (result.missingConfig.length)
 			console.warn(
-				'[meta-insights][collector] skipping unconfigured sources; unset: ' +
+				'[meta-insights][collector] skipping unconfigured collector; unset: ' +
 					result.missingConfig.join(', '),
 			);
 		// Outcomes hold failure kinds and status codes only, never tokens, URLs or bodies.
