@@ -12,11 +12,15 @@ import { createHash, randomUUID } from 'node:crypto';
 import { classifyTrackingRoute } from '@/lib/tracking/route-policy';
 import { safeErr } from '@/lib/server/safe-error';
 import { getEstimatedLeadValue } from './estimated-lead-value';
+import { canonicalizeMexicanCity } from '@/lib/commercial/mexican-cities';
 import {
-	canonicalizeMexicanCity,
-	findMexicanCity,
-	getMexicanStateNames,
-} from '@/lib/commercial/mexican-cities';
+	hashSha256,
+	normalizeAndHashCity,
+	normalizeAndHashEmail,
+	normalizeAndHashName,
+	normalizeAndHashPhone,
+	normalizeAndHashStateForCity,
+} from './match-key-hashing';
 import {
 	getMetaCrmLeadStageFromTriggerStatus,
 	META_CHAT_EVENT_MAX_AGE_MS,
@@ -65,6 +69,8 @@ interface OutboxDetail {
 		fbc?: string | null;
 		fbclid?: string | null;
 		is_past_sale?: boolean | null;
+		/** The client linked to the lead card; WhatsApp sales store the phone here, not on the lead. */
+		customers?: { email?: string | null; phone_e164?: string | null } | null;
 	} | null;
 }
 
@@ -161,16 +167,17 @@ async function getDeliveryIneligibility(
 	const unreportableSale = findUnreportableSale(detail);
 	if (unreportableSale) return unreportableSale;
 	const crmLeadStage = getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status);
-	if (crmLeadStage && !normalizeAndHashPhone(detail.leads?.phone_e164)) {
+	if (crmLeadStage && !hasLeadMatchKeys(detail.leads)) {
 		return {
-			errorCode: 'MISSING_LEAD_PHONE',
-			errorMessage: 'A CRM lead stage needs a phone number to match the lead in Meta.',
+			errorCode: 'MISSING_LEAD_MATCH_DATA',
+			errorMessage:
+				'A CRM lead stage needs a phone, email, fbc or fbp to match the lead in Meta.',
 		};
 	}
 	if (
 		crmLeadStage &&
 		META_CRM_LEAD_STAGE_EVENTS[crmLeadStage].actionSource === 'chat' &&
-		Date.now() - new Date(detail.created_at || 0).getTime() > META_CHAT_EVENT_MAX_AGE_MS
+		isTooOldForMetaChat(detail.created_at)
 	) {
 		return {
 			errorCode: 'EVENT_TOO_OLD',
@@ -186,8 +193,14 @@ async function getDeliveryIneligibility(
 	return crmLeadStage ? findUnreportableLeadOrders(detail.lead_id) : undefined;
 }
 
+function isTooOldForMetaChat(createdAt: string | null | undefined): boolean {
+	return Date.now() - new Date(createdAt || 0).getTime() > META_CHAT_EVENT_MAX_AGE_MS;
+}
+
 /** Outbox statuses that mean the row was, or may still be, delivered to Meta. */
 const NOT_SKIPPED_STATUSES = 'pending,sending,failed,sent,ambiguous';
+/** Outbox statuses of a row that is still waiting for a delivery attempt. */
+const QUEUED_STATUSES = new Set(['pending', 'failed']);
 /** Outbox statuses that mean the row may already have reached Meta. */
 const MAY_HAVE_REACHED_META_STATUSES = 'sending,sent,ambiguous';
 /** Outbox statuses that confirm the row already reached Meta. */
@@ -196,7 +209,9 @@ const DELIVERED_TO_META_STATUSES = 'sent,ambiguous';
 /**
  * Meta does not deduplicate server Purchases without a shared event ID, so a lead gets one: the
  * confirmed-order Purchase replaces the later deposit Purchase, and a confirmed order marked after
- * the deposit Purchase already reached Meta is not sent again.
+ * the deposit Purchase already reached Meta is not sent again. A queued confirmed-order row that
+ * delivery would skip anyway does not hold back the deposit Purchase; if it becomes deliverable
+ * later, it finds the deposit row and is skipped.
  */
 async function findDuplicatePurchase(
 	detail: OutboxDetail,
@@ -206,12 +221,22 @@ async function findDuplicatePurchase(
 	const isConfirmedOrder = detail.trigger_status === confirmed;
 	const otherTrigger = isConfirmedOrder ? 'deposit_paid' : confirmed;
 	const otherStatuses = isConfirmedOrder ? MAY_HAVE_REACHED_META_STATUSES : NOT_SKIPPED_STATUSES;
-	const rows = await supabaseRestRequest<Array<{ id: string }>>({
-		pathWithQuery: `meta_conversion_events?lead_id=eq.${encodeURIComponent(detail.lead_id)}&event_name=eq.Purchase&trigger_status=eq.${otherTrigger}&status=in.(${otherStatuses})&id=neq.${encodeURIComponent(detail.id)}&select=id&limit=1`,
+	const rows = await supabaseRestRequest<
+		Array<{ id: string; status: string; created_at: string | null }>
+	>({
+		pathWithQuery: `meta_conversion_events?lead_id=eq.${encodeURIComponent(detail.lead_id)}&event_name=eq.Purchase&trigger_status=eq.${otherTrigger}&status=in.(${otherStatuses})&id=neq.${encodeURIComponent(detail.id)}&select=id,status,created_at&limit=1`,
 		method: 'GET',
 		useServiceRole: true,
 	});
-	if (rows.length === 0) return undefined;
+	const [other] = rows;
+	if (!other) return undefined;
+	if (
+		!isConfirmedOrder &&
+		QUEUED_STATUSES.has(other.status) &&
+		(!hasLeadMatchKeys(detail.leads) || isTooOldForMetaChat(other.created_at))
+	) {
+		return undefined;
+	}
 	return isConfirmedOrder
 		? {
 				errorCode: 'PURCHASE_SENT_AT_DEPOSIT',
@@ -252,87 +277,6 @@ async function findDuplicateLead(
 		errorCode: 'LEAD_ALREADY_SENT',
 		errorMessage: 'This lead already has a Lead event in Meta.',
 	};
-}
-
-export function hashSha256(val: string): string {
-	return createHash('sha256').update(val.trim().toLowerCase()).digest('hex');
-}
-
-export function normalizeAndHashEmail(email?: string | null): string | undefined {
-	const trimmed = email?.trim().toLowerCase();
-	if (!trimmed || !trimmed.includes('@')) return undefined;
-	return hashSha256(trimmed);
-}
-
-export function normalizeAndHashPhone(phoneE164?: string | null): string | undefined {
-	const trimmed = phoneE164?.trim();
-	if (!trimmed) return undefined;
-	const digits = trimmed.replace(/\D/g, '');
-	if (!digits) return undefined;
-	return createHash('sha256').update(digits).digest('hex');
-}
-
-/**
- * Meta's name, city and state normalization: lowercase, no spaces, digits or punctuation. Meta's
- * docs recommend Roman a–z, while its own SDK keeps accented letters, so both spellings are
- * returned when they differ («Ciudad Juárez» → `ciudadjuárez`, `ciudadjuarez`).
- */
-function normalizeMetaLetterVariants(value: string): string[] {
-	const lower = value.normalize('NFC').toLowerCase();
-	const accented = lower.replace(/[^\p{L}]/gu, '');
-	const plain = lower
-		.normalize('NFD')
-		.replace(/\p{M}/gu, '')
-		.replace(/[^a-z]/g, '');
-	return [...new Set([accented, plain])].filter((variant) => variant.length > 0);
-}
-
-function hashMetaLetterVariants(values: readonly string[]): string[] {
-	return [...new Set(values.flatMap(normalizeMetaLetterVariants))].map(hashSha256);
-}
-
-/** Spanish surname particles that belong to the surname after them («de la Garza»). */
-const SURNAME_PARTICLES = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'san', 'van', 'von']);
-
-/**
- * Hashed `fn` and `ln` from a full name. The first word is the first name. Particles join the
- * surname after them, and the last name may be one or two surnames, so the last two surnames are
- * sent as `ln` candidates, a particle surname also without its particles
- * («Gloria de la Garza López» → fn `gloria`, ln `delagarza`, `garza` and `lópez`/`lopez`).
- */
-export function normalizeAndHashName(fullName?: string | null): { fn?: string[]; ln?: string[] } {
-	const words = (fullName ?? '')
-		.split(/\s+/)
-		.filter((word) => normalizeMetaLetterVariants(word).length > 0);
-	if (words.length === 0) return {};
-	const fn = hashMetaLetterVariants([words[0]]);
-
-	const surnames: { joined: string; core: string }[] = [];
-	let particles: string[] = [];
-	for (const word of words.slice(1)) {
-		if (SURNAME_PARTICLES.has(normalizeMetaLetterVariants(word).at(-1) ?? '')) {
-			particles.push(word);
-			continue;
-		}
-		surnames.push({ joined: [...particles, word].join(''), core: word });
-		particles = [];
-	}
-	const lnSources = surnames.slice(-2).flatMap(({ joined, core }) => [joined, core]);
-	const ln = hashMetaLetterVariants(lnSources);
-	return ln.length > 0 ? { fn, ln } : { fn };
-}
-
-/** Hashed `ct` candidates (accented and plain) from a city name. */
-export function normalizeAndHashCity(city?: string | null): string[] {
-	return hashMetaLetterVariants(city ? [city] : []);
-}
-
-/**
- * Hashed `st` candidates for a listed Mexican city: its state's common and INEGI official names,
- * accented and plain («Saltillo» → `coahuila`, `coahuiladezaragoza`).
- */
-export function normalizeAndHashStateForCity(city?: string | null): string[] {
-	return hashMetaLetterVariants(getMexicanStateNames(findMexicanCity(city)));
 }
 
 export type BrowserConversionEventName = 'PageView' | 'ViewContent' | 'Contact' | 'Lead';
@@ -447,7 +391,7 @@ export async function processPendingMetaConversionEvents(): Promise<ProcessResul
 
 async function fetchEventDetails(outboxId: string): Promise<OutboxDetail | null> {
 	const details = await supabaseRestRequest<OutboxDetail[]>({
-		pathWithQuery: `meta_conversion_events?id=eq.${encodeURIComponent(outboxId)}&select=id,event_name,event_id,trigger_status,order_id,customer_id,lead_id,session_id,event_source_path,created_at,value,currency,customers(email,phone_e164,display_name,city),sales_orders(session_id,deposit_paid_at,created_at,is_past_sale,is_courtesy),leads(consent_marketing,session_id,phone_e164,fbp,fbc,fbclid,is_past_sale)`,
+		pathWithQuery: `meta_conversion_events?id=eq.${encodeURIComponent(outboxId)}&select=id,event_name,event_id,trigger_status,order_id,customer_id,lead_id,session_id,event_source_path,created_at,value,currency,customers(email,phone_e164,display_name,city),sales_orders(session_id,deposit_paid_at,created_at,is_past_sale,is_courtesy),leads(consent_marketing,session_id,phone_e164,fbp,fbc,fbclid,is_past_sale,customers!leads_customer_id_fkey(email,phone_e164))`,
 		method: 'GET',
 		useServiceRole: true,
 	});
@@ -535,16 +479,32 @@ function buildBrowserKeys(detail: OutboxDetail, session: SessionDetail | null): 
 const META_CUSTOMER_COUNTRY = 'mx';
 const META_CUSTOMER_COUNTRY_HASH = hashSha256(META_CUSTOMER_COUNTRY);
 
+/**
+ * Match keys of a CRM lead stage: the phone of the lead or of its linked client, that client's email
+ * only when there is no phone, and the Meta cookies stored on the lead.
+ */
+function buildLeadMatchKeys(lead: OutboxDetail['leads']): UserData {
+	const userData: UserData = {};
+	const phoneHash =
+		normalizeAndHashPhone(lead?.phone_e164) ??
+		normalizeAndHashPhone(lead?.customers?.phone_e164);
+	const emailHash = phoneHash ? undefined : normalizeAndHashEmail(lead?.customers?.email);
+	if (phoneHash) userData.ph = [phoneHash];
+	if (emailHash) userData.em = [emailHash];
+	if (lead?.fbp) userData.fbp = lead.fbp;
+	if (lead?.fbc) userData.fbc = lead.fbc;
+	return userData;
+}
+
+/** Meta rejects an event whose only user data is the country, so a CRM stage needs another key. */
+function hasLeadMatchKeys(lead: OutboxDetail['leads']): boolean {
+	return Object.keys(buildLeadMatchKeys(lead)).length > 0;
+}
+
 function buildUserData(detail: OutboxDetail, session: SessionDetail | null): UserData {
 	const country = [META_CUSTOMER_COUNTRY_HASH];
 	if (getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status)) {
-		const userData: UserData = {};
-		const phoneHash = normalizeAndHashPhone(detail.leads?.phone_e164);
-		if (phoneHash) userData.ph = [phoneHash];
-		if (detail.leads?.fbp) userData.fbp = detail.leads.fbp;
-		if (detail.leads?.fbc) userData.fbc = detail.leads.fbc;
-		userData.country = country;
-		return userData;
+		return { ...buildLeadMatchKeys(detail.leads), country };
 	}
 	return { ...buildIdentityKeys(detail, session), ...buildBrowserKeys(detail, session), country };
 }
