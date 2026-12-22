@@ -99,7 +99,7 @@ function answer(path: string) {
 
 function open(query = '') {
 	window.history.replaceState(null, '', PAGE + query);
-	render(<ClientsWorkspace />);
+	render(<ClientsWorkspace userId="paco" />);
 }
 
 const panel = () => within(screen.getByRole('region', { name: 'Cliente' }));

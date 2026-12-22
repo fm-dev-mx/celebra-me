@@ -272,14 +272,14 @@ export default function ClientPanel(props: Props) {
 	// Written after the first render, so the status region announces it.
 	useEffect(() => setNotice(savedNotice ?? ''), [savedNotice]);
 
-	/** Also when the browser's own Back closes the form. */
+	/** Also when the browser's own Back closes the form or opens another order's. */
 	const openPayment = useRef<string | null>(null);
 	const isBalanceUncertain = useRef(false);
 	useEffect(() => {
-		const wasOpen = openPayment.current !== null;
+		const previous = openPayment.current;
 		openPayment.current = payment;
-		if (payment || !wasOpen) return;
-		heading.current?.focus({ preventScroll: true });
+		if (previous === null || previous === payment) return;
+		if (!payment) heading.current?.focus({ preventScroll: true });
 		if (!isBalanceUncertain.current) return;
 		isBalanceUncertain.current = false;
 		setDetail(null);

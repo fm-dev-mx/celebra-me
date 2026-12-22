@@ -67,7 +67,7 @@ const showsBoth = () => window.matchMedia('(min-width: 992px)').matches;
 const scrollPage = (top: number) => window.scrollTo({ top, left: 0, behavior: 'instant' });
 
 /** Every client once, from first contact to payment, with what to do next. */
-export default function ClientsWorkspace() {
+export default function ClientsWorkspace({ userId }: { userId: string }) {
 	const [address, setAddress] = useState<Address | null>(null);
 	const [search, setSearch] = useState('');
 	const [query, setQuery] = useState('');
@@ -260,6 +260,7 @@ export default function ClientsWorkspace() {
 				{order && (
 					<NewOrder
 						key={client}
+						userId={userId}
 						client={client}
 						heading={heading}
 						onBack={closeOrder}

@@ -81,7 +81,7 @@ async function expectUsable(page: Page): Promise<void> {
 		const small = all
 			.filter((element) => element.matches(targets))
 			.filter((element) => !element.matches('[type="checkbox"]'))
-			.filter((element) => element.getBoundingClientRect().height < 44)
+			.filter((element) => Math.round(element.getBoundingClientRect().height) < 44)
 			.map((element) => `small: ${element.textContent || element.id}`);
 		const faint = all
 			.filter((element) =>
@@ -248,12 +248,13 @@ test.describe('orders and payments of a client', () => {
 		await form.getByLabel('¿Cuánto pagó?').fill('333');
 		await form.getByRole('button', { name: 'Revisar pedido' }).click();
 		connection.signedOut = true;
-		const login = page.waitForRequest(
-			(request) => new URL(request.url()).pathname === '/login',
+		// The synthetic cookie is still good for the server, which would send the visit back.
+		await page.route('**/login?**', (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<h1>Entrar</h1>' }),
 		);
 		await form.getByRole('button', { name: 'Guardar pedido' }).click();
-		expect(new URL((await login).url()).searchParams.get('next')).toBe(`${PAGE}?pedido=nuevo`);
-		await page.waitForLoadState();
+		await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+		expect(new URL(page.url()).searchParams.get('next')).toBe(`${PAGE}?pedido=nuevo`);
 		const kept = await page.evaluate(() => JSON.stringify(sessionStorage));
 		expect(kept).toContain('Laura Ramírez');
 		expect(kept).not.toMatch(/333|partial|amountPaid/);

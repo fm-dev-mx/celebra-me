@@ -54,6 +54,7 @@ export interface OrderStart {
 }
 
 interface Props {
+	userId: string;
 	/** The client it was opened from, as the address has it. */
 	client: string | null;
 	today: string;
@@ -82,7 +83,7 @@ function conflictErrors(customers: CustomerChoice[], contact: string): OrderForm
 }
 
 /** The new order: fill it in, review what will be saved, save it. */
-export default function OrderForm({ client, today, start, onSaved, onCancel }: Props) {
+export default function OrderForm({ userId, client, today, start, onSaved, onCancel }: Props) {
 	const [form, setForm] = useState(start.form);
 	const [edited, setEdited] = useState(start.edited);
 	const [errors, setErrors] = useState<OrderFormErrors>({});
@@ -110,13 +111,14 @@ export default function OrderForm({ client, today, start, onSaved, onCancel }: P
 	useEffect(() => {
 		if (edited.length || form.isRetroactive)
 			saveOrderDraft({
+				userId,
 				client,
 				idempotencyKey,
 				isRetroactive: form.isRetroactive,
 				fields: form,
 				edited,
 			});
-	}, [client, edited, form, idempotencyKey]);
+	}, [userId, client, edited, form, idempotencyKey]);
 
 	useEffect(() => {
 		if (!focusInvalid.current) return;
@@ -188,7 +190,12 @@ export default function OrderForm({ client, today, start, onSaved, onCancel }: P
 		setReviewing(false);
 	}
 
-	const foundFolio = lookup.status === 'found' ? (lookup.lead?.leadCode ?? null) : null;
+	const chosen = choices.find((choice) => choice.id === customerId);
+	// The folio found belongs to the phone's owner, so it is not sent for the email's.
+	const foundFolio =
+		lookup.status === 'found' && chosen?.matchedBy !== 'email'
+			? (lookup.lead?.leadCode ?? null)
+			: null;
 	const payload = {
 		...buildQuickSalePayload(toSaleForm(form, foundFolio), idempotencyKey),
 		...(customerId ? { customerId } : {}),
@@ -248,6 +255,7 @@ export default function OrderForm({ client, today, start, onSaved, onCancel }: P
 		const sent = JSON.stringify(payload);
 		// Also when nothing was typed: the key must outlive a lost answer.
 		saveOrderDraft({
+			userId,
 			client,
 			idempotencyKey,
 			isRetroactive: form.isRetroactive,
@@ -257,7 +265,8 @@ export default function OrderForm({ client, today, start, onSaved, onCancel }: P
 		try {
 			const saved = await createQuickSale(payload, api);
 			// Another order may be open by now, with a draft of its own.
-			if (readOrderDraft(client)?.idempotencyKey === idempotencyKey) clearOrderDraft();
+			if (readOrderDraft(userId, client)?.idempotencyKey === idempotencyKey)
+				clearOrderDraft();
 			onSaved({
 				orderNumber: saved.orderNumber,
 				notice: savedNotice(saved.orderNumber, saved.replayed, sent),
@@ -277,7 +286,7 @@ export default function OrderForm({ client, today, start, onSaved, onCancel }: P
 			<OrderSummary
 				order={payload}
 				lookup={lookup}
-				chosen={choices.find((choice) => choice.id === customerId)}
+				chosen={chosen}
 				saving={saving}
 				error={message}
 				onSave={() => void save()}

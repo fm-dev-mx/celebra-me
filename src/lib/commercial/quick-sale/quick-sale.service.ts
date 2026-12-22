@@ -6,7 +6,7 @@ import { ApiError } from '@/lib/rsvp/core/errors';
 import { safeErr } from '@/lib/server/safe-error';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
-import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import { createCommercialCustomer, findContactConflict } from '@/lib/commercial/customer.service';
 import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import {
 	skipLeadEventsOfTestSale,
@@ -260,6 +260,14 @@ async function resolveSaleCustomer(
 	lead: CommercialLeadCandidate | null,
 	isPastClient: boolean,
 ): Promise<CommercialCustomer> {
+	if (lead?.customerId && !input.customerId && input.customerEmail && input.customerPhone) {
+		// The card's owner has only one of the two contacts, and the other is someone else's.
+		const matches = await findContactConflict({
+			email: input.customerEmail,
+			phone: input.customerPhone,
+		});
+		if (matches?.some(({ id }) => id === lead.customerId)) chosenCustomer(matches, undefined);
+	}
 	const leadCustomer = lead && (await findLeadCustomer(lead, input, isPastClient));
 	if (leadCustomer) return leadCustomer;
 	const result = await createCommercialCustomer({
@@ -310,8 +318,9 @@ async function belongsToAnotherCustomer(
 
 /**
  * The same attempt arrived again. The saved sale is returned as it is, finishing only the payment
- * or the cancellation an interrupted attempt left out. Both are refused when the price or the
- * customer changed since then: they would land on a sale the person is no longer looking at.
+ * or the cancellation an interrupted attempt left out. Both are refused when the price changed
+ * since then: they would land on a sale the person is no longer looking at. A sale of another
+ * customer is never returned, because the one just written would be lost.
  */
 async function resumeSavedSale(
 	order: SalesOrder,
@@ -320,12 +329,12 @@ async function resumeSavedSale(
 	context: QuickSaleContext,
 ): Promise<SavedQuickSale> {
 	const saved = { orderId: order.id, orderNumber: order.orderNumber, replayed: true };
-	if (order.status === 'cancelled') return saved;
-	const missesPayment = input.amountPaid > 0 && order.amountPaid === 0;
+	const isCancelled = order.status === 'cancelled';
+	const isUnfinished =
+		!isCancelled && (cancelReason || (input.amountPaid > 0 && order.amountPaid === 0));
 	if (
-		(missesPayment || cancelReason) &&
-		(money(order.totalAmount) !== money(input.chargedAmount) ||
-			(await belongsToAnotherCustomer(order, input)))
+		(isUnfinished && money(order.totalAmount) !== money(input.chargedAmount)) ||
+		(await belongsToAnotherCustomer(order, input))
 	) {
 		throw new ApiError(
 			409,
@@ -333,7 +342,7 @@ async function resumeSavedSale(
 			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela por ese número en la lista para corregirla, cancelarla o registrar su pago.`,
 		);
 	}
-	await completeSale(order, input, cancelReason, context);
+	if (!isCancelled) await completeSale(order, input, cancelReason, context);
 	return saved;
 }
 
@@ -737,7 +746,7 @@ async function savePayment(
 	const net = Number(order.total_amount);
 	const paid = Number(order.amount_paid ?? 0);
 	// The database enforces the balance atomically; this only answers early with a clear message.
-	if (paid + input.amount > net) {
+	if (money(paid + input.amount) > money(net)) {
 		throw new ApiError(400, 'bad_request', 'El pago rebasa lo que falta por cobrar.');
 	}
 	if (order.status === 'confirmed') {

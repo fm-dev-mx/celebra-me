@@ -21,6 +21,8 @@ const DRAFT_FIELDS = [
 export type OrderDraftField = (typeof DRAFT_FIELDS)[number];
 
 export interface OrderDraft {
+	/** Who wrote it: another person can sign in on the same tab. */
+	userId: string;
 	/** The client the form was opened from, as the address has it. */
 	client: string | null;
 	/** Identifies the attempt: one whose answer was lost is found again, not recorded twice. */
@@ -41,8 +43,9 @@ function pickFields(source: Partial<Record<OrderDraftField, unknown>>): OrderDra
 }
 
 export function saveOrderDraft(draft: OrderDraft): void {
-	const { client, idempotencyKey, isRetroactive, fields, edited } = draft;
+	const { userId, client, idempotencyKey, isRetroactive, fields, edited } = draft;
 	const kept: OrderDraft = {
+		userId,
 		client,
 		idempotencyKey,
 		isRetroactive,
@@ -56,13 +59,14 @@ export function saveOrderDraft(draft: OrderDraft): void {
 	}
 }
 
-/** The draft of the form opened from the same client; null when there is none. */
-export function readOrderDraft(client: string | null): OrderDraft | null {
+/** What this person left in the form opened from the same client; null when there is none. */
+export function readOrderDraft(userId: string, client: string | null): OrderDraft | null {
 	try {
 		const draft = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-		if (!draft || draft.client !== client || typeof draft.idempotencyKey !== 'string')
-			return null;
+		if (draft?.userId !== userId || draft.client !== client) return null;
+		if (typeof draft.idempotencyKey !== 'string') return null;
 		return {
+			userId,
 			client,
 			idempotencyKey: draft.idempotencyKey,
 			isRetroactive: draft.isRetroactive === true,

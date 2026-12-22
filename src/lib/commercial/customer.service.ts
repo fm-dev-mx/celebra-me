@@ -69,6 +69,29 @@ async function findRacedCustomer(
 	return findCommercialCustomerByPhone(normalizedPhoneE164);
 }
 
+/** Who each contact belongs to: by email first, then by phone. */
+async function findByContact(
+	normalizedEmail: string | undefined,
+	normalizedPhoneE164: string | undefined,
+): Promise<[CommercialCustomer | null, CommercialCustomer | null]> {
+	return Promise.all([
+		normalizedEmail ? findCommercialCustomerByEmail(normalizedEmail) : null,
+		normalizedPhoneE164 ? findCommercialCustomerByPhone(normalizedPhoneE164) : null,
+	]);
+}
+
+/** The two customers, by email and by phone, when a contact points to different people. */
+export async function findContactConflict(contact: {
+	email?: string;
+	phone?: string;
+}): Promise<CommercialCustomer[] | null> {
+	const [byEmail, byPhone] = await findByContact(
+		normalizeCommercialEmail(contact.email),
+		normalizeCommercialPhone(contact.phone)?.e164,
+	);
+	return hasIdentityConflict(byEmail, byPhone) ? [byEmail, byPhone!] : null;
+}
+
 /**
  * Creates a commercial customer AFTER checking whether one already exists
  * by normalized email or normalized phone. If an existing match is found the
@@ -96,12 +119,10 @@ export async function createCommercialCustomer(
 	const country = emptyToUndefined(input.country)?.toUpperCase();
 
 	// --- Search for an existing customer before inserting ---
-	const [existingByEmail, existingByPhone] = await Promise.all([
-		normalizedEmail ? findCommercialCustomerByEmail(normalizedEmail) : Promise.resolve(null),
-		normalizedPhone
-			? findCommercialCustomerByPhone(normalizedPhone.e164)
-			: Promise.resolve(null),
-	]);
+	const [existingByEmail, existingByPhone] = await findByContact(
+		normalizedEmail,
+		normalizedPhone?.e164,
+	);
 	if (hasIdentityConflict(existingByEmail, existingByPhone)) {
 		return { outcome: 'conflict', matches: [existingByEmail, existingByPhone!] };
 	}

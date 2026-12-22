@@ -104,8 +104,15 @@ export function orderFormFromClient(detail: ClientDetail, today: string): OrderF
 	return applyIdentity({ ...emptyOrderForm(today), contact }, identityOf(detail, null), []);
 }
 
+/** A day nobody wrote is today's again, with its price, when the draft is from another day. */
 export function orderFormFromDraft(draft: OrderDraft, today: string): OrderFormState {
-	return { ...emptyOrderForm(today), ...draft.fields, isRetroactive: draft.isRetroactive };
+	const { fields, edited, isRetroactive } = draft;
+	const form = { ...emptyOrderForm(today), ...fields, isRetroactive };
+	if (!edited.includes('soldAt')) form.soldAt = today;
+	if (edited.includes('quotedOn')) return form;
+	if (form.quotedOn !== today && !edited.includes('chargedAmount'))
+		form.chargedAmount = proposedPrice(form.packageId, today);
+	return { ...form, quotedOn: today };
 }
 
 /** `foundFolio`: the prospect the phone belongs to, so its card is not left behind. */

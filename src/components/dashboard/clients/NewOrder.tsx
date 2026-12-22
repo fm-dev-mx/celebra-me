@@ -13,6 +13,8 @@ import { todayInCommercialZone } from '@/components/dashboard/sales/quick-sale-f
 import { clearOrderDraft, readOrderDraft } from '@/lib/client/order-draft';
 
 interface Props {
+	/** Who is signed in: a draft is only offered to the person who wrote it. */
+	userId: string;
 	/** The client it was opened from, as the address has it; null for someone new. */
 	client: string | null;
 	heading: RefObject<HTMLHeadingElement | null>;
@@ -21,9 +23,9 @@ interface Props {
 }
 
 /** Decides what the new order starts with: what was left unsaved, the client's data, or nothing. */
-export default function NewOrder({ client, heading, onBack, onSaved }: Props) {
+export default function NewOrder({ userId, client, heading, onBack, onSaved }: Props) {
 	const [today] = useState(() => todayInCommercialZone());
-	const [draft] = useState(() => readOrderDraft(client));
+	const [draft] = useState(() => readOrderDraft(userId, client));
 	const [start, setStart] = useState<OrderStart | null>(() => {
 		if (draft)
 			return {
@@ -84,6 +86,7 @@ export default function NewOrder({ client, heading, onBack, onSaved }: Props) {
 			)}
 			{start && (
 				<OrderForm
+					userId={userId}
 					client={client}
 					today={today}
 					start={start}

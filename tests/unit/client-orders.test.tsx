@@ -5,6 +5,7 @@ import {
 	applyIdentity,
 	contactKey,
 	emptyOrderForm,
+	orderFormFromDraft,
 	validateOrderForm,
 } from '@/components/dashboard/clients/order-form';
 import { DESK_NOW, SalesDesk, type DeskAnswer } from '@tests/helpers/sales-desk';
@@ -31,9 +32,9 @@ const reply = (answer: DeskAnswer) =>
 		? { ok: true, status: 200, data: { data: answer.data } }
 		: { ok: false, ...answer.error };
 
-function open(query: string) {
+function open(query: string, userId = 'paco') {
 	window.history.replaceState(null, '', PAGE + query);
-	render(<ClientsWorkspace />);
+	render(<ClientsWorkspace userId={userId} />);
 }
 
 const orderPanel = () => within(screen.getByRole('region', { name: 'Nuevo pedido' }));
@@ -128,6 +129,28 @@ describe('order rules', () => {
 				TODAY,
 			),
 		).toEqual({ chargedAmount: 'Escriba el precio para registrar el pago.' }));
+
+	it('takes back only the days that were written, and the price of today', () => {
+		const written = emptyOrderForm('2026-12-20');
+		const draft = {
+			userId: 'paco',
+			client: null,
+			idempotencyKey: 'key',
+			isRetroactive: false,
+			fields: { ...written, chargedAmount: '1' },
+		};
+		expect(orderFormFromDraft({ ...draft, edited: ['contact'] }, TODAY)).toMatchObject({
+			quotedOn: TODAY,
+			soldAt: TODAY,
+			chargedAmount: emptyOrderForm(TODAY).chargedAmount,
+		});
+		expect(
+			orderFormFromDraft(
+				{ ...draft, edited: ['soldAt', 'quotedOn', 'chargedAmount'] },
+				TODAY,
+			),
+		).toMatchObject({ quotedOn: '2026-12-20', soldAt: '2026-12-20', chargedAmount: '1' });
+	});
 
 	it('fills in and takes out a client without touching what was written', () => {
 		const form = { ...emptyOrderForm(TODAY), customerName: 'Escrito a mano' };
@@ -263,6 +286,44 @@ describe('new order', () => {
 		expect(desk.sales[1]).toMatchObject({ customerId: 'mariana' });
 	});
 
+	it.each([
+		[
+			'Mariana Torres, tiene el correo',
+			'El pedido se agrega a la ficha de Mariana Torres.',
+			{ customerId: 'mariana', leadCode: undefined },
+		],
+		[
+			'Beto Ruiz, tiene el teléfono',
+			'El pedido se agrega a la ficha de Beto Ruiz.',
+			{ customerId: 'beto', leadCode: 'CM-AB12CD' },
+		],
+	])('closes the prospect of the phone only for its owner: %s', async (choice, text, sent) => {
+		open('?pedido=nuevo');
+		type('Folio o teléfono', '668 123 4567');
+		await screen.findByText(/^Prospecto CM-AB12CD/);
+		answerPaid('Aún no');
+		desk.refuseNext = {
+			status: 409,
+			code: 'customer_conflict',
+			message: 'Son de personas distintas.',
+			details: {
+				customers: [
+					{ id: 'mariana', name: 'Mariana Torres', matchedBy: 'email' },
+					{ id: 'beto', name: 'Beto Ruiz', matchedBy: 'phone' },
+				],
+			},
+		};
+		await saveOrder();
+		await screen.findByText('Este teléfono es de Beto Ruiz.');
+		answerPaid(choice);
+		press('Revisar pedido');
+		await screen.findByText(text);
+		press('Guardar pedido');
+		await waitFor(() => expect(desk.sales).toHaveLength(2));
+		const { customerId, leadCode } = desk.sales[1];
+		expect({ customerId, leadCode }).toEqual(sent);
+	});
+
 	it('explains a sold invitation next to its field', async () => {
 		open('?pedido=nuevo');
 		await fillNewPerson();
@@ -334,6 +395,16 @@ describe('new order', () => {
 		expect(window.sessionStorage.getItem(DRAFT)).toBeNull();
 	});
 
+	it('never offers the draft to another person on the same tab', async () => {
+		open('?pedido=nuevo');
+		await fillNewPerson();
+		cleanup();
+		open('?pedido=nuevo', 'someone-else');
+		await screen.findByRole('heading', { name: 'Nuevo pedido' });
+		expect(screen.queryByText(/Aquí está lo que dejó sin guardar/)).toBeNull();
+		expect(orderPanel().getByLabelText('Nombre del cliente')).toHaveValue('');
+	});
+
 	it('forgets the draft on «Cancelar» and never offers it for another client', async () => {
 		open('?pedido=nuevo');
 		await fillNewPerson();
@@ -381,6 +452,30 @@ describe('payment of an order', () => {
 			expect(panel().queryByRole('link', { name: 'Registrar pago' })).toBeNull(),
 		);
 		await (await clientPanel()).findByRole('link', { name: 'Marcar como pagada y entregar' });
+	});
+
+	it('reads the balance again when the payment of another order takes its place', async () => {
+		desk.rows.orders.push({
+			...desk.rows.orders[0],
+			id: 'order-2',
+			orderNumber: 'CMO-20261202-BBBB',
+		});
+		const goTo = (order: string) => {
+			window.history.replaceState(null, '', `${PAGE}?cliente=mariana&pago=${order}`);
+			fireEvent.popState(window);
+		};
+		open('?cliente=mariana&pago=order-1');
+		await (await clientPanel()).findByLabelText('Monto del pago');
+		mockPost.mockImplementationOnce(async (path: string, body: unknown) => {
+			desk.post(path, body);
+			return LOST_ANSWER;
+		});
+		press('Guardar pago');
+		await (await clientPanel()).findByText(/el pago no se duplicará/);
+		goTo('order-2');
+		await screen.findByRole('form', { name: 'Registrar pago de CMO-20261202-BBBB' });
+		goTo('order-1');
+		await (await clientPanel()).findByText('Ese pedido ya no tiene nada por cobrar.');
 	});
 
 	it('shows what the server refuses next to the amount', async () => {
