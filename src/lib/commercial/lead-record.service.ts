@@ -206,8 +206,23 @@ export async function searchLeadRecords(raw: string): Promise<LeadRecord[]> {
 	}
 }
 
+export interface LeadStageUpdateOptions {
+	/** Refuses the change with a 409 when the card is no longer in this stage. */
+	expectedStage?: LeadStage;
+	/** Moves the card without telling Meta: past sales and courtesies are not conversions. */
+	suppressEvents?: boolean;
+}
+
+function leadChangedError(): ApiError {
+	return new ApiError(409, 'conflict', 'La ficha cambió de etapa mientras se actualizaba.');
+}
+
 /** Moves a lead to a stage, stamping the time it entered it; also keeps the package value. */
-export async function updateLeadStage(input: LeadStageUpdateInput): Promise<LeadRecord> {
+export async function updateLeadStage(
+	input: LeadStageUpdateInput,
+	options: LeadStageUpdateOptions = {},
+): Promise<LeadRecord> {
+	const { expectedStage } = options;
 	const id = encodeURIComponent(input.leadId);
 	const current = await supabaseRestRequest<Array<{ stage: LeadStage }>>({
 		pathWithQuery: `leads?id=eq.${id}&select=stage&limit=1`,
@@ -217,17 +232,21 @@ export async function updateLeadStage(input: LeadStageUpdateInput): Promise<Lead
 	if (current.length === 0) {
 		throw new ApiError(404, 'not_found', 'No se encontró la ficha.');
 	}
+	if (expectedStage && current[0].stage !== expectedStage) throw leadChangedError();
+	const unchanged = expectedStage ? `&stage=eq.${expectedStage}` : '';
 	const rows = await supabaseRestRequest<LeadRecordRow[]>({
-		pathWithQuery: `leads?id=eq.${id}&select=${LEAD_RECORD_COLUMNS}`,
+		pathWithQuery: `leads?id=eq.${id}${unchanged}&select=${LEAD_RECORD_COLUMNS}`,
 		method: 'PATCH',
 		useServiceRole: true,
 		prefer: 'return=representation',
 		body: buildLeadStageUpdate(current[0].stage, input),
 	});
 	if (rows.length === 0) {
+		if (expectedStage) throw leadChangedError();
 		throw new ApiError(404, 'not_found', 'No se encontró la ficha.');
 	}
 	const record = toLeadRecord(rows[0]);
+	if (options.suppressEvents) return record;
 	// The stage change already landed; a Meta outbox failure must not undo it for the owner.
 	try {
 		await enqueueMetaCrmLeadSalesStageEvents(record);

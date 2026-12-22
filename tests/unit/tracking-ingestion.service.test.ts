@@ -620,6 +620,38 @@ describe('ingestTrackingEvent', () => {
 			);
 		});
 
+		it.each([
+			['accepts ads', { necessary: true, analytics: true, marketing: true }, true],
+			['rejects ads', { necessary: true, analytics: true, marketing: false }, false],
+			['gives no ads answer', { necessary: true, analytics: true }, false],
+		])(
+			'stores the real answer of a visitor who %s',
+			async (_case, consentSnapshot, expected) => {
+				mockInsertTrackingEvent.mockResolvedValue({
+					id: 'whatsapp-event-id',
+					eventName: 'whatsapp_contact_clicked',
+				});
+
+				await ingestTrackingEvent({
+					request: makeRequest(),
+					deployEnvironment: 'production',
+					payload: {
+						sessionId: '44444444-4444-4444-8444-444444444444',
+						visitorId: 'visitor_wa_user',
+						eventName: 'whatsapp_contact_clicked',
+						routePath: '/',
+						routeClass: 'commercial',
+						eventProperties: { lead_code: 'CM-WHATSAPP01' },
+						consentSnapshot,
+					},
+				});
+
+				expect(mockCreateLeadFromTrackingEvent).toHaveBeenCalledWith(
+					expect.objectContaining({ consentMarketing: expected }),
+				);
+			},
+		);
+
 		it('does not auto-create a lead for non-WhatsApp events even with lead_code', async () => {
 			await ingestTrackingEvent({
 				request: makeRequest(),

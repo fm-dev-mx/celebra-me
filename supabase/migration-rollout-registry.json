@@ -395,6 +395,12 @@
             "provides": ["tracking_events_envelope_opened"],
             "revokes": ["tracking_events_without_envelope_opened"],
             "notes": "Lets tracking_events hold the envelope_opened browser event: widens tracking_events_event_name_check. Registered as contract only because the check swap uses DROP CONSTRAINT; the list only grows, so no rows change and the deployed application keeps working. Must be applied before the application that posts envelope_opened is deployed, or those inserts fail (the browser ignores the error and every other event is stored)."
+        },
+        "20261222010000": {
+            "phase": "neutral",
+            "requiresDbCapabilities": ["order_invitation_drafts"],
+            "provides": ["order_invitation_drafts_without_deposit"],
+            "notes": "Replaces create_order_invitation_draft so confirmed orders without a deposit can create their invitation draft; quoted and cancelled orders remain rejected. Same signature, security invoker, empty search_path and service_role-only grants; compatible with the deployed application."
         }
     },
     "appCapabilities": {

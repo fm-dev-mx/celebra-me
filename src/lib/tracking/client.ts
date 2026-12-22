@@ -1,6 +1,10 @@
 import { findDemoByRouteSlug } from '@/lib/invitation/demo-routes';
 import { createLeadCode } from '@/lib/tracking/lead-code';
-import { readConsent, VISITOR_STORAGE_KEY } from '@/lib/tracking/consent-client';
+import {
+	readConsent,
+	subscribeConsentChange,
+	VISITOR_STORAGE_KEY,
+} from '@/lib/tracking/consent-client';
 import type { ConsentSnapshot } from '@/lib/tracking/consent-policy';
 import { initGA4, forwardToGA4 } from '@/lib/tracking/ga4-forwarder';
 import { initMetaPixel, forwardToMetaPixel } from '@/lib/tracking/meta-pixel';
@@ -326,23 +330,32 @@ function demoIdentity(): { demo_slug: string; event_type: string } {
 /**
  * One `envelope_opened` per demo page, from the tap that opens the envelope or editorial cover.
  * `?skipEnvelope=true` renders no reveal, so it has no tap to count.
+ * The listener leaves only after an accepted send: a tap without consent is not counted, and it does
+ * not use up the opening that may follow the acceptance.
  */
 function bindEnvelopeOpen(): void {
-	window.addEventListener(
-		'envelope:open-requested',
-		() => {
-			trackEvent('envelope_opened', {
-				...demoIdentity(),
-				is_demo: true,
-				page_type: 'demo',
-			});
-		},
-		{ once: true },
-	);
+	const handleOpen = () => {
+		const sent = trackEvent('envelope_opened', {
+			...demoIdentity(),
+			is_demo: true,
+			page_type: 'demo',
+		});
+		if (sent) window.removeEventListener('envelope:open-requested', handleOpen);
+	};
+	window.addEventListener('envelope:open-requested', handleOpen);
 }
 
-function bindSectionVisibility(): void {
-	if (!('IntersectionObserver' in window)) return;
+/** An observer reports an element that stays on screen again only when it is observed anew. */
+function observeAgain(observer: IntersectionObserver, elements: Iterable<Element>): void {
+	for (const element of elements) {
+		observer.unobserve(element);
+		observer.observe(element);
+	}
+}
+
+/** Returns what to run on acceptance, so a section already on screen counts from then on. */
+function bindSectionVisibility(): () => void {
+	if (!('IntersectionObserver' in window)) return () => {};
 
 	const seen = new Set<string>();
 	const observer = new IntersectionObserver(
@@ -353,19 +366,23 @@ function bindSectionVisibility(): void {
 				if (!(element instanceof HTMLElement)) return;
 				const sectionId = element.dataset.trackSection;
 				if (!sectionId || seen.has(sectionId)) return;
-				seen.add(sectionId);
-				void trackEvent('section_seen', {
+				const sent = trackEvent('section_seen', {
 					section_id: sectionId,
 					visibility_bucket: 50,
 				});
+				if (sent) seen.add(sectionId);
 			});
 		},
 		{ threshold: [0.4, 0.6] },
 	);
 
-	document
-		.querySelectorAll('[data-track-section]')
-		.forEach((element) => observer.observe(element));
+	const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-track-section]'));
+	sections.forEach((element) => observer.observe(element));
+	return () =>
+		observeAgain(
+			observer,
+			sections.filter((element) => !seen.has(element.dataset.trackSection ?? '')),
+		);
 }
 
 function bindScrollDepth(): void {
@@ -374,11 +391,12 @@ function bindScrollDepth(): void {
 		const scrollable = document.documentElement.scrollHeight - window.innerHeight;
 		if (scrollable <= 0) return;
 		const depth = Math.round((window.scrollY / scrollable) * 100);
-		SCROLL_BUCKETS.forEach((bucket) => {
-			if (depth < bucket || reached.has(bucket)) return;
+		for (const bucket of SCROLL_BUCKETS) {
+			if (depth < bucket || reached.has(bucket)) continue;
+			// Without consent no bucket is sent, so the rest of this scroll has nothing to report.
+			if (!trackEvent('scroll_depth_reached', { depth_bucket: bucket })) return;
 			reached.add(bucket);
-			void trackEvent('scroll_depth_reached', { depth_bucket: bucket });
-		});
+		}
 	};
 	window.addEventListener('scroll', handleScroll, { passive: true });
 	handleScroll();
@@ -481,8 +499,9 @@ function writeSeenPackageViews(seen: Set<string>): void {
 	}
 }
 
-function bindPackageViews(): void {
-	if (!('IntersectionObserver' in window)) return;
+/** Returns what to run on acceptance, like `bindSectionVisibility`. */
+function bindPackageViews(): () => void {
+	if (!('IntersectionObserver' in window)) return () => {};
 
 	const seen = readSeenPackageViews();
 	const observer = new IntersectionObserver(
@@ -511,9 +530,15 @@ function bindPackageViews(): void {
 		{ threshold: [0.4, 0.6] },
 	);
 
-	document
-		.querySelectorAll<HTMLElement>('[data-track-package-view]')
-		.forEach((element) => observer.observe(element));
+	const packages = Array.from(
+		document.querySelectorAll<HTMLElement>('[data-track-package-view]'),
+	);
+	packages.forEach((element) => observer.observe(element));
+	return () =>
+		observeAgain(
+			observer,
+			packages.filter((element) => !seen.has(element.dataset.packageId ?? '')),
+		);
 }
 
 function bindClicks(): void {
@@ -547,6 +572,31 @@ function bindClicks(): void {
 	});
 }
 
+/**
+ * The view of the open page. Returns false when nothing was sent (no consent), so the caller can
+ * send it once the visitor accepts.
+ */
+function trackOpenPage(routeClass: string): boolean {
+	// Attribution only: never adopt a return-link code as the session's lead identity.
+	const returnCode = new URLSearchParams(window.location.search).get('lead_code');
+	const referralCode = getReferralCodeSnapshot();
+	const sent = trackEvent('page_viewed', {
+		page_type: routeClass,
+		...(returnCode && /^CM-[A-Z0-9]{6}$/.test(returnCode) ? { lead_code: returnCode } : {}),
+		...(referralCode ? { referral_code: referralCode } : {}),
+	});
+	if (sent && routeClass === 'demo') {
+		const demo = demoIdentity();
+		void trackEvent('demo_viewed', {
+			...demo,
+			content_name: demo.demo_slug,
+			content_category: 'demo',
+			source_area: 'demo_page',
+		});
+	}
+	return sent;
+}
+
 export function initCommercialTracking(): void {
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', initCommercialTracking, { once: true });
@@ -564,26 +614,20 @@ export function initCommercialTracking(): void {
 	initGA4();
 	initMetaPixel();
 
-	// Attribution only: never adopt a return-link code as the session's lead identity.
-	const returnCode = new URLSearchParams(window.location.search).get('lead_code');
-	const referralCode = getReferralCodeSnapshot();
-	void trackEvent('page_viewed', {
-		page_type: routeClass,
-		...(returnCode && /^CM-[A-Z0-9]{6}$/.test(returnCode) ? { lead_code: returnCode } : {}),
-		...(referralCode ? { referral_code: referralCode } : {}),
-	});
-	if (routeClass === 'demo') {
-		const demo = demoIdentity();
-		void trackEvent('demo_viewed', {
-			...demo,
-			content_name: demo.demo_slug,
-			content_category: 'demo',
-			source_area: 'demo_page',
-		});
-		bindEnvelopeOpen();
-	}
-	bindSectionVisibility();
-	bindPackageViews();
+	let openPageSent = trackOpenPage(routeClass);
+	if (routeClass === 'demo') bindEnvelopeOpen();
+	const observeSectionsAgain = bindSectionVisibility();
+	const observePackagesAgain = bindPackageViews();
 	bindScrollDepth();
 	bindClicks();
+
+	// A first visit decides with the page already open. Its view counts from the acceptance, once
+	// per load; taps, scrolling and openings from before are not rebuilt. Subscribed after GA4 and
+	// the Pixel, so both are already loading, and queueing, when the late view reaches them.
+	subscribeConsentChange((consent) => {
+		if (!consent.analytics && !consent.marketing) return;
+		if (!openPageSent) openPageSent = trackOpenPage(routeClass);
+		observeSectionsAgain();
+		observePackagesAgain();
+	});
 }

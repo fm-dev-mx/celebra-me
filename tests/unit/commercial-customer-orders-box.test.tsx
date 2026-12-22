@@ -304,9 +304,33 @@ describe('CustomerOrdersBox', () => {
 		expect(screen.getByText(/el pagado supera el total/)).toHaveTextContent('$500');
 	});
 
-	it('shows the invitation data panel only once the deposit is paid', () => {
-		const { rerender } = render(<CustomerOrdersBox {...defaultProps} />);
+	it('shows the invitation data panel for confirmed, deposit_paid and paid orders, and hides it for quoted or cancelled', () => {
+		const { rerender } = render(
+			<CustomerOrdersBox
+				{...defaultProps}
+				customerOrders={[{ ...baseOrder, status: 'quoted', amountPaid: 0 }]}
+			/>,
+		);
 		expect(screen.queryByTestId('invitation-data-panel')).not.toBeInTheDocument();
+
+		rerender(
+			<CustomerOrdersBox
+				{...defaultProps}
+				customerOrders={[{ ...baseOrder, status: 'cancelled', amountPaid: 0 }]}
+			/>,
+		);
+		expect(screen.queryByTestId('invitation-data-panel')).not.toBeInTheDocument();
+
+		rerender(
+			<CustomerOrdersBox
+				{...defaultProps}
+				customerOrders={[{ ...baseOrder, status: 'confirmed', amountPaid: 0 }]}
+			/>,
+		);
+		expect(screen.getByTestId('invitation-data-panel')).toHaveAttribute(
+			'data-order',
+			'order-1',
+		);
 
 		rerender(
 			<CustomerOrdersBox

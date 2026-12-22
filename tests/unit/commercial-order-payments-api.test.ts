@@ -6,18 +6,25 @@ jest.mock('@/lib/server/authorization', () => ({
 	requireAdminStrongSession: jest.fn(),
 }));
 jest.mock('@/lib/commercial/orders.service', () => ({
+	confirmCommercialOrder: jest.fn(),
 	registerCommercialOrderPayment: jest.fn(),
 	getCommercialOrderDetail: jest.fn(),
 	updateCommercialOrderEventDate: jest.fn(),
 }));
+jest.mock('@/lib/commercial/lead-card-sync.service', () => ({
+	syncLeadCardFromOrder: jest.fn(async () => ({ status: 'moved', stage: 'paid_delivered' })),
+}));
 
 import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import {
+	confirmCommercialOrder,
 	getCommercialOrderDetail,
 	registerCommercialOrderPayment,
 	updateCommercialOrderEventDate,
 } from '@/lib/commercial/orders.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
+import { POST as postConfirm } from '@/pages/api/dashboard/commercial/orders/[orderId]/confirm';
 import { POST as postPayment } from '@/pages/api/dashboard/commercial/orders/[orderId]/payments';
 import {
 	GET as getDetail,
@@ -60,6 +67,10 @@ describe('POST /orders/[orderId]/payments', () => {
 			},
 			{ after: null },
 		);
+		expect((await response.json()).data.leadCard).toEqual({
+			status: 'moved',
+			stage: 'paid_delivered',
+		});
 	});
 
 	it.each([
@@ -97,6 +108,39 @@ describe('POST /orders/[orderId]/payments', () => {
 		);
 		expect(response.status).toBe(401);
 		expect(registerCommercialOrderPayment).not.toHaveBeenCalled();
+	});
+});
+
+describe('POST /orders/[orderId]/confirm', () => {
+	const confirm = (orderId: string) =>
+		postConfirm(createApiContext(createMockRequest({}), { orderId }) as never);
+
+	it('confirms the order and moves its card, even one that was closed', async () => {
+		jest.mocked(confirmCommercialOrder).mockResolvedValue({ id: ORDER_ID } as never);
+		const response = await confirm(ORDER_ID);
+		expect(response.status).toBe(200);
+		expect(syncLeadCardFromOrder).toHaveBeenCalledWith(ORDER_ID, { reopen: true });
+		expect((await response.json()).data).toMatchObject({
+			order: { id: ORDER_ID },
+			leadCard: { status: 'moved' },
+		});
+	});
+
+	it('moves no card when the order cannot be confirmed', async () => {
+		jest.mocked(confirmCommercialOrder).mockRejectedValue(
+			new ApiError(409, 'conflict', 'Solo se puede confirmar un pedido cotizado.'),
+		);
+		expect((await confirm(ORDER_ID)).status).toBe(409);
+		expect((await confirm('nope')).status).toBe(400);
+		expect(syncLeadCardFromOrder).not.toHaveBeenCalled();
+	});
+
+	it('stops when the admin session is not valid', async () => {
+		jest.mocked(requireAdminMutationAccess).mockRejectedValue(
+			new ApiError(401, 'unauthorized', 'No autorizado'),
+		);
+		expect((await confirm(ORDER_ID)).status).toBe(401);
+		expect(confirmCommercialOrder).not.toHaveBeenCalled();
 	});
 });
 

@@ -1,4 +1,5 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
+import { hasLeadMarketingConsent } from './delivery-guards';
 
 export const META_CRM_LEAD_EVENT_SOURCE = 'Celebra-me';
 
@@ -70,8 +71,9 @@ interface LeadConsentRow {
 }
 
 /**
- * Queue one idempotent CRM stage only when the lead has marketing consent. The stable event ID
- * keeps one row per lead and stage, so marking a stage again never sends it twice.
+ * Queue one idempotent CRM stage only when the lead has marketing consent that its visitor has not
+ * withdrawn. The stable event ID keeps one row per lead and stage, so marking a stage again never
+ * sends it twice.
  */
 export async function enqueueMetaCrmLeadStageEvent(input: {
 	leadId: string;
@@ -86,7 +88,8 @@ export async function enqueueMetaCrmLeadStageEvent(input: {
 		useServiceRole: true,
 	});
 	const lead = rows[0];
-	if (!lead || lead.is_past_sale === true || lead.consent_marketing !== true) return;
+	if (!lead || lead.is_past_sale === true) return;
+	if (!(await hasLeadMarketingConsent(lead))) return;
 
 	await supabaseRestRequest<unknown>({
 		pathWithQuery: 'meta_conversion_events?on_conflict=event_id',
@@ -102,6 +105,47 @@ export async function enqueueMetaCrmLeadStageEvent(input: {
 			value: input.value ?? null,
 			status: 'pending',
 		},
+	});
+}
+
+function pendingLeadStageEvents(leadId: string, stages: readonly MetaCrmLeadStage[]): string {
+	const triggers = stages.map((stage) => META_CRM_LEAD_STAGE_EVENTS[stage].triggerStatus);
+	return `meta_conversion_events?lead_id=eq.${encodeURIComponent(leadId)}&trigger_status=in.(${triggers.join(',')})&status=in.(pending,failed)`;
+}
+
+/** Stops the stage events of a lead still in the outbox. Meta keeps the ones already sent. */
+export async function skipPendingLeadStageEvents(
+	leadId: string,
+	stages: readonly MetaCrmLeadStage[],
+	reason: { code: string; message: string },
+): Promise<void> {
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: pendingLeadStageEvents(leadId, stages),
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=minimal',
+		body: {
+			status: 'skipped',
+			last_error_code: reason.code,
+			last_error_message: reason.message,
+			next_attempt_at: null,
+			updated_at: new Date().toISOString(),
+		},
+	});
+}
+
+/** A corrected price also corrects the lead's confirmed-order Purchase while it is unsent. */
+export async function correctPendingLeadPurchaseValue(
+	leadId: string,
+	value: number,
+): Promise<void> {
+	if (value <= 0) return;
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: pendingLeadStageEvents(leadId, ['order_confirmed']),
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=minimal',
+		body: { value, updated_at: new Date().toISOString() },
 	});
 }
 

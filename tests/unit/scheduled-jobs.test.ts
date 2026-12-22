@@ -252,7 +252,6 @@ describe('runScheduledJob', () => {
 	});
 
 	describe('Meta Insights collector (daily analytics cron)', () => {
-		const skippedSource = { status: 'skipped', reason: 'missing_config' } as const;
 		beforeEach(() => {
 			maintenance.mockResolvedValue(maintenanceResult);
 			retention.mockResolvedValue(retentionResult);
@@ -274,8 +273,8 @@ describe('runScheduledJob', () => {
 			metaInsights.mockResolvedValueOnce({
 				status: 'skipped',
 				date: '2026-10-24',
-				sources: { ads: skippedSource, page: skippedSource, instagram: skippedSource },
-				missingConfig: ['META_GRAPH_ACCESS_TOKEN', 'META_PAGE_ID'],
+				reason: 'missing_config',
+				missingConfig: ['META_GRAPH_ACCESS_TOKEN', 'META_AD_ACCOUNT_ID'],
 			});
 			await expect(
 				runScheduledJob(SCHEDULED_JOB_CRONS.engagement_maintenance),
@@ -289,27 +288,20 @@ describe('runScheduledJob', () => {
 				expect.any(Object),
 			);
 			expect(warn).toHaveBeenCalledWith(
-				'[meta-insights][collector] skipping unconfigured sources; unset: ' +
-					'META_GRAPH_ACCESS_TOKEN, META_PAGE_ID',
+				'[meta-insights][collector] skipping unconfigured collector; unset: ' +
+					'META_GRAPH_ACCESS_TOKEN, META_AD_ACCOUNT_ID',
 			);
 		});
 
-		it('fails the job on a failed source or a throw, after the other steps ran', async () => {
+		it('fails the job on a failed read or a throw, after the other steps ran', async () => {
 			deployEnvironment.mockReturnValue('production');
 			metaInsights.mockResolvedValueOnce({
 				status: 'failed',
 				date: '2026-10-24',
-				sources: {
-					ads: {
-						status: 'failed',
-						kind: 'rate_limit',
-						httpStatus: 429,
-						code: null,
-						retryAfterMs: 60_000,
-					},
-					page: { status: 'completed', rows: 1 },
-					instagram: { status: 'completed', rows: 1 },
-				},
+				kind: 'rate_limit',
+				httpStatus: 429,
+				code: null,
+				retryAfterMs: 60_000,
 				missingConfig: [],
 			});
 			await expect(

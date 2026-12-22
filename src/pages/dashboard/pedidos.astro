@@ -6,6 +6,6 @@ if (!Astro.locals.session?.isSuperAdmin) return Astro.redirect('/dashboard/invit
 ---
 
 <DashboardLayout title="Pedidos">
-	<header class="dashboard-page-header"><h2>Pedidos</h2><p>Cree su pedido y registre el pago por transferencia.</p></header>
+	<header class="dashboard-page-header"><h2>Pedidos</h2><p>Cree su pedido y registre el pago por transferencia.</p><a class="btn-secondary" href="/dashboard/ventas/nueva">Probar la nueva</a></header>
 	<OrdersWorkspace client:load />
 </DashboardLayout>

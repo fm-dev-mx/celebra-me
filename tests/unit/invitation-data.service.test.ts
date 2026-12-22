@@ -65,6 +65,7 @@ const order: InvitationDataOrder = {
 	id: 'order-1',
 	orderNumber: 'CMO-20261026-ABC123',
 	status: 'deposit_paid',
+	amountPaid: 500,
 	eventType: 'xv',
 	customerId: 'customer-1',
 	leadId: 'lead-1',
@@ -138,6 +139,7 @@ describe('issueInvitationDataLink', () => {
 		expect(link.url).toBe(`https://www.celebra-me.com/mi-invitacion/${TOKEN}`);
 		expect(link.whatsappUrl).toMatch(/^https:\/\/wa\.me\/526681112233\?text=/u);
 		expect(decodeURIComponent(link.whatsappUrl ?? '')).toContain(link.url);
+		expect(decodeURIComponent(link.whatsappUrl ?? '')).toContain('¡Gracias por su anticipo!');
 		expect(link.expiresAt).toBe('2026-12-25T18:00:00.000Z');
 	});
 
@@ -148,11 +150,30 @@ describe('issueInvitationDataLink', () => {
 		expect(link.whatsappUrl).toBeNull();
 	});
 
-	it('refuses orders without a paid deposit and unknown orders', async () => {
-		mockFindOrder.mockResolvedValueOnce({ ...order, status: 'confirmed' });
-		await expect(
-			issueInvitationDataLink({ orderId: 'order-1', origin: 'http://x.test' }),
-		).rejects.toMatchObject({ status: 409 });
+	it('issues a link for confirmed orders without a payment and omits the anticipo thank-you', async () => {
+		mockFindOrder.mockResolvedValueOnce({ ...order, status: 'confirmed', amountPaid: 0 });
+		mockUpsertToken.mockResolvedValue(request());
+
+		const link = await issueInvitationDataLink({
+			orderId: 'order-1',
+			origin: 'https://www.celebra-me.com',
+			now: NOW,
+			token: TOKEN,
+		});
+
+		expect(link.url).toBe(`https://www.celebra-me.com/mi-invitacion/${TOKEN}`);
+		const decoded = decodeURIComponent(link.whatsappUrl ?? '');
+		expect(decoded).toContain(link.url);
+		expect(decoded).not.toMatch(/anticipo/iu);
+	});
+
+	it('refuses quoted, cancelled, lost and unknown orders', async () => {
+		for (const status of ['quoted', 'cancelled', 'lost', 'draft']) {
+			mockFindOrder.mockResolvedValueOnce({ ...order, status, amountPaid: 0 });
+			await expect(
+				issueInvitationDataLink({ orderId: 'order-1', origin: 'http://x.test' }),
+			).rejects.toMatchObject({ status: 409 });
+		}
 
 		mockFindOrder.mockResolvedValueOnce(null);
 		await expect(

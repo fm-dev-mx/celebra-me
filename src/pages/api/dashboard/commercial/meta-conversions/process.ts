@@ -4,7 +4,7 @@ import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/ser
 import { errorResponse, successResponse } from '@/lib/server/http';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { ApiError } from '@/lib/rsvp/core/errors';
-import { loadCommercialDashboardOutbox } from '@/lib/tracking/commercial-dashboard.server';
+import { loadMetaDeliveryQueue } from '@/lib/tracking/meta-delivery.server';
 
 interface RequeueRequestBody {
 	action?: string;
@@ -82,36 +82,7 @@ export const GET: APIRoute = async ({ request }) => {
 	try {
 		await requireAdminStrongSession(request);
 
-		const rows = await loadCommercialDashboardOutbox();
-
-		// Map to camelCase DTOs for consistency with other commercial APIs.
-		const data = rows.map((r) => ({
-			id: r.id,
-			event_name: r.event_name,
-			event_id: r.event_id,
-			eventName: r.event_name,
-			eventId: r.event_id,
-			value: r.value,
-			currency: r.currency,
-			status: r.status,
-			attempt_count: r.attempt_count,
-			attemptCount: r.attempt_count,
-			last_error_message: r.last_error_message,
-			lastErrorMessage: r.last_error_message,
-			created_at: r.created_at,
-			createdAt: r.created_at,
-			next_attempt_at: r.next_attempt_at,
-			claimed_at: r.claimed_at,
-			claim_expires_at: r.claim_expires_at,
-			sent_at: r.sent_at,
-			last_error_code: r.last_error_code,
-			provider_events_received: r.provider_events_received,
-			provider_trace_id: r.provider_trace_id,
-			attempt_history: r.attempt_history,
-			recovery_history: r.recovery_history,
-		}));
-
-		return successResponse(data);
+		return successResponse(await loadMetaDeliveryQueue());
 	} catch (error) {
 		return errorResponse(error);
 	}

@@ -85,13 +85,18 @@ const DEPENDABOT_SINGLE_GROUP_HEADER = /^chore\(deps(-dev)?\): [Bb]ump \S+$/;
 const DEPENDABOT_SINGLE_GROUP_BODY =
 	/^Bumps the \S+ group with 1 update( in the \S+ directory)?: /m;
 
+// A single-package update can also be cut to "bump <package>", with "Bumps [<package>](url) from X
+// to Y" as the first body line.
+const DEPENDABOT_SINGLE_PACKAGE_BODY = /^Bumps \[\S+\]\(\S+\) from \S+ to \S+\.?$/m;
+
 const isDependabotCommit = (message) => {
 	const [header = '', ...rest] = String(message).trim().split('\n');
 	if (!DEPENDABOT_SIGN_OFF.test(message)) return false;
 	if (DEPENDABOT_HEADERS.some((pattern) => pattern.test(header))) return true;
+	const body = rest.join('\n');
 	return (
 		DEPENDABOT_SINGLE_GROUP_HEADER.test(header) &&
-		DEPENDABOT_SINGLE_GROUP_BODY.test(rest.join('\n'))
+		(DEPENDABOT_SINGLE_GROUP_BODY.test(body) || DEPENDABOT_SINGLE_PACKAGE_BODY.test(body))
 	);
 };
 

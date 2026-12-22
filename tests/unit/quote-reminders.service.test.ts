@@ -17,20 +17,30 @@ const lead = {
 	id: '11111111-1111-4111-8111-111111111111',
 	lead_code: 'CM-ABC234',
 	name: 'Cliente',
+	stage: 'new',
 	customer_id: 'customer',
 	session_id: 'session',
 	phone: null,
 	phone_e164: '+526681234567',
 	consent_contact: true,
-	status: 'quoted',
 	created_at: '2026-10-01T12:00:00Z',
 	updated_at: '2026-10-27T12:00:00Z',
+};
+const quote = {
+	id: 'quote',
+	lead_id: lead.id as string | null,
+	customer_id: 'customer',
+	status: 'quoted',
+	event_date: null as string | null,
+	confirmed_at: null as string | null,
+	created_at: '2026-10-02T12:00:00Z',
+	updated_at: '2026-10-02T12:00:00Z',
 };
 let tables: Record<string, unknown[]>;
 beforeEach(() => {
 	jest.useFakeTimers().setSystemTime(now);
 	jest.resetAllMocks();
-	tables = { leads: [{ ...lead }] };
+	tables = { leads: [{ ...lead }], sales_orders: [{ ...quote }] };
 	jest.mocked(loadCommercialRows).mockImplementation(
 		async (query) => (tables[query.split('?')[0]] ?? []) as { id: string }[],
 	);
@@ -90,8 +100,8 @@ it.each([
 			occurred_at: '2026-10-29T00:00:00Z',
 		},
 	],
-	['sales_orders', { id: 'order', lead_id: lead.id, updated_at: '2026-10-29T00:00:00Z' }],
-	['sales_orders', { id: 'order', customer_id: 'customer', updated_at: '2026-10-29T00:00:00Z' }],
+	['sales_orders', { ...quote, customer_id: 'other', updated_at: '2026-10-29T00:00:00Z' }],
+	['sales_orders', { ...quote, lead_id: null, updated_at: '2026-10-29T00:00:00Z' }],
 	['audit_logs', { id: 'audit', target_id: lead.id, created_at: '2026-10-29T00:00:00Z' }],
 ])('suppresses a reminder after activity in %s', async (table, activity) => {
 	tables[table] = [activity];
@@ -111,18 +121,61 @@ it.each(['lead', 'customer'])('excludes classified QA %s records', async (record
 	expect(await loadQuoteReminders(now)).toEqual([]);
 });
 
-it.each(['deposit_paid', 'paid'])(
-	'excludes a stale quoted lead with a %s order',
-	async (status) => {
-		tables.sales_orders = [
-			{ id: 'order', lead_id: lead.id, status, updated_at: lead.created_at },
-		];
-		expect(await loadQuoteReminders(now)).toEqual([]);
-		await expect(prepareQuoteReminder({ leadId: lead.id }, 'admin')).rejects.toMatchObject({
-			status: 409,
-		});
-	},
-);
+it.each([
+	['no order', []],
+	['only a cancelled quote', [{ ...quote, status: 'cancelled' }]],
+	['a quote for a day already past', [{ ...quote, event_date: '2026-10-29' }]],
+	[
+		'an earlier quote accepted after this one',
+		[
+			quote,
+			{
+				...quote,
+				id: 'accepted',
+				status: 'confirmed',
+				created_at: '2026-10-01T12:00:00Z',
+				confirmed_at: '2026-10-05T12:00:00Z',
+			},
+		],
+	],
+	...['confirmed', 'deposit_paid', 'paid'].flatMap((status): [string, object[]][] => [
+		[`its quote now ${status}`, [{ ...quote, status }]],
+		[
+			`a ${status} order after the quote`,
+			[quote, { ...quote, id: 'later', status, created_at: '2026-10-03T12:00:00Z' }],
+		],
+	]),
+])('leaves out a lead with %s', async (_case, orders) => {
+	tables.sales_orders = orders;
+	expect(await loadQuoteReminders(now)).toEqual([]);
+	await expect(prepareQuoteReminder({ leadId: lead.id }, 'admin')).rejects.toMatchObject({
+		status: 409,
+	});
+});
+
+it('reminds a returning client of a new quote, once however many folios', async () => {
+	tables.sales_orders = [
+		{ ...quote, id: 'earlier', status: 'paid', created_at: '2026-09-01T12:00:00Z' },
+		quote,
+	];
+	tables.leads = [{ ...lead, id: 'older', created_at: '2026-09-01T12:00:00Z' }, { ...lead }];
+	expect(await loadQuoteReminders(now)).toEqual([expect.objectContaining({ id: lead.id })]);
+});
+
+it('does not remind of the quote of a lost folio through another folio of the client', async () => {
+	tables.leads = [
+		{ ...lead, stage: 'lost' },
+		{ ...lead, id: 'other-folio' },
+	];
+	expect(await loadQuoteReminders(now)).toEqual([]);
+	tables.sales_orders = [quote, { ...quote, id: 'open', lead_id: 'other-folio' }];
+	expect(await loadQuoteReminders(now)).toEqual([expect.objectContaining({ id: 'other-folio' })]);
+});
+
+it('still reminds of a quote for today', async () => {
+	tables.sales_orders = [{ ...quote, event_date: '2026-10-30' }];
+	expect(await loadQuoteReminders(now)).toHaveLength(1);
+});
 
 it.each([{ consent_contact: false }, { phone_e164: null, phone: '6681234567' }])(
 	'disables and rejects unusable contact %j',

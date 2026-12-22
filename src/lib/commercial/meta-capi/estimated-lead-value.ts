@@ -10,6 +10,9 @@
  *   averageTicket = totalRevenue / totalSales
  *   estimatedValue = leadToSaleRate * averageTicket = totalRevenue / totalLeads
  *
+ * A sale is an order in confirmed, deposit_paid or paid, valued by its agreed total even before
+ * any payment. Cancelled orders, past sales and QA records (plus spam leads) never count.
+ *
  * A scheduled job recalculates this figure each month from recorded leads and orders.
  * The calculated value is persisted in a single shared source of truth (a row in Supabase
  * table `meta_ads_insights_daily`) so all Worker isolates and colos read the exact same snapshot.
@@ -23,10 +26,15 @@
  */
 import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 import { safeErr } from '@/lib/server/safe-error';
+import {
+	excludeClassifiedTestRecords,
+	type CommercialRecordClassification,
+} from '@/lib/tracking/commercial-classification';
 
 export const DEFAULT_FALLBACK_ESTIMATED_LEAD_VALUE_MXN = 150;
 export const ESTIMATED_LEAD_VALUE_CURRENCY = 'MXN';
 const DEFAULT_PAGE_SIZE = 1000;
+const SALE_STATUSES: ReadonlySet<string> = new Set(['confirmed', 'deposit_paid', 'paid']);
 
 const ESTIMATED_LEAD_VALUE_SNAPSHOT_ACCOUNT = 'meta_commercial';
 const ESTIMATED_LEAD_VALUE_SNAPSHOT_LEVEL = 'campaign';
@@ -223,14 +231,18 @@ async function writePersistedSnapshot(calculation: EstimatedLeadValueCalculation
 
 interface StoredLeadRow {
 	id: string;
-	status?: string | null;
+	status: string;
+	customer_id?: string | null;
+	is_past_sale?: boolean | null;
 }
 
 interface StoredOrderRow {
 	id: string;
 	status: string;
-	amount_paid?: number | string | null;
-	total_amount?: number | string | null;
+	customer_id?: string | null;
+	lead_id?: string | null;
+	total_amount: number | string;
+	is_past_sale?: boolean | null;
 }
 
 /**
@@ -279,29 +291,33 @@ export async function computeMonthlyEstimatedLeadValue(options?: {
 	const fallback = resolveFallbackLeadValue(options?.fallbackValue);
 
 	try {
-		const leads = await fetchAllCommercialRows<StoredLeadRow>('leads?select=id,status');
+		const leads = await fetchAllCommercialRows<StoredLeadRow>(
+			'leads?select=id,status,customer_id,is_past_sale',
+		);
 		const orders = await fetchAllCommercialRows<StoredOrderRow>(
-			'sales_orders?select=id,status,amount_paid,total_amount',
+			'sales_orders?select=id,status,customer_id,lead_id,total_amount,is_past_sale',
+		);
+		const classifications = await fetchAllCommercialRows<
+			CommercialRecordClassification & { id: string }
+		>(
+			'commercial_record_classifications?classification=eq.test_qa&revoked_at=is.null&select=id,record_type,record_id',
 		);
 
-		const safeLeads = Array.isArray(leads) ? leads : [];
-		const safeOrders = Array.isArray(orders) ? orders : [];
-
-		const nonSpamLeads = safeLeads.filter((l) => l.status !== 'spam');
-		const totalLeads = nonSpamLeads.length;
-
-		let totalSales = 0;
-		let totalRevenue = 0;
-
-		for (const order of safeOrders) {
-			const paid = Number(order.amount_paid) || 0;
-			const isPaidOrder =
-				order.status === 'deposit_paid' || order.status === 'paid' || paid > 0;
-			if (isPaidOrder) {
-				totalSales++;
-				totalRevenue += paid > 0 ? paid : Number(order.total_amount) || 0;
-			}
-		}
+		const real = excludeClassifiedTestRecords(
+			{ leads, orders, conversions: [] },
+			classifications,
+		);
+		const totalLeads = real.leads.filter(
+			(lead) => lead.status !== 'spam' && lead.is_past_sale !== true,
+		).length;
+		const sales = real.orders.filter(
+			(order) => SALE_STATUSES.has(order.status) && order.is_past_sale !== true,
+		);
+		const totalSales = sales.length;
+		const totalRevenue = sales.reduce(
+			(total, order) => total + (Number(order.total_amount) || 0),
+			0,
+		);
 
 		const calculation = calculateEstimatedLeadValue({
 			totalLeads,

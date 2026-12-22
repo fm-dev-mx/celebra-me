@@ -23,6 +23,10 @@ export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
 	lost: 'Perdido',
 };
 
+export function labelLeadStage(stage: string | null | undefined): string {
+	return stage ? (LEAD_STAGE_LABELS[stage as LeadStage] ?? stage) : 'Sin etapa';
+}
+
 export const LEAD_LOST_REASONS = ['price', 'date', 'other_option', 'no_reply'] as const;
 export type LeadLostReason = (typeof LEAD_LOST_REASONS)[number];
 

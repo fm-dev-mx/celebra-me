@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import { registerCommercialOrderPayment } from '@/lib/commercial/orders.service';
 import { requireAdminMutationAccess } from '@/lib/server/authorization';
 import { badRequest, errorResponse, successResponse } from '@/lib/server/http';
@@ -26,18 +27,17 @@ export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 		const parsed = await validateBodyOrRespond(request, RegisterPaymentSchema);
 		if (parsed instanceof Response) return parsed;
 
-		return successResponse(
-			await registerCommercialOrderPayment(
-				{
-					orderId,
-					amount: parsed.amount,
-					paidAt: parsed.paidAt,
-					actorId: session.userId,
-					idempotencyKey: parsed.idempotencyKey,
-				},
-				{ after: resolveAfterResponseContext(locals) },
-			),
+		const result = await registerCommercialOrderPayment(
+			{
+				orderId,
+				amount: parsed.amount,
+				paidAt: parsed.paidAt,
+				actorId: session.userId,
+				idempotencyKey: parsed.idempotencyKey,
+			},
+			{ after: resolveAfterResponseContext(locals) },
 		);
+		return successResponse({ ...result, leadCard: await syncLeadCardFromOrder(orderId) });
 	} catch (error) {
 		return errorResponse(error);
 	}

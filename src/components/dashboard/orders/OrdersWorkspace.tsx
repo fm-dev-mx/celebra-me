@@ -2,8 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { SalesOrder, SalesOrderListItem } from '@/lib/commercial/orders.repository';
 import { OrdersAgenda, OrdersStageBoard } from '@/components/dashboard/orders/OrdersFollowUp';
 import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import InvitationDataPanel from '@/components/dashboard/commercial/InvitationDataPanel';
+import LeadCardNotice, {
+	pendingLeadCard,
+	type LeadCardOutcome,
+} from '@/components/dashboard/commercial/LeadCardNotice';
 import OrderDetailPanel from '@/components/dashboard/orders/OrderDetailPanel';
+import OrderRegistered, {
+	orderPaymentLabel,
+	registeredTitle,
+} from '@/components/dashboard/orders/OrderRegistered';
 import OrderCustomerDetail, {
 	eventDateLabel,
 } from '@/components/dashboard/orders/OrderCustomerDetail';
@@ -30,7 +39,7 @@ import {
 	OrderReferralFields,
 	buildOrderReferralPayload,
 } from '@/components/dashboard/commercial/ReferralFields';
-import { ORDER_STAGE_LABELS, getOrderPaymentStatus } from '@/lib/commercial/order-payment-status';
+import { ORDER_STAGE_LABELS } from '@/lib/commercial/order-payment-status';
 import { formatMxn as money, todayInDashboardZone as today } from '@/lib/shared/dashboard-format';
 import { commercialNoon } from '@/lib/tracking/commercial-period';
 
@@ -39,10 +48,8 @@ interface OrderPage {
 	nextOffset: number | null;
 }
 
-const statusLabel = (order: SalesOrder) =>
-	({ quoted: 'Cotizado', partial: 'Pagado parcial', paid: 'Pagado', lost: 'Perdido' })[
-		getOrderPaymentStatus(order)
-	];
+type OrderChange = { order: SalesOrder; leadCard?: LeadCardSync };
+
 interface OrderFilters {
 	stage: string;
 	eventFrom: string;
@@ -87,6 +94,7 @@ export default function OrdersWorkspace() {
 	const [loading, setLoading] = useState(false);
 	const [nextOffset, setNextOffset] = useState<number | null>(null);
 	const [refresh, setRefresh] = useState(0);
+	const [failedCard, setFailedCard] = useState<LeadCardOutcome | null>(null);
 	const keys = useRef({ order: '', payment: '' });
 	const paymentAttempt = useRef<{ amountPaid: number; paidAt: string } | null>(null);
 	const orderAttempt = useRef<Record<string, unknown> | null>(null);
@@ -267,11 +275,23 @@ export default function OrdersWorkspace() {
 			amountPaid: Number(amount),
 			paidAt: commercialNoon(date),
 		};
-		const result = await postData<{ order: SalesOrder }>(
-			`${API}/orders/${order.id}/deposit-paid`,
-			{ ...paymentAttempt.current, idempotencyKey: keys.current.payment },
-		);
+		const result = await postData<OrderChange>(`${API}/orders/${order.id}/deposit-paid`, {
+			...paymentAttempt.current,
+			idempotencyKey: keys.current.payment,
+		});
 		setPaidOrder(result.order);
+		handleChanged({ orderId: order.id, leadCard: result.leadCard });
+	}
+	async function confirmWithoutPayment(orderId: string) {
+		const result = await postData<OrderChange>(`${API}/orders/${orderId}/confirm`, {});
+		if (order?.id === orderId) {
+			setOrder(result.order);
+			setPaidOrder(result.order);
+		}
+		handleChanged({ orderId, leadCard: result.leadCard });
+	}
+	function handleChanged(outcome?: LeadCardOutcome) {
+		setFailedCard((current) => pendingLeadCard(current, outcome));
 		setRefresh((value) => value + 1);
 	}
 	function startNew() {
@@ -335,7 +355,7 @@ export default function OrdersWorkspace() {
 				<p>1. Cliente · 2. Pedido · 3. Pago</p>
 				<h2 id="order-step" ref={heading} tabIndex={-1}>
 					{paidOrder
-						? 'Pago registrado'
+						? registeredTitle(paidOrder)
 						: `Paso ${step}: ${['Cliente', 'Pedido', 'Pago por transferencia'][step - 1]}`}
 				</h2>
 				{error && (
@@ -343,18 +363,9 @@ export default function OrdersWorkspace() {
 						{error.replace(/anticipo/gi, 'pago')}
 					</p>
 				)}
+				<LeadCardNotice outcome={failedCard} />
 				{paidOrder ? (
-					<>
-						<p>
-							{paidOrder.orderNumber} · {statusLabel(paidOrder)} · Saldo pendiente:{' '}
-							{money(Math.max(0, paidOrder.totalAmount - paidOrder.amountPaid))}
-						</p>
-						<h3>Datos de su invitación</h3>
-						<InvitationDataPanel key={paidOrder.id} orderId={paidOrder.id} autoIssue />
-						<button className="btn-secondary" type="button" onClick={startNew}>
-							Crear otro pedido
-						</button>
-					</>
+					<OrderRegistered order={paidOrder} onStartNew={startNew} />
 				) : (
 					<>
 						{step === 1 && (
@@ -566,6 +577,18 @@ export default function OrdersWorkspace() {
 								<button type="submit" className="btn-primary" disabled={busy}>
 									{busy ? 'Guardando…' : 'Registrar anticipo'}
 								</button>
+								{order.status === 'quoted' && (
+									<button
+										type="button"
+										className="btn-secondary"
+										disabled={paymentLocked}
+										onClick={() =>
+											void run(() => confirmWithoutPayment(order.id))
+										}
+									>
+										Confirmar sin anticipo
+									</button>
+								)}
 							</form>
 						)}
 					</>
@@ -575,7 +598,7 @@ export default function OrdersWorkspace() {
 				orders={orders}
 				filters={filters}
 				setFilters={setFilters}
-				onChanged={() => setRefresh((value) => value + 1)}
+				onChanged={handleChanged}
 				listError={listError}
 				loading={loading}
 				nextOffset={nextOffset}
@@ -583,6 +606,7 @@ export default function OrdersWorkspace() {
 				onRetry={() => setRefresh((value) => value + 1)}
 				onMore={() => void loadMore()}
 				onPayment={(item) => void run(() => resumePayment(item))}
+				onConfirm={(item) => void run(() => confirmWithoutPayment(item.id))}
 			/>
 		</fieldset>
 	);
@@ -600,11 +624,12 @@ function OrdersList({
 	onRetry,
 	onMore,
 	onPayment,
+	onConfirm,
 }: {
 	orders: SalesOrderListItem[];
 	filters: OrderFilters;
 	setFilters: (value: OrderFilters) => void;
-	onChanged: () => void;
+	onChanged: (outcome?: LeadCardOutcome) => void;
 	listError: string;
 	loading: boolean;
 	nextOffset: number | null;
@@ -612,6 +637,7 @@ function OrdersList({
 	onRetry: () => void;
 	onMore: () => void;
 	onPayment: (order: SalesOrder) => void;
+	onConfirm: (order: SalesOrder) => void;
 }) {
 	const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 	const [detailOrderId, setDetailOrderId] = useState<string | null>(null);
@@ -700,7 +726,7 @@ function OrdersList({
 						<h3>{item.orderNumber}</h3>
 						<p>
 							{labelCommercialEventType(item.eventType ?? '')} · {item.packageName} ·{' '}
-							{ORDER_STAGE_LABELS[item.status]} · {statusLabel(item)}
+							{ORDER_STAGE_LABELS[item.status]} · {orderPaymentLabel(item)}
 						</p>
 						<p>
 							Total: {money(item.totalAmount)} · Pagado: {money(item.amountPaid)}
@@ -733,7 +759,7 @@ function OrdersList({
 								<OrderDetailPanel orderId={item.id} onChanged={onChanged} />
 							</>
 						)}
-						{['deposit_paid', 'paid'].includes(item.status) && (
+						{['confirmed', 'deposit_paid', 'paid'].includes(item.status) && (
 							<>
 								<button
 									className="btn-secondary"
@@ -762,6 +788,16 @@ function OrdersList({
 								onClick={() => onPayment(item)}
 							>
 								Registrar anticipo
+							</button>
+						)}
+						{item.status === 'quoted' && (
+							<button
+								className="btn-secondary"
+								type="button"
+								disabled={busy}
+								onClick={() => onConfirm(item)}
+							>
+								Confirmar sin anticipo
 							</button>
 						)}
 					</article>

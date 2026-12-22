@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { saleSourceLabel } from '@/lib/commercial/quick-sale/sale-sources';
 import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
 import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
+import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import QuickSaleActionPanel, {
 	type QuickSalePanel,
 } from '@/components/dashboard/sales/QuickSaleActions';
@@ -16,7 +17,7 @@ import {
 interface Props {
 	sales: QuickSaleRecord[];
 	today: string;
-	onChanged: (text: string) => void;
+	onChanged: (text: string, outcome: LeadCardOutcome) => void;
 }
 
 const PANEL_LABELS: Record<QuickSalePanel, string> = {
@@ -113,9 +114,9 @@ export default function QuickSaleList({ sales, today, onChanged }: Props) {
 								panel={open.panel}
 								today={today}
 								onClose={() => setOpen(null)}
-								onDone={(text) => {
+								onDone={(text, leadCard) => {
 									setOpen(null);
-									onChanged(text);
+									onChanged(text, { orderId: sale.id, leadCard });
 								}}
 							/>
 						) : null}

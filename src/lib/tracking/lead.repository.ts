@@ -298,6 +298,8 @@ export async function resolveLeadReferralAttribution(input: {
 export interface LeadOrderAttribution {
 	leadId: string;
 	sessionId: string | null;
+	/** Null when the lead is not linked to any customer yet. */
+	customerId?: string | null;
 	isPastSale?: boolean;
 	referredByCustomerId?: string | null;
 	referralCodeUsed?: string | null;
@@ -310,20 +312,26 @@ export interface LeadOrderAttribution {
 export async function findLeadOrderAttribution(input: {
 	leadId?: string;
 	customerId: string;
+	/** Leaves out leads created from this instant on. Ignored with `leadId`. */
+	createdBefore?: string;
 }): Promise<LeadOrderAttribution | null> {
+	const before = input.createdBefore
+		? `&created_at=lt.${encodeURIComponent(input.createdBefore)}`
+		: '';
 	const filter = input.leadId
 		? `id=eq.${encodeURIComponent(input.leadId)}`
-		: `customer_id=eq.${encodeURIComponent(input.customerId)}&order=created_at.desc`;
+		: `customer_id=eq.${encodeURIComponent(input.customerId)}${before}&order=created_at.desc`;
 	const rows = await supabaseRestRequest<
 		Array<{
 			id: string;
 			session_id: string | null;
+			customer_id?: string | null;
 			is_past_sale?: boolean | null;
 			referred_by_customer_id?: string | null;
 			referral_code_used?: string | null;
 		}>
 	>({
-		pathWithQuery: `leads?${filter}&select=id,session_id,is_past_sale,referred_by_customer_id,referral_code_used&limit=1`,
+		pathWithQuery: `leads?${filter}&select=id,session_id,customer_id,is_past_sale,referred_by_customer_id,referral_code_used&limit=1`,
 		method: 'GET',
 		useServiceRole: true,
 	});
@@ -331,6 +339,7 @@ export async function findLeadOrderAttribution(input: {
 	return {
 		leadId: rows[0].id,
 		sessionId: rows[0].session_id,
+		customerId: rows[0].customer_id ?? null,
 		isPastSale: rows[0].is_past_sale === true,
 		referredByCustomerId: rows[0].referred_by_customer_id ?? null,
 		referralCodeUsed: rows[0].referral_code_used ?? null,

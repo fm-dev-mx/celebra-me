@@ -16,11 +16,12 @@ jest.mock('@/lib/tracking/consent-client', () => ({
 		marketing: true,
 		updatedAt: '2026-07-07T00:00:00.000Z',
 	})),
+	subscribeConsentChange: jest.fn(),
 }));
 
 import { MockIntersectionObserver } from '../helpers/intersection-observer';
 import { initCommercialTracking } from '@/lib/tracking/client';
-import { readConsent } from '@/lib/tracking/consent-client';
+import { readConsent, subscribeConsentChange } from '@/lib/tracking/consent-client';
 import {
 	buildGeneralMessage,
 	getGeneralPromoCode,
@@ -260,6 +261,120 @@ describe('initCommercialTracking package views', () => {
 				(payload) => payload.eventName === 'package_viewed',
 			),
 		).toHaveLength(1);
+	});
+});
+
+/* ================================================================
+ * Acceptance with the page open: what is on screen counts from then on,
+ * and nothing that happened before the choice is rebuilt.
+ * ================================================================ */
+
+describe('consent accepted with the page open', () => {
+	const fetchMock = jest.fn(() => Promise.resolve({ ok: true }));
+	const consentMock = readConsent as jest.Mock;
+	const granted = consentMock.getMockImplementation();
+	const setConsent = (accepted: boolean) =>
+		consentMock.mockImplementation(() => ({
+			necessary: true as const,
+			analytics: accepted,
+			marketing: accepted,
+			updatedAt: '2026-12-21T00:00:00.000Z',
+		}));
+	const choose = (accepted: boolean) => {
+		setConsent(accepted);
+		for (const [listener] of jest.mocked(subscribeConsentChange).mock.calls) {
+			listener(readConsent());
+		}
+	};
+	const sent = (name: string) =>
+		getTrackedPayloads(fetchMock)
+			.filter((payload) => payload.eventName === name)
+			.map((payload) => payload.eventProperties as Record<string, unknown>);
+	const observerOf = (element: Element) =>
+		MockIntersectionObserver.instances.find((observer) => observer.observed.has(element));
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+		document.body.replaceWith(document.createElement('body'));
+		MockIntersectionObserver.instances = [];
+		window.history.replaceState({}, '', '/');
+		document.body.innerHTML = `
+			<section data-track-section="hero"></section>
+			<section data-track-section="pricing">
+				<article data-track-package-view data-package-id="premium"></article>
+			</section>`;
+		document.body.dataset.trackingRouteClass = 'commercial';
+		Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
+		Object.defineProperty(document.documentElement, 'scrollHeight', {
+			configurable: true,
+			value: 1000 + window.innerHeight,
+		});
+		Reflect.set(window, 'scrollY', 0);
+		Reflect.set(window, 'IntersectionObserver', MockIntersectionObserver);
+		Reflect.set(globalThis, 'IntersectionObserver', MockIntersectionObserver);
+		Reflect.set(globalThis, 'fetch', fetchMock);
+		window.localStorage.clear();
+		window.sessionStorage.clear();
+		setConsent(false);
+	});
+	afterEach(() => consentMock.mockImplementation(granted));
+
+	it.each([
+		['[data-track-section="hero"]', 'section_seen', { section_id: 'hero' }],
+		['[data-track-package-view]', 'package_viewed', { package_id: 'premium' }],
+	])('observes %s again so what stays on screen counts once', (selector, name, properties) => {
+		initCommercialTracking();
+		const element = document.querySelector(selector)!;
+		const observer = observerOf(element)!;
+		observer.trigger(element, 0.6);
+		expect(sent(name)).toEqual([]);
+
+		// A real observer reports an element again only when it is observed anew.
+		const observe = jest.spyOn(observer, 'observe');
+		const unobserve = jest.spyOn(observer, 'unobserve');
+		const orderOf = (spy: jest.SpyInstance) =>
+			spy.mock.invocationCallOrder[spy.mock.calls.findIndex(([seen]) => seen === element)];
+		choose(true);
+		expect(observe).toHaveBeenCalledWith(element);
+		expect(orderOf(unobserve)).toBeLessThan(orderOf(observe));
+		observer.trigger(element, 0.6);
+		observer.trigger(element, 0.6);
+		expect(sent(name)).toEqual([expect.objectContaining(properties)]);
+
+		observe.mockClear();
+		choose(false);
+		choose(true);
+		expect(observe).not.toHaveBeenCalledWith(element);
+	});
+
+	it('does not observe anything again when the visitor rejects', () => {
+		initCommercialTracking();
+		const hero = document.querySelector('[data-track-section="hero"]')!;
+		const observe = jest.spyOn(observerOf(hero)!, 'observe');
+		choose(false);
+		expect(observe).not.toHaveBeenCalled();
+	});
+
+	it('reports depth only from the scrolling that follows the acceptance', () => {
+		// The window is shared: call this page's handler, not the ones earlier tests left bound.
+		const addListener = jest.spyOn(window, 'addEventListener');
+		initCommercialTracking();
+		const handleScroll = addListener.mock.calls.find(([type]) => type === 'scroll')?.[1];
+		addListener.mockRestore();
+		const scrollTo = (percent: number) => {
+			Reflect.set(window, 'scrollY', percent * 10);
+			(handleScroll as () => void)();
+		};
+		scrollTo(80);
+		scrollTo(0);
+		choose(true);
+		expect(sent('scroll_depth_reached')).toEqual([]);
+
+		scrollTo(30);
+		scrollTo(35);
+		expect(sent('scroll_depth_reached')).toEqual([
+			expect.objectContaining({ depth_bucket: 25 }),
+		]);
 	});
 });
 

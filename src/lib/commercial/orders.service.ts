@@ -1,6 +1,12 @@
 import { formatInTimeZone } from 'date-fns-tz';
-import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
+	COMMERCIAL_TIME_ZONE,
+	commercialDate,
+	commercialMidnight,
+} from '@/lib/tracking/commercial-period';
+import { LIVE_SALE_STATUSES } from '@/lib/commercial/lead-card-sync';
+import {
+	confirmQuotedSalesOrder,
 	createSalesOrder,
 	findSalesOrderByIdempotencyKey,
 	redeemCustomerReferralCredit,
@@ -37,6 +43,7 @@ import { enqueueMetaCrmLeadStageEvent } from '@/lib/commercial/meta-capi/lead-st
 import {
 	findCommercialCustomerById,
 	findCommercialCustomerByReferralCode,
+	linkCommercialLeadToCustomer,
 } from '@/lib/commercial/customer.repository';
 import {
 	applyReferrerCreditPricing,
@@ -128,33 +135,72 @@ function createOrderNumber(input: { now?: Date; randomSuffix?: string } = {}): s
 }
 
 /**
- * Fills the order's lead and visitor session from the selected lead, or from the customer's
- * latest lead, so the Purchase sent at deposit time carries that session's Meta cookies and
- * follows that lead's marketing consent. A failed lookup never blocks the order.
+ * The lead named by the request. The order moves that lead's card, so it must exist and belong to
+ * the order's customer; a lead nobody owns yet is linked to them.
+ */
+async function requireCustomerLead(
+	leadId: string,
+	customerId: string,
+): Promise<LeadOrderAttribution> {
+	const attribution = await findLeadOrderAttribution({ leadId, customerId });
+	if (!attribution) throw new ApiError(404, 'not_found', 'No se encontró la ficha del cliente.');
+	if (attribution.customerId && attribution.customerId !== customerId) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'La ficha elegida es de otro cliente. Elija la ficha de este cliente.',
+		);
+	}
+	if (!attribution.customerId) await linkCommercialLeadToCustomer({ leadId, customerId });
+	return attribution;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The start of the business day after the sale: a lead from the day of the sale still counts. */
+function endOfSaleDay(soldAt: string): string {
+	return commercialMidnight(commercialDate(new Date(new Date(soldAt).getTime() + DAY_MS)));
+}
+
+/**
+ * Without a named lead the customer's latest one is used. A failed lookup never blocks the order.
+ * A past sale skips the leads that came after it: they are a new request it must not close.
+ */
+async function findLatestCustomerLead(
+	input: CreateCommercialSalesOrderInput,
+): Promise<LeadOrderAttribution | null> {
+	const { customerId, isPastSale, soldAt } = input;
+	try {
+		return await findLeadOrderAttribution({
+			customerId,
+			...(isPastSale && soldAt ? { createdBefore: endOfSaleDay(soldAt) } : {}),
+		});
+	} catch (error) {
+		console.error('[orders-service] Lead attribution lookup failed:', safeErr(error));
+		return null;
+	}
+}
+
+/**
+ * Fills the order's lead and visitor session, so the Purchase sent at deposit time carries that
+ * session's Meta cookies and follows that lead's marketing consent.
  */
 async function resolveOrderAttribution(
 	input: CreateCommercialSalesOrderInput,
 ): Promise<Partial<LeadOrderAttribution>> {
 	const leadId = input.leadId?.trim() || undefined;
 	const sessionId = input.sessionId?.trim() || undefined;
-	if (sessionId && leadId) return { leadId, sessionId };
-	try {
-		const attribution = await findLeadOrderAttribution({
-			leadId,
-			customerId: input.customerId,
-		});
-		if (!attribution) return { leadId, sessionId };
-		return {
-			leadId: attribution.leadId,
-			sessionId: sessionId ?? attribution.sessionId ?? undefined,
-			isPastSale: attribution.isPastSale,
-			referredByCustomerId: attribution.referredByCustomerId,
-			referralCodeUsed: attribution.referralCodeUsed,
-		};
-	} catch (error) {
-		console.error('[orders-service] Lead attribution lookup failed:', safeErr(error));
-		return { leadId, sessionId };
-	}
+	const attribution = leadId
+		? await requireCustomerLead(leadId, input.customerId)
+		: await findLatestCustomerLead(input);
+	if (!attribution) return { sessionId };
+	return {
+		leadId: attribution.leadId,
+		sessionId: sessionId ?? attribution.sessionId ?? undefined,
+		isPastSale: attribution.isPastSale,
+		referredByCustomerId: attribution.referredByCustomerId,
+		referralCodeUsed: attribution.referralCodeUsed,
+	};
 }
 
 const ORDER_IDEMPOTENCY_CONFLICT_MESSAGE =
@@ -495,6 +541,20 @@ export async function registerCommercialOrderPayment(
 	const { order, payment } = result;
 	queueOrderSettledEvent(order, options);
 	return { order, payment };
+}
+
+/**
+ * Confirms a quoted order that has no payment yet. Repeating it on an order that is already a sale
+ * returns the order unchanged, so a retry after a lost response is safe.
+ */
+export async function confirmCommercialOrder(orderId: string): Promise<SalesOrder> {
+	const confirmed = await confirmQuotedSalesOrder(orderId);
+	if (confirmed) return confirmed;
+	const order = await findSalesOrderById(orderId);
+	if (!order) throw new ApiError(404, 'not_found', 'No se encontró la orden de venta.');
+	if (!LIVE_SALE_STATUSES.includes(order.status))
+		throw new ApiError(409, 'conflict', 'Solo se puede confirmar un pedido cotizado.');
+	return order;
 }
 
 export interface CommercialOrderDetail {

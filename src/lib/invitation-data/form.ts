@@ -338,11 +338,13 @@ export type InvitationDataStatus = 'sent' | 'in_progress' | 'submitted';
 export function buildInvitationDataWhatsAppMessage(input: {
 	customerName?: string | null;
 	link: string;
+	hasPayment?: boolean;
 }): string {
 	const firstName = input.customerName?.trim().split(/\s+/u)[0];
 	const greeting = firstName ? `Hola, ${firstName}.` : 'Hola.';
+	const opening = input.hasPayment ? `${greeting} ¡Gracias por su anticipo!` : greeting;
 	return [
-		`${greeting} ¡Gracias por su anticipo!`,
+		opening,
 		'Para preparar su invitación, llene sus datos en este enlace privado. Se guarda solo y puede volver a él cuando quiera:',
 		input.link,
 		'Las fotos puede mandarlas por aquí, por WhatsApp.',

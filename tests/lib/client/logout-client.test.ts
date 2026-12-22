@@ -18,11 +18,12 @@ describe('logoutAndRedirect', () => {
 		jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(removeItemMock);
 	});
 
-	it('clears local storage and redirects to /login after a successful logout', async () => {
+	it('clears what the browser kept and redirects to /login after a successful logout', async () => {
 		logoutMock.mockResolvedValueOnce();
 
 		await logoutAndRedirect();
 
+		expect(removeItemMock).toHaveBeenCalledWith('celebra:order-draft');
 		expect(removeItemMock).toHaveBeenCalledWith('rsvp-dashboard-event-id');
 		expect(assignMock).toHaveBeenCalledWith('/login');
 	});

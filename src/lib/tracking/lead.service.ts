@@ -52,6 +52,8 @@ export async function createLeadFromTrackingEvent(params: {
 	ttclid?: string;
 	referralCode?: string;
 	metaAttribution?: MetaAttribution;
+	/** The visitor's marketing answer in the cookie banner; anything but `true` stores no consent. */
+	consentMarketing?: boolean;
 }): Promise<StoredLead> {
 	const {
 		leadCode,
@@ -67,6 +69,7 @@ export async function createLeadFromTrackingEvent(params: {
 		referralCode,
 		metaAttribution,
 	} = params;
+	const consentMarketing = params.consentMarketing === true;
 
 	// Check whether a lead already exists for this lead_code.
 	// On lookup failure, still create the lead but skip lead_created
@@ -96,7 +99,7 @@ export async function createLeadFromTrackingEvent(params: {
 			channel,
 			status: 'new',
 			consentContact: true,
-			consentMarketing: false,
+			consentMarketing,
 			utmSource: blankToUndefined(utmSource),
 			utmMedium: blankToUndefined(utmMedium),
 			utmCampaign: blankToUndefined(utmCampaign),
@@ -139,7 +142,7 @@ export async function createLeadFromTrackingEvent(params: {
 		channel,
 		status: 'new',
 		consentContact: true,
-		consentMarketing: false,
+		consentMarketing,
 		utmSource: blankToUndefined(utmSource),
 		utmMedium: blankToUndefined(utmMedium),
 		utmCampaign: blankToUndefined(utmCampaign),

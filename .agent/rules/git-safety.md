@@ -185,7 +185,8 @@ lane, agents **must** establish the following state:
 
 ## Agent Session Lifecycle
 
-Run `pnpm agent:git-safety:start` once before edits and `pnpm agent:git-safety:finish` at closure,
+Run `pnpm agent:git-safety:start --session=<branch>` once before edits and
+`pnpm agent:git-safety:finish --session=<branch>` at closure (both refuse to run without a session),
 following the [session procedure](../../docs/core/git-safety-session.md), which owns protected
 state, baselines, `--authorized-operation` declarations and finish results. On unexpected protected
 drift, an incompatible baseline or a missing baseline, preserve evidence and report; never reset

@@ -8,6 +8,7 @@ jest.mock('@/lib/commercial/orders.repository', () => ({
 jest.mock('@/lib/commercial/customer.repository', () => ({
 	findCommercialCustomerById: jest.fn(),
 	findCommercialCustomerByReferralCode: jest.fn(),
+	linkCommercialLeadToCustomer: jest.fn(),
 }));
 
 jest.mock('@/lib/commercial/meta-capi/service', () => ({
@@ -121,6 +122,34 @@ describe('past sales', () => {
 		expect(mockFindCustomer).not.toHaveBeenCalled();
 		expect(mockRedeem).not.toHaveBeenCalled();
 		expect(markLeadAsPastSale).toHaveBeenCalledWith('lead-id');
+	});
+
+	it('ignores the leads that came after the day of a past sale without a named lead', async () => {
+		await createCommercialSalesOrder({
+			...baseOrderInput,
+			leadId: undefined,
+			isPastSale: true,
+			soldAt: '2026-03-14T12:00:00.000Z',
+		});
+
+		// Midnight of March 15 in the business time zone.
+		expect(mockFindAttribution).toHaveBeenCalledWith({
+			customerId: baseOrderInput.customerId,
+			createdBefore: '2026-03-15T07:00:00.000Z',
+		});
+		expect(createdOrderInput().leadId).toBeUndefined();
+	});
+
+	it('takes the latest lead, whatever its date, on a current sale', async () => {
+		await createCommercialSalesOrder({
+			...baseOrderInput,
+			leadId: undefined,
+			soldAt: '2026-03-14T12:00:00.000Z',
+		});
+
+		expect(mockFindAttribution).toHaveBeenCalledWith({
+			customerId: baseOrderInput.customerId,
+		});
 	});
 
 	it('enqueues no Meta Purchase or CRM stage event when a past sale deposit is marked paid', async () => {

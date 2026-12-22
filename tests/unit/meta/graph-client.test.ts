@@ -31,19 +31,15 @@ describe('Meta aggregate insight transport', () => {
 	});
 	afterEach(() => jest.useRealTimers());
 
-	it('reads only the four runtime names when explicitly requested', () => {
+	it('reads only the two runtime names when explicitly requested', () => {
 		jest.mocked(getEnv).mockClear();
 		expect(readMetaInsightsConfig()).toEqual({
 			accessToken: '',
 			adAccountId: '',
-			pageId: '',
-			igUserId: '',
 		});
 		expect(jest.mocked(getEnv).mock.calls.map(([key]) => key)).toEqual([
 			'META_GRAPH_ACCESS_TOKEN',
 			'META_AD_ACCOUNT_ID',
-			'META_PAGE_ID',
-			'META_IG_USER_ID',
 		]);
 		expect(fetchMock).not.toHaveBeenCalled();
 	});

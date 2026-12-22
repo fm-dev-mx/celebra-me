@@ -61,12 +61,14 @@ const RATE_LIMITS = {
 	'commercial:quote-reminders:write': { maxHits: 20, windowSec: 60 },
 	'commercial:customers:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
 	'commercial:demo-followups:write': { maxHits: 20, windowSec: 60 },
+	'commercial:clients:read': { maxHits: 60, windowSec: 60 },
 	'commercial:lead-records:read': { maxHits: 60, windowSec: 60 },
 	'commercial:lead-records:write': { maxHits: 30, windowSec: 60 },
 	'commercial:lead-ad-codes:write': { maxHits: 20, windowSec: 60 },
 	'commercial:customers:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:reconciliation:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:orders:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
+	'commercial:orders:confirm': { maxHits: 30, windowSec: 60 }, // 30 req/min
 	'commercial:orders:deposit-paid': { maxHits: 30, windowSec: 60 }, // 30 req/min
 	'commercial:orders:payments': { maxHits: 30, windowSec: 60 }, // 30 req/min
 	'commercial:orders:event-date': { maxHits: 30, windowSec: 60 }, // 30 req/min

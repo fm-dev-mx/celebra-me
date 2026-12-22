@@ -65,7 +65,7 @@ export async function getDemoEngagement(query: DemoEngagementQuery): Promise<Dem
 	const [catalog, events] = await Promise.all([
 		loadDemoCatalog(),
 		loadCommercialRows<DemoTrackingEvent & { id: string }>(
-			'tracking_events?select=id,session_id,event_name,event_properties' +
+			'tracking_events?select=id,session_id,route_path,event_name,event_properties' +
 				`&route_class=eq.demo&is_internal=eq.false&occurred_at=gte.${window.start}&occurred_at=lt.${window.end}`,
 		),
 	]);

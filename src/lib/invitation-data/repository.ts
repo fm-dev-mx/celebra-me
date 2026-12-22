@@ -5,6 +5,7 @@ export interface InvitationDataOrder {
 	id: string;
 	orderNumber: string;
 	status: string;
+	amountPaid: number;
 	eventType: string | null;
 	customerId: string;
 	leadId: string | null;
@@ -34,6 +35,7 @@ interface OrderRow {
 	id: string;
 	order_number: string;
 	status: string;
+	amount_paid: number | string | null;
 	event_type: string | null;
 	customer_id: string;
 	lead_id: string | null;
@@ -62,8 +64,10 @@ interface RequestWithOrderRow extends RequestRow {
 	sales_orders: OrderRow | null;
 }
 
+// sales_orders has two foreign keys to customers (customer_id, referred_by_customer_id): without the
+// key name PostgREST answers PGRST201 and every read below fails.
 const ORDER_SELECT =
-	'id,order_number,status,event_type,customer_id,lead_id,customers(display_name,phone_e164),leads(event_type,event_date,celebrant_names)';
+	'id,order_number,status,amount_paid,event_type,customer_id,lead_id,customers!sales_orders_customer_id_fkey(display_name,phone_e164),leads(event_type,event_date,celebrant_names)';
 const REQUEST_SELECT =
 	'id,updated_at,order_id,token_issued_at,expires_at,answers,status,last_saved_at,submitted_at,owner_reviewed_at';
 
@@ -72,6 +76,7 @@ function toOrder(row: OrderRow): InvitationDataOrder {
 		id: row.id,
 		orderNumber: row.order_number,
 		status: row.status,
+		amountPaid: Number(row.amount_paid ?? 0),
 		eventType: row.event_type,
 		customerId: row.customer_id,
 		leadId: row.lead_id,

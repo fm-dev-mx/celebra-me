@@ -156,6 +156,54 @@ describe('createLeadFromTrackingEvent', () => {
 		);
 	});
 
+	describe('marketing consent', () => {
+		const sessionId = '22222222-2222-4222-8222-222222222222';
+		const lead = {
+			leadCode: 'CM-CONSENT',
+			sessionId,
+			sourceEventId: '33333333-3333-4333-8333-333333333333',
+			channel: 'whatsapp' as const,
+			visitorId: 'visitor_consent',
+		};
+
+		it.each([
+			['accepted', true, true],
+			['rejected', false, false],
+			['missing', undefined, false],
+			['not a boolean', 'true' as unknown as boolean, false],
+		])(
+			'stores a %s answer on a new lead and on a replacement',
+			async (_case, consentMarketing, expected) => {
+				await createLeadFromTrackingEvent({ ...lead, consentMarketing });
+				mockFindLeadByCode.mockResolvedValue({
+					id: 'other-session-lead',
+					leadCode: lead.leadCode,
+					status: 'new',
+					sessionId: '88888888-8888-4888-8888-888888888888',
+				});
+				await createLeadFromTrackingEvent({ ...lead, consentMarketing });
+
+				expect(mockUpsertLead.mock.calls.map(([input]) => input.consentMarketing)).toEqual([
+					expected,
+					expected,
+				]);
+			},
+		);
+
+		it('keeps the stored answer on a second tap in the same session', async () => {
+			mockFindLeadByCode.mockResolvedValue({
+				id: 'lead-id',
+				leadCode: lead.leadCode,
+				status: 'new',
+				sessionId,
+			});
+
+			await createLeadFromTrackingEvent({ ...lead, consentMarketing: true });
+
+			expect(mockUpsertLead).not.toHaveBeenCalled();
+		});
+	});
+
 	it('uses the new lead status for early-intent leads', async () => {
 		mockUpsertLead.mockResolvedValue({
 			id: 'lead-id-2',

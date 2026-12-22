@@ -34,6 +34,7 @@ import {
 	resolveDoorRead,
 	resolveDoorRpc,
 } from './canonical-door-fixture.ts';
+import { resolveFunnelRead } from './canonical-funnel-fixture.ts';
 
 if (process.env.PLAYWRIGHT_USE_CANONICAL_FIXTURES !== 'true') {
 	throw new Error('Canonical fixtures require explicit PLAYWRIGHT_USE_CANONICAL_FIXTURES=true.');
@@ -132,6 +133,8 @@ function resolveFixtureResult(url: URL, authorization: string | undefined): unkn
 	// The synthetic door event answers only for its own token hash and event id.
 	const door = resolveDoorRead(url);
 	if (door !== undefined) return door;
+	const funnel = resolveFunnelRead(url);
+	if (funnel !== undefined) return funnel;
 	// Empty synthetic CRM reads allow the sales workspace to render. Writes stay blocked.
 	if (
 		[

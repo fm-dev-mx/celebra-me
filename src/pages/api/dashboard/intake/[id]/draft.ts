@@ -15,6 +15,8 @@ import {
 	DraftActionSchema,
 	UpdateDraftContentSchema,
 } from '@/lib/intake/schemas/invitation-content-draft.schema';
+import { syncLeadCardsForInvitation } from '@/lib/commercial/lead-card-sync.service';
+import { resolveAfterResponseContext, runAfterResponse } from '@/lib/server/platform-request';
 import { createRuntimeMutationCommandContext } from '@/lib/server/runtime-mutation-context';
 
 export const GET: APIRoute = async ({ request, params }) => {
@@ -35,7 +37,7 @@ export const GET: APIRoute = async ({ request, params }) => {
 	}
 };
 
-export const POST: APIRoute = async ({ request, cookies, params }) => {
+export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 	try {
 		const session = await requireAdminMutationAccess(request, cookies, 'intake:draft');
 
@@ -59,6 +61,11 @@ export const POST: APIRoute = async ({ request, cookies, params }) => {
 					'legacy_dashboard',
 					idempotencyKey,
 				),
+			);
+			runAfterResponse(
+				resolveAfterResponseContext(locals),
+				() => syncLeadCardsForInvitation(id),
+				{ label: 'intake-draft:lead-card' },
 			);
 			return jsonResponse({
 				draft: toInvitationContentDraftDTO(result.draft),

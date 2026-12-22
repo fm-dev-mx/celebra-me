@@ -4,11 +4,13 @@ import {
 	SALE_SOURCE_LABELS,
 	type SaleSource,
 } from '@/lib/commercial/quick-sale/sale-sources';
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import {
-	QuickSaleMutationError,
 	editQuickSale,
+	isPaymentAlreadySaved,
+	mayHaveBeenSaved,
 	runQuickSaleAction,
 	type QuickSaleEdit,
 } from '@/components/dashboard/sales/quick-sale-api';
@@ -25,13 +27,12 @@ interface Props {
 	sale: QuickSaleRecord;
 	panel: QuickSalePanel;
 	today: string;
-	onDone: (text: string) => void;
+	onDone: (text: string, leadCard?: LeadCardSync) => void;
 	onClose: () => void;
 }
 
 function errorText(error: unknown): string {
-	if (error instanceof QuickSaleMutationError && error.status < 500 && error.status !== 408)
-		return error.message;
+	if (error instanceof Error && !mayHaveBeenSaved(error)) return error.message;
 	return 'No se pudo guardar por un problema de conexión. Intente de nuevo.';
 }
 
@@ -80,8 +81,8 @@ function EditPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 		setBusy(true);
 		setError('');
 		try {
-			await editQuickSale(sale.id, changes);
-			onDone(`Venta ${sale.orderNumber} actualizada.`);
+			const { leadCard } = await editQuickSale(sale.id, changes);
+			onDone(`Venta ${sale.orderNumber} actualizada.`, leadCard);
 		} catch (caught) {
 			setError(errorText(caught));
 		} finally {
@@ -204,14 +205,17 @@ function PaymentPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 		setBusy(true);
 		setError('');
 		try {
-			await runQuickSaleAction(sale.id, {
+			const { leadCard } = await runQuickSaleAction(sale.id, {
 				action: 'payment',
 				amount: value,
 				paidAt,
 				idempotencyKey: key.current,
 			});
-			onDone(`Pago de ${formatMoney(value)} registrado en ${sale.orderNumber}.`);
+			onDone(`Pago de ${formatMoney(value)} registrado en ${sale.orderNumber}.`, leadCard);
 		} catch (caught) {
+			// Any other refusal says nothing about an earlier attempt whose answer was lost, so the
+			// key stays, even if the amount is edited: the payment cannot be recorded twice.
+			if (isPaymentAlreadySaved(caught)) key.current = null;
 			setError(errorText(caught));
 		} finally {
 			setBusy(false);
@@ -230,10 +234,7 @@ function PaymentPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 				<input
 					inputMode="decimal"
 					value={amount}
-					onChange={(event) => {
-						setAmount(event.target.value);
-						key.current = null;
-					}}
+					onChange={(event) => setAmount(event.target.value)}
 				/>
 			</label>
 			<label className="quick-sale-form__field">
@@ -263,12 +264,16 @@ function CorrectPricePanel({ sale, onDone, onClose }: Omit<Props, 'panel' | 'tod
 		if (newTotal === null || (!courtesy && newTotal <= 0))
 			return setError('Escriba el precio correcto con números, por ejemplo 899.');
 		if (newTotal > sale.totalAmount)
-			return setError('La corrección solo baja el precio. Para subirlo, use «Editar».');
+			return setError(
+				balanceDue(sale) > 0
+					? 'La corrección solo baja el precio. Para subirlo, use «Editar».'
+					: 'La corrección solo baja el precio. Para subir el de una venta liquidada, cancélela y regístrela de nuevo.',
+			);
 		if (reason.trim().length < 3) return setError('Escriba el motivo (mínimo 3 letras).');
 		setBusy(true);
 		setError('');
 		try {
-			await runQuickSaleAction(sale.id, {
+			const { leadCard } = await runQuickSaleAction(sale.id, {
 				action: 'correct-price',
 				newTotal,
 				reason: reason.trim(),
@@ -278,6 +283,7 @@ function CorrectPricePanel({ sale, onDone, onClose }: Omit<Props, 'panel' | 'tod
 				courtesy
 					? `Venta ${sale.orderNumber} marcada como cortesía (sin costo).`
 					: `Precio de ${sale.orderNumber} corregido a ${formatMoney(newTotal)}.`,
+				leadCard,
 			);
 		} catch (caught) {
 			setError(errorText(caught));
@@ -346,7 +352,7 @@ function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 		setBusy(true);
 		setError('');
 		try {
-			await runQuickSaleAction(
+			const { leadCard } = await runQuickSaleAction(
 				sale.id,
 				isCancel
 					? { action: 'cancel', reason: reason.trim(), refundedAmount }
@@ -356,6 +362,7 @@ function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 				isCancel
 					? `Venta ${sale.orderNumber} marcada como cancelada.`
 					: `Venta ${sale.orderNumber} marcada como prueba; ya no cuenta ni se envía a Meta.`,
+				leadCard,
 			);
 		} catch (caught) {
 			setError(errorText(caught));

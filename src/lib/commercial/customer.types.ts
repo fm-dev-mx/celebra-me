@@ -3,6 +3,8 @@ export interface LeadCandidate {
 	leadCode: string;
 	channel: string;
 	status: string;
+	/** Sales stage (`LEAD_STAGES`); `status` stays at `new` and says nothing about progress. */
+	stage?: string | null;
 	customerId?: string | null;
 	name?: string | null;
 	email?: string | null;

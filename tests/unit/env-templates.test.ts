@@ -105,8 +105,6 @@ describe('env file templates', () => {
 		expect(readOptionalTemplateNames(readTemplate('.env.example'))).toEqual([
 			'META_GRAPH_ACCESS_TOKEN',
 			'META_AD_ACCOUNT_ID',
-			'META_PAGE_ID',
-			'META_IG_USER_ID',
 		]);
 	});
 

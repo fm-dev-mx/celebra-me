@@ -92,6 +92,77 @@ function createMockGetImplementation(opts: MockGetOpts = {}) {
 	};
 }
 
+describe('SalesWorkspace customer selection', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it('drops the previous lead when another customer is opened', async () => {
+		const first = createMockGetImplementation({ customerName: 'Ana Pérez' });
+		const second = createMockGetImplementation({
+			customerId: 'c2',
+			customerName: 'Beto Ruiz',
+			orderId: 'o2',
+		});
+		jest.spyOn(dashboardApi, 'get').mockImplementation((async (url: string) => {
+			if (url.endsWith('/commercial/invitation-data'))
+				return {
+					ok: true,
+					status: 200,
+					data: {
+						data: [
+							{
+								orderId: 'o2',
+								orderNumber: 'O2',
+								customerId: 'c2',
+								customerName: 'Beto Ruiz',
+								customerPhoneE164: null,
+								celebrantNames: null,
+								lastSavedAt: null,
+								firstReview: true,
+							},
+						],
+					},
+				};
+			return url.includes('c2') ? second(url) : first(url);
+		}) as never);
+		render(
+			<SalesWorkspace
+				initialLeads={[
+					{
+						id: 'lead-1',
+						leadCode: 'L-1',
+						name: 'Ana Pérez',
+						channel: 'whatsapp',
+						status: 'new',
+						stage: 'new',
+						customerId: 'c1',
+						createdAt: '2026-12-01T12:00:00.000Z',
+					} as never,
+				]}
+			/>,
+		);
+		const orderLink = () => screen.getByRole('link', { name: 'Crear pedido en Pedidos' });
+		fireEvent.click(screen.getByRole('button', { name: /Ana Pérez/ }));
+		await waitFor(() =>
+			expect(orderLink()).toHaveAttribute(
+				'href',
+				'/dashboard/pedidos?cliente=c1&lead=lead-1',
+			),
+		);
+
+		fireEvent.click(await screen.findByRole('button', { name: /Beto Ruiz/ }));
+		await waitFor(() =>
+			expect(orderLink()).toHaveAttribute('href', '/dashboard/pedidos?cliente=c2'),
+		);
+	});
+
+	it('says so when the demo follow-up could not be read', async () => {
+		jest.spyOn(dashboardApi, 'get').mockImplementation(createMockGetImplementation() as never);
+		render(<SalesWorkspace initialLeads={[]} demoInventory={null} />);
+		expect(await screen.findByText(/seguimiento por demo no está disponible/i)).toBeVisible();
+		expect(screen.getByText('No hay leads recientes')).toBeVisible();
+	});
+});
+
 function defaultPostResponse(overrides?: {
 	conversionEvent?: { id: string; status: string };
 }): ApiResult<unknown> {
@@ -178,6 +249,32 @@ describe('SalesWorkspace', () => {
 		expect(screen.getByText('Seleccione una persona u oportunidad')).toBeInTheDocument();
 		expect(screen.getAllByText('Buscar prospecto o cliente')).toHaveLength(2);
 		expect(screen.queryByLabelText('Código de lead')).not.toBeVisible();
+	});
+
+	it.each([
+		['new', 'Contactar y calificar'],
+		['qualified', 'Preparar cotización'],
+		['paid_delivered', 'Revisar historial comercial'],
+	])('suggests the next step of a linked lead in stage %s', async (stage, action) => {
+		render(
+			<SalesWorkspace
+				initialLeads={[
+					{
+						id: 'lead-1',
+						leadCode: 'CM-ABC123',
+						channel: 'whatsapp',
+						status: 'new',
+						stage,
+						customerId: 'c1',
+						name: 'María Ejemplo',
+					},
+				]}
+			/>,
+		);
+		await act(async () => {});
+		expect(screen.getByRole('button', { name: /María Ejemplo/ })).toHaveTextContent(
+			`Siguiente: ${action}`,
+		);
 	});
 
 	it('moves focus to identity resolution when the operator chooses the next action', async () => {

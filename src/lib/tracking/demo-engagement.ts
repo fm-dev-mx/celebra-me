@@ -1,6 +1,7 @@
 /**
- * Demo design retention (pure). Sessions come from `demo_viewed` with a `demo_slug`; scroll depth
- * and contacts carry no slug, so they are attributed through the session that viewed the demo.
+ * Demo design retention (pure). Sessions come from `demo_viewed` with a `demo_slug`. Scroll depth
+ * carries no slug, so it belongs to the page (session + route path) where that demo was viewed.
+ * A contact is a WhatsApp tap that names the demo.
  * Spec: docs/domains/rsvp/engagement-analytics.md ("Demo engagement").
  */
 import {
@@ -11,6 +12,7 @@ import {
 
 export interface DemoTrackingEvent {
 	session_id: string | null;
+	route_path: string | null;
 	event_name: string;
 	event_properties: Record<string, unknown>;
 }
@@ -25,8 +27,6 @@ export interface DemoCatalogItem {
 /** A demo enters the ranking with at least this many sessions in the period. */
 export const DEMO_MIN_SESSIONS = 100;
 
-const CONTACT_EVENTS: ReadonlySet<string> = new Set(['cta_clicked', 'whatsapp_contact_clicked']);
-
 function asString(value: unknown): string | null {
 	return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
@@ -38,7 +38,13 @@ function depthOf(value: unknown): number | null {
 
 interface DemoSessions {
 	eventType: string | null;
-	sessions: Set<string>;
+	/** Pages of each session where the demo was viewed (see `pageKey`). */
+	sessions: Map<string, Set<string>>;
+	contacts: Set<string>;
+}
+
+function pageKey(sessionId: string, routePath: string | null): string {
+	return `${sessionId}|${routePath ?? ''}`;
 }
 
 function sessionsByDemo(events: readonly DemoTrackingEvent[]): Map<string, DemoSessions> {
@@ -49,31 +55,33 @@ function sessionsByDemo(events: readonly DemoTrackingEvent[]): Map<string, DemoS
 		if (!slug) continue;
 		const entry = byDemo.get(slug) ?? {
 			eventType: asString(event.event_properties.event_type),
-			sessions: new Set<string>(),
+			sessions: new Map<string, Set<string>>(),
+			contacts: new Set<string>(),
 		};
-		entry.sessions.add(event.session_id);
+		const pages = entry.sessions.get(event.session_id) ?? new Set<string>();
+		pages.add(pageKey(event.session_id, event.route_path));
+		entry.sessions.set(event.session_id, pages);
 		byDemo.set(slug, entry);
+	}
+	for (const event of events) {
+		if (event.event_name !== 'whatsapp_contact_clicked' || !event.session_id) continue;
+		const slug = asString(event.event_properties.demo_slug);
+		const entry = slug ? byDemo.get(slug) : undefined;
+		if (entry?.sessions.has(event.session_id)) entry.contacts.add(event.session_id);
 	}
 	return byDemo;
 }
 
-function deepestBySession(events: readonly DemoTrackingEvent[]): Map<string, number> {
+function deepestByPage(events: readonly DemoTrackingEvent[]): Map<string, number> {
 	const deepest = new Map<string, number>();
 	for (const event of events) {
 		if (event.event_name !== 'scroll_depth_reached' || !event.session_id) continue;
 		const depth = depthOf(event.event_properties.depth_bucket);
 		if (depth === null) continue;
-		deepest.set(event.session_id, Math.max(depth, deepest.get(event.session_id) ?? 0));
+		const key = pageKey(event.session_id, event.route_path);
+		deepest.set(key, Math.max(depth, deepest.get(key) ?? 0));
 	}
 	return deepest;
-}
-
-function contactSessionsOf(events: readonly DemoTrackingEvent[]): Set<string> {
-	return new Set(
-		events
-			.filter((event) => CONTACT_EVENTS.has(event.event_name) && event.session_id)
-			.map((event) => event.session_id as string),
-	);
 }
 
 function share(part: number, whole: number): number | null {
@@ -114,21 +122,22 @@ export function summarizeDemoEngagement(
 	options: { sort: DemoSort; eventType: string },
 ): DemoEngagementRow[] {
 	const byDemo = sessionsByDemo(events);
-	const deepest = deepestBySession(events);
-	const contacts = contactSessionsOf(events);
+	const deepest = deepestByPage(events);
 	const slugs = new Set([...catalog.map((item) => item.slug), ...byDemo.keys()]);
 
 	const rows = [...slugs].map((slug): DemoEngagementRow => {
 		const item = catalog.find((entry) => entry.slug === slug);
-		const sessions = [...(byDemo.get(slug)?.sessions ?? [])];
-		const total = sessions.length;
-		const reached = (bucket: number) =>
-			sessions.filter((session) => (deepest.get(session) ?? 0) >= bucket).length;
-		const contactSessions = sessions.filter((session) => contacts.has(session)).length;
+		const demo = byDemo.get(slug);
+		const depths = [...(demo?.sessions.values() ?? [])].map((pages) =>
+			Math.max(...[...pages].map((page) => deepest.get(page) ?? 0)),
+		);
+		const total = depths.length;
+		const reached = (bucket: number) => depths.filter((depth) => depth >= bucket).length;
+		const contactSessions = demo?.contacts.size ?? 0;
 		return {
 			slug,
 			title: item?.title ?? slug,
-			eventType: item?.eventType ?? byDemo.get(slug)?.eventType ?? null,
+			eventType: item?.eventType ?? demo?.eventType ?? null,
 			themePreset: item?.themePreset ?? null,
 			listed: Boolean(item),
 			sessions: total,

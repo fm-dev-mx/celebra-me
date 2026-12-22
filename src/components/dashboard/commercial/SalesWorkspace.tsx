@@ -2,6 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import DemoFollowupForm from '@/components/dashboard/commercial/DemoFollowupForm';
 import type { DemoInventoryItem } from '@/lib/tracking/demo-conversion-report';
 
+import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
+import LeadCardNotice, {
+	pendingLeadCard,
+	type LeadCardOutcome,
+} from '@/components/dashboard/commercial/LeadCardNotice';
 import CrmTimeline from '@/components/dashboard/commercial/CrmTimeline';
 import QuoteReminders from '@/components/dashboard/commercial/QuoteReminders';
 import InvitationDataInbox, {
@@ -16,7 +21,6 @@ import {
 	buildSyntheticCustomer,
 } from '@/components/dashboard/commercial/LeadCandidatesList';
 import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
-import type { ConversionEvent } from '@/components/dashboard/commercial/OutboxLogList';
 import {
 	CustomerCommercialSummary,
 	EmptyCommercialDetail,
@@ -30,8 +34,8 @@ import {
 	EMPTY_CUSTOMER_ORIGIN,
 	buildCustomerOriginPayload,
 } from '@/components/dashboard/commercial/ReferralFields';
-import { labelLeadChannel, labelLeadStatus } from '@/lib/tracking/commercial-dashboard';
-import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
+import { labelLeadStage } from '@/lib/commercial/lead-record';
+import { labelCommercialEventType, labelLeadChannel } from '@/lib/tracking/commercial-presentation';
 
 interface ReconciliationResult {
 	byLeadCode?: LeadCandidate | null;
@@ -42,26 +46,42 @@ interface ReconciliationResult {
 
 interface SalesWorkspaceProps {
 	initialLeads: LeadCandidate[];
-	demoInventory?: DemoInventoryItem[];
+	/** Null when the demo follow-up could not be read. */
+	demoInventory?: DemoInventoryItem[] | null;
 }
 
 function getSuggestedAction(lead: LeadCandidate): string {
 	if (!lead.customerId) return 'Vincular o crear cliente';
-	if (lead.status === 'new') return 'Contactar y calificar';
-	if (lead.status === 'contacted') return 'Preparar cotización';
-	if (lead.status === 'quoted') return 'Dar seguimiento a cotización';
+	if (lead.stage === 'new') return 'Contactar y calificar';
+	if (lead.stage === 'qualified') return 'Preparar cotización';
 	return 'Revisar historial comercial';
 }
 
 function getCustomerSuggestedAction(orders: SalesOrder[]): string {
 	if (orders.length === 0) return 'Crear la primera orden';
-	if (orders.some((order) => order.status === 'quoted' || order.status === 'confirmed')) {
-		return 'Registrar anticipo o actualizar la cotización';
+	if (orders.some((order) => order.status === 'quoted')) {
+		return 'Confirmar el pedido o actualizar la cotización';
 	}
 	if (orders.some((order) => order.totalAmount > order.amountPaid)) {
 		return 'Dar seguimiento al saldo pendiente';
 	}
 	return 'Revisar la actividad comercial';
+}
+
+function DemoFollowupSection({ inventory }: { inventory: DemoInventoryItem[] | null }) {
+	if (inventory === null)
+		return (
+			<p role="status">
+				El seguimiento por demo no está disponible en este momento. Actualice la página para
+				intentarlo de nuevo.
+			</p>
+		);
+	if (inventory.length === 0) return null;
+	return (
+		<section aria-label="Seguimiento por demo">
+			<DemoFollowupForm inventory={inventory} />
+		</section>
+	);
 }
 
 const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInventory = [] }) => {
@@ -83,6 +103,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 	const [markingDepositPaid, setMarkingDepositPaid] = useState<Record<string, boolean>>({});
 	const [errorMessage, setErrorMessage] = useState('');
 	const [successMessage, setSuccessMessage] = useState('');
+	const [failedCard, setFailedCard] = useState<LeadCardOutcome | null>(null);
 	const [customerLookupError, setCustomerLookupError] = useState('');
 	const [timelineEntries, setTimelineEntries] = useState<CrmTimelineEntry[]>([]);
 	const [loadingTimeline, setLoadingTimeline] = useState(false);
@@ -241,7 +262,8 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 		setErrorMessage('');
 		setSuccessMessage('');
 		setCustomerLookupError('');
-		if (associatedLead) setSelectedLead(associatedLead);
+		// Without its own lead, the customer must not inherit the one open before.
+		setSelectedLead(associatedLead ?? null);
 		void fetchCustomerOrders(customer.id);
 		void fetchTimeline(customer.id);
 		// When the customer was constructed from lead data, fetch the real
@@ -384,7 +406,11 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 		setSuccessMessage('');
 		try {
 			const response = await dashboardApi.post<{
-				data: { order: SalesOrder; conversionEvent: ConversionEvent | null };
+				data: {
+					order: SalesOrder;
+					conversionEvent: { id: string; status: string } | null;
+					leadCard?: LeadCardSync;
+				};
 			}>(`/api/dashboard/commercial/orders/${orderId}/deposit-paid`, {
 				amountPaid: amount,
 				idempotencyKey,
@@ -407,6 +433,8 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 				setSuccessMessage(
 					`Anticipo registrado. ${conversionNote} Ya puede enviar el enlace para los datos de la invitación.`,
 				);
+				const outcome = { orderId, leadCard: response.data.data.leadCard };
+				setFailedCard((current) => pendingLeadCard(current, outcome));
 				setAutoIssueInvitationDataOrderId(orderId);
 				if (activeCustomer) {
 					void fetchCustomerOrders(activeCustomer.id);
@@ -439,11 +467,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 
 	return (
 		<div className="sales-workspace">
-			{demoInventory.length > 0 && (
-				<section className="demo-conversion-report" aria-label="Seguimiento por demo">
-					<DemoFollowupForm inventory={demoInventory} />
-				</section>
-			)}
+			<DemoFollowupSection inventory={demoInventory} />
 			<header className="sales-workspace__intro">
 				<div>
 					<p className="sales-workspace__eyebrow">CRM comercial</p>
@@ -474,6 +498,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 						{successMessage}
 					</div>
 				)}
+				<LeadCardNotice outcome={failedCard} />
 			</div>
 
 			<div className="sales-workspace-grid">
@@ -519,7 +544,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 											<small>{lead.leadCode}</small>
 										</span>
 										<small className="crm-record__status">
-											{labelLeadStatus(lead.status)}
+											{labelLeadStage(lead.stage)}
 										</small>
 									</span>
 									<span className="crm-record__context">

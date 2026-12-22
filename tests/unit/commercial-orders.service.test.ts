@@ -1,4 +1,6 @@
 jest.mock('@/lib/commercial/orders.repository', () => ({
+	confirmQuotedSalesOrder: jest.fn(),
+	findSalesOrderById: jest.fn(),
 	createSalesOrder: jest.fn(),
 	registerSalesOrderDepositPurchase: jest.fn(),
 	findSalesOrderByIdempotencyKey: jest.fn().mockResolvedValue(null),
@@ -8,6 +10,7 @@ jest.mock('@/lib/commercial/orders.repository', () => ({
 jest.mock('@/lib/commercial/customer.repository', () => ({
 	findCommercialCustomerById: jest.fn().mockResolvedValue(null),
 	findCommercialCustomerByReferralCode: jest.fn().mockResolvedValue(null),
+	linkCommercialLeadToCustomer: jest.fn(),
 }));
 
 jest.mock('@/lib/commercial/meta-capi/service', () => ({
@@ -32,15 +35,19 @@ jest.mock('@/lib/commercial/meta-capi/order-settled', () => ({
 }));
 
 import {
+	confirmQuotedSalesOrder,
 	createSalesOrder,
+	findSalesOrderById,
 	registerSalesOrderDepositPurchase,
 } from '@/lib/commercial/orders.repository';
+import { linkCommercialLeadToCustomer } from '@/lib/commercial/customer.repository';
 import { deliverMetaConversionEvent } from '@/lib/commercial/meta-capi/service';
 import { emitCommercialTrackingEvent } from '@/lib/commercial/commercial-tracking';
 import { findLeadOrderAttribution } from '@/lib/tracking/lead.repository';
 import { enqueueMetaCrmLeadStageEvent } from '@/lib/commercial/meta-capi/lead-stage-events';
 import { enqueueOrderSettledEvent } from '@/lib/commercial/meta-capi/order-settled';
 import {
+	confirmCommercialOrder,
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
 } from '@/lib/commercial/orders.service';
@@ -93,6 +100,33 @@ beforeEach(() => {
 	mockFindAttribution.mockResolvedValue(null);
 });
 
+describe('confirmCommercialOrder', () => {
+	const mockConfirm = jest.mocked(confirmQuotedSalesOrder);
+	const mockFind = jest.mocked(findSalesOrderById);
+
+	it('confirms a quote without a payment', async () => {
+		const confirmed = { ...order, status: 'confirmed' as const, amountPaid: 0 };
+		mockConfirm.mockResolvedValue(confirmed);
+		await expect(confirmCommercialOrder('order-id')).resolves.toEqual(confirmed);
+		expect(mockRegisterDeposit).not.toHaveBeenCalled();
+	});
+
+	it('returns an order that is already a sale, so a retry is safe', async () => {
+		mockConfirm.mockResolvedValue(null);
+		mockFind.mockResolvedValue(order);
+		await expect(confirmCommercialOrder('order-id')).resolves.toEqual(order);
+	});
+
+	it.each([
+		['a cancelled order', { ...order, status: 'cancelled' as const }, 409],
+		['an unknown order', null, 404],
+	])('refuses %s', async (_label, found, status) => {
+		mockConfirm.mockResolvedValue(null);
+		mockFind.mockResolvedValue(found);
+		await expect(confirmCommercialOrder('order-id')).rejects.toMatchObject({ status });
+	});
+});
+
 describe('createCommercialSalesOrder', () => {
 	it('passes the business idempotency key to order persistence', async () => {
 		await createCommercialSalesOrder({
@@ -129,19 +163,50 @@ describe('createCommercialSalesOrder', () => {
 		);
 	});
 
-	it('keeps an explicit session without looking up the lead', async () => {
-		await createCommercialSalesOrder({
-			customerId: 'customer-id',
-			leadId: 'given-lead',
-			sessionId: 'given-session',
-			eventType: 'xv',
-			totalAmount: 1800,
+	describe('with a named lead', () => {
+		const create = () =>
+			createCommercialSalesOrder({
+				customerId: 'customer-id',
+				leadId: 'given-lead',
+				sessionId: 'given-session',
+				eventType: 'xv',
+				totalAmount: 1800,
+			});
+		const foundFor = (customerId: string | null) =>
+			mockFindAttribution.mockResolvedValue({
+				leadId: 'given-lead',
+				sessionId: 'lead-session',
+				customerId,
+			});
+
+		it("keeps the explicit session and the customer's own lead", async () => {
+			foundFor('customer-id');
+			await create();
+			expect(mockCreateSalesOrder).toHaveBeenCalledWith(
+				expect.objectContaining({ leadId: 'given-lead', sessionId: 'given-session' }),
+			);
+			expect(linkCommercialLeadToCustomer).not.toHaveBeenCalled();
 		});
 
-		expect(mockFindAttribution).not.toHaveBeenCalled();
-		expect(mockCreateSalesOrder).toHaveBeenCalledWith(
-			expect.objectContaining({ leadId: 'given-lead', sessionId: 'given-session' }),
-		);
+		it('links a lead nobody owns to the customer', async () => {
+			foundFor(null);
+			await create();
+			expect(linkCommercialLeadToCustomer).toHaveBeenCalledWith({
+				leadId: 'given-lead',
+				customerId: 'customer-id',
+			});
+		});
+
+		it("refuses another customer's lead and saves nothing", async () => {
+			foundFor('someone-else');
+			await expect(create()).rejects.toMatchObject({ status: 409 });
+			expect(mockCreateSalesOrder).not.toHaveBeenCalled();
+		});
+
+		it('refuses a lead that does not exist', async () => {
+			await expect(create()).rejects.toMatchObject({ status: 404 });
+			expect(mockCreateSalesOrder).not.toHaveBeenCalled();
+		});
 	});
 
 	it('rejects non-MXN orders', async () => {

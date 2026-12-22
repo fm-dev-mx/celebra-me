@@ -10,14 +10,11 @@ jest.mock('@/lib/server/supabase', () => ({
 }));
 
 const TOKEN = 'synthetic-secret-token';
-const PAGE_TOKEN = 'synthetic-page-token';
 const NOW = new Date('2026-10-25T10:43:00Z');
 const DAY = '2026-10-24';
 const ENV: Record<string, string> = {
 	META_GRAPH_ACCESS_TOKEN: TOKEN,
 	META_AD_ACCOUNT_ID: 'act_111',
-	META_PAGE_ID: '222',
-	META_IG_USER_ID: '333',
 };
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
 	new Response(JSON.stringify(body), { status, headers });
@@ -28,27 +25,23 @@ function useEnv(values: Record<string, string>) {
 	jest.mocked(getEnv).mockImplementation((key: string) => values[key] ?? '');
 }
 
-/**
- * Answers each Graph path with a fixed body; records the requested URLs and bearer tokens.
- * The Page token lookup answers by default, so tests only override it when they need to.
- */
-function graph(overrides: Record<string, () => Response>) {
-	const bodies = { '/222': () => json({ access_token: PAGE_TOKEN, id: '222' }), ...overrides };
+/** Answers the ad account with a fixed body; records the requested URLs and bearer tokens. */
+function graph(body: () => Response) {
 	const urls: URL[] = [];
 	const tokens: string[] = [];
 	const fetchImpl = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(String(input));
 		urls.push(url);
 		tokens.push(new Headers(init?.headers).get('authorization') ?? '');
-		const key = Object.keys(bodies).find((path) => url.pathname.endsWith(path));
-		if (!key) throw new Error(`unexpected ${url.pathname}`);
-		return bodies[key as keyof typeof bodies]();
+		if (!url.pathname.endsWith('act_111/insights'))
+			throw new Error(`unexpected ${url.pathname}`);
+		return body();
 	}) as unknown as typeof fetch;
 	return { fetchImpl, urls, tokens };
 }
 
-const healthyBodies = () => ({
-	'act_111/insights': () =>
+const healthy = () =>
+	graph(() =>
 		json({
 			data: [
 				{
@@ -59,6 +52,13 @@ const healthyBodies = () => ({
 					clicks: '42',
 					account_currency: 'MXN',
 					date_start: DAY,
+					actions: [
+						{ action_type: 'link_click', value: '40' },
+						{
+							action_type: 'onsite_conversion.messaging_conversation_started_7d',
+							value: '6',
+						},
+					],
 				},
 				{
 					campaign_id: 'c2',
@@ -69,21 +69,7 @@ const healthyBodies = () => ({
 				},
 			],
 		}),
-	'222/insights': () =>
-		json({
-			data: [
-				{
-					name: 'page_total_media_view_unique',
-					period: 'day',
-					values: [{ value: 870, end_time: '2026-10-25T07:00:00+0000' }],
-				},
-			],
-		}),
-	'333/insights': () =>
-		json({ data: [{ name: 'reach', period: 'day', total_value: { value: 455 } }] }),
-});
-
-const healthy = () => graph(healthyBodies());
+	);
 
 describe('runMetaInsightsCollector', () => {
 	beforeEach(() => {
@@ -92,18 +78,14 @@ describe('runMetaInsightsCollector', () => {
 		useEnv(ENV);
 	});
 
-	it('collects the last completed day and upserts every source by its table keys', async () => {
+	it('collects the last completed day and upserts it by the table keys', async () => {
 		const { fetchImpl, urls, tokens } = healthy();
 		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
 
 		expect(result).toEqual({
 			status: 'completed',
 			date: DAY,
-			sources: {
-				ads: { status: 'completed', rows: 2 },
-				page: { status: 'completed', rows: 1 },
-				instagram: { status: 'completed', rows: 1 },
-			},
+			rows: 2,
 			missingConfig: [],
 		});
 		// The account id already carries `act_`; it is never doubled.
@@ -111,17 +93,11 @@ describe('runMetaInsightsCollector', () => {
 		expect(urls[0].searchParams.get('time_range')).toBe(
 			JSON.stringify({ since: DAY, until: DAY }),
 		);
-		// Page insights refuse the configured token, so the Page's own token reads them.
-		expect(urls[1].pathname).toBe('/v26.0/222');
-		expect(urls[1].searchParams.get('fields')).toBe('access_token');
-		expect(tokens[1]).toBe(`Bearer ${TOKEN}`);
-		expect(urls[2].searchParams.get('metric')).toBe('page_total_media_view_unique');
-		expect(tokens[2]).toBe(`Bearer ${PAGE_TOKEN}`);
-		expect(urls[3].searchParams.get('metric_type')).toBe('total_value');
-		expect(tokens[3]).toBe(`Bearer ${TOKEN}`);
+		expect(tokens).toEqual([`Bearer ${TOKEN}`]);
 		expect(urls.every((url) => !url.href.includes(TOKEN))).toBe(true);
 
-		const [ads, page, ig] = upsertMock.mock.calls.map(([options]) => options);
+		expect(upsertMock).toHaveBeenCalledTimes(1);
+		const [ads] = upsertMock.mock.calls[0];
 		expect(ads.pathWithQuery).toBe(
 			'meta_ads_insights_daily?on_conflict=account_id,level,object_id,insight_date,attribution_window',
 		);
@@ -140,31 +116,35 @@ describe('runMetaInsightsCollector', () => {
 					spend: 120.5,
 					impressions: 3000,
 					clicks: 42,
+					conversations_started: 6,
 				},
 				collected_at: NOW.toISOString(),
 			}),
 			expect.objectContaining({
 				object_id: 'c2',
-				raw: expect.objectContaining({ spend: 9.5 }),
+				// Meta sent no actions: unknown, never zero.
+				raw: expect.objectContaining({ spend: 9.5, conversations_started: null }),
 			}),
 		]);
-		expect(page.pathWithQuery).toBe(
-			'meta_organic_insights_daily?on_conflict=platform,account_id,level,object_id,insight_date,metric_period',
+	});
+
+	it.each([
+		['other actions only', [{ action_type: 'link_click', value: '3' }]],
+		[
+			'a malformed count',
+			[{ action_type: 'onsite_conversion.messaging_conversation_started_7d', value: 'x' }],
+		],
+		['a malformed list', 'none'],
+	])('keeps conversations unknown and the spend stored with %s', async (_case, actions) => {
+		const { fetchImpl, urls } = graph(() =>
+			json({ data: [{ campaign_id: 'c1', spend: '5', date_start: DAY, actions }] }),
 		);
-		expect(page.body).toEqual([
+		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
+		expect(result).toMatchObject({ status: 'completed', rows: 1 });
+		expect(urls[0].searchParams.get('fields')?.split(',')).toContain('actions');
+		expect(upsertMock.mock.calls[0][0].body).toEqual([
 			expect.objectContaining({
-				platform: 'facebook',
-				level: 'page',
-				object_id: '222',
-				metric_period: 'day',
-				raw: { page_total_media_view_unique: 870 },
-			}),
-		]);
-		expect(ig.body).toEqual([
-			expect.objectContaining({
-				platform: 'instagram',
-				level: 'ig_user',
-				raw: { reach: 455 },
+				raw: expect.objectContaining({ spend: 5, conversations_started: null }),
 			}),
 		]);
 	});
@@ -204,106 +184,84 @@ describe('runMetaInsightsCollector', () => {
 		).toBe(later.toISOString());
 	});
 
-	it('skips without calling Meta or storage when the token is missing', async () => {
-		useEnv({ ...ENV, META_GRAPH_ACCESS_TOKEN: '' });
+	it.each([
+		['the token is missing', { META_GRAPH_ACCESS_TOKEN: '' }, 'missing_config'],
+		['the account is missing', { META_AD_ACCOUNT_ID: '' }, 'missing_config'],
+		['the account is malformed', { META_AD_ACCOUNT_ID: 'act_act_111' }, 'invalid_config'],
+	])('skips without calling Meta or storage when %s', async (_case, env, reason) => {
+		useEnv({ ...ENV, ...env });
 		const { fetchImpl } = healthy();
 		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
 
-		expect(result.status).toBe('skipped');
-		expect(result.sources.ads).toEqual({ status: 'skipped', reason: 'missing_config' });
-		expect(result.missingConfig).toEqual(['META_GRAPH_ACCESS_TOKEN']);
+		expect(result).toEqual({
+			status: 'skipped',
+			reason,
+			date: DAY,
+			missingConfig: reason === 'missing_config' ? Object.keys(env) : [],
+		});
 		expect(fetchImpl).not.toHaveBeenCalled();
 		expect(upsertMock).not.toHaveBeenCalled();
 	});
 
-	it('skips only the source whose id is missing or malformed', async () => {
-		useEnv({ ...ENV, META_PAGE_ID: '', META_AD_ACCOUNT_ID: 'act_act_111' });
-		const { fetchImpl, urls } = healthy();
+	it('reports a usage limit without sleeping, leaking the token or writing anything', async () => {
+		const { fetchImpl } = graph(() =>
+			json({ error: { code: 17, message: `limit for ${TOKEN}` } }, 400, {
+				'retry-after': '120',
+			}),
+		);
 		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
 
-		expect(result.status).toBe('completed');
-		expect(result.sources.ads).toEqual({ status: 'skipped', reason: 'invalid_config' });
-		expect(result.sources.page).toEqual({ status: 'skipped', reason: 'missing_config' });
-		expect(result.sources.instagram).toEqual({ status: 'completed', rows: 1 });
-		expect(result.missingConfig).toEqual(['META_PAGE_ID']);
-		expect(urls.map((url) => url.pathname)).toEqual(['/v26.0/333/insights']);
-	});
-
-	it('reports a usage limit without sleeping, leaking the token or failing other sources', async () => {
-		const { fetchImpl } = graph({
-			...{
-				'act_111/insights': () =>
-					json({ error: { code: 17, message: `limit for ${TOKEN}` } }, 400, {
-						'retry-after': '120',
-					}),
-			},
-			'222/insights': () =>
-				json({ data: [{ name: 'page_total_media_view_unique', values: [{ value: 5 }] }] }),
-			'333/insights': () => json({ data: [{ name: 'reach', total_value: { value: 7 } }] }),
-		});
-		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
-
-		expect(result.status).toBe('failed');
-		expect(result.sources.ads).toEqual({
+		expect(result).toEqual({
 			status: 'failed',
 			kind: 'rate_limit',
 			// The client defers long waits with a fresh error that carries only the delay.
 			httpStatus: null,
 			code: null,
 			retryAfterMs: 120_000,
+			date: DAY,
+			missingConfig: [],
 		});
-		expect(result.sources.page).toEqual({ status: 'completed', rows: 1 });
-		expect(result.sources.instagram).toEqual({ status: 'completed', rows: 1 });
-		expect(JSON.stringify(result)).not.toContain(TOKEN);
-		expect(JSON.stringify(result)).not.toContain('graph.facebook.com');
-		// Nothing partial is written for the limited source.
-		expect(upsertMock.mock.calls.map(([options]) => options.pathWithQuery)).not.toContainEqual(
-			expect.stringContaining('meta_ads_insights_daily'),
-		);
+		expect(upsertMock).not.toHaveBeenCalled();
 	});
 
-	it('rejects rows for another day and reports storage failures by status only', async () => {
-		const { fetchImpl } = graph({
-			'act_111/insights': () =>
-				json({ data: [{ campaign_id: 'c1', spend: '1', date_start: '2026-10-23' }] }),
-			'222/insights': () =>
-				json({ data: [{ name: 'page_total_media_view_unique', values: [{ value: 5 }] }] }),
-			'333/insights': () => json({ data: [{ name: 'reach', total_value: { value: 7 } }] }),
-		});
-		upsertMock.mockRejectedValueOnce(new SupabaseHttpError(503, 'down', 'PGRST000'));
-		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
-
-		expect(result.sources.ads).toEqual(
-			expect.objectContaining({ status: 'failed', kind: 'response' }),
+	it('keeps the status and code of a refused token without leaking it', async () => {
+		const { fetchImpl } = graph(() =>
+			json({ error: { code: 190, message: `refused ${TOKEN}` } }, 400),
 		);
-		expect(result.sources.page).toEqual({
-			status: 'failed',
-			kind: 'storage',
-			httpStatus: 503,
-			code: null,
-			retryAfterMs: null,
-		});
-		expect(result.sources.instagram).toEqual({ status: 'completed', rows: 1 });
-	});
-
-	it('fails only the Page source when Meta refuses the Page token lookup', async () => {
-		const { fetchImpl, urls } = graph({
-			...healthyBodies(),
-			'/222': () => json({ error: { code: 190, message: `refused ${TOKEN}` } }, 400),
-		});
 		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
 
-		expect(result.sources.page).toEqual({
+		expect(result).toMatchObject({
 			status: 'failed',
 			kind: 'response',
 			httpStatus: 400,
 			code: 190,
 			retryAfterMs: null,
 		});
-		expect(result.sources.ads).toEqual({ status: 'completed', rows: 2 });
-		expect(result.sources.instagram).toEqual({ status: 'completed', rows: 1 });
-		expect(urls.map((url) => url.pathname)).not.toContain('/v26.0/222/insights');
 		expect(JSON.stringify(result)).not.toContain(TOKEN);
+		expect(upsertMock).not.toHaveBeenCalled();
+	});
+
+	it('rejects rows for another day', async () => {
+		const { fetchImpl } = graph(() =>
+			json({ data: [{ campaign_id: 'c1', spend: '1', date_start: '2026-10-23' }] }),
+		);
+		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl });
+
+		expect(result).toMatchObject({ status: 'failed', kind: 'response' });
+		expect(upsertMock).not.toHaveBeenCalled();
+	});
+
+	it('reports storage failures by status only', async () => {
+		upsertMock.mockRejectedValueOnce(new SupabaseHttpError(503, 'down', 'PGRST000'));
+		const result = await runMetaInsightsCollector({ now: NOW, fetchImpl: healthy().fetchImpl });
+
+		expect(result).toMatchObject({
+			status: 'failed',
+			kind: 'storage',
+			httpStatus: 503,
+			code: null,
+			retryAfterMs: null,
+		});
 	});
 });
 

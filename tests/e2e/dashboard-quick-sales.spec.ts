@@ -9,6 +9,9 @@ import {
 	type QuickSaleRecord,
 } from '../../src/lib/commercial/quick-sale/sales-summary';
 
+/** Inside `ano-nuevo-2027`, so the proposed price does not depend on when the test runs. */
+const NOW = '2026-12-21T19:00:00.000Z';
+
 type Body = Record<string, unknown>;
 interface Write {
 	method: string;
@@ -20,8 +23,19 @@ interface SalesBackend {
 	sales: QuickSaleRecord[];
 	writes: Write[];
 	/** Fails the next create once: a dropped connection or a server answer. */
-	failNextCreate: 'abort' | { status: number; message: string } | null;
+	failNextCreate:
+		'abort' | { status: number; message: string; code?: string; details?: Body } | null;
+	/** What the next sale or retry does to the client's card. */
+	leadCard: Body;
 }
+
+const LEAD = {
+	leadCode: 'CM-AB12CD',
+	name: 'Gabriela Luna',
+	origin: 'Llegó por meta / XV diciembre',
+	saleSource: 'meta_whatsapp',
+	createdAt: '2026-12-18T18:00:00.000Z',
+};
 
 const INVITATION = {
 	id: 'invitation-quick-sale-fixture',
@@ -105,28 +119,62 @@ async function fulfillCreate(route: Route, backend: SalesBackend, body: Body): P
 	if (failure)
 		return route.fulfill({
 			status: failure.status,
-			json: { success: false, error: { code: 'conflict', message: failure.message } },
+			json: {
+				success: false,
+				error: {
+					code: failure.code ?? 'conflict',
+					message: failure.message,
+					details: failure.details,
+				},
+			},
 		});
 	const created = createdSale(backend, body);
 	backend.sales.unshift(created);
 	return route.fulfill({
 		status: 201,
-		json: { success: true, data: { orderId: created.id, orderNumber: created.orderNumber } },
+		json: {
+			success: true,
+			data: {
+				orderId: created.id,
+				orderNumber: created.orderNumber,
+				leadCard: body.leadCode ? backend.leadCard : { status: 'no_lead' },
+			},
+		},
 	});
 }
 
+function readSales(backend: SalesBackend, params: URLSearchParams): object {
+	const view = params.get('view');
+	if (view === 'invitations') return { success: true, data: [INVITATION] };
+	if (view !== 'lead')
+		return {
+			success: true,
+			data: { sales: backend.sales, summary: buildSalesSummary(backend.sales) },
+		};
+	if (params.get('folio') === LEAD.leadCode) return { success: true, data: LEAD };
+	return {
+		success: false,
+		error: {
+			code: 'lead_code_rejected',
+			message: `No existe el folio ${params.get('folio')}. Revíselo o deje el campo vacío.`,
+		},
+	};
+}
+
 async function mockSalesApi(page: Page, seeded: QuickSaleRecord[] = []): Promise<SalesBackend> {
-	const backend: SalesBackend = { sales: [...seeded], writes: [], failNextCreate: null };
+	const backend: SalesBackend = {
+		sales: [...seeded],
+		writes: [],
+		failNextCreate: null,
+		leadCard: { status: 'moved', stage: 'order_confirmed' },
+	};
 	await page.route('**/api/dashboard/commercial/quick-sales**', async (route) => {
 		const request = route.request();
 		const url = new URL(request.url());
 		const method = request.method();
 		if (method === 'GET') {
-			const data =
-				url.searchParams.get('view') === 'invitations'
-					? [INVITATION]
-					: { sales: backend.sales, summary: buildSalesSummary(backend.sales) };
-			return route.fulfill({ json: { success: true, data } });
+			const json = readSales(backend, url.searchParams);
+			return route.fulfill({ status: 'error' in json ? 404 : 200, json });
 		}
 		const body = (request.postDataJSON() ?? {}) as Body;
 		backend.writes.push({ method, path: url.pathname, body });
@@ -136,7 +184,8 @@ async function mockSalesApi(page: Page, seeded: QuickSaleRecord[] = []): Promise
 		if (!target) return route.fulfill({ status: 404, json: { success: false } });
 		if (method === 'PATCH') Object.assign(target, body);
 		else applyAction(target, body);
-		return route.fulfill({ json: { success: true, data: { orderId } } });
+		const leadCard = body.action === 'sync-lead' ? backend.leadCard : undefined;
+		return route.fulfill({ json: { success: true, data: { orderId, leadCard } } });
 	});
 	return backend;
 }
@@ -149,6 +198,7 @@ async function signIn(context: BrowserContext, baseURL: string, token: string): 
 }
 
 async function openSales(page: Page, query = ''): Promise<void> {
+	await page.clock.setFixedTime(NOW);
 	await page.goto(`/dashboard/ventas${query}`);
 	await expect(page.locator('.quick-sales[data-ready="true"]')).toBeVisible();
 }
@@ -189,7 +239,7 @@ test.describe('dashboard quick sales', () => {
 		await signIn(context, baseURL!, CANONICAL_ADMIN_ACCESS_TOKEN);
 	});
 
-	test('records a sale without an invitation at the catalog price, paid in full', async ({
+	test('records a sale without an invitation at the current price, paid in full', async ({
 		page,
 	}, testInfo) => {
 		const backend = await mockSalesApi(page);
@@ -211,8 +261,8 @@ test.describe('dashboard quick sales', () => {
 			expect.objectContaining({
 				customerName: 'Ana López',
 				packageId: 'completa',
-				chargedAmount: 2299,
-				amountPaid: 2299,
+				chargedAmount: 999,
+				amountPaid: 999,
 				saleSource: 'meta_whatsapp',
 				isRetroactive: false,
 			}),
@@ -221,9 +271,7 @@ test.describe('dashboard quick sales', () => {
 		const item = saleItem(page, 'CMQ-0001');
 		await expect(item).toContainText('Pagada');
 		await expect(item).toContainText('sin invitación');
-		await expect(page.getByRole('region', { name: 'Resumen de ventas' })).toContainText(
-			'$2,299',
-		);
+		await expect(page.getByRole('region', { name: 'Resumen de ventas' })).toContainText('$999');
 		// The form starts over, ready for the next sale.
 		await expect(saleForm(page).getByLabel('Nombre del cliente')).toHaveValue('');
 		await page.screenshot({
@@ -247,7 +295,7 @@ test.describe('dashboard quick sales', () => {
 		const item = saleItem(page, 'CMQ-0001');
 		await expect(item).toContainText('Pago parcial');
 		await expect(item).toContainText('pagado $500');
-		expect(creates(backend)[0]).toMatchObject({ chargedAmount: 2299, amountPaid: 500 });
+		expect(creates(backend)[0]).toMatchObject({ chargedAmount: 999, amountPaid: 500 });
 
 		await item.getByRole('button', { name: 'Registrar pago' }).click();
 		const panel = page.getByRole('form', { name: 'Pago de CMQ-0001' });
@@ -256,14 +304,14 @@ test.describe('dashboard quick sales', () => {
 		await expect(panel.getByRole('alert')).toContainText(
 			'El pago rebasa lo que falta por cobrar.',
 		);
-		await panel.getByLabel('Monto del pago').fill('1799');
+		await panel.getByLabel('Monto del pago').fill('499');
 		await panel.getByRole('button', { name: 'Registrar pago' }).click();
 
 		await expect(
 			page.getByRole('status').filter({ hasText: 'registrado en CMQ-0001' }),
 		).toBeVisible();
 		await expect(item).toContainText('Pagada');
-		expect(backend.writes.at(-1)?.body).toMatchObject({ action: 'payment', amount: 1799 });
+		expect(backend.writes.at(-1)?.body).toMatchObject({ action: 'payment', amount: 499 });
 	});
 
 	test('records a discount below the catalog price', async ({ page }) => {
@@ -272,8 +320,8 @@ test.describe('dashboard quick sales', () => {
 		const form = saleForm(page);
 		await fillCustomer(page, 'Carla Méndez');
 		await form.getByLabel('Paquete').selectOption('completa');
-		await expect(form.getByLabel('Precio cobrado')).toHaveValue('2299');
-		await form.getByLabel('Precio cobrado').fill('1899');
+		await expect(form.getByLabel('Precio cobrado')).toHaveValue('999');
+		await form.getByLabel('Precio cobrado').fill('1.899');
 		await expect(form.getByText('Descuento de $400 sobre $2,299')).toBeVisible();
 		await submitSale(page);
 
@@ -282,26 +330,26 @@ test.describe('dashboard quick sales', () => {
 		await expect(page.getByRole('region', { name: 'Resumen de ventas' })).toContainText('$400');
 	});
 
-	test('records a promo price as a discount from the regular price', async ({ page }) => {
+	test('proposes the price of the day the client wrote', async ({ page }) => {
 		const backend = await mockSalesApi(page);
 		await openSales(page);
 		const form = saleForm(page);
 		await fillCustomer(page, 'Lucía Ortega');
 		await form.getByLabel('Paquete').selectOption('completa');
-		await expect(form.getByRole('button', { name: 'Precio regular $2,299' })).toHaveAttribute(
+		await expect(form.getByRole('button', { name: 'Precio vigente $999' })).toHaveAttribute(
 			'aria-pressed',
 			'true',
 		);
-		await form.getByRole('button', { name: 'Precio promoción $999' }).click();
-		await expect(form.getByLabel('Precio cobrado')).toHaveValue('999');
-		await expect(form.getByText('Descuento de $1,300 sobre $2,299')).toBeVisible();
-		await expect(
-			form.getByText('se guarda como descuento sobre el precio regular'),
-		).toBeVisible();
+		await form.getByRole('button', { name: 'Precio regular $2,299' }).click();
+		await expect(form.getByLabel('Precio cobrado')).toHaveValue('2299');
+		await form.getByLabel('Día en que escribió el cliente').fill('2026-12-15');
+		await expect(form.getByRole('button', { name: 'Precio de ese día $899' })).toBeVisible();
+		await expect(form.getByLabel('Precio cobrado')).toHaveValue('899');
+		await expect(form.getByText('Descuento de $1,400 sobre $2,299')).toBeVisible();
 		await submitSale(page);
 
-		await expect(saleItem(page, 'CMQ-0001')).toContainText('(descuento $1,300)');
-		expect(creates(backend)[0]).toMatchObject({ packageId: 'completa', chargedAmount: 999 });
+		await expect(saleItem(page, 'CMQ-0001')).toContainText('(descuento $1,400)');
+		expect(creates(backend)[0]).toMatchObject({ packageId: 'completa', chargedAmount: 899 });
 		const recent = page.getByRole('region', { name: 'Ventas recientes' });
 		await expect(recent.getByRole('link', { name: 'Pedidos' })).toHaveAttribute(
 			'href',
@@ -372,6 +420,100 @@ test.describe('dashboard quick sales', () => {
 		expect(creates(backend)[0]).toMatchObject({ invitationId: INVITATION.id });
 		expect(backend.sales).toHaveLength(0);
 	});
+
+	test('asks whose sale it is when the email and the phone disagree', async ({
+		page,
+	}, testInfo) => {
+		const backend = await mockSalesApi(page);
+		backend.failNextCreate = {
+			status: 409,
+			code: 'customer_conflict',
+			message: 'El correo es de Ana Pérez y el WhatsApp es de Beto Ruiz.',
+			details: {
+				customers: [
+					{ id: 'customer-email', name: 'Ana Pérez', matchedBy: 'email' },
+					{ id: 'customer-phone', name: 'Beto Ruiz', matchedBy: 'phone' },
+				],
+			},
+		};
+		await openSales(page);
+		const form = saleForm(page);
+		await fillCustomer(page, 'Ana Pérez');
+		await submitSale(page);
+
+		const choice = form.getByRole('group', { name: '¿De quién es la venta?' });
+		await expect(choice).toBeVisible();
+		// The names decide who owes the money, so none of them may spill out of the box.
+		expect(await choice.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
+		await page.screenshot({
+			path: testInfo.outputPath('quick-sale-customer-choice.png'),
+			fullPage: true,
+		});
+		await submitSale(page);
+		await expect(form.getByRole('alert')).toContainText('Elija de quién es la venta.');
+		expect(creates(backend)).toHaveLength(1);
+
+		await choice.getByRole('radio', { name: /Beto Ruiz/ }).check();
+		await submitSale(page);
+		await expect(saleItem(page, 'CMQ-0001')).toBeVisible();
+		expect(creates(backend)[1]).toMatchObject({ customerId: 'customer-phone' });
+	});
+
+	for (const [name, width] of [
+		['phone', 375],
+		['desktop', 1280],
+	] as const) {
+		test(`links a sale to its folio and retries its card on a ${name}`, async ({
+			page,
+		}, testInfo) => {
+			await page.setViewportSize({ width, height: 844 });
+			const shoot = (step: string) =>
+				page.screenshot({
+					path: testInfo.outputPath(`folio-${step}-${name}.png`),
+					fullPage: true,
+				});
+			const fits = () =>
+				page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+			const backend = await mockSalesApi(page);
+			backend.leadCard = { status: 'failed' };
+			await openSales(page);
+			const form = saleForm(page);
+			const folio = form.getByLabel(/^Folio/);
+
+			await folio.fill('CM-ZZ99ZZ');
+			await expect(form.getByText(/No existe el folio CM-ZZ99ZZ/)).toBeVisible();
+			await expect(folio).toHaveAttribute('aria-invalid', 'true');
+			await shoot('refused');
+			expect(await fits()).toBe(true);
+
+			await folio.fill('cm-ab12cd');
+			await expect(
+				form.getByText('Ficha de Gabriela Luna. Llegó por meta / XV diciembre.'),
+			).toBeVisible();
+			await expect(form.getByLabel(/^Origen/)).toHaveValue('meta_whatsapp');
+			await shoot('found');
+			await form.getByLabel('Nombre del cliente').fill('Gabriela Luna');
+			await submitSale(page);
+
+			await expect(saleItem(page, 'CMQ-0001')).toBeVisible();
+			expect(creates(backend)[0]).toMatchObject({ leadCode: 'CM-AB12CD' });
+			const notice = page
+				.getByRole('alert')
+				.filter({ hasText: 'La venta sí quedó guardada' });
+			await expect(notice).toBeVisible();
+			await shoot('failed');
+			expect(await fits()).toBe(true);
+
+			backend.leadCard = { status: 'moved', stage: 'order_confirmed' };
+			await notice.getByRole('button', { name: 'Reintentar' }).click();
+			await expect(
+				page.getByRole('status').filter({ hasText: 'Ficha del cliente:' }),
+			).toBeVisible();
+			await expect(notice).toHaveCount(0);
+			expect(backend.sales).toHaveLength(1);
+			await shoot('retried');
+		});
+	}
 
 	test('keeps the data and the idempotency key after a network error', async ({ page }) => {
 		const backend = await mockSalesApi(page);

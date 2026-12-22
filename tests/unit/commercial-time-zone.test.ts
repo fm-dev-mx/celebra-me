@@ -1,8 +1,11 @@
 import { saleDateInput, saleDateLabel } from '@/components/dashboard/sales/quick-sale-form';
 import { formatPlatformTime } from '@/lib/platform/dashboard-copy';
 import { todayInDashboardZone } from '@/lib/shared/dashboard-format';
-import { formatDateTime } from '@/lib/tracking/commercial-dashboard';
-import { COMMERCIAL_TIME_ZONE, commercialNoon } from '@/lib/tracking/commercial-period';
+import {
+	COMMERCIAL_TIME_ZONE,
+	commercialNoon,
+	formatDateTime,
+} from '@/lib/tracking/commercial-period';
 
 // 06:30 UTC on 1 December is 23:30 on 30 November at UTC-7.
 const LATE_EVENING = '2026-12-01T06:30:00.000Z';

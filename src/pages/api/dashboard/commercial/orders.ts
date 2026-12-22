@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import { createCommercialSalesOrder } from '@/lib/commercial/orders.service';
 import { ORDER_STAGE_VALUES } from '@/lib/commercial/order-payment-status';
 import {
@@ -69,7 +70,9 @@ export const POST: APIRoute = async ({ request, cookies, locals }) => {
 			{ after: resolveAfterResponseContext(locals) },
 		);
 
-		return successResponse(order, 201);
+		// A quote moves nothing; an order created as confirmed is already a sale.
+		const leadCard = await syncLeadCardFromOrder(order.id, { reopen: true });
+		return successResponse({ ...order, leadCard }, 201);
 	} catch (error) {
 		return errorResponse(error);
 	}

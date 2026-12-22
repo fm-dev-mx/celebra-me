@@ -98,11 +98,10 @@ Worker deployments, R2 memories storage) must perform a credential preflight che
 
 `META_GRAPH_ACCESS_TOKEN` is a server-only read credential, separate from `META_CAPI_ACCESS_TOKEN`.
 Store it as a secret of the explicitly selected Worker environment; never expose it through
-`PUBLIC_*`, URLs, logs or browser code. `META_AD_ACCOUNT_ID` (the `act_<id>` account identifier),
-`META_PAGE_ID` and `META_IG_USER_ID` (the professional Instagram account) are server-only runtime
-configuration. These names are declared in `src/env.d.ts`; `readMetaInsightsConfig()` reads only the
-process environment when called, without file access. This foundation does not schedule reads or
-write snapshots at runtime.
+`PUBLIC_*`, URLs, logs or browser code. `META_AD_ACCOUNT_ID` (the `act_<id>` account identifier) is
+server-only runtime configuration. These names are declared in `src/env.d.ts`;
+`readMetaInsightsConfig()` reads only the process environment when called, without file access. This
+foundation does not schedule reads or write snapshots at runtime.
 
 The caller injects the authorized token into `src/lib/meta/graph-client.ts`. It pins `v26.0`, uses
 GET and bearer headers, times out connection and body consumption after 10 seconds, and allows two
@@ -115,42 +114,36 @@ guarantee of remaining Meta quota. Do not silently treat a partial iteration as 
 future collector must handle pagination failures and Worker invocation/subrequest budgets.
 
 Before enabling a collector, verify permissions for the selected login flow and assigned assets:
-Marketing insights use `ads_read`; Page insights require `read_insights` and
-`pages_read_engagement`; Instagram with Facebook Login uses `instagram_basic`,
-`instagram_manage_insights` and the relevant Page access. Discovery and business asset management
-may additionally need `pages_show_list` or `business_management`. A system-user token still requires
-asset assignment, appropriate app access and revocation/expiry handling; its existence does not
-establish access to all three APIs. Page endpoints may require a Page access token. Do not assume a
-universal non-expiring token, a fixed retention period or a default attribution window. The
-collector must explicitly choose supported metrics, daily timezone boundaries, attribution settings
-and a rolling refresh period, preserving those semantics in each snapshot.
+marketing insights use `ads_read`, and business asset management may additionally need
+`business_management`. A system-user token still requires asset assignment, appropriate app access
+and revocation/expiry handling. Do not assume a universal non-expiring token, a fixed retention
+period or a default attribution window. The collector must explicitly choose supported metrics,
+daily timezone boundaries, attribution settings and a rolling refresh period, preserving those
+semantics in each snapshot.
 
 `meta_ads_insights_daily` keys account, level, object, date and explicit attribution window.
-`meta_organic_insights_daily` additionally keys the platform; its window is the explicit metric
-period (`day` for daily snapshots), not an advertising attribution window. Both store aggregate rows
-as raw JSON objects, not Graph envelopes, paging URLs, credentials or individual user data. RLS is
+`meta_organic_insights_daily` holds the Page and Instagram daily reach collected until its reads
+were retired; nothing writes or reads it now, and its rows are kept. Both store aggregate rows as
+raw JSON objects, not Graph envelopes, paging URLs, credentials or individual user data. RLS is
 forced with no browser policies; only the service role can select, insert or update. No migration
 execution or hosted secret configuration is part of this foundation.
 
 The daily collector (`src/lib/meta/insights-collector.ts`) runs on the Production Worker only,
 inside the `43 10 * * *` analytics cron, for the last completed day in `America/Chihuahua`. It reads
 campaign-level `spend`, `impressions` and `clicks` with `use_unified_attribution_setting=true`
-(stored as attribution window `unified`), Page `page_total_media_view_unique` (the v26.0 replacement
-for the removed `page_impressions_unique`) and Instagram `reach` with `metric_type=total_value`,
-each with `period=day`. Each source upserts by its table key, so a rerun of the same day refreshes
-its rows. Without `META_GRAPH_ACCESS_TOKEN` the run skips; a missing or malformed id skips only that
-source. Either way the job stays green and logs one warning naming the unset variables (names only).
+(stored as attribution window `unified`). It upserts by the table key, so a rerun of the same day
+refreshes its rows. Without `META_GRAPH_ACCESS_TOKEN` or a valid `META_AD_ACCOUNT_ID` the run skips:
+the job stays green, and a warning names the variables that are unset (names only).
 `META_AD_ACCOUNT_ID` may carry the `act_` prefix once or none. A usage limit or other Graph failure
-fails only that source, writes nothing for it, and logs the failure kind, HTTP status and recovery
-delay, never the token, URLs or bodies. A missed day is not backfilled automatically. The commercial
-dashboard reads the last 30 days server-side only.
+fails the run, writes nothing, and logs the failure kind, HTTP status and recovery delay, never the
+token, URLs or bodies. A missed day is not backfilled automatically. The commercial dashboard reads
+the last 30 days server-side only.
 
 Primary references:
 [Meta SDK version](https://github.com/facebook/facebook-python-business-sdk/blob/main/facebook_business/apiconfig.py),
 [pagination](https://developers.facebook.com/docs/graph-api/results/),
-[usage limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/),
-[Marketing insights](https://developers.facebook.com/docs/marketing-api/insights/), and
-[Instagram insights](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/insights/).
+[usage limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/), and
+[Marketing insights](https://developers.facebook.com/docs/marketing-api/insights/).
 
 ### General categories
 

@@ -70,6 +70,11 @@ These are **non-overridable** unless a cited owning rule explicitly marks a narr
   into `public/`. Render it only through `src/components/ui/Logo.astro` (paths live in
   `src/lib/brand/brand-logo.ts`); pick the `claro` or `oscuro` tone by the ground; never generate,
   retype, recolor, filter, shadow or rotate it. `pnpm validate:brand-logo` enforces this in CI.
+- **Editorial Boundary:** This repository owns product code, `public/brand/`, logo checks, the
+  product brand brief under `.agent/briefs/` and product measurement (Pixel, Conversions API and
+  read-only Insights). Social publishing calendars, social copy contracts and publication history
+  live exclusively in `creative-ops`; Page and Instagram publishing and ad management live in
+  `meta`.
 
 ## Context Discovery & Routing
 
@@ -101,5 +106,6 @@ These are **non-overridable** unless a cited owning rule explicitly marks a narr
   (`validate:changed`, `type-check`, `pnpm run ci`).
 - Completion requires the requested outcome, passing applicable checks, and explicit reporting of
   failures, skips, and remaining risks. Preserve required human acceptance gates.
-- Before edits, read `docs/core/git-safety-session.md` and run `pnpm agent:git-safety:start`; close
-  the mutable session with `pnpm agent:git-safety:finish`.
+- Before edits, read `docs/core/git-safety-session.md` and run
+  `pnpm agent:git-safety:start --session=<branch>`; close the mutable session with
+  `pnpm agent:git-safety:finish --session=<branch>`.

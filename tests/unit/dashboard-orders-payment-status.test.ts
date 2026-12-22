@@ -36,12 +36,26 @@ test('derives each listed order stage from its invitation and data request', asy
 				amount_paid: 300,
 				invitations: { status: 'published' },
 			},
-			{ id: 'b', status: 'deposit_paid', total_amount: 1000, amount_paid: 300 },
+			{ id: 'b', status: 'confirmed', total_amount: 1000, amount_paid: 0 },
+			{ id: 'paid-no-data', status: 'paid', total_amount: 1000, amount_paid: 1000 },
 			{ id: 'c', status: 'lost', total_amount: 1000, amount_paid: 0 },
 		])
 		.mockResolvedValueOnce([{ order_id: 'b', status: 'submitted' }]);
 	const { items } = await listCommercialSalesOrders(0);
-	expect(items.map((item) => item.stage)).toEqual(['published', 'data_received', null]);
+	expect(items.map((item) => item.stage)).toEqual([
+		'published',
+		'data_received',
+		'settled',
+		null,
+	]);
+	expect(
+		items.map((item) => ({ dataReceived: item.dataReceived, published: item.published })),
+	).toEqual([
+		{ dataReceived: true, published: true },
+		{ dataReceived: true, published: false },
+		{ dataReceived: false, published: false },
+		{ dataReceived: false, published: false },
+	]);
 });
 test('advances the scan cursor even when the current page contains no matches', async () => {
 	jest.mocked(supabaseRestRequest).mockResolvedValue(

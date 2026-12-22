@@ -33,6 +33,9 @@ const DEFAULT_ROUTES = [
 	'/dashboard/admin/plataforma',
 	'/dashboard/invitaciones',
 	'/dashboard/commercial',
+	'/dashboard/commercial?vista=numeros',
+	'/dashboard/commercial?vista=demos',
+	'/dashboard/commercial?vista=tecnico',
 	'/dashboard/usuarios',
 ];
 
@@ -185,7 +188,7 @@ async function auditRoute(
 	outDir: string,
 ): Promise<RouteViewportResult> {
 	const page = await context.newPage();
-	const slug = `${route.replace(/^\//, '').replace(/\//g, '_') || 'root'}--${viewport.name}`;
+	const slug = `${route.replace(/^\//, '').replace(/[^\w-]+/g, '_') || 'root'}--${viewport.name}`;
 	const screenshot = resolve(outDir, `${slug}.png`);
 	const result: RouteViewportResult = {
 		route,

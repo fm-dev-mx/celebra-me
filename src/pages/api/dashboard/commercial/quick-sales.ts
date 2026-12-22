@@ -6,6 +6,8 @@ import {
 	listQuickSales,
 	registerQuickSale,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
+import { toSaleLead } from '@/lib/commercial/quick-sale/sale-lead';
+import { findLeadForSale } from '@/lib/commercial/quick-sale/sale-lead.service';
 import { SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { buildSalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
@@ -21,6 +23,10 @@ export const RegisterQuickSaleSchema = z.object({
 	customerName: z.string().trim().min(2, 'Escriba el nombre del cliente.').max(160),
 	customerPhone: z.string().trim().max(40).optional(),
 	customerEmail: z.email('Correo inválido.').max(254).optional().or(z.literal('')),
+	/** Whose sale it is when the email and the phone belong to different customers. */
+	customerId: z.uuid().optional(),
+	/** Folio (CM-XXXXXX) of the client's card; the service answers for its shape. */
+	leadCode: z.string().trim().max(40).optional(),
 	eventType: z.string().trim().min(1, 'Elija el tipo de evento.').max(40),
 	packageId: z.string().trim().min(1, 'Elija un paquete.').max(80),
 	chargedAmount: z.number().nonnegative().max(MAX_AMOUNT),
@@ -36,6 +42,13 @@ export const RegisterQuickSaleSchema = z.object({
 		.min(3, 'Escriba el motivo de la cancelación.')
 		.max(500, 'El motivo es demasiado largo.')
 		.optional(),
+	/** The client has not said yes yet. */
+	isQuote: z.boolean().optional(),
+	eventDate: z.iso.date('Fecha inválida.').optional(),
+	/** Applies the friend discount; the service answers for a code nobody has. */
+	referralCode: z.string().trim().max(16).optional(),
+	/** Spends the client's own referral credit. */
+	applyReferrerCredit: z.boolean().optional(),
 });
 
 export const GET: APIRoute = async ({ request, url }) => {
@@ -48,6 +61,10 @@ export const GET: APIRoute = async ({ request, url }) => {
 		if (view === 'recent') {
 			const sales = await listQuickSales();
 			return successResponse({ sales, summary: buildSalesSummary(sales) });
+		}
+		if (view === 'lead') {
+			const lead = await findLeadForSale(url.searchParams.get('folio') ?? '');
+			return successResponse(toSaleLead(lead));
 		}
 		return badRequest('Vista inválida.');
 	} catch (error) {
@@ -70,6 +87,7 @@ export const POST: APIRoute = async ({ request, cookies, locals }) => {
 				...parsed,
 				customerPhone: parsed.customerPhone || undefined,
 				customerEmail: parsed.customerEmail || undefined,
+				leadCode: parsed.leadCode || undefined,
 			},
 			{ actorId: session.userId, options: { after: resolveAfterResponseContext(locals) } },
 		);

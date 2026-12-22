@@ -38,6 +38,7 @@ describe('Estimated Lead Value service', () => {
 		insights: Map<string, any>;
 		leads: any[];
 		orders: any[];
+		classifications: any[];
 		throwOnLeads?: Error;
 		throwOnOrders?: Error;
 		throwOnInsights?: Error;
@@ -55,6 +56,7 @@ describe('Estimated Lead Value service', () => {
 			insights: new Map(),
 			leads: [],
 			orders: [],
+			classifications: [],
 		};
 
 		mockRestRequest.mockImplementation(async (options) => {
@@ -94,6 +96,10 @@ describe('Estimated Lead Value service', () => {
 					throw simulatedDb.throwOnOrders;
 				}
 				return simulatedDb.orders;
+			}
+
+			if (pathWithQuery.startsWith('commercial_record_classifications')) {
+				return simulatedDb.classifications;
 			}
 
 			return [];
@@ -229,14 +235,76 @@ describe('Estimated Lead Value service', () => {
 
 			const result = await computeMonthlyEstimatedLeadValue({ now: fixedDate });
 
-			expect(mockRestRequest).toHaveBeenCalledTimes(2);
+			expect(mockRestRequest).toHaveBeenCalledTimes(3);
 			expect(result.totalLeads).toBe(3); // 4 minus 1 spam
 			expect(result.totalSales).toBe(2);
-			expect(result.totalRevenue).toBe(2299);
-			// 2299 / 3 ≈ 766.33
-			expect(result.estimatedValue).toBe(766.33);
+			expect(result.totalRevenue).toBe(3098);
+			// 3098 / 3 ≈ 1032.67
+			expect(result.estimatedValue).toBe(1032.67);
 			expect(result.isFallback).toBe(false);
 			expect(result.month).toBe('2026-10');
+		});
+
+		it('values confirmed sales by total and leaves cancelled orders and past sales out', async () => {
+			simulatedDb.leads = [
+				{ id: 'lead-1', status: 'new' },
+				{ id: 'lead-2', status: 'new' },
+				{ id: 'lead-past', status: 'new', is_past_sale: true },
+			];
+			simulatedDb.orders = [
+				{ id: 'unpaid', status: 'confirmed', amount_paid: 0, total_amount: 2000 },
+				{ id: 'cancelled', status: 'cancelled', amount_paid: 500, total_amount: 1000 },
+				{ id: 'draft', status: 'draft', amount_paid: 100, total_amount: 1000 },
+				{
+					id: 'past',
+					status: 'paid',
+					amount_paid: 900,
+					total_amount: 900,
+					is_past_sale: true,
+				},
+			];
+
+			const result = await computeMonthlyEstimatedLeadValue({ now: fixedDate });
+
+			expect(result).toMatchObject({
+				totalLeads: 2,
+				totalSales: 1,
+				totalRevenue: 2000,
+				estimatedValue: 1000,
+				isFallback: false,
+			});
+		});
+
+		it('leaves QA leads, orders and everything linked to a QA customer out', async () => {
+			simulatedDb.leads = [
+				{ id: 'lead-real', status: 'new', customer_id: null },
+				{ id: 'lead-qa', status: 'new', customer_id: null },
+				{ id: 'lead-qa-customer', status: 'new', customer_id: 'customer-qa' },
+			];
+			const paid = { status: 'paid', amount_paid: 1000, total_amount: 1000 };
+			simulatedDb.orders = [
+				{ id: 'real', lead_id: 'lead-real', ...paid },
+				{ id: 'qa', ...paid },
+				{ id: 'qa-lead', lead_id: 'lead-qa', ...paid },
+				{ id: 'qa-customer', customer_id: 'customer-qa', ...paid },
+			];
+			simulatedDb.classifications = [
+				{ id: '1', record_type: 'lead', record_id: 'lead-qa' },
+				{ id: '2', record_type: 'sales_order', record_id: 'qa' },
+				{ id: '3', record_type: 'customer', record_id: 'customer-qa' },
+			];
+
+			const result = await computeMonthlyEstimatedLeadValue({ now: fixedDate });
+
+			expect(result).toMatchObject({ totalLeads: 1, totalSales: 1, totalRevenue: 1000 });
+			const queried = mockRestRequest.mock.calls.map(([options]) => options.pathWithQuery);
+			expect(queried).toEqual(
+				expect.arrayContaining([
+					expect.stringMatching(/^leads\?select=[^&]*customer_id[^&]*is_past_sale/),
+					expect.stringMatching(/^sales_orders\?select=[^&]*is_past_sale/),
+					expect.stringContaining('classification=eq.test_qa&revoked_at=is.null'),
+				]),
+			);
 		});
 
 		it('safely catches Supabase errors and returns fallback without throwing', async () => {
@@ -283,11 +351,12 @@ describe('Estimated Lead Value service', () => {
 				.mockResolvedValueOnce(leadsPage1)
 				.mockResolvedValueOnce(leadsPage2)
 				.mockResolvedValueOnce(ordersPage1)
-				.mockResolvedValueOnce(ordersPage2);
+				.mockResolvedValueOnce(ordersPage2)
+				.mockResolvedValueOnce([]); // classifications
 
 			const result = await computeMonthlyEstimatedLeadValue({ now: fixedDate });
 
-			expect(mockRestRequest).toHaveBeenCalledTimes(4);
+			expect(mockRestRequest).toHaveBeenCalledTimes(5);
 			// Verify that every single pagination call carries stable sorting order=id.asc
 			for (const call of mockRestRequest.mock.calls) {
 				expect(call[0].pathWithQuery).toContain('order=id.asc');

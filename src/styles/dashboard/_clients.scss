@@ -1,0 +1,465 @@
+@use '../global/mixins' as mixins;
+@use '../tokens/type-scale';
+
+.clients {
+	display: grid;
+	gap: var(--spacing-lg);
+	min-width: 0;
+
+	h3,
+	h4,
+	p,
+	dl,
+	dd {
+		margin: 0;
+	}
+
+	h3,
+	h4 {
+		font-family: var(--font-label);
+	}
+
+	input,
+	select,
+	button,
+	a[class^='btn-'] {
+		@include mixins.touch-target;
+
+		max-width: 100%;
+	}
+
+	input,
+	select,
+	textarea {
+		box-sizing: border-box;
+		width: 100%;
+		padding: var(--spacing-sm);
+		border: 1px solid var(--color-border-control);
+		border-radius: var(--spacing-xs);
+		color: var(--color-text-primary);
+		background: var(--color-surface-primary);
+		font: inherit;
+
+		&[aria-invalid='true'] {
+			border-color: var(--color-state-danger-border);
+		}
+	}
+
+	:is([type='radio'], [type='checkbox']) {
+		flex: none;
+		width: 1.25rem;
+		min-height: 1.25rem;
+		margin: 0;
+		accent-color: var(--color-action-accent);
+	}
+
+	:is(input, select, textarea, button, a, summary, h3, h4, p):focus-visible {
+		@include mixins.focus-ring;
+	}
+
+	form {
+		display: grid;
+		gap: var(--spacing-xs);
+		min-width: 0;
+
+		:is(label, legend) {
+			font-weight: 600;
+		}
+
+		&:not([role='search']) {
+			gap: var(--spacing-md);
+		}
+	}
+
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	summary {
+		@include mixins.touch-target;
+
+		display: flex;
+		align-items: center;
+		font-weight: 600;
+		cursor: pointer;
+
+		&::before {
+			content: '+';
+			width: 1.5rem;
+		}
+	}
+
+	details[open] > summary::before {
+		content: '−';
+	}
+
+	&__field,
+	&__options,
+	&__summary {
+		display: grid;
+		gap: var(--spacing-xs);
+		min-width: 0;
+	}
+
+	&__options,
+	&__summary {
+		gap: var(--spacing-md);
+	}
+
+	&__meta:empty {
+		display: none;
+	}
+
+	&__field-error {
+		color: var(--color-state-danger-text);
+		font-weight: 600;
+	}
+
+	&__choice {
+		@include mixins.touch-target;
+
+		display: flex;
+		gap: var(--spacing-xs);
+		align-items: center;
+		padding-right: var(--spacing-sm);
+		cursor: pointer;
+	}
+
+	&__price {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs) var(--spacing-sm);
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	&__top {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	&__list,
+	&__detail {
+		display: grid;
+		gap: var(--spacing-md);
+		align-content: start;
+		min-width: 0;
+	}
+
+	&__filters,
+	&__row,
+	&__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs);
+	}
+
+	&__filter {
+		padding: 0 var(--spacing-sm);
+		border: 1px solid var(--color-border-control);
+		border-radius: var(--radius-pill);
+		color: var(--color-text-primary);
+		background: var(--color-surface-primary);
+		font: inherit;
+		cursor: pointer;
+
+		span {
+			font-weight: 600;
+		}
+
+		&[aria-pressed='true'] {
+			border-color: var(--color-text-primary);
+			color: var(--color-surface-primary);
+			background: var(--color-text-primary);
+		}
+	}
+
+	&__items,
+	&__history,
+	&__steps {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__items {
+		display: grid;
+		gap: var(--spacing-sm);
+	}
+
+	&__card,
+	&__order,
+	&__empty {
+		display: grid;
+		gap: var(--spacing-xs);
+		min-width: 0;
+		padding: var(--spacing-md);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--spacing-sm);
+		background: var(--color-surface-elevated);
+		overflow-wrap: anywhere;
+	}
+
+	&__empty {
+		justify-items: start;
+	}
+
+	&__card[data-selected='true'] {
+		border-color: var(--color-action-accent);
+		box-shadow: 0 0 0 1px var(--color-action-accent);
+	}
+
+	&__card-actions {
+		display: flex;
+		gap: var(--spacing-xs);
+		margin-top: var(--spacing-xs);
+
+		.btn-primary {
+			flex: 1;
+			justify-content: center;
+			text-align: center;
+		}
+	}
+
+	&__meta {
+		@include type-scale.text(body-small);
+
+		color: var(--color-text-secondary);
+	}
+
+	&__tag {
+		padding: 0.125rem var(--spacing-xs);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--radius-pill);
+		color: var(--color-text-secondary);
+		font-size: 0.8125em;
+
+		@each $tone in (success, warning, danger) {
+			&[data-tone='#{$tone}'] {
+				@include mixins.status-badge($tone);
+			}
+		}
+	}
+
+	&__title {
+		@include type-scale.text(h4);
+
+		overflow-wrap: anywhere;
+	}
+
+	&__steps {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--spacing-xs);
+
+		li {
+			padding-top: var(--spacing-xs);
+			border-top: 4px solid var(--color-border-subtle);
+			color: var(--color-text-secondary);
+			font-size: 0.8125em;
+
+			&[data-state='done'] {
+				border-color: var(--color-text-primary);
+				color: var(--color-text-primary);
+			}
+
+			&[data-state='current'] {
+				border-color: var(--color-action-accent);
+				color: var(--color-text-primary);
+				font-weight: 700;
+			}
+		}
+	}
+
+	&__action,
+	&__decision,
+	&__detail section {
+		display: grid;
+		gap: var(--spacing-sm);
+		min-width: 0;
+	}
+
+	&__action {
+		> a {
+			justify-content: center;
+			text-align: center;
+		}
+
+		> button {
+			justify-self: start;
+		}
+	}
+
+	&__detail section {
+		padding-top: var(--spacing-md);
+		border-top: 1px solid var(--color-border-subtle);
+	}
+
+	&__facts {
+		display: grid;
+		gap: var(--spacing-xs);
+
+		> div {
+			display: flex;
+			gap: var(--spacing-md);
+			align-items: baseline;
+			justify-content: space-between;
+		}
+
+		dt {
+			color: var(--color-text-secondary);
+		}
+
+		dd {
+			min-width: 0;
+			text-align: right;
+			overflow-wrap: anywhere;
+		}
+
+		a {
+			@include mixins.touch-target;
+
+			display: inline-flex;
+			align-items: center;
+			color: var(--color-text-primary);
+		}
+	}
+
+	&__history {
+		display: grid;
+		gap: var(--spacing-xs);
+
+		li {
+			overflow-wrap: anywhere;
+		}
+
+		time {
+			display: block;
+			color: var(--color-text-secondary);
+			font-size: 0.8125em;
+		}
+	}
+
+	&__error,
+	&__notice {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		align-items: center;
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--spacing-xs);
+	}
+
+	&__error {
+		@include mixins.status-badge(danger);
+	}
+
+	&__notice {
+		@include mixins.status-badge(success);
+	}
+
+	&__back,
+	&__unidentified {
+		justify-self: start;
+	}
+
+	&__danger {
+		border-color: var(--color-state-danger-border);
+		color: var(--color-state-danger-text);
+	}
+
+	&__more ul,
+	&__tools ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__more li a {
+		justify-content: start;
+		width: 100%;
+		text-align: start;
+	}
+
+	&__data,
+	&__wide {
+		display: grid;
+		gap: var(--spacing-md);
+		min-width: 0;
+	}
+
+	&__data > button {
+		justify-self: start;
+	}
+
+	&__tools {
+		gap: var(--spacing-xs);
+
+		details {
+			min-width: 0;
+			border-top: 1px solid var(--color-border-subtle);
+		}
+
+		details[open] {
+			padding-bottom: var(--spacing-md);
+		}
+	}
+
+	// Links inside the reused tools and records are as easy to tap as the buttons.
+	:is(&__tools, &__detail) :is(strong, p, .lead-records__detail) > a:not([class]) {
+		@include mixins.touch-target;
+
+		display: inline-flex;
+		align-items: center;
+		color: var(--color-text-primary);
+	}
+
+	@include mixins.respond-below(lg) {
+		&[data-view='list'] &__detail,
+		&[data-view='client'] :is(.clients__list, .clients__top) {
+			display: none;
+		}
+	}
+
+	@include mixins.respond-to(lg) {
+		grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr);
+		align-items: start;
+
+		&__top,
+		&__wide {
+			grid-column: 1 / -1;
+		}
+
+		&__back {
+			display: none;
+		}
+
+		// Next to the list alone it would slide over the tools below.
+		&[data-view='client'] &__detail {
+			position: sticky;
+			top: var(--spacing-md);
+		}
+
+		&__detail {
+			box-sizing: border-box;
+			max-height: calc(100dvh - 2 * var(--spacing-md));
+			padding: var(--spacing-lg);
+			border: 1px solid var(--color-border-subtle);
+			border-radius: var(--spacing-sm);
+			background: var(--color-surface-elevated);
+			overflow-y: auto;
+		}
+
+		// The panel is already a card; what is inside does not repeat its frame.
+		&__detail &__empty {
+			padding: 0;
+			border: 0;
+		}
+	}
+}

@@ -1,0 +1,129 @@
+---
+// Server-rendered only: no client directive, the view ships as static HTML.
+import { buildNumbersAttention } from '@/lib/commercial/numbers-attention';
+import { presentNumbers } from '@/lib/commercial/numbers-view';
+import { loadCommercialNumbers } from '@/lib/commercial/weekly-funnel.server';
+import '@/styles/dashboard/_commercial-numbers.scss';
+
+const now = new Date();
+const numbers = await loadCommercialNumbers(now);
+const attention = buildNumbersAttention(numbers, now);
+const view = presentNumbers(numbers.funnel);
+---
+<div class="commercial-numbers">
+	<section class="dashboard-card" aria-labelledby="numbers-attention">
+		<h3 id="numbers-attention">Requiere atención hoy</h3>
+		{attention.items.length > 0 && (
+			<ul class="commercial-numbers__attention">
+				{attention.items.map((item) => (
+					<li>
+						<div>
+							<strong>{item.title}</strong>
+							<p>{item.detail}</p>
+						</div>
+						<a href={item.action.href}>{item.action.label}</a>
+					</li>
+				))}
+			</ul>
+		)}
+		{attention.items.length === 0 && attention.unread.length === 0 && (
+			<p>Nada pendiente. Pedidos, leads y envíos a Meta están al día.</p>
+		)}
+		{attention.unread.length > 0 && (
+			<p role="status">No se pudo revisar: {attention.unread.join(', ')}. Recargue la página.</p>
+		)}
+	</section>
+
+	<section aria-labelledby="numbers-summary">
+		<header class="commercial-numbers__heading">
+			<h3 id="numbers-summary">¿Cómo voy?</h3>
+			<p>{view.range}: últimas 4 semanas completas, de lunes a domingo.</p>
+		</header>
+		<div class="commercial-numbers__tiles">
+			{view.tiles.map((tile) => (
+				<article class="dashboard-card commercial-numbers__tile">
+					<h4>{tile.label}</h4>
+					<strong>{tile.value}</strong>
+					{tile.notes.map((note) => <p>{note}</p>)}
+					<small>{tile.before}</small>
+				</article>
+			))}
+		</div>
+	</section>
+
+	<section class="dashboard-card" aria-labelledby="numbers-campaigns">
+		<h3 id="numbers-campaigns">¿Qué anuncio funciona?</h3>
+		{view.campaigns === null && <p role="status">No se pudo leer el gasto de Meta. Recargue la página.</p>}
+		{view.campaigns?.rows.length === 0 && <p>Sin anuncios con datos guardados en estas 4 semanas.</p>}
+		{view.campaigns && view.campaigns.rows.length > 0 && (
+			<>
+				{view.campaigns.takeaway && <p class="commercial-numbers__takeaway">{view.campaigns.takeaway}</p>}
+				<table class="commercial-numbers__records commercial-numbers__records--bars">
+					<thead>
+						<tr>
+							<th scope="col">Campaña</th>
+							<th scope="col">Gasto</th>
+							<th scope="col">Conversaciones</th>
+							<th scope="col">Costo c/u</th>
+						</tr>
+					</thead>
+					<tbody>
+						{view.campaigns.rows.map((row) => (
+							<tr>
+								<th scope="row">{row.name}<small>{row.days}</small></th>
+								<td data-label="Gasto">
+									<span>{row.spend}</span>
+									{row.spendShare !== null && (
+										<svg class="commercial-numbers__bar" aria-hidden="true"><rect width={`${row.spendShare}%`} height="100%" /></svg>
+									)}
+								</td>
+								<td data-label="Conversaciones">
+									<span>{row.conversations}</span>
+									{row.conversationShare !== null && (
+										<svg class="commercial-numbers__bar" aria-hidden="true"><rect width={`${row.conversationShare}%`} height="100%" /></svg>
+									)}
+								</td>
+								<td data-label="Costo c/u">{row.cost}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+				<p class="commercial-numbers__note">
+					La barra es la parte del total de cada campaña. Los pedidos todavía no se pueden
+					separar por campaña.
+				</p>
+			</>
+		)}
+		<h4 class="commercial-numbers__subheading">De dónde vinieron los pedidos</h4>
+		{view.sources === null && <p role="status">No se pudieron leer los pedidos. Recargue la página.</p>}
+		{view.sources?.length === 0 && <p>Sin pedidos en estas 4 semanas.</p>}
+		{view.sources && view.sources.length > 0 && (
+			<ul class="commercial-numbers__sources">
+				{view.sources.map((source) => (
+					<li><span>{source.label}</span><span>{source.count}</span><strong>{source.revenue}</strong></li>
+				))}
+			</ul>
+		)}
+	</section>
+
+	<section class="dashboard-card" aria-labelledby="numbers-weeks">
+		<h3 id="numbers-weeks">Semana por semana</h3>
+		<p class="commercial-numbers__scroll-hint">Deslice la tabla para ver todas las columnas.</p>
+		<div class="commercial-numbers__weeks" tabindex="0" role="region" aria-labelledby="numbers-weeks">
+			<table>
+				<thead>
+					<tr><th scope="col">Semana</th>{view.columns.map((column) => <th scope="col">{column}</th>)}</tr>
+				</thead>
+				<tbody>
+					{view.weeks.map((week) => (
+						<tr>
+							<th scope="row">{week.label}</th>
+							{week.cells.map((cell) => <td>{cell.value}{cell.note && <small>{cell.note}</small>}</td>)}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p class="commercial-numbers__note">«Sin dato» no es cero: no hay nada guardado de esos días o no hay entre qué dividir.</p>
+	</section>
+</div>

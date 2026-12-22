@@ -7,11 +7,17 @@ import { runCommand, sanitizeEnv } from '../helpers/run-command';
 const ROOT = process.cwd();
 const SCRIPT_PATH = path.join(ROOT, 'scripts', 'agent', 'git-safety.mjs');
 
-function runGitSafety(repoRoot: string, args: string[]) {
+const DEFAULT_SESSION = 'test-session';
+
+/** `start` and `finish` need a session id, so the default one comes from the environment. */
+function runGitSafety(repoRoot: string, args: string[], session: string | null = DEFAULT_SESSION) {
 	return runCommand(process.execPath, [SCRIPT_PATH, ...args], {
 		cwd: ROOT,
 		allowFailure: true,
-		env: sanitizeEnv({ CELEBRA_GIT_SAFETY_ROOT: repoRoot }),
+		env: sanitizeEnv({
+			CELEBRA_GIT_SAFETY_ROOT: repoRoot,
+			...(session ? { CELEBRA_GIT_SAFETY_SESSION: session } : {}),
+		}),
 	});
 }
 
@@ -33,8 +39,24 @@ function createRepo(segment = 'claude/T12-slug') {
 }
 
 function baselinePath(repoRoot: string) {
-	return path.join(repoRoot, '.agent', 'tmp', 'git-safety-baseline.json');
+	return path.join(repoRoot, '.agent', 'tmp', `git-safety-baseline.${DEFAULT_SESSION}.json`);
 }
+
+describe('git-safety session requirement', () => {
+	it.each(['start', 'finish'])('%s refuses to run without a session id', (command) => {
+		const repoRoot = createRepo();
+		try {
+			const result = runGitSafety(repoRoot, [command], null);
+			expect(result.status).toBe(1);
+			expect(`${result.stdout}\n${result.stderr}`).toContain(
+				`${command} needs a session id: pass --session=`,
+			);
+			expect(existsSync(path.join(repoRoot, '.agent', 'tmp'))).toBe(false);
+		} finally {
+			cleanupFixture(repoRoot);
+		}
+	});
+});
 
 describe('git-safety start/finish lifecycle', () => {
 	it('starts a clean session and finishes unchanged protected state', () => {
