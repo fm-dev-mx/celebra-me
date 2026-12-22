@@ -6,8 +6,8 @@ import type { SalesOrderPayment } from '@/lib/commercial/orders.repository';
 
 const API = '/api/dashboard/commercial';
 
-/** An ended session comes back to the client that was open, which the address holds. */
-const api = new DashboardApiClient('', () => {
+/** An ended session comes back to the client or form that was open, which the address holds. */
+export const api = new DashboardApiClient('', () => {
 	const { pathname, search } = window.location;
 	window.location.assign(sessionExpiredLoginUrl(pathname + search));
 });

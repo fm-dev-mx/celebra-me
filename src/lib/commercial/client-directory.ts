@@ -19,6 +19,8 @@ import {
 	type ClientOrderView,
 	type ClientSearchIssue,
 	type ClientSummary,
+	newOrderHref,
+	paymentHref,
 } from '@/lib/commercial/client-view';
 import {
 	LEAD_LOST_REASON_LABELS,
@@ -277,28 +279,26 @@ const ACTION_LABELS: Record<ClientActionKind, string> = {
 
 const ORDERS_PAGE = '/dashboard/pedidos';
 
-/** Where the existing screen does it. `lookUp` is what to find there when it cannot open it. */
-function buildAction(kind: ClientActionKind, source: ActionSource): ClientAction {
+/**
+ * Where it is done: orders and payments here, the rest on the existing screen. `lookUp` is what to
+ * find there when it cannot open it.
+ */
+function buildAction(
+	kind: ClientActionKind,
+	clientKey: string,
+	order: DirectoryOrder | null,
+): ClientAction {
 	const label = ACTION_LABELS[kind];
-	if (kind === 'register_order') {
-		if (!source.customerId)
-			return { kind, label, href: ORDERS_PAGE, lookUp: source.lead?.leadCode ?? null };
-		const lead = source.lead ? `&lead=${encodeURIComponent(source.lead.id)}` : '';
-		const href = `${ORDERS_PAGE}?cliente=${encodeURIComponent(source.customerId)}${lead}`;
-		return { kind, label, href, lookUp: null };
-	}
-	const invitationId = source.order?.invitationId;
+	if (kind === 'register_order')
+		return { kind, label, href: newOrderHref(clientKey), lookUp: null };
+	if (kind === 'register_payment' && order)
+		return { kind, label, href: paymentHref(clientKey, order.id), lookUp: null };
+	const invitationId = order?.invitationId;
 	if ((kind === 'deliver' || kind === 'finish_design') && invitationId) {
 		const href = `/dashboard/invitaciones/${encodeURIComponent(invitationId)}`;
 		return { kind, label, href, lookUp: null };
 	}
-	return { kind, label, href: ORDERS_PAGE, lookUp: source.order?.orderNumber ?? null };
-}
-
-interface ActionSource {
-	customerId: string | null;
-	lead: DirectoryLead | null;
-	order: DirectoryOrder | null;
+	return { kind, label, href: ORDERS_PAGE, lookUp: order?.orderNumber ?? null };
 }
 
 const byEventDate = (a: string | null, b: string | null) =>
@@ -434,9 +434,10 @@ function toEntry(group: Group, now: Date): ClientEntry {
 
 	const customerId = group.customer?.id ?? orders[0]?.order.customerId ?? null;
 	const isUnidentified = !customerId && leads.every(hasNoIdentity);
+	const key = customerId ?? leads[leads.length - 1].id;
 	return {
 		summary: {
-			key: customerId ?? leads[leads.length - 1].id,
+			key,
 			...contactOf(group.customer, leads),
 			folio: (lead ?? leads[0])?.leadCode ?? null,
 			orderNumber: order?.orderNumber ?? null,
@@ -444,7 +445,7 @@ function toEntry(group: Group, now: Date): ClientEntry {
 			lastActivityAt: lastActivityOf(group),
 			status: journey.status,
 			payment: journey.payment,
-			action: journey.action && buildAction(journey.action, { customerId, lead, order }),
+			action: journey.action && buildAction(journey.action, key, order),
 			balanceDue: orders.reduce((sum, entry) => sum + entry.journey.balanceDue, 0),
 		},
 		journey,
@@ -579,7 +580,11 @@ export function findClient(entries: ClientEntry[], reference: string): ClientEnt
 	);
 }
 
-function toOrderView({ order, journey }: OrderEntry, primaryId: string | null): ClientOrderView {
+function toOrderView(
+	{ order, journey }: OrderEntry,
+	clientKey: string,
+	primaryId: string | null,
+): ClientOrderView {
 	return {
 		id: order.id,
 		orderNumber: order.orderNumber,
@@ -593,7 +598,7 @@ function toOrderView({ order, journey }: OrderEntry, primaryId: string | null): 
 		payment: journey.payment,
 		action:
 			journey.action && order.id !== primaryId
-				? buildAction(journey.action, { customerId: order.customerId, lead: null, order })
+				? buildAction(journey.action, clientKey, order)
 				: null,
 	};
 }
@@ -629,7 +634,7 @@ export function toClientDetail(entry: ClientEntry): ClientDetail {
 	return {
 		client: entry.summary,
 		steps: entry.journey.steps,
-		orders: entry.orders.map((item) => toOrderView(item, primaryId)),
+		orders: entry.orders.map((item) => toOrderView(item, entry.summary.key, primaryId)),
 		folios: entry.leads.map((lead) => lead.leadCode),
 		source: entry.leads.find((lead) => lead.source)?.source ?? null,
 		openLead: entry.openLead

@@ -44,17 +44,95 @@
 		}
 	}
 
-	:is(input, select, button, a, h3):focus-visible {
+	:is([type='radio'], [type='checkbox']) {
+		flex: none;
+		width: 1.25rem;
+		min-height: 1.25rem;
+		margin: 0;
+		accent-color: var(--color-action-accent);
+	}
+
+	:is(input, select, button, a, summary, h3, h4):focus-visible {
 		@include mixins.focus-ring;
 	}
 
 	form {
 		display: grid;
 		gap: var(--spacing-xs);
+		min-width: 0;
 
-		label {
+		:is(label, legend) {
 			font-weight: 600;
 		}
+
+		&:not([role='search']) {
+			gap: var(--spacing-md);
+		}
+	}
+
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	summary {
+		@include mixins.touch-target;
+
+		display: flex;
+		align-items: center;
+		font-weight: 600;
+		cursor: pointer;
+
+		&::before {
+			content: '+';
+			width: 1.5rem;
+		}
+	}
+
+	details[open] > summary::before {
+		content: '−';
+	}
+
+	&__field,
+	&__options,
+	&__summary {
+		display: grid;
+		gap: var(--spacing-xs);
+		min-width: 0;
+	}
+
+	&__options,
+	&__summary {
+		gap: var(--spacing-md);
+	}
+
+	&__meta:empty {
+		display: none;
+	}
+
+	&__field-error {
+		color: var(--color-state-danger-text);
+		font-weight: 600;
+	}
+
+	&__choice {
+		@include mixins.touch-target;
+
+		display: flex;
+		gap: var(--spacing-xs);
+		align-items: center;
+		padding-right: var(--spacing-sm);
+		cursor: pointer;
+	}
+
+	&__price {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs) var(--spacing-sm);
+		align-items: center;
+		justify-content: space-between;
 	}
 
 	&__top {

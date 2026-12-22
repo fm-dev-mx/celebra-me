@@ -698,15 +698,18 @@ it never closes a newer request.
 
 **Retries.** The server looks the key up before it writes anything. If the sale exists, it returns
 that sale with `replayed: true`, adding the first payment or the cancellation if the earlier attempt
-stopped before them. If either is missing and the price or the customer sent now is another one, it
-answers `409 sale_already_saved` and the person continues from the list. Payments follow the same
-rule: the same key and amount return the saved payment, including the first one (stored as
-`deposit:<key>`); the same key with another amount answers `409 payment_already_saved` with the
-amount already saved. The payment form renews its key only after that answer.
+stopped before them. If either is missing and the price sent now is another one, or the customer is
+another one in any case, it answers `409 sale_already_saved` and the person continues from the list.
+Payments follow the same rule: the same key and amount return the saved payment, including the first
+one (stored as `deposit:<key>`); the same key with another amount answers
+`409 payment_already_saved` with the amount already saved. The payment form renews its key only
+after that answer.
 
 **Customer choice.** When the email and the phone belong to different customers, the API answers
 `409 customer_conflict` with both in `details.customers`, and saves nothing. The form asks whose
-sale it is and sends that `customerId`; an id that is not one of the two is refused.
+sale it is and sends that `customerId`; an id that is not one of the two is refused. It also asks
+when a folio's card belongs to one of the two. «Nuevo pedido» sends the folio it found by phone only
+for the owner of that phone.
 
 **Summary.** `buildSalesSummary` groups sales by Mexico City month: count, revenue, collected money,
 discounts, average ticket (priced sales only) and revenue by origin. Cancelled sales leave revenue
@@ -808,12 +811,31 @@ as before. It has no menu entry.
 | `todas`           | Everyone who can be identified                                                         |
 | `sin-identificar` | Folios with neither name nor phone; never counted as pending                           |
 
-Only «Le interesa» and «No compró» (with its reason) are saved here, through the same `PATCH` as
-Fichas. Every other action opens the screen that already does it. Pedidos cannot open an existing
-order from a link, so for those the panel shows the order number to find there, with a copy button.
+Three things are saved here, through the endpoints the older screens already use:
 
-The address keeps the filter and the client, never the search, which can be personal data. When the
-session ends, the login page and the second verification step come back to that address.
+- **«Le interesa» and «No compró»** (with its reason), through the same `PATCH` as Fichas.
+- **«Nuevo pedido»**, through `POST /api/dashboard/commercial/quick-sales`. One box takes the folio
+  or the phone and fills in what is known of that person, never over what was already written. The
+  price in force stays in sight and «¿Ya pagó?» starts with no answer. A summary shows the price and
+  what will change before anything is saved. The day the client wrote, the source, the invitation
+  and past sales are under «Más opciones».
+- **«Registrar pago»**, through `POST /api/dashboard/commercial/quick-sales/{orderId}`, starting
+  from the balance. An amount above the balance is refused before it is sent, and the server checks
+  again.
+
+Each form keeps one idempotency key across retries, so an attempt whose answer was lost can be sent
+again without recording it twice. A refused folio, phone, email or invitation (`lead_code_rejected`,
+`customer_conflict`, `invitation_already_sold`) is explained next to its field.
+
+Every other action opens the screen that already does it. Pedidos cannot open an existing order from
+a link, so for those the panel shows the order number to find there, with a copy button.
+
+The address keeps the filter, the client and the open form (`pedido=nuevo` or `pago=<orderId>`),
+never the search, which can be personal data. When the session ends, the login page and the second
+verification step come back to that address. What was typed in «Nuevo pedido» waits in the tab's
+`sessionStorage` (`src/lib/client/order-draft.ts`) without «¿Ya pagó?» or the amount paid. It is
+offered only to the person who wrote it, and is deleted when the order is saved, cancelled or the
+person logs out.
 
 ### Order Status Semantics
 

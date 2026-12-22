@@ -18,6 +18,7 @@ jest.mock('@/lib/dashboard/api-client', () => ({
 		get = (path: string) => mockGet(path);
 		patch = (path: string, body: unknown) => mockPatch(path, body);
 	},
+	dashboardApi: {},
 }));
 
 const NOW = new Date('2026-12-21T19:00:00.000Z');
@@ -98,7 +99,7 @@ function answer(path: string) {
 
 function open(query = '') {
 	window.history.replaceState(null, '', PAGE + query);
-	render(<ClientsWorkspace />);
+	render(<ClientsWorkspace userId="paco" />);
 }
 
 const panel = () => within(screen.getByRole('region', { name: 'Cliente' }));
@@ -169,7 +170,7 @@ describe('ClientsWorkspace', () => {
 		).toHaveTextContent('Pagada');
 		expect(panel().getByRole('link', { name: 'Registrar pago' })).toHaveAttribute(
 			'href',
-			'/dashboard/pedidos',
+			'/dashboard/ventas/nueva?cliente=mariana&pago=order-1',
 		);
 
 		const retry = await panel().findByRole('button', { name: 'Reintentar los pagos' });

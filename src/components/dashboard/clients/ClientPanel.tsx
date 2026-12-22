@@ -1,11 +1,28 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	type MouseEvent,
+	type ReactNode,
+	type RefObject,
+} from 'react';
+import type { FollowLink } from '@/components/dashboard/clients/ClientCard';
 import ClientPayments from '@/components/dashboard/clients/ClientPayments';
 import ClientTags, { clientTitle, eventLine } from '@/components/dashboard/clients/ClientTags';
 import { ClientsApiError, fetchClient } from '@/components/dashboard/clients/clients-api';
 import LeadDecision from '@/components/dashboard/clients/LeadDecision';
+import PaymentForm from '@/components/dashboard/clients/PaymentForm';
+import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import { useClipboard } from '@/hooks/use-clipboard';
 import type { ClientActionKind, ClientStep } from '@/lib/commercial/client-journey';
-import type { ClientAction, ClientDetail, ClientOrderView } from '@/lib/commercial/client-view';
+import {
+	paymentHref,
+	type ClientAction,
+	type ClientDetail,
+	type ClientOrderView,
+	type ClientSummary,
+} from '@/lib/commercial/client-view';
 import { getUsableWhatsAppE164 } from '@/lib/commercial/phone';
 import { formatMxn } from '@/lib/shared/dashboard-format';
 import { formatDateTime } from '@/lib/tracking/commercial-period';
@@ -29,22 +46,34 @@ function ClientSteps({ steps }: { steps: ClientStep[] }) {
 	);
 }
 
-/** What to do on the screen the action opens. */
-const ACTION_HINTS: Record<ClientActionKind, string> = {
-	register_order: 'En Pedidos, busque este folio para empezar su pedido:',
+/** What to do on the other screen the action opens. */
+const ACTION_HINTS: Partial<Record<ClientActionKind, string>> = {
 	confirm_quote: 'En Pedidos, busque esta cotización en la lista y confírmela:',
 	request_data: 'En Pedidos, busque este pedido y abra «Ver datos de invitación»:',
 	finish_design: 'En Pedidos, busque este pedido en la lista:',
-	register_payment: 'En Pedidos, busque este pedido en la lista y registre el pago:',
 	deliver: 'En la invitación, use «Marcar como pagada» para entregarla.',
 };
 
-function ActionLink({ action, secondary }: { action: ClientAction; secondary?: boolean }) {
+type OnFollow = (event: MouseEvent<HTMLAnchorElement>) => void;
+
+function ActionLink({
+	action,
+	secondary,
+	onFollow,
+}: {
+	action: ClientAction;
+	secondary?: boolean;
+	onFollow: OnFollow;
+}) {
 	const { copied, copy } = useClipboard();
 	const { lookUp } = action;
 	return (
 		<div className="clients__action">
-			<a className={secondary ? 'btn-secondary' : 'btn-primary'} href={action.href}>
+			<a
+				className={secondary ? 'btn-secondary' : 'btn-primary'}
+				href={action.href}
+				onClick={onFollow}
+			>
 				{action.label}
 			</a>
 			{(lookUp || action.kind === 'deliver') && (
@@ -61,7 +90,19 @@ function ActionLink({ action, secondary }: { action: ClientAction; secondary?: b
 	);
 }
 
-function OrderCharge({ order }: { order: ClientOrderView }) {
+/** `payAction`: null when the balance is already the client's main action, or there is none. */
+function OrderCharge({
+	order,
+	payAction,
+	onFollow,
+	children,
+}: {
+	order: ClientOrderView;
+	payAction: ClientAction | null;
+	onFollow: OnFollow;
+	/** The payment form while it is open; it takes the place of the actions. */
+	children: ReactNode;
+}) {
 	return (
 		<article className="clients__order" aria-label={`Cobro de ${order.orderNumber}`}>
 			<h4>{order.packageName ?? 'Paquete por definir'}</h4>
@@ -83,8 +124,15 @@ function OrderCharge({ order }: { order: ClientOrderView }) {
 					<dd>{formatMxn(order.balanceDue)}</dd>
 				</div>
 			</dl>
-			{order.amountPaid > 0 && <ClientPayments orderId={order.id} />}
-			{order.action && <ActionLink action={order.action} secondary />}
+			{order.amountPaid > 0 && <ClientPayments key={order.amountPaid} orderId={order.id} />}
+			{children || (
+				<>
+					{order.action && (
+						<ActionLink action={order.action} secondary onFollow={onFollow} />
+					)}
+					{payAction && <ActionLink action={payAction} secondary onFollow={onFollow} />}
+				</>
+			)}
 		</article>
 	);
 }
@@ -123,6 +171,43 @@ function ContactFacts({ detail }: { detail: ClientDetail }) {
 	);
 }
 
+type LoadFailure = 'missing' | 'failed';
+
+function LoadError({
+	error,
+	reference,
+	onRetry,
+}: {
+	error: LoadFailure;
+	reference: string;
+	onRetry: () => void;
+}) {
+	if (error === 'missing')
+		return (
+			<p role="alert" className="clients__error">
+				No existe «{reference}». Revise el folio o búsquelo en la lista.
+			</p>
+		);
+	return (
+		<div role="alert" className="clients__error">
+			<p>No se pudo cargar a este cliente.</p>
+			<button type="button" className="btn-secondary" onClick={onRetry}>
+				Reintentar
+			</button>
+		</div>
+	);
+}
+
+function NoOrders({ currentPrice }: { currentPrice: number | null }) {
+	return (
+		<p className="clients__meta">
+			Aún no tiene pedido.
+			{currentPrice !== null &&
+				` Precio vigente de Invitación Completa: ${formatMxn(currentPrice)}.`}
+		</p>
+	);
+}
+
 interface Props {
 	/** Customer or lead id, folio or order number, as the address has it. */
 	reference: string;
@@ -130,15 +215,30 @@ interface Props {
 	knownTitle: string | null;
 	currentPrice: number | null;
 	heading: RefObject<HTMLHeadingElement | null>;
+	/** The order whose payment form is open, as the address has it. */
+	payment: string | null;
+	/** What was just saved for this client on the way here. */
+	savedNotice: string | null;
 	onBack: () => void;
-	onChanged: () => void;
+	onFollow: FollowLink;
+	onClosePayment: () => void;
+	onChanged: (outcome?: LeadCardOutcome) => void;
+}
+
+/** The payment of an order that does not have it as its own next step. */
+function payActionOf(order: ClientOrderView, client: ClientSummary): ClientAction | null {
+	const href = paymentHref(client.key, order.id);
+	const isOffered = order.action?.kind === 'register_payment' || client.action?.href === href;
+	return order.balanceDue > 0 && !isOffered
+		? { kind: 'register_payment', label: 'Registrar pago', href, lookUp: null }
+		: null;
 }
 
 /** One client: steps, next action, charges, history and data. Mounted once per client. */
 export default function ClientPanel(props: Props) {
-	const { reference, heading } = props;
+	const { reference, heading, payment, savedNotice, onClosePayment } = props;
 	const [detail, setDetail] = useState<ClientDetail | null>(null);
-	const [error, setError] = useState<'missing' | 'failed' | null>(null);
+	const [error, setError] = useState<LoadFailure | null>(null);
 	const [notice, setNotice] = useState('');
 	const generation = useRef(0);
 	const mounted = useRef(false);
@@ -169,8 +269,31 @@ export default function ClientPanel(props: Props) {
 		};
 	}, []);
 
-	function onSaved(message: string) {
-		props.onChanged();
+	// Written after the first render, so the status region announces it.
+	useEffect(() => setNotice(savedNotice ?? ''), [savedNotice]);
+
+	/** Also when the browser's own Back closes the form or opens another order's. */
+	const openPayment = useRef<string | null>(null);
+	const isBalanceUncertain = useRef(false);
+	useEffect(() => {
+		const previous = openPayment.current;
+		openPayment.current = payment;
+		if (previous === null || previous === payment) return;
+		if (!payment) heading.current?.focus({ preventScroll: true });
+		if (!isBalanceUncertain.current) return;
+		isBalanceUncertain.current = false;
+		setDetail(null);
+		void load();
+	}, [payment, heading, load]);
+
+	function onPaid(message: string, outcome?: LeadCardOutcome) {
+		isBalanceUncertain.current = false;
+		if (mounted.current && openPayment.current) onClosePayment();
+		onSaved(message, outcome);
+	}
+
+	function onSaved(message: string, outcome?: LeadCardOutcome) {
+		props.onChanged(outcome);
 		// Another client may be open by now; its panel keeps its focus.
 		if (!mounted.current) return;
 		setNotice(message);
@@ -179,6 +302,9 @@ export default function ClientPanel(props: Props) {
 		void load();
 	}
 
+	const onFollow: OnFollow = (event) => props.onFollow(event, reference);
+	const payable = detail?.orders.find((order) => order.id === payment && order.balanceDue > 0);
+	const mainAction = detail?.client.action ?? null;
 	const title = detail ? clientTitle(detail.client) : (props.knownTitle ?? 'Cliente');
 	return (
 		<>
@@ -192,28 +318,15 @@ export default function ClientPanel(props: Props) {
 				{notice}
 			</p>
 			{!detail && !error && <p role="status">Cargando cliente…</p>}
-			{error === 'missing' && (
-				<p role="alert" className="clients__error">
-					No existe «{reference}». Revise el folio o búsquelo en la lista.
-				</p>
-			)}
-			{error === 'failed' && (
-				<div role="alert" className="clients__error">
-					<p>No se pudo cargar a este cliente.</p>
-					<button type="button" className="btn-secondary" onClick={() => void load()}>
-						Reintentar
-					</button>
-				</div>
-			)}
+			{error && <LoadError error={error} reference={reference} onRetry={() => void load()} />}
 			{detail && error !== 'missing' && (
 				<>
 					<p className="clients__meta">{eventLine(detail.client)}</p>
 					<ClientTags client={detail.client} />
 					<ClientSteps steps={detail.steps} />
-					{detail.client.action ? (
-						<ActionLink action={detail.client.action} />
-					) : (
-						<p>No hay nada pendiente con este cliente.</p>
+					{!mainAction && <p>No hay nada pendiente con este cliente.</p>}
+					{mainAction && !(payable && mainAction.kind === 'register_payment') && (
+						<ActionLink action={mainAction} onFollow={onFollow} />
 					)}
 					{detail.openLead && (
 						<LeadDecision
@@ -225,15 +338,30 @@ export default function ClientPanel(props: Props) {
 					<section aria-labelledby="client-charges">
 						<h4 id="client-charges">Cobro</h4>
 						{detail.orders.length === 0 && (
-							<p className="clients__meta">
-								Aún no tiene pedido.
-								{props.currentPrice !== null &&
-									` Precio vigente de Invitación Completa: ${formatMxn(props.currentPrice)}.`}
-							</p>
+							<NoOrders currentPrice={props.currentPrice} />
 						)}
 						{detail.orders.map((order) => (
-							<OrderCharge key={order.id} order={order} />
+							<OrderCharge
+								key={order.id}
+								order={order}
+								payAction={payActionOf(order, detail.client)}
+								onFollow={onFollow}
+							>
+								{order === payable && (
+									<PaymentForm
+										order={order}
+										onSaved={onPaid}
+										onUncertain={() => {
+											isBalanceUncertain.current = true;
+										}}
+										onCancel={onClosePayment}
+									/>
+								)}
+							</OrderCharge>
 						))}
+						{payment && !payable && (
+							<p role="status">Ese pedido ya no tiene nada por cobrar.</p>
+						)}
 					</section>
 					<section aria-labelledby="client-history">
 						<h4 id="client-history">Historia</h4>

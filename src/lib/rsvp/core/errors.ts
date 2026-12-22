@@ -9,6 +9,7 @@ export type ApiErrorCode =
 	| 'conflict'
 	| 'customer_conflict'
 	| 'lead_code_rejected'
+	| 'invitation_already_sold'
 	| 'sale_already_saved'
 	| 'payment_already_saved'
 	| 'rate_limited'
