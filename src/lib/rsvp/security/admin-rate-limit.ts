@@ -61,6 +61,7 @@ const RATE_LIMITS = {
 	'commercial:quote-reminders:write': { maxHits: 20, windowSec: 60 },
 	'commercial:customers:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
 	'commercial:demo-followups:write': { maxHits: 20, windowSec: 60 },
+	'commercial:clients:read': { maxHits: 60, windowSec: 60 },
 	'commercial:lead-records:read': { maxHits: 60, windowSec: 60 },
 	'commercial:lead-records:write': { maxHits: 30, windowSec: 60 },
 	'commercial:lead-ad-codes:write': { maxHits: 20, windowSec: 60 },

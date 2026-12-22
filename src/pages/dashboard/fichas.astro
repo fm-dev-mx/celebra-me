@@ -6,6 +6,6 @@ if (!Astro.locals.session?.isSuperAdmin) return Astro.redirect('/dashboard/invit
 ---
 
 <DashboardLayout title="Fichas">
-	<header class="dashboard-page-header"><h2>Fichas</h2><p>Busque el folio del chat y marque su etapa.</p></header>
+	<header class="dashboard-page-header"><h2>Fichas</h2><p>Busque el folio del chat y marque su etapa.</p><a class="btn-secondary" href="/dashboard/ventas/nueva">Probar la nueva</a></header>
 	<LeadRecordsWorkspace client:load />
 </DashboardLayout>

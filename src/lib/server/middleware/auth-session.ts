@@ -272,13 +272,23 @@ function computeMfaBypass(
 	};
 }
 
+/** Pages whose address holds the open record, so signing in again has to come back to it. */
+const RETURN_AFTER_LOGIN_PATHS = new Set(['/dashboard/ventas/nueva']);
+
+function loginPathFor(url: URL, reason?: string): string {
+	const params = new URLSearchParams();
+	if (reason) params.set('reason', reason);
+	if (RETURN_AFTER_LOGIN_PATHS.has(url.pathname)) params.set('next', url.pathname + url.search);
+	return params.size ? `/login?${params}` : '/login';
+}
+
 function handleUnauthenticatedResponse(
 	url: URL,
 	isApiRoute: boolean,
 	redirect: (path: string) => Response,
 ): Response | null {
 	if (isApiRoute) return null;
-	return url.pathname === '/login' ? null : privateRedirect(redirect, '/login');
+	return url.pathname === '/login' ? null : privateRedirect(redirect, loginPathFor(url));
 }
 
 function clearLegacyMfaCookies(cookies: CookieStore): void {
@@ -328,7 +338,7 @@ function rejectIdleSession(
 			new ApiError(401, 'unauthorized', 'Su sesión ha expirado. Inicie sesión de nuevo.'),
 		);
 	}
-	return privateRedirect(redirect, '/login?reason=session_expired');
+	return privateRedirect(redirect, loginPathFor(url, 'session_expired'));
 }
 
 function dashboardBearerToken(url: URL, request: Request): string {

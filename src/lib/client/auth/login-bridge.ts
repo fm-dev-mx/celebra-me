@@ -5,6 +5,7 @@ import {
 	validateLoginForm,
 } from '@/lib/client/auth/login-ui';
 import { authBridgeApi } from '@/lib/client/auth/auth-bridge-api';
+import { rememberLoginReturn } from '@/lib/client/auth/login-return';
 import { initPasswordToggles } from '@/lib/client/auth/password-visibility';
 
 export function getLoginQueryPrefill(search: string): {
@@ -117,6 +118,7 @@ export function initLoginFlow() {
 					'success',
 					true,
 				);
+				rememberLoginReturn(window.location.search);
 				window.location.href =
 					data.next === '/dashboard/cambiar-contrasena'
 						? data.next

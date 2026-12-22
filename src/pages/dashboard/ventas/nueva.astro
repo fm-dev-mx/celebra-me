@@ -1,0 +1,14 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro';
+import ClientsWorkspace from '@/components/dashboard/clients/ClientsWorkspace';
+
+if (!Astro.locals.session?.isSuperAdmin) return Astro.redirect('/dashboard/invitados');
+---
+
+<DashboardLayout title="Ventas (nueva)">
+	<header class="dashboard-page-header">
+		<h2>Ventas (nueva)</h2>
+		<p>Cada cliente una sola vez, del primer mensaje al pago, con lo que sigue.</p>
+	</header>
+	<ClientsWorkspace client:load />
+</DashboardLayout>

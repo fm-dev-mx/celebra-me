@@ -7,6 +7,7 @@ import {
 	startMfaChallenge,
 	verifyMfaCode,
 } from '@/lib/client/mfa-setup';
+import { takeLoginReturn } from '@/lib/client/auth/login-return';
 import { logoutAndRedirect } from '@/lib/client/auth/logout-client';
 
 const errorText = (error: unknown) =>
@@ -104,7 +105,7 @@ export function useMfaSetup() {
 			try {
 				await verifyMfaCode({ factorId, challengeId, code });
 				setMfaStatus(statusEl, 'Verificación exitosa. Redirigiendo al panel...', 'success');
-				window.location.assign('/dashboard/admin');
+				window.location.assign(takeLoginReturn('/dashboard/admin'));
 			} catch (error) {
 				setMfaStatus(statusEl, errorText(error), 'error');
 				// A failed attempt consumes the challenge; the server issues a new one.

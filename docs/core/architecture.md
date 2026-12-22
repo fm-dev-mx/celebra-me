@@ -414,6 +414,7 @@ Celebra-me includes a dedicated RSVP and guest-management module for:
 - `/dashboard/fichas`
 - `/dashboard/pedidos`
 - `/dashboard/ventas`
+- `/dashboard/ventas/nueva`
 - `/dashboard/invitaciones`
 - `/dashboard/invitaciones/[id]`
 - `/dashboard/invitaciones/[id]/draft`
