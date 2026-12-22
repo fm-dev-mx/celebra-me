@@ -61,14 +61,14 @@ tool (Antigravity) in the session name.
 | Claim    | `claim` (lock, lane, branch)                               | lane checkout, `git switch -c <branch> develop`, git-safety start by hand      |
 | Trabajo  | writes with `--rev`; heartbeat under 30 min (d290)         | commits on the task branch only                                                |
 | PR       | `close` with `--pr`, `--sha` (task `en revision`, d290)    | push, PR to `develop`, rename the chat to `<lane> · T<n> · PR #<n> · …`        |
-| Revisión | `review` opens a round inside the task (T529, d288)        | **one** review chat per PR, `T<n> · PR #<n> · Revisión`; every round reuses it |
+| Revisión | `review` opens a round inside the task (T529)              | **one** review chat per PR, `T<n> · PR #<n> · Revisión`; every round reuses it |
 | Cierre   | round `aprobado` at the PR head; `cambios` reopens Trabajo | git-safety finish by hand; lane back to idle (detached `develop`, clean)       |
 | Unión    | merge under the core's review rules; `fact`, or `sync`     | —                                                                              |
 | Archivo  | follow the core's archive rules                            | follow the core's session archive rules                                        |
 
 Chat ceiling: 3 fixed chats + 1 per task `en curso` + 1 per PR needing an external review chat
-(about 8–10 with WIP 3); a d288 subagent review opens no chat. Before dispatching over the ceiling,
-the coordinator asks Paco (the owner) to archive finished chats under the core's archive rules.
+(about 8–10 with WIP 3); a subagent review opens no chat. Before dispatching over the ceiling, the
+coordinator asks Paco (the owner) to archive finished chats under the core's archive rules.
 
 ## Assigning work (project additions)
 
