@@ -195,17 +195,19 @@ function EditOrderForm(props: WorkFormProps) {
 							/>
 						)}
 					</Field>
-					<Field id="edit-sold" label="Fecha de la venta" error={errors.soldAt}>
-						{(control) => (
-							<input
-								{...control}
-								type="date"
-								max={today}
-								value={values.soldAt}
-								onChange={(event) => set('soldAt', event.target.value)}
-							/>
-						)}
-					</Field>
+					{order.orderStatus !== 'quoted' && (
+						<Field id="edit-sold" label="Fecha de la venta" error={errors.soldAt}>
+							{(control) => (
+								<input
+									{...control}
+									type="date"
+									max={today}
+									value={values.soldAt}
+									onChange={(event) => set('soldAt', event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
 					<Field id="edit-source" label="Origen" error={errors.saleSource}>
 						{(control) => (
 							<select
@@ -260,6 +262,7 @@ export default function OrderWork({ kind, onUncertain, onReviewed, ...form }: Pr
 					order={order}
 					onSaved={form.onSaved}
 					onUncertain={onUncertain}
+					onInterrupted={form.onInterrupted}
 					onCancel={form.onCancel}
 				/>
 			);

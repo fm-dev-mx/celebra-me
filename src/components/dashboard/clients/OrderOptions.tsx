@@ -112,12 +112,13 @@ interface Props {
 
 /** What only a new order can be: a quote, or one with the reward of a recommendation. */
 function NewSaleFields({ form, errors, onChange }: Pick<Props, 'form' | 'errors' | 'onChange'>) {
+	const isQuote = form.orderStatus === 'quoted';
 	return (
 		<>
 			<label className="clients__choice">
 				<input
 					type="checkbox"
-					checked={form.orderStatus === 'quoted'}
+					checked={isQuote}
 					onChange={(event) =>
 						onChange('orderStatus', event.target.checked ? 'quoted' : 'confirmed')
 					}
@@ -143,10 +144,13 @@ function NewSaleFields({ form, errors, onChange }: Pick<Props, 'form' | 'errors'
 			<label className="clients__choice">
 				<input
 					type="checkbox"
-					checked={form.useCredit !== ''}
+					checked={!isQuote && form.useCredit !== ''}
+					disabled={isQuote}
 					onChange={(event) => onChange('useCredit', event.target.checked ? 'yes' : '')}
 				/>
-				Usar el saldo a favor del cliente, si tiene
+				{isQuote
+					? 'Saldo a favor: no se usa en una cotización'
+					: 'Usar el saldo a favor del cliente, si tiene'}
 			</label>
 		</>
 	);
@@ -234,22 +238,24 @@ export default function OrderOptions({ form, errors, today, open, onChange, ...o
 							/>
 						)}
 					</Field>
-					<Field
-						id="order-date"
-						label="Fecha de la venta"
-						error={errors.soldAt}
-						hint="También es la fecha del pago que registre aquí."
-					>
-						{(control) => (
-							<input
-								{...control}
-								type="date"
-								max={today}
-								value={form.soldAt}
-								onChange={(event) => onChange('soldAt', event.target.value)}
-							/>
-						)}
-					</Field>
+					{(form.isRetroactive || form.orderStatus !== 'quoted') && (
+						<Field
+							id="order-date"
+							label="Fecha de la venta"
+							error={errors.soldAt}
+							hint="También es la fecha del pago que registre aquí."
+						>
+							{(control) => (
+								<input
+									{...control}
+									type="date"
+									max={today}
+									value={form.soldAt}
+									onChange={(event) => onChange('soldAt', event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
 					<Field id="order-source" label="Origen" error={errors.saleSource}>
 						{(control) => (
 							<select

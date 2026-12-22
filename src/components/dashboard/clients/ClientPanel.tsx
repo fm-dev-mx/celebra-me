@@ -444,10 +444,13 @@ export default function ClientPanel(props: Props) {
 		reload();
 	}
 
-	function onWorkSaved(message: string, outcome?: LeadCardOutcome) {
-		isBalanceUncertain.current = false;
-		setProblem(null);
-		if (mounted.current && openWork.current) onCloseWork();
+	/** `savedWork`: the form that was saved. Another one may be open by the time it is. */
+	function onWorkSaved(savedWork: string | null, message: string, outcome?: LeadCardOutcome) {
+		if (openWork.current === savedWork) {
+			isBalanceUncertain.current = false;
+			setProblem(null);
+			if (mounted.current && savedWork) onCloseWork();
+		}
 		onSaved(message, outcome);
 	}
 
@@ -500,7 +503,7 @@ export default function ClientPanel(props: Props) {
 							kind={kind}
 							order={order}
 							clientName={detail.client.name}
-							onSaved={onWorkSaved}
+							onSaved={(...saved) => onWorkSaved(workKey, ...saved)}
 							onUncertain={onUncertain}
 							onInterrupted={(text) => onInterrupted(order.id, text)}
 							onReviewed={props.onChanged}

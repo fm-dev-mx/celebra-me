@@ -440,9 +440,13 @@
 			display: none;
 		}
 
-		&__detail {
+		// Next to the list alone it would slide over the tools below.
+		&[data-view='client'] &__detail {
 			position: sticky;
 			top: var(--spacing-md);
+		}
+
+		&__detail {
 			box-sizing: border-box;
 			max-height: calc(100dvh - 2 * var(--spacing-md));
 			padding: var(--spacing-lg);

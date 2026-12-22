@@ -5,7 +5,6 @@ import {
 	leadCardText,
 	type LeadCardOutcome,
 } from '@/components/dashboard/commercial/LeadCardNotice';
-import { postData } from '@/components/dashboard/orders/orders-api';
 import {
 	isSaleChanged,
 	mayHaveBeenSaved,
@@ -28,7 +27,7 @@ type FieldErrors<Name extends string> = Partial<Record<Name, string>>;
 
 const LOST_ANSWER =
 	'No se pudo confirmar por un problema de conexión. Revise cómo quedó el pedido antes de intentar de nuevo.';
-const CHANGED_ELSEWHERE =
+export const CHANGED_ELSEWHERE =
 	'El pedido cambió en otra pestaña y no se guardó nada. Ya se muestra como está ahora: revíselo y repita el cambio.';
 
 /**
@@ -157,12 +156,13 @@ export function ConfirmQuoteForm({ order, onSaved, onInterrupted, onCancel }: Wo
 	const work = useWorkForm<'confirm'>(onInterrupted);
 	const { errors, saving } = work;
 	const save = async () => {
-		const { leadCard } = await postData<{ leadCard?: LeadCardSync }>(
-			`/api/dashboard/commercial/orders/${order.id}/confirm`,
-			{},
+		const { leadCard } = await runQuickSaleAction(
+			order.id,
+			{ action: 'confirm', expectedUpdatedAt: order.updatedAt },
 			api,
 		);
-		onSaved(...saved(`Pedido ${order.orderNumber} confirmado.`, order, leadCard));
+		const text = `Pedido ${order.orderNumber} confirmado por ${formatMoney(order.totalAmount)}.`;
+		onSaved(...saved(text, order, leadCard));
 	};
 	return (
 		<form
@@ -296,6 +296,13 @@ export function CancelOrderForm(props: WorkFormProps) {
 	const work = useWorkForm<'reason' | 'refund'>(onInterrupted);
 	const { errors, saving } = work;
 	const refundedAmount = hasPaid ? parseMoney(refund) : 0;
+	/** «Corregir» disappears with the question, so the focus goes to the first field. */
+	const returnsToForm = useRef(false);
+	useEffect(() => {
+		if (confirming || !returnsToForm.current) return;
+		returnsToForm.current = false;
+		work.form.current?.querySelector<HTMLElement>('input')?.focus();
+	}, [confirming, work.form]);
 
 	function validate() {
 		const found: typeof errors = {};
@@ -354,7 +361,10 @@ export function CancelOrderForm(props: WorkFormProps) {
 						saving={saving}
 						back="Corregir"
 						danger
-						onCancel={() => setConfirming(false)}
+						onCancel={() => {
+							returnsToForm.current = true;
+							setConfirming(false);
+						}}
 					/>
 				</>
 			) : (

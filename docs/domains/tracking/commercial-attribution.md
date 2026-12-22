@@ -820,7 +820,9 @@ Everything is saved through the endpoints the older screens already use:
   what will change before anything is saved. The day the client wrote, the source, the invitation,
   the event date, quotes, referral codes and past sales (also cancelled ones) are under «Más
   opciones». A quote, an order with a referral reward and a cancelled past sale are saved without a
-  payment. An unknown referral code answers `400 referral_code_not_found` and saves nothing.
+  payment. An unknown referral code, or the buyer's own, answers `400 referral_code_not_found` and
+  saves nothing. A quote has no sale day (it counts on the day it is confirmed) and never spends the
+  client's credit. The 10 % of a recommendation is only taken when its code is written.
 - **«Registrar pago»**, through `POST /api/dashboard/commercial/quick-sales/{orderId}`, starting
   from the balance. An amount above the balance is refused before it is sent, and the server checks
   again.
@@ -838,15 +840,17 @@ Each form keeps one idempotency key across retries, so an attempt whose answer w
 again without recording it twice. A refused folio, phone, email, invitation or referral code is
 explained next to its field.
 
-**Two tabs.** Edit, correct price and cancel send `expectedUpdatedAt`, the `updated_at` of the order
-on screen. If the order changed since, the API answers `409 sale_changed`, saves nothing, and the
-panel shows the order as it is now. The value is optional: the older screens do not send it. The
-panel also reads the order again when the answer of a change is lost.
+**Two tabs.** Confirm, pay, edit (also only the name), correct price and cancel send
+`expectedUpdatedAt`, the `updated_at` of the order on screen. If the order changed since, the API
+answers `409 sale_changed`, saves nothing, and the panel shows the order as it is now. The value is
+optional: the older screens do not send it. The panel also reads the order again when the answer of
+a change is lost.
 
 **Unanswered quotes.** `quote-reminders.service.ts` starts from real orders in `quoted`, not from a
-lead status: a customer whose quote has no later sale and whose lead is not `lost`. Each customer
-appears once, and test (QA) orders are left out. A quote without a folio is not listed, because the
-permission to contact the person is stored in the lead.
+lead status: a customer whose quote has no sale confirmed after it, whose lead is not `lost` and
+whose event day has not passed. Each customer appears once, and test (QA) orders are left out. A
+quote without a folio is not listed, because the permission to contact the person is stored in the
+lead.
 
 The address keeps the filter, the client and the open form: `pedido=nuevo`, or `pago`, `confirmar`,
 `datos`, `editar`, `precio`, `cancelar` or `prueba` with the order id. It never keeps the search,

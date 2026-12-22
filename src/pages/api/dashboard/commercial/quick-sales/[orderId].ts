@@ -4,6 +4,7 @@ import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
 import {
 	addQuickSalePayment,
 	cancelQuickSale,
+	confirmQuickSale,
 	correctQuickSalePrice,
 	markQuickSaleAsTest,
 	updateQuickSale,
@@ -49,6 +50,7 @@ const reason = z
 	.max(500, 'El motivo es demasiado largo.');
 
 export const QuickSaleActionSchema = z.discriminatedUnion('action', [
+	z.object({ action: z.literal('confirm'), expectedUpdatedAt }),
 	z.object({
 		action: z.literal('cancel'),
 		reason,
@@ -69,6 +71,7 @@ export const QuickSaleActionSchema = z.discriminatedUnion('action', [
 		amount: z.number().positive('Escriba un monto mayor a cero.').max(MAX_AMOUNT),
 		paidAt: z.iso.date('Fecha inválida.'),
 		idempotencyKey: z.uuid(),
+		expectedUpdatedAt,
 	}),
 ]);
 
@@ -104,8 +107,8 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
 };
 
 /**
- * Records a payment, cancels (with an optional refund), corrects the price (or makes the sale a
- * courtesy), marks a sale as a QA test or retries moving the client's card.
+ * Confirms a quote, records a payment, cancels (with an optional refund), corrects the price (or
+ * makes the sale a courtesy), marks a sale as a QA test or retries moving the client's card.
  */
 export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 	try {
@@ -144,11 +147,12 @@ export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 			});
 			return successResponse({ orderId, leadCard });
 		}
-		const result = await addQuickSalePayment(
-			orderId,
-			{ amount: parsed.amount, paidAt: parsed.paidAt, idempotencyKey: parsed.idempotencyKey },
-			context,
-		);
+		if (parsed.action === 'confirm') {
+			const { action: _action, ...seen } = parsed;
+			return successResponse({ orderId, ...(await confirmQuickSale(orderId, seen)) });
+		}
+		const { action: _action, ...payment } = parsed;
+		const result = await addQuickSalePayment(orderId, payment, context);
 		return successResponse({ orderId, ...result });
 	} catch (error) {
 		return errorResponse(error);

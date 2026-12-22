@@ -46,7 +46,7 @@ const orderPanel = (page: Page) => page.getByRole('region', { name: 'Nuevo pedid
 const clientPanel = (page: Page) => page.getByRole('region', { name: 'Cliente', exact: true });
 /** The whole choice is the target: the circle of a radio button is smaller than a finger. */
 const choose = (page: Page, name: string) =>
-	page.locator('.clients__choice', { hasText: name }).click();
+	page.locator('.clients__choice', { hasText: new RegExp(`^\\s*${name}`) }).click();
 
 /** Fits the screen, every target can be tapped and every text reads well (WCAG AA). */
 async function expectUsable(page: Page): Promise<void> {
@@ -369,7 +369,8 @@ test.describe('orders and payments of a client', () => {
 			page.screenshot({ path: testInfo.outputPath(`${name}-phone.png`), fullPage: true });
 		await openPage(page, '?cliente=mariana');
 		const client = clientPanel(page);
-		await client.getByText('Más acciones').click();
+		await client.getByText('Más acciones').focus();
+		await page.keyboard.press('Enter');
 		await expectUsable(page);
 		await shot('actions');
 		const cancel = client.getByRole('link', { name: 'Cancelar pedido' });
@@ -496,6 +497,16 @@ test.describe('orders and payments of a client', () => {
 		] as const) {
 			await page.setViewportSize(size);
 			await expectUsable(page);
+			// The empty panel stays above the tools however far the page is scrolled.
+			await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+			if (name === 'desktop')
+				expect(
+					await page.evaluate(() => {
+						const boxOf = (selector: string) =>
+							document.querySelector(selector)!.getBoundingClientRect();
+						return boxOf('.clients__detail').bottom <= boxOf('.clients__tools').top;
+					}),
+				).toBe(true);
 			await page.screenshot({
 				path: testInfo.outputPath(`tools-${name}.png`),
 				fullPage: true,

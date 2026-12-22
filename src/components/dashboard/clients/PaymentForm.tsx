@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '@/components/dashboard/clients/clients-api';
 import Field from '@/components/dashboard/clients/Field';
+import { CHANGED_ELSEWHERE } from '@/components/dashboard/clients/OrderWorkForms';
 import {
 	leadCardText,
 	type LeadCardOutcome,
 } from '@/components/dashboard/commercial/LeadCardNotice';
 import {
 	isPaymentAlreadySaved,
+	isSaleChanged,
 	mayHaveBeenSaved,
 	runQuickSaleAction,
 } from '@/components/dashboard/sales/quick-sale-api';
@@ -25,6 +27,8 @@ interface Props {
 	 * is still there to try again; without it, its key is gone and a retry could charge twice.
 	 */
 	onUncertain: (isOpen: boolean) => void;
+	/** The order is not the one on screen: nothing was saved and it has to be read again. */
+	onInterrupted: (text: string) => void;
 	onCancel: () => void;
 }
 
@@ -44,7 +48,13 @@ function validate(amount: number | null, paidAt: string, due: number, today: str
 }
 
 /** Records one payment of an order, starting from everything it still owes. */
-export default function PaymentForm({ order, onSaved, onUncertain, onCancel }: Props) {
+export default function PaymentForm({
+	order,
+	onSaved,
+	onUncertain,
+	onInterrupted,
+	onCancel,
+}: Props) {
 	const [today] = useState(() => todayInCommercialZone());
 	const [amount, setAmount] = useState(String(order.balanceDue));
 	const [paidAt, setPaidAt] = useState(today);
@@ -82,7 +92,13 @@ export default function PaymentForm({ order, onSaved, onUncertain, onCancel }: P
 		try {
 			const { leadCard } = await runQuickSaleAction(
 				order.id,
-				{ action: 'payment', amount: value, paidAt, idempotencyKey },
+				{
+					action: 'payment',
+					amount: value,
+					paidAt,
+					idempotencyKey,
+					expectedUpdatedAt: order.updatedAt,
+				},
 				api,
 			);
 			const text = `Pago de ${formatMoney(value)} registrado en ${order.orderNumber}. ${leadCardText(leadCard)}`;
@@ -91,6 +107,7 @@ export default function PaymentForm({ order, onSaved, onUncertain, onCancel }: P
 			if (isPaymentAlreadySaved(error))
 				// The balance is read again, and the next payment starts with a key of its own.
 				onSaved(error instanceof Error ? error.message : '');
+			else if (isSaleChanged(error)) onInterrupted(CHANGED_ELSEWHERE);
 			else if (mayHaveBeenSaved(error)) {
 				onUncertain(mounted.current);
 				setMessage(

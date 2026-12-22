@@ -140,6 +140,7 @@ export async function editQuickSale(
 }
 
 export type QuickSaleAction =
+	| { action: 'confirm'; expectedUpdatedAt?: string }
 	| { action: 'cancel'; reason: string; refundedAmount: number; expectedUpdatedAt?: string }
 	| { action: 'mark-test'; reason: string }
 	| {
@@ -149,7 +150,13 @@ export type QuickSaleAction =
 			courtesy: boolean;
 			expectedUpdatedAt?: string;
 	  }
-	| { action: 'payment'; amount: number; paidAt: string; idempotencyKey: string };
+	| {
+			action: 'payment';
+			amount: number;
+			paidAt: string;
+			idempotencyKey: string;
+			expectedUpdatedAt?: string;
+	  };
 
 export function runQuickSaleAction(
 	orderId: string,

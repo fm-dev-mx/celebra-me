@@ -63,7 +63,12 @@ export default function OrderSummary({ order, lookup, chosen, saving, error, ...
 		],
 		['Precio', discount ? `${price}. ${discount}.` : price],
 		['Pago', describePayment(order)],
-		['Fecha', formatDay(order.soldAt) + (order.isRetroactive ? ' · venta pasada' : '')],
+		[
+			'Fecha',
+			order.isQuote
+				? 'La del día en que se confirme'
+				: formatDay(order.soldAt) + (order.isRetroactive ? ' · venta pasada' : ''),
+		],
 		['Origen', SALE_SOURCE_LABELS[order.saleSource]],
 	];
 	if (order.isQuote) facts.push(['Estado', 'Cotización: el cliente aún no confirma.']);

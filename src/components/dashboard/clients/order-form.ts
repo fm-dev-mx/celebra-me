@@ -183,9 +183,11 @@ export function toOrderExtras(form: OrderFormState): Partial<QuickSalePayload> {
 	const referralCode = form.referralCode.trim().toUpperCase();
 	return {
 		...eventDate,
-		...(form.orderStatus === 'quoted' ? { isQuote: true } : {}),
 		...(referralCode ? { referralCode } : {}),
-		...(form.useCredit ? { applyReferrerCredit: true } : {}),
+		// A quote never spends the client's credit: it may not become a sale.
+		...(form.orderStatus === 'quoted'
+			? { isQuote: true }
+			: form.useCredit && { applyReferrerCredit: true }),
 	};
 }
 

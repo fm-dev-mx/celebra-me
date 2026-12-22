@@ -17,6 +17,7 @@ const lead = {
 	id: '11111111-1111-4111-8111-111111111111',
 	lead_code: 'CM-ABC234',
 	name: 'Cliente',
+	stage: 'new',
 	customer_id: 'customer',
 	session_id: 'session',
 	phone: null,
@@ -30,6 +31,8 @@ const quote = {
 	lead_id: lead.id as string | null,
 	customer_id: 'customer',
 	status: 'quoted',
+	event_date: null as string | null,
+	confirmed_at: null as string | null,
 	created_at: '2026-10-02T12:00:00Z',
 	updated_at: '2026-10-02T12:00:00Z',
 };
@@ -121,6 +124,20 @@ it.each(['lead', 'customer'])('excludes classified QA %s records', async (record
 it.each([
 	['no order', []],
 	['only a cancelled quote', [{ ...quote, status: 'cancelled' }]],
+	['a quote for a day already past', [{ ...quote, event_date: '2026-10-29' }]],
+	[
+		'an earlier quote accepted after this one',
+		[
+			quote,
+			{
+				...quote,
+				id: 'accepted',
+				status: 'confirmed',
+				created_at: '2026-10-01T12:00:00Z',
+				confirmed_at: '2026-10-05T12:00:00Z',
+			},
+		],
+	],
 	...['confirmed', 'deposit_paid', 'paid'].flatMap((status): [string, object[]][] => [
 		[`its quote now ${status}`, [{ ...quote, status }]],
 		[
@@ -143,9 +160,21 @@ it('reminds a returning client of a new quote, once however many folios', async 
 	];
 	tables.leads = [{ ...lead, id: 'older', created_at: '2026-09-01T12:00:00Z' }, { ...lead }];
 	expect(await loadQuoteReminders(now)).toEqual([expect.objectContaining({ id: lead.id })]);
-	expect(loadCommercialRows).toHaveBeenCalledWith(
-		expect.stringMatching(/^leads\?stage=neq\.lost/),
-	);
+});
+
+it('does not remind of the quote of a lost folio through another folio of the client', async () => {
+	tables.leads = [
+		{ ...lead, stage: 'lost' },
+		{ ...lead, id: 'other-folio' },
+	];
+	expect(await loadQuoteReminders(now)).toEqual([]);
+	tables.sales_orders = [quote, { ...quote, id: 'open', lead_id: 'other-folio' }];
+	expect(await loadQuoteReminders(now)).toEqual([expect.objectContaining({ id: 'other-folio' })]);
+});
+
+it('still reminds of a quote for today', async () => {
+	tables.sales_orders = [{ ...quote, event_date: '2026-10-30' }];
+	expect(await loadQuoteReminders(now)).toHaveLength(1);
 });
 
 it.each([{ consent_contact: false }, { phone_e164: null, phone: '6681234567' }])(

@@ -37,6 +37,10 @@ export type DeskAnswer = { data: unknown } | { error: DeskFailure };
 type PaymentBody = Extract<QuickSaleAction, { action: 'payment' }>;
 type OrderChange = Exclude<QuickSaleAction, PaymentBody>;
 
+const SALE_CHANGED: DeskAnswer = {
+	error: { status: 409, code: 'sale_changed', message: 'La venta cambió.' },
+};
+
 /** Mariana's, for a client recommended by them. */
 export const REFERRAL_CODE = 'MARIANA24';
 
@@ -185,8 +189,6 @@ export class SalesDesk {
 	}
 
 	post(url: string, body: unknown): DeskAnswer {
-		const confirmed = /orders\/([^/?]+)\/confirm$/.exec(url)?.[1];
-		if (confirmed) return this.change(confirmed, { action: 'confirm' });
 		const orderId = /quick-sales\/([^/?]+)$/.exec(url)?.[1];
 		const { action, idempotencyKey } = body as { action?: string; idempotencyKey: string };
 		if (orderId && action !== 'payment') return this.change(orderId, body as OrderChange);
@@ -239,7 +241,7 @@ export class SalesDesk {
 
 	private change(
 		orderId: string,
-		body: OrderChange | { action: 'confirm' } | ({ action: 'edit' } & QuickSaleEdit),
+		body: OrderChange | ({ action: 'edit' } & QuickSaleEdit),
 	): DeskAnswer {
 		this.changes.push({ orderId, ...body });
 		const refusal = this.takeRefusal();
@@ -251,9 +253,7 @@ export class SalesDesk {
 			body.expectedUpdatedAt &&
 			body.expectedUpdatedAt !== order.updatedAt
 		)
-			return {
-				error: { status: 409, code: 'sale_changed', message: 'La venta cambió.' },
-			};
+			return SALE_CHANGED;
 		switch (body.action) {
 			case 'confirm':
 				this.touch(orderId, { status: 'confirmed' });
@@ -425,7 +425,7 @@ export class SalesDesk {
 			status,
 			eventDate: sale.eventDate ?? null,
 			isPastSale: sale.isRetroactive,
-			soldAt: `${sale.soldAt}T12:00:00.000Z`,
+			soldAt: sale.isQuote ? null : `${sale.soldAt}T12:00:00.000Z`,
 			cancelReason: sale.cancelReason ?? null,
 			cancelledAt: sale.cancelReason ? DESK_NOW.toISOString() : null,
 			createdAt: DESK_NOW.toISOString(),
@@ -435,9 +435,10 @@ export class SalesDesk {
 		return { data: { orderId: order.id, orderNumber: order.orderNumber } };
 	}
 
-	private pay(orderId: string, { amount }: PaymentBody): DeskAnswer {
+	private pay(orderId: string, { amount, expectedUpdatedAt }: PaymentBody): DeskAnswer {
 		const order = this.rows.orders.find(({ id }) => id === orderId);
 		if (!order) return this.notFound();
+		if (expectedUpdatedAt && expectedUpdatedAt !== order.updatedAt) return SALE_CHANGED;
 		this.credit(order, amount);
 		return { data: {} };
 	}

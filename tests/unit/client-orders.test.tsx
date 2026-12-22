@@ -395,17 +395,28 @@ describe('new order', () => {
 		open('?pedido=nuevo');
 		await fillNewPerson();
 		expand('Más opciones');
+		fireEvent.click(screen.getByRole('checkbox', { name: /saldo a favor/ }));
 		fireEvent.click(screen.getByRole('checkbox', { name: /^Es una cotización/ }));
+		const credit = screen.getByRole('checkbox', { name: /no se usa en una cotización/ });
+		expect(credit).toBeDisabled();
+		expect(credit).not.toBeChecked();
 		type(/^Fecha del evento/, '2027-05-01');
 		await saveOrder();
 		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 registrado.');
 		expect(desk.sales[0]).toMatchObject({ isQuote: true, eventDate: '2027-05-01' });
+		expect(desk.sales[0]).not.toHaveProperty('applyReferrerCredit');
 
 		const [confirm] = panel().getAllByRole('link', { name: 'Confirmar pedido' });
 		fireEvent.click(confirm);
 		await screen.findByRole('form', { name: /^Confirmar CMO/ });
+		// Another tab changed the price: the amount on screen is not the one being accepted.
+		desk.touch('order-2', { totalAmount: 950 });
 		press('Confirmar pedido');
-		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 confirmado.');
+		await (await clientPanel()).findByText(/cambió en otra pestaña y no se guardó nada/);
+		expect(desk.rows.orders[1].status).toBe('quoted');
+		await screen.findByRole('form', { name: /^Confirmar CMO/ });
+		press('Confirmar pedido');
+		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 confirmado por $950.');
 		expect(desk.rows.orders[1].status).toBe('confirmed');
 		await (await clientPanel()).findByRole('link', { name: 'Registrar pago' });
 	});
@@ -624,6 +635,18 @@ describe('payment of an order', () => {
 		expect(panel().queryByRole('link', { name: 'Registrar pago' })).toBeNull();
 	});
 
+	it('takes no payment of an order that changed in another tab', async () => {
+		open('?cliente=mariana&pago=order-1');
+		await (await clientPanel()).findByLabelText('Monto del pago');
+		desk.touch('order-1', { amountPaid: 1200 });
+		press('Guardar pago');
+		await (await clientPanel()).findByText(/cambió en otra pestaña y no se guardó nada/);
+		expect(desk.rows.orders[0].amountPaid).toBe(1200);
+		expect(await (await clientPanel()).findByLabelText('Monto del pago')).toHaveValue('400');
+		press('Guardar pago');
+		await (await clientPanel()).findByText('Pago de $400 registrado en CMO-20261201-AAAA.');
+	});
+
 	it('shows what the server refuses next to the amount', async () => {
 		open('?cliente=mariana&pago=order-1');
 		const amount = await (await clientPanel()).findByLabelText('Monto del pago');
@@ -783,6 +806,9 @@ describe('changes to an order', () => {
 		expect(question).toHaveTextContent('Pagó $600 y se le devuelven $200.');
 		expect(question).toHaveFocus();
 		expect(desk.changes).toHaveLength(0);
+		press('Corregir');
+		expect(panel().getByLabelText('Motivo')).toHaveFocus();
+		press('Revisar cancelación');
 
 		press('Sí, cancelar el pedido');
 		await (await clientPanel()).findByText(`Pedido ${ORDER} cancelado. Se devolvieron $200.`);

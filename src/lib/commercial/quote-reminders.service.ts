@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { loadCommercialRows } from '@/lib/tracking/commercial-pagination.server';
+import { commercialDate } from '@/lib/tracking/commercial-period';
 import { resolvePublicSiteOrigin } from '@/lib/invitation/social-metadata';
 import { getUsableWhatsAppE164 } from './phone';
 import {
@@ -14,6 +15,7 @@ interface ReminderLead {
 	id: string;
 	lead_code: string;
 	name: string | null;
+	stage: string;
 	customer_id: string | null;
 	session_id: string | null;
 	phone: string | null;
@@ -33,21 +35,28 @@ interface ReminderOrder {
 	lead_id: string | null;
 	customer_id: string | null;
 	status: string;
+	event_date: string | null;
+	confirmed_at: string | null;
 	created_at: string;
 	updated_at: string;
 }
 
 const CONFIRMED_STATUSES = ['confirmed', 'deposit_paid', 'paid'];
 
-/** A quote nobody answered: still open, and with no order confirmed after it. */
-function hasOpenQuote(orders: ReminderOrder[]): boolean {
+/**
+ * A quote nobody answered: still open, for an event yet to come, and with no order confirmed after
+ * it. Someone with two quotes who accepted one has answered both, whichever was made first.
+ */
+function hasOpenQuote(orders: ReminderOrder[], lostLeads: Set<string>, today: string): boolean {
 	return orders.some(
 		(quote) =>
 			quote.status === 'quoted' &&
+			!(quote.lead_id && lostLeads.has(quote.lead_id)) &&
+			!(quote.event_date && quote.event_date < today) &&
 			!orders.some(
 				(row) =>
 					CONFIRMED_STATUSES.includes(row.status) &&
-					Date.parse(row.created_at) >= Date.parse(quote.created_at),
+					Date.parse(row.confirmed_at ?? row.created_at) >= Date.parse(quote.created_at),
 			),
 	);
 }
@@ -60,7 +69,7 @@ async function loadReminderCandidates(now: number) {
 	const [leads, followups, sessions, events, orders, audits, classifications] = await Promise.all(
 		[
 			loadCommercialRows<ReminderLead>(
-				'leads?stage=neq.lost&select=id,lead_code,name,customer_id,session_id,phone,phone_e164,consent_contact,created_at,updated_at',
+				'leads?select=id,lead_code,name,stage,customer_id,session_id,phone,phone_e164,consent_contact,created_at,updated_at',
 			),
 			loadCommercialRows<{ id: string; lead_id: string; occurred_at: string }>(
 				'commercial_demo_followups?select=id,lead_id,occurred_at',
@@ -76,7 +85,7 @@ async function loadReminderCandidates(now: number) {
 				'tracking_events?is_internal=is.false&event_properties->>lead_code=not.is.null&select=id,occurred_at,event_properties',
 			),
 			loadCommercialRows<ReminderOrder>(
-				'sales_orders?select=id,lead_id,customer_id,status,created_at,updated_at',
+				'sales_orders?select=id,lead_id,customer_id,status,event_date,confirmed_at,created_at,updated_at',
 			),
 			loadCommercialRows<ReminderAudit>(
 				'audit_logs?target_table=eq.leads&select=id,target_id,created_at',
@@ -88,7 +97,10 @@ async function loadReminderCandidates(now: number) {
 	);
 	const classified = new Set(classifications.map((row) => `${row.record_type}:${row.record_id}`));
 	const reminded = new Set<string>();
+	const lostLeads = new Set(leads.filter(({ stage }) => stage === 'lost').map(({ id }) => id));
+	const today = commercialDate(new Date(now));
 	return leads
+		.filter(({ id }) => !lostLeads.has(id))
 		.sort((a, b) => b.created_at.localeCompare(a.created_at))
 		.flatMap((lead) => {
 			if (classified.has(`lead:${lead.id}`) || classified.has(`customer:${lead.customer_id}`))
@@ -99,7 +111,7 @@ async function loadReminderCandidates(now: number) {
 					(row.lead_id === lead.id ||
 						(lead.customer_id && row.customer_id === lead.customer_id)),
 			);
-			if (!hasOpenQuote(relatedOrders)) return [];
+			if (!hasOpenQuote(relatedOrders, lostLeads, today)) return [];
 			// A client with several folios is reminded once, through the latest.
 			const person = lead.customer_id ?? lead.id;
 			if (reminded.has(person)) return [];

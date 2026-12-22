@@ -18,6 +18,7 @@ import {
 import { normalizeReferralCode } from '@/lib/commercial/referrals';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
+	confirmCommercialOrder,
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
 	registerCommercialOrderPayment,
@@ -177,8 +178,10 @@ const hasReferralReward = (input: RegisterQuickSaleInput) =>
  * A quote has nothing to pay yet, and the price of an order with a referral reward is worked out
  * here, so its payment is recorded once the person has seen what is left to charge.
  */
-async function assertQuoteOrReward(input: RegisterQuickSaleInput): Promise<void> {
-	if (!input.isQuote && !hasReferralReward(input)) return;
+async function assertQuoteOrReward(
+	input: RegisterQuickSaleInput,
+): Promise<CommercialCustomer | null> {
+	if (!input.isQuote && !hasReferralReward(input)) return null;
 	if (input.isRetroactive)
 		throw new ApiError(
 			400,
@@ -191,14 +194,23 @@ async function assertQuoteOrReward(input: RegisterQuickSaleInput): Promise<void>
 			'bad_request',
 			'Guarde primero el pedido sin pago y después registre el pago.',
 		);
-	if (!input.referralCode) return;
+	// The credit is spent when the order is saved, and a quote may never become a sale.
+	if (input.isQuote && input.applyReferrerCredit)
+		throw new ApiError(
+			400,
+			'bad_request',
+			'Una cotización no usa el saldo a favor. Úselo cuando el cliente confirme.',
+		);
+	if (!input.referralCode) return null;
 	const code = normalizeReferralCode(input.referralCode);
-	if (!code || !(await findCommercialCustomerByReferralCode(code)))
+	const referrer = code ? await findCommercialCustomerByReferralCode(code) : null;
+	if (!referrer)
 		throw new ApiError(
 			400,
 			'referral_code_not_found',
 			'Ningún cliente tiene ese código de recomendación.',
 		);
+	return referrer;
 }
 
 /** Saves the sale and then moves the client's card, also when a retry finds the sale saved. */
@@ -248,13 +260,20 @@ async function saveQuickSale(
 	}
 
 	// Checked before anything is written, so a wrong code or folio never leaves a sale behind.
-	await assertQuoteOrReward(input);
+	const referrer = await assertQuoteOrReward(input);
 	const lead = input.leadCode ? await findLeadForSale(input.leadCode) : null;
 	const customer = await resolveSaleCustomer(
 		input,
 		lead,
 		input.isRetroactive || saleSource === 'past_client',
 	);
+	// The order service would save it without the discount the person was promised.
+	if (referrer?.id === customer.id)
+		throw new ApiError(
+			400,
+			'referral_code_not_found',
+			'Ese código es del mismo cliente. Escriba el de quien lo recomendó.',
+		);
 
 	// With a reward the order service takes the discount off the price charged.
 	const pricing = hasReferralReward(input)
@@ -276,13 +295,16 @@ async function saveQuickSale(
 			discountAmount: pricing.listAmount > 0 ? pricing.discountAmount : undefined,
 			...(hasReferralReward(input) && {
 				referralCodeUsed: input.referralCode,
+				// A lead that came recommended would add the friend discount nobody asked for.
+				applyReferralDiscount: Boolean(input.referralCode),
 				applyReferrerCredit: input.applyReferrerCredit ?? false,
 			}),
 			createdBy: context.actorId,
 			idempotencyKey: input.idempotencyKey,
 			isPastSale: input.isRetroactive,
 			allowUnknownPrice: input.isRetroactive,
-			soldAt,
+			// The sale happens on the day the quote is confirmed, which is when it counts.
+			soldAt: input.isQuote ? undefined : soldAt,
 			saleSource,
 			invitationId: input.invitationId,
 		},
@@ -538,7 +560,8 @@ export async function updateQuickSale(
 	if (order.status === 'cancelled' && !onlyName) {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada ya no se puede editar.');
 	}
-	if (!onlyName) await saveSaleChanges(order, changes, seen);
+	// The name lives on the customer, so the order is marked too: another tab must notice it.
+	if (!onlyName || seen.expectedUpdatedAt) await saveSaleChanges(order, changes, seen);
 	const changesPrice = input.chargedAmount !== undefined || input.packageId !== undefined;
 	const leadCard =
 		changesPrice || input.invitationId
@@ -596,9 +619,22 @@ async function saveSaleChanges(
 	if (updated.length === 0) throw saleChanged();
 }
 
+type PaymentInput = { amount: number; paidAt: string; idempotencyKey: string } & SeenVersion;
+
+/** The client accepted the quote on screen. An order already confirmed stays as it is. */
+export async function confirmQuickSale(
+	orderId: string,
+	seen: SeenVersion,
+): Promise<{ leadCard: LeadCardSync }> {
+	const order = await findEditableOrder(orderId);
+	if (order.status === 'quoted') assertUnchanged(order, seen);
+	await confirmCommercialOrder(orderId);
+	return { leadCard: await syncLeadCardFromOrder(orderId, { reopen: true }) };
+}
+
 export async function addQuickSalePayment(
 	orderId: string,
-	input: { amount: number; paidAt: string; idempotencyKey: string },
+	input: PaymentInput,
 	context: QuickSaleContext,
 ): Promise<{ leadCard: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
@@ -610,7 +646,7 @@ export async function addQuickSalePayment(
 
 async function savePayment(
 	order: EditableOrderRow,
-	input: { amount: number; paidAt: string; idempotencyKey: string },
+	input: PaymentInput,
 	context: QuickSaleContext,
 ): Promise<void> {
 	const orderId = order.id;
@@ -638,6 +674,8 @@ async function savePayment(
 			`Ya había quedado guardado un pago de $${Number(recorded.amount)}. Actualice la página y revise el saldo antes de registrar otro.`,
 		);
 	}
+	// Checked after the key: a retry comes from the version before its own payment.
+	assertUnchanged(order, input);
 	const net = Number(order.total_amount);
 	const paid = Number(order.amount_paid ?? 0);
 	// The database enforces the balance atomically; this only answers early with a clear message.
