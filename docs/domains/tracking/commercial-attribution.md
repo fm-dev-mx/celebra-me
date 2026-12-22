@@ -777,6 +777,44 @@ la tercera registra. La hoja tiene datos de clientes: no la agregue a Git.
 Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta, o cuya venta
 cargada se canceló, se omite. Si una corrida dejó una venta sin su pago, la siguiente lo registra.
 
+### Single sales screen (`/dashboard/ventas/nueva`)
+
+Super-admin page that shows each client once, from first contact to payment, with one next action.
+It lives beside Ventas, Pedidos and Fichas, which link to it as «Probar la nueva» and keep working
+as before. It has no menu entry.
+
+- **Read:** `GET /api/dashboard/commercial/clients` takes `filtro`, `q` and `offset`, or `cliente`
+  (customer or lead id, order id, folio or order number) for one client.
+  `client-directory.service.ts` reads every lead, customer, order and data request, leaves out the
+  records classified as test (QA) and hands them to the pure `client-directory.ts`. Filters, counts
+  and balances cover all the clients before the page of 20 is cut.
+- **One person, one entry:** explicit links decide first (`leads.customer_id`,
+  `customers.created_from_lead_id`, `sales_orders.lead_id`), then an exact phone or email of the
+  customer or of its linked leads. A lead whose phone and email belong to different people joins
+  neither, whatever the order of the rows, and names are never compared. An order without a lead is
+  shown on its own.
+- **Steps:** `client-journey.ts` derives Contactó, Pidió, Datos, Diseño and Pagada from the order,
+  its data request and its invitation. Diseño ends when the invitation is published; the editor's
+  `approved` status does not count. The payment has its own label.
+- **Delivery:** a paid order whose invitation is not marked as paid in `invitation_access_controls`
+  (a missing row counts as unpaid) asks for «Marcar como pagada y entregar», which opens the
+  invitation. Nothing marks it automatically.
+
+| Filter            | Who is in it                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `por-atender`     | Orders with a next action, and prospects who wrote or changed stage in the last 7 days |
+| `prospectos`      | People with an open lead or a quote                                                    |
+| `por-cobrar`      | Clients with a balance due                                                             |
+| `todas`           | Everyone who can be identified                                                         |
+| `sin-identificar` | Folios with neither name nor phone; never counted as pending                           |
+
+Only «Le interesa» and «No compró» (with its reason) are saved here, through the same `PATCH` as
+Fichas. Every other action opens the screen that already does it. Pedidos cannot open an existing
+order from a link, so for those the panel shows the order number to find there, with a copy button.
+
+The address keeps the filter and the client, never the search, which can be personal data. When the
+session ends, the login page and the second verification step come back to that address.
+
 ### Order Status Semantics
 
 | Status         | Meaning                                      | CAPI Purchase Triggered                              |

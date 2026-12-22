@@ -210,6 +210,19 @@ describe('Middleware: Authentication & Authorization', () => {
 		expect(response.headers.get('Vary')).toContain('User-Agent');
 	});
 
+	it('comes back to the same client after signing in again', async () => {
+		const path = '/dashboard/ventas/nueva?cliente=customer-1';
+		const next = encodeURIComponent(path);
+		const signedOut = createIsolatedContext(path, {});
+		await middleware(signedOut.context as unknown as APIContext, signedOut.next);
+		expect(signedOut.redirect).toHaveBeenCalledWith(`/login?next=${next}`);
+
+		mockSupabaseResponse({ app_metadata: { role: 'super_admin' } });
+		const idle = createIsolatedContext(path, { 'sb-access-token': 'session-token' });
+		await middleware(idle.context as unknown as APIContext, idle.next);
+		expect(idle.redirect).toHaveBeenCalledWith(`/login?reason=session_expired&next=${next}`);
+	});
+
 	it('redirects private routes without session', async () => {
 		const context = createContext('/dashboard/invitados');
 		mockCookies.get.mockReturnValue(null);
