@@ -17,6 +17,7 @@ import {
 	type DirectoryOrder,
 	type DirectoryRows,
 } from '../../src/lib/commercial/client-directory';
+import type { LeadReferral } from '../../src/lib/commercial/quick-sale/sale-lead';
 import { parseClientFilter } from '../../src/lib/commercial/client-view';
 import type { LeadStageUpdateInput } from '../../src/lib/commercial/lead-record';
 import type { LeadRecord } from '../../src/lib/commercial/lead-record.service';
@@ -43,6 +44,7 @@ const SALE_CHANGED: DeskAnswer = {
 
 /** Mariana's, for a client recommended by them. */
 export const REFERRAL_CODE = 'MARIANA24';
+export const OTHER_REFERRAL_CODE = 'BETO24';
 
 function deskLead(overrides: Partial<DirectoryLead> = {}): DirectoryLead {
 	return {
@@ -98,6 +100,8 @@ const orderRow = (overrides: Partial<DirectoryOrder>): DirectoryOrder => ({
 });
 
 export class SalesDesk {
+	/** Who shared the link the prospects came from. */
+	referral: LeadReferral | null = null;
 	/** A prospect without an order, and a client who owes $1,000 of a published invitation. */
 	rows: DirectoryRows = {
 		leads: [deskLead()],
@@ -383,13 +387,14 @@ export class SalesDesk {
 				name: lead.name,
 				origin: 'Llegó por facebook / paid',
 				saleSource: 'meta_whatsapp',
+				referral: this.referral,
 				createdAt: lead.createdAt,
 			},
 		};
 	}
 
 	private sell(sale: QuickSalePayload): DeskAnswer {
-		if (sale.referralCode && sale.referralCode !== REFERRAL_CODE)
+		if (sale.referralCode && ![REFERRAL_CODE, OTHER_REFERRAL_CODE].includes(sale.referralCode))
 			return {
 				error: {
 					status: 400,

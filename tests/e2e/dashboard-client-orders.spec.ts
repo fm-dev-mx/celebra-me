@@ -340,6 +340,33 @@ test.describe('orders and payments of a client', () => {
 		await expect(clientPanel(page).getByText('$900.00').first()).toBeVisible();
 	});
 
+	test('shows who recommended a client who came from a link', async ({ page }, testInfo) => {
+		await page.setViewportSize(PHONE);
+		const { desk } = await mockDesk(page);
+		desk.referral = { name: 'Mariana Torres', code: REFERRAL_CODE };
+		await openPage(page, '?cliente=gaby&pedido=nuevo');
+		const form = orderPanel(page);
+		const code = form.getByLabel(/^Código de recomendación/);
+		await expect(code).toBeVisible();
+		await expect(code).toHaveValue(REFERRAL_CODE);
+		await expect(form.getByText(/^Recomendó: Mariana Torres/)).toBeVisible();
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('link-phone.png'), fullPage: true });
+		await code.fill('BETO24');
+		await expect(form.getByRole('button', { name: 'Usar MARIANA24' })).toBeVisible();
+		await expectUsable(page);
+		await page.screenshot({
+			path: testInfo.outputPath('link-other-code-phone.png'),
+			fullPage: true,
+		});
+		await form.getByLabel('Precio', { exact: true }).fill('1000');
+		await choose(page, 'Aún no');
+		await form.getByRole('button', { name: 'Revisar pedido' }).click();
+		await form.getByRole('button', { name: 'Guardar pedido' }).click();
+		await expect(clientPanel(page).getByText(/registrado\.$/)).toBeVisible();
+		expect(desk.sales.at(-1)).toMatchObject({ referralCode: 'BETO24' });
+	});
+
 	test('registers a past sale with its own date', async ({ page }, testInfo) => {
 		await page.setViewportSize(DESKTOP);
 		const { desk } = await mockDesk(page);

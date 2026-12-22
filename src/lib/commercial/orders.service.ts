@@ -71,7 +71,10 @@ export interface CreateCommercialSalesOrderInput {
 	idempotencyKey?: string;
 	isPastSale?: boolean;
 	soldAt?: string;
-	referredByCustomerId?: string;
+	/**
+	 * The code written on the order: its owner is the referrer, whoever the lead's link belongs to.
+	 * Blank when the person took it out, so nobody is rewarded. Without it the lead's link decides.
+	 */
 	referralCodeUsed?: string;
 	discountAmount?: number;
 	applyReferralDiscount?: boolean;
@@ -218,16 +221,30 @@ async function findReplayedOrder(
 	return { ...existing, wasCreated: false };
 }
 
-/** Resolves the referrer from the input, the lead or the code; a customer never refers themself. */
-async function resolveReferrer(
-	input: CreateCommercialSalesOrderInput,
-	attribution: Partial<LeadOrderAttribution>,
-): Promise<{ referredByCustomerId?: string; referralCodeUsed?: string }> {
-	let referredByCustomerId =
-		input.referredByCustomerId || attribution.referredByCustomerId || undefined;
-	const referralCodeUsed = normalizeReferralCode(
-		input.referralCodeUsed || attribution.referralCodeUsed,
-	);
+interface OrderReferrer {
+	referredByCustomerId?: string;
+	referralCodeUsed?: string;
+}
+
+/** A wrong code is refused: saved, it would cost the friend the discount and somebody the reward. */
+async function requireCodeOwner(writtenCode: string): Promise<OrderReferrer> {
+	const referralCodeUsed = normalizeReferralCode(writtenCode);
+	const referrer = referralCodeUsed
+		? await findCommercialCustomerByReferralCode(referralCodeUsed)
+		: null;
+	if (!referrer)
+		throw new ApiError(
+			400,
+			'referral_code_not_found',
+			'Ningún cliente tiene ese código de recomendación.',
+		);
+	return { referredByCustomerId: referrer.id, referralCodeUsed };
+}
+
+/** Who shared the link the lead came from. A failed lookup never blocks the order. */
+async function findLinkOwner(attribution: Partial<LeadOrderAttribution>): Promise<OrderReferrer> {
+	let referredByCustomerId = attribution.referredByCustomerId || undefined;
+	const referralCodeUsed = normalizeReferralCode(attribution.referralCodeUsed);
 	if (referralCodeUsed && !referredByCustomerId) {
 		try {
 			const referrer = await findCommercialCustomerByReferralCode(referralCodeUsed);
@@ -236,8 +253,20 @@ async function resolveReferrer(
 			console.error('[orders-service] Referrer customer lookup failed:', safeErr(error));
 		}
 	}
-	if (referredByCustomerId === input.customerId) referredByCustomerId = undefined;
 	return { referredByCustomerId, referralCodeUsed };
+}
+
+/** The code on the order decides; the lead's link only fills in for it. Nobody refers themself. */
+async function resolveReferrer(
+	input: CreateCommercialSalesOrderInput,
+	attribution: Partial<LeadOrderAttribution>,
+): Promise<OrderReferrer> {
+	if (input.referralCodeUsed === '') return {};
+	const referrer = input.referralCodeUsed
+		? await requireCodeOwner(input.referralCodeUsed)
+		: await findLinkOwner(attribution);
+	if (referrer.referredByCustomerId !== input.customerId) return referrer;
+	return { referralCodeUsed: referrer.referralCodeUsed };
 }
 
 interface OrderPricing {

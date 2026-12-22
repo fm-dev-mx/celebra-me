@@ -7,7 +7,7 @@ import {
 	registerQuickSale,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
 import { toSaleLead } from '@/lib/commercial/quick-sale/sale-lead';
-import { findLeadForSale } from '@/lib/commercial/quick-sale/sale-lead.service';
+import { findLeadForSale, findLeadReferral } from '@/lib/commercial/quick-sale/sale-lead.service';
 import { SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { buildSalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
@@ -45,7 +45,10 @@ export const RegisterQuickSaleSchema = z.object({
 	/** The client has not said yes yet. */
 	isQuote: z.boolean().optional(),
 	eventDate: z.iso.date('Fecha inválida.').optional(),
-	/** Applies the friend discount; the service answers for a code nobody has. */
+	/**
+	 * Applies the friend discount and names who is rewarded; the service answers for a code nobody
+	 * has. Blank: no referral, even if the client came from somebody's link.
+	 */
 	referralCode: z.string().trim().max(16).optional(),
 	/** Spends the client's own referral credit. */
 	applyReferrerCredit: z.boolean().optional(),
@@ -64,7 +67,7 @@ export const GET: APIRoute = async ({ request, url }) => {
 		}
 		if (view === 'lead') {
 			const lead = await findLeadForSale(url.searchParams.get('folio') ?? '');
-			return successResponse(toSaleLead(lead));
+			return successResponse(toSaleLead(lead, await findLeadReferral(lead)));
 		}
 		return badRequest('Vista inválida.');
 	} catch (error) {

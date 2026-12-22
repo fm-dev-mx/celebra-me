@@ -126,7 +126,8 @@ export const OrderReferralFields: React.FC<{
 					/>
 					<p className="dashboard-form-help">
 						Aplica 10 % de descuento a quien fue recomendado. Si el prospecto llegó con
-						un enlace ?ref=, el código se toma solo.
+						un enlace ?ref=, el código se toma solo; si escribe otro, el saldo es para
+						el dueño de ese otro.
 					</p>
 				</div>
 				{referralCreditMxn > 0 && (
