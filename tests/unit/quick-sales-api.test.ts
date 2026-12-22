@@ -226,10 +226,11 @@ describe('POST /quick-sales', () => {
 
 	it('maps a service conflict to 409', async () => {
 		jest.mocked(registerQuickSale).mockRejectedValue(
-			new ApiError(409, 'conflict', 'Esta invitación ya tiene la venta CM-9.'),
+			new ApiError(409, 'invitation_already_sold', 'Esta invitación ya tiene la venta CM-9.'),
 		);
 		const response = await POST(createApiContext(createMockRequest(validSale)) as never);
 		expect(response.status).toBe(409);
+		expect((await response.json()).error.code).toBe('invitation_already_sold');
 	});
 
 	it('rejects a non-super-admin before reading the body', async () => {

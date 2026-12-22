@@ -2,6 +2,18 @@
 import type { ClientActionKind, ClientStep, ClientTag } from '@/lib/commercial/client-journey';
 import type { LeadStage } from '@/lib/commercial/lead-record';
 
+const CLIENTS_PAGE = '/dashboard/ventas/nueva';
+
+/** The new order form, filled in from a client when one is given. */
+export function newOrderHref(clientKey: string | null): string {
+	const client = clientKey ? `cliente=${encodeURIComponent(clientKey)}&` : '';
+	return `${CLIENTS_PAGE}?${client}pedido=nuevo`;
+}
+
+/** The payment form of one order, open on its client. */
+export const paymentHref = (clientKey: string, orderId: string): string =>
+	`${CLIENTS_PAGE}?cliente=${encodeURIComponent(clientKey)}&pago=${encodeURIComponent(orderId)}`;
+
 export const CLIENT_PAGE_SIZE = 20;
 
 export const CLIENT_FILTERS = [

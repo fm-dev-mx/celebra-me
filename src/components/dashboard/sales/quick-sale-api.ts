@@ -33,18 +33,21 @@ export function loadRecentSales(): Promise<{ sales: QuickSaleRecord[]; summary: 
 	return getData(`${BASE}?view=recent`);
 }
 
-export function loadInvitationsForSale(): Promise<InvitationForSale[]> {
-	return getData(`${BASE}?view=invitations`);
+export function loadInvitationsForSale(api = dashboardApi): Promise<InvitationForSale[]> {
+	return getData(`${BASE}?view=invitations`, api);
 }
 
 /** `replayed`: an earlier attempt with the same key had already saved the sale. */
-export function createQuickSale(payload: QuickSalePayload): Promise<{
+export function createQuickSale(
+	payload: QuickSalePayload,
+	api = dashboardApi,
+): Promise<{
 	orderId: string;
 	orderNumber: string;
 	replayed?: boolean;
 	leadCard?: LeadCardSync;
 }> {
-	return postData(BASE, payload);
+	return postData(BASE, payload, api);
 }
 
 const LEAD_CODE_REJECTED = 'lead_code_rejected';
@@ -55,8 +58,8 @@ export type LeadLookup =
 	| { status: 'offline' };
 
 /** `offline` is any failure that says nothing about the folio itself. */
-export async function lookUpLead(leadCode: string): Promise<LeadLookup> {
-	const result = await dashboardApi.get<{ data: SaleLead }>(
+export async function lookUpLead(leadCode: string, api = dashboardApi): Promise<LeadLookup> {
+	const result = await api.get<{ data: SaleLead }>(
 		`${BASE}?view=lead&folio=${encodeURIComponent(leadCode)}`,
 	);
 	if (result.ok) return { status: 'found', lead: result.data.data };
@@ -68,6 +71,13 @@ export async function lookUpLead(leadCode: string): Promise<LeadLookup> {
 /** Why the folio was refused when saving, to show it next to the field. */
 export function leadCodeError(error: unknown): string | null {
 	return error instanceof OrdersMutationError && error.code === LEAD_CODE_REJECTED
+		? error.message
+		: null;
+}
+
+/** Why the invitation was refused when saving, to show it next to the field. */
+export function invitationError(error: unknown): string | null {
+	return error instanceof OrdersMutationError && error.code === 'invitation_already_sold'
 		? error.message
 		: null;
 }
@@ -123,8 +133,9 @@ export type QuickSaleAction =
 export function runQuickSaleAction(
 	orderId: string,
 	body: QuickSaleAction,
+	api = dashboardApi,
 ): Promise<QuickSaleChange> {
-	return postData(`${BASE}/${orderId}`, body);
+	return postData(`${BASE}/${orderId}`, body, api);
 }
 
 export interface PastSalesAnswer {

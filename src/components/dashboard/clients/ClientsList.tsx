@@ -1,4 +1,4 @@
-import ClientCard from '@/components/dashboard/clients/ClientCard';
+import ClientCard, { type FollowLink } from '@/components/dashboard/clients/ClientCard';
 import { formatDay } from '@/components/dashboard/clients/ClientTags';
 import type { useClientList } from '@/components/dashboard/clients/use-client-list';
 import {
@@ -67,6 +67,7 @@ interface Props {
 	onSearch: (value: string) => void;
 	onFilter: (filter: ClientFilter) => void;
 	onOpen: (key: string) => void;
+	onFollow: FollowLink;
 	onMore: () => void;
 }
 
@@ -138,6 +139,7 @@ export default function ClientsList(props: Props) {
 									client={client}
 									selected={client.key === props.selectedKey}
 									onOpen={() => onOpen(client.key)}
+									onFollow={props.onFollow}
 								/>
 							))}
 						</ul>

@@ -133,7 +133,7 @@ async function assertInvitationAvailable(
 	if (allowed.idempotencyKey && existing.idempotency_key === allowed.idempotencyKey) return;
 	throw new ApiError(
 		409,
-		'conflict',
+		'invitation_already_sold',
 		`Esta invitación ya tiene la venta ${existing.order_number}.`,
 	);
 }
@@ -241,7 +241,11 @@ async function saveQuickSale(
 		// Two requests raced for the same invitation; the unique index let only one through.
 		const message = error instanceof Error ? error.message : '';
 		if (/23505|duplicate key/i.test(message) && message.includes('invitation_id')) {
-			throw new ApiError(409, 'conflict', 'Esta invitación ya tiene una venta.');
+			throw new ApiError(
+				409,
+				'invitation_already_sold',
+				'Esta invitación ya tiene una venta.',
+			);
 		}
 		throw error;
 	});
@@ -326,7 +330,7 @@ async function resumeSavedSale(
 		throw new ApiError(
 			409,
 			'sale_already_saved',
-			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela en «Ventas recientes» para corregirla, cancelarla o registrar su pago.`,
+			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela por ese número en la lista para corregirla, cancelarla o registrar su pago.`,
 		);
 	}
 	await completeSale(order, input, cancelReason, context);

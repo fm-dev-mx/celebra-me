@@ -539,7 +539,9 @@ describe('registerQuickSale', () => {
 				'Supabase error (409): {"code":"23505","message":"duplicate key value violates unique constraint \\"sales_orders_invitation_id_key\\"","details":"Key (invitation_id)=(x) already exists."}',
 			),
 		);
-		await expectApiError(registerQuickSale(baseInput({ invitationId: INV_ID }), context), 409);
+		await expect(
+			registerQuickSale(baseInput({ invitationId: INV_ID }), context),
+		).rejects.toMatchObject({ status: 409, code: 'invitation_already_sold' });
 		expect(mockDeposit).not.toHaveBeenCalled();
 	});
 
@@ -555,6 +557,7 @@ describe('registerQuickSale', () => {
 		const promise = registerQuickSale(baseInput({ invitationId: INV_ID }), context);
 		await expectApiError(promise, 409);
 		await expect(promise).rejects.toThrow('CM-9');
+		await expect(promise).rejects.toMatchObject({ code: 'invitation_already_sold' });
 		expect(mockCustomer).not.toHaveBeenCalled();
 		expect(mockCreateOrder).not.toHaveBeenCalled();
 	});
