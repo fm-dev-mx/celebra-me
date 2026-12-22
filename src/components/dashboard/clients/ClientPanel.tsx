@@ -141,6 +141,7 @@ export default function ClientPanel(props: Props) {
 	const [error, setError] = useState<'missing' | 'failed' | null>(null);
 	const [notice, setNotice] = useState('');
 	const generation = useRef(0);
+	const mounted = useRef(false);
 
 	const load = useCallback(async () => {
 		const current = ++generation.current;
@@ -161,12 +162,21 @@ export default function ClientPanel(props: Props) {
 		};
 	}, [load]);
 
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
+
 	function onSaved(message: string) {
+		props.onChanged();
+		// Another client may be open by now; its panel keeps its focus.
+		if (!mounted.current) return;
 		setNotice(message);
 		// The button pressed may be gone after this answer, so the focus goes to the client.
 		heading.current?.focus();
 		void load();
-		props.onChanged();
 	}
 
 	const title = detail ? clientTitle(detail.client) : (props.knownTitle ?? 'Cliente');

@@ -142,6 +142,35 @@ describe('one entry per person', () => {
 		expect(result.items[0].folio).toBe('CM-B00000');
 	});
 
+	it('joins a new lead to the client whose linked lead has the same phone', () => {
+		const result = list({
+			leads: [
+				lead('a', { customerId: 'c', phone: '5512345678' }),
+				lead('b', { phone: '5512345678' }),
+			],
+			customers: [customer('c', { phoneE164: '+525599999999' })],
+			orders: [order('o', 'c')],
+		});
+		expect(keys(result)).toEqual(['c']);
+	});
+
+	it('joins nobody through a lead with the phone of one and the email of another', () => {
+		const rows = [
+			lead('x', { phone: '5512345678' }),
+			lead('y', { name: 'Ana', email: 'b@correo.mx' }),
+			lead('z', { phone: '5512345678', email: 'b@correo.mx' }),
+		];
+		const [x, y, z] = rows;
+		for (const leads of [rows, [z, x, y], [y, z, x]])
+			expect(keys(list({ leads })).sort()).toEqual(['x', 'y', 'z']);
+		for (const leads of [
+			[x, z],
+			[z, x],
+			[y, z],
+		])
+			expect(list({ leads }).total).toBe(1);
+	});
+
 	it('opens a new prospect for a client who writes again after a finished order', () => {
 		const rows = {
 			leads: [lead('b', { customerId: 'c' })],

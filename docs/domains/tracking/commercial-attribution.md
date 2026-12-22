@@ -789,9 +789,10 @@ as before. It has no menu entry.
   records classified as test (QA) and hands them to the pure `client-directory.ts`. Filters, counts
   and balances cover all the clients before the page of 20 is cut.
 - **One person, one entry:** explicit links decide first (`leads.customer_id`,
-  `customers.created_from_lead_id`, `sales_orders.lead_id`), then an exact phone or email. A phone
-  and an email of two different customers join nothing, and names are never compared. An order
-  without a lead is shown on its own.
+  `customers.created_from_lead_id`, `sales_orders.lead_id`), then an exact phone or email of the
+  customer or of its linked leads. A lead whose phone and email belong to different people joins
+  neither, whatever the order of the rows, and names are never compared. An order without a lead is
+  shown on its own.
 - **Steps:** `client-journey.ts` derives Contactó, Pidió, Datos, Diseño and Pagada from the order,
   its data request and its invitation. Diseño ends when the invitation is published; the editor's
   `approved` status does not count. The payment has its own label.

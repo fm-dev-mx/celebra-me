@@ -134,6 +134,43 @@ const leadEmail = (lead: DirectoryLead) => normalizeCommercialEmail(lead.email ?
 const newestFirst = (a: { createdAt: string }, b: { createdAt: string }) =>
 	b.createdAt.localeCompare(a.createdAt);
 
+interface Contact {
+	phone?: string;
+	email?: string;
+}
+
+interface LeadContact extends Contact {
+	lead: DirectoryLead;
+}
+
+/** Who holds each exact phone and email. */
+class ContactOwners {
+	private readonly phones = new Map<string, Set<Group>>();
+	private readonly emails = new Map<string, Set<Group>>();
+
+	add({ phone, email }: Contact, group: Group): void {
+		if (phone) this.phones.set(phone, (this.phones.get(phone) ?? new Set()).add(group));
+		if (email) this.emails.set(email, (this.emails.get(email) ?? new Set()).add(group));
+	}
+
+	find({ phone, email }: Contact): Set<Group> {
+		return new Set([
+			...((phone && this.phones.get(phone)) || []),
+			...((email && this.emails.get(email)) || []),
+		]);
+	}
+}
+
+/** The different values of `other` seen with each value of `key`; a missing one counts too. */
+function collect(contacts: Contact[], key: keyof Contact, other: keyof Contact) {
+	const values = new Map<string, Set<string | undefined>>();
+	for (const contact of contacts) {
+		const value = contact[key];
+		if (value) values.set(value, (values.get(value) ?? new Set()).add(contact[other]));
+	}
+	return values;
+}
+
 /**
  * One group per person. Explicit links decide first, then an exact phone or email; a phone and an
  * email of two different people join nothing. Names are never compared.
@@ -141,8 +178,7 @@ const newestFirst = (a: { createdAt: string }, b: { createdAt: string }) =>
 function groupByPerson(rows: DirectoryRows): Group[] {
 	const groups: Group[] = [];
 	const byCustomer = new Map<string, Group>();
-	const byPhone = new Map<string, Group>();
-	const byEmail = new Map<string, Group>();
+	const owners = new ContactOwners();
 	const customerOfLead = new Map<string, string>();
 
 	const groupOfCustomer = (id: string): Group => {
@@ -159,8 +195,7 @@ function groupByPerson(rows: DirectoryRows): Group[] {
 		group.customer = customer;
 		const phone = normalizeCommercialPhone(customer.phoneE164 ?? undefined)?.e164;
 		const email = normalizeCommercialEmail(customer.email ?? undefined);
-		if (phone) byPhone.set(phone, group);
-		if (email) byEmail.set(email, group);
+		owners.add({ phone, email }, group);
 		if (customer.createdFromLeadId) customerOfLead.set(customer.createdFromLeadId, customer.id);
 	}
 	for (const order of rows.orders) {
@@ -171,38 +206,63 @@ function groupByPerson(rows: DirectoryRows): Group[] {
 	const loose: DirectoryLead[] = [];
 	for (const lead of rows.leads) {
 		const customerId = lead.customerId ?? customerOfLead.get(lead.id);
-		if (customerId) groupOfCustomer(customerId).leads.push(lead);
-		else loose.push(lead);
+		if (customerId) {
+			const group = groupOfCustomer(customerId);
+			group.leads.push(lead);
+			owners.add({ phone: leadPhone(lead), email: leadEmail(lead) }, group);
+		} else loose.push(lead);
 	}
-	joinLooseLeads(loose, { groups, byPhone, byEmail });
+	joinLooseLeads(loose, groups, owners);
 	return groups;
 }
 
-/** Leads without a link: the exact phone or email decides, or the lead stays on its own. */
-function joinLooseLeads(
-	leads: DirectoryLead[],
-	{
-		groups,
-		byPhone,
-		byEmail,
-	}: { groups: Group[]; byPhone: Map<string, Group>; byEmail: Map<string, Group> },
-): void {
-	for (const lead of leads) {
-		const phone = leadPhone(lead);
-		const email = leadEmail(lead);
-		const matches = new Set(
-			[phone && byPhone.get(phone), email && byEmail.get(email)].filter(
-				(match): match is Group => Boolean(match),
-			),
-		);
-		let group = matches.size === 1 ? [...matches][0] : undefined;
-		if (!group) {
-			group = { customer: null, leads: [], orders: [] };
-			groups.push(group);
+/**
+ * Leads without a link. The exact phone or email of one client, or of its linked leads, decides;
+ * the rest are compared among themselves. A lead whose phone and email lead to different people
+ * joins neither. The order of the rows never changes the result.
+ */
+function joinLooseLeads(leads: DirectoryLead[], groups: Group[], owners: ContactOwners): void {
+	const contacts = leads.map((lead) => ({
+		lead,
+		phone: leadPhone(lead),
+		email: leadEmail(lead),
+	}));
+	const unmatched: LeadContact[] = [];
+	const apart: LeadContact[] = [];
+	for (const contact of contacts) {
+		const matches = owners.find(contact);
+		if (matches.size === 1) [...matches][0].leads.push(contact.lead);
+		else (matches.size ? apart : unmatched).push(contact);
+	}
+
+	const emailsOfPhone = collect(unmatched, 'phone', 'email');
+	const phonesOfEmail = collect(unmatched, 'email', 'phone');
+	const isBridge = ({ phone, email }: LeadContact) =>
+		Boolean(phone && email) &&
+		emailsOfPhone.get(phone!)!.size > 1 &&
+		phonesOfEmail.get(email!)!.size > 1;
+
+	const people = new ContactOwners();
+	const pairs = new Map<string, Group>();
+	const addGroup = (): Group => {
+		const group: Group = { customer: null, leads: [], orders: [] };
+		groups.push(group);
+		return group;
+	};
+	for (const contact of unmatched) {
+		if (isBridge(contact)) {
+			apart.push(contact);
+			continue;
 		}
+		const group = [...people.find(contact)][0] ?? addGroup();
+		group.leads.push(contact.lead);
+		people.add(contact, group);
+	}
+	for (const { lead, phone, email } of apart) {
+		const pair = JSON.stringify([phone, email]);
+		const group = pairs.get(pair) ?? addGroup();
+		pairs.set(pair, group);
 		group.leads.push(lead);
-		if (phone && !byPhone.has(phone)) byPhone.set(phone, group);
-		if (email && !byEmail.has(email)) byEmail.set(email, group);
 	}
 }
 

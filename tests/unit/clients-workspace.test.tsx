@@ -202,6 +202,32 @@ describe('ClientsWorkspace', () => {
 		]);
 	});
 
+	it('keeps the filter and the client opened while a save was on its way', async () => {
+		let release = () => {};
+		mockPatch.mockImplementation(
+			() => new Promise((resolve) => (release = () => resolve(ok({})))),
+		);
+		open('?cliente=gaby');
+		fireEvent.click(await panel().findByRole('button', { name: 'Le interesa' }));
+		fireEvent.click(screen.getByRole('button', { name: /^Por cobrar/ }));
+		await waitFor(async () => expect(await items()).toHaveLength(1));
+		const [mariana] = await items();
+		fireEvent.click(within(mariana).getByRole('button'));
+		const title = await panel().findByRole('heading', { name: 'Mariana Torres' });
+		await panel().findByText(/^Anticipo/);
+		screen.getByRole('searchbox').focus();
+
+		mockGet.mockClear();
+		release();
+		await waitFor(() => expect(mockGet).toHaveBeenCalled());
+		expect(mockGet.mock.calls.map(([path]) => path)).toEqual([
+			expect.stringContaining('filtro=por-cobrar'),
+		]);
+		await waitFor(async () => expect(await items()).toHaveLength(1));
+		expect((await items())[0]).toHaveTextContent('Mariana Torres');
+		expect(title).not.toHaveFocus();
+	});
+
 	it('explains a search without results and never puts it in the address', async () => {
 		open();
 		await items();

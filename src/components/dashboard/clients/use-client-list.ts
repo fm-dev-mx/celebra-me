@@ -49,8 +49,14 @@ export function useClientList(filter: ClientFilter | null, query: string) {
 		};
 	}, [reload]);
 
+	// A save can answer after the filter changed, so what is read again is what is on screen now.
+	const latest = useRef({ load, shown: CLIENT_PAGE_SIZE });
+	useEffect(() => {
+		latest.current = { load, shown: list?.items.length ?? CLIENT_PAGE_SIZE };
+	}, [load, list]);
+
 	/** Reads again everything on screen without taking it away. */
-	const refresh = () => load(list?.items.length ?? CLIENT_PAGE_SIZE);
+	const refresh = useCallback(() => latest.current.load(latest.current.shown), []);
 
 	/** Answers the first client added, so the keyboard can continue from there. */
 	async function loadMore(): Promise<string | null> {
