@@ -60,3 +60,35 @@ export function findUnreportableSale(detail: {
 	}
 	return undefined;
 }
+
+/**
+ * Courtesy and QA marks live on the order, and a CRM stage row only knows its lead. The stage is
+ * not sent when every order of that lead is a courtesy or a test; a lead with no order yet, or
+ * with at least one real order, still is.
+ */
+export async function findUnreportableLeadOrders(
+	leadId: string | null | undefined,
+): Promise<{ errorCode: string; errorMessage: string } | undefined> {
+	if (!leadId) return undefined;
+	const orders = await supabaseRestRequest<Array<{ id: string; is_courtesy: boolean }>>({
+		pathWithQuery: `sales_orders?lead_id=eq.${encodeURIComponent(leadId)}&select=id,is_courtesy`,
+		method: 'GET',
+		useServiceRole: true,
+	});
+	if (orders.length === 0) return undefined;
+	const charged = orders.filter((order) => !order.is_courtesy).map((order) => order.id);
+	if (charged.length === 0) {
+		return {
+			errorCode: 'ORDER_COURTESY',
+			errorMessage: 'A courtesy order is never sent to Meta.',
+		};
+	}
+	const marks = await supabaseRestRequest<Array<{ record_id: string }>>({
+		pathWithQuery: `commercial_record_classifications?classification=eq.test_qa&revoked_at=is.null&record_type=eq.sales_order&record_id=in.(${charged.map(encodeURIComponent).join(',')})&select=record_id`,
+		method: 'GET',
+		useServiceRole: true,
+	});
+	const tests = new Set(marks.map((mark) => mark.record_id));
+	if (charged.some((id) => !tests.has(id))) return undefined;
+	return { errorCode: 'TEST_QA', errorMessage: 'Every order of the lead is a QA test.' };
+}

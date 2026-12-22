@@ -1247,8 +1247,27 @@ describe('Meta CAPI browser events', () => {
 			value: '2490.00',
 			...overrides,
 		});
+	/** The answer when a CRM stage looks for the orders of its lead. */
+	const noOrders: unknown[] = [];
 	const pathOfCall = (call: number) =>
 		(mockRestRequest.mock.calls[call][0] as { pathWithQuery: string }).pathWithQuery;
+
+	it('skips a CRM stage when the only order of its lead became a courtesy', async () => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([confirmedPurchaseRow()])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([{ id: 'order-id', is_courtesy: true }])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: 'ORDER_COURTESY' }),
+			}),
+		);
+	});
 
 	it('sends a qualified lead as a chat Lead with fbc and the hashed phone', async () => {
 		mockRestRequest
@@ -1256,6 +1275,7 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([salesStageRow()])
 			// The lead card is not a browser hit, so a session without user agent still delivers.
 			.mockResolvedValueOnce([sessionRow(true, null)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
@@ -1282,12 +1302,13 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([salesStageRow()])
 			.mockResolvedValueOnce([sessionRow(true, null)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([{ id: 'form-lead-outbox-id' }])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 
 		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
 		expect(mockFetch).not.toHaveBeenCalled();
-		const duplicateQuery = pathOfCall(3);
+		const duplicateQuery = pathOfCall(4);
 		expect(duplicateQuery).toContain('lead_id=eq.lead-id');
 		expect(duplicateQuery).toContain('event_name=eq.Lead');
 		expect(duplicateQuery).toContain('trigger_status=eq.form_submitted');
@@ -1308,6 +1329,7 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'crm-outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([salesStageRow({ id: 'crm-outbox-id' })])
 			.mockResolvedValueOnce([sessionRow(true, null)])
+			.mockResolvedValueOnce(noOrders)
 			// Duplicate query finds the form_submitted row in pending/failed status:
 			.mockResolvedValueOnce([{ id: 'form-lead-pending-id' }])
 			.mockResolvedValueOnce([{ id: 'crm-outbox-id' }]);
@@ -1473,13 +1495,14 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([confirmedPurchaseRow()])
 			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
 
 		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('sent');
 
-		const duplicateQuery = pathOfCall(3);
+		const duplicateQuery = pathOfCall(4);
 		expect(duplicateQuery).toContain('lead_id=eq.lead-id');
 		expect(duplicateQuery).toContain('trigger_status=eq.deposit_paid');
 		expect(duplicateQuery).toContain('status=in.(sending,sent,ambiguous)');
@@ -1498,6 +1521,7 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([confirmedPurchaseRow()])
 			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([{ id: 'deposit-outbox-id' }])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 

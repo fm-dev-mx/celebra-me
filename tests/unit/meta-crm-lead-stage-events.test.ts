@@ -1,7 +1,10 @@
 jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import { hasLeadMarketingConsent } from '@/lib/commercial/meta-capi/delivery-guards';
+import {
+	findUnreportableLeadOrders,
+	hasLeadMarketingConsent,
+} from '@/lib/commercial/meta-capi/delivery-guards';
 import {
 	createMetaCrmLeadStageEventId,
 	enqueueMetaCrmLeadSalesStageEvents,
@@ -162,6 +165,33 @@ describe('withdrawn marketing consent', () => {
 				consent_snapshot: { marketing: true },
 			}),
 		).resolves.toBe(false);
+	});
+});
+
+describe('courtesy and test orders of a lead', () => {
+	const sale = { id: 'sale-id', is_courtesy: false };
+	const courtesy = { id: 'courtesy-id', is_courtesy: true };
+
+	it.each([
+		['has no order yet', [], undefined, undefined],
+		['has a real order', [sale], [], undefined],
+		['has a real order besides a courtesy', [sale, courtesy], [], undefined],
+		[
+			'has a real order besides a test',
+			[sale, { id: 'test-id', is_courtesy: false }],
+			[{ record_id: 'test-id' }],
+			undefined,
+		],
+		['only has a courtesy', [courtesy], undefined, 'ORDER_COURTESY'],
+		['only has a test', [sale], [{ record_id: 'sale-id' }], 'TEST_QA'],
+	])('decides for a lead that %s', async (_case, orders, marks, errorCode) => {
+		rest.mockResolvedValueOnce(orders);
+		if (marks) rest.mockResolvedValueOnce(marks);
+
+		const result = await findUnreportableLeadOrders('lead-id');
+
+		expect(result?.errorCode).toBe(errorCode);
+		expect(rest).toHaveBeenCalledTimes(marks ? 2 : 1);
 	});
 });
 

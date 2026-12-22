@@ -425,12 +425,13 @@ The queue checks `leads.consent_marketing` before inserting and, when the lead h
 requires that session's latest marketing-consent snapshot (`hasLeadMarketingConsent()`). Delivery
 applies the same rule again, also to the order events (`Purchase`, `CompleteRegistration`,
 `OrderSettled`). A visitor who withdraws and later accepts again in the same session is sent again;
-accepting in another session does not reactivate the earlier lead. Only a digits-only SHA-256 hash
-of the lead phone, the lead's stored `fbp`/`fbc` and the hashed country (`mx`) are sent as user
-data; no email, raw phone, IP address or user agent is included. CRM stage rows use the outbox
-creation time as `event_time`, do not include `event_source_url`, and follow the same retry
-lifecycle and 30-day terminal-row retention as browser events. In the current workspace, `paid` is
-emitted when the deposit is registered; there is no separate full-payment transition API.
+accepting in another session does not reactivate the earlier lead. Delivery also skips a stage when
+every order of its lead is a courtesy or marked `test_qa`. Only a digits-only SHA-256 hash of the
+lead phone, the lead's stored `fbp`/`fbc` and the hashed country (`mx`) are sent as user data; no
+email, raw phone, IP address or user agent is included. CRM stage rows use the outbox creation time
+as `event_time`, do not include `event_source_url`, and follow the same retry lifecycle and 30-day
+terminal-row retention as browser events. In the current workspace, `paid` is emitted when the
+deposit is registered; there is no separate full-payment transition API.
 
 ### CRM sales-stage events
 

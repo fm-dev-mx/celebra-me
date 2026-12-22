@@ -1,5 +1,9 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import { findUnreportableSale, hasLeadMarketingConsent } from './delivery-guards';
+import {
+	findUnreportableLeadOrders,
+	findUnreportableSale,
+	hasLeadMarketingConsent,
+} from './delivery-guards';
 import { findTestQaClassification } from './test-qa-guard';
 import { ORDER_SETTLED_EVENT_NAME } from '@/lib/commercial/meta-capi/order-settled';
 import { isProductionDeployment } from '@/lib/server/deploy-identity';
@@ -156,16 +160,13 @@ async function getDeliveryIneligibility(
 	}
 	const unreportableSale = findUnreportableSale(detail);
 	if (unreportableSale) return unreportableSale;
-	if (
-		getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status) &&
-		!normalizeAndHashPhone(detail.leads?.phone_e164)
-	) {
+	const crmLeadStage = getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status);
+	if (crmLeadStage && !normalizeAndHashPhone(detail.leads?.phone_e164)) {
 		return {
 			errorCode: 'MISSING_LEAD_PHONE',
 			errorMessage: 'A CRM lead stage needs a phone number to match the lead in Meta.',
 		};
 	}
-	const crmLeadStage = getMetaCrmLeadStageFromTriggerStatus(detail.trigger_status);
 	if (
 		crmLeadStage &&
 		META_CRM_LEAD_STAGE_EVENTS[crmLeadStage].actionSource === 'chat' &&
@@ -182,7 +183,7 @@ async function getDeliveryIneligibility(
 			errorMessage: 'Website events need the session user agent, which was not recorded.',
 		};
 	}
-	return undefined;
+	return crmLeadStage ? findUnreportableLeadOrders(detail.lead_id) : undefined;
 }
 
 /** Outbox statuses that mean the row was, or may still be, delivered to Meta. */
