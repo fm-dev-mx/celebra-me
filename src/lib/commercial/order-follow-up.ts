@@ -12,6 +12,8 @@ export interface FollowUpOrder {
 	amountPaid: number;
 	eventDate?: string | null;
 	stage: OrderStageKey | null;
+	dataReceived?: boolean;
+	published?: boolean;
 }
 
 export type PendingKind = 'data' | 'design' | 'balance';
@@ -46,10 +48,15 @@ export const balanceOf = (order: Pick<FollowUpOrder, 'totalAmount' | 'amountPaid
 /** What is still open on an order: its invitation data, its design and its balance. */
 export function pendingOf(order: FollowUpOrder): PendingKind[] {
 	if (!order.stage) return [];
-	const reached = ORDER_STAGE_KEYS.indexOf(order.stage);
 	const pending: PendingKind[] = [];
-	if (reached < ORDER_STAGE_KEYS.indexOf('data_received')) pending.push('data');
-	if (reached < ORDER_STAGE_KEYS.indexOf('published')) pending.push('design');
+	const dataReceived =
+		order.dataReceived ??
+		(order.stage === 'data_received' ||
+			order.stage === 'in_production' ||
+			order.stage === 'published');
+	const published = order.published ?? order.stage === 'published';
+	if (!dataReceived) pending.push('data');
+	if (!published) pending.push('design');
 	if (balanceOf(order) > 0) pending.push('balance');
 	return pending;
 }

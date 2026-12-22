@@ -28,8 +28,8 @@ export async function getOrderDraftOptions(orderId: string) {
 			conflict('El borrador vinculado no está disponible. Revise el pedido.');
 		return { invitationId, editorUrl: editorUrl(invitationId), presets: [] };
 	}
-	if (!['paid', 'deposit_paid'].includes(order.status))
-		conflict('El pedido requiere un pago registrado.');
+	if (!['confirmed', 'deposit_paid', 'paid'].includes(order.status))
+		conflict('El pedido debe estar confirmado antes de crear el borrador.');
 	if (!order.eventType || !isEventType(order.eventType))
 		conflict('Revise el tipo de evento del pedido.');
 	return {
@@ -93,6 +93,6 @@ export async function createOrderDraft(orderId: string, themeId: string) {
 		}
 	}
 	conflict(
-		'No se pudo crear el borrador. Actualice el pedido y revise el pago y los datos enviados.',
+		'No se pudo crear el borrador. Actualice el pedido y revise su estado y los datos enviados.',
 	);
 }

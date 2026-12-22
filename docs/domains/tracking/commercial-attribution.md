@@ -143,18 +143,21 @@ given lead, or from the customer's latest lead (`findLeadOrderAttribution`), so 
 
 ### Invitation data link («Datos de su invitación»)
 
-After a deposit is registered, the order's panel in the Sales Workspace issues a private link
-`/mi-invitacion/<token>` and a prefilled `wa.me` message to the customer's WhatsApp. The client
-fills in the invitation texts, family, venues (Google Maps links), itinerary, gift registry and
-music in a step-by-step mobile form; photos still arrive by WhatsApp.
+Once an order is confirmed (`confirmed`, `deposit_paid` or `paid` — no deposit required), the
+order's panel in Pedidos and the Sales Workspace issues a private link `/mi-invitacion/<token>` and
+a prefilled `wa.me` message to the customer's WhatsApp (the message only thanks for a deposit when a
+payment is recorded). The client fills in the invitation texts, family, venues (Google Maps links),
+itinerary, gift registry and music in a step-by-step mobile form; photos still arrive by WhatsApp.
+Once submitted, an invitation draft can be created from the order (`create_order_invitation_draft`)
+for `confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders remain rejected).
 
 - **Table:** `invitation_data_requests`, one row per `sales_orders` row (service role only). It
   stores the SHA-256 of the token, never the token: the dashboard shows the link once, and «Generar
   enlace nuevo» replaces the hash, so the previous link stops working while the answers stay. Links
   expire 60 days after they are issued.
 - **Issue:** `POST /api/dashboard/commercial/orders/:orderId/invitation-data`
-  (`action: issue-link | mark-reviewed`) only for `deposit_paid` or `paid` orders; `GET` returns the
-  state and answers.
+  (`action: issue-link | mark-reviewed`) for `confirmed`, `deposit_paid` or `paid` orders; `GET`
+  returns the state and answers.
 - **Client API:** `POST /api/mi-invitacion` (`action: load | save | submit`, token in the body so it
   stays out of request logs; 120 requests per IP per minute). Answers are validated against the
   field list in `src/lib/invitation-data/form.ts`; drafts may be partial, sending needs the

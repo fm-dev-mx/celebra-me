@@ -34,7 +34,7 @@ import { safeErr } from '@/lib/server/safe-error';
 const INVITATION_DATA_LINK_TTL_DAYS = 60;
 const INVITATION_DATA_PATH_PREFIX = '/mi-invitacion/';
 
-const LINKABLE_ORDER_STATUSES = new Set(['deposit_paid', 'paid']);
+const LINKABLE_ORDER_STATUSES = new Set(['confirmed', 'deposit_paid', 'paid']);
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/u;
 
 export function createInvitationDataToken(): string {
@@ -65,7 +65,7 @@ export interface IssuedInvitationDataLink {
 	request: InvitationDataRequest;
 }
 
-/** Issues the order's private link, replacing any previous one. Only paid deposits qualify. */
+/** Issues the order's private link, replacing any previous one. Requires a confirmed order. */
 export async function issueInvitationDataLink(input: {
 	orderId: string;
 	origin: string;
@@ -79,7 +79,7 @@ export async function issueInvitationDataLink(input: {
 		throw new ApiError(
 			409,
 			'conflict',
-			'El enlace de datos se genera cuando el anticipo ya está pagado.',
+			'El enlace de datos se genera cuando el pedido está confirmado.',
 		);
 	}
 
@@ -96,9 +96,15 @@ export async function issueInvitationDataLink(input: {
 
 	const url = new URL(`${INVITATION_DATA_PATH_PREFIX}${token}`, input.origin).href;
 	const phone = getUsableWhatsAppE164(order.customerPhoneE164);
+	const hasPayment =
+		order.amountPaid > 0 || order.status === 'deposit_paid' || order.status === 'paid';
 	const whatsappUrl = phone
 		? `https://wa.me/${phone}?text=${encodeURIComponent(
-				buildInvitationDataWhatsAppMessage({ customerName: order.customerName, link: url }),
+				buildInvitationDataWhatsAppMessage({
+					customerName: order.customerName,
+					link: url,
+					hasPayment,
+				}),
 			)}`
 		: null;
 

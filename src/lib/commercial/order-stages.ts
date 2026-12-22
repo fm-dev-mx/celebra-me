@@ -71,9 +71,9 @@ export function deriveOrderStages(input: OrderStageInput): OrderStageProgress {
 		quoted: !closed,
 		confirmed: !closed && confirmed,
 		deposit: !closed && deposit,
-		data_received: !closed && deposit && dataReceived,
-		in_production: !closed && deposit && inProduction,
-		published: !closed && deposit && published,
+		data_received: !closed && confirmed && dataReceived,
+		in_production: !closed && confirmed && inProduction,
+		published: !closed && confirmed && published,
 		settled: !closed && input.status === 'paid',
 	};
 	const steps = ORDER_STAGE_KEYS.map((key) => ({

@@ -39,14 +39,50 @@ describe('order follow-up helpers', () => {
 		expect(columns.flatMap((column) => column.orders)).toHaveLength(2);
 	});
 
-	it('lists what is still open on an order', () => {
+	it('lists what is still open on an order based on facts, not only the furthest stage', () => {
 		expect(pendingOf(order({ stage: 'deposit', amountPaid: 400 }))).toEqual([
 			'data',
 			'design',
 			'balance',
 		]);
-		expect(pendingOf(order({ stage: 'data_received', amountPaid: 1000 }))).toEqual(['design']);
-		expect(pendingOf(order({ stage: 'published', amountPaid: 1000 }))).toEqual([]);
+		expect(
+			pendingOf(order({ stage: 'data_received', amountPaid: 1000, dataReceived: true })),
+		).toEqual(['design']);
+		expect(
+			pendingOf(
+				order({
+					stage: 'published',
+					amountPaid: 1000,
+					dataReceived: true,
+					published: true,
+				}),
+			),
+		).toEqual([]);
+		expect(
+			pendingOf(
+				order({ stage: 'published', amountPaid: 0, dataReceived: true, published: true }),
+			),
+		).toEqual(['balance']);
+		expect(
+			pendingOf(
+				order({
+					stage: 'settled',
+					amountPaid: 1000,
+					dataReceived: false,
+					published: false,
+				}),
+			),
+		).toEqual(['data', 'design']);
+		expect(
+			pendingOf(
+				order({ stage: 'settled', amountPaid: 1000, dataReceived: true, published: false }),
+			),
+		).toEqual(['design']);
+		expect(
+			pendingOf(
+				order({ stage: 'settled', amountPaid: 1000, dataReceived: true, published: true }),
+			),
+		).toEqual([]);
 		expect(pendingOf(order({ stage: null }))).toEqual([]);
 	});
 
@@ -61,19 +97,43 @@ describe('order follow-up helpers', () => {
 				order({ id: 'far', orderNumber: 'CM-3', eventDate: '2027-02-01' }),
 				order({ id: 'soon', orderNumber: 'CM-2', eventDate: '2026-11-15' }),
 				order({ id: 'nodate', orderNumber: 'CM-4', eventDate: null }),
-				order({ id: 'done', eventDate: '2026-10-01', stage: 'settled', amountPaid: 1000 }),
+				order({
+					id: 'done',
+					eventDate: '2026-10-01',
+					stage: 'settled',
+					amountPaid: 1000,
+					dataReceived: true,
+					published: true,
+				}),
+				order({
+					id: 'paid-missing',
+					orderNumber: 'CM-5',
+					eventDate: '2026-11-13',
+					stage: 'settled',
+					amountPaid: 1000,
+					dataReceived: false,
+					published: false,
+				}),
 				order({ id: 'closed', eventDate: '2026-11-14', stage: null }),
 				order({
 					id: 'ready',
 					eventDate: '2026-11-12',
 					stage: 'published',
 					amountPaid: 1000,
+					dataReceived: true,
+					published: true,
 				}),
 			],
 			TODAY,
 		);
-		expect(agenda.map((entry) => entry.order.id)).toEqual(['ready', 'soon', 'far']);
-		expect(agenda.map((entry) => entry.urgent)).toEqual([false, true, false]);
+		expect(agenda.map((entry) => entry.order.id)).toEqual([
+			'ready',
+			'paid-missing',
+			'soon',
+			'far',
+		]);
+		expect(agenda.map((entry) => entry.urgent)).toEqual([false, true, true, false]);
+		expect(agenda[1].pending).toEqual(['data', 'design']);
 	});
 });
 

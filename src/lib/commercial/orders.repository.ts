@@ -285,6 +285,8 @@ export interface CommercialOrderListFilters {
 /** A listed order with the furthest of the seven stages it has reached (null once closed). */
 export interface SalesOrderListItem extends SalesOrder {
 	stage: OrderStageKey | null;
+	dataReceived: boolean;
+	published: boolean;
 }
 
 /** Derives the stage of each listed order from one batched read of its production signals. */
@@ -301,16 +303,22 @@ async function withOrderStages(
 	const requestStatus = new Map<string, string>();
 	for (const request of Array.isArray(requests) ? requests : [])
 		if (request.order_id && request.status) requestStatus.set(request.order_id, request.status);
-	return kept.map(({ row, order }) => ({
-		...order,
-		stage: deriveOrderStages({
+	return kept.map(({ row, order }) => {
+		const progress = deriveOrderStages({
 			status: order.status,
 			amountPaid: order.amountPaid,
 			dataRequestStatus: (requestStatus.get(order.id) ??
 				null) as InvitationDataRequestStatus | null,
 			invitationStatus: (row.invitations?.status ?? null) as LinkedInvitationStatus | null,
-		}).current,
-	}));
+		});
+		const done = new Set(progress.steps.filter((step) => step.done).map((step) => step.key));
+		return {
+			...order,
+			stage: progress.current,
+			dataReceived: done.has('data_received'),
+			published: done.has('published'),
+		};
+	});
 }
 
 export async function listCommercialSalesOrders(

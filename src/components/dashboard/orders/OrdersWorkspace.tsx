@@ -733,7 +733,7 @@ function OrdersList({
 								<OrderDetailPanel orderId={item.id} onChanged={onChanged} />
 							</>
 						)}
-						{['deposit_paid', 'paid'].includes(item.status) && (
+						{['confirmed', 'deposit_paid', 'paid'].includes(item.status) && (
 							<>
 								<button
 									className="btn-secondary"
