@@ -19,17 +19,26 @@ import {
 
 const WEEKS = 8;
 const STAGE_GRACE_DAYS = 7;
+/** A lead that reached any order stage was qualified, even if nobody marked it so. */
+export const QUALIFIED_DATE_COLUMNS = [
+	'qualified_at',
+	'order_confirmed_at',
+	'order_cancelled_at',
+	'paid_delivered_at',
+] as const;
 const META_SOURCES: readonly SaleSource[] = ['meta_whatsapp', 'meta_messenger', 'meta_instagram'];
 
 export type FunnelAdsRow = MetaAdsInsightRow;
 
-export interface FunnelLeadRow {
+export interface FunnelLeadRow extends Record<
+	(typeof QUALIFIED_DATE_COLUMNS)[number],
+	string | null
+> {
 	id: string;
 	customer_id?: string | null;
 	is_past_sale?: boolean | null;
 	stage: string | null;
 	created_at: string;
-	qualified_at: string | null;
 	lost_at: string | null;
 	lost_reason: LeadLostReason | null;
 }
@@ -166,11 +175,17 @@ function adsFigures(rows: FunnelAdsRow[], range: FunnelRange): AdsFigures {
 	};
 }
 
+/** When the lead first got at least as far as qualified; null when it never did. */
+function qualifiedAt(row: FunnelLeadRow): string | null {
+	const dates = QUALIFIED_DATE_COLUMNS.flatMap((column) => row[column] ?? []);
+	return dates.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+}
+
 function leadFigures(rows: FunnelLeadRow[], range: FunnelRange): LeadFigures {
 	// A stage date survives a later change, so the current stage says whether it still holds.
 	const lost = rows.filter((row) => row.stage === 'lost' && inRange(range, row.lost_at));
 	return {
-		qualified: rows.filter((row) => row.stage !== 'new' && inRange(range, row.qualified_at))
+		qualified: rows.filter((row) => row.stage !== 'new' && inRange(range, qualifiedAt(row)))
 			.length,
 		lost: lost.length,
 		lostByReason: LEAD_LOST_REASONS.map((reason) => ({
