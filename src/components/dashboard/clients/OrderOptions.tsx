@@ -15,23 +15,16 @@ import type { OrderDraftField } from '@/lib/client/order-draft';
 import { SALE_SOURCE_LABELS, SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 
-/** The fields inside «Más opciones», which opens when one of them has to be corrected. */
-export const OPTION_FIELDS: readonly (keyof OrderFormState)[] = [
-	'customerPhone',
-	'customerEmail',
-	'eventType',
-	'quotedOn',
-	'soldAt',
-	'saleSource',
-	'invitationId',
-];
-
-function InvitationField({
+/** The invitation an order is for, among the ones no other order has. */
+export function InvitationField({
 	value,
+	orderId,
 	error,
 	onChoose,
 }: {
 	value: string;
+	/** The order being edited: its own invitation can be chosen again. */
+	orderId?: string;
 	error?: string;
 	onChoose: (invitationId: string, invitation: InvitationForSale | undefined) => void;
 }) {
@@ -43,6 +36,7 @@ function InvitationField({
 		loadInvitationsForSale(api).then(setInvitations, () => setFailed(true));
 	};
 	useEffect(load, []);
+	const soldTo = ({ order }: InvitationForSale) => (order?.id === orderId ? null : order);
 
 	return (
 		<>
@@ -74,9 +68,9 @@ function InvitationField({
 							<option value={value}>La invitación elegida</option>
 						)}
 						{invitations?.map((item) => (
-							<option key={item.id} value={item.id} disabled={Boolean(item.order)}>
+							<option key={item.id} value={item.id} disabled={Boolean(soldTo(item))}>
 								{item.title}
-								{item.order && ` (ya vendida: ${item.order.orderNumber})`}
+								{soldTo(item) && ` (ya vendida: ${soldTo(item)?.orderNumber})`}
 							</option>
 						))}
 					</select>
@@ -91,6 +85,20 @@ function InvitationField({
 	);
 }
 
+/** The fields inside «Más opciones», which opens when one of them has to be corrected. */
+export const OPTION_FIELDS: readonly (keyof OrderFormState)[] = [
+	'customerPhone',
+	'customerEmail',
+	'eventType',
+	'eventDate',
+	'quotedOn',
+	'soldAt',
+	'saleSource',
+	'invitationId',
+	'referralCode',
+	'cancelReason',
+];
+
 interface Props {
 	form: OrderFormState;
 	errors: OrderFormErrors;
@@ -100,6 +108,52 @@ interface Props {
 	onChange: (field: OrderDraftField, value: string) => void;
 	onRetroactive: (isRetroactive: boolean) => void;
 	onInvitation: (invitationId: string, invitation: InvitationForSale | undefined) => void;
+}
+
+/** What only a new order can be: a quote, or one with the reward of a recommendation. */
+function NewSaleFields({ form, errors, onChange }: Pick<Props, 'form' | 'errors' | 'onChange'>) {
+	const isQuote = form.orderStatus === 'quoted';
+	return (
+		<>
+			<label className="clients__choice">
+				<input
+					type="checkbox"
+					checked={isQuote}
+					onChange={(event) =>
+						onChange('orderStatus', event.target.checked ? 'quoted' : 'confirmed')
+					}
+				/>
+				Es una cotización: el cliente aún no confirma
+			</label>
+			<Field
+				id="order-referral"
+				label="Código de recomendación (opcional)"
+				error={errors.referralCode}
+				hint="Del cliente que lo recomendó. Descuenta 10 % del precio al guardar."
+			>
+				{(control) => (
+					<input
+						{...control}
+						autoComplete="off"
+						maxLength={16}
+						value={form.referralCode}
+						onChange={(event) => onChange('referralCode', event.target.value)}
+					/>
+				)}
+			</Field>
+			<label className="clients__choice">
+				<input
+					type="checkbox"
+					checked={!isQuote && form.useCredit !== ''}
+					disabled={isQuote}
+					onChange={(event) => onChange('useCredit', event.target.checked ? 'yes' : '')}
+				/>
+				{isQuote
+					? 'Saldo a favor: no se usa en una cotización'
+					: 'Usar el saldo a favor del cliente, si tiene'}
+			</label>
+		</>
+	);
 }
 
 /** What most orders do not need to touch. The summary still shows it before saving. */
@@ -155,6 +209,20 @@ export default function OrderOptions({ form, errors, today, open, onChange, ...o
 						)}
 					</Field>
 					<Field
+						id="order-event-date"
+						label="Fecha del evento (opcional)"
+						error={errors.eventDate}
+					>
+						{(control) => (
+							<input
+								{...control}
+								type="date"
+								value={form.eventDate}
+								onChange={(event) => onChange('eventDate', event.target.value)}
+							/>
+						)}
+					</Field>
+					<Field
 						id="order-quoted"
 						label="Día en que escribió el cliente"
 						error={errors.quotedOn}
@@ -170,22 +238,24 @@ export default function OrderOptions({ form, errors, today, open, onChange, ...o
 							/>
 						)}
 					</Field>
-					<Field
-						id="order-date"
-						label="Fecha de la venta"
-						error={errors.soldAt}
-						hint="También es la fecha del pago que registre aquí."
-					>
-						{(control) => (
-							<input
-								{...control}
-								type="date"
-								max={today}
-								value={form.soldAt}
-								onChange={(event) => onChange('soldAt', event.target.value)}
-							/>
-						)}
-					</Field>
+					{(form.isRetroactive || form.orderStatus !== 'quoted') && (
+						<Field
+							id="order-date"
+							label="Fecha de la venta"
+							error={errors.soldAt}
+							hint="También es la fecha del pago que registre aquí."
+						>
+							{(control) => (
+								<input
+									{...control}
+									type="date"
+									max={today}
+									value={form.soldAt}
+									onChange={(event) => onChange('soldAt', event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
 					<Field id="order-source" label="Origen" error={errors.saleSource}>
 						{(control) => (
 							<select
@@ -206,6 +276,9 @@ export default function OrderOptions({ form, errors, today, open, onChange, ...o
 						error={errors.invitationId}
 						onChoose={on.onInvitation}
 					/>
+					{!form.isRetroactive && (
+						<NewSaleFields form={form} errors={errors} onChange={onChange} />
+					)}
 					<label className="clients__choice">
 						<input
 							type="checkbox"
@@ -214,6 +287,25 @@ export default function OrderOptions({ form, errors, today, open, onChange, ...o
 						/>
 						Es una venta pasada: el precio puede quedar vacío si no se conoce
 					</label>
+					{form.isRetroactive && (
+						<Field
+							id="order-cancel-reason"
+							label="Si esa venta se canceló, escriba el motivo (opcional)"
+							error={errors.cancelReason}
+						>
+							{(control) => (
+								<input
+									{...control}
+									autoComplete="off"
+									maxLength={500}
+									value={form.cancelReason}
+									onChange={(event) =>
+										onChange('cancelReason', event.target.value)
+									}
+								/>
+							)}
+						</Field>
+					)}
 				</div>
 			)}
 		</details>

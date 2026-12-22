@@ -12,16 +12,18 @@ import ClientPayments from '@/components/dashboard/clients/ClientPayments';
 import ClientTags, { clientTitle, eventLine } from '@/components/dashboard/clients/ClientTags';
 import { ClientsApiError, fetchClient } from '@/components/dashboard/clients/clients-api';
 import LeadDecision from '@/components/dashboard/clients/LeadDecision';
-import PaymentForm from '@/components/dashboard/clients/PaymentForm';
+import ClientRecords from '@/components/dashboard/clients/ClientRecords';
+import OrderWork, { allowsWork } from '@/components/dashboard/clients/OrderWork';
 import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
-import { useClipboard } from '@/hooks/use-clipboard';
-import type { ClientActionKind, ClientStep } from '@/lib/commercial/client-journey';
+import type { ClientStep } from '@/lib/commercial/client-journey';
 import {
-	paymentHref,
+	workHref,
 	type ClientAction,
 	type ClientDetail,
 	type ClientOrderView,
 	type ClientSummary,
+	type OpenWork,
+	type OrderWork as OrderWorkKind,
 } from '@/lib/commercial/client-view';
 import { getUsableWhatsAppE164 } from '@/lib/commercial/phone';
 import { formatMxn } from '@/lib/shared/dashboard-format';
@@ -46,14 +48,6 @@ function ClientSteps({ steps }: { steps: ClientStep[] }) {
 	);
 }
 
-/** What to do on the other screen the action opens. */
-const ACTION_HINTS: Partial<Record<ClientActionKind, string>> = {
-	confirm_quote: 'En Pedidos, busque esta cotización en la lista y confírmela:',
-	request_data: 'En Pedidos, busque este pedido y abra «Ver datos de invitación»:',
-	finish_design: 'En Pedidos, busque este pedido en la lista:',
-	deliver: 'En la invitación, use «Marcar como pagada» para entregarla.',
-};
-
 type OnFollow = (event: MouseEvent<HTMLAnchorElement>) => void;
 
 function ActionLink({
@@ -65,8 +59,6 @@ function ActionLink({
 	secondary?: boolean;
 	onFollow: OnFollow;
 }) {
-	const { copied, copy } = useClipboard();
-	const { lookUp } = action;
 	return (
 		<div className="clients__action">
 			<a
@@ -76,31 +68,81 @@ function ActionLink({
 			>
 				{action.label}
 			</a>
-			{(lookUp || action.kind === 'deliver') && (
+			{action.kind === 'deliver' && (
 				<p className="clients__meta">
-					{ACTION_HINTS[action.kind]} {lookUp && <strong>{lookUp}</strong>}
+					En la invitación, use «Marcar como pagada» para entregarla.
 				</p>
 			)}
-			{lookUp && (
-				<button type="button" className="btn-ghost" onClick={() => void copy(lookUp)}>
-					{copied ? 'Copiado' : `Copiar ${lookUp}`}
-				</button>
-			)}
 		</div>
+	);
+}
+
+const WORK_LABELS: [OrderWorkKind, string][] = [
+	['confirmar', 'Confirmar pedido'],
+	['datos', 'Datos de la invitación'],
+	['editar', 'Editar'],
+	['precio', 'Corregir precio o dar cortesía'],
+	['cancelar', 'Cancelar pedido'],
+	['prueba', 'Marcar como prueba'],
+];
+
+function MoreWorks({
+	order,
+	clientKey,
+	onFollow,
+}: {
+	order: ClientOrderView;
+	clientKey: string;
+	onFollow: OnFollow;
+}) {
+	return (
+		<details className="clients__more">
+			<summary>
+				Más acciones<span className="sr-only"> de {order.orderNumber}</span>
+			</summary>
+			<ul>
+				{WORK_LABELS.filter(([kind]) => allowsWork(order, kind)).map(([kind, label]) => (
+					<li key={kind}>
+						<a
+							className="btn-ghost"
+							href={workHref(clientKey, kind, order.id)}
+							onClick={onFollow}
+						>
+							{label}
+						</a>
+					</li>
+				))}
+				{order.invitationId && (
+					<li>
+						<a
+							className="btn-ghost"
+							href={`/dashboard/invitaciones/${encodeURIComponent(order.invitationId)}`}
+						>
+							Abrir la invitación
+						</a>
+					</li>
+				)}
+			</ul>
+		</details>
 	);
 }
 
 /** `payAction`: null when the balance is already the client's main action, or there is none. */
 function OrderCharge({
 	order,
+	clientKey,
 	payAction,
+	problem,
 	onFollow,
 	children,
 }: {
 	order: ClientOrderView;
+	clientKey: string;
 	payAction: ClientAction | null;
+	/** Why the last change may not be what the person expects. */
+	problem: string | null;
 	onFollow: OnFollow;
-	/** The payment form while it is open; it takes the place of the actions. */
+	/** The form open on this order; it takes the place of the actions. */
 	children: ReactNode;
 }) {
 	return (
@@ -125,12 +167,18 @@ function OrderCharge({
 				</div>
 			</dl>
 			{order.amountPaid > 0 && <ClientPayments key={order.amountPaid} orderId={order.id} />}
+			{problem && (
+				<p role="alert" className="clients__error">
+					{problem}
+				</p>
+			)}
 			{children || (
 				<>
 					{order.action && (
 						<ActionLink action={order.action} secondary onFollow={onFollow} />
 					)}
 					{payAction && <ActionLink action={payAction} secondary onFollow={onFollow} />}
+					<MoreWorks order={order} clientKey={clientKey} onFollow={onFollow} />
 				</>
 			)}
 		</article>
@@ -215,31 +263,120 @@ interface Props {
 	knownTitle: string | null;
 	currentPrice: number | null;
 	heading: RefObject<HTMLHeadingElement | null>;
-	/** The order whose payment form is open, as the address has it. */
-	payment: string | null;
+	/** The form that is open and its order, as the address has them. */
+	work: OpenWork | null;
 	/** What was just saved for this client on the way here. */
 	savedNotice: string | null;
 	onBack: () => void;
 	onFollow: FollowLink;
-	onClosePayment: () => void;
+	onCloseWork: () => void;
 	onChanged: (outcome?: LeadCardOutcome) => void;
 }
 
 /** The payment of an order that does not have it as its own next step. */
 function payActionOf(order: ClientOrderView, client: ClientSummary): ClientAction | null {
-	const href = paymentHref(client.key, order.id);
+	const href = workHref(client.key, 'pago', order.id);
 	const isOffered = order.action?.kind === 'register_payment' || client.action?.href === href;
 	return order.balanceDue > 0 && !isOffered
-		? { kind: 'register_payment', label: 'Registrar pago', href, lookUp: null }
+		? { kind: 'register_payment', label: 'Registrar pago', href }
 		: null;
+}
+
+/** Why the last change to an order may not be what the person expects. */
+interface Problem {
+	orderId: string;
+	text: string;
+}
+
+function ClientBody({
+	detail,
+	work,
+	problem,
+	currentPrice,
+	onFollow,
+	onSaved,
+	onCopied,
+	renderWork,
+}: {
+	detail: ClientDetail;
+	work: OpenWork | null;
+	problem: Problem | null;
+	currentPrice: number | null;
+	onFollow: OnFollow;
+	onSaved: (message: string, outcome?: LeadCardOutcome) => void;
+	onCopied: (message: string) => void;
+	/** The form open on that order. */
+	renderWork: (order: ClientOrderView, kind: OrderWorkKind) => ReactNode;
+}) {
+	const { client, openLead } = detail;
+	const worked =
+		work &&
+		detail.orders.find((order) => order.id === work.orderId && allowsWork(order, work.kind));
+	const isMainOpen = worked && client.action?.href === workHref(client.key, work.kind, worked.id);
+	return (
+		<>
+			<p className="clients__meta">{eventLine(client)}</p>
+			<ClientTags client={client} />
+			<ClientSteps steps={detail.steps} />
+			{!client.action && <p>No hay nada pendiente con este cliente.</p>}
+			{client.action && !isMainOpen && (
+				<ActionLink action={client.action} onFollow={onFollow} />
+			)}
+			{openLead && <LeadDecision key={openLead.id} lead={openLead} onSaved={onSaved} />}
+			<section aria-labelledby="client-charges">
+				<h4 id="client-charges">Cobro</h4>
+				{detail.orders.length === 0 && <NoOrders currentPrice={currentPrice} />}
+				{detail.orders.map((order) => (
+					<OrderCharge
+						key={order.id}
+						order={order}
+						clientKey={client.key}
+						payAction={payActionOf(order, client)}
+						problem={problem?.orderId === order.id ? problem.text : null}
+						onFollow={onFollow}
+					>
+						{work && order === worked && renderWork(order, work.kind)}
+					</OrderCharge>
+				))}
+				{work && !worked && (
+					<p role="status">
+						{work.kind === 'pago'
+							? 'Ese pedido ya no tiene nada por cobrar.'
+							: 'Ese pedido ya no admite ese cambio.'}
+					</p>
+				)}
+			</section>
+			<section aria-labelledby="client-history">
+				<h4 id="client-history">Historia</h4>
+				<ul className="clients__history">
+					{detail.history.map((entry) => (
+						<li key={entry.at + entry.text}>
+							{entry.text}
+							<time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
+						</li>
+					))}
+				</ul>
+			</section>
+			<section aria-labelledby="client-contact">
+				<h4 id="client-contact">Datos</h4>
+				<ContactFacts detail={detail} />
+				<ClientRecords
+					detail={detail}
+					onSaved={(message) => onSaved(message)}
+					onCopied={onCopied}
+				/>
+			</section>
+		</>
+	);
 }
 
 /** One client: steps, next action, charges, history and data. Mounted once per client. */
 export default function ClientPanel(props: Props) {
-	const { reference, heading, payment, savedNotice, onClosePayment } = props;
+	const { reference, heading, work, savedNotice, onCloseWork } = props;
 	const [detail, setDetail] = useState<ClientDetail | null>(null);
 	const [error, setError] = useState<LoadFailure | null>(null);
 	const [notice, setNotice] = useState('');
+	const [problem, setProblem] = useState<Problem | null>(null);
 	const generation = useRef(0);
 	const mounted = useRef(false);
 
@@ -272,23 +409,48 @@ export default function ClientPanel(props: Props) {
 	// Written after the first render, so the status region announces it.
 	useEffect(() => setNotice(savedNotice ?? ''), [savedNotice]);
 
-	/** Also when the browser's own Back closes the form or opens another order's. */
-	const openPayment = useRef<string | null>(null);
-	const isBalanceUncertain = useRef(false);
-	useEffect(() => {
-		const previous = openPayment.current;
-		openPayment.current = payment;
-		if (previous === null || previous === payment) return;
-		if (!payment) heading.current?.focus({ preventScroll: true });
-		if (!isBalanceUncertain.current) return;
-		isBalanceUncertain.current = false;
+	/** Takes what may be wrong off the screen until it is read again. */
+	const reload = useCallback(() => {
+		if (!mounted.current) return;
 		setDetail(null);
 		void load();
-	}, [payment, heading, load]);
+	}, [load]);
 
-	function onPaid(message: string, outcome?: LeadCardOutcome) {
+	/** Also when the browser's own Back closes the form or opens another order's. */
+	const workKey = work && `${work.kind} ${work.orderId}`;
+	const openWork = useRef<string | null>(null);
+	const isBalanceUncertain = useRef(false);
+	useEffect(() => {
+		const previous = openWork.current;
+		openWork.current = workKey;
+		if (previous === null || previous === workKey) return;
+		if (!workKey) heading.current?.focus({ preventScroll: true });
+		setProblem(null);
+		if (!isBalanceUncertain.current) return;
 		isBalanceUncertain.current = false;
-		if (mounted.current && openPayment.current) onClosePayment();
+		reload();
+	}, [workKey, heading, reload]);
+
+	/** A form closed before its answer has nothing left to retry with, so the balance is read again. */
+	function onUncertain(isOpen: boolean) {
+		if (isOpen) isBalanceUncertain.current = true;
+		else reload();
+	}
+
+	function onInterrupted(orderId: string, text: string) {
+		// The change may have been saved, so the list is not trusted either.
+		props.onChanged();
+		if (mounted.current) setProblem({ orderId, text });
+		reload();
+	}
+
+	/** `savedWork`: the form that was saved. Another one may be open by the time it is. */
+	function onWorkSaved(savedWork: string | null, message: string, outcome?: LeadCardOutcome) {
+		if (openWork.current === savedWork) {
+			isBalanceUncertain.current = false;
+			setProblem(null);
+			if (mounted.current && savedWork) onCloseWork();
+		}
 		onSaved(message, outcome);
 	}
 
@@ -302,9 +464,9 @@ export default function ClientPanel(props: Props) {
 		void load();
 	}
 
-	const onFollow: OnFollow = (event) => props.onFollow(event, reference);
-	const payable = detail?.orders.find((order) => order.id === payment && order.balanceDue > 0);
-	const mainAction = detail?.client.action ?? null;
+	const isShown = detail?.orders.some((order) => order.id === problem?.orderId);
+	// An order marked as a test takes its client off this screen when it was the only one.
+	const isGone = error === 'missing' && notice !== '';
 	const title = detail ? clientTitle(detail.client) : (props.knownTitle ?? 'Cliente');
 	return (
 		<>
@@ -318,67 +480,37 @@ export default function ClientPanel(props: Props) {
 				{notice}
 			</p>
 			{!detail && !error && <p role="status">Cargando cliente…</p>}
-			{error && <LoadError error={error} reference={reference} onRetry={() => void load()} />}
+			{problem && !isShown && (
+				<p role="alert" className="clients__error">
+					{problem.text}
+				</p>
+			)}
+			{error && !isGone && (
+				<LoadError error={error} reference={reference} onRetry={() => void load()} />
+			)}
 			{detail && error !== 'missing' && (
-				<>
-					<p className="clients__meta">{eventLine(detail.client)}</p>
-					<ClientTags client={detail.client} />
-					<ClientSteps steps={detail.steps} />
-					{!mainAction && <p>No hay nada pendiente con este cliente.</p>}
-					{mainAction && !(payable && mainAction.kind === 'register_payment') && (
-						<ActionLink action={mainAction} onFollow={onFollow} />
-					)}
-					{detail.openLead && (
-						<LeadDecision
-							key={detail.openLead.id}
-							lead={detail.openLead}
-							onSaved={onSaved}
+				<ClientBody
+					detail={detail}
+					work={work}
+					problem={problem}
+					currentPrice={props.currentPrice}
+					onFollow={(event) => props.onFollow(event, reference)}
+					onSaved={onSaved}
+					onCopied={setNotice}
+					renderWork={(order, kind) => (
+						<OrderWork
+							key={`${workKey} ${order.updatedAt}`}
+							kind={kind}
+							order={order}
+							clientName={detail.client.name}
+							onSaved={(...saved) => onWorkSaved(workKey, ...saved)}
+							onUncertain={onUncertain}
+							onInterrupted={(text) => onInterrupted(order.id, text)}
+							onReviewed={props.onChanged}
+							onCancel={onCloseWork}
 						/>
 					)}
-					<section aria-labelledby="client-charges">
-						<h4 id="client-charges">Cobro</h4>
-						{detail.orders.length === 0 && (
-							<NoOrders currentPrice={props.currentPrice} />
-						)}
-						{detail.orders.map((order) => (
-							<OrderCharge
-								key={order.id}
-								order={order}
-								payAction={payActionOf(order, detail.client)}
-								onFollow={onFollow}
-							>
-								{order === payable && (
-									<PaymentForm
-										order={order}
-										onSaved={onPaid}
-										onUncertain={() => {
-											isBalanceUncertain.current = true;
-										}}
-										onCancel={onClosePayment}
-									/>
-								)}
-							</OrderCharge>
-						))}
-						{payment && !payable && (
-							<p role="status">Ese pedido ya no tiene nada por cobrar.</p>
-						)}
-					</section>
-					<section aria-labelledby="client-history">
-						<h4 id="client-history">Historia</h4>
-						<ul className="clients__history">
-							{detail.history.map((entry) => (
-								<li key={entry.at + entry.text}>
-									{entry.text}
-									<time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
-								</li>
-							))}
-						</ul>
-					</section>
-					<section aria-labelledby="client-contact">
-						<h4 id="client-contact">Datos</h4>
-						<ContactFacts detail={detail} />
-					</section>
-				</>
+				/>
 			)}
 		</>
 	);

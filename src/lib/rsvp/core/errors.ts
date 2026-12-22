@@ -11,6 +11,8 @@ export type ApiErrorCode =
 	| 'lead_code_rejected'
 	| 'invitation_already_sold'
 	| 'sale_already_saved'
+	| 'sale_changed'
+	| 'referral_code_not_found'
 	| 'payment_already_saved'
 	| 'rate_limited'
 	| 'limit_reached'

@@ -29,7 +29,8 @@
 	}
 
 	input,
-	select {
+	select,
+	textarea {
 		box-sizing: border-box;
 		width: 100%;
 		padding: var(--spacing-sm);
@@ -52,7 +53,7 @@
 		accent-color: var(--color-action-accent);
 	}
 
-	:is(input, select, button, a, summary, h3, h4):focus-visible {
+	:is(input, select, textarea, button, a, summary, h3, h4, p):focus-visible {
 		@include mixins.focus-ring;
 	}
 
@@ -368,6 +369,57 @@
 		justify-self: start;
 	}
 
+	&__danger {
+		border-color: var(--color-state-danger-border);
+		color: var(--color-state-danger-text);
+	}
+
+	&__more ul,
+	&__tools ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__more li a {
+		justify-content: start;
+		width: 100%;
+		text-align: start;
+	}
+
+	&__data,
+	&__wide {
+		display: grid;
+		gap: var(--spacing-md);
+		min-width: 0;
+	}
+
+	&__data > button {
+		justify-self: start;
+	}
+
+	&__tools {
+		gap: var(--spacing-xs);
+
+		details {
+			min-width: 0;
+			border-top: 1px solid var(--color-border-subtle);
+		}
+
+		details[open] {
+			padding-bottom: var(--spacing-md);
+		}
+	}
+
+	// Links inside the reused tools and records are as easy to tap as the buttons.
+	:is(&__tools, &__detail) :is(strong, p, .lead-records__detail) > a:not([class]) {
+		@include mixins.touch-target;
+
+		display: inline-flex;
+		align-items: center;
+		color: var(--color-text-primary);
+	}
+
 	@include mixins.respond-below(lg) {
 		&[data-view='list'] &__detail,
 		&[data-view='client'] :is(.clients__list, .clients__top) {
@@ -379,7 +431,8 @@
 		grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr);
 		align-items: start;
 
-		&__top {
+		&__top,
+		&__wide {
 			grid-column: 1 / -1;
 		}
 
@@ -387,9 +440,13 @@
 			display: none;
 		}
 
-		&__detail {
+		// Next to the list alone it would slide over the tools below.
+		&[data-view='client'] &__detail {
 			position: sticky;
 			top: var(--spacing-md);
+		}
+
+		&__detail {
 			box-sizing: border-box;
 			max-height: calc(100dvh - 2 * var(--spacing-md));
 			padding: var(--spacing-lg);

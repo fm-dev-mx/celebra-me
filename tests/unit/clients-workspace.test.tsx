@@ -66,6 +66,11 @@ const published: DirectoryOrder = {
 	invitationId: 'invitation-1',
 	invitationStatus: 'published',
 	invitationPaid: false,
+	packageId: 'complete',
+	saleSource: 'referral',
+	cancelReason: null,
+	refundedAmount: 0,
+	updatedAt: '2026-12-05T18:00:00.000Z',
 };
 
 let rows: DirectoryRows;

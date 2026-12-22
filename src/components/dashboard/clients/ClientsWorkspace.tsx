@@ -4,6 +4,7 @@ import ClientsList from '@/components/dashboard/clients/ClientsList';
 import { clientTitle } from '@/components/dashboard/clients/ClientTags';
 import NewOrder from '@/components/dashboard/clients/NewOrder';
 import type { SavedOrder } from '@/components/dashboard/clients/OrderForm';
+import SalesTools, { DataToReview } from '@/components/dashboard/clients/SalesTools';
 import { useClientList } from '@/components/dashboard/clients/use-client-list';
 import LeadCardNotice, {
 	leadCardText,
@@ -13,10 +14,14 @@ import LeadCardNotice, {
 import {
 	DEFAULT_CLIENT_FILTER,
 	newOrderHref,
+	ORDER_WORKS,
 	parseClientFilter,
 	type ClientFilter,
+	type ClientSummary,
+	type OpenWork,
 } from '@/lib/commercial/client-view';
 import { formatMxn } from '@/lib/shared/dashboard-format';
+import type { DemoInventoryItem } from '@/lib/tracking/demo-conversion-report';
 
 const SEARCH_DELAY_MS = 300;
 /** Marks the top button like a card, so the focus can come back to it. */
@@ -28,8 +33,10 @@ interface Address {
 	client: string | null;
 	/** The new order form is open, filled in from the client when there is one. */
 	order: boolean;
-	/** The order whose payment form is open. */
-	payment: string | null;
+	/** The invitation the new order is for, when it was opened from one. */
+	invitation: string | null;
+	/** The form open on one of the client's orders. */
+	work: OpenWork | null;
 }
 
 /** Until the address is read, which only the browser can do. */
@@ -37,8 +44,14 @@ const START: Address = {
 	filter: DEFAULT_CLIENT_FILTER,
 	client: null,
 	order: false,
-	payment: null,
+	invitation: null,
+	work: null,
 };
+
+function readWork(params: URLSearchParams): OpenWork | null {
+	const kind = ORDER_WORKS.find((name) => params.get(name));
+	return kind ? { kind, orderId: params.get(kind) ?? '' } : null;
+}
 
 function readAddress(search = window.location.search): Address {
 	const params = new URLSearchParams(search);
@@ -47,16 +60,18 @@ function readAddress(search = window.location.search): Address {
 		filter: parseClientFilter(params.get('filtro')),
 		client: params.get('cliente'),
 		order,
-		payment: order ? null : params.get('pago'),
+		invitation: order ? params.get('invitacion') : null,
+		work: order ? null : readWork(params),
 	};
 }
 
-function buildAddress({ filter, client, order, payment }: Address): string {
+function buildAddress({ filter, client, order, invitation, work }: Address): string {
 	const params = new URLSearchParams();
 	if (filter !== DEFAULT_CLIENT_FILTER) params.set('filtro', filter);
 	if (client) params.set('cliente', client);
 	if (order) params.set('pedido', 'nuevo');
-	if (client && payment) params.set('pago', payment);
+	if (order && invitation) params.set('invitacion', invitation);
+	if (client && work) params.set(work.kind, work.orderId);
 	return window.location.pathname + (params.size ? `?${params}` : '');
 }
 
@@ -66,12 +81,34 @@ const showsBoth = () => window.matchMedia('(min-width: 992px)').matches;
 /** `instant`: the page's CSS `scroll-behavior: smooth` would animate the way back to the card. */
 const scrollPage = (top: number) => window.scrollTo({ top, left: 0, behavior: 'instant' });
 
+/** The client's name when the list already has it, so the title does not wait. */
+function knownTitle(items: ClientSummary[] | undefined, key: string): string | null {
+	const known = items?.find((item) => item.key === key);
+	return known ? clientTitle(known) : null;
+}
+
+interface SavedNotice {
+	client: string;
+	notice: string;
+}
+
+/** What was just saved, only for the client it was saved for. */
+const noticeFor = (saved: SavedNotice | null, key: string) =>
+	saved?.client === key ? saved.notice : null;
+
 /** Every client once, from first contact to payment, with what to do next. */
-export default function ClientsWorkspace({ userId }: { userId: string }) {
+export default function ClientsWorkspace({
+	userId,
+	demoInventory = null,
+}: {
+	userId: string;
+	/** Null when the demos could not be read. */
+	demoInventory?: DemoInventoryItem[] | null;
+}) {
 	const [address, setAddress] = useState<Address | null>(null);
 	const [search, setSearch] = useState('');
 	const [query, setQuery] = useState('');
-	const [saved, setSaved] = useState<{ client: string; notice: string } | null>(null);
+	const [saved, setSaved] = useState<SavedNotice | null>(null);
 	const [leadCard, setLeadCard] = useState<LeadCardOutcome | null>(null);
 	const root = useRef<HTMLDivElement>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -81,7 +118,7 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 
 	const clients = useClientList(address?.filter ?? null, query);
 	const { list, refresh } = clients;
-	const { filter, client, order, payment } = address ?? START;
+	const { filter, client, order, invitation, work } = address ?? START;
 	const isListOnly = !client && !order;
 
 	useEffect(() => {
@@ -153,7 +190,7 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 	function openClient(key: string) {
 		if (!address) return;
 		if (key === client && !order) heading.current?.focus();
-		else open({ ...address, client: key, order: false, payment: null }, key);
+		else open({ ...START, filter, client: key }, key);
 	}
 
 	/** Links to this same screen open in place; the rest, and new tabs, are the browser's. */
@@ -168,21 +205,20 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 
 	function backToList() {
 		if (window.history.state?.fromList) window.history.back();
-		else if (address)
-			navigate({ ...address, client: null, order: false, payment: null }, 'replace');
+		else navigate({ ...START, filter }, 'replace');
 	}
 
 	function closeOrder() {
 		if (window.history.state?.pushed) return window.history.back();
 		focusHeading.current = true;
-		if (address) navigate({ ...address, order: false }, 'replace');
+		navigate({ ...START, filter, client }, 'replace');
 	}
 
 	/** From the list it leaves the client open; from the client it goes back a step. */
-	function closePayment() {
+	function closeWork() {
 		const { pushed, fromList } = window.history.state ?? {};
 		if (pushed && !fromList) window.history.back();
-		else if (address) navigate({ ...address, payment: null }, 'replace');
+		else navigate({ ...START, filter, client }, 'replace');
 	}
 
 	function onChanged(outcome?: LeadCardOutcome) {
@@ -200,7 +236,7 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 			notice: `${notice} ${leadCardText(outcome.leadCard)}`.trim(),
 		});
 		focusHeading.current = true;
-		navigate({ ...current, client: orderNumber, order: false }, 'replace');
+		navigate({ ...START, filter: current.filter, client: orderNumber }, 'replace');
 	}
 
 	function changeFilter(next: ClientFilter) {
@@ -215,7 +251,7 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 		if (added) requestAnimationFrame(() => focusCard(added));
 	}
 
-	const known = list?.items.find((item) => item.key === client);
+	const showsTools = address !== null && isListOnly;
 	return (
 		<div
 			ref={root}
@@ -241,6 +277,16 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 					Nuevo pedido
 				</a>
 			</div>
+			{showsTools && (
+				<DataToReview
+					onOpenWork={(reference, kind, orderId) =>
+						open(
+							{ ...START, filter, client: reference, work: { kind, orderId } },
+							reference,
+						)
+					}
+				/>
+			)}
 			<section className="clients__list" aria-label="Lista de clientes">
 				<ClientsList
 					filter={filter}
@@ -259,9 +305,10 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 				<LeadCardNotice outcome={leadCard} />
 				{order && (
 					<NewOrder
-						key={client}
+						key={`${client} ${invitation}`}
 						userId={userId}
 						client={client}
+						invitation={invitation}
 						heading={heading}
 						onBack={closeOrder}
 						onSaved={onOrderSaved}
@@ -271,14 +318,14 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 					<ClientPanel
 						key={client}
 						reference={client}
-						knownTitle={known ? clientTitle(known) : null}
+						knownTitle={knownTitle(list?.items, client)}
 						currentPrice={list?.currentPrice ?? null}
 						heading={heading}
-						payment={payment}
-						savedNotice={saved?.client === client ? saved.notice : null}
+						work={work}
+						savedNotice={noticeFor(saved, client)}
 						onBack={backToList}
 						onFollow={follow}
-						onClosePayment={closePayment}
+						onCloseWork={closeWork}
 						onChanged={onChanged}
 					/>
 				)}
@@ -286,6 +333,9 @@ export default function ClientsWorkspace({ userId }: { userId: string }) {
 					<p className="clients__empty">Seleccione a un cliente para ver sus pasos.</p>
 				)}
 			</section>
+			{showsTools && (
+				<SalesTools demoInventory={demoInventory} onChanged={() => onChanged()} />
+			)}
 		</div>
 	);
 }

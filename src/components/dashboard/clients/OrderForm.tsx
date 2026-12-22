@@ -6,6 +6,8 @@ import {
 	contactKey,
 	contactKind,
 	identityOf,
+	invitationFields,
+	toOrderExtras,
 	toSaleForm,
 	validateOrderForm,
 	type OrderFormErrors,
@@ -28,6 +30,7 @@ import {
 	isSaleAlreadySaved,
 	leadCodeError,
 	mayHaveBeenSaved,
+	referralCodeError,
 	type InvitationForSale,
 } from '@/components/dashboard/sales/quick-sale-api';
 import { buildQuickSalePayload, proposedPrice } from '@/components/dashboard/sales/quick-sale-form';
@@ -38,7 +41,6 @@ import {
 	type OrderDraftField,
 } from '@/lib/client/order-draft';
 import type { CustomerChoice } from '@/lib/commercial/quick-sale/sale-sources';
-import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 
 export interface SavedOrder {
 	orderNumber: string;
@@ -162,24 +164,10 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 		change({ [field]: value, ...price }, [field]);
 	}
 
-	/** Its data fills only what is still empty; the person already chose the rest. */
 	function chooseInvitation(invitationId: string, invitation?: InvitationForSale) {
-		const filled: Partial<Record<OrderDraftField, string>> = {};
-		if (invitation) {
-			if (!form.customerName && invitation.clientName)
-				filled.customerName = invitation.clientName;
-			if (!form.customerEmail && invitation.clientEmail)
-				filled.customerEmail = invitation.clientEmail;
-			if (!form.customerPhone && invitation.clientWhatsapp)
-				filled.customerPhone = invitation.clientWhatsapp;
-			if (!edited.includes('eventType') && EVENT_TYPE_LABELS[invitation.eventType])
-				filled.eventType = invitation.eventType;
-		}
+		const filled = invitationFields(form, edited, invitationId, invitation);
 		forgetChoices();
-		change({ ...filled, invitationId }, [
-			...(Object.keys(filled) as OrderDraftField[]),
-			'invitationId',
-		]);
+		change(filled, Object.keys(filled) as OrderDraftField[]);
 	}
 
 	function refuse(found: OrderFormErrors, text: string) {
@@ -191,13 +179,12 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 	}
 
 	const chosen = choices.find((choice) => choice.id === customerId);
-	// The folio found belongs to the phone's owner, so it is not sent for the email's.
-	const foundFolio =
-		lookup.status === 'found' && chosen?.matchedBy !== 'email'
-			? (lookup.lead?.leadCode ?? null)
-			: null;
+	// The folio, typed or found, is of the phone's owner: it is not sent for the email's.
+	const isForAnother = chosen?.matchedBy === 'email';
+	const foundFolio = lookup.status === 'found' ? (lookup.lead?.leadCode ?? null) : null;
 	const payload = {
-		...buildQuickSalePayload(toSaleForm(form, foundFolio), idempotencyKey),
+		...buildQuickSalePayload(toSaleForm(form, foundFolio, isForAnother), idempotencyKey),
+		...toOrderExtras(form),
 		...(customerId ? { customerId } : {}),
 	};
 
@@ -223,6 +210,8 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 		if (folio) return refuse({ contact: folio }, 'Revise los campos marcados.');
 		const invitation = invitationError(error);
 		if (invitation) return refuse({ invitationId: invitation }, 'Revise los campos marcados.');
+		const referral = referralCodeError(error);
+		if (referral) return refuse({ referralCode: referral }, 'Revise los campos marcados.');
 		const customers = customerChoices(error);
 		if (customers.length) {
 			setChoices(customers);

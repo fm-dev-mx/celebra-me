@@ -8,6 +8,7 @@ import StatusBadge from '@/components/dashboard/StatusBadge';
 import EmptyState from '@/components/dashboard/EmptyState';
 import OverflowMenu from '@/components/dashboard/intake/OverflowMenu';
 import ConfirmModal from '@/components/dashboard/intake/ConfirmModal';
+import { invitationOrderHref } from '@/lib/commercial/client-view';
 import { classifyInvitationDate } from '@/lib/intake/invitation-validity';
 import type { InvitationListItemDTO as InvitationDTO } from '@/lib/dashboard/dto/intake';
 import { resolveDisplayInfo, hasInconsistency } from '@/lib/intake/display-status';
@@ -227,7 +228,7 @@ const InvitationTableRow: FC<InvitationTableRowProps> = ({
 								label: 'Registrar venta',
 								hidden: !isActive || invitation.kind !== 'client',
 								onClick: () => {
-									window.location.href = `/dashboard/ventas?invitacion=${encodeURIComponent(invitation.id)}`;
+									window.location.href = invitationOrderHref(invitation.id);
 								},
 							},
 							...accessActions.map((action) => ({

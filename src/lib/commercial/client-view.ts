@@ -1,18 +1,44 @@
 /** What the single sales screen and its API exchange. Client-safe: no server imports. */
 import type { ClientActionKind, ClientStep, ClientTag } from '@/lib/commercial/client-journey';
 import type { LeadStage } from '@/lib/commercial/lead-record';
+import type { SalesOrderStatus } from '@/lib/commercial/orders.repository';
+import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 
-const CLIENTS_PAGE = '/dashboard/ventas/nueva';
+export const CLIENTS_PAGE = '/dashboard/ventas/nueva';
+
+/** One client, by customer or lead id, folio or order number. */
+export const clientHref = (reference: string): string =>
+	`${CLIENTS_PAGE}?cliente=${encodeURIComponent(reference)}`;
 
 /** The new order form, filled in from a client when one is given. */
 export function newOrderHref(clientKey: string | null): string {
-	const client = clientKey ? `cliente=${encodeURIComponent(clientKey)}&` : '';
-	return `${CLIENTS_PAGE}?${client}pedido=nuevo`;
+	return clientKey ? `${clientHref(clientKey)}&pedido=nuevo` : `${CLIENTS_PAGE}?pedido=nuevo`;
 }
 
-/** The payment form of one order, open on its client. */
-export const paymentHref = (clientKey: string, orderId: string): string =>
-	`${CLIENTS_PAGE}?cliente=${encodeURIComponent(clientKey)}&pago=${encodeURIComponent(orderId)}`;
+/** The new order form for an invitation that already exists. */
+export const invitationOrderHref = (invitationId: string): string =>
+	`${newOrderHref(null)}&invitacion=${encodeURIComponent(invitationId)}`;
+
+/** What can be done to an order in place. Each one is also the address parameter that opens it. */
+export const ORDER_WORKS = [
+	'pago',
+	'confirmar',
+	'datos',
+	'editar',
+	'precio',
+	'cancelar',
+	'prueba',
+] as const;
+export type OrderWork = (typeof ORDER_WORKS)[number];
+
+export interface OpenWork {
+	kind: OrderWork;
+	orderId: string;
+}
+
+/** The form that does one thing to one order, open on its client. */
+export const workHref = (clientKey: string, kind: OrderWork, orderId: string): string =>
+	`${clientHref(clientKey)}&${kind}=${encodeURIComponent(orderId)}`;
 
 export const CLIENT_PAGE_SIZE = 20;
 
@@ -42,8 +68,6 @@ export interface ClientAction {
 	kind: ClientActionKind;
 	label: string;
 	href: string;
-	/** Folio or order number to find on that screen when the link cannot open it directly. */
-	lookUp: string | null;
 }
 
 export interface ClientSummary {
@@ -84,6 +108,14 @@ export interface ClientOrderView {
 	totalAmount: number;
 	amountPaid: number;
 	balanceDue: number;
+	orderStatus: SalesOrderStatus;
+	packageId: string | null;
+	saleSource: SaleSource | null;
+	soldAt: string | null;
+	isPastSale: boolean;
+	invitationId: string | null;
+	/** Sent back with a change, so one made in another tab is not overwritten. */
+	updatedAt: string;
 	status: ClientTag;
 	payment: ClientTag | null;
 	/** Only for orders other than the one behind the client's main action. */
@@ -97,6 +129,8 @@ export interface ClientHistoryEntry {
 
 export interface ClientDetail {
 	client: ClientSummary;
+	/** Null while the client is only a prospect. */
+	customerId: string | null;
 	steps: ClientStep[];
 	orders: ClientOrderView[];
 	folios: string[];

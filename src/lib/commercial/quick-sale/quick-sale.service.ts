@@ -5,16 +5,20 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { safeErr } from '@/lib/server/safe-error';
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
+import {
+	findCommercialCustomerById,
+	findCommercialCustomerByReferralCode,
+} from '@/lib/commercial/customer.repository';
 import { createCommercialCustomer, findContactConflict } from '@/lib/commercial/customer.service';
 import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import {
 	skipLeadEventsOfTestSale,
 	syncLeadCardFromOrder,
 } from '@/lib/commercial/lead-card-sync.service';
-import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
+import { normalizeReferralCode } from '@/lib/commercial/referrals';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
+	confirmCommercialOrder,
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
 	registerCommercialOrderPayment,
@@ -36,7 +40,9 @@ import {
 } from './sale-sources';
 import { findLeadCustomer, findLeadForSale, isSameCustomer } from './sale-lead.service';
 import { rpcError } from './sale-rpc-error';
-import { buildSalesSummary, type QuickSaleRecord, type SalesSummary } from './sales-summary';
+import { money } from './sale-reads.service';
+
+export { getSalesSummary, listInvitationsForSale, listQuickSales } from './sale-reads.service';
 
 export interface RegisterQuickSaleInput {
 	invitationId?: string;
@@ -61,6 +67,14 @@ export interface RegisterQuickSaleInput {
 	 * sale with nothing paid can be registered this way.
 	 */
 	cancelReason?: string;
+	/** The client has not said yes yet: it is saved as a quote, with nothing paid. */
+	isQuote?: boolean;
+	/** `YYYY-MM-DD`, when the client already has a day. */
+	eventDate?: string;
+	/** Who recommended the client: the friend discount comes off the price charged. */
+	referralCode?: string;
+	/** Spends the client's own referral credit on this order. */
+	applyReferrerCredit?: boolean;
 }
 
 export interface RegisteredQuickSale {
@@ -101,10 +115,6 @@ export function saleDateToTimestamp(date: string, now: Date = new Date()): strin
 	}
 	const noon = new Date(`${date}T12:00:00.000Z`);
 	return (noon > now ? now : noon).toISOString();
-}
-
-function money(value: number): number {
-	return Math.round(value * 100) / 100;
 }
 
 interface OrderKeyRow {
@@ -161,6 +171,48 @@ function cancelledSaleReason(input: RegisterQuickSaleInput): string | undefined 
 	return reason;
 }
 
+const hasReferralReward = (input: RegisterQuickSaleInput) =>
+	Boolean(input.referralCode || input.applyReferrerCredit);
+
+/**
+ * A quote has nothing to pay yet, and the price of an order with a referral reward is worked out
+ * here, so its payment is recorded once the person has seen what is left to charge.
+ */
+async function assertQuoteOrReward(
+	input: RegisterQuickSaleInput,
+): Promise<CommercialCustomer | null> {
+	if (!input.isQuote && !hasReferralReward(input)) return null;
+	if (input.isRetroactive)
+		throw new ApiError(
+			400,
+			'bad_request',
+			'Una venta pasada no puede ser cotización ni llevar descuento por recomendación.',
+		);
+	if (input.amountPaid > 0)
+		throw new ApiError(
+			400,
+			'bad_request',
+			'Guarde primero el pedido sin pago y después registre el pago.',
+		);
+	// The credit is spent when the order is saved, and a quote may never become a sale.
+	if (input.isQuote && input.applyReferrerCredit)
+		throw new ApiError(
+			400,
+			'bad_request',
+			'Una cotización no usa el saldo a favor. Úselo cuando el cliente confirme.',
+		);
+	if (!input.referralCode) return null;
+	const code = normalizeReferralCode(input.referralCode);
+	const referrer = code ? await findCommercialCustomerByReferralCode(code) : null;
+	if (!referrer)
+		throw new ApiError(
+			400,
+			'referral_code_not_found',
+			'Ningún cliente tiene ese código de recomendación.',
+		);
+	return referrer;
+}
+
 /** Saves the sale and then moves the client's card, also when a retry finds the sale saved. */
 export async function registerQuickSale(
 	input: RegisterQuickSaleInput,
@@ -170,12 +222,7 @@ export async function registerQuickSale(
 	return { ...saved, leadCard: await syncLeadCardFromOrder(saved.orderId, { reopen: true }) };
 }
 
-async function saveQuickSale(
-	input: RegisterQuickSaleInput,
-	context: QuickSaleContext,
-): Promise<SavedQuickSale> {
-	const pkg = findQuickSalePackage(input.packageId);
-	if (!pkg) throw new ApiError(400, 'bad_request', 'Elija un paquete.');
+function assertAmounts(input: RegisterQuickSaleInput): void {
 	if (!input.isRetroactive && input.chargedAmount <= 0) {
 		throw new ApiError(400, 'bad_request', 'Escriba el precio cobrado.');
 	}
@@ -185,6 +232,15 @@ async function saveQuickSale(
 	if (input.amountPaid > input.chargedAmount) {
 		throw new ApiError(400, 'bad_request', 'Lo pagado no puede ser mayor al precio cobrado.');
 	}
+}
+
+async function saveQuickSale(
+	input: RegisterQuickSaleInput,
+	context: QuickSaleContext,
+): Promise<SavedQuickSale> {
+	const pkg = findQuickSalePackage(input.packageId);
+	if (!pkg) throw new ApiError(400, 'bad_request', 'Elija un paquete.');
+	assertAmounts(input);
 	const saleSource = input.saleSource ?? 'unknown';
 	if (!SALE_SOURCES.includes(saleSource)) {
 		throw new ApiError(400, 'bad_request', 'Elija el origen de la venta.');
@@ -203,21 +259,33 @@ async function saveQuickSale(
 		});
 	}
 
-	// Checked before anything is written, so a wrong folio never leaves a sale behind.
+	// Checked before anything is written, so a wrong code or folio never leaves a sale behind.
+	const referrer = await assertQuoteOrReward(input);
 	const lead = input.leadCode ? await findLeadForSale(input.leadCode) : null;
 	const customer = await resolveSaleCustomer(
 		input,
 		lead,
 		input.isRetroactive || saleSource === 'past_client',
 	);
+	// The order service would save it without the discount the person was promised.
+	if (referrer?.id === customer.id)
+		throw new ApiError(
+			400,
+			'referral_code_not_found',
+			'Ese código es del mismo cliente. Escriba el de quien lo recomendó.',
+		);
 
-	const pricing = priceQuickSale(pkg.id, input.chargedAmount);
+	// With a reward the order service takes the discount off the price charged.
+	const pricing = hasReferralReward(input)
+		? { listAmount: input.chargedAmount, discountAmount: undefined }
+		: priceQuickSale(pkg.id, input.chargedAmount);
 	const order = await createCommercialSalesOrder(
 		{
 			customerId: customer.id,
 			leadId: lead?.id,
-			status: 'confirmed',
+			status: input.isQuote ? 'quoted' : 'confirmed',
 			eventType: input.eventType,
+			eventDate: input.eventDate,
 			packageId: pkg.id === 'custom' ? undefined : pkg.id,
 			packageName: pkg.id === 'custom' ? CUSTOM_PACKAGE_NAME : pkg.name,
 			totalAmount: pricing.listAmount,
@@ -225,11 +293,18 @@ async function saveQuickSale(
 			// discount or credit is applied on top. A retroactive sale with no known price passes
 			// none, because an explicit discount floors the net total at 1.
 			discountAmount: pricing.listAmount > 0 ? pricing.discountAmount : undefined,
+			...(hasReferralReward(input) && {
+				referralCodeUsed: input.referralCode,
+				// A lead that came recommended would add the friend discount nobody asked for.
+				applyReferralDiscount: Boolean(input.referralCode),
+				applyReferrerCredit: input.applyReferrerCredit ?? false,
+			}),
 			createdBy: context.actorId,
 			idempotencyKey: input.idempotencyKey,
 			isPastSale: input.isRetroactive,
 			allowUnknownPrice: input.isRetroactive,
-			soldAt,
+			// The sale happens on the day the quote is confirmed, which is when it counts.
+			soldAt: input.isQuote ? undefined : soldAt,
 			saleSource,
 			invitationId: input.invitationId,
 		},
@@ -339,7 +414,7 @@ async function resumeSavedSale(
 		throw new ApiError(
 			409,
 			'sale_already_saved',
-			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela por ese número en la lista para corregirla, cancelarla o registrar su pago.`,
+			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela por ese número en la lista para corregirla, cancelarla o registrar su pago: si vuelve a guardar aquí, se crea otro pedido.`,
 		);
 	}
 	if (!isCancelled) await completeSale(order, input, cancelReason, context);
@@ -370,182 +445,6 @@ function chosenCustomer(
 }
 
 // ---------------------------------------------------------------------------
-// Reads
-// ---------------------------------------------------------------------------
-
-type Embedded<T> = T | T[] | null;
-
-function firstEmbedded<T>(value: Embedded<T> | undefined): T | null {
-	if (Array.isArray(value)) return value[0] ?? null;
-	return value ?? null;
-}
-
-interface QuickSaleRow {
-	id: string;
-	order_number: string;
-	status: string;
-	event_type: string;
-	package_id: string | null;
-	package_name: string | null;
-	total_amount: number | string;
-	discount_amount: number | string | null;
-	amount_paid: number | string | null;
-	refunded_amount: number | string | null;
-	sale_source: SaleSource | null;
-	is_past_sale: boolean | null;
-	is_courtesy: boolean | null;
-	sold_at: string | null;
-	confirmed_at: string | null;
-	created_at: string;
-	cancelled_at: string | null;
-	cancel_reason: string | null;
-	invitation_id: string | null;
-	customer_id: string | null;
-	customers?: Embedded<{ display_name: string | null }>;
-	invitations?: Embedded<{ title: string | null }>;
-}
-
-const QUICK_SALE_SELECT = [
-	'id',
-	'order_number',
-	'status',
-	'event_type',
-	'package_id',
-	'package_name',
-	'total_amount',
-	'discount_amount',
-	'amount_paid',
-	'refunded_amount',
-	'sale_source',
-	'is_past_sale',
-	'is_courtesy',
-	'sold_at',
-	'confirmed_at',
-	'created_at',
-	'cancelled_at',
-	'cancel_reason',
-	'invitation_id',
-	'customer_id',
-	'customers!sales_orders_customer_id_fkey(display_name)',
-	'invitations(title)',
-].join(',');
-
-/** Ids of orders, and of customers, marked as QA tests. */
-interface TestQaIds {
-	orders: Set<string>;
-	customers: Set<string>;
-}
-
-async function listTestQaIds(): Promise<TestQaIds> {
-	const rows = await readAllPages<{ record_type: string; record_id: string }>(
-		'commercial_record_classifications?record_type=in.(sales_order,customer)&classification=eq.test_qa&revoked_at=is.null&select=record_type,record_id&order=id.asc',
-	);
-	const ids: TestQaIds = { orders: new Set(), customers: new Set() };
-	for (const row of rows) {
-		(row.record_type === 'customer' ? ids.customers : ids.orders).add(row.record_id);
-	}
-	return ids;
-}
-
-function toQuickSaleRecord(row: QuickSaleRow, testIds: TestQaIds): QuickSaleRecord {
-	const discount = Number(row.discount_amount ?? 0);
-	return {
-		id: row.id,
-		orderNumber: row.order_number,
-		status: row.status,
-		customerName: firstEmbedded(row.customers)?.display_name ?? null,
-		eventType: row.event_type,
-		packageId: row.package_id,
-		packageName: row.package_name,
-		totalAmount: money(Number(row.total_amount)),
-		discountAmount: money(discount),
-		amountPaid: money(Number(row.amount_paid ?? 0)),
-		refundedAmount: money(Number(row.refunded_amount ?? 0)),
-		saleSource: row.sale_source,
-		isPastSale: Boolean(row.is_past_sale),
-		isCourtesy: Boolean(row.is_courtesy),
-		isTestQa:
-			testIds.orders.has(row.id) ||
-			(row.customer_id !== null && testIds.customers.has(row.customer_id)),
-		soldAt: row.sold_at,
-		confirmedAt: row.confirmed_at,
-		createdAt: row.created_at,
-		cancelledAt: row.cancelled_at,
-		cancelReason: row.cancel_reason,
-		invitationId: row.invitation_id,
-		invitationTitle: firstEmbedded(row.invitations)?.title ?? null,
-	};
-}
-
-/** Same date as `saleDate`: sold, else confirmed, else created. `end` is exclusive. */
-function saleDateFilter({ start, end }: { start: string; end: string }): string {
-	const within = (column: string) =>
-		`${column}.gte.${encodeURIComponent(start)},${column}.lt.${encodeURIComponent(end)}`;
-	return `&or=(and(${within('sold_at')}),and(sold_at.is.null,${within('confirmed_at')}),and(sold_at.is.null,confirmed_at.is.null,${within('created_at')}))`;
-}
-
-/** Sales that count or were cancelled; drafts, quotes and lost deals are not sales. */
-export async function listQuickSales(range?: {
-	start: string;
-	end: string;
-}): Promise<QuickSaleRecord[]> {
-	const [rows, testIds] = await Promise.all([
-		readAllPages<QuickSaleRow>(
-			`sales_orders?select=${QUICK_SALE_SELECT}&status=in.(confirmed,deposit_paid,paid,cancelled)${range ? saleDateFilter(range) : ''}&order=created_at.desc,id.desc`,
-		),
-		listTestQaIds(),
-	]);
-	return rows.map((row) => toQuickSaleRecord(row, testIds));
-}
-
-export async function getSalesSummary(): Promise<SalesSummary> {
-	return buildSalesSummary(await listQuickSales());
-}
-
-export interface InvitationForSale {
-	id: string;
-	title: string;
-	slug: string | null;
-	eventType: string;
-	clientName: string | null;
-	clientEmail: string | null;
-	clientWhatsapp: string | null;
-	order: { id: string; orderNumber: string } | null;
-}
-
-interface InvitationForSaleRow {
-	id: string;
-	title: string;
-	slug: string | null;
-	event_type: string;
-	client_name: string | null;
-	client_email: string | null;
-	client_whatsapp: string | null;
-	sales_orders?: Embedded<{ id: string; order_number: string }>;
-}
-
-export async function listInvitationsForSale(): Promise<InvitationForSale[]> {
-	const rows = await supabaseRestRequest<InvitationForSaleRow[]>({
-		pathWithQuery:
-			'invitations?select=id,title,slug,event_type,client_name,client_email,client_whatsapp,sales_orders(id,order_number)&kind=eq.client&archived_at=is.null&order=created_at.desc&limit=500',
-		useServiceRole: true,
-	});
-	return rows.map((row) => {
-		const order = firstEmbedded(row.sales_orders);
-		return {
-			id: row.id,
-			title: row.title,
-			slug: row.slug,
-			eventType: row.event_type,
-			clientName: row.client_name,
-			clientEmail: row.client_email,
-			clientWhatsapp: row.client_whatsapp,
-			order: order ? { id: order.id, orderNumber: order.order_number } : null,
-		};
-	});
-}
-
-// ---------------------------------------------------------------------------
 // Changes after the sale
 // ---------------------------------------------------------------------------
 
@@ -557,11 +456,28 @@ interface EditableOrderRow {
 	amount_paid: number | string | null;
 	is_past_sale: boolean | null;
 	package_id: string | null;
+	updated_at?: string;
+}
+
+/** The sale as the person saw it. A change made since then, in another tab, is not overwritten. */
+export interface SeenVersion {
+	expectedUpdatedAt?: string;
+}
+
+const saleChanged = () =>
+	new ApiError(
+		409,
+		'sale_changed',
+		'La venta cambió mientras la editaba y no se guardó el cambio. Actualice la página e intente de nuevo.',
+	);
+
+function assertUnchanged(order: EditableOrderRow, { expectedUpdatedAt }: SeenVersion): void {
+	if (expectedUpdatedAt && order.updated_at !== expectedUpdatedAt) throw saleChanged();
 }
 
 async function findEditableOrder(orderId: string): Promise<EditableOrderRow> {
 	const rows = await supabaseRestRequest<EditableOrderRow[]>({
-		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}&select=id,status,total_amount,discount_amount,amount_paid,is_past_sale,package_id&limit=1`,
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}&select=id,status,total_amount,discount_amount,amount_paid,is_past_sale,package_id,updated_at&limit=1`,
 		useServiceRole: true,
 	});
 	if (!rows[0]) throw new ApiError(404, 'not_found', 'No se encontró la venta.');
@@ -576,6 +492,8 @@ export interface UpdateQuickSaleInput {
 	packageId?: string;
 	chargedAmount?: number;
 	customerName?: string;
+	/** `YYYY-MM-DD`, or null when the client no longer has a day. */
+	eventDate?: string | null;
 }
 
 /**
@@ -632,15 +550,18 @@ export async function updateQuickSale(
 	orderId: string,
 	input: UpdateQuickSaleInput,
 	context?: QuickSaleContext,
+	seen: SeenVersion = {},
 ): Promise<{ leadCard?: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
+	assertUnchanged(order, seen);
 	const { customerName: _customerName, ...changes } = input;
 	const onlyName = Object.values(changes).every((value) => value === undefined);
 	// The name says who the client is, so a cancelled sale can still have it fixed.
 	if (order.status === 'cancelled' && !onlyName) {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada ya no se puede editar.');
 	}
-	if (!onlyName) await saveSaleChanges(order, changes);
+	// The name lives on the customer, so the order is marked too: another tab must notice it.
+	if (!onlyName || seen.expectedUpdatedAt) await saveSaleChanges(order, changes, seen);
 	const changesPrice = input.chargedAmount !== undefined || input.packageId !== undefined;
 	const leadCard =
 		changesPrice || input.invitationId
@@ -666,11 +587,13 @@ export async function updateQuickSale(
 async function saveSaleChanges(
 	order: EditableOrderRow,
 	input: Omit<UpdateQuickSaleInput, 'customerName'>,
+	{ expectedUpdatedAt }: SeenVersion,
 ): Promise<void> {
 	const body: Record<string, unknown> = {};
 	if (input.saleSource !== undefined) body.sale_source = input.saleSource;
 	if (input.soldAt !== undefined) body.sold_at = saleDateToTimestamp(input.soldAt);
 	if (input.eventType !== undefined) body.event_type = input.eventType;
+	if (input.eventDate !== undefined) body.event_date = input.eventDate;
 	if (input.invitationId !== undefined) {
 		if (input.invitationId) {
 			await assertInvitationAvailable(input.invitationId, { orderId: order.id });
@@ -685,25 +608,33 @@ async function saveSaleChanges(
 	const unchanged = changesPrice
 		? `&status=eq.${order.status}&amount_paid=eq.${Number(order.amount_paid ?? 0)}`
 		: '';
+	const seen = expectedUpdatedAt ? `&updated_at=eq.${encodeURIComponent(expectedUpdatedAt)}` : '';
 	const updated = await supabaseRestRequest<{ id: string }[]>({
-		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(order.id)}${unchanged}&select=id`,
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(order.id)}${unchanged}${seen}&select=id`,
 		method: 'PATCH',
 		useServiceRole: true,
 		prefer: 'return=representation',
 		body,
 	});
-	if (updated.length === 0) {
-		throw new ApiError(
-			409,
-			'conflict',
-			'La venta cambió mientras la editaba y no se guardó el cambio. Actualice la página e intente de nuevo.',
-		);
-	}
+	if (updated.length === 0) throw saleChanged();
+}
+
+type PaymentInput = { amount: number; paidAt: string; idempotencyKey: string } & SeenVersion;
+
+/** The client accepted the quote on screen. An order already confirmed stays as it is. */
+export async function confirmQuickSale(
+	orderId: string,
+	seen: SeenVersion,
+): Promise<{ leadCard: LeadCardSync }> {
+	const order = await findEditableOrder(orderId);
+	if (order.status === 'quoted') assertUnchanged(order, seen);
+	await confirmCommercialOrder(orderId);
+	return { leadCard: await syncLeadCardFromOrder(orderId, { reopen: true }) };
 }
 
 export async function addQuickSalePayment(
 	orderId: string,
-	input: { amount: number; paidAt: string; idempotencyKey: string },
+	input: PaymentInput,
 	context: QuickSaleContext,
 ): Promise<{ leadCard: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
@@ -715,7 +646,7 @@ export async function addQuickSalePayment(
 
 async function savePayment(
 	order: EditableOrderRow,
-	input: { amount: number; paidAt: string; idempotencyKey: string },
+	input: PaymentInput,
 	context: QuickSaleContext,
 ): Promise<void> {
 	const orderId = order.id;
@@ -743,6 +674,8 @@ async function savePayment(
 			`Ya había quedado guardado un pago de $${Number(recorded.amount)}. Actualice la página y revise el saldo antes de registrar otro.`,
 		);
 	}
+	// Checked after the key: a retry comes from the version before its own payment.
+	assertUnchanged(order, input);
 	const net = Number(order.total_amount);
 	const paid = Number(order.amount_paid ?? 0);
 	// The database enforces the balance atomically; this only answers early with a clear message.
@@ -780,10 +713,11 @@ async function savePayment(
  */
 export async function correctQuickSalePrice(
 	orderId: string,
-	input: { newTotal: number; reason: string; courtesy: boolean },
+	input: { newTotal: number; reason: string; courtesy: boolean } & SeenVersion,
 	context: QuickSaleContext,
 ): Promise<{ updatedEvents: number; leadCard: LeadCardSync }> {
 	const order = await findEditableOrder(orderId);
+	assertUnchanged(order, input);
 	if (order.status === 'cancelled') {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada no se corrige.');
 	}
@@ -839,9 +773,10 @@ async function renameQuickSaleCustomer(
 
 export async function cancelQuickSale(
 	orderId: string,
-	input: { reason: string; refundedAmount: number },
+	input: { reason: string; refundedAmount: number } & SeenVersion,
 	context: QuickSaleContext,
 ): Promise<{ skippedEvents: number; leadCard: LeadCardSync }> {
+	if (input.expectedUpdatedAt) assertUnchanged(await findEditableOrder(orderId), input);
 	const result = await cancelOrder(orderId, input, context);
 	return { ...result, leadCard: await syncLeadCardFromOrder(orderId) };
 }

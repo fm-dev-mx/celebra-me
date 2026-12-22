@@ -783,8 +783,8 @@ cargada se canceló, se omite. Si una corrida dejó una venta sin su pago, la si
 ### Single sales screen (`/dashboard/ventas/nueva`)
 
 Super-admin page that shows each client once, from first contact to payment, with one next action.
-It lives beside Ventas, Pedidos and Fichas, which link to it as «Probar la nueva» and keep working
-as before. It has no menu entry.
+The menu entry «Ventas» opens it. Ventas, Pedidos, Fichas and Comercial keep working as before and
+are listed under «Vistas anteriores» inside it.
 
 - **Read:** `GET /api/dashboard/commercial/clients` takes `filtro`, `q` and `offset`, or `cliente`
   (customer or lead id, order id, folio or order number) for one client.
@@ -811,31 +811,53 @@ as before. It has no menu entry.
 | `todas`           | Everyone who can be identified                                                         |
 | `sin-identificar` | Folios with neither name nor phone; never counted as pending                           |
 
-Three things are saved here, through the endpoints the older screens already use:
+Everything is saved through the endpoints the older screens already use:
 
 - **«Le interesa» and «No compró»** (with its reason), through the same `PATCH` as Fichas.
 - **«Nuevo pedido»**, through `POST /api/dashboard/commercial/quick-sales`. One box takes the folio
   or the phone and fills in what is known of that person, never over what was already written. The
   price in force stays in sight and «¿Ya pagó?» starts with no answer. A summary shows the price and
-  what will change before anything is saved. The day the client wrote, the source, the invitation
-  and past sales are under «Más opciones».
+  what will change before anything is saved. The day the client wrote, the source, the invitation,
+  the event date, quotes, referral codes and past sales (also cancelled ones) are under «Más
+  opciones». A quote, an order with a referral reward and a cancelled past sale are saved without a
+  payment. An unknown referral code, or the buyer's own, answers `400 referral_code_not_found` and
+  saves nothing. A quote has no sale day (it counts on the day it is confirmed) and never spends the
+  client's credit. The 10 % of a recommendation is only taken when its code is written.
 - **«Registrar pago»**, through `POST /api/dashboard/commercial/quick-sales/{orderId}`, starting
   from the balance. An amount above the balance is refused before it is sent, and the server checks
   again.
+- **«Más acciones» of an order:** confirm a quote, ask for the invitation data and open its draft,
+  edit, correct the price or give it as a courtesy (with a reason), cancel and mark as test.
+  Cancelling asks for the refund and then for a yes that names the client, the price and the refund.
+- **«Ficha CM-…»:** stage, reason, package value, dates of each stage, origin and click identifiers.
+  «Recomendaciones y saldo a favor» has the client's code and credit.
+
+Under the list, each tool loads when it is opened: month summary, upcoming events and stages,
+unanswered quotes, chat leads and ad codes, demo follow-up, past-sales file and the customer file
+for Meta. Forms the clients sent and nobody has reviewed are shown above the tools.
 
 Each form keeps one idempotency key across retries, so an attempt whose answer was lost can be sent
-again without recording it twice. A refused folio, phone, email or invitation (`lead_code_rejected`,
-`customer_conflict`, `invitation_already_sold`) is explained next to its field.
+again without recording it twice. A refused folio, phone, email, invitation or referral code is
+explained next to its field.
 
-Every other action opens the screen that already does it. Pedidos cannot open an existing order from
-a link, so for those the panel shows the order number to find there, with a copy button.
+**Two tabs.** Confirm, pay, edit (also only the name), correct price and cancel send
+`expectedUpdatedAt`, the `updated_at` of the order on screen. If the order changed since, the API
+answers `409 sale_changed`, saves nothing, and the panel shows the order as it is now. The value is
+optional: the older screens do not send it. The panel also reads the order again when the answer of
+a change is lost.
 
-The address keeps the filter, the client and the open form (`pedido=nuevo` or `pago=<orderId>`),
-never the search, which can be personal data. When the session ends, the login page and the second
-verification step come back to that address. What was typed in «Nuevo pedido» waits in the tab's
-`sessionStorage` (`src/lib/client/order-draft.ts`) without «¿Ya pagó?» or the amount paid. It is
-offered only to the person who wrote it, and is deleted when the order is saved, cancelled or the
-person logs out.
+**Unanswered quotes.** `quote-reminders.service.ts` starts from real orders in `quoted`, not from a
+lead status: a customer whose quote has no sale confirmed after it, whose lead is not `lost` and
+whose event day has not passed. Each customer appears once, and test (QA) orders are left out. A
+quote without a folio is not listed, because the permission to contact the person is stored in the
+lead.
+
+The address keeps the filter, the client and the open form: `pedido=nuevo`, or `pago`, `confirmar`,
+`datos`, `editar`, `precio`, `cancelar` or `prueba` with the order id. It never keeps the search,
+which can be personal data. When the session ends, the login page and the second verification step
+come back to that address. What was typed in «Nuevo pedido» waits in the tab's `sessionStorage`
+(`src/lib/client/order-draft.ts`) without «¿Ya pagó?» or the amount paid. It is offered only to the
+person who wrote it, and is deleted when the order is saved, cancelled or the person logs out.
 
 ### Order Status Semantics
 

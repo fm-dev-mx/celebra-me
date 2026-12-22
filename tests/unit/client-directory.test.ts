@@ -69,6 +69,11 @@ const order = (
 	invitationId: null,
 	invitationStatus: null,
 	invitationPaid: null,
+	packageId: 'complete',
+	saleSource: null,
+	cancelReason: null,
+	refundedAmount: 0,
+	updatedAt: '2026-12-20T20:00:00Z',
 	...overrides,
 });
 
@@ -181,7 +186,6 @@ describe('one entry per person', () => {
 			kind: 'register_order',
 			label: 'Registrar pedido',
 			href: '/dashboard/ventas/nueva?cliente=c&pedido=nuevo',
-			lookUp: null,
 		});
 	});
 });
@@ -311,7 +315,6 @@ describe('client detail', () => {
 		expect(detail.openLead).toEqual({ id: 'a', leadCode: 'CM-A00000', stage: 'new' });
 		expect(detail.client.action).toMatchObject({
 			href: '/dashboard/ventas/nueva?cliente=a&pedido=nuevo',
-			lookUp: null,
 		});
 	});
 });

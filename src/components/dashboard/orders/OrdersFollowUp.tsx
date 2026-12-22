@@ -18,8 +18,19 @@ function whenLabel(eventDate: string, today: string) {
 	return `En ${days} días`;
 }
 
+interface Props {
+	orders: FollowUpOrder[];
+	today: string;
+	/** Where an order is worked on, by its number, when it has a screen to open. */
+	hrefOf?: (orderNumber: string) => string;
+}
+
+function OrderName({ orderNumber, hrefOf }: { orderNumber: string } & Pick<Props, 'hrefOf'>) {
+	return hrefOf ? <a href={hrefOf(orderNumber)}>{orderNumber}</a> : orderNumber;
+}
+
 /** The seven stages as columns. A card that needs action this week says so in words. */
-export function OrdersStageBoard({ orders, today }: { orders: FollowUpOrder[]; today: string }) {
+export function OrdersStageBoard({ orders, today, hrefOf }: Props) {
 	const columns = groupOrdersByStage(orders);
 	return (
 		<div className="orders-workspace__board" role="list" aria-label="Pedidos por etapa">
@@ -39,7 +50,9 @@ export function OrdersStageBoard({ orders, today }: { orders: FollowUpOrder[]; t
 							className="orders-workspace__card"
 							data-urgent={isUrgentOn(order, today)}
 						>
-							<strong>{order.orderNumber}</strong>
+							<strong>
+								<OrderName orderNumber={order.orderNumber} hrefOf={hrefOf} />
+							</strong>
 							{order.eventDate && (
 								<p>
 									{eventDateLabel(order.eventDate)} ·{' '}
@@ -61,7 +74,7 @@ export function OrdersStageBoard({ orders, today }: { orders: FollowUpOrder[]; t
 }
 
 /** Upcoming events by date with what each order still lacks. */
-export function OrdersAgenda({ orders, today }: { orders: FollowUpOrder[]; today: string }) {
+export function OrdersAgenda({ orders, today, hrefOf }: Props) {
 	const agenda = buildAgenda(orders, today);
 	if (!agenda.length) return <p>No hay eventos próximos con fecha en estos pedidos.</p>;
 	return (
@@ -75,7 +88,9 @@ export function OrdersAgenda({ orders, today }: { orders: FollowUpOrder[]; today
 					<strong>
 						{eventDateLabel(entry.eventDate)} · {whenLabel(entry.eventDate, today)}
 					</strong>
-					<p>{entry.order.orderNumber}</p>
+					<p>
+						<OrderName orderNumber={entry.order.orderNumber} hrefOf={hrefOf} />
+					</p>
 					{entry.urgent && (
 						<p className="orders-workspace__flag">Requiere acción esta semana</p>
 					)}

@@ -16,6 +16,11 @@ const DRAFT_FIELDS = [
 	'soldAt',
 	'saleSource',
 	'invitationId',
+	'orderStatus',
+	'eventDate',
+	'referralCode',
+	'useCredit',
+	'cancelReason',
 ] as const;
 
 export type OrderDraftField = (typeof DRAFT_FIELDS)[number];
