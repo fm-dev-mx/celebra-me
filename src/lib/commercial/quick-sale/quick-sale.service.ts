@@ -3,6 +3,7 @@
  * optionally linked to an invitation. Server-only.
  */
 import { ApiError } from '@/lib/rsvp/core/errors';
+import { safeErr } from '@/lib/server/safe-error';
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
@@ -255,6 +256,11 @@ async function completeSale(
 	return { orderId: order.id, orderNumber: order.orderNumber };
 }
 
+/**
+ * One matching contact is enough: that is how the first attempt found the customer, and it leaves
+ * the other contact as it was. Names decide only when there is no contact to compare, because two
+ * people can share one.
+ */
 async function belongsToAnotherCustomer(
 	order: SalesOrder,
 	input: RegisterQuickSaleInput,
@@ -264,8 +270,10 @@ async function belongsToAnotherCustomer(
 	if (!customer) return true;
 	const phone = normalizeCommercialPhone(input.customerPhone)?.e164;
 	const email = normalizeCommercialEmail(input.customerEmail);
+	const savedEmail = normalizeCommercialEmail(customer.email ?? undefined);
 	if (phone && phone === customer.phoneE164) return false;
-	if (email && email === customer.email) return false;
+	if (email && email === savedEmail) return false;
+	if ((phone && customer.phoneE164) || (email && savedEmail)) return true;
 	const plain = (name: string) => name.trim().toLocaleLowerCase('es-MX');
 	return plain(customer.displayName) !== plain(input.customerName);
 }
@@ -592,21 +600,39 @@ export async function updateQuickSale(
 	if (order.status === 'cancelled' && !onlyName) {
 		throw new ApiError(409, 'conflict', 'Una venta cancelada ya no se puede editar.');
 	}
-	if (input.customerName !== undefined) {
+	if (!onlyName) await saveSaleChanges(order, changes);
+	if (input.customerName === undefined) return;
+	// Renamed last, so a refused change never leaves the new name behind.
+	try {
 		await renameQuickSaleCustomer(orderId, input.customerName, context);
+	} catch (error) {
+		if (onlyName) throw error;
+		console.error('[quick-sale] Sale saved but the client was not renamed:', safeErr(error));
+		throw new ApiError(
+			409,
+			'conflict',
+			'Los demás cambios de la venta sí se guardaron, pero no se pudo confirmar el nombre del cliente. Actualice la página y, si sigue el nombre anterior, corríjalo de nuevo.',
+		);
 	}
-	if (onlyName) return;
+}
+
+/** Checks and writes every change that lives on the order itself. */
+async function saveSaleChanges(
+	order: EditableOrderRow,
+	input: Omit<UpdateQuickSaleInput, 'customerName'>,
+): Promise<void> {
 	const body: Record<string, unknown> = {};
 	if (input.saleSource !== undefined) body.sale_source = input.saleSource;
 	if (input.soldAt !== undefined) body.sold_at = saleDateToTimestamp(input.soldAt);
 	if (input.eventType !== undefined) body.event_type = input.eventType;
 	if (input.invitationId !== undefined) {
-		if (input.invitationId) await assertInvitationAvailable(input.invitationId, { orderId });
+		if (input.invitationId) {
+			await assertInvitationAvailable(input.invitationId, { orderId: order.id });
+		}
 		body.invitation_id = input.invitationId;
 	}
 	const changesPrice = input.chargedAmount !== undefined || input.packageId !== undefined;
 	if (changesPrice) Object.assign(body, priceChangeColumns(order, input));
-	if (Object.keys(body).length === 0) return;
 	body.updated_at = new Date().toISOString();
 	// The new price was checked against the payments read above, so it is written only while they
 	// still hold: a payment that settles the sale in between would leave a balance nobody can charge.
@@ -614,7 +640,7 @@ export async function updateQuickSale(
 		? `&status=eq.${order.status}&amount_paid=eq.${Number(order.amount_paid ?? 0)}`
 		: '';
 	const updated = await supabaseRestRequest<{ id: string }[]>({
-		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}${unchanged}&select=id`,
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(order.id)}${unchanged}&select=id`,
 		method: 'PATCH',
 		useServiceRole: true,
 		prefer: 'return=representation',
