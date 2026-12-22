@@ -1,5 +1,9 @@
 import { formatInTimeZone } from 'date-fns-tz';
-import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
+import {
+	COMMERCIAL_TIME_ZONE,
+	commercialDate,
+	commercialMidnight,
+} from '@/lib/tracking/commercial-period';
 import { LIVE_SALE_STATUSES } from '@/lib/commercial/lead-card-sync';
 import {
 	confirmQuotedSalesOrder,
@@ -151,12 +155,26 @@ async function requireCustomerLead(
 	return attribution;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The start of the business day after the sale: a lead from the day of the sale still counts. */
+function endOfSaleDay(soldAt: string): string {
+	return commercialMidnight(commercialDate(new Date(new Date(soldAt).getTime() + DAY_MS)));
+}
+
 /**
  * Without a named lead the customer's latest one is used. A failed lookup never blocks the order.
+ * A past sale skips the leads that came after it: they are a new request it must not close.
  */
-async function findLatestCustomerLead(customerId: string): Promise<LeadOrderAttribution | null> {
+async function findLatestCustomerLead(
+	input: CreateCommercialSalesOrderInput,
+): Promise<LeadOrderAttribution | null> {
+	const { customerId, isPastSale, soldAt } = input;
 	try {
-		return await findLeadOrderAttribution({ customerId });
+		return await findLeadOrderAttribution({
+			customerId,
+			...(isPastSale && soldAt ? { createdBefore: endOfSaleDay(soldAt) } : {}),
+		});
 	} catch (error) {
 		console.error('[orders-service] Lead attribution lookup failed:', safeErr(error));
 		return null;
@@ -174,7 +192,7 @@ async function resolveOrderAttribution(
 	const sessionId = input.sessionId?.trim() || undefined;
 	const attribution = leadId
 		? await requireCustomerLead(leadId, input.customerId)
-		: await findLatestCustomerLead(input.customerId);
+		: await findLatestCustomerLead(input);
 	if (!attribution) return { sessionId };
 	return {
 		leadId: attribution.leadId,

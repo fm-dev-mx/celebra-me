@@ -690,8 +690,11 @@ The day the client wrote is not stored; it only picks the price to propose. The 
 client came from, and fills in the origin only if the person has not chosen one. The server checks
 it again before saving anything and refuses with `lead_code_rejected`, shown next to the field:
 wrong shape (`400`), unknown folio (`404`), already on another sale that counts, or the card of
-another customer (`409`). The folio of a cancelled or QA sale can be used again. The order keeps the
-card in `lead_id`, and the card moves on its own (see «Card moved by its sale»).
+another customer (`409`). A card with no customer yet is compared by its own WhatsApp and email,
+never by name. The folio of a cancelled or QA sale can be used again. The order keeps the card in
+`lead_id`, and the card moves on its own (see «Card moved by its sale»). Without a folio the order
+takes the customer's latest lead; a past sale takes only one created up to the day it was sold, so
+it never closes a newer request.
 
 **Retries.** The server looks the key up before it writes anything. If the sale exists, it returns
 that sale with `replayed: true`, adding the first payment or the cancellation if the earlier attempt

@@ -312,10 +312,15 @@ export interface LeadOrderAttribution {
 export async function findLeadOrderAttribution(input: {
 	leadId?: string;
 	customerId: string;
+	/** Leaves out leads created from this instant on. Ignored with `leadId`. */
+	createdBefore?: string;
 }): Promise<LeadOrderAttribution | null> {
+	const before = input.createdBefore
+		? `&created_at=lt.${encodeURIComponent(input.createdBefore)}`
+		: '';
 	const filter = input.leadId
 		? `id=eq.${encodeURIComponent(input.leadId)}`
-		: `customer_id=eq.${encodeURIComponent(input.customerId)}&order=created_at.desc`;
+		: `customer_id=eq.${encodeURIComponent(input.customerId)}${before}&order=created_at.desc`;
 	const rows = await supabaseRestRequest<
 		Array<{
 			id: string;
