@@ -379,6 +379,70 @@ describe('registerQuickSale', () => {
 			expect(mockDeposit).not.toHaveBeenCalled();
 		});
 
+		describe('with a namesake', () => {
+			const PHONE = '+526681112233';
+			const EMAIL = 'ana@example.com';
+			const unpaid = { ...saved, status: 'confirmed', amountPaid: 0 };
+
+			function savedCustomer(contact: { email?: string | null; phoneE164?: string | null }) {
+				mockFindByKey.mockResolvedValue(unpaid as never);
+				mockFindCustomer.mockResolvedValue({
+					id: 'cust-first',
+					displayName: 'Ana Pérez',
+					...contact,
+				} as never);
+			}
+
+			it.each([
+				['phone', { phoneE164: PHONE }, { customerPhone: '668 999 8877' }],
+				['email', { email: EMAIL }, { customerEmail: 'otra@example.com' }],
+			])('refuses the payment when the %s is another', async (_kind, contact, attempt) => {
+				savedCustomer(contact);
+				const promise = registerQuickSale(baseInput(attempt), context);
+				await expectApiError(promise, 409);
+				await expect(promise).rejects.toMatchObject({ code: 'sale_already_saved' });
+				expect(mockDeposit).not.toHaveBeenCalled();
+			});
+
+			it('refuses the cancellation when the phone is another', async () => {
+				savedCustomer({ phoneE164: PHONE });
+				await expectApiError(
+					registerQuickSale(
+						baseInput({
+							customerPhone: '668 999 8877',
+							isRetroactive: true,
+							amountPaid: 0,
+							cancelReason: 'Cambió de planes',
+						}),
+						context,
+					),
+					409,
+				);
+				expect(rest).not.toHaveBeenCalled();
+			});
+
+			it.each([
+				['the same phone', { phoneE164: PHONE }, { customerPhone: '668 111 2233' }],
+				['the same email', { email: 'Ana@Example.com' }, { customerEmail: EMAIL }],
+				// The first attempt matched the customer by phone and never touched the email.
+				[
+					'the same phone and another email',
+					{ phoneE164: PHONE, email: EMAIL },
+					{ customerPhone: '668 111 2233', customerEmail: 'otra@example.com' },
+				],
+				[
+					'a phone that was never stored',
+					{ email: EMAIL },
+					{ customerPhone: '6681112233' },
+				],
+				['no contact', { phoneE164: PHONE, email: EMAIL }, {}],
+			])('completes the payment with %s', async (_case, contact, attempt) => {
+				savedCustomer(contact);
+				await registerQuickSale(baseInput(attempt), context);
+				expect(mockDeposit).toHaveBeenCalledTimes(1);
+			});
+		});
+
 		it('refuses to cancel a paid sale whose price is another', async () => {
 			mockFindByKey.mockResolvedValue(saved as never);
 			await expectApiError(
@@ -632,6 +696,69 @@ describe('updateQuickSale', () => {
 		await expect(
 			updateQuickSale(ORDER_ID, { customerName: 'Antonio Vázquez' }, context),
 		).resolves.toBeUndefined();
+	});
+
+	describe('when the client name is edited along with the sale', () => {
+		const RENAME = 'rpc/rename_commercial_sales_order_customer';
+		const paths = () => rest.mock.calls.map(([arg]) => arg.pathWithQuery);
+
+		it('keeps the name when the sale changed meanwhile', async () => {
+			rest.mockResolvedValueOnce([editableRow()] as never);
+			rest.mockResolvedValueOnce([] as never);
+			await expectApiError(
+				updateQuickSale(ORDER_ID, { customerName: 'Ana Ruiz', chargedAmount: 1899 }),
+				409,
+			);
+			expect(paths()).not.toContain(RENAME);
+		});
+
+		it('keeps the name when the invitation already has another sale', async () => {
+			rest.mockResolvedValueOnce([editableRow()] as never);
+			rest.mockResolvedValueOnce([
+				{ id: 'other-order', order_number: 'CM-9', idempotency_key: null },
+			] as never);
+			await expectApiError(
+				updateQuickSale(ORDER_ID, { customerName: 'Ana Ruiz', invitationId: INV_ID }),
+				409,
+			);
+			expect(paths()).not.toContain(RENAME);
+		});
+
+		it('keeps the name when the new price is refused', async () => {
+			rest.mockResolvedValueOnce([
+				editableRow({ status: 'paid', amount_paid: 1500 }),
+			] as never);
+			await expectApiError(
+				updateQuickSale(ORDER_ID, { customerName: 'Ana Ruiz', chargedAmount: 999 }),
+				409,
+			);
+			expect(paths()).not.toContain(RENAME);
+		});
+
+		it('renames after the sale is saved', async () => {
+			rest.mockResolvedValueOnce([editableRow()] as never);
+			await updateQuickSale(ORDER_ID, { customerName: 'Ana Ruiz', eventType: 'boda' });
+			expect(paths()).toEqual([
+				expect.stringContaining('&select=id,status'),
+				expect.stringContaining('&select=id'),
+				RENAME,
+			]);
+		});
+
+		it('says the sale was saved when only the name fails', async () => {
+			const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+			rest.mockResolvedValueOnce([editableRow()] as never);
+			rest.mockResolvedValueOnce([{ id: ORDER_ID }] as never);
+			rest.mockRejectedValueOnce(new Error('timeout'));
+			const promise = updateQuickSale(ORDER_ID, {
+				customerName: 'Ana Ruiz',
+				eventType: 'boda',
+			});
+			await expectApiError(promise, 409);
+			await expect(promise).rejects.toThrow('sí se guardaron');
+			expect(logged).toHaveBeenCalled();
+			logged.mockRestore();
+		});
 	});
 
 	it('does not rename when a cancelled sale also gets another change', async () => {
