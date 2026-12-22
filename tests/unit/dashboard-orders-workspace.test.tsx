@@ -327,3 +327,53 @@ test('preserves focus through mount and initial reads, then focuses a user-trigg
 	await reachOrder();
 	expect(screen.getByRole('heading', { name: 'Paso 2: Pedido' })).toHaveFocus();
 });
+
+test('shows invitation data controls for confirmed, deposit_paid and paid orders, but not quoted or cancelled', async () => {
+	get.mockResolvedValue(
+		ok({
+			items: [
+				{
+					...order,
+					id: 'o-confirmed',
+					orderNumber: 'CMO-CONF',
+					status: 'confirmed',
+					amountPaid: 0,
+				},
+				{
+					...order,
+					id: 'o-deposit',
+					orderNumber: 'CMO-DEP',
+					status: 'deposit_paid',
+					amountPaid: 500,
+				},
+				{
+					...order,
+					id: 'o-paid',
+					orderNumber: 'CMO-PAID',
+					status: 'paid',
+					amountPaid: 1000,
+				},
+				{
+					...order,
+					id: 'o-quoted',
+					orderNumber: 'CMO-QUOT',
+					status: 'quoted',
+					amountPaid: 0,
+				},
+				{
+					...order,
+					id: 'o-cancelled',
+					orderNumber: 'CMO-CANC',
+					status: 'cancelled',
+					amountPaid: 0,
+				},
+			],
+			nextOffset: null,
+		}),
+	);
+	render(<OrdersWorkspace />);
+	const buttons = await screen.findAllByRole('button', { name: 'Ver datos de invitación' });
+	expect(buttons).toHaveLength(3);
+	fireEvent.click(buttons[0]);
+	expect(screen.getByText('Datos de su invitación: o-confirmed')).toBeInTheDocument();
+});

@@ -56,7 +56,7 @@ function describeStatus(summary: InvitationDataSummary | null): string {
 }
 
 function countAnswers(summary: InvitationDataSummary | null): number {
-	return summary
+	return summary?.answers
 		? Object.values(summary.answers).filter((value) =>
 				Array.isArray(value)
 					? value.length > 0

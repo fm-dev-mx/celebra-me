@@ -220,7 +220,9 @@ const CustomerOrdersBox: React.FC<CustomerOrdersBoxProps> = ({
 							</p>
 						)}
 
-						{(ord.status === 'deposit_paid' || ord.status === 'paid') && (
+						{(ord.status === 'confirmed' ||
+							ord.status === 'deposit_paid' ||
+							ord.status === 'paid') && (
 							<InvitationDataPanel
 								orderId={ord.id}
 								autoIssue={autoIssueInvitationDataOrderId === ord.id}

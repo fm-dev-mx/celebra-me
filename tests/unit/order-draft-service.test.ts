@@ -137,12 +137,27 @@ it('does not silently replace an archived or missing linked draft', async () => 
 	expect(createOrderDraftAtomic).not.toHaveBeenCalled();
 });
 
-it('rejects unpaid or unsubmitted orders', async () => {
+it('creates a draft for confirmed orders without a deposit', async () => {
 	jest.mocked(findInvitationDataOrder).mockResolvedValue({
+		id: orderId,
 		status: 'confirmed',
 		eventType: 'xv',
 	} as never);
-	await expect(createOrderDraft(orderId, 'editorial')).rejects.toMatchObject({ status: 409 });
+	expect(await createOrderDraft(orderId, 'editorial')).toMatchObject({
+		created: true,
+		editorUrl: '/dashboard/invitaciones/invitation-id/editar',
+	});
+	expect(createOrderDraftAtomic).toHaveBeenCalledTimes(1);
+});
+
+it('rejects unconfirmed, cancelled or unsubmitted orders', async () => {
+	for (const status of ['quoted', 'cancelled', 'lost', 'draft']) {
+		jest.mocked(findInvitationDataOrder).mockResolvedValue({
+			status,
+			eventType: 'xv',
+		} as never);
+		await expect(createOrderDraft(orderId, 'editorial')).rejects.toMatchObject({ status: 409 });
+	}
 	jest.mocked(findInvitationDataOrder).mockResolvedValue({
 		status: 'paid',
 		eventType: 'xv',

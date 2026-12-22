@@ -57,17 +57,25 @@ describe('invitation data form definition', () => {
 		).toEqual({ celebrantNames: 'Andrea', photos: [photo] });
 	});
 
-	it('builds the WhatsApp message with the first name and the link', () => {
-		const message = buildInvitationDataWhatsAppMessage({
+	it('builds the WhatsApp message with the first name and the link, mentioning anticipo only when paid', () => {
+		const unpaid = buildInvitationDataWhatsAppMessage({
 			customerName: 'Gloria Garza',
 			link: 'https://www.celebra-me.com/mi-invitacion/abc',
 		});
-		expect(message.startsWith('Hola, Gloria.')).toBe(true);
-		expect(message).toContain('https://www.celebra-me.com/mi-invitacion/abc');
-		expect(message).toContain('fotos');
+		expect(unpaid.startsWith('Hola, Gloria.')).toBe(true);
+		expect(unpaid).not.toMatch(/anticipo/iu);
+		expect(unpaid).toContain('https://www.celebra-me.com/mi-invitacion/abc');
+		expect(unpaid).toContain('fotos');
 		expect(buildInvitationDataWhatsAppMessage({ customerName: null, link: 'x' })).toMatch(
 			/^Hola\./u,
 		);
+
+		const paid = buildInvitationDataWhatsAppMessage({
+			customerName: 'Gloria Garza',
+			link: 'https://www.celebra-me.com/mi-invitacion/abc',
+			hasPayment: true,
+		});
+		expect(paid.startsWith('Hola, Gloria. ¡Gracias por su anticipo!')).toBe(true);
 	});
 });
 

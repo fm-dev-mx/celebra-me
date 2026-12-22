@@ -22,6 +22,54 @@ describe('deriveOrderStages', () => {
 		expect(deriveOrderStages({ status: 'confirmed', amountPaid: 0 }).current).toBe('confirmed');
 	});
 
+	it('advances through Datos recibidos, En producción and Publicada without a deposit', () => {
+		const withData = deriveOrderStages({
+			status: 'confirmed',
+			amountPaid: 0,
+			dataRequestStatus: 'submitted',
+		});
+		expect(withData.current).toBe('data_received');
+		expect(
+			doneKeys({ status: 'confirmed', amountPaid: 0, dataRequestStatus: 'submitted' }),
+		).toEqual(['quoted', 'confirmed', 'data_received']);
+
+		const inProd = deriveOrderStages({
+			status: 'confirmed',
+			amountPaid: 0,
+			invitationStatus: 'in_production',
+		});
+		expect(inProd.current).toBe('in_production');
+		expect(inProd.steps.find((step) => step.key === 'deposit')?.done).toBe(false);
+
+		const published = deriveOrderStages({
+			status: 'confirmed',
+			amountPaid: 0,
+			invitationStatus: 'published',
+		});
+		expect(published.current).toBe('published');
+		expect(
+			doneKeys({ status: 'confirmed', amountPaid: 0, invitationStatus: 'published' }),
+		).toEqual(['quoted', 'confirmed', 'data_received', 'in_production', 'published']);
+	});
+
+	it('does not advance quoted orders into data, production or publication without confirmation', () => {
+		const quoted = deriveOrderStages({
+			status: 'quoted',
+			amountPaid: 0,
+			dataRequestStatus: 'submitted',
+			invitationStatus: 'published',
+		});
+		expect(quoted.current).toBe('quoted');
+		expect(
+			doneKeys({
+				status: 'quoted',
+				amountPaid: 0,
+				dataRequestStatus: 'submitted',
+				invitationStatus: 'published',
+			}),
+		).toEqual(['quoted']);
+	});
+
 	it('reaches Anticipo once the deposit is paid', () => {
 		const result = deriveOrderStages({ status: 'deposit_paid', amountPaid: 500 });
 		expect(result.current).toBe('deposit');
