@@ -448,6 +448,25 @@ of the deliveries is in its «Técnico» view.
    deliveries fails the job (the rows are retried later). The checks of paid orders in Comercial >
    Técnico look only at the Purchase and settlement rows.
 
+### Withdrawal by email or WhatsApp
+
+`privacidad.astro` (section 5) lets a person who cleared or blocked their cookies withdraw by
+writing to `contacto@celebra-me.com`; section 4 also lets a customer leave the Meta customer list by
+email or WhatsApp. The owner handles both in «Ventas»:
+
+1. Search the person by phone, email or folio and open the client.
+2. In «Datos», open «Permiso para anuncios» and press «Retirar permiso de anuncios».
+3. If the person already bought, delete their row from the «Descargar lista de clientes para Meta»
+   file before the next upload, and remove them from the audience if it was already uploaded.
+4. Answer the message to confirm. Keep that conversation: it is the record of the request.
+
+A person who is not in «Ventas» has no stored lead, so there is nothing to switch off. The button
+calls `POST /api/dashboard/commercial/consent-withdrawals`, which sets `leads.consent_marketing` to
+`false` on the client's folios and on every other lead with the same phone or email, and records the
+withdrawal of each linked visitor through `record_visitor_marketing_withdrawal` (their analytics
+choice stays). `hasLeadMarketingConsent()` then skips queued and future lead and order events. Only
+a new consent given by the person turns it on again.
+
 ### CRM lead-stage events
 
 The commercial outbox also sends CRM stage events for existing lead milestones: `quote_sent` maps to
@@ -830,6 +849,7 @@ Everything is saved through the endpoints the older screens already use:
   edit, correct the price or give it as a courtesy (with a reason), cancel and mark as test.
   Cancelling asks for the refund and then for a yes that names the client, the price and the refund.
 - **«Ficha CM-…»:** stage, reason, package value, dates of each stage, origin and click identifiers.
+  «Permiso para anuncios» withdraws the marketing consent of someone who asks in writing.
   «Recomendaciones y saldo a favor» has the client's code and credit.
 
 Under the list, each tool loads when it is opened: month summary, upcoming events and stages,

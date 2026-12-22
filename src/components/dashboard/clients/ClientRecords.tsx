@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api } from '@/components/dashboard/clients/clients-api';
 import { LeadRecordCard } from '@/components/dashboard/commercial/LeadRecordsWorkspace';
 import { CustomerReferralPanel } from '@/components/dashboard/commercial/ReferralFields';
-import { API, getData } from '@/components/dashboard/orders/orders-api';
+import { API, getData, postData } from '@/components/dashboard/orders/orders-api';
 import type { ClientDetail } from '@/lib/commercial/client-view';
 import type { Customer } from '@/lib/commercial/customer.types';
 import { LEAD_STAGE_LABELS } from '@/lib/commercial/lead-record';
@@ -119,7 +119,53 @@ function Referral({
 	);
 }
 
-/** The prospect card of each folio, with its dates and stage, and the client's referral link. */
+/** For someone who writes to withdraw their permission, as the privacy notice offers. */
+function AdsPermission({
+	folios,
+	onSaved,
+}: {
+	folios: string[];
+	onSaved: (message: string) => void;
+}) {
+	const [saving, setSaving] = useState(false);
+	const [error, setError] = useState('');
+
+	const withdraw = async () => {
+		setSaving(true);
+		setError('');
+		try {
+			await postData(`${API}/consent-withdrawals`, { leadCodes: folios }, api);
+			onSaved('Permiso de anuncios retirado.');
+		} catch (cause) {
+			setError(cause instanceof Error ? cause.message : 'No se pudo guardar.');
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	return (
+		<>
+			<p>
+				Úselo cuando la persona pida que ya no usemos sus datos para anuncios. Dejamos de
+				enviar a Meta sus datos y el avance de su pedido. No se puede deshacer desde aquí.
+			</p>
+			<p>
+				Si ya compró, quite también su renglón del archivo de clientes antes de subirlo a
+				Meta.
+			</p>
+			<button type="button" className="btn-secondary" disabled={saving} onClick={withdraw}>
+				{saving ? 'Guardando…' : 'Retirar permiso de anuncios'}
+			</button>
+			{error && (
+				<p role="alert" className="clients__error">
+					{error}
+				</p>
+			)}
+		</>
+	);
+}
+
+/** The prospect card of each folio, with its dates and stage, the ads permission and the referral link. */
 export default function ClientRecords({
 	detail,
 	onSaved,
@@ -136,6 +182,11 @@ export default function ClientRecords({
 					<FolioRecord folio={folio} onSaved={onSaved} />
 				</Disclosure>
 			))}
+			{detail.folios.length > 0 && (
+				<Disclosure title="Permiso para anuncios">
+					<AdsPermission folios={detail.folios} onSaved={onSaved} />
+				</Disclosure>
+			)}
 			{detail.customerId && (
 				<Disclosure title="Recomendaciones y saldo a favor">
 					<Referral customerId={detail.customerId} onCopied={onCopied} />
