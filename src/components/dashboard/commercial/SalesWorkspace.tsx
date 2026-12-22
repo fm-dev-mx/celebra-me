@@ -59,8 +59,8 @@ function getSuggestedAction(lead: LeadCandidate): string {
 
 function getCustomerSuggestedAction(orders: SalesOrder[]): string {
 	if (orders.length === 0) return 'Crear la primera orden';
-	if (orders.some((order) => order.status === 'quoted' || order.status === 'confirmed')) {
-		return 'Registrar anticipo o actualizar la cotización';
+	if (orders.some((order) => order.status === 'quoted')) {
+		return 'Confirmar el pedido o actualizar la cotización';
 	}
 	if (orders.some((order) => order.totalAmount > order.amountPaid)) {
 		return 'Dar seguimiento al saldo pendiente';

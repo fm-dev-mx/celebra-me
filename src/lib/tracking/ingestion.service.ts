@@ -112,7 +112,7 @@ async function createWhatsAppLeadFromEvent(
 ): Promise<void> {
 	const leadCode = readStringProperty(eventProperties, 'lead_code');
 	if (!leadCode) return;
-	const marketing = payload.consentSnapshot.marketing;
+	const marketing = payload.consentSnapshot.marketing === true;
 	try {
 		await createLeadFromTrackingEvent({
 			leadCode,
@@ -128,6 +128,7 @@ async function createWhatsAppLeadFromEvent(
 			referralCode:
 				payload.referralCode ?? readStringProperty(eventProperties, 'referral_code'),
 			metaAttribution: marketing ? payload.metaAttribution : undefined,
+			consentMarketing: marketing,
 		});
 	} catch (leadError) {
 		console.error('[tracking] Failed to auto-create WhatsApp lead:', safeErr(leadError));

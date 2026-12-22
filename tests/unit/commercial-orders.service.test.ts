@@ -1,4 +1,6 @@
 jest.mock('@/lib/commercial/orders.repository', () => ({
+	confirmQuotedSalesOrder: jest.fn(),
+	findSalesOrderById: jest.fn(),
 	createSalesOrder: jest.fn(),
 	registerSalesOrderDepositPurchase: jest.fn(),
 	findSalesOrderByIdempotencyKey: jest.fn().mockResolvedValue(null),
@@ -33,7 +35,9 @@ jest.mock('@/lib/commercial/meta-capi/order-settled', () => ({
 }));
 
 import {
+	confirmQuotedSalesOrder,
 	createSalesOrder,
+	findSalesOrderById,
 	registerSalesOrderDepositPurchase,
 } from '@/lib/commercial/orders.repository';
 import { linkCommercialLeadToCustomer } from '@/lib/commercial/customer.repository';
@@ -43,6 +47,7 @@ import { findLeadOrderAttribution } from '@/lib/tracking/lead.repository';
 import { enqueueMetaCrmLeadStageEvent } from '@/lib/commercial/meta-capi/lead-stage-events';
 import { enqueueOrderSettledEvent } from '@/lib/commercial/meta-capi/order-settled';
 import {
+	confirmCommercialOrder,
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
 } from '@/lib/commercial/orders.service';
@@ -93,6 +98,33 @@ beforeEach(() => {
 	mockRegisterDeposit.mockResolvedValue({ order, conversionEvent, idempotent: false });
 	mockDeliver.mockResolvedValue('sent');
 	mockFindAttribution.mockResolvedValue(null);
+});
+
+describe('confirmCommercialOrder', () => {
+	const mockConfirm = jest.mocked(confirmQuotedSalesOrder);
+	const mockFind = jest.mocked(findSalesOrderById);
+
+	it('confirms a quote without a payment', async () => {
+		const confirmed = { ...order, status: 'confirmed' as const, amountPaid: 0 };
+		mockConfirm.mockResolvedValue(confirmed);
+		await expect(confirmCommercialOrder('order-id')).resolves.toEqual(confirmed);
+		expect(mockRegisterDeposit).not.toHaveBeenCalled();
+	});
+
+	it('returns an order that is already a sale, so a retry is safe', async () => {
+		mockConfirm.mockResolvedValue(null);
+		mockFind.mockResolvedValue(order);
+		await expect(confirmCommercialOrder('order-id')).resolves.toEqual(order);
+	});
+
+	it.each([
+		['a cancelled order', { ...order, status: 'cancelled' as const }, 409],
+		['an unknown order', null, 404],
+	])('refuses %s', async (_label, found, status) => {
+		mockConfirm.mockResolvedValue(null);
+		mockFind.mockResolvedValue(found);
+		await expect(confirmCommercialOrder('order-id')).rejects.toMatchObject({ status });
+	});
 });
 
 describe('createCommercialSalesOrder', () => {

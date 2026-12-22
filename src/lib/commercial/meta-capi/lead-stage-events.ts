@@ -1,4 +1,5 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
+import { hasLeadMarketingConsent } from './delivery-guards';
 
 export const META_CRM_LEAD_EVENT_SOURCE = 'Celebra-me';
 
@@ -70,8 +71,9 @@ interface LeadConsentRow {
 }
 
 /**
- * Queue one idempotent CRM stage only when the lead has marketing consent. The stable event ID
- * keeps one row per lead and stage, so marking a stage again never sends it twice.
+ * Queue one idempotent CRM stage only when the lead has marketing consent that its visitor has not
+ * withdrawn. The stable event ID keeps one row per lead and stage, so marking a stage again never
+ * sends it twice.
  */
 export async function enqueueMetaCrmLeadStageEvent(input: {
 	leadId: string;
@@ -86,7 +88,8 @@ export async function enqueueMetaCrmLeadStageEvent(input: {
 		useServiceRole: true,
 	});
 	const lead = rows[0];
-	if (!lead || lead.is_past_sale === true || lead.consent_marketing !== true) return;
+	if (!lead || lead.is_past_sale === true) return;
+	if (!(await hasLeadMarketingConsent(lead))) return;
 
 	await supabaseRestRequest<unknown>({
 		pathWithQuery: 'meta_conversion_events?on_conflict=event_id',

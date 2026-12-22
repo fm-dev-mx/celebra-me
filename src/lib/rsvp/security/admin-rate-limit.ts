@@ -67,6 +67,7 @@ const RATE_LIMITS = {
 	'commercial:customers:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:reconciliation:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:orders:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
+	'commercial:orders:confirm': { maxHits: 30, windowSec: 60 }, // 30 req/min
 	'commercial:orders:deposit-paid': { maxHits: 30, windowSec: 60 }, // 30 req/min
 	'commercial:orders:payments': { maxHits: 30, windowSec: 60 }, // 30 req/min
 	'commercial:orders:event-date': { maxHits: 30, windowSec: 60 }, // 30 req/min

@@ -1,6 +1,8 @@
 import { formatInTimeZone } from 'date-fns-tz';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
+import { LIVE_SALE_STATUSES } from '@/lib/commercial/lead-card-sync';
 import {
+	confirmQuotedSalesOrder,
 	createSalesOrder,
 	findSalesOrderByIdempotencyKey,
 	redeemCustomerReferralCredit,
@@ -521,6 +523,20 @@ export async function registerCommercialOrderPayment(
 	const { order, payment } = result;
 	queueOrderSettledEvent(order, options);
 	return { order, payment };
+}
+
+/**
+ * Confirms a quoted order that has no payment yet. Repeating it on an order that is already a sale
+ * returns the order unchanged, so a retry after a lost response is safe.
+ */
+export async function confirmCommercialOrder(orderId: string): Promise<SalesOrder> {
+	const confirmed = await confirmQuotedSalesOrder(orderId);
+	if (confirmed) return confirmed;
+	const order = await findSalesOrderById(orderId);
+	if (!order) throw new ApiError(404, 'not_found', 'No se encontró la orden de venta.');
+	if (!LIVE_SALE_STATUSES.includes(order.status))
+		throw new ApiError(409, 'conflict', 'Solo se puede confirmar un pedido cotizado.');
+	return order;
 }
 
 export interface CommercialOrderDetail {

@@ -85,13 +85,18 @@ them, because the page view sent at that moment reads that URL.
 A `whatsapp_contact_clicked` tracking event carrying a non-empty `lead_code` in `event_properties`
 triggers automatic lead creation during ingestion (`ingestion.service.ts`).
 
-| Behaviour    | Detail                                                                       |
-| ------------ | ---------------------------------------------------------------------------- |
-| Channel      | `whatsapp`                                                                   |
-| Status       | `new`                                                                        |
-| Consent      | `consent_contact: true` (user initiated contact), `consent_marketing: false` |
-| Name/contact | `null` initially — filled later through manual reconciliation                |
-| Intent       | Early commercial intent, NOT a qualified lead, sale, or confirmed customer   |
+| Behaviour    | Detail                                                                           |
+| ------------ | -------------------------------------------------------------------------------- |
+| Channel      | `whatsapp`                                                                       |
+| Status       | `new`                                                                            |
+| Consent      | `consent_contact: true` (user initiated contact), `consent_marketing`: see below |
+| Name/contact | `null` initially — filled later through manual reconciliation                    |
+| Intent       | Early commercial intent, NOT a qualified lead, sale, or confirmed customer       |
+
+`consent_marketing` is the visitor's real answer in the cookie banner at the click: `true` only when
+the event's `consentSnapshot.marketing` is exactly `true`. A second tap in the same session keeps
+the lead as stored, and leads saved before this rule keep `false`. Leads that never passed through
+the banner (captured by hand, or created from a demo follow-up) always store `false`.
 
 The WhatsApp URL is rewritten client-side to embed the canonical `lead_code` (`CM-XXXXXX`) in the
 message text. The visitor can quote it in the chat so the operator finds the lead in the CRM.
@@ -215,7 +220,10 @@ through `updateLeadStage`.
 
 - **Only forward.** `new` → `qualified` → `order_confirmed` → `paid_delivered`. A more advanced
   stage set by hand stays. Cancelling is the only step back. A card in `lost` or `order_cancelled`
-  comes back only with a new sale, a first deposit or «Reintentar».
+  comes back only with a new sale, a confirmed quote, a first deposit or «Reintentar».
+- **Quotes from Pedidos.** Pedidos creates the order as `quoted`. «Confirmar sin anticipo» (`POST`
+  `orders/{orderId}/confirm`) makes it `confirmed` without a payment and moves the card; repeating
+  it changes nothing, and a cancelled or lost order answers 409.
 - **Value.** On a card already in its stage, `package_value` is written only when empty or when the
   price of the sale changed. An unknown past price writes nothing.
 - **The sale comes first.** The order is saved before the card moves. If the card fails, the API
@@ -375,14 +383,18 @@ of the deliveries is in its «Técnico» view.
    → upsertMetaConversionEvent() creates a 'pending' Purchase row in meta_conversion_events
 3. Asynchronous Dispatch
    → deliverMetaConversionEvent() is fired in the background with a timeout
-4. Meta Graph API Delivery
+4. Consent and Sale Checks
+   → Skips with CONSENT_REQUIRED unless the lead stored marketing consent and its session still
+     grants it (same rule as the CRM stages), so a later withdrawal stops the event
+   → Skips past sales (PAST_SALE) and courtesies (ORDER_COURTESY)
+5. Meta Graph API Delivery
    → Hashes email/phone (digits-only E.164 without leading '+') via SHA-256
    → Adds fbp/fbc, the session client IP and user agent (unhashed, as Meta requires) and a
      SHA-256 external_id (session visitor_id, else customer_id)
    → Sets action_source=chat: the deposit is agreed over WhatsApp and registered in the dashboard
    → Enforces route safety on event_source_url (fallback to homepage if guest path)
    → Dispatches POST to Graph API v26.0 with the access token in the JSON body, never in the URL
-5. Status Update
+6. Status Update
    → Updates ledger status: 'pending' → 'sending' → 'sent' or 'failed' / 'skipped'
 ```
 
@@ -448,13 +460,17 @@ existing foreign key clears `lead_id` if a lead is deleted, so pending outbox ro
 deletion. The `custom_data` identifies `event_source=crm`, `lead_event_source=Celebra-me` and the
 stage; `action_source` is `system_generated`.
 
-The queue checks `leads.consent_marketing` before inserting. Delivery checks it again and, when the
-lead has a session, also requires that session's latest marketing-consent snapshot. Only a
-digits-only SHA-256 hash of the lead phone, the lead's stored `fbp`/`fbc` and the hashed country
-(`mx`) are sent as user data; no email, raw phone, IP address or user agent is included. CRM stage
-rows use the outbox creation time as `event_time`, do not include `event_source_url`, and follow the
-same retry lifecycle and 30-day terminal-row retention as browser events. In the current workspace,
-`paid` is emitted when the deposit is registered; there is no separate full-payment transition API.
+The queue checks `leads.consent_marketing` before inserting and, when the lead has a session, also
+requires that session's latest marketing-consent snapshot (`hasLeadMarketingConsent()`). Delivery
+applies the same rule again, also to the order events (`Purchase`, `CompleteRegistration`,
+`OrderSettled`). A visitor who withdraws and later accepts again in the same session is sent again;
+accepting in another session does not reactivate the earlier lead. Delivery also skips a stage when
+every order of its lead is a courtesy or marked `test_qa`. Only a digits-only SHA-256 hash of the
+lead phone, the lead's stored `fbp`/`fbc` and the hashed country (`mx`) are sent as user data; no
+email, raw phone, IP address or user agent is included. CRM stage rows use the outbox creation time
+as `event_time`, do not include `event_source_url`, and follow the same retry lifecycle and 30-day
+terminal-row retention as browser events. In the current workspace, `paid` is emitted when the
+deposit is registered; there is no separate full-payment transition API.
 
 ### CRM sales-stage events
 
@@ -725,7 +741,8 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 4. Para capturar ventas anteriores marque «Venta pasada (captura retroactiva)». Precio y origen
    pueden quedar como desconocidos.
 5. Para un pedido de prueba use «Marcar como prueba (QA)». Deja de contar y no se envía a Meta.
-6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos».
+6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos». Un pedido
+   cotizado que el cliente aceptó sin pagar se confirma con «Confirmar sin anticipo».
 
 #### Carga en lote de ventas pasadas
 
