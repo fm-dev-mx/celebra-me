@@ -10,6 +10,9 @@ jest.mock('@/lib/commercial/orders.service', () => ({
 	getCommercialOrderDetail: jest.fn(),
 	updateCommercialOrderEventDate: jest.fn(),
 }));
+jest.mock('@/lib/commercial/lead-card-sync.service', () => ({
+	syncLeadCardFromOrder: jest.fn(async () => ({ status: 'moved', stage: 'paid_delivered' })),
+}));
 
 import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import {
@@ -60,6 +63,10 @@ describe('POST /orders/[orderId]/payments', () => {
 			},
 			{ after: null },
 		);
+		expect((await response.json()).data.leadCard).toEqual({
+			status: 'moved',
+			stage: 'paid_delivered',
+		});
 	});
 
 	it.each([

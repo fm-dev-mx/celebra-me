@@ -139,7 +139,9 @@ outbox keep validating.
 
 An order created from the dashboard without a session takes `lead_id` and `session_id` from the
 given lead, or from the customer's latest lead (`findLeadOrderAttribution`), so the deposit
-`Purchase` carries that visit's fbp/fbc.
+`Purchase` carries that visit's fbp/fbc. A given lead must exist and belong to that customer:
+another customer's lead answers `409` and saves nothing, and a lead nobody owns is linked to the
+customer.
 
 ### Invitation data link («Datos de su invitación»)
 
@@ -197,6 +199,40 @@ CM- code, phone or name and change the stage in one form). Owner:
 - **Independence:** `stage` is separate from the legacy `leads.status`. Only `qualified` and
   `order_confirmed` on a landing lead queue CAPI events (see CRM sales-stage events below); the
   other CRM lead-stage events still follow the existing order actions.
+
+#### Card moved by its sale
+
+An order with a `lead_id` moves that lead's card on its own. Rules: `planLeadCard` in
+`src/lib/commercial/lead-card-sync.ts`; reads and writes: `lead-card-sync.service.ts`, always
+through `updateLeadStage`.
+
+| What happens to the order                                   | Card                                                      |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
+| Registered in Ventas or Pedidos, or first deposit           | `order_confirmed`, `package_value` = order total          |
+| Fully paid (or a courtesy) **and** its invitation published | `paid_delivered`, passing through `order_confirmed`       |
+| Cancelled                                                   | `order_cancelled`, unless another sale of the card counts |
+| Quote or draft                                              | Nothing until it becomes a sale                           |
+
+- **Only forward.** `new` → `qualified` → `order_confirmed` → `paid_delivered`. A more advanced
+  stage set by hand stays. Cancelling is the only step back. A card in `lost` or `order_cancelled`
+  comes back only with a new sale, a first deposit or «Reintentar».
+- **Value.** On a card already in its stage, `package_value` is written only when empty or when the
+  price of the sale changed. An unknown past price writes nothing.
+- **The sale comes first.** The order is saved before the card moves. If the card fails, the API
+  still answers success with `leadCard.status = failed`, and Ventas and Pedidos show «Reintentar»
+  (`POST` `quick-sales/{orderId}` with `action: sync-lead`). After publishing an invitation the card
+  moves in the background: a failure there is only logged, and any later change of the order moves
+  the card.
+- **Two people at once.** Each write names the stage it read; a card changed in between is read and
+  decided again once.
+- **Meta.** Moving the card queues the same CRM events as doing it by hand. Past sales and
+  courtesies queue none, and QA orders do not move the card. Cancelling, or turning a sale into a
+  courtesy, skips the card's events not yet sent; a corrected price also corrects the unsent
+  `Purchase`.
+- **Limits.** Marking a sale as QA skips the unsent events but does not move the card back: correct
+  it in Fichas. Invitations published from the command line
+  (`scripts/db/publication-application-flow.ts`) do not move the card. Two sales saved at the same
+  instant with the same folio are both accepted.
 
 ## `lead_created` Event Rule
 
@@ -422,8 +458,8 @@ same retry lifecycle and 30-day terminal-row retention as browser events. In the
 
 ### CRM sales-stage events
 
-Saving a landing lead's stage on the lead card queues two more CRM stages with the same consent,
-stable `event_id` and user-data rules:
+Saving a landing lead's stage, on the lead card or through its sale, queues two more CRM stages with
+the same consent, stable `event_id` and user-data rules:
 
 - `qualified` queues a standard `Lead` with `trigger_status = crm_lead_qualified` and no value.
 - `order_confirmed` also queues the qualified `Lead` (an order confirmed directly still counts as
@@ -598,10 +634,10 @@ guarded local/Preview workflow; Production is applied by the owner with the rele
 
 The super-admin page `/dashboard/ventas` records one sale in about two minutes, without SQL. Hosts
 are redirected to `/dashboard/invitados`. The API is `/api/dashboard/commercial/quick-sales`
-(`GET ?view=recent|invitations|summary`, `POST` create) and
+(`GET ?view=recent|invitations|summary`, `GET ?view=lead&folio=CM-XXXXXX`, `POST` create) and
 `/api/dashboard/commercial/quick-sales/{orderId}` (`PATCH` edit, `POST` with `action` `payment`,
-`cancel` or `mark-test`). Reads need a strong admin session; writes need admin mutation access and
-are rate limited.
+`cancel`, `correct-price`, `mark-test` or `sync-lead`). Reads need a strong admin session; writes
+need admin mutation access and are rate limited.
 
 `/dashboard/ventas` is the fast entry point; `/dashboard/pedidos` stays the single place to filter
 orders by stage or balance and to see the customer with payments and referrals. The recent-sales
@@ -610,6 +646,7 @@ list links there instead of repeating those views.
 | Field         | Rule                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
 | Invitation    | Optional. One sale per invitation; a second one is refused with the existing order number.    |
+| Folio         | Optional `CM-XXXXXX` of the client's card. See «Folio» below.                                 |
 | Customer      | An email and a phone of two different customers are refused until the person picks one.       |
 | Package       | `PACKAGE_CATALOG` in `src/data/promo-campaign.data.ts` (Invitación Completa), or `custom`.    |
 | Current price | `packagePriceOn` proposes the price of the day the client wrote; today by default. See below. |
@@ -632,6 +669,13 @@ changes price on its own when a campaign starts or ends. Prices of Invitación C
 
 The day the client wrote is not stored; it only picks the price to propose. The calendar in
 `src/data/promo-campaign.data.ts` is the source; this table is an example.
+
+**Folio.** The form looks the folio up while it is typed, shows whose card it is and where the
+client came from, and fills in the origin only if the person has not chosen one. The server checks
+it again before saving anything and refuses with `lead_code_rejected`, shown next to the field:
+wrong shape (`400`), unknown folio (`404`), already on another sale that counts, or the card of
+another customer (`409`). The folio of a cancelled or QA sale can be used again. The order keeps the
+card in `lead_id`, and the card moves on its own (see «Card moved by its sale»).
 
 **Retries.** The server looks the key up before it writes anything. If the sale exists, it returns
 that sale with `replayed: true`, adding the first payment or the cancellation if the earlier attempt
@@ -669,7 +713,9 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 
 #### Registro de ventas (owner)
 
-1. Abra «Ventas» en el panel. Si viene de una invitación, el enlace `?invitacion=` ya la elige.
+1. Abra «Ventas» en el panel. Si viene de una invitación, el enlace `?invitacion=` ya la elige. Si
+   el cliente tiene folio (CM-…), escríbalo: la ficha avanza sola y se propone el origen. Si aparece
+   «la ficha del cliente no se movió», la venta sí quedó guardada; pulse «Reintentar».
 2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, y pulse
    «Registrar venta». La lista y el resumen del mes se actualizan. El precio vigente ya viene
    puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se propone el
@@ -1084,9 +1130,9 @@ four with the four before them. The week in progress is left out.
 - **The change in percent** of an ads figure or cost needs all 28 days stored in both ranges.
 - **Stage dates** keep the last time a lead entered each stage. A lead moved from «Nuevo» straight
   to «Pedido confirmado», «Cancelado» or «Pagado y entregado» counts as qualified on the first of
-  those dates; one moved straight to «Perdido» does not. Registering a sale does not change the
-  stage of its lead: while the lead stays in «Nuevo», the order counts and the qualified lead does
-  not.
+  those dates; one moved straight to «Perdido» does not. A sale registered with its folio moves the
+  card on its own, so its lead counts as qualified once, on the earliest of those dates. A sale with
+  no card counts as an order and adds no qualified lead.
 - **Collected** is what those orders have paid so far, not the cash received in that week.
 - QA records are left out of leads and orders, and past-sale leads out of leads.
 - Meta days follow the time zone of the ad account and are frozen at the next-day collection: a

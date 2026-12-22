@@ -17,6 +17,8 @@ jest.mock('@/lib/commercial/quick-sale/quick-sale.service', () => ({
 	markQuickSaleAsTest: jest.fn(),
 	updateQuickSale: jest.fn(),
 }));
+jest.mock('@/lib/commercial/quick-sale/sale-lead.service', () => ({ findLeadForSale: jest.fn() }));
+jest.mock('@/lib/commercial/lead-card-sync.service', () => ({ syncLeadCardFromOrder: jest.fn() }));
 
 import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
 import {
@@ -30,6 +32,8 @@ import {
 	registerQuickSale,
 	updateQuickSale,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
+import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
+import { findLeadForSale } from '@/lib/commercial/quick-sale/sale-lead.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { GET, POST } from '@/pages/api/dashboard/commercial/quick-sales';
 import { PATCH, POST as postAction } from '@/pages/api/dashboard/commercial/quick-sales/[orderId]';
@@ -38,6 +42,8 @@ import { createApiContext, createMockRequest } from '../helpers/api-mocks';
 const ORDER_ID = '8f14e45f-ceea-4672-9a3d-1b2c3d4e5f60';
 const INV_ID = '3b9d3c1e-1d2f-4a6b-8c7d-9e0f1a2b3c4d';
 const KEY = '0b9d3c1e-1d2f-4a6b-8c7d-9e0f1a2b3c4d';
+
+const leadCard = { status: 'moved', stage: 'order_confirmed' } as const;
 
 const validSale = {
 	customerName: 'Ana Pérez',
@@ -94,6 +100,38 @@ describe('GET /quick-sales', () => {
 		expect(getSalesSummary).toHaveBeenCalledTimes(1);
 	});
 
+	it('shows whose card a folio is without its contact data', async () => {
+		jest.mocked(findLeadForSale).mockResolvedValue({
+			id: 'lead-1',
+			leadCode: 'CM-AB12CD',
+			name: 'Ana Pérez',
+			phoneE164: '+526681112233',
+			channel: 'whatsapp',
+			utmSource: 'meta',
+			utmCampaign: 'xv',
+			createdAt: '2026-12-01T00:00:00.000Z',
+		} as never);
+		const response = await GET(getContext('?view=lead&folio=CM-AB12CD'));
+		expect(response.status).toBe(200);
+		expect(findLeadForSale).toHaveBeenCalledWith('CM-AB12CD');
+		expect((await response.json()).data).toEqual({
+			leadCode: 'CM-AB12CD',
+			name: 'Ana Pérez',
+			origin: 'Llegó por meta / xv',
+			saleSource: 'meta_whatsapp',
+			createdAt: '2026-12-01T00:00:00.000Z',
+		});
+	});
+
+	it('answers with the refusal of a folio', async () => {
+		jest.mocked(findLeadForSale).mockRejectedValue(
+			new ApiError(404, 'lead_code_rejected', 'No existe el folio.'),
+		);
+		const response = await GET(getContext('?view=lead&folio=CM-AB12CD'));
+		expect(response.status).toBe(404);
+		expect((await response.json()).error.code).toBe('lead_code_rejected');
+	});
+
 	it('rejects an unknown view', async () => {
 		const response = await GET(getContext('?view=other'));
 		expect(response.status).toBe(400);
@@ -112,8 +150,14 @@ describe('POST /quick-sales', () => {
 		jest.mocked(registerQuickSale).mockResolvedValue({
 			orderId: ORDER_ID,
 			orderNumber: 'CM-1',
+			leadCard,
 		});
-		const request = createMockRequest({ ...validSale, customerPhone: '', customerEmail: '' });
+		const request = createMockRequest({
+			...validSale,
+			customerPhone: '',
+			customerEmail: '',
+			leadCode: ' ',
+		});
 		const response = await POST(createApiContext(request) as never);
 		expect(response.status).toBe(201);
 		expect(requireAdminMutationAccess).toHaveBeenCalledWith(
@@ -128,6 +172,7 @@ describe('POST /quick-sales', () => {
 				isRetroactive: false,
 				customerPhone: undefined,
 				customerEmail: undefined,
+				leadCode: undefined,
 			}),
 			{ actorId: 'admin-id', options: { after: null } },
 		);
@@ -153,6 +198,7 @@ describe('POST /quick-sales', () => {
 		jest.mocked(registerQuickSale).mockResolvedValue({
 			orderId: ORDER_ID,
 			orderNumber: 'CM-2',
+			leadCard,
 		});
 		const response = await POST(
 			createApiContext(
@@ -204,7 +250,7 @@ describe('POST /quick-sales', () => {
 
 describe('PATCH /quick-sales/[orderId]', () => {
 	it('delegates the edit to the service', async () => {
-		jest.mocked(updateQuickSale).mockResolvedValue(undefined);
+		jest.mocked(updateQuickSale).mockResolvedValue({});
 		const response = await PATCH(actionContext({ chargedAmount: 1500, saleSource: 'organic' }));
 		expect(response.status).toBe(200);
 		expect(updateQuickSale).toHaveBeenCalledWith(
@@ -215,7 +261,7 @@ describe('PATCH /quick-sales/[orderId]', () => {
 	});
 
 	it('passes a client rename with the acting admin', async () => {
-		jest.mocked(updateQuickSale).mockResolvedValue(undefined);
+		jest.mocked(updateQuickSale).mockResolvedValue({});
 		const response = await PATCH(actionContext({ customerName: '  María Almaguer ' }));
 		expect(response.status).toBe(200);
 		expect(updateQuickSale).toHaveBeenCalledWith(
@@ -226,7 +272,7 @@ describe('PATCH /quick-sales/[orderId]', () => {
 	});
 
 	it('accepts null to unlink the invitation', async () => {
-		jest.mocked(updateQuickSale).mockResolvedValue(undefined);
+		jest.mocked(updateQuickSale).mockResolvedValue({});
 		const response = await PATCH(actionContext({ invitationId: null }));
 		expect(response.status).toBe(200);
 		expect(updateQuickSale).toHaveBeenCalledWith(
@@ -266,7 +312,7 @@ describe('POST /quick-sales/[orderId]', () => {
 	const context = { actorId: 'admin-id', options: { after: null } };
 
 	it('cancels with a refund', async () => {
-		jest.mocked(cancelQuickSale).mockResolvedValue({ skippedEvents: 1 });
+		jest.mocked(cancelQuickSale).mockResolvedValue({ skippedEvents: 1, leadCard });
 		const response = await postAction(
 			actionContext({ action: 'cancel', reason: 'Customer withdrew', refundedAmount: 200 }),
 		);
@@ -279,7 +325,7 @@ describe('POST /quick-sales/[orderId]', () => {
 	});
 
 	it('defaults the refund to zero', async () => {
-		jest.mocked(cancelQuickSale).mockResolvedValue({ skippedEvents: 0 });
+		jest.mocked(cancelQuickSale).mockResolvedValue({ skippedEvents: 0, leadCard });
 		await postAction(actionContext({ action: 'cancel', reason: 'Duplicate' }));
 		expect(cancelQuickSale).toHaveBeenCalledWith(
 			ORDER_ID,
@@ -339,8 +385,19 @@ describe('POST /quick-sales/[orderId]', () => {
 		expect(markQuickSaleAsTest).toHaveBeenCalledWith(ORDER_ID, { reason: 'QA run' }, context);
 	});
 
+	it("retries moving the client's card", async () => {
+		jest.mocked(syncLeadCardFromOrder).mockResolvedValue(leadCard);
+		const response = await postAction(actionContext({ action: 'sync-lead' }));
+		expect(response.status).toBe(200);
+		expect(syncLeadCardFromOrder).toHaveBeenCalledWith(ORDER_ID, {
+			reopen: true,
+			refreshValue: true,
+		});
+		expect((await response.json()).data).toEqual({ orderId: ORDER_ID, leadCard });
+	});
+
 	it('records a payment', async () => {
-		jest.mocked(addQuickSalePayment).mockResolvedValue(undefined);
+		jest.mocked(addQuickSalePayment).mockResolvedValue({ leadCard });
 		const response = await postAction(
 			actionContext({
 				action: 'payment',

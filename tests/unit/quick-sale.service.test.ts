@@ -17,6 +17,13 @@ jest.mock('@/lib/server/supabase', () => {
 jest.mock('@/lib/commercial/customer.service', () => ({ createCommercialCustomer: jest.fn() }));
 jest.mock('@/lib/commercial/customer.repository', () => ({
 	findCommercialCustomerById: jest.fn(),
+	findCommercialLeadByCode: jest.fn(),
+	updateCommercialCustomerAttributes: jest.fn(),
+}));
+jest.mock('@/lib/commercial/lead-card-sync.service', () => ({
+	findLiveSaleForLead: jest.fn(),
+	skipLeadEventsOfTestSale: jest.fn(),
+	syncLeadCardFromOrder: jest.fn(),
 }));
 jest.mock('@/lib/commercial/orders.service', () => ({
 	createCommercialSalesOrder: jest.fn(),
@@ -32,7 +39,16 @@ jest.mock('@/lib/intake/repositories/invitation.repository', () => ({
 
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
-import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
+import {
+	findCommercialCustomerById,
+	findCommercialLeadByCode,
+	updateCommercialCustomerAttributes,
+} from '@/lib/commercial/customer.repository';
+import {
+	findLiveSaleForLead,
+	skipLeadEventsOfTestSale,
+	syncLeadCardFromOrder,
+} from '@/lib/commercial/lead-card-sync.service';
 import {
 	createCommercialSalesOrder,
 	markCommercialOrderDepositPaid,
@@ -63,6 +79,9 @@ const mockDeposit = jest.mocked(markCommercialOrderDepositPaid);
 const mockPayment = jest.mocked(registerCommercialOrderPayment);
 const mockFindInvitation = jest.mocked(findInvitationById);
 const mockFindByKey = jest.mocked(findSalesOrderByIdempotencyKey);
+const mockSyncCard = jest.mocked(syncLeadCardFromOrder);
+const mockFindLead = jest.mocked(findCommercialLeadByCode);
+const leadCard = { status: 'moved', stage: 'order_confirmed' } as const;
 
 const ORDER_ID = '8f14e45f-ceea-4672-9a3d-1b2c3d4e5f60';
 const INV_ID = '3b9d3c1e-1d2f-4a6b-8c7d-9e0f1a2b3c4d';
@@ -117,6 +136,9 @@ beforeEach(() => {
 	mockDeposit.mockResolvedValue(undefined as never);
 	mockFindInvitation.mockResolvedValue({ id: INV_ID } as never);
 	mockFindByKey.mockResolvedValue(null);
+	mockSyncCard.mockResolvedValue(leadCard);
+	jest.mocked(findLiveSaleForLead).mockResolvedValue(null);
+	jest.mocked(skipLeadEventsOfTestSale).mockResolvedValue(undefined);
 	mockFindCustomer.mockResolvedValue({ id: 'cust-first', displayName: 'Ana Pérez' } as never);
 	rest.mockImplementation((async (arg: { method?: string }) =>
 		arg.method === 'PATCH' ? [{ id: ORDER_ID }] : undefined) as never);
@@ -143,7 +165,7 @@ describe('saleDateToTimestamp', () => {
 describe('registerQuickSale', () => {
 	it('records a full-price sale without an invitation and its first payment', async () => {
 		const result = await registerQuickSale(baseInput(), context);
-		expect(result).toEqual({ orderId: ORDER_ID, orderNumber: 'CM-1' });
+		expect(result).toEqual({ orderId: ORDER_ID, orderNumber: 'CM-1', leadCard });
 		expect(mockFindInvitation).not.toHaveBeenCalled();
 		expect(mockCreateOrder).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -331,6 +353,7 @@ describe('registerQuickSale', () => {
 				orderId: ORDER_ID,
 				orderNumber: 'CM-1',
 				replayed: true,
+				leadCard,
 			});
 			expect(mockCustomer).not.toHaveBeenCalled();
 			expect(mockCreateOrder).not.toHaveBeenCalled();
@@ -547,7 +570,7 @@ describe('registerQuickSale', () => {
 		} as never);
 		await expect(
 			registerQuickSale(baseInput({ invitationId: INV_ID }), context),
-		).resolves.toEqual({ orderId: ORDER_ID, orderNumber: 'CM-1' });
+		).resolves.toEqual({ orderId: ORDER_ID, orderNumber: 'CM-1', leadCard });
 		expect(mockDeposit).not.toHaveBeenCalled();
 	});
 
@@ -565,7 +588,135 @@ describe('registerQuickSale', () => {
 	});
 });
 
+describe('registerQuickSale with the folio of a card', () => {
+	const lead = { id: 'lead-1', leadCode: 'CM-AB12CD', customerId: null };
+	const owner = {
+		id: 'cust-owner',
+		displayName: 'Ana Pérez',
+		phoneE164: '+526681112233',
+		isPastClient: false,
+	};
+	const register = (overrides: Partial<RegisterQuickSaleInput> = {}) =>
+		registerQuickSale(baseInput({ leadCode: ' cm-ab12cd ', ...overrides }), context);
+
+	beforeEach(() => {
+		mockFindLead.mockResolvedValue(lead as never);
+	});
+
+	it('links the order to the card and creates its customer from it', async () => {
+		await expect(register()).resolves.toMatchObject({ leadCard });
+		expect(mockFindLead).toHaveBeenCalledWith('CM-AB12CD');
+		expect(mockCustomer).toHaveBeenCalledWith(
+			expect.objectContaining({ createdFromLeadId: 'lead-1' }),
+		);
+		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({ leadId: 'lead-1' });
+		expect(mockSyncCard).toHaveBeenCalledWith(ORDER_ID, { reopen: true });
+	});
+
+	it('looks up no card without a folio', async () => {
+		await registerQuickSale(baseInput(), context);
+		expect(mockFindLead).not.toHaveBeenCalled();
+		expect(mockCreateOrder.mock.calls[0][0].leadId).toBeUndefined();
+	});
+
+	it('uses the customer the card already belongs to', async () => {
+		mockFindLead.mockResolvedValue({ ...lead, customerId: 'cust-owner' } as never);
+		mockFindCustomer.mockResolvedValue(owner as never);
+		await register({ customerPhone: '668 111 2233' });
+		expect(mockCustomer).not.toHaveBeenCalled();
+		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({ customerId: 'cust-owner' });
+	});
+
+	it('marks the owner of the card as a past client on a past sale', async () => {
+		mockFindLead.mockResolvedValue({ ...lead, customerId: 'cust-owner' } as never);
+		mockFindCustomer.mockResolvedValue(owner as never);
+		await register({ isRetroactive: true });
+		expect(updateCommercialCustomerAttributes).toHaveBeenCalledWith({
+			customerId: 'cust-owner',
+			isPastClient: true,
+		});
+	});
+
+	it.each([
+		['a malformed folio', 400, 'CM- y 6 letras', () => ({ leadCode: 'CM-12' })],
+		[
+			'a folio nobody has',
+			404,
+			'No existe el folio CM-AB12CD',
+			() => {
+				mockFindLead.mockResolvedValue(null);
+				return {};
+			},
+		],
+		[
+			'a folio another sale uses',
+			409,
+			'ya está en la venta CMO-7',
+			() => {
+				jest.mocked(findLiveSaleForLead).mockResolvedValue({
+					id: 'other-order',
+					orderNumber: 'CMO-7',
+				});
+				return {};
+			},
+		],
+		[
+			"another client's folio",
+			409,
+			'es de Ana Pérez, no de este cliente',
+			() => {
+				mockFindLead.mockResolvedValue({ ...lead, customerId: 'cust-owner' } as never);
+				mockFindCustomer.mockResolvedValue(owner as never);
+				return { customerName: 'Beto Ruiz', customerPhone: '668 999 8877' };
+			},
+		],
+	])('refuses %s before saving anything', async (_label, status, message, arrange) => {
+		const promise = register(arrange());
+		await expect(promise).rejects.toMatchObject({
+			status,
+			code: 'lead_code_rejected',
+			message: expect.stringContaining(message),
+		});
+		expect(mockCustomer).not.toHaveBeenCalled();
+		expect(mockCreateOrder).not.toHaveBeenCalled();
+		expect(mockSyncCard).not.toHaveBeenCalled();
+	});
+
+	it('keeps the sale when the card fails, and says so', async () => {
+		mockSyncCard.mockResolvedValue({ status: 'failed' });
+		await expect(register()).resolves.toEqual({
+			orderId: ORDER_ID,
+			orderNumber: 'CM-1',
+			leadCard: { status: 'failed' },
+		});
+	});
+
+	it('moves the card again when the same attempt is retried', async () => {
+		mockFindByKey.mockResolvedValue({
+			id: ORDER_ID,
+			orderNumber: 'CM-1',
+			customerId: 'cust-first',
+			status: 'paid',
+			totalAmount: 1899,
+			amountPaid: 1899,
+		} as never);
+		await expect(register()).resolves.toMatchObject({ replayed: true, leadCard });
+		expect(mockFindLead).not.toHaveBeenCalled();
+		expect(mockCreateOrder).not.toHaveBeenCalled();
+	});
+});
+
 describe('updateQuickSale', () => {
+	it.each([
+		['the price', { chargedAmount: 1200 }, { refreshValue: true }],
+		['the invitation', { invitationId: INV_ID }, { refreshValue: false }],
+	])('moves the card after a change of %s', async (_label, change, options) => {
+		rest.mockResolvedValueOnce([editableRow()] as never);
+		if ('invitationId' in change) rest.mockResolvedValueOnce([] as never);
+		await expect(updateQuickSale(ORDER_ID, change)).resolves.toEqual({ leadCard });
+		expect(mockSyncCard).toHaveBeenCalledWith(ORDER_ID, options);
+	});
+
 	it('recomputes the discount when the price changes on an unpaid sale', async () => {
 		rest.mockResolvedValueOnce([
 			editableRow({ total_amount: 1899, discount_amount: 0 }),
@@ -695,7 +846,8 @@ describe('updateQuickSale', () => {
 		rest.mockResolvedValueOnce(null as never);
 		await expect(
 			updateQuickSale(ORDER_ID, { customerName: 'Antonio Vázquez' }, context),
-		).resolves.toBeUndefined();
+		).resolves.toEqual({ leadCard: undefined });
+		expect(mockSyncCard).not.toHaveBeenCalled();
 	});
 
 	describe('when the client name is edited along with the sale', () => {
@@ -842,7 +994,8 @@ describe('correctQuickSalePrice', () => {
 			{ newTotal: 899, reason: 'Precio acordado', courtesy: false },
 			context,
 		);
-		expect(result).toEqual({ updatedEvents: 1 });
+		expect(result).toEqual({ updatedEvents: 1, leadCard });
+		expect(mockSyncCard).toHaveBeenCalledWith(ORDER_ID, { refreshValue: true });
 		expect(rest).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				pathWithQuery: 'rpc/correct_commercial_sales_order_price',
@@ -866,7 +1019,7 @@ describe('correctQuickSalePrice', () => {
 				{ newTotal: 450, reason: 'Cortesía', courtesy: true },
 				context,
 			),
-		).resolves.toEqual({ updatedEvents: 0 });
+		).resolves.toEqual({ updatedEvents: 0, leadCard });
 		expect(rest).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				body: expect.objectContaining({
@@ -933,6 +1086,19 @@ describe('addQuickSalePayment', () => {
 			undefined,
 		);
 		expect(mockPayment).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['the first payment', 'confirmed', 0, true],
+		['a later payment', 'deposit_paid', 500, false],
+	])('moves the card after %s', async (_label, status, paid, reopen) => {
+		rest.mockResolvedValueOnce([
+			editableRow({ status, amount_paid: paid }),
+		] as never).mockResolvedValueOnce([] as never);
+		await expect(addQuickSalePayment(ORDER_ID, payment, context)).resolves.toEqual({
+			leadCard,
+		});
+		expect(mockSyncCard).toHaveBeenCalledWith(ORDER_ID, { reopen });
 	});
 
 	it('records later payments as regular payments', async () => {
@@ -1033,7 +1199,7 @@ describe('cancelQuickSale', () => {
 			{ reason: 'Customer withdrew', refundedAmount: 500 },
 			context,
 		);
-		expect(result).toEqual({ skippedEvents: 2 });
+		expect(result).toEqual({ skippedEvents: 2, leadCard });
 		expect(rest).toHaveBeenCalledWith(
 			expect.objectContaining({
 				pathWithQuery: 'rpc/cancel_commercial_sales_order',
@@ -1051,7 +1217,7 @@ describe('cancelQuickSale', () => {
 		rest.mockResolvedValueOnce(null as never);
 		await expect(
 			cancelQuickSale(ORDER_ID, { reason: 'Duplicate', refundedAmount: 0 }, context),
-		).resolves.toEqual({ skippedEvents: 0 });
+		).resolves.toEqual({ skippedEvents: 0, leadCard });
 	});
 
 	it('maps a refund greater than the paid amount to 400 with the database message', async () => {
@@ -1099,6 +1265,8 @@ describe('markQuickSaleAsTest', () => {
 		rest.mockResolvedValueOnce(undefined as never); // skip events
 		const result = await markQuickSaleAsTest(ORDER_ID, { reason: 'QA run' }, context);
 		expect(result).toEqual({ alreadyMarked: false });
+		expect(skipLeadEventsOfTestSale).toHaveBeenCalledWith(ORDER_ID);
+		expect(mockSyncCard).not.toHaveBeenCalled();
 		const insert = rest.mock.calls[2][0] as { method: string; body: Record<string, unknown> };
 		expect(insert.method).toBe('POST');
 		expect(insert.body).toMatchObject({

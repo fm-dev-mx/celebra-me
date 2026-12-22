@@ -37,10 +37,16 @@ const invitation = (slug: string, order: { id: string; orderNumber: string } | n
 	order,
 });
 
+const registered = {
+	orderId: 'o',
+	orderNumber: 'CM-1',
+	leadCard: { status: 'no_lead' as const },
+};
+
 beforeEach(() => {
 	jest.resetAllMocks();
 	jest.mocked(supabaseRestRequest).mockResolvedValue([] as never);
-	jest.mocked(registerQuickSale).mockResolvedValue({ orderId: 'o', orderNumber: 'CM-1' });
+	jest.mocked(registerQuickSale).mockResolvedValue(registered);
 });
 
 describe('planPastSalesSheet', () => {
@@ -130,7 +136,7 @@ describe('applyPastSalesBatch', () => {
 	it('stops at the first failure and says which row', async () => {
 		const plan = await planOf('a', 'b', 'c');
 		jest.mocked(registerQuickSale)
-			.mockResolvedValueOnce({ orderId: 'o', orderNumber: 'CM-1' })
+			.mockResolvedValueOnce(registered)
 			.mockRejectedValueOnce(new Error('boom'));
 		const result = await applyPastSalesBatch(plan, 'admin-id');
 		expect(result).toEqual({

@@ -8,6 +8,7 @@ export type ApiErrorCode =
 	| 'invitation_unavailable'
 	| 'conflict'
 	| 'customer_conflict'
+	| 'lead_code_rejected'
 	| 'sale_already_saved'
 	| 'payment_already_saved'
 	| 'rate_limited'

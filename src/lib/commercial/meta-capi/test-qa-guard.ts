@@ -1,7 +1,8 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
 
 export interface TestQaGuardRecord {
-	id: string;
+	/** The Meta event; absent when only its order, lead or customer is checked. */
+	id?: string;
 	order_id?: string | null;
 	lead_id?: string | null;
 	customer_id?: string | null;

@@ -2,12 +2,14 @@ jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
+	correctPendingLeadPurchaseValue,
 	createMetaCrmLeadStageEventId,
 	enqueueMetaCrmLeadSalesStageEvents,
 	enqueueMetaCrmLeadStageEvent,
 	getMetaCrmLeadStageEvent,
 	getMetaCrmLeadStageForFollowupAction,
 	getMetaCrmLeadStageFromTriggerStatus,
+	skipPendingLeadStageEvents,
 } from '@/lib/commercial/meta-capi/lead-stage-events';
 
 const rest = jest.mocked(supabaseRestRequest);
@@ -44,6 +46,41 @@ describe('Meta CRM lead-stage mapping', () => {
 		expect(getMetaCrmLeadStageForFollowupAction('contact_received')).toBeUndefined();
 		expect(getMetaCrmLeadStageForFollowupAction('demo_shared')).toBeUndefined();
 		expect(getMetaCrmLeadStageEvent('toString')).toBeUndefined();
+	});
+});
+
+describe('unsent lead-stage events', () => {
+	it('skips only the unsent events of the given stages', async () => {
+		await skipPendingLeadStageEvents('lead-id', ['order_confirmed', 'paid'], {
+			code: 'ORDER_CANCELLED',
+			message: 'Cancelled',
+		});
+		expect(rest).toHaveBeenCalledWith(
+			expect.objectContaining({
+				method: 'PATCH',
+				pathWithQuery:
+					'meta_conversion_events?lead_id=eq.lead-id&trigger_status=in.(crm_lead_order_confirmed,crm_lead_paid)&status=in.(pending,failed)',
+				body: expect.objectContaining({
+					status: 'skipped',
+					last_error_code: 'ORDER_CANCELLED',
+					next_attempt_at: null,
+				}),
+			}),
+		);
+	});
+
+	it('corrects the value of an unsent Purchase, never to zero', async () => {
+		await correctPendingLeadPurchaseValue('lead-id', 0);
+		expect(rest).not.toHaveBeenCalled();
+		await correctPendingLeadPurchaseValue('lead-id', 899);
+		expect(rest).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathWithQuery: expect.stringContaining(
+					'trigger_status=in.(crm_lead_order_confirmed)&status=in.(pending,failed)',
+				),
+				body: expect.objectContaining({ value: 899 }),
+			}),
+		);
 	});
 });
 
