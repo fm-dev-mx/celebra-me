@@ -96,6 +96,8 @@ export interface DirectoryOrder {
 	saleSource: SaleSource | null;
 	cancelReason: string | null;
 	refundedAmount: number;
+	/** Referral credit this order gave to whoever recommended it; cancelling takes it back. */
+	referrerCreditAwarded?: number;
 	updatedAt: string;
 }
 
@@ -611,6 +613,7 @@ function toOrderView(
 		soldAt: order.soldAt,
 		isPastSale: order.isPastSale,
 		invitationId: order.invitationId,
+		referrerCreditAwarded: order.referrerCreditAwarded,
 		updatedAt: order.updatedAt,
 		status: journey.status,
 		payment: journey.payment,

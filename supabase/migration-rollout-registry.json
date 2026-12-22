@@ -407,6 +407,11 @@
             "requiresDbCapabilities": ["leads_record_origin"],
             "provides": ["lead_conversations"],
             "notes": "Creates the service-only lead_conversations table (one summary of dates, times and topics per lead and channel, never message text) and purge_lead_conversations, which deletes summaries two years after the commercial relationship ends. Additive: the deployed application does not read them. Must be applied before the application that saves chat summaries is deployed; the daily retention job of that version calls the new function."
+        },
+        "20261222180000": {
+            "phase": "neutral",
+            "provides": ["cancel_sale_retires_referral_credit"],
+            "notes": "Replaces cancel_commercial_sales_order so cancelling takes back, down to a zero balance, the referral credit the order gave. Same signature, security definer and service_role-only grants; changes no existing row and is compatible with the deployed application."
         }
     },
     "appCapabilities": {
