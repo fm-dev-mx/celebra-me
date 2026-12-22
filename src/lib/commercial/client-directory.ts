@@ -20,7 +20,8 @@ import {
 	type ClientSearchIssue,
 	type ClientSummary,
 	newOrderHref,
-	paymentHref,
+	type OrderWork,
+	workHref,
 } from '@/lib/commercial/client-view';
 import {
 	LEAD_LOST_REASON_LABELS,
@@ -34,6 +35,8 @@ import type {
 } from '@/lib/commercial/order-stages';
 import type { SalesOrderStatus } from '@/lib/commercial/orders.repository';
 import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
+import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
+import { formatMxn } from '@/lib/shared/dashboard-format';
 import { labelLeadChannel } from '@/lib/tracking/commercial-presentation';
 import { commercialDate } from '@/lib/tracking/commercial-period';
 
@@ -88,6 +91,11 @@ export interface DirectoryOrder {
 	invitationId: string | null;
 	invitationStatus: LinkedInvitationStatus | null;
 	invitationPaid: boolean | null;
+	packageId: string | null;
+	saleSource: SaleSource | null;
+	cancelReason: string | null;
+	refundedAmount: number;
+	updatedAt: string;
 }
 
 export interface DirectoryRows {
@@ -277,28 +285,30 @@ const ACTION_LABELS: Record<ClientActionKind, string> = {
 	deliver: 'Marcar como pagada y entregar',
 };
 
-const ORDERS_PAGE = '/dashboard/pedidos';
+/** An order without its invitation is finished from its data, which opens the draft. */
+const ACTION_WORKS: Record<Exclude<ClientActionKind, 'register_order'>, OrderWork> = {
+	confirm_quote: 'confirmar',
+	request_data: 'datos',
+	finish_design: 'datos',
+	register_payment: 'pago',
+	deliver: 'datos',
+};
 
-/**
- * Where it is done: orders and payments here, the rest on the existing screen. `lookUp` is what to
- * find there when it cannot open it.
- */
+/** Where it is done: on this same screen, or in the editor once the order has its invitation. */
 function buildAction(
 	kind: ClientActionKind,
 	clientKey: string,
 	order: DirectoryOrder | null,
 ): ClientAction {
 	const label = ACTION_LABELS[kind];
-	if (kind === 'register_order')
-		return { kind, label, href: newOrderHref(clientKey), lookUp: null };
-	if (kind === 'register_payment' && order)
-		return { kind, label, href: paymentHref(clientKey, order.id), lookUp: null };
-	const invitationId = order?.invitationId;
-	if ((kind === 'deliver' || kind === 'finish_design') && invitationId) {
-		const href = `/dashboard/invitaciones/${encodeURIComponent(invitationId)}`;
-		return { kind, label, href, lookUp: null };
-	}
-	return { kind, label, href: ORDERS_PAGE, lookUp: order?.orderNumber ?? null };
+	if (kind === 'register_order' || !order) return { kind, label, href: newOrderHref(clientKey) };
+	if ((kind === 'deliver' || kind === 'finish_design') && order.invitationId)
+		return {
+			kind,
+			label,
+			href: `/dashboard/invitaciones/${encodeURIComponent(order.invitationId)}`,
+		};
+	return { kind, label, href: workHref(clientKey, ACTION_WORKS[kind], order.id) };
 }
 
 const byEventDate = (a: string | null, b: string | null) =>
@@ -594,6 +604,13 @@ function toOrderView(
 		totalAmount: order.totalAmount,
 		amountPaid: order.amountPaid,
 		balanceDue: journey.balanceDue,
+		orderStatus: order.status,
+		packageId: order.packageId,
+		saleSource: order.saleSource,
+		soldAt: order.soldAt,
+		isPastSale: order.isPastSale,
+		invitationId: order.invitationId,
+		updatedAt: order.updatedAt,
 		status: journey.status,
 		payment: journey.payment,
 		action:
@@ -622,7 +639,16 @@ function buildHistory(entry: ClientEntry): ClientHistoryEntry[] {
 			`Hizo su pedido ${order.orderNumber}`,
 		);
 		add(order.dataSubmittedAt, `Envió los datos de ${order.orderNumber}`);
-		add(order.cancelledAt, `Se canceló ${order.orderNumber}`);
+		add(
+			order.cancelledAt,
+			[
+				`Se canceló ${order.orderNumber}`,
+				order.cancelReason && `: ${order.cancelReason}`,
+				order.refundedAmount > 0 && ` · se devolvieron ${formatMxn(order.refundedAmount)}`,
+			]
+				.filter(Boolean)
+				.join(''),
+		);
 	}
 	return history.sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -633,6 +659,9 @@ export function toClientDetail(entry: ClientEntry): ClientDetail {
 			.id ?? null;
 	return {
 		client: entry.summary,
+		customerId: entry.leads.some(({ id }) => id === entry.summary.key)
+			? null
+			: entry.summary.key,
 		steps: entry.journey.steps,
 		orders: entry.orders.map((item) => toOrderView(item, entry.summary.key, primaryId)),
 		folios: entry.leads.map((lead) => lead.leadCode),

@@ -27,10 +27,14 @@ export interface QuickSaleEdit {
 	packageId?: string;
 	chargedAmount?: number;
 	customerName?: string;
+	eventDate?: string | null;
+	expectedUpdatedAt?: string;
 }
 
-export function loadRecentSales(): Promise<{ sales: QuickSaleRecord[]; summary: SalesSummary }> {
-	return getData(`${BASE}?view=recent`);
+export function loadRecentSales(
+	api = dashboardApi,
+): Promise<{ sales: QuickSaleRecord[]; summary: SalesSummary }> {
+	return getData(`${BASE}?view=recent`, api);
 }
 
 export function loadInvitationsForSale(api = dashboardApi): Promise<InvitationForSale[]> {
@@ -97,6 +101,18 @@ export function isPaymentAlreadySaved(error: unknown): boolean {
 	return error instanceof OrdersMutationError && error.code === 'payment_already_saved';
 }
 
+/** Somebody changed the sale since the screen read it; nothing was saved. */
+export function isSaleChanged(error: unknown): boolean {
+	return error instanceof OrdersMutationError && error.code === 'sale_changed';
+}
+
+/** Why the referral code was refused when saving, to show it next to the field. */
+export function referralCodeError(error: unknown): string | null {
+	return error instanceof OrdersMutationError && error.code === 'referral_code_not_found'
+		? error.message
+		: null;
+}
+
 /** The customers to choose from when the email and the phone belong to different people. */
 export function customerChoices(error: unknown): CustomerChoice[] {
 	if (!(error instanceof OrdersMutationError) || error.code !== 'customer_conflict') return [];
@@ -111,23 +127,28 @@ interface QuickSaleChange {
 export async function editQuickSale(
 	orderId: string,
 	changes: QuickSaleEdit,
+	api = dashboardApi,
 ): Promise<QuickSaleChange> {
-	const result = await dashboardApi.patch<{ data: QuickSaleChange }>(
-		`${BASE}/${orderId}`,
-		changes,
-	);
+	const result = await api.patch<{ data: QuickSaleChange }>(`${BASE}/${orderId}`, changes);
 	if (!result.ok)
 		throw new OrdersMutationError(
 			result.message || 'No se pudo guardar. Intente de nuevo.',
 			result.status,
+			result.code,
 		);
 	return result.data.data;
 }
 
 export type QuickSaleAction =
-	| { action: 'cancel'; reason: string; refundedAmount: number }
+	| { action: 'cancel'; reason: string; refundedAmount: number; expectedUpdatedAt?: string }
 	| { action: 'mark-test'; reason: string }
-	| { action: 'correct-price'; newTotal: number; reason: string; courtesy: boolean }
+	| {
+			action: 'correct-price';
+			newTotal: number;
+			reason: string;
+			courtesy: boolean;
+			expectedUpdatedAt?: string;
+	  }
 	| { action: 'payment'; amount: number; paidAt: string; idempotencyKey: string };
 
 export function runQuickSaleAction(

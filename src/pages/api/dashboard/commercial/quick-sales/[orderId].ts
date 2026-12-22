@@ -16,6 +16,9 @@ import { resolveAfterResponseContext } from '@/lib/server/platform-request';
 
 const MAX_AMOUNT = 1_000_000;
 
+/** The sale's `updated_at` as the screen read it; a sale changed since then is not overwritten. */
+const expectedUpdatedAt = z.iso.datetime({ offset: true }).optional();
+
 export const UpdateQuickSaleSchema = z
 	.object({
 		saleSource: z.enum(SALE_SOURCES).optional(),
@@ -30,10 +33,14 @@ export const UpdateQuickSaleSchema = z
 			.min(2, 'Escriba el nombre del cliente.')
 			.max(160)
 			.optional(),
+		eventDate: z.iso.date('Fecha inválida.').nullable().optional(),
+		expectedUpdatedAt,
 	})
-	.refine((value) => Object.values(value).some((field) => field !== undefined), {
-		message: 'No hay cambios que guardar.',
-	});
+	.refine(
+		({ expectedUpdatedAt: _seen, ...changes }) =>
+			Object.values(changes).some((field) => field !== undefined),
+		{ message: 'No hay cambios que guardar.' },
+	);
 
 const reason = z
 	.string()
@@ -46,6 +53,7 @@ export const QuickSaleActionSchema = z.discriminatedUnion('action', [
 		action: z.literal('cancel'),
 		reason,
 		refundedAmount: z.number().nonnegative().max(MAX_AMOUNT).default(0),
+		expectedUpdatedAt,
 	}),
 	z.object({ action: z.literal('mark-test'), reason }),
 	z.object({
@@ -53,6 +61,7 @@ export const QuickSaleActionSchema = z.discriminatedUnion('action', [
 		newTotal: z.number().nonnegative().max(MAX_AMOUNT),
 		reason,
 		courtesy: z.boolean().default(false),
+		expectedUpdatedAt,
 	}),
 	z.object({ action: z.literal('sync-lead') }),
 	z.object({
@@ -83,7 +92,11 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
 		if (!orderId) return badRequest('Venta inválida.');
 		const parsed = await validateBodyOrRespond(request, UpdateQuickSaleSchema);
 		if (parsed instanceof Response) return parsed;
-		const result = await updateQuickSale(orderId, parsed, { actorId: session.userId });
+		const { expectedUpdatedAt: seen, ...changes } = parsed;
+		const context = { actorId: session.userId };
+		const result = seen
+			? await updateQuickSale(orderId, changes, context, { expectedUpdatedAt: seen })
+			: await updateQuickSale(orderId, changes, context);
 		return successResponse({ orderId, ...result });
 	} catch (error) {
 		return errorResponse(error);
@@ -111,19 +124,13 @@ export const POST: APIRoute = async ({ request, cookies, params, locals }) => {
 			options: { after: resolveAfterResponseContext(locals) },
 		};
 		if (parsed.action === 'cancel') {
-			const result = await cancelQuickSale(
-				orderId,
-				{ reason: parsed.reason, refundedAmount: parsed.refundedAmount },
-				context,
-			);
+			const { action: _action, ...input } = parsed;
+			const result = await cancelQuickSale(orderId, input, context);
 			return successResponse({ orderId, ...result });
 		}
 		if (parsed.action === 'correct-price') {
-			const result = await correctQuickSalePrice(
-				orderId,
-				{ newTotal: parsed.newTotal, reason: parsed.reason, courtesy: parsed.courtesy },
-				context,
-			);
+			const { action: _action, ...input } = parsed;
+			const result = await correctQuickSalePrice(orderId, input, context);
 			return successResponse({ orderId, ...result });
 		}
 		if (parsed.action === 'mark-test') {

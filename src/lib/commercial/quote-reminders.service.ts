@@ -19,7 +19,6 @@ interface ReminderLead {
 	phone: string | null;
 	phone_e164: string | null;
 	consent_contact: boolean;
-	status: string;
 	created_at: string;
 	updated_at: string;
 }
@@ -29,11 +28,39 @@ interface ReminderAudit {
 	created_at: string;
 }
 
+interface ReminderOrder {
+	id: string;
+	lead_id: string | null;
+	customer_id: string | null;
+	status: string;
+	created_at: string;
+	updated_at: string;
+}
+
+const CONFIRMED_STATUSES = ['confirmed', 'deposit_paid', 'paid'];
+
+/** A quote nobody answered: still open, and with no order confirmed after it. */
+function hasOpenQuote(orders: ReminderOrder[]): boolean {
+	return orders.some(
+		(quote) =>
+			quote.status === 'quoted' &&
+			!orders.some(
+				(row) =>
+					CONFIRMED_STATUSES.includes(row.status) &&
+					Date.parse(row.created_at) >= Date.parse(quote.created_at),
+			),
+	);
+}
+
+/**
+ * The quotes are the orders registered as one: the `quoted` status of a lead is never written.
+ * A quote without a folio is left out, because the permission to contact lives in the lead.
+ */
 async function loadReminderCandidates(now: number) {
 	const [leads, followups, sessions, events, orders, audits, classifications] = await Promise.all(
 		[
 			loadCommercialRows<ReminderLead>(
-				'leads?status=eq.quoted&select=id,lead_code,name,customer_id,session_id,phone,phone_e164,consent_contact,status,created_at,updated_at',
+				'leads?stage=neq.lost&select=id,lead_code,name,customer_id,session_id,phone,phone_e164,consent_contact,created_at,updated_at',
 			),
 			loadCommercialRows<{ id: string; lead_id: string; occurred_at: string }>(
 				'commercial_demo_followups?select=id,lead_id,occurred_at',
@@ -48,13 +75,9 @@ async function loadReminderCandidates(now: number) {
 			}>(
 				'tracking_events?is_internal=is.false&event_properties->>lead_code=not.is.null&select=id,occurred_at,event_properties',
 			),
-			loadCommercialRows<{
-				id: string;
-				lead_id: string | null;
-				customer_id: string | null;
-				status: string;
-				updated_at: string;
-			}>('sales_orders?select=id,lead_id,customer_id,status,updated_at'),
+			loadCommercialRows<ReminderOrder>(
+				'sales_orders?select=id,lead_id,customer_id,status,created_at,updated_at',
+			),
 			loadCommercialRows<ReminderAudit>(
 				'audit_logs?target_table=eq.leads&select=id,target_id,created_at',
 			),
@@ -64,17 +87,23 @@ async function loadReminderCandidates(now: number) {
 		],
 	);
 	const classified = new Set(classifications.map((row) => `${row.record_type}:${row.record_id}`));
+	const reminded = new Set<string>();
 	return leads
+		.sort((a, b) => b.created_at.localeCompare(a.created_at))
 		.flatMap((lead) => {
 			if (classified.has(`lead:${lead.id}`) || classified.has(`customer:${lead.customer_id}`))
 				return [];
 			const relatedOrders = orders.filter(
 				(row) =>
-					row.lead_id === lead.id ||
-					(lead.customer_id && row.customer_id === lead.customer_id),
+					!classified.has(`sales_order:${row.id}`) &&
+					(row.lead_id === lead.id ||
+						(lead.customer_id && row.customer_id === lead.customer_id)),
 			);
-			if (relatedOrders.some((row) => row.status === 'deposit_paid' || row.status === 'paid'))
-				return [];
+			if (!hasOpenQuote(relatedOrders)) return [];
+			// A client with several folios is reminded once, through the latest.
+			const person = lead.customer_id ?? lead.id;
+			if (reminded.has(person)) return [];
+			reminded.add(person);
 			const timestamps = [
 				lead.created_at,
 				lead.updated_at,

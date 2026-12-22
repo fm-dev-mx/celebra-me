@@ -2,6 +2,11 @@
  * The sales endpoints over rows in memory, for the tests of the single sales screen. The list and
  * the client come from the real directory rules, so an order saved here is seen as in the panel.
  */
+import type { InvitationDataInboxItem } from '../../src/components/dashboard/commercial/InvitationDataInbox';
+import type {
+	QuickSaleAction,
+	QuickSaleEdit,
+} from '../../src/components/dashboard/sales/quick-sale-api';
 import type { QuickSalePayload } from '../../src/components/dashboard/sales/quick-sale-form';
 import {
 	buildClientDirectory,
@@ -13,7 +18,11 @@ import {
 	type DirectoryRows,
 } from '../../src/lib/commercial/client-directory';
 import { parseClientFilter } from '../../src/lib/commercial/client-view';
+import type { LeadStageUpdateInput } from '../../src/lib/commercial/lead-record';
+import type { LeadRecord } from '../../src/lib/commercial/lead-record.service';
+import type { QuoteReminderItem } from '../../src/lib/commercial/quote-reminders';
 import { findQuickSalePackage } from '../../src/lib/commercial/quick-sale/sale-sources';
+import { buildSalesSummary } from '../../src/lib/commercial/quick-sale/sales-summary';
 
 export const DESK_NOW = new Date('2026-12-21T19:00:00.000Z');
 
@@ -25,12 +34,11 @@ export interface DeskFailure {
 }
 export type DeskAnswer = { data: unknown } | { error: DeskFailure };
 
-interface PaymentBody {
-	action: 'payment';
-	amount: number;
-	paidAt: string;
-	idempotencyKey: string;
-}
+type PaymentBody = Extract<QuickSaleAction, { action: 'payment' }>;
+type OrderChange = Exclude<QuickSaleAction, PaymentBody>;
+
+/** Mariana's, for a client recommended by them. */
+export const REFERRAL_CODE = 'MARIANA24';
 
 function deskLead(overrides: Partial<DirectoryLead> = {}): DirectoryLead {
 	return {
@@ -77,6 +85,11 @@ const orderRow = (overrides: Partial<DirectoryOrder>): DirectoryOrder => ({
 	invitationId: null,
 	invitationStatus: null,
 	invitationPaid: null,
+	packageId: 'complete',
+	saleSource: 'referral',
+	cancelReason: null,
+	refundedAmount: 0,
+	updatedAt: '2026-12-05T18:00:00.000Z',
 	...overrides,
 });
 
@@ -107,13 +120,20 @@ export class SalesDesk {
 	/** Every sale and payment that reached the server, in order. */
 	sales: QuickSalePayload[] = [];
 	payments: PaymentBody[] = [];
-	/** Answers the next sale or payment with this, without saving it. */
+	/** The other changes to an order, in order: confirmations, edits, prices, cancellations. */
+	changes: ({ orderId: string } & Record<string, unknown>)[] = [];
+	/** Forms the clients sent and nobody has looked at. */
+	inbox: InvitationDataInboxItem[] = [];
+	reminders: QuoteReminderItem[] = [];
+	/** Answers the next save with this, without saving it. */
 	refuseNext: DeskFailure | null = null;
 	private readonly saved = new Map<string, unknown>();
 
 	get(url: string): DeskAnswer {
 		const { pathname, searchParams } = new URL(url, 'https://panel.test');
-		if (pathname.endsWith('/detail'))
+		const resource = pathname.split('/commercial/')[1] ?? '';
+		if (/^orders\/[^/]+\/invitation-data$/.test(resource)) return { data: null };
+		if (resource.endsWith('/detail'))
 			return {
 				data: {
 					payments: [
@@ -126,7 +146,29 @@ export class SalesDesk {
 					],
 				},
 			};
-		if (pathname.endsWith('/quick-sales')) return this.saleData(searchParams);
+		switch (resource) {
+			case 'quick-sales':
+				return this.saleData(searchParams);
+			case 'orders':
+				return { data: { items: this.upcoming(), nextOffset: null } };
+			case 'invitation-data':
+				return { data: this.inbox };
+			case 'quote-reminders':
+				return { data: this.reminders };
+			case 'lead-ad-codes':
+				return { data: [] };
+			case 'lead-records':
+				return { data: this.records(searchParams.get('q')) };
+			case 'customers':
+				return { data: { referralCode: REFERRAL_CODE, referralCreditMxn: 200 } };
+			case 'clients':
+				return this.clients(searchParams);
+			default:
+				return this.notFound();
+		}
+	}
+
+	private clients(searchParams: URLSearchParams): DeskAnswer {
 		const entries = buildClientDirectory(this.rows, DESK_NOW);
 		const reference = searchParams.get('cliente');
 		if (reference) {
@@ -143,13 +185,16 @@ export class SalesDesk {
 	}
 
 	post(url: string, body: unknown): DeskAnswer {
+		const confirmed = /orders\/([^/?]+)\/confirm$/.exec(url)?.[1];
+		if (confirmed) return this.change(confirmed, { action: 'confirm' });
 		const orderId = /quick-sales\/([^/?]+)$/.exec(url)?.[1];
+		const { action, idempotencyKey } = body as { action?: string; idempotencyKey: string };
+		if (orderId && action !== 'payment') return this.change(orderId, body as OrderChange);
 		if (orderId) this.payments.push(body as PaymentBody);
-		else this.sales.push(body as QuickSalePayload);
-		const refusal = this.refuseNext;
-		this.refuseNext = null;
-		if (refusal) return { error: refusal };
-		const { idempotencyKey } = body as { idempotencyKey: string };
+		else if (url.endsWith('/quick-sales')) this.sales.push(body as QuickSalePayload);
+		else return this.notFound();
+		const refusal = this.takeRefusal();
+		if (refusal) return refusal;
 		const earlier = this.saved.get(idempotencyKey);
 		if (earlier) return { data: { ...earlier, replayed: true } };
 		const answer = orderId
@@ -159,11 +204,141 @@ export class SalesDesk {
 		return answer;
 	}
 
+	patch(url: string, body: unknown): DeskAnswer {
+		if (url.endsWith('/lead-records')) {
+			const { leadId, stage, lostReason } = body as LeadStageUpdateInput & { leadId: string };
+			const lead = this.rows.leads.find(({ id }) => id === leadId);
+			if (!lead) return this.notFound();
+			const now = DESK_NOW.toISOString();
+			Object.assign(lead, {
+				stage,
+				lostReason: lostReason ?? null,
+				lostAt: stage === 'lost' ? now : null,
+				stageChangedAt: now,
+			});
+			return { data: this.records(lead.leadCode)[0] };
+		}
+		const orderId = /quick-sales\/([^/?]+)$/.exec(url)?.[1];
+		return orderId
+			? this.change(orderId, { action: 'edit', ...(body as QuickSaleEdit) })
+			: this.notFound();
+	}
+
+	/** Another tab saves something in this order. */
+	touch(orderId: string, fields: Partial<DirectoryOrder> = {}) {
+		const order = this.rows.orders.find(({ id }) => id === orderId)!;
+		const updatedAt = new Date(Date.parse(order.updatedAt) + 60_000).toISOString();
+		Object.assign(order, fields, { updatedAt });
+	}
+
+	private takeRefusal(): DeskAnswer | null {
+		const refusal = this.refuseNext;
+		this.refuseNext = null;
+		return refusal && { error: refusal };
+	}
+
+	private change(
+		orderId: string,
+		body: OrderChange | { action: 'confirm' } | ({ action: 'edit' } & QuickSaleEdit),
+	): DeskAnswer {
+		this.changes.push({ orderId, ...body });
+		const refusal = this.takeRefusal();
+		if (refusal) return refusal;
+		const order = this.rows.orders.find(({ id }) => id === orderId);
+		if (!order) return this.notFound();
+		if (
+			'expectedUpdatedAt' in body &&
+			body.expectedUpdatedAt &&
+			body.expectedUpdatedAt !== order.updatedAt
+		)
+			return {
+				error: { status: 409, code: 'sale_changed', message: 'La venta cambió.' },
+			};
+		switch (body.action) {
+			case 'confirm':
+				this.touch(orderId, { status: 'confirmed' });
+				break;
+			case 'correct-price':
+				this.touch(orderId, {
+					totalAmount: body.newTotal,
+					isCourtesy: body.courtesy,
+					amountPaid: Math.min(order.amountPaid, body.newTotal),
+				});
+				break;
+			case 'cancel':
+				this.touch(orderId, {
+					status: 'cancelled',
+					cancelReason: body.reason,
+					refundedAmount: body.refundedAmount,
+					cancelledAt: DESK_NOW.toISOString(),
+				});
+				break;
+			case 'mark-test':
+				this.rows.orders = this.rows.orders.filter(({ id }) => id !== orderId);
+				break;
+			case 'edit': {
+				const { chargedAmount, customerName, eventType, eventDate } = body;
+				const customer = this.rows.customers.find(({ id }) => id === order.customerId);
+				if (customer && customerName) customer.name = customerName;
+				this.touch(orderId, {
+					...(chargedAmount !== undefined && { totalAmount: chargedAmount }),
+					...(eventType && { eventType }),
+					...(eventDate !== undefined && { eventDate }),
+				});
+			}
+		}
+		return { data: {} };
+	}
+
+	private upcoming() {
+		return this.rows.orders.map((order) => ({
+			id: order.id,
+			orderNumber: order.orderNumber,
+			totalAmount: order.totalAmount,
+			amountPaid: order.amountPaid,
+			eventDate: order.eventDate,
+			stage: 'deposit',
+		}));
+	}
+
+	private records(folio: string | null): LeadRecord[] {
+		return this.rows.leads
+			.filter(({ leadCode }) => leadCode === folio)
+			.map((lead) => ({
+				id: lead.id,
+				leadCode: lead.leadCode,
+				createdAt: lead.createdAt,
+				channel: lead.channel ?? 'whatsapp',
+				route: 'landing',
+				name: lead.name,
+				phone: lead.phone,
+				eventType: lead.eventType,
+				eventDate: lead.eventDate,
+				campaign: 'xv-diciembre',
+				ad: null,
+				adCode: 'A07',
+				source: lead.source,
+				medium: 'paid',
+				fbc: null,
+				fbp: null,
+				fbclid: 'click-1',
+				ttclid: null,
+				ctwaClid: null,
+				stage: lead.stage,
+				lostReason: lead.lostReason,
+				packageValue: 1899,
+				stageChangedAt: lead.stageChangedAt,
+				stageDates: {},
+			}));
+	}
+
 	private notFound(): DeskAnswer {
 		return { error: { status: 404, code: 'not_found', message: 'No se encontró.' } };
 	}
 
 	private saleData(params: URLSearchParams): DeskAnswer {
+		if (params.get('view') === 'recent')
+			return { data: { sales: [], summary: buildSalesSummary([]) } };
 		if (params.get('view') === 'invitations')
 			return {
 				data: [
@@ -176,6 +351,16 @@ export class SalesDesk {
 						clientEmail: null,
 						clientWhatsapp: null,
 						order: null,
+					},
+					{
+						id: 'invitation-1',
+						title: 'Boda de Mariana',
+						slug: 'mariana',
+						eventType: 'boda',
+						clientName: 'Mariana Torres',
+						clientEmail: null,
+						clientWhatsapp: null,
+						order: { id: 'order-1', orderNumber: 'CMO-20261201-AAAA' },
 					},
 				],
 			};
@@ -204,6 +389,15 @@ export class SalesDesk {
 	}
 
 	private sell(sale: QuickSalePayload): DeskAnswer {
+		if (sale.referralCode && sale.referralCode !== REFERRAL_CODE)
+			return {
+				error: {
+					status: 400,
+					code: 'referral_code_not_found',
+					message: 'Ningún cliente tiene ese código de recomendación.',
+				},
+			};
+		const status = sale.isQuote ? 'quoted' : sale.cancelReason ? 'cancelled' : 'confirmed';
 		const number = this.rows.orders.length + 1;
 		const lead = this.rows.leads.find(({ leadCode }) => leadCode === sale.leadCode);
 		const customerId = sale.customerId ?? lead?.customerId ?? `customer-${number}`;
@@ -226,9 +420,14 @@ export class SalesDesk {
 			leadId: lead?.id ?? null,
 			eventType: sale.eventType,
 			packageName: findQuickSalePackage(sale.packageId)?.name ?? null,
-			totalAmount: sale.chargedAmount,
+			totalAmount: sale.chargedAmount * (sale.referralCode ? 0.9 : 1),
 			amountPaid: 0,
-			status: 'confirmed',
+			status,
+			eventDate: sale.eventDate ?? null,
+			isPastSale: sale.isRetroactive,
+			soldAt: `${sale.soldAt}T12:00:00.000Z`,
+			cancelReason: sale.cancelReason ?? null,
+			cancelledAt: sale.cancelReason ? DESK_NOW.toISOString() : null,
 			createdAt: DESK_NOW.toISOString(),
 		});
 		this.rows.orders.push(order);
@@ -245,7 +444,10 @@ export class SalesDesk {
 
 	private credit(order: DirectoryOrder, amount: number) {
 		if (!amount) return;
-		order.amountPaid += amount;
-		order.status = order.amountPaid >= order.totalAmount ? 'paid' : 'deposit_paid';
+		const amountPaid = order.amountPaid + amount;
+		this.touch(order.id, {
+			amountPaid,
+			status: amountPaid >= order.totalAmount ? 'paid' : 'deposit_paid',
+		});
 	}
 }

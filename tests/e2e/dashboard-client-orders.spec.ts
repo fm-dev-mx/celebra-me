@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { CANONICAL_ADMIN_ACCESS_TOKEN } from '../../scripts/playwright/canonical-host-fixture';
-import { DESK_NOW, SalesDesk, type DeskAnswer } from '../helpers/sales-desk';
+import { DESK_NOW, REFERRAL_CODE, SalesDesk, type DeskAnswer } from '../helpers/sales-desk';
 
 const PAGE = '/dashboard/ventas/nueva';
 const PHONE = { width: 375, height: 760 };
@@ -27,7 +27,8 @@ async function mockDesk(page: Page): Promise<{ desk: SalesDesk; connection: Conn
 		if (connection.signedOut)
 			return send(route, { error: { status: 401, code: 'unauthorized', message: '' } });
 		if (request.method() === 'GET') return send(route, desk.get(request.url()));
-		const answer = desk.post(request.url(), request.postDataJSON());
+		const method = request.method() === 'PATCH' ? 'patch' : 'post';
+		const answer = desk[method](request.url(), request.postDataJSON());
 		if (!connection.loseNextAnswer) return send(route, answer);
 		connection.loseNextAnswer = false;
 		return route.abort('connectionreset');
@@ -307,5 +308,198 @@ test.describe('orders and payments of a client', () => {
 		await form.getByRole('button', { name: 'Guardar pedido' }).click();
 		await expect(clientPanel(page).getByText(/registrado\.$/)).toBeVisible();
 		expect(desk.sales[1].customerId).toBe('mariana');
+	});
+
+	test('registers a recommended client', async ({ page }, testInfo) => {
+		await page.setViewportSize(PHONE);
+		const { desk } = await mockDesk(page);
+		await openPage(page, '?pedido=nuevo');
+		const form = orderPanel(page);
+		await form.getByLabel('Folio o teléfono').fill('55 1234 5678');
+		await form.getByLabel('Nombre del cliente').fill('Laura Ramírez');
+		await form.getByLabel('Precio', { exact: true }).fill('1000');
+		await choose(page, 'Aún no');
+		await form.getByText('Más opciones').click();
+		const code = form.getByLabel(/^Código de recomendación/);
+		await code.fill('NADIE');
+		await expectUsable(page);
+		await form.getByRole('button', { name: 'Revisar pedido' }).click();
+		await form.getByRole('button', { name: 'Guardar pedido' }).click();
+		await expect(form.getByText(/Ningún cliente tiene ese código/)).toBeVisible();
+		await expect(code).toBeFocused();
+		await expectUsable(page);
+		await page.screenshot({
+			path: testInfo.outputPath('referral-phone.png'),
+			fullPage: true,
+		});
+		await code.fill(REFERRAL_CODE);
+		await form.getByRole('button', { name: 'Revisar pedido' }).click();
+		await form.getByRole('button', { name: 'Guardar pedido' }).click();
+		await expect(clientPanel(page).getByText(/registrado\.$/)).toBeVisible();
+		expect(desk.sales.at(-1)).toMatchObject({ referralCode: REFERRAL_CODE });
+		await expect(clientPanel(page).getByText('$900.00').first()).toBeVisible();
+	});
+
+	test('registers a past sale with its own date', async ({ page }, testInfo) => {
+		await page.setViewportSize(DESKTOP);
+		const { desk } = await mockDesk(page);
+		await openPage(page, '?pedido=nuevo');
+		const form = orderPanel(page);
+		await form.getByLabel('Folio o teléfono').fill('55 1234 5678');
+		await form.getByLabel('Nombre del cliente').fill('Laura Ramírez');
+		await form.getByLabel('Precio', { exact: true }).fill('800');
+		await choose(page, 'Sí, todo');
+		await form.getByText('Más opciones').click();
+		await choose(page, 'Es una venta pasada');
+		await form.getByLabel(/^Fecha de la venta/).fill('2026-08-15');
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('past-desktop.png'), fullPage: true });
+		await form.getByRole('button', { name: 'Revisar pedido' }).click();
+		await form.getByRole('button', { name: 'Guardar pedido' }).click();
+		await expect(clientPanel(page).getByText(/registrado\.$/)).toBeVisible();
+		expect(desk.sales).toMatchObject([
+			{ isRetroactive: true, soldAt: '2026-08-15', amountPaid: 800 },
+		]);
+	});
+
+	test('cancels an order with its refund', async ({ page }, testInfo) => {
+		await page.setViewportSize(PHONE);
+		const { desk } = await mockDesk(page);
+		const shot = (name: string) =>
+			page.screenshot({ path: testInfo.outputPath(`${name}-phone.png`), fullPage: true });
+		await openPage(page, '?cliente=mariana');
+		const client = clientPanel(page);
+		await client.getByText('Más acciones').click();
+		await expectUsable(page);
+		await shot('actions');
+		const cancel = client.getByRole('link', { name: 'Cancelar pedido' });
+		await cancel.focus();
+		await expectFocusRing(page);
+		await page.keyboard.press('Enter');
+		await client.getByLabel('Motivo').fill('Ya no hará fiesta');
+		await client.getByRole('button', { name: 'Revisar cancelación' }).click();
+		const refund = client.getByLabel('¿Cuánto se le devuelve?');
+		await expect(refund).toBeFocused();
+		await expectFocusRing(page);
+		await expectUsable(page);
+		await shot('cancel');
+		await refund.fill('200');
+		await page.keyboard.press('Enter');
+		const question = client.getByText(/^¿Cancelar el pedido/);
+		await expect(question).toContainText('Mariana Torres');
+		await expect(question).toContainText('$1,600');
+		await expect(question).toContainText('se le devuelven $200');
+		expect(desk.changes).toHaveLength(0);
+		await expectUsable(page);
+		await shot('cancel-question');
+
+		await client.getByRole('button', { name: 'Sí, cancelar el pedido' }).dblclick();
+		await expect(client.getByText(/cancelado\. Se devolvieron \$200\./)).toBeVisible();
+		await expect(client.getByRole('link', { name: 'Registrar pago' })).toHaveCount(0);
+		expect(desk.changes).toMatchObject([{ action: 'cancel', refundedAmount: 200 }]);
+		await expectUsable(page);
+		await shot('cancelled');
+	});
+
+	test('marks a prospect as lost, with the reason', async ({ page }) => {
+		const { desk } = await mockDesk(page);
+		await openPage(page, '?cliente=gaby');
+		const client = clientPanel(page);
+		await client.getByRole('button', { name: 'No compró' }).click();
+		await client.getByLabel('Motivo').selectOption({ index: 1 });
+		await expectUsable(page);
+		await client.getByRole('button', { name: /^(Guardar|Confirmar)/ }).click();
+		await expect.poll(() => desk.rows.leads[0].stage).toBe('lost');
+		expect(desk.rows.leads[0].lostReason).toBeTruthy();
+	});
+
+	for (const kind of ['editar', 'precio', 'cancelar'])
+		test(`does not overwrite another tab, nor lose the way after signing in: ${kind}`, async ({
+			page,
+		}, testInfo) => {
+			await page.setViewportSize(DESKTOP);
+			const { desk, connection } = await mockDesk(page);
+			const client = clientPanel(page);
+			const save = async () => {
+				if (kind === 'editar') {
+					await client.getByLabel('Nombre del cliente').fill('Mariana T.');
+					await client.getByRole('button', { name: 'Guardar cambios' }).click();
+					return;
+				}
+				await client.getByLabel('Motivo').fill('Lo pidió el cliente');
+				if (kind === 'precio') {
+					await client.getByLabel('Precio correcto').fill('1000');
+					await client.getByRole('button', { name: 'Corregir precio' }).click();
+					return;
+				}
+				await client.getByLabel('¿Cuánto se le devuelve?').fill('0');
+				await client.getByRole('button', { name: 'Revisar cancelación' }).click();
+				await client.getByRole('button', { name: 'Sí, cancelar el pedido' }).click();
+			};
+			await openPage(page, `?cliente=mariana&${kind}=order-1`);
+			await expect(client.getByRole('form')).toBeVisible();
+			await expectUsable(page);
+			await page.screenshot({
+				path: testInfo.outputPath(`${kind}-desktop.png`),
+				fullPage: true,
+			});
+			desk.touch('order-1', { totalAmount: 1500 });
+			await save();
+			await expect(client.getByText(/cambió en otra pestaña/)).toBeVisible();
+			await expect(client.getByText('$1,500.00').first()).toBeVisible();
+			expect(desk.rows.orders[0]).toMatchObject({
+				status: 'deposit_paid',
+				totalAmount: 1500,
+			});
+			await expectUsable(page);
+
+			await openPage(page, `?cliente=mariana&${kind}=order-1`);
+			await expect(client.getByRole('form')).toBeVisible();
+			connection.signedOut = true;
+			await page.route('**/login?**', (route) =>
+				route.fulfill({ contentType: 'text/html', body: '<h1>Entrar</h1>' }),
+			);
+			await save();
+			await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+			expect(new URL(page.url()).searchParams.get('next')).toBe(
+				`${PAGE}?cliente=mariana&${kind}=order-1`,
+			);
+			expect(desk.changes).toHaveLength(1);
+		});
+
+	test('reaches every tool and the old screens from «Ventas»', async ({ page }, testInfo) => {
+		const { desk } = await mockDesk(page);
+		desk.reminders = [
+			{
+				id: 'gaby',
+				leadCode: 'CM-AB12CD',
+				name: 'Gabriela Luna',
+				customerId: null,
+				lastActivityAt: DESK_NOW.toISOString(),
+				canRemind: true,
+			},
+		];
+		await page.setViewportSize(DESKTOP);
+		await openPage(page);
+		await expect(
+			page.getByRole('navigation').getByRole('link', { name: 'Ventas', exact: true }).first(),
+		).toHaveAttribute('href', PAGE);
+		const tools = page.getByRole('region', { name: 'Herramientas' });
+		for (const title of await tools.locator('summary').allTextContents())
+			await tools.locator('summary', { hasText: title }).click();
+		await expect(tools.getByRole('button', { name: 'Enviar recordatorio' })).toBeVisible();
+		await expect(tools.getByRole('list', { name: 'Próximos eventos' })).toBeVisible();
+		await expect(tools.getByRole('link', { name: 'Fichas' })).toBeVisible();
+		for (const [name, size] of [
+			['phone', PHONE],
+			['desktop', DESKTOP],
+		] as const) {
+			await page.setViewportSize(size);
+			await expectUsable(page);
+			await page.screenshot({
+				path: testInfo.outputPath(`tools-${name}.png`),
+				fullPage: true,
+			});
+		}
 	});
 });

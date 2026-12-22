@@ -63,6 +63,11 @@ function order(id: string, overrides: Partial<DirectoryOrder> = {}): DirectoryOr
 		invitationId: `invitation-${id}`,
 		invitationStatus: 'published',
 		invitationPaid: false,
+		packageId: 'complete',
+		saleSource: 'referral',
+		cancelReason: null,
+		refundedAmount: 0,
+		updatedAt: '2026-12-05T18:00:00.000Z',
 		...overrides,
 	};
 }

@@ -20,6 +20,7 @@ jest.mock('@/lib/commercial/customer.service', () => ({
 }));
 jest.mock('@/lib/commercial/customer.repository', () => ({
 	findCommercialCustomerById: jest.fn(),
+	findCommercialCustomerByReferralCode: jest.fn(),
 	findCommercialLeadByCode: jest.fn(),
 	updateCommercialCustomerAttributes: jest.fn(),
 }));
@@ -44,6 +45,7 @@ import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer, findContactConflict } from '@/lib/commercial/customer.service';
 import {
 	findCommercialCustomerById,
+	findCommercialCustomerByReferralCode,
 	findCommercialLeadByCode,
 	updateCommercialCustomerAttributes,
 } from '@/lib/commercial/customer.repository';
@@ -390,6 +392,7 @@ describe('registerQuickSale', () => {
 			const promise = registerQuickSale(baseInput(), context);
 			await expectApiError(promise, 409);
 			await expect(promise).rejects.toThrow('CM-1');
+			await expect(promise).rejects.toThrow('si vuelve a guardar aquí, se crea otro pedido');
 			expect(mockDeposit).not.toHaveBeenCalled();
 		});
 
@@ -606,6 +609,97 @@ describe('registerQuickSale', () => {
 		await expectApiError(registerQuickSale(baseInput(overrides), context), 400);
 		expect(mockCustomer).not.toHaveBeenCalled();
 		expect(mockCreateOrder).not.toHaveBeenCalled();
+	});
+});
+
+describe('registerQuickSale of a quote or a recommended client', () => {
+	const mockReferrer = jest.mocked(findCommercialCustomerByReferralCode);
+
+	it('saves a quote with its event day and nothing paid', async () => {
+		await registerQuickSale(
+			baseInput({ isQuote: true, eventDate: '2027-04-10', amountPaid: 0 }),
+			context,
+		);
+		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({
+			status: 'quoted',
+			eventDate: '2027-04-10',
+		});
+		expect(mockDeposit).not.toHaveBeenCalled();
+	});
+
+	it('leaves the friend discount to the order service, over the price charged', async () => {
+		mockReferrer.mockResolvedValue({ id: 'referrer' } as never);
+		await registerQuickSale(
+			baseInput({ chargedAmount: 1500, amountPaid: 0, referralCode: 'amiga24' }),
+			context,
+		);
+		const order = mockCreateOrder.mock.calls[0][0];
+		expect(order).toMatchObject({
+			totalAmount: 1500,
+			referralCodeUsed: 'amiga24',
+			applyReferrerCredit: false,
+		});
+		expect(mockReferrer).toHaveBeenCalledWith('AMIGA24');
+		expect(order.discountAmount).toBeUndefined();
+	});
+
+	it('refuses a code nobody has before writing anything', async () => {
+		mockReferrer.mockResolvedValue(null as never);
+		await expect(
+			registerQuickSale(baseInput({ amountPaid: 0, referralCode: 'NADIE' }), context),
+		).rejects.toMatchObject({ status: 400, code: 'referral_code_not_found' });
+		expect(mockCustomer).not.toHaveBeenCalled();
+		expect(mockCreateOrder).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['a quote with a payment', { isQuote: true }],
+		['a reward with a payment', { applyReferrerCredit: true }],
+		['a past quote', { isQuote: true, isRetroactive: true, amountPaid: 0 }],
+	])('refuses %s', async (_case, overrides) => {
+		await expectApiError(registerQuickSale(baseInput(overrides), context), 400);
+		expect(mockCreateOrder).not.toHaveBeenCalled();
+	});
+});
+
+describe('a sale changed in another tab', () => {
+	const seen = { expectedUpdatedAt: '2026-12-01T18:00:00.000Z' };
+	const writes = () =>
+		rest.mock.calls.filter(
+			([{ method, pathWithQuery }]) => method || /^rpc/.test(pathWithQuery),
+		);
+	const readAs = (updatedAt: string) =>
+		rest.mockResolvedValueOnce([editableRow({ updated_at: updatedAt })] as never);
+
+	it.each([
+		['an edit', () => updateQuickSale(ORDER_ID, { eventType: 'boda' }, context, seen)],
+		[
+			'a price correction',
+			() =>
+				correctQuickSalePrice(
+					ORDER_ID,
+					{ newTotal: 900, reason: 'Ajuste', courtesy: false, ...seen },
+					context,
+				),
+		],
+		[
+			'a cancellation',
+			() =>
+				cancelQuickSale(ORDER_ID, { reason: 'Ya no', refundedAmount: 0, ...seen }, context),
+		],
+	])('is not overwritten by %s', async (_case, change) => {
+		readAs('2026-12-02T09:00:00.000Z');
+		await expect(change()).rejects.toMatchObject({ status: 409, code: 'sale_changed' });
+		expect(writes()).toHaveLength(0);
+	});
+
+	it('is only written while it is still the version that was read', async () => {
+		readAs(seen.expectedUpdatedAt);
+		await updateQuickSale(ORDER_ID, { eventDate: '2027-05-01' }, context, seen);
+		expect(lastPatchBody()).toMatchObject({ event_date: '2027-05-01' });
+		expect(writes()[0][0].pathWithQuery).toContain(
+			`updated_at=eq.${encodeURIComponent(seen.expectedUpdatedAt)}`,
+		);
 	});
 });
 

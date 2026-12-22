@@ -25,8 +25,11 @@ function describeClient(
 	return `Si nadie más tiene esos datos, se crea la ficha de ${customerName}.`;
 }
 
-function describePayment({ chargedAmount, amountPaid }: QuickSalePayload): string {
-	if (chargedAmount === 0) return 'Sin pago registrado.';
+function describePayment(order: QuickSalePayload): string {
+	const { chargedAmount, amountPaid } = order;
+	if (chargedAmount === 0 || order.isQuote || order.cancelReason) return 'Sin pago registrado.';
+	if (order.referralCode || order.applyReferrerCredit)
+		return 'Ninguno. Al guardar verá cuánto queda debiendo.';
 	if (amountPaid === 0) return `Ninguno. Queda debiendo ${formatMoney(chargedAmount)}.`;
 	const due = Math.round((chargedAmount - amountPaid) * 100) / 100;
 	return due > 0
@@ -63,6 +66,16 @@ export default function OrderSummary({ order, lookup, chosen, saving, error, ...
 		['Fecha', formatDay(order.soldAt) + (order.isRetroactive ? ' · venta pasada' : '')],
 		['Origen', SALE_SOURCE_LABELS[order.saleSource]],
 	];
+	if (order.isQuote) facts.push(['Estado', 'Cotización: el cliente aún no confirma.']);
+	if (order.cancelReason) facts.push(['Estado', `Venta cancelada: ${order.cancelReason}.`]);
+	if (order.eventDate) facts.push(['Evento', formatDay(order.eventDate)]);
+	if (order.referralCode)
+		facts.push([
+			'Recomendación',
+			`Código ${order.referralCode}: se descuenta 10 % al guardar.`,
+		]);
+	if (order.applyReferrerCredit)
+		facts.push(['Saldo a favor', 'Si tiene, se descuenta del precio al guardar.']);
 	if (order.invitationId) facts.push(['Invitación', 'Se une a la invitación elegida.']);
 
 	return (

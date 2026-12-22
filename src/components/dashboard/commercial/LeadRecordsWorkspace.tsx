@@ -150,7 +150,7 @@ export default function LeadRecordsWorkspace() {
 	);
 }
 
-function LeadRecordCard({
+export function LeadRecordCard({
 	record,
 	open,
 	onToggle,
@@ -375,7 +375,7 @@ function StageForm({
 	);
 }
 
-function ChatLeadForm({
+export function ChatLeadForm({
 	adCodes,
 	onCreated,
 }: {
@@ -486,7 +486,13 @@ function ChatLeadForm({
 	);
 }
 
-function AdCodesSection({ adCodes, onSaved }: { adCodes: LeadAdCode[]; onSaved: () => void }) {
+export function AdCodesSection({
+	adCodes,
+	onSaved,
+}: {
+	adCodes: LeadAdCode[];
+	onSaved: () => void;
+}) {
 	const [code, setCode] = useState('');
 	const [label, setLabel] = useState('');
 	const [platform, setPlatform] = useState<LeadAdPlatform>('meta');

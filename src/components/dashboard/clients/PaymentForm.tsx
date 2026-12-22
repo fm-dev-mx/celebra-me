@@ -20,8 +20,11 @@ import type { ClientOrderView } from '@/lib/commercial/client-view';
 interface Props {
 	order: ClientOrderView;
 	onSaved: (message: string, outcome?: LeadCardOutcome) => void;
-	/** The answer was lost: the balance on screen may no longer be the real one. */
-	onUncertain: () => void;
+	/**
+	 * The answer was lost: the balance on screen may no longer be the real one. `isOpen`: this form
+	 * is still there to try again; without it, its key is gone and a retry could charge twice.
+	 */
+	onUncertain: (isOpen: boolean) => void;
 	onCancel: () => void;
 }
 
@@ -52,7 +55,14 @@ export default function PaymentForm({ order, onSaved, onUncertain, onCancel }: P
 	const busy = useRef(false);
 	const amountInput = useRef<HTMLInputElement>(null);
 	const dateInput = useRef<HTMLInputElement>(null);
-	useEffect(() => amountInput.current?.focus(), []);
+	const mounted = useRef(false);
+	useEffect(() => {
+		mounted.current = true;
+		amountInput.current?.focus();
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
 
 	function refuse(found: Errors) {
 		setErrors(found);
@@ -82,7 +92,7 @@ export default function PaymentForm({ order, onSaved, onUncertain, onCancel }: P
 				// The balance is read again, and the next payment starts with a key of its own.
 				onSaved(error instanceof Error ? error.message : '');
 			else if (mayHaveBeenSaved(error)) {
-				onUncertain();
+				onUncertain(mounted.current);
 				setMessage(
 					'No se pudo confirmar por un problema de conexión. Puede intentar de nuevo: el pago no se duplicará.',
 				);

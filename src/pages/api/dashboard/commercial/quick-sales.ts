@@ -42,6 +42,13 @@ export const RegisterQuickSaleSchema = z.object({
 		.min(3, 'Escriba el motivo de la cancelación.')
 		.max(500, 'El motivo es demasiado largo.')
 		.optional(),
+	/** The client has not said yes yet. */
+	isQuote: z.boolean().optional(),
+	eventDate: z.iso.date('Fecha inválida.').optional(),
+	/** Applies the friend discount; the service answers for a code nobody has. */
+	referralCode: z.string().trim().max(16).optional(),
+	/** Spends the client's own referral credit. */
+	applyReferrerCredit: z.boolean().optional(),
 });
 
 export const GET: APIRoute = async ({ request, url }) => {

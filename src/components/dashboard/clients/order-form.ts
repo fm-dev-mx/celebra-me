@@ -10,7 +10,9 @@ import {
 	validateQuickSaleForm,
 	type PaymentChoice,
 	type QuickSaleFormState,
+	type QuickSalePayload,
 } from '@/components/dashboard/sales/quick-sale-form';
+import type { InvitationForSale } from '@/components/dashboard/sales/quick-sale-api';
 import type { OrderDraft, OrderDraftField } from '@/lib/client/order-draft';
 import type { ClientDetail } from '@/lib/commercial/client-view';
 import { normalizeCommercialPhone } from '@/lib/commercial/phone';
@@ -92,10 +94,37 @@ export function emptyOrderForm(today: string): OrderFormState {
 		chargedAmount: proposedPrice('completa', today),
 		soldAt: today,
 		invitationId: '',
+		orderStatus: 'confirmed',
+		eventDate: '',
+		referralCode: '',
+		useCredit: '',
+		cancelReason: '',
 		isRetroactive: false,
 		payment: '',
 		amountPaid: '',
 	};
+}
+
+/**
+ * Links the invitation the order is for. Its data fills only what is still empty; the person
+ * already chose the rest.
+ */
+export function invitationFields(
+	form: OrderFormState,
+	edited: readonly OrderDraftField[],
+	invitationId: string,
+	invitation: InvitationForSale | undefined,
+): Partial<Record<OrderDraftField, string>> {
+	const filled: Partial<Record<OrderDraftField, string>> = { invitationId };
+	if (!invitation) return filled;
+	if (!form.customerName && invitation.clientName) filled.customerName = invitation.clientName;
+	if (!form.customerEmail && invitation.clientEmail)
+		filled.customerEmail = invitation.clientEmail;
+	if (!form.customerPhone && invitation.clientWhatsapp)
+		filled.customerPhone = invitation.clientWhatsapp;
+	if (!edited.includes('eventType') && EVENT_TYPE_LABELS[invitation.eventType])
+		filled.eventType = invitation.eventType;
+	return filled;
 }
 
 export function orderFormFromClient(detail: ClientDetail, today: string): OrderFormState {
@@ -115,14 +144,24 @@ export function orderFormFromDraft(draft: OrderDraft, today: string): OrderFormS
 	return { ...form, quotedOn: today };
 }
 
-/** `foundFolio`: the prospect the phone belongs to, so its card is not left behind. */
-export function toSaleForm(form: OrderFormState, foundFolio: string | null): QuickSaleFormState {
+/**
+ * `foundFolio`: the prospect the phone belongs to, so its card is not left behind.
+ * `isForAnother`: the order is for someone else, so not even the folio typed goes with it.
+ */
+export function toSaleForm(
+	form: OrderFormState,
+	foundFolio: string | null,
+	isForAnother = false,
+): QuickSaleFormState {
 	const kind = contactKind(form.contact);
+	const folio = kind === 'folio' ? form.contact : (foundFolio ?? '');
 	return {
 		...emptyQuickSaleForm(form.soldAt),
 		isRetroactive: form.isRetroactive,
+		isCancelled: form.isRetroactive && form.cancelReason.trim() !== '',
+		cancelReason: form.cancelReason,
 		invitationId: form.invitationId,
-		leadCode: kind === 'folio' ? form.contact : (foundFolio ?? ''),
+		leadCode: isForAnother ? '' : folio,
 		customerName: form.customerName,
 		customerPhone: kind === 'phone' ? form.contact : form.customerPhone,
 		customerEmail: form.customerEmail,
@@ -137,6 +176,33 @@ export function toSaleForm(form: OrderFormState, foundFolio: string | null): Qui
 	};
 }
 
+/** What a past sale cannot be: a quote, or an order with a reward. */
+export function toOrderExtras(form: OrderFormState): Partial<QuickSalePayload> {
+	const eventDate = form.eventDate ? { eventDate: form.eventDate } : {};
+	if (form.isRetroactive) return eventDate;
+	const referralCode = form.referralCode.trim().toUpperCase();
+	return {
+		...eventDate,
+		...(form.orderStatus === 'quoted' ? { isQuote: true } : {}),
+		...(referralCode ? { referralCode } : {}),
+		...(form.useCredit ? { applyReferrerCredit: true } : {}),
+	};
+}
+
+/** Orders saved before any payment: nobody owes them yet, or the server still has to price them. */
+function paymentRefusal(form: OrderFormState): string | null {
+	if (!form.payment || form.payment === 'none') return null;
+	if (form.isRetroactive)
+		return form.cancelReason.trim()
+			? 'Una venta cancelada se guarda sin pago. Elija «Aún no».'
+			: null;
+	if (form.orderStatus === 'quoted')
+		return 'Una cotización se guarda sin pago. Confirme el pedido y después registre el pago.';
+	return form.referralCode.trim() || form.useCredit
+		? 'Guarde primero el pedido sin pago: el descuento cambia el total. Después registre el pago.'
+		: null;
+}
+
 export function validateOrderForm(form: OrderFormState, today: string): OrderFormErrors {
 	const { leadCode, ...found } = validateQuickSaleForm(toSaleForm(form, null), today);
 	const errors: OrderFormErrors = found;
@@ -145,7 +211,9 @@ export function validateOrderForm(form: OrderFormState, today: string): OrderFor
 	if (isPhone && !contactKey(form.contact)) errors.contact = PHONE_MESSAGE;
 	if (!isPhone && form.customerPhone.trim() && !normalizeCommercialPhone(form.customerPhone))
 		errors.customerPhone = PHONE_MESSAGE;
+	const refusal = paymentRefusal(form);
 	if (!form.payment) errors.payment = 'Indique si ya pagó.';
+	else if (refusal) errors.payment = refusal;
 	else if (form.payment === 'full' && parseMoney(form.chargedAmount) === 0)
 		errors.chargedAmount = 'Escriba el precio para registrar el pago.';
 	return errors;
