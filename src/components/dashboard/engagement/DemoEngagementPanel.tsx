@@ -7,6 +7,7 @@ import {
 	type DemoPeriod,
 	type DemoSort,
 } from '@/interfaces/dashboard/demo-engagement.interface';
+import { commercialViewPath } from '@/lib/commercial/commercial-views';
 import { dashboardApi } from '@/lib/dashboard/api-client';
 import {
 	EVENT_TYPE_OPTIONS,
@@ -32,7 +33,7 @@ const copy = {
 	loading: 'Cargando demos…',
 	error: 'No fue posible cargar las demos. Intente de nuevo más tarde.',
 	empty: 'No hay sesiones de demos en este periodo.',
-	funnel: 'Ver embudo comercial',
+	funnel: 'Ver demos en Comercial',
 	retired: 'Retirada',
 	insufficient: (min: number) => `Muestra insuficiente: menos de ${min} sesiones en el periodo.`,
 	columns: {
@@ -196,7 +197,7 @@ export default function DemoEngagementPanel() {
 						))}
 					</select>
 				</label>
-				<a className="engagement-ranking__link" href="/dashboard/commercial">
+				<a className="engagement-ranking__link" href={commercialViewPath('demos')}>
 					{copy.funnel} →
 				</a>
 			</div>

@@ -144,38 +144,33 @@ describe('/api/dashboard/commercial/meta-conversions/process', () => {
 			expect(body.data[0].id).toBe('conv-id-1');
 		});
 
-		it('returns response with camelCase fields (eventName, eventId, etc.)', async () => {
-			mockRestRequest.mockResolvedValue([
-				{
-					id: 'conv-id-2',
-					event_name: 'Purchase',
-					event_id: 'purchase:order-2:deposit_paid',
-					value: 1299,
-					currency: 'MXN',
-					status: 'pending',
-					attempt_count: 0,
-					last_error_message: null,
-					created_at: '2026-07-08T12:00:00.000Z',
-				},
-			]);
-
+		it('returns the events Meta has not received with what was tried on each one', async () => {
+			mockRestRequest.mockImplementation(async ({ pathWithQuery }) => {
+				if (pathWithQuery.startsWith('meta_conversion_delivery_attempts'))
+					return [
+						{ conversion_event_id: 'conv-id-1', attempt_number: 1 },
+						{ conversion_event_id: 'conv-id-2', attempt_number: 1 },
+					] as never;
+				if (pathWithQuery.startsWith('meta_conversion_recoveries'))
+					throw new Error('history unavailable');
+				return [{ id: 'conv-id-1', event_name: 'Purchase' }] as never;
+			});
 			const request = new Request(
 				'https://www.celebra-me.com/api/dashboard/commercial/meta-conversions/process',
 				{ method: 'GET' },
 			);
 
 			const response = await GET(createApiContext(request) as never);
-			const body = await response.json();
 
-			expect(response.status).toBe(200);
-			// Should have camelCase fields
-			expect(body.data[0].eventName).toBe('Purchase');
-			expect(body.data[0].eventId).toBe('purchase:order-2:deposit_paid');
-			expect(body.data[0].attemptCount).toBe(0);
-			expect(body.data[0].createdAt).toBe('2026-07-08T12:00:00.000Z');
-			// Should also retain snake_case for backward compatibility
-			expect(body.data[0].event_name).toBe('Purchase');
-			expect(body.data[0].event_id).toBe('purchase:order-2:deposit_paid');
+			expect((await response.json()).data).toEqual([
+				{
+					id: 'conv-id-1',
+					event_name: 'Purchase',
+					attempt_history: [{ conversion_event_id: 'conv-id-1', attempt_number: 1 }],
+					recovery_history: [],
+				},
+			]);
+			expect(mockRestRequest.mock.calls[0][0].pathWithQuery).toContain('status=neq.sent');
 		});
 	});
 });

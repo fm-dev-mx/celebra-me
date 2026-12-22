@@ -80,9 +80,9 @@ describe('Demos tab', () => {
 		const row = screen.getByRole('rowheader', { name: /Celestial Blue/ }).closest('tr')!;
 		expect(within(row).getByText('18 %')).toBeInTheDocument();
 		expect(within(row).getByText('25–50 % (21 %)')).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: /Ver embudo comercial/ })).toHaveAttribute(
+		expect(screen.getByRole('link', { name: /Ver demos en Comercial/ })).toHaveAttribute(
 			'href',
-			'/dashboard/commercial',
+			'/dashboard/commercial?vista=demos',
 		);
 	});
 
