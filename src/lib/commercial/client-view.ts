@@ -114,6 +114,8 @@ export interface ClientOrderView {
 	soldAt: string | null;
 	isPastSale: boolean;
 	invitationId: string | null;
+	/** Referral credit this order gave to whoever recommended it; cancelling takes it back. */
+	referrerCreditAwarded?: number;
 	/** Sent back with a change, so one made in another tab is not overwritten. */
 	updatedAt: string;
 	status: ClientTag;

@@ -382,6 +382,12 @@ function ReasonPanel({ sale, panel, onDone, onClose }: Omit<Props, 'today'>) {
 					? 'Para un cliente que se echó para atrás o nunca pagó. La venta deja de contar en el resumen. Esto no se puede deshacer.'
 					: 'Use esto solo para pedidos de prueba: se quitan del resumen y nunca se envían a Meta.'}
 			</p>
+			{isCancel && (sale.referrerCreditAwarded ?? 0) > 0 ? (
+				<p className="quick-sale-panel__note">
+					Se retira el saldo a favor de {formatMoney(sale.referrerCreditAwarded ?? 0)} que
+					este pedido dio a quien recomendó. Lo que ya haya usado no se le cobra.
+				</p>
+			) : null}
 			<label className="quick-sale-form__field quick-sale-form__field--wide">
 				<span>Motivo</span>
 				<input value={reason} onChange={(event) => setReason(event.target.value)} />
