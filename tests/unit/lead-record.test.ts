@@ -143,6 +143,16 @@ describe('schemas', () => {
 		expect(ChatLeadSchema.safeParse({ adCode: 'A07', phone: '12' }).success).toBe(false);
 	});
 
+	it('takes a chat without an ad code, and one without a phone outside WhatsApp', () => {
+		expect(ChatLeadSchema.parse({ adCode: ' ', phone: '6561234567' }).adCode).toBeUndefined();
+		expect(ChatLeadSchema.safeParse({ name: 'Ana Prueba' }).success).toBe(false);
+		expect(
+			ChatLeadSchema.safeParse({ channel: 'instagram', name: 'Ana Prueba', phone: '' })
+				.success,
+		).toBe(true);
+		expect(ChatLeadSchema.safeParse({ channel: 'messenger', name: ' ' }).success).toBe(false);
+	});
+
 	it('defaults ad codes to active Meta codes', () => {
 		expect(LeadAdCodeSchema.parse({ code: 'a 7', label: 'Video boda' })).toEqual({
 			code: 'A7',

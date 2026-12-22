@@ -18,11 +18,13 @@ describe('runCommercialRetention', () => {
 	it('purges in batches until both tables come back short and sums the counts', async () => {
 		request
 			.mockResolvedValueOnce(full)
-			.mockResolvedValueOnce({ tracking_events: 120, visitor_sessions: 30 });
+			.mockResolvedValueOnce({ tracking_events: 120, visitor_sessions: 30 })
+			.mockResolvedValueOnce(4);
 
 		await expect(runCommercialRetention()).resolves.toEqual({
 			trackingEventsDeleted: COMMERCIAL_PURGE_BATCH + 120,
 			visitorSessionsDeleted: 30,
+			conversationsDeleted: 4,
 			batches: 2,
 			complete: true,
 		});
@@ -32,12 +34,19 @@ describe('runCommercialRetention', () => {
 			useServiceRole: true,
 			body: { p_batch: COMMERCIAL_PURGE_BATCH },
 		});
+		expect(request).toHaveBeenLastCalledWith({
+			pathWithQuery: 'rpc/purge_lead_conversations',
+			method: 'POST',
+			useServiceRole: true,
+			body: { p_batch: COMMERCIAL_PURGE_BATCH },
+		});
 	});
 
 	it('keeps going while sessions still fill a batch', async () => {
 		request
 			.mockResolvedValueOnce({ tracking_events: 0, visitor_sessions: COMMERCIAL_PURGE_BATCH })
-			.mockResolvedValueOnce({ tracking_events: 0, visitor_sessions: 0 });
+			.mockResolvedValueOnce({ tracking_events: 0, visitor_sessions: 0 })
+			.mockResolvedValueOnce(0);
 
 		await expect(runCommercialRetention()).resolves.toMatchObject({
 			batches: 2,
@@ -46,12 +55,26 @@ describe('runCommercialRetention', () => {
 	});
 
 	it('stops at the daily batch cap and reports the purge as incomplete', async () => {
-		request.mockResolvedValue(full);
+		request.mockImplementation(async ({ pathWithQuery }) =>
+			pathWithQuery === 'rpc/purge_lead_conversations' ? 0 : full,
+		);
 
 		await expect(runCommercialRetention()).resolves.toEqual({
 			trackingEventsDeleted: COMMERCIAL_PURGE_BATCH * MAX_COMMERCIAL_PURGE_BATCHES,
 			visitorSessionsDeleted: 0,
+			conversationsDeleted: 0,
 			batches: MAX_COMMERCIAL_PURGE_BATCHES,
+			complete: false,
+		});
+	});
+
+	it('leaves the rest of the chat summaries for the next day', async () => {
+		request
+			.mockResolvedValueOnce({ tracking_events: 0, visitor_sessions: 0 })
+			.mockResolvedValueOnce(COMMERCIAL_PURGE_BATCH);
+
+		await expect(runCommercialRetention()).resolves.toMatchObject({
+			conversationsDeleted: COMMERCIAL_PURGE_BATCH,
 			complete: false,
 		});
 	});

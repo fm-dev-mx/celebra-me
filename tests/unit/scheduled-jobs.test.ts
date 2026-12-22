@@ -91,6 +91,7 @@ const cleanResult = {
 const retentionResult = {
 	trackingEventsDeleted: 7,
 	visitorSessionsDeleted: 2,
+	conversationsDeleted: 0,
 	batches: 1,
 	complete: true,
 };

@@ -1,8 +1,9 @@
 import { supabaseRestRequest } from '@/lib/server/supabase';
 
 /**
- * Daily commercial analytics retention. The 13-month rule lives in the database
- * (public.commercial_analytics_retention_cutoff); this service only drives the batches.
+ * Daily commercial retention: 13 months for analytics, two years after the relationship ends for
+ * chat summaries. Both rules live in the database (public.commercial_analytics_retention_cutoff and
+ * public.purge_lead_conversations); this service only drives the batches.
  */
 export const COMMERCIAL_PURGE_BATCH = 5000;
 export const MAX_COMMERCIAL_PURGE_BATCHES = 20;
@@ -10,6 +11,7 @@ export const MAX_COMMERCIAL_PURGE_BATCHES = 20;
 export interface CommercialRetentionResult {
 	trackingEventsDeleted: number;
 	visitorSessionsDeleted: number;
+	conversationsDeleted: number;
 	batches: number;
 	complete: boolean;
 }
@@ -28,11 +30,21 @@ async function purgeCommercialAnalyticsRpc(batchSize: number): Promise<PurgeBatc
 	});
 }
 
-/** Purges tracking_events and orphan visitor_sessions past retention until a batch comes back short. */
+async function purgeLeadConversationsRpc(batchSize: number): Promise<number> {
+	return await supabaseRestRequest<number>({
+		pathWithQuery: 'rpc/purge_lead_conversations',
+		method: 'POST',
+		useServiceRole: true,
+		body: { p_batch: batchSize },
+	});
+}
+
+/** Purges what is past retention, each kind until a batch comes back short. */
 export async function runCommercialRetention(): Promise<CommercialRetentionResult> {
 	const result: CommercialRetentionResult = {
 		trackingEventsDeleted: 0,
 		visitorSessionsDeleted: 0,
+		conversationsDeleted: 0,
 		batches: 0,
 		complete: false,
 	};
@@ -49,5 +61,8 @@ export async function runCommercialRetention(): Promise<CommercialRetentionResul
 			break;
 		}
 	}
+	// One batch a day is far more than the chats captured by hand.
+	result.conversationsDeleted = await purgeLeadConversationsRpc(COMMERCIAL_PURGE_BATCH);
+	if (result.conversationsDeleted >= COMMERCIAL_PURGE_BATCH) result.complete = false;
 	return result;
 }

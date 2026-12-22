@@ -10,6 +10,18 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+### Added
+
+- Commercial: «Registrar un chat» in Ventas reads a WhatsApp export in the browser, or takes a
+  Messenger or Instagram chat by hand, and saves only its dates, times and topics in the client's
+  card. Needs the migration `20261222120000_lead_conversations.sql` before the deploy.
+
+### Changed
+
+- Commercial: a lead from a chat can be created without the code of an ad.
+- Privacy page: explains that a summary of each chat is kept, never the messages, for as long as the
+  contact data.
+
 ## [0.95.0] - 2026-12-22
 
 Adds one screen to follow and charge each client, lets a confirmed order move forward without a

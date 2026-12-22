@@ -8,6 +8,7 @@ import {
 	type RefObject,
 } from 'react';
 import type { FollowLink } from '@/components/dashboard/clients/ClientCard';
+import ClientChats from '@/components/dashboard/clients/ClientChats';
 import ClientPayments from '@/components/dashboard/clients/ClientPayments';
 import ClientTags, { clientTitle, eventLine } from '@/components/dashboard/clients/ClientTags';
 import { ClientsApiError, fetchClient } from '@/components/dashboard/clients/clients-api';
@@ -345,6 +346,10 @@ function ClientBody({
 							: 'Ese pedido ya no admite ese cambio.'}
 					</p>
 				)}
+			</section>
+			<section aria-labelledby="client-chats">
+				<h4 id="client-chats">Chats</h4>
+				<ClientChats conversations={detail.conversations} />
 			</section>
 			<section aria-labelledby="client-history">
 				<h4 id="client-history">Historia</h4>

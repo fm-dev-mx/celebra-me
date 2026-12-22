@@ -65,6 +65,7 @@ const RATE_LIMITS = {
 	'commercial:lead-records:read': { maxHits: 60, windowSec: 60 },
 	'commercial:lead-records:write': { maxHits: 30, windowSec: 60 },
 	'commercial:lead-ad-codes:write': { maxHits: 20, windowSec: 60 },
+	'commercial:lead-conversations:write': { maxHits: 30, windowSec: 60 },
 	'commercial:customers:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:reconciliation:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:orders:create': { maxHits: 20, windowSec: 60 }, // 20 req/min

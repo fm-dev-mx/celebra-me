@@ -139,6 +139,7 @@ function resolveFixtureResult(url: URL, authorization: string | undefined): unkn
 	if (
 		[
 			'/rest/v1/leads',
+			'/rest/v1/lead_conversations',
 			'/rest/v1/visitor_sessions',
 			'/rest/v1/tracking_events',
 			'/rest/v1/sales_orders',

@@ -3,6 +3,7 @@
  * sales screen: filters, counts, search and order. Pure: the rows come from
  * `client-directory.service.ts`.
  */
+import type { LeadConversation } from '@/lib/commercial/chats/conversation';
 import {
 	deriveLeadJourney,
 	deriveOrderJourney,
@@ -653,7 +654,10 @@ function buildHistory(entry: ClientEntry): ClientHistoryEntry[] {
 	return history.sort((a, b) => b.at.localeCompare(a.at));
 }
 
-export function toClientDetail(entry: ClientEntry): ClientDetail {
+export function toClientDetail(
+	entry: ClientEntry,
+	conversations: LeadConversation[] | null = [],
+): ClientDetail {
 	const primaryId =
 		entry.orders.find(({ order }) => order.orderNumber === entry.summary.orderNumber)?.order
 			.id ?? null;
@@ -674,5 +678,6 @@ export function toClientDetail(entry: ClientEntry): ClientDetail {
 				}
 			: null,
 		history: buildHistory(entry),
+		conversations,
 	};
 }

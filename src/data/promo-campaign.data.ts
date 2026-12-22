@@ -44,7 +44,8 @@ export type PriceTierId = 'regular' | 'promo' | 'fuerte';
 
 export type PackagePrices = Readonly<Record<PromoPackageId, number>>;
 
-// Prices and package names are mirrored in docs/operations/whatsapp-agent.md; update both.
+// Prices and package names are mirrored in docs/operations/whatsapp-agent.md, and the price in
+// docs/operations/customer-conversations.md; update them together.
 /**
  * Fixed price lists. `regular` applies outside every row and is the struck-through price during
  * one; a row picks `promo` or `fuerte`.

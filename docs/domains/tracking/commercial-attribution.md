@@ -45,6 +45,10 @@ bypass app route policy or consent policy.
 - Marketing-audience retention: not established in this repository; requires an explicit privacy
   decision before being treated as a current contract.
 - Contact/lead data: duration of the commercial relationship + 2 years
+- Chat summaries (`lead_conversations`): same rule as contact data. The same daily run calls
+  `public.purge_lead_conversations`, which deletes a summary once its chat, its lead, every order of
+  that person and the day of the event are all more than two years old. Leads, customers and orders
+  are only read. Deleting a lead deletes its summaries.
 
 ## Identifier Chain
 
@@ -196,7 +200,9 @@ CM- code, phone or name and change the stage in one form). Owner:
 - **Chat route:** the owner keeps a catalog of per-ad codes in `lead_ad_codes` (e.g. `A07`, written
   in the ad's prefilled WhatsApp message). Capturing a known, active code from the first message
   creates the lead with `route = chat`, a new CM- code, the code's campaign and ad, contact consent
-  and no marketing consent. Unknown or inactive codes are rejected.
+  and no marketing consent. Unknown or inactive codes are rejected. The code is optional: a chat
+  without one creates the lead with no campaign. Leads from Messenger and Instagram are stored with
+  `channel = manual`; `lead_conversations.channel` keeps which one it was.
 - **Stages:** `new`, `qualified`, `order_confirmed`, `order_cancelled`, `paid_delivered`, `lost`.
   `lost` requires `lost_reason` (`price`, `date`, `other_option`, `no_reply`); leaving `lost` clears
   it. Entering a stage stamps `stage_changed_at` and that stage's own `<stage>_at` column, so each
@@ -878,8 +884,10 @@ Everything is saved through the endpoints the older screens already use:
   «Recomendaciones y saldo a favor» has the client's code and credit.
 
 Under the list, each tool loads when it is opened: month summary, upcoming events and stages,
-unanswered quotes, chat leads and ad codes, demo follow-up, past-sales file and the customer file
-for Meta. Forms the clients sent and nobody has reviewed are shown above the tools.
+unanswered quotes, chat registry
+([`customer-conversations.md`](../../operations/customer-conversations.md)), chat leads and ad
+codes, demo follow-up, past-sales file and the customer file for Meta. Forms the clients sent and
+nobody has reviewed are shown above the tools.
 
 Each form keeps one idempotency key across retries, so an attempt whose answer was lost can be sent
 again without recording it twice. A refused folio, phone, email, invitation or referral code is

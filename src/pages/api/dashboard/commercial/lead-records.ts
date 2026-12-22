@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ request }) => {
 	}
 };
 
-/** Chat route: creates a lead from a WhatsApp chat that opened with a per-ad code. */
+/** Chat route: creates a lead from a chat, with or without the code of an ad. */
 export const POST: APIRoute = async ({ request, cookies }) => {
 	try {
 		await requireAdminMutationAccess(request, cookies, 'commercial:lead-records:write');

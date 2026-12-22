@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import ChatCapture from '@/components/dashboard/clients/ChatCapture';
 import { Disclosure } from '@/components/dashboard/clients/ClientRecords';
 import { api } from '@/components/dashboard/clients/clients-api';
 import Field from '@/components/dashboard/clients/Field';
@@ -239,6 +240,9 @@ export default function SalesTools({ demoInventory, onChanged }: Props) {
 			</Disclosure>
 			<Disclosure title="Cotizaciones sin respuesta">
 				<QuoteReminders onPrepared={onChanged} />
+			</Disclosure>
+			<Disclosure title="Registrar un chat">
+				<ChatCapture onChanged={onChanged} />
 			</Disclosure>
 			<Disclosure title="Prospectos y códigos de anuncios">
 				<AdLeads onChanged={onChanged} />

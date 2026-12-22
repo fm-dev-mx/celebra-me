@@ -1,3 +1,4 @@
+import { BlobWriter, TextReader, ZipWriter } from '@zip.js/zip.js';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import {
 	CANONICAL_ADMIN_ACCESS_TOKEN,
@@ -12,7 +13,9 @@ import {
 	type DirectoryOrder,
 	type DirectoryRows,
 } from '../../src/lib/commercial/client-directory';
+import type { LeadConversation } from '../../src/lib/commercial/chats/conversation';
 import { parseClientFilter } from '../../src/lib/commercial/client-view';
+import { ANDROID_CHAT, IPHONE_CHAT } from '../unit/commercial-chats/chat-samples';
 
 const NOW = '2026-12-21T19:00:00.000Z';
 const PAGE = '/dashboard/ventas/nueva';
@@ -107,6 +110,7 @@ function seedRows(): DirectoryRows {
 interface Backend {
 	rows: DirectoryRows;
 	stages: unknown[];
+	conversations: LeadConversation[];
 	fail: { list: boolean; detail: boolean; payments: boolean };
 	signedOut: boolean;
 }
@@ -115,6 +119,7 @@ async function mockClientsApi(page: Page, rows = seedRows()): Promise<Backend> {
 	const backend: Backend = {
 		rows,
 		stages: [],
+		conversations: [],
 		fail: { list: false, detail: false, payments: false },
 		signedOut: false,
 	};
@@ -132,7 +137,9 @@ async function mockClientsApi(page: Page, rows = seedRows()): Promise<Backend> {
 			if (backend.fail.detail) return route.fulfill(failure(500));
 			const entry = findClient(entries, reference);
 			if (!entry) return route.fulfill(failure(404));
-			return route.fulfill({ json: { success: true, data: toClientDetail(entry) } });
+			return route.fulfill({
+				json: { success: true, data: toClientDetail(entry, backend.conversations) },
+			});
 		}
 		if (backend.fail.list) return route.fulfill(failure(500));
 		const list = listClients(entries, {
@@ -180,6 +187,39 @@ async function mockClientsApi(page: Page, rows = seedRows()): Promise<Backend> {
 	return backend;
 }
 
+/** Leads by folio or phone, and one stored summary per lead and channel, as the database does. */
+async function mockChatsApi(page: Page, backend: Backend): Promise<string[]> {
+	const sent: string[] = [];
+	await page.route('**/api/dashboard/commercial/lead-ad-codes', (route) =>
+		route.fulfill({ json: { success: true, data: [] } }),
+	);
+	await page.route('**/api/dashboard/commercial/lead-records?q=*', (route) => {
+		const query = new URL(route.request().url()).searchParams.get('q') ?? '';
+		const found = backend.rows.leads.filter(
+			(item) => item.leadCode === query || item.phoneE164 === query,
+		);
+		return route.fulfill({ json: { success: true, data: found } });
+	});
+	await page.route('**/api/dashboard/commercial/lead-conversations', (route) => {
+		const body = route.request().postDataJSON() as Omit<LeadConversation, 'id' | 'capturedAt'>;
+		sent.push(route.request().postData() ?? '');
+		const id = `${body.leadId}-${body.channel}`;
+		const saved = { ...body, id, capturedAt: NOW };
+		backend.conversations = [
+			saved,
+			...backend.conversations.filter((other) => other.id !== id),
+		];
+		return route.fulfill({ status: 201, json: { success: true, data: saved } });
+	});
+	return sent;
+}
+
+async function zipOf(name: string, text: string): Promise<Buffer> {
+	const writer = new ZipWriter(new BlobWriter('application/zip'), { useWebWorkers: false });
+	await writer.add(name, new TextReader(text));
+	return Buffer.from(await (await writer.close()).arrayBuffer());
+}
+
 async function signIn(context: BrowserContext, baseURL: string, token: string): Promise<void> {
 	await context.addCookies([
 		{ name: 'sb-access-token', value: token, url: baseURL },
@@ -209,7 +249,11 @@ async function expectUsable(page: Page): Promise<void> {
 		.locator('.clients :is(button, a, input, select):visible')
 		.evaluateAll((controls) =>
 			controls
-				.filter((control) => control.getBoundingClientRect().height < 44)
+				.filter((control) => {
+					// A radio or a checkbox is tapped through the label around it.
+					const target = control.closest('label') ?? control;
+					return target.getBoundingClientRect().height < 44;
+				})
 				.map((control) => control.textContent),
 		);
 	expect(small).toEqual([]);
@@ -322,6 +366,92 @@ test.describe('dashboard clients', () => {
 			{ leadId: 'ab12cd', stage: 'lost', lostReason: 'price' },
 		]);
 	});
+
+	for (const screen of [
+		{ name: 'phone', width: 375, height: 760 },
+		{ name: 'desktop', width: 1280, height: 800 },
+	]) {
+		test(`registers WhatsApp chats without sending a message (${screen.name})`, async ({
+			page,
+		}, testInfo) => {
+			await page.setViewportSize(screen);
+			const rows = seedRows();
+			rows.leads.push(
+				lead('prueb1', { name: 'Ana Prueba', phoneE164: '+526675550101' }),
+				lead('prueb2', { name: 'Berta Prueba', phoneE164: '+526675550102' }),
+			);
+			const backend = await mockClientsApi(page, rows);
+			const sent = await mockChatsApi(page, backend);
+			const texts: string[] = [];
+			page.on('request', (request) => texts.push(request.url() + (request.postData() ?? '')));
+			await openPage(page);
+			await page.getByText('Registrar un chat', { exact: true }).click();
+			const form = page.getByRole('form', { name: 'Registrar un chat' });
+			const upload = form.getByLabel('Archivo del chat (opcional)');
+
+			await upload.setInputFiles({
+				name: 'notas.txt',
+				mimeType: 'text/plain',
+				buffer: Buffer.from('leche\npan'),
+			});
+			await expect(
+				form.getByText('No se entendió el archivo y no se guardó nada'),
+			).toBeVisible();
+
+			const android = 'Chat de WhatsApp con +52 667 555 0101.txt';
+			await upload.setInputFiles({
+				name: android,
+				mimeType: 'text/plain',
+				buffer: Buffer.from(ANDROID_CHAT),
+			});
+			await expect(form.getByRole('radio', { name: /CM-PRUEB1/ })).toBeChecked();
+			await expect(form.getByLabel('¿Quién es Celebra-me en este chat?')).toHaveValue(
+				'Celebra-me',
+			);
+			await expectUsable(page);
+			await form.screenshot({ path: testInfo.outputPath(`chat-form-${screen.name}.png`) });
+			await form.getByRole('button', { name: 'Guardar chat' }).click();
+			await expect(form.getByText('Chat guardado en la ficha CM-PRUEB1.')).toBeVisible();
+
+			// The same chat again, now inside the .zip: one summary, not two.
+			await upload.setInputFiles({
+				name: android.replace('.txt', '.zip'),
+				mimeType: 'application/zip',
+				buffer: await zipOf(android, ANDROID_CHAT),
+			});
+			await expect(form.getByRole('radio', { name: /CM-PRUEB1/ })).toBeChecked();
+			await form.getByRole('button', { name: 'Guardar chat' }).click();
+			await expect(form.getByText('Chat guardado en la ficha CM-PRUEB1.')).toBeVisible();
+			expect(sent).toHaveLength(2);
+			expect(sent[1]).toBe(sent[0]);
+			expect(backend.conversations).toHaveLength(1);
+
+			// iPhone calls the file of every chat the same; the .zip names the customer.
+			await upload.setInputFiles({
+				name: 'WhatsApp Chat - +52 667 555 0102.zip',
+				mimeType: 'application/zip',
+				buffer: await zipOf('_chat.txt', IPHONE_CHAT),
+			});
+			await expect(form.getByRole('radio', { name: /CM-PRUEB2/ })).toBeChecked();
+			await form.getByRole('button', { name: 'Guardar chat' }).click();
+			await expect(form.getByText('Chat guardado en la ficha CM-PRUEB2.')).toBeVisible();
+
+			for (const words of ['colores rosa', 'me recomendó', 'no abre', 'Te paso'])
+				expect(texts.filter((text) => decodeURIComponent(text).includes(words))).toEqual(
+					[],
+				);
+
+			backend.conversations = backend.conversations.filter(
+				({ leadId }) => leadId === 'prueb1',
+			);
+			await openPage(page, '?cliente=CM-PRUEB1');
+			const chats = page.getByRole('region', { name: 'Chats' });
+			await expect(chats.getByText('Precio', { exact: false })).toBeVisible();
+			await chats.scrollIntoViewIfNeeded();
+			await expectUsable(page);
+			await chats.screenshot({ path: testInfo.outputPath(`chat-panel-${screen.name}.png`) });
+		});
+	}
 
 	test('searches everyone and explains a search without results', async ({ page }) => {
 		await mockClientsApi(page);

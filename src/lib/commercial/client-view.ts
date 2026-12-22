@@ -1,4 +1,5 @@
 /** What the single sales screen and its API exchange. Client-safe: no server imports. */
+import type { LeadConversation } from '@/lib/commercial/chats/conversation';
 import type { ClientActionKind, ClientStep, ClientTag } from '@/lib/commercial/client-journey';
 import type { LeadStage } from '@/lib/commercial/lead-record';
 import type { SalesOrderStatus } from '@/lib/commercial/orders.repository';
@@ -138,4 +139,6 @@ export interface ClientDetail {
 	/** The lead that «Le interesa» and «No compró» change; null once it became an order. */
 	openLead: { id: string; leadCode: string; stage: LeadStage } | null;
 	history: ClientHistoryEntry[];
+	/** Summaries of the chats, the latest first; null when they could not be read. */
+	conversations: LeadConversation[] | null;
 }

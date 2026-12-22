@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CONVERSATION_CHANNELS } from '@/lib/commercial/chats/conversation';
 import { normalizeCommercialPhone } from '@/lib/commercial/phone';
 import { LEAD_CODE_PATTERN } from '@/lib/tracking/lead-origin';
 import type { LeadRoute } from '@/lib/tracking/lead.repository';
@@ -164,24 +165,41 @@ export function buildLeadStageUpdate(
 	return update;
 }
 
-export const ChatLeadSchema = z.object({
-	adCode: z
-		.string()
-		.trim()
-		.transform((value, context) => {
-			const code = normalizeAdCode(value);
-			if (!code) context.addIssue({ code: 'custom', message: 'Código de anuncio inválido.' });
-			return code ?? '';
-		}),
-	name: optionalText(160),
-	phone: z
-		.string()
-		.trim()
-		.max(60)
-		.refine((value) => normalizeCommercialPhone(value) !== undefined, 'Teléfono inválido.'),
-	eventType: optionalText(40),
-	eventDate: optionalIsoDate,
-});
+export const ChatLeadSchema = z
+	.object({
+		/** Where the chat is; WhatsApp when it is not said. */
+		channel: z.enum(CONVERSATION_CHANNELS).optional(),
+		/** Only for chats that opened with the code of an ad. */
+		adCode: z
+			.string()
+			.trim()
+			.transform((value, context) => {
+				if (!value) return undefined;
+				const code = normalizeAdCode(value);
+				if (!code)
+					context.addIssue({ code: 'custom', message: 'Código de anuncio inválido.' });
+				return code;
+			})
+			.optional(),
+		name: optionalText(160),
+		phone: optionalText(60).refine(
+			(value) => value === undefined || normalizeCommercialPhone(value) !== undefined,
+			'Teléfono inválido.',
+		),
+		eventType: optionalText(40),
+		eventDate: optionalIsoDate,
+	})
+	.superRefine((lead, context) => {
+		if (lead.phone) return;
+		if ((lead.channel ?? 'whatsapp') === 'whatsapp')
+			context.addIssue({ code: 'custom', path: ['phone'], message: 'Falta el teléfono.' });
+		else if (!lead.name)
+			context.addIssue({
+				code: 'custom',
+				path: ['name'],
+				message: 'Escriba el nombre o el teléfono.',
+			});
+	});
 export type ChatLeadInput = z.output<typeof ChatLeadSchema>;
 
 export const LeadAdCodeSchema = z.object({

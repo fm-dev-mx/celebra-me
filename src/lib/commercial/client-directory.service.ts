@@ -3,6 +3,7 @@
  * so a balance is worked out here over every order, before any page is cut.
  */
 import { getActiveCampaign, getPackagePrice } from '@/data/promo-campaign.data';
+import { listLeadConversations } from '@/lib/commercial/chats/lead-conversations.service';
 import {
 	buildClientDirectory,
 	findClient,
@@ -23,6 +24,7 @@ import type { SalesOrderStatus } from '@/lib/commercial/orders.repository';
 import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 import { parseInvitationAccessRow } from '@/lib/invitation/access/invitation-access';
 import { ApiError } from '@/lib/rsvp/core/errors';
+import { safeErr } from '@/lib/server/safe-error';
 import { excludeClassifiedTestRecords } from '@/lib/tracking/commercial-classification';
 import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
 import { loadTestRecords } from '@/lib/tracking/commercial-test-records.server';
@@ -218,5 +220,12 @@ export async function loadClientDetail(
 ): Promise<ClientDetail> {
 	const entry = findClient(await loadDirectory(now), reference);
 	if (!entry) throw new ApiError(404, 'not_found', 'No se encontró a este cliente.');
-	return toClientDetail(entry);
+	// The rest of the client is still useful when the chats cannot be read.
+	const conversations = await listLeadConversations(entry.leads.map(({ id }) => id)).catch(
+		(error: unknown) => {
+			console.error('[client-directory] Could not read the chats:', safeErr(error));
+			return null;
+		},
+	);
+	return toClientDetail(entry, conversations);
 }

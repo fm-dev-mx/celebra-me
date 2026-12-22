@@ -274,21 +274,22 @@ async function allocateLeadCode(): Promise<string> {
 }
 
 /**
- * Chat route: the owner captures a WhatsApp chat that opened with a per-ad code. The ad's
- * platform, campaign and name become the lead's UTM source, campaign and content.
+ * Chat route: the owner captures a chat. When it opened with a per-ad code, the ad's platform,
+ * campaign and name become the lead's UTM source, campaign and content. Messenger and Instagram
+ * are stored as «manual», the only other channel a lead has; the chat summary keeps which one.
  */
 export async function createChatLead(input: ChatLeadInput): Promise<LeadRecord> {
-	const adCode = await findActiveAdCode(input.adCode);
-	if (!adCode) {
+	const adCode = input.adCode ? await findActiveAdCode(input.adCode) : null;
+	if (input.adCode && !adCode) {
 		throw new ApiError(400, 'bad_request', `El código ${input.adCode} no está en el catálogo.`);
 	}
 	const phone = normalizeCommercialPhone(input.phone);
 	const leadCode = await allocateLeadCode();
 	const lead = await upsertLead({
 		leadCode,
-		channel: 'whatsapp',
+		channel: (input.channel ?? 'whatsapp') === 'whatsapp' ? 'whatsapp' : 'manual',
 		route: 'chat',
-		adCode: adCode.code,
+		adCode: adCode?.code,
 		name: input.name,
 		phone: input.phone,
 		phoneCountryCode: phone?.countryCode,
@@ -296,9 +297,9 @@ export async function createChatLead(input: ChatLeadInput): Promise<LeadRecord> 
 		phoneE164: phone?.e164,
 		eventType: input.eventType,
 		eventDate: input.eventDate,
-		utmSource: adCode.platform,
-		utmCampaign: adCode.campaign ?? undefined,
-		utmContent: adCode.ad_name ?? undefined,
+		utmSource: adCode?.platform,
+		utmCampaign: adCode?.campaign ?? undefined,
+		utmContent: adCode?.ad_name ?? undefined,
 		consentContact: true,
 		consentMarketing: false,
 	});
