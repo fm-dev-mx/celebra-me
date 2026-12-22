@@ -21,13 +21,15 @@ export type HeaderEntry = readonly [name: string, value: string];
  * Allowlist inventory (external origins):
  * - script-src: googletagmanager.com (GA4), connect.facebook.net (Meta Pixel),
  *   static.cloudflareinsights.com (Cloudflare Web Analytics)
- * - connect-src: googletagmanager.com, analytics.google.com, google-analytics.com, google.com
- *   (GA4 collection), connect.facebook.net (Meta Pixel), cloudflareinsights.com (CF beacon),
- *   *.supabase.co + wss (MFA, Realtime). The memories Sign Worker origin that guests upload
- *   photos to is not listed here: it differs per environment, so `resolveSecurityHeaders` adds
- *   the configured `MEMORIES_PRIVATE_UPLOAD_ORIGIN`.
+ * - connect-src: googletagmanager.com, analytics.google.com, www.google-analytics.com,
+ *   region1.google-analytics.com, www.google.com (GA4 collection; region1 is the regional
+ *   collector, named exactly instead of Google's `*.google-analytics.com`), connect.facebook.net
+ *   (Meta Pixel), cloudflareinsights.com (CF beacon), *.supabase.co + wss (MFA, Realtime). The
+ *   memories Sign Worker origin that guests upload photos to is not listed here: it differs per
+ *   environment, so `resolveSecurityHeaders` adds the configured `MEMORIES_PRIVATE_UPLOAD_ORIGIN`.
  * - img-src: media.celebra-me.com, media-staging.celebra-me.com (R2), *.supabase.co (storage),
- *   facebook.com (Meta Pixel image beacon `/tr`)
+ *   facebook.com (Meta Pixel image beacon `/tr`), connect.facebook.net (Meta Pixel error beacon
+ *   `/log/error`)
  * - media-src: media.celebra-me.com, media-staging.celebra-me.com (invitation music)
  * - font-src: self only (@fontsource bundles all fonts locally)
  * - frame-src: self only (dashboard preview iframe, landing showroom)
@@ -36,9 +38,9 @@ const CSP_DIRECTIVES = [
 	"default-src 'self'",
 	"script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://static.cloudflareinsights.com",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://media.celebra-me.com https://media-staging.celebra-me.com https://*.supabase.co https://www.facebook.com",
+	"img-src 'self' data: blob: https://media.celebra-me.com https://media-staging.celebra-me.com https://*.supabase.co https://www.facebook.com https://connect.facebook.net",
 	"font-src 'self' data:",
-	"connect-src 'self' https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://connect.facebook.net https://cloudflareinsights.com https://*.supabase.co wss://*.supabase.co",
+	"connect-src 'self' https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://region1.google-analytics.com https://www.google.com https://connect.facebook.net https://cloudflareinsights.com https://*.supabase.co wss://*.supabase.co",
 	"frame-src 'self'",
 	"media-src 'self' blob: https://media.celebra-me.com https://media-staging.celebra-me.com",
 	"object-src 'none'",
