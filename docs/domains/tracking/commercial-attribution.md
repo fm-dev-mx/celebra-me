@@ -490,12 +490,19 @@ requires that session's latest marketing-consent snapshot (`hasLeadMarketingCons
 applies the same rule again, also to the order events (`Purchase`, `CompleteRegistration`,
 `OrderSettled`). A visitor who withdraws and later accepts again in the same session is sent again;
 accepting in another session does not reactivate the earlier lead. Delivery also skips a stage when
-every order of its lead is a courtesy or marked `test_qa`. Only a digits-only SHA-256 hash of the
-lead phone, the lead's stored `fbp`/`fbc` and the hashed country (`mx`) are sent as user data; no
-email, raw phone, IP address or user agent is included. CRM stage rows use the outbox creation time
-as `event_time`, do not include `event_source_url`, and follow the same retry lifecycle and 30-day
-terminal-row retention as browser events. In the current workspace, `paid` is emitted when the
-deposit is registered; there is no separate full-payment transition API.
+every order of its lead is a courtesy or marked `test_qa`.
+
+A CRM stage sends as user data the lead's stored `fbp`/`fbc`, the hashed country (`mx`) and one
+hashed contact key: the lead's phone, otherwise the phone of the client linked to the lead card
+(`leads.customer_id`), otherwise that client's email. Landing leads usually have no phone of their
+own because the visitor goes straight to WhatsApp, so the client's phone is the common case. A raw
+phone or email, IP address or user agent is never included. Meta rejects an event whose only user
+data is the country, so delivery skips a stage with no phone, email, `fbp` or `fbc`
+(`MISSING_LEAD_MATCH_DATA`). A skipped row is not queued again when the data is added later. CRM
+stage rows use the outbox creation time as `event_time`, do not include `event_source_url`, and
+follow the same retry lifecycle and 30-day terminal-row retention as browser events. In the current
+workspace, `paid` is emitted when the deposit is registered; there is no separate full-payment
+transition API.
 
 ### CRM sales-stage events
 
@@ -516,8 +523,10 @@ Meta does not deduplicate two server Purchases with different event IDs, so a le
 delivery skips the deposit Purchase (`PURCHASE_SENT_AT_ORDER_CONFIRMED`) while the lead's
 confirmed-order Purchase exists in any status other than `skipped`, and skips the confirmed-order
 Purchase (`PURCHASE_SENT_AT_DEPOSIT`) when the lead's deposit Purchase is `sending`, `sent` or
-`ambiguous` (it may already have reached Meta). A confirmed-order row that is later skipped for
-another reason leaves that lead without a Purchase.
+`ambiguous` (it may already have reached Meta). A `pending` or `failed` confirmed-order row that
+delivery would skip, because the lead has no match data or the row is older than seven days, does
+not hold back the deposit Purchase. A confirmed-order row skipped after the deposit Purchase was
+already held back leaves that lead without a Purchase.
 
 ### Environment Variables
 

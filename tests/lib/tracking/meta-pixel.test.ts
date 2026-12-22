@@ -53,7 +53,7 @@ jest.mock('@/lib/tracking/route-policy', () => {
 
 /* ---------- Module under test ---------- */
 
-import { hashSha256 } from '@/lib/commercial/meta-capi/service';
+import { hashSha256 } from '@/lib/commercial/meta-capi/match-key-hashing';
 import { initMetaPixel, forwardToMetaPixel, hashVisitorIdForMeta } from '@/lib/tracking/meta-pixel';
 
 // The server declares the deployment on <body>; the Pixel only runs when it says Production.

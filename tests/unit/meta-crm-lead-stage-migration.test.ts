@@ -122,7 +122,7 @@ describe('Meta CRM lead sales-stage migration', () => {
 		);
 		expect(pgTap).toContain("'crm_lead_qualified'");
 		expect(pgTap).toContain("'crm_lead_order_confirmed'");
-		expect(pgTap).toContain('plan(5)');
+		expect(pgTap).toContain('plan(6)');
 	});
 
 	it('registers the constraint widening as a contract migration', () => {

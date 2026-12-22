@@ -18,6 +18,8 @@ import {
 	normalizeAndHashName,
 	normalizeAndHashStateForCity,
 	normalizeAndHashPhone,
+} from '@/lib/commercial/meta-capi/match-key-hashing';
+import {
 	deliverMetaConversionEvent,
 	enqueueBrowserConversionEvent,
 	isBrowserConversionTrigger,
@@ -1516,6 +1518,98 @@ describe('Meta CAPI browser events', () => {
 		});
 	});
 
+	const clientPhone = '+526689998877';
+	const clientPhoneHash = normalizeAndHashPhone(clientPhone);
+	const clientEmailHash = normalizeAndHashEmail('client@example.com');
+	const linkedClient = { email: 'client@example.com', phone_e164: clientPhone };
+	/** A landing lead whose visitor went straight to WhatsApp: consent, but no phone. */
+	const leadWithoutPhone = (overrides: Record<string, unknown> = {}) => ({
+		consent_marketing: true,
+		session_id: 'session-id',
+		phone_e164: null,
+		fbp: null,
+		fbc: null,
+		customers: null,
+		...overrides,
+	});
+
+	it.each([
+		['the linked client phone', { customers: linkedClient }, { ph: [clientPhoneHash] }],
+		[
+			'the linked client email when nobody has a phone',
+			{ customers: { ...linkedClient, phone_e164: null } },
+			{ em: [clientEmailHash] },
+		],
+		['fbc alone', { fbc: 'fb.1.lead-click' }, { fbc: 'fb.1.lead-click' }],
+		['fbp alone', { fbp: 'fb.1.lead-browser' }, { fbp: 'fb.1.lead-browser' }],
+		[
+			'the lead phone before the linked client phone',
+			{ phone_e164: '+526681112233', customers: linkedClient },
+			{ ph: [normalizeAndHashPhone('+526681112233')] },
+		],
+	])('matches a CRM stage by %s', async (_case, leadFields, matchKeys) => {
+		for (const buildRow of [salesStageRow, confirmedPurchaseRow]) {
+			mockRestRequest.mockReset();
+			mockFetch.mockReset();
+			mockRestRequest
+				.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+				.mockResolvedValueOnce([buildRow({ leads: leadWithoutPhone(leadFields) })])
+				.mockResolvedValueOnce([sessionRow(true)])
+				.mockResolvedValueOnce(noOrders)
+				.mockResolvedValueOnce([])
+				.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+			mockFetch.mockResolvedValueOnce({
+				ok: true,
+				json: async () => ({ events_received: 1 }),
+			});
+
+			await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('sent');
+			// `leads` and `customers` share several foreign keys, so the embed names the one it needs.
+			expect(pathOfCall(1)).toContain('customers!leads_customer_id_fkey(email,phone_e164)');
+			const event = JSON.parse(mockFetch.mock.calls[0][1].body).data[0];
+			expect(event.user_data).toEqual({ ...matchKeys, country: [hashSha256('mx')] });
+		}
+	});
+
+	it.each([
+		['the lead has no marketing consent', { consent_marketing: false }, true],
+		['the session withdrew marketing consent', {}, false],
+	])('never uses the linked client data when %s', async (_case, leadFields, sessionConsent) => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([
+				confirmedPurchaseRow({
+					leads: leadWithoutPhone({ customers: linkedClient, ...leadFields }),
+				}),
+			])
+			.mockResolvedValueOnce([sessionRow(sessionConsent)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: 'CONSENT_REQUIRED' }),
+			}),
+		);
+	});
+
+	it('skips a CRM stage when neither the lead nor its client has match data', async () => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([confirmedPurchaseRow({ leads: leadWithoutPhone() })])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: 'MISSING_LEAD_MATCH_DATA' }),
+			}),
+		);
+	});
+
 	it('skips the confirmed-order Purchase when the deposit Purchase already reached Meta', async () => {
 		mockRestRequest
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
@@ -1534,24 +1628,38 @@ describe('Meta CAPI browser events', () => {
 		);
 	});
 
-	it('skips the deposit Purchase of a lead whose confirmed order owns the Purchase', async () => {
+	const eightDaysAgo = () => new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+	const depositPurchaseRow = (leadFields: Record<string, unknown>) => ({
+		id: 'outbox-id',
+		event_name: 'Purchase',
+		event_id: 'purchase:order-id:deposit_paid',
+		trigger_status: 'deposit_paid',
+		lead_id: 'lead-id',
+		value: 899,
+		currency: 'MXN',
+		customers: { email: 'client@example.com' },
+		sales_orders: null,
+		leads: leadWithoutPhone({ session_id: null, ...leadFields }),
+	});
+
+	it.each([
+		['queued', 'pending', { customers: linkedClient }, () => new Date().toISOString()],
+		[
+			'waiting for a retry',
+			'failed',
+			{ customers: linkedClient },
+			() => new Date().toISOString(),
+		],
+		// A row in flight or delivered owns the Purchase whatever the lead or its age say now.
+		['in flight', 'sending', {}, () => new Date().toISOString()],
+		['delivered', 'sent', {}, eightDaysAgo],
+		['maybe delivered', 'ambiguous', {}, eightDaysAgo],
+	])('skips the deposit Purchase while the confirmed one is %s', async (...args) => {
+		const [, status, leadFields, createdAt] = args;
 		mockRestRequest
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
-			.mockResolvedValueOnce([
-				{
-					id: 'outbox-id',
-					event_name: 'Purchase',
-					event_id: 'purchase:order-id:deposit_paid',
-					trigger_status: 'deposit_paid',
-					lead_id: 'lead-id',
-					value: 899,
-					currency: 'MXN',
-					customers: { email: 'client@example.com' },
-					sales_orders: null,
-					leads: { consent_marketing: true },
-				},
-			])
-			.mockResolvedValueOnce([{ id: 'confirmed-outbox-id' }])
+			.mockResolvedValueOnce([depositPurchaseRow(leadFields)])
+			.mockResolvedValueOnce([{ id: 'confirmed-outbox-id', status, created_at: createdAt() }])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 
 		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
@@ -1567,13 +1675,30 @@ describe('Meta CAPI browser events', () => {
 	});
 
 	it.each([
+		['has no match data', {}, () => new Date().toISOString()],
+		['is older than seven days', { customers: linkedClient }, eightDaysAgo],
+	])('sends the deposit Purchase when the queued confirmed one %s', async (...args) => {
+		const [, leadFields, createdAt] = args;
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([depositPurchaseRow(leadFields)])
+			.mockResolvedValueOnce([
+				{ id: 'confirmed-outbox-id', status: 'pending', created_at: createdAt() },
+			])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('sent');
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
 		['Lead', salesStageRow],
 		['Purchase', confirmedPurchaseRow],
 	] as const)('skips a chat %s queued more than seven days ago', async (_name, buildRow) => {
-		const eightDaysAgo = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
 		mockRestRequest
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
-			.mockResolvedValueOnce([buildRow({ created_at: eightDaysAgo })])
+			.mockResolvedValueOnce([buildRow({ created_at: eightDaysAgo() })])
 			.mockResolvedValueOnce([sessionRow(true)])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 
