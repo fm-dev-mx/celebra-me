@@ -19,7 +19,7 @@ import {
 
 const WEEKS = 8;
 const STAGE_GRACE_DAYS = 7;
-/** Reaching an order stage counts as qualified, as in the Meta events of a lead stage. */
+/** A lead that reached any order stage was qualified, even if nobody marked it so. */
 export const QUALIFIED_DATE_COLUMNS = [
 	'qualified_at',
 	'order_confirmed_at',
