@@ -305,9 +305,9 @@ Behavior: [`payment-access-and-preview.md`](../invitations/payment-access-and-pr
   devices (`src/lib/server/`); `guest_check_ins` records event-door reception check-ins (an entry is
   voided, never deleted: `voided_at` is set by `door_void_check_in`, which rebuilds the pass
   counters from the entries left under the guest row lock); commercial attribution and sales tables
-  (`sales_order_payments`, `sales_order_corrections`, `lead_ad_codes`, `invitation_data_requests`,
-  `visitor_consent_withdrawals`, `commercial_demo_followups`, `commercial_record_classifications`,
-  `meta_conversion_recoveries`) are documented in
+  (`sales_order_payments`, `sales_order_corrections`, `lead_ad_codes`, `lead_conversations`,
+  `invitation_data_requests`, `visitor_consent_withdrawals`, `commercial_demo_followups`,
+  `commercial_record_classifications`, `meta_conversion_recoveries`) are documented in
   [`commercial-attribution.md`](../tracking/commercial-attribution.md).
 
 ### Archive / Restore

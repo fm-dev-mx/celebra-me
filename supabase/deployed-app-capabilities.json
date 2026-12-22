@@ -19,6 +19,7 @@
         "invitation_data_link_client",
         "order_invitation_drafts_client",
         "published_content_is_demo_retired_client",
-        "tracking_envelope_opened_client"
+        "tracking_envelope_opened_client",
+        "lead_conversations_client"
     ]
 }

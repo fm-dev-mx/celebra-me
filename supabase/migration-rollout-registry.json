@@ -401,6 +401,12 @@
             "requiresDbCapabilities": ["order_invitation_drafts"],
             "provides": ["order_invitation_drafts_without_deposit"],
             "notes": "Replaces create_order_invitation_draft so confirmed orders without a deposit can create their invitation draft; quoted and cancelled orders remain rejected. Same signature, security invoker, empty search_path and service_role-only grants; compatible with the deployed application."
+        },
+        "20261222120000": {
+            "phase": "expand",
+            "requiresDbCapabilities": ["leads_record_origin"],
+            "provides": ["lead_conversations"],
+            "notes": "Creates the service-only lead_conversations table (one summary of dates, times and topics per lead and channel, never message text) and purge_lead_conversations, which deletes summaries two years after the commercial relationship ends. Additive: the deployed application does not read them. Must be applied before the application that saves chat summaries is deployed; the daily retention job of that version calls the new function."
         }
     },
     "appCapabilities": {
@@ -445,6 +451,9 @@
         },
         "lead_capture_form_client": {
             "requiresDbCapabilities": ["leads_capture_form_fields"]
+        },
+        "lead_conversations_client": {
+            "requiresDbCapabilities": ["lead_conversations"]
         },
         "order_invitation_drafts_client": {
             "requiresDbCapabilities": ["order_invitation_drafts"]
