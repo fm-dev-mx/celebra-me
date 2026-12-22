@@ -2,6 +2,10 @@ jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
+	findUnreportableLeadOrders,
+	hasLeadMarketingConsent,
+} from '@/lib/commercial/meta-capi/delivery-guards';
+import {
 	createMetaCrmLeadStageEventId,
 	enqueueMetaCrmLeadSalesStageEvents,
 	enqueueMetaCrmLeadStageEvent,
@@ -94,9 +98,19 @@ describe('enqueueMetaCrmLeadStageEvent', () => {
 	it('queues an idempotent lead row only after stored marketing consent', async () => {
 		rest.mockResolvedValueOnce([
 			{ id: 'lead-id', session_id: 'session-id', consent_marketing: true },
-		]).mockResolvedValueOnce([]);
+		])
+			.mockResolvedValueOnce([{ consent_snapshot: { marketing: true } }])
+			.mockResolvedValueOnce([]);
 
 		await enqueueMetaCrmLeadStageEvent({ leadId: 'lead-id', stage: 'quoted' });
+
+		expect(rest).toHaveBeenNthCalledWith(
+			2,
+			expect.objectContaining({
+				method: 'GET',
+				pathWithQuery: expect.stringContaining('visitor_sessions?id=eq.session-id&'),
+			}),
+		);
 
 		expect(rest).toHaveBeenLastCalledWith({
 			pathWithQuery: 'meta_conversion_events?on_conflict=event_id',
@@ -116,8 +130,74 @@ describe('enqueueMetaCrmLeadStageEvent', () => {
 	});
 });
 
+describe('withdrawn marketing consent', () => {
+	const lead = { id: 'lead-id', session_id: 'session-id', consent_marketing: true };
+
+	it.each([
+		['withdrew after the lead was created', [{ consent_snapshot: { marketing: false } }]],
+		['has no stored answer', [{ consent_snapshot: null }]],
+		['has no stored session', []],
+	])('queues nothing when the visitor %s', async (_case, sessions) => {
+		rest.mockResolvedValueOnce([lead]).mockResolvedValueOnce(sessions);
+
+		await enqueueMetaCrmLeadStageEvent({ leadId: 'lead-id', stage: 'order_confirmed' });
+
+		expect(rest).toHaveBeenCalledTimes(2);
+		expect(rest).not.toHaveBeenCalledWith(expect.objectContaining({ method: 'POST' }));
+	});
+
+	it('applies one rule to the lead and its session', async () => {
+		const granted = { id: 'session-id', consent_snapshot: { marketing: true } };
+		await expect(hasLeadMarketingConsent(lead, granted)).resolves.toBe(true);
+		await expect(
+			hasLeadMarketingConsent({ ...lead, consent_marketing: false }, granted),
+		).resolves.toBe(false);
+		await expect(hasLeadMarketingConsent({ ...lead, session_id: null })).resolves.toBe(true);
+		await expect(hasLeadMarketingConsent(null, granted)).resolves.toBe(false);
+		expect(rest).not.toHaveBeenCalled();
+	});
+
+	it('looks up the session of the lead instead of trusting another one', async () => {
+		rest.mockResolvedValueOnce([{ id: 'session-id', consent_snapshot: { marketing: false } }]);
+		await expect(
+			hasLeadMarketingConsent(lead, {
+				id: 'order-session-id',
+				consent_snapshot: { marketing: true },
+			}),
+		).resolves.toBe(false);
+	});
+});
+
+describe('courtesy and test orders of a lead', () => {
+	const sale = { id: 'sale-id', is_courtesy: false };
+	const courtesy = { id: 'courtesy-id', is_courtesy: true };
+
+	it.each([
+		['has no order yet', [], undefined, undefined],
+		['has a real order', [sale], [], undefined],
+		['has a real order besides a courtesy', [sale, courtesy], [], undefined],
+		[
+			'has a real order besides a test',
+			[sale, { id: 'test-id', is_courtesy: false }],
+			[{ record_id: 'test-id' }],
+			undefined,
+		],
+		['only has a courtesy', [courtesy], undefined, 'ORDER_COURTESY'],
+		['only has a test', [sale], [{ record_id: 'sale-id' }], 'TEST_QA'],
+	])('decides for a lead that %s', async (_case, orders, marks, errorCode) => {
+		rest.mockResolvedValueOnce(orders);
+		if (marks) rest.mockResolvedValueOnce(marks);
+
+		const result = await findUnreportableLeadOrders('lead-id');
+
+		expect(result?.errorCode).toBe(errorCode);
+		expect(rest).toHaveBeenCalledTimes(marks ? 2 : 1);
+	});
+});
+
 describe('enqueueMetaCrmLeadSalesStageEvents', () => {
 	const consentedLead = { id: 'lead-id', session_id: 'session-id', consent_marketing: true };
+	const grantedSession = [{ consent_snapshot: { marketing: true } }];
 	const postedBodies = () =>
 		rest.mock.calls
 			.map(([request]) => request as { method: string; body?: Record<string, unknown> })
@@ -125,7 +205,9 @@ describe('enqueueMetaCrmLeadSalesStageEvents', () => {
 			.map((request) => request.body);
 
 	it('queues a Lead without value when a landing lead is qualified', async () => {
-		rest.mockResolvedValueOnce([consentedLead]).mockResolvedValueOnce([]);
+		rest.mockResolvedValueOnce([consentedLead])
+			.mockResolvedValueOnce(grantedSession)
+			.mockResolvedValueOnce([]);
 
 		await enqueueMetaCrmLeadSalesStageEvents({
 			id: 'lead-id',
@@ -146,8 +228,10 @@ describe('enqueueMetaCrmLeadSalesStageEvents', () => {
 
 	it('queues the Lead and a Purchase valued at the package when the order is confirmed', async () => {
 		rest.mockResolvedValueOnce([consentedLead])
+			.mockResolvedValueOnce(grantedSession)
 			.mockResolvedValueOnce([])
 			.mockResolvedValueOnce([consentedLead])
+			.mockResolvedValueOnce(grantedSession)
 			.mockResolvedValueOnce([]);
 
 		await enqueueMetaCrmLeadSalesStageEvents({
@@ -169,7 +253,9 @@ describe('enqueueMetaCrmLeadSalesStageEvents', () => {
 	});
 
 	it.each([null, 0])('queues no Purchase when the package value is %p', async (packageValue) => {
-		rest.mockResolvedValueOnce([consentedLead]).mockResolvedValueOnce([]);
+		rest.mockResolvedValueOnce([consentedLead])
+			.mockResolvedValueOnce(grantedSession)
+			.mockResolvedValueOnce([]);
 
 		await enqueueMetaCrmLeadSalesStageEvents({
 			id: 'lead-id',
@@ -197,7 +283,11 @@ describe('enqueueMetaCrmLeadSalesStageEvents', () => {
 	});
 
 	it('keeps one row per client and stage when the stage is marked again', async () => {
-		rest.mockResolvedValue([consentedLead]);
+		rest.mockImplementation(async (request) =>
+			(request as { pathWithQuery: string }).pathWithQuery.startsWith('visitor_sessions?')
+				? grantedSession
+				: [consentedLead],
+		);
 
 		await enqueueMetaCrmLeadSalesStageEvents({
 			id: 'lead-id',

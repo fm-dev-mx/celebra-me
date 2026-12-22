@@ -1107,6 +1107,119 @@ describe('Meta CAPI browser events', () => {
 		);
 	});
 
+	const orderEventRow = (overrides: Record<string, unknown> = {}) => ({
+		...contactRow,
+		event_name: 'Purchase',
+		event_id: 'purchase:order-id:deposit_paid',
+		trigger_status: 'deposit_paid',
+		order_id: 'order-id',
+		value: 2490,
+		sales_orders: { session_id: 'session-id' },
+		leads: { consent_marketing: true, session_id: 'session-id' },
+		...overrides,
+	});
+	const completeRegistration = {
+		event_name: 'CompleteRegistration',
+		trigger_status: 'invitation_data_submitted',
+	};
+	const orderSettled = { event_name: 'OrderSettled', trigger_status: 'order_settled' };
+
+	it.each([
+		['Purchase', {}],
+		['CompleteRegistration', completeRegistration],
+		['OrderSettled', orderSettled],
+	])('skips the order %s when the visitor withdrew after the lead', async (_name, overrides) => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([orderEventRow(overrides)])
+			.mockResolvedValueOnce([sessionRow(false)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: 'CONSENT_REQUIRED' }),
+			}),
+		);
+	});
+
+	it('sends the order Purchase when the visitor still accepts, or accepted again', async () => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([orderEventRow({ lead_id: 'lead-id' })])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('sent');
+	});
+
+	it.each([
+		['another session', { session_id: 'order-session-id' }],
+		['no session', { session_id: null }],
+	])('checks the session of the lead when the order has %s', async (_case, order) => {
+		mockRestRequest.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }]);
+		mockRestRequest.mockResolvedValueOnce([orderEventRow({ sales_orders: order })]);
+		if (order.session_id)
+			mockRestRequest.mockResolvedValueOnce([{ ...sessionRow(true), id: order.session_id }]);
+		mockRestRequest
+			.mockResolvedValueOnce([sessionRow(false)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathWithQuery: expect.stringContaining('visitor_sessions?id=eq.session-id&'),
+			}),
+		);
+	});
+
+	it.each([
+		[
+			'a past-sale order',
+			orderEventRow({
+				...completeRegistration,
+				sales_orders: { session_id: 'session-id', is_past_sale: true },
+			}),
+			'PAST_SALE',
+		],
+		[
+			'a courtesy order',
+			orderEventRow({
+				...completeRegistration,
+				sales_orders: { session_id: 'session-id', is_courtesy: true },
+			}),
+			'ORDER_COURTESY',
+		],
+		[
+			'a stage of a past-sale lead',
+			orderEventRow({
+				event_name: 'LeadPaid',
+				trigger_status: 'crm_lead_paid',
+				sales_orders: null,
+				leads: { consent_marketing: true, session_id: 'session-id', is_past_sale: true },
+			}),
+			'PAST_SALE',
+		],
+	])('never sends %s, even with consent', async (_case, row, errorCode) => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([row])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: errorCode }),
+			}),
+		);
+	});
+
 	const crmLead = {
 		consent_marketing: true,
 		session_id: 'session-id',
@@ -1134,8 +1247,27 @@ describe('Meta CAPI browser events', () => {
 			value: '2490.00',
 			...overrides,
 		});
+	/** The answer when a CRM stage looks for the orders of its lead. */
+	const noOrders: unknown[] = [];
 	const pathOfCall = (call: number) =>
 		(mockRestRequest.mock.calls[call][0] as { pathWithQuery: string }).pathWithQuery;
+
+	it('skips a CRM stage when the only order of its lead became a courtesy', async () => {
+		mockRestRequest
+			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
+			.mockResolvedValueOnce([confirmedPurchaseRow()])
+			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce([{ id: 'order-id', is_courtesy: true }])
+			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
+
+		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(mockRestRequest).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				body: expect.objectContaining({ p_error_code: 'ORDER_COURTESY' }),
+			}),
+		);
+	});
 
 	it('sends a qualified lead as a chat Lead with fbc and the hashed phone', async () => {
 		mockRestRequest
@@ -1143,6 +1275,7 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([salesStageRow()])
 			// The lead card is not a browser hit, so a session without user agent still delivers.
 			.mockResolvedValueOnce([sessionRow(true, null)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
@@ -1169,12 +1302,13 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([salesStageRow()])
 			.mockResolvedValueOnce([sessionRow(true, null)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([{ id: 'form-lead-outbox-id' }])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 
 		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('skipped');
 		expect(mockFetch).not.toHaveBeenCalled();
-		const duplicateQuery = pathOfCall(3);
+		const duplicateQuery = pathOfCall(4);
 		expect(duplicateQuery).toContain('lead_id=eq.lead-id');
 		expect(duplicateQuery).toContain('event_name=eq.Lead');
 		expect(duplicateQuery).toContain('trigger_status=eq.form_submitted');
@@ -1195,6 +1329,7 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'crm-outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([salesStageRow({ id: 'crm-outbox-id' })])
 			.mockResolvedValueOnce([sessionRow(true, null)])
+			.mockResolvedValueOnce(noOrders)
 			// Duplicate query finds the form_submitted row in pending/failed status:
 			.mockResolvedValueOnce([{ id: 'form-lead-pending-id' }])
 			.mockResolvedValueOnce([{ id: 'crm-outbox-id' }]);
@@ -1360,13 +1495,14 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([confirmedPurchaseRow()])
 			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 		mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ events_received: 1 }) });
 
 		await expect(deliverMetaConversionEvent('outbox-id')).resolves.toBe('sent');
 
-		const duplicateQuery = pathOfCall(3);
+		const duplicateQuery = pathOfCall(4);
 		expect(duplicateQuery).toContain('lead_id=eq.lead-id');
 		expect(duplicateQuery).toContain('trigger_status=eq.deposit_paid');
 		expect(duplicateQuery).toContain('status=in.(sending,sent,ambiguous)');
@@ -1385,6 +1521,7 @@ describe('Meta CAPI browser events', () => {
 			.mockResolvedValueOnce([{ id: 'outbox-id', attempt_count: 1 }])
 			.mockResolvedValueOnce([confirmedPurchaseRow()])
 			.mockResolvedValueOnce([sessionRow(true)])
+			.mockResolvedValueOnce(noOrders)
 			.mockResolvedValueOnce([{ id: 'deposit-outbox-id' }])
 			.mockResolvedValueOnce([{ id: 'outbox-id' }]);
 
