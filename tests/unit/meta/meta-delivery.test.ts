@@ -142,12 +142,16 @@ describe('technical view wording', () => {
 	it('lists only the checks that found something', () => {
 		const clean = presentDelivery(summarize([]));
 		expect(clean).toMatchObject({ label: 'Correcto', notes: [], checks: [] });
+		expect(clean.meaning).toMatch(/No hay nada que hacer/);
 		const pending = presentDelivery(summarize([], [order({})], 'test'));
 		expect(pending.checks.map((check) => check.title)).toEqual([
 			'Anticipos que no se avisaron a Meta',
 			'Liquidaciones que no se avisaron a Meta',
 		]);
 		expect(pending.notes[0]).toMatch(/Modo de prueba/);
+		// Deliveries are fine, but the payments below still need a look.
+		expect(pending).toMatchObject({ label: 'Correcto' });
+		expect(pending.meaning).toMatch(/hay pagos por revisar/);
 		// Nothing is created while delivery is off, so nothing is missing.
 		expect(presentDelivery(summarize([], [order({})], 'disabled')).checks).toEqual([]);
 	});

@@ -15,7 +15,7 @@ const STATUS: Record<DeliveryStatus, { label: string; tone: Tone; meaning: strin
 	correct: {
 		label: 'Correcto',
 		tone: 'success',
-		meaning: 'Meta recibe las visitas, los contactos y los pagos. No hay nada que hacer.',
+		meaning: 'Meta recibió los envíos recientes. No hay nada que hacer.',
 	},
 	attention: {
 		label: 'En espera',
@@ -70,16 +70,22 @@ export function presentDelivery(delivery: MetaDelivery) {
 			meaning: 'Revise si un pago se registró dos veces o si falta corregir el precio.',
 			orders: delivery.overpaidOrders,
 		},
-	];
+	].filter((check) => check.orders.length > 0);
+	const status = STATUS[delivery.status];
 	return {
-		...STATUS[delivery.status],
+		...status,
+		// Deliveries can all be fine while a payment never became one.
+		meaning:
+			delivery.status === 'correct' && checks.length > 0
+				? 'Meta recibió los envíos recientes, pero hay pagos por revisar.'
+				: status.meaning,
 		tiles: [
 			{ label: 'En espera', value: count(delivery.waiting), note: 'en la cola' },
 			{ label: 'Con error', value: count(delivery.failed), note: recent },
 			{ label: 'Sin confirmar', value: count(delivery.unconfirmed), note: recent },
 		],
 		notes,
-		checks: checks.filter((check) => check.orders.length > 0),
+		checks,
 	};
 }
 

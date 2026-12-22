@@ -148,7 +148,11 @@ describe('demo view wording', () => {
 					event('whatsapp_contact_clicked', 'a'),
 				],
 				openingsSince: '2026-12-01T00:00:00Z',
-				activities: [followup('demo-0'), followup('demo-1')],
+				activities: [
+					followup('demo-0'),
+					followup('demo-0', 'contact_received'),
+					followup('demo-1'),
+				],
 				payments: [payment],
 			}),
 		);
@@ -158,7 +162,7 @@ describe('demo view wording', () => {
 			views: '2',
 			opened: '1 de 2 (50\u00a0%)',
 			contacted: '1',
-			followup: '1 compartida',
+			followup: '1 compartida · 1 consulta',
 		});
 		expect(view.rows[1]).toMatchObject({ views: '0', opened: 'Sin dato' });
 		expect(view.unattributed).toMatch(/^1 pago no se puede asignar/);

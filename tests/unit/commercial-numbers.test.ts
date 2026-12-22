@@ -163,11 +163,15 @@ describe('numbers view', () => {
 			},
 		]);
 		expect(view.takeaway).toBe(
-			'Las conversaciones más baratas vienen de «Campaña b» ($5.00 cada una); las más caras, de «Campaña a» ($20.00 cada una).',
+			'Las conversaciones más baratas vienen de «Campaña b» ($5.00 cada una); las más caras, de «Campaña a» ($20.00 cada una). Con gasto y sin conversaciones registradas: «Campaña c» ($10.00).',
 		);
 		// One cost has nothing to be compared with.
 		const one = presentNumbers(funnel({}, {}, { campaigns: campaigns.slice(1) }));
-		expect(one.campaigns!.takeaway).toBeNull();
+		expect(one.campaigns!.takeaway).toBe(
+			'Con gasto y sin conversaciones registradas: «Campaña c» ($10.00).',
+		);
+		const alone = presentNumbers(funnel({}, {}, { campaigns: campaigns.slice(1, 2) }));
+		expect(alone.campaigns!.takeaway).toBeNull();
 	});
 
 	it('lists where the orders came from, most orders first', () => {

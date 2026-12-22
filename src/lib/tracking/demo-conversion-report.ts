@@ -47,7 +47,13 @@ export interface DemoFigures {
 	/** Sessions that tapped WhatsApp on the demo or on its showroom card. */
 	contacted: number | null;
 	/** Null when the manual follow-ups could not be read. */
-	followup: { shared: number; quoted: number; paid: number; lost: number } | null;
+	followup: {
+		shared: number;
+		received: number;
+		quoted: number;
+		paid: number;
+		lost: number;
+	} | null;
 }
 
 export interface DemoReport {
@@ -129,6 +135,7 @@ export function buildDemoReport(sources: DemoReportSources): DemoReport {
 			contacted: measured ? sessionsWith(own, 'whatsapp_contact_clicked').size : null,
 			followup: paidDemos && {
 				shared: leads('demo_shared'),
+				received: leads('contact_received'),
 				quoted: leads('quote_sent'),
 				lost: leads('lost'),
 				paid: new Set(

@@ -155,8 +155,20 @@ const COLUMNS: [string, (week: FunnelFigures) => Cell][] = [
 
 const campaignName = (campaign: CampaignFigures) => campaign.name ?? `Campaña ${campaign.id}`;
 
-/** One sentence that answers «which ad works», only when there are two costs to compare. */
-function campaignTakeaway(campaigns: CampaignFigures[]): string | null {
+/** Spend without a conversation has no cost to rank, yet it is the worst answer of all. */
+function unansweredSpend(campaigns: CampaignFigures[]): string | null {
+	const silent = campaigns.filter(
+		(campaign) => campaign.costPerConversation === null && (campaign.spend ?? 0) > 0,
+	);
+	if (silent.length === 0) return null;
+	const names = silent.map(
+		(campaign) => `«${campaignName(campaign)}» (${money(campaign.spend)})`,
+	);
+	return `Con gasto y sin conversaciones registradas: ${names.join(', ')}.`;
+}
+
+/** Compares the cheapest and the dearest cost, only when there are two to compare. */
+function comparedCosts(campaigns: CampaignFigures[]): string | null {
 	const priced = campaigns
 		.filter((campaign) => campaign.costPerConversation !== null)
 		.sort((a, b) => a.costPerConversation! - b.costPerConversation!);
@@ -166,6 +178,12 @@ function campaignTakeaway(campaigns: CampaignFigures[]): string | null {
 	const told = (campaign: CampaignFigures) =>
 		`«${campaignName(campaign)}» (${money(campaign.costPerConversation!)} cada una)`;
 	return `Las conversaciones más baratas vienen de ${told(best)}; las más caras, de ${told(worst)}.`;
+}
+
+/** Answers «which ad works» in one or two sentences. */
+function campaignTakeaway(campaigns: CampaignFigures[]): string | null {
+	const sentences = [comparedCosts(campaigns), unansweredSpend(campaigns)].filter(Boolean);
+	return sentences.join(' ') || null;
 }
 
 function buildCampaigns(campaigns: CampaignFigures[]): NonNullable<NumbersView['campaigns']> {

@@ -31,6 +31,7 @@ function followupText(followup: DemoFigures['followup']): string {
 	if (followup === null) return NO_DATA;
 	const parts = [
 		followup.shared && plural(followup.shared, 'compartida', 'compartidas'),
+		followup.received && plural(followup.received, 'consulta', 'consultas'),
 		followup.quoted && plural(followup.quoted, 'cotización', 'cotizaciones'),
 		followup.paid && plural(followup.paid, 'pago', 'pagos'),
 		followup.lost && plural(followup.lost, 'perdida', 'perdidas'),
