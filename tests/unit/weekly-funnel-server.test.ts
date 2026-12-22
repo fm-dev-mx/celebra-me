@@ -17,6 +17,9 @@ const lead = (id: string, extra: Record<string, unknown> = {}) => ({
 	stage: 'qualified',
 	created_at: at,
 	qualified_at: at,
+	order_confirmed_at: null,
+	order_cancelled_at: null,
+	paid_delivered_at: null,
 	lost_at: null,
 	lost_reason: null,
 	...extra,
@@ -41,6 +44,12 @@ const tables = {
 		lead('lead-qa'),
 		lead('lead-qa-customer', { customer_id: 'customer-qa' }),
 		lead('lead-past', { is_past_sale: true }),
+		lead('lead-direct-order', {
+			stage: 'order_confirmed',
+			created_at: '2026-10-01T18:00:00Z',
+			qualified_at: null,
+			order_confirmed_at: at,
+		}),
 	],
 	commercial_record_classifications: [
 		{ id: 'c1', record_type: 'lead', record_id: 'lead-qa' },
@@ -79,7 +88,7 @@ describe('loadWeeklyFunnel', () => {
 		answer();
 		expect((await loadWeeklyFunnel(NOW)).weeks[0]).toMatchObject({
 			ads: { spend: 120, conversations: 6, costPerConversation: 20 },
-			leads: { qualified: 1 },
+			leads: { qualified: 2 },
 			orders: { confirmed: 1, fromMeta: 1, revenue: 1000, collected: 250 },
 			costPerOrder: 120,
 			web: { sessions: 1, demoSessions: 1, whatsappSessions: 0 },
@@ -94,7 +103,14 @@ describe('loadWeeklyFunnel', () => {
 		// The table also stores internal snapshots at the same level; they are not spend.
 		expect(ads).toContain('level=eq.campaign&attribution_window=eq.unified');
 		const leads = queryFor('leads');
-		for (const column of ['qualified_at', 'lost_at', 'created_at'])
+		for (const column of [
+			'qualified_at',
+			'order_confirmed_at',
+			'order_cancelled_at',
+			'paid_delivered_at',
+			'lost_at',
+			'created_at',
+		])
 			expect(leads).toContain(`and(${column}.gte.${START},${column}.lt.${END})`);
 		expect(queryFor('sales_orders')).toContain(
 			`or=(and(sold_at.gte.${START},sold_at.lt.${END}),` +

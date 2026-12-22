@@ -48,6 +48,9 @@ function lead(overrides: Partial<FunnelLeadRow> = {}): FunnelLeadRow {
 		stage: 'qualified',
 		created_at: '2026-12-15T18:00:00Z',
 		qualified_at: '2026-12-16T18:00:00Z',
+		order_confirmed_at: null,
+		order_cancelled_at: null,
+		paid_delivered_at: null,
 		lost_at: null,
 		lost_reason: null,
 		...overrides,
@@ -239,6 +242,51 @@ describe('weekly funnel figures', () => {
 			],
 		});
 		expect(weeks[1].leads).toMatchObject({ qualified: 1, lost: 0 });
+	});
+
+	it.each([
+		['order_confirmed', 'order_confirmed_at'],
+		['order_cancelled', 'order_cancelled_at'],
+		['paid_delivered', 'paid_delivered_at'],
+	] as const)('counts a lead moved from «Nuevo» straight to %s as qualified', (stage, column) => {
+		const { weeks } = build({
+			leads: [lead({ stage, qualified_at: null, [column]: '2026-12-16T18:00:00Z' })],
+		});
+		expect(weeks[0].leads?.qualified).toBe(1);
+	});
+
+	it('counts a qualified lead once, in the week it first got that far', () => {
+		const later = {
+			order_confirmed_at: '2026-12-16T18:00:00Z',
+			paid_delivered_at: '2026-12-17T18:00:00Z',
+		};
+		const { weeks, last4 } = build({
+			leads: [
+				lead({
+					...later,
+					stage: 'paid_delivered',
+					qualified_at: '2026-12-09T18:00:00Z',
+				}),
+				// Marked qualified only after the order: the order already said so.
+				lead({ order_confirmed_at: '2026-12-02T18:00:00Z' }),
+				// PostgREST writes the offset, so the dates are compared as instants, not as text.
+				lead({
+					stage: 'order_confirmed',
+					qualified_at: '2026-12-14T00:30:00-07:00',
+					order_confirmed_at: '2026-12-14T06:30:00+00:00',
+				}),
+				// Lost without ever reaching an order, and one sent back to «Nuevo».
+				lead({
+					stage: 'lost',
+					qualified_at: null,
+					lost_at: '2026-12-16T18:00:00Z',
+					lost_reason: 'price',
+				}),
+				lead({ ...later, stage: 'new', qualified_at: null }),
+			],
+		});
+		expect(weeks.slice(0, 4).map((week) => week.leads?.qualified)).toEqual([0, 2, 1, 0]);
+		expect(last4.leads?.qualified).toBe(3);
 	});
 
 	it('counts distinct web sessions, also across the four-week total', () => {

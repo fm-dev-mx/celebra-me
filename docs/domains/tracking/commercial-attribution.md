@@ -1023,7 +1023,7 @@ four with the four before them. The week in progress is left out.
 | Spend                              | `meta_ads_insights_daily`, `campaign` level, `unified` | Sum of `raw.spend`; the internal snapshots of the same table use other windows and are not read |
 | Conversations                      | Same rows, `raw.conversations_started`                 | Sum of `onsite_conversion.messaging_conversation_started_7d`                                    |
 | Cost per conversation              | Both                                                   | Spend / conversations, only when every day with spend was collected with conversations          |
-| Qualified leads                    | `leads.qualified_at`                                   | Not sent back to «Nuevo»                                                                        |
+| Qualified leads                    | `leads.qualified_at` and the dates of the order stages | First of those dates; not sent back to «Nuevo»                                                  |
 | Lost leads                         | `leads.lost_at`, `lost_reason`                         | Still in stage `lost`                                                                           |
 | Orders, revenue, collected         | `listQuickSales` → `buildSalesSummary`                 | Same sale date and totals as the sales registry; cancelled orders out                           |
 | Cost per Meta order                | Spend and orders                                       | Spend / orders from `meta_whatsapp`, `meta_messenger` and `meta_instagram`                      |
@@ -1040,7 +1040,10 @@ four with the four before them. The week in progress is left out.
 - **The change in percent** of an ads figure or cost needs all 28 days stored in both ranges. Web
   sessions never show it, because earlier weeks were undercounted (see the cut-off below).
 - **Stage dates** keep the last time a lead entered each stage. A lead moved from «Nuevo» straight
-  to a later stage has no `qualified_at` and is not counted as qualified.
+  to «Pedido confirmado», «Cancelado» or «Pagado y entregado» counts as qualified on the first of
+  those dates; one moved straight to «Perdido» does not. Registering a sale does not change the
+  stage of its lead: while the lead stays in «Nuevo», the order counts and the qualified lead does
+  not.
 - **Four-week totals** count a web session once even when it visits in two weeks, so they can be
   lower than the sum of the weeks.
 - **Collected** is what those orders have paid so far, not the cash received in that week.

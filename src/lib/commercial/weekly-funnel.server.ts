@@ -2,6 +2,7 @@
 import { listQuickSales } from '@/lib/commercial/quick-sale/quick-sale.service';
 import {
 	buildWeeklyFunnel,
+	QUALIFIED_DATE_COLUMNS,
 	weeklyFunnelPeriod,
 	type FunnelAdsRow,
 	type FunnelLeadRow,
@@ -26,7 +27,7 @@ function loadAds(period: Period): Promise<FunnelAdsRow[]> {
 }
 
 async function loadLeads({ start, end }: Period): Promise<FunnelLeadRow[]> {
-	const within = ['qualified_at', 'lost_at', 'created_at']
+	const within = [...QUALIFIED_DATE_COLUMNS, 'lost_at', 'created_at']
 		.map(
 			(column) =>
 				`and(${column}.gte.${encodeURIComponent(start)},${column}.lt.${encodeURIComponent(end)})`,
@@ -34,7 +35,7 @@ async function loadLeads({ start, end }: Period): Promise<FunnelLeadRow[]> {
 		.join(',');
 	const [leads, classifications] = await Promise.all([
 		loadCommercialRows<FunnelLeadRow>(
-			`leads?select=id,customer_id,is_past_sale,stage,created_at,qualified_at,lost_at,lost_reason&or=(${within})`,
+			`leads?select=id,customer_id,is_past_sale,stage,created_at,${QUALIFIED_DATE_COLUMNS.join(',')},lost_at,lost_reason&or=(${within})`,
 		),
 		loadCommercialRows<CommercialRecordClassification & { id: string }>(
 			'commercial_record_classifications?classification=eq.test_qa&revoked_at=is.null&select=id,record_type,record_id',
