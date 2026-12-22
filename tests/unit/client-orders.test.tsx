@@ -895,6 +895,23 @@ describe('records and tools', () => {
 		expect(desk.rows.leads[0].stage).toBe('qualified');
 	});
 
+	it('withdraws the ads permission of every folio of the client', async () => {
+		open('?cliente=gaby');
+		await (await clientPanel()).findByText('Permiso para anuncios');
+		expand('Permiso para anuncios');
+		loseAnswer(mockPost, () => undefined);
+		press('Retirar permiso de anuncios');
+		expect(await (await clientPanel()).findByRole('alert')).toHaveTextContent(
+			'Failed to fetch',
+		);
+		mockPost.mockResolvedValueOnce({ ok: true, status: 200, data: { data: { leads: 1 } } });
+		press('Retirar permiso de anuncios');
+		await screen.findByText('Permiso de anuncios retirado.');
+		expect(mockPost).toHaveBeenLastCalledWith('/api/dashboard/commercial/consent-withdrawals', {
+			leadCodes: ['CM-AB12CD'],
+		});
+	});
+
 	it('shows the referral code and credit of a client', async () => {
 		open('?cliente=mariana');
 		await (await clientPanel()).findByText('Recomendaciones y saldo a favor');
