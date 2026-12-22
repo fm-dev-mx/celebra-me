@@ -627,6 +627,16 @@ describe('registerQuickSale with the folio of a card', () => {
 		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({ customerId: 'cust-owner' });
 	});
 
+	it.each([
+		['the same WhatsApp under a nickname', { phoneE164: '+526681112233', name: 'Anita 🌸' }],
+		['one matching contact of two', { phoneE164: '+526681112233', email: 'otra@example.com' }],
+		['no contact to compare', { name: 'Anita 🌸' }],
+	])('accepts a card nobody owns yet with %s', async (_label, contact) => {
+		mockFindLead.mockResolvedValue({ ...lead, ...contact } as never);
+		await register({ customerPhone: '668 111 2233', customerEmail: 'ana@example.com' });
+		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({ leadId: 'lead-1' });
+	});
+
 	it('marks the owner of the card as a past client on a past sale', async () => {
 		mockFindLead.mockResolvedValue({ ...lead, customerId: 'cust-owner' } as never);
 		mockFindCustomer.mockResolvedValue(owner as never);
@@ -668,6 +678,28 @@ describe('registerQuickSale with the folio of a card', () => {
 				mockFindLead.mockResolvedValue({ ...lead, customerId: 'cust-owner' } as never);
 				mockFindCustomer.mockResolvedValue(owner as never);
 				return { customerName: 'Beto Ruiz', customerPhone: '668 999 8877' };
+			},
+		],
+		[
+			'a card nobody owns yet with another WhatsApp',
+			409,
+			'es de Anita, con otro WhatsApp o correo',
+			() => {
+				mockFindLead.mockResolvedValue({
+					...lead,
+					name: 'Anita',
+					phoneE164: '+526681112233',
+				} as never);
+				return { customerName: 'Beto Ruiz', customerPhone: '668 999 8877' };
+			},
+		],
+		[
+			'a card nobody owns yet whose phone was never normalized',
+			409,
+			'es de otra persona, con otro WhatsApp o correo',
+			() => {
+				mockFindLead.mockResolvedValue({ ...lead, phone: '668 111 2233' } as never);
+				return { customerPhone: '668 999 8877' };
 			},
 		],
 	])('refuses %s before saving anything', async (_label, status, message, arrange) => {
