@@ -9,10 +9,10 @@ import type {
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 
-const COLUMNS =
+export const LEAD_CONVERSATION_COLUMNS =
 	'id,lead_id,channel,first_message_at,last_message_at,last_sender,last_customer_message_at,handoff_at,handoff_reply_at,topics,captured_at';
 
-interface LeadConversationRow {
+export interface LeadConversationRow {
 	id: string;
 	lead_id: string;
 	channel: ConversationChannel;
@@ -26,7 +26,7 @@ interface LeadConversationRow {
 	captured_at: string;
 }
 
-function toLeadConversation(row: LeadConversationRow): LeadConversation {
+export function toLeadConversation(row: LeadConversationRow): LeadConversation {
 	return {
 		id: row.id,
 		leadId: row.lead_id,
@@ -46,7 +46,7 @@ function toLeadConversation(row: LeadConversationRow): LeadConversation {
 export async function listLeadConversations(leadIds: string[]): Promise<LeadConversation[]> {
 	if (leadIds.length === 0) return [];
 	const rows = await supabaseRestRequest<LeadConversationRow[]>({
-		pathWithQuery: `lead_conversations?lead_id=in.(${leadIds.map(encodeURIComponent).join(',')})&select=${COLUMNS}&order=last_message_at.desc`,
+		pathWithQuery: `lead_conversations?lead_id=in.(${leadIds.map(encodeURIComponent).join(',')})&select=${LEAD_CONVERSATION_COLUMNS}&order=last_message_at.desc`,
 		method: 'GET',
 		useServiceRole: true,
 	});
@@ -65,7 +65,7 @@ export async function saveLeadConversation(
 	});
 	if (leads.length === 0) throw new ApiError(404, 'not_found', 'No se encontró la ficha.');
 	const rows = await supabaseRestRequest<LeadConversationRow[]>({
-		pathWithQuery: `lead_conversations?on_conflict=lead_id,channel&select=${COLUMNS}`,
+		pathWithQuery: `lead_conversations?on_conflict=lead_id,channel&select=${LEAD_CONVERSATION_COLUMNS}`,
 		method: 'POST',
 		useServiceRole: true,
 		prefer: 'resolution=merge-duplicates,return=representation',

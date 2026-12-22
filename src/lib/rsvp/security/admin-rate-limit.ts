@@ -57,6 +57,8 @@ const RATE_LIMITS = {
 	'intake:delete': { maxHits: 10, windowSec: 60 }, // 10 req/min
 
 	// Commercial / Sales Workspace
+	'commercial:chat-queue:read': { maxHits: 60, windowSec: 60 },
+	'commercial:chat-queue:write': { maxHits: 60, windowSec: 60 },
 	'commercial:quote-reminders:read': { maxHits: 30, windowSec: 60 },
 	'commercial:quote-reminders:write': { maxHits: 20, windowSec: 60 },
 	'commercial:customers:create': { maxHits: 20, windowSec: 60 }, // 20 req/min

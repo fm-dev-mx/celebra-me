@@ -172,7 +172,8 @@ function toOrder(row: OrderRow, request: DataRequestRow | undefined): DirectoryO
 	};
 }
 
-async function loadDirectory(now: Date): Promise<ClientEntry[]> {
+/** One entry per person, without the records marked as tests. */
+export async function loadClientDirectory(now: Date): Promise<ClientEntry[]> {
 	const [allLeads, allCustomers, allOrders, requests, tests] = await Promise.all([
 		readAllPages<LeadRow>(LEADS),
 		readAllPages<CustomerRow>(CUSTOMERS),
@@ -209,7 +210,7 @@ export async function loadClientList(
 	now: Date = new Date(),
 ): Promise<ClientList> {
 	return {
-		...listClients(await loadDirectory(now), { ...input, now }),
+		...listClients(await loadClientDirectory(now), { ...input, now }),
 		currentPrice: getPackagePrice('completa', getActiveCampaign(now)),
 	};
 }
@@ -218,7 +219,7 @@ export async function loadClientDetail(
 	reference: string,
 	now: Date = new Date(),
 ): Promise<ClientDetail> {
-	const entry = findClient(await loadDirectory(now), reference);
+	const entry = findClient(await loadClientDirectory(now), reference);
 	if (!entry) throw new ApiError(404, 'not_found', 'No se encontró a este cliente.');
 	// The rest of the client is still useful when the chats cannot be read.
 	const conversations = await listLeadConversations(entry.leads.map(({ id }) => id)).catch(
