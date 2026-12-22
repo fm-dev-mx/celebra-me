@@ -84,7 +84,10 @@ const OrderReferralNotes: React.FC<{ order: SalesOrder }> = ({ order }) => {
 			)}
 			{creditAwarded > 0 && (
 				<p className="order-meta">
-					Saldo a favor otorgado a quien recomendó: {formatCurrency(creditAwarded)}
+					{order.status === 'cancelled'
+						? 'Saldo a favor que este pedido dio a quien recomendó antes de cancelarse: '
+						: 'Saldo a favor otorgado a quien recomendó: '}
+					{formatCurrency(creditAwarded)}
 				</p>
 			)}
 		</>

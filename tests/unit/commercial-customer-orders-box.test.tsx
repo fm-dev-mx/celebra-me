@@ -344,3 +344,30 @@ describe('CustomerOrdersBox', () => {
 		expect(panel).toHaveAttribute('data-auto', 'true');
 	});
 });
+
+describe('CustomerOrdersBox referral credit', () => {
+	const credited = { ...baseOrder, referrerCreditAwarded: 200 };
+
+	it('shows the credit an active order gave to the referrer', () => {
+		render(<CustomerOrdersBox {...defaultProps} customerOrders={[credited]} />);
+		expect(
+			screen.getByText(/Saldo a favor otorgado a quien recomendó: \$200/),
+		).toBeInTheDocument();
+	});
+
+	// Orders cancelled before the take-back migration kept the balance, so neither is claimed.
+	it('shows it as history on a cancelled order, without saying whether it was taken back', () => {
+		render(
+			<CustomerOrdersBox
+				{...defaultProps}
+				customerOrders={[{ ...credited, status: 'cancelled' }]}
+			/>,
+		);
+		expect(
+			screen.getByText(
+				/Saldo a favor que este pedido dio a quien recomendó antes de cancelarse: \$200/,
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/otorgado|se retiró/i)).not.toBeInTheDocument();
+	});
+});

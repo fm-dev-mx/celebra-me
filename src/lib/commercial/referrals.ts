@@ -115,7 +115,7 @@ export function buildPastClientReferralWhatsAppMessage(input: {
 	return [
 		`${greeting} Le saluda Francisco de Celebra-me. Muchas gracias por habernos permitido ser parte de su celebración.`,
 		`Quiero compartirle su enlace personal de recomendación: ${link}`,
-		`Ahora contamos con precios actualizados en nuestro catálogo vigente; al compartir su enlace con familiares o amistades, ellos reciben un ${REFERRAL_FRIEND_DISCOUNT_PERCENT} % de descuento sobre el precio actual de su invitación digital y usted acumula $${REFERRAL_REWARD_MXN} MXN de saldo a favor para su próxima invitación por cada pedido confirmado.`,
+		`Ahora contamos con precios actualizados en nuestro catálogo vigente; al compartir su enlace con familiares o amistades, ellos reciben un ${REFERRAL_FRIEND_DISCOUNT_PERCENT} % de descuento sobre el precio actual de su invitación digital y usted acumula $${REFERRAL_REWARD_MXN} MXN de saldo a favor para su próxima invitación por cada pedido confirmado; si un pedido se cancela y aún no usa ese saldo, se retira.`,
 	].join('\n\n');
 }
 

@@ -284,3 +284,37 @@ describe('QuickSaleActions payment', () => {
 		expect(keys[3]).not.toBe(keys[0]);
 	});
 });
+
+describe('QuickSaleActions cancel', () => {
+	const sale = {
+		id: 'o1',
+		orderNumber: 'CM-1',
+		status: 'confirmed',
+		totalAmount: 1000,
+		amountPaid: 0,
+	} as QuickSaleRecord;
+
+	function renderCancel(referrerCreditAwarded: number) {
+		render(
+			<QuickSaleActions
+				sale={{ ...sale, referrerCreditAwarded }}
+				panel="cancel"
+				today={TODAY}
+				onDone={jest.fn()}
+				onClose={jest.fn()}
+			/>,
+		);
+	}
+
+	it('warns that the referral credit is taken back and nothing spent is charged', () => {
+		renderCancel(200);
+		const notice = screen.getByText(/Se retira el saldo a favor de/);
+		expect(notice).toHaveTextContent('$200');
+		expect(notice).toHaveTextContent('Lo que ya haya usado no se le cobra.');
+	});
+
+	it('says nothing about credit when the sale gave none', () => {
+		renderCancel(0);
+		expect(screen.queryByText(/saldo a favor/i)).toBeNull();
+	});
+});

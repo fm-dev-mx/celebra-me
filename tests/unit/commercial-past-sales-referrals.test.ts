@@ -308,6 +308,7 @@ describe('referral helpers', () => {
 		expect(message).toContain('precios actualizados');
 		expect(message).toContain('?ref=GLOR24');
 		expect(message).toContain('usted acumula $200 MXN');
+		expect(message).toContain('si un pedido se cancela y aún no usa ese saldo, se retira');
 		expect(message).not.toContain('499');
 		expect(message).not.toMatch(/\btú\b|\btu enlace\b/i);
 	});
