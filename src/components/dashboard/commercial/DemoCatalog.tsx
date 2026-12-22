@@ -6,7 +6,8 @@ import type { EventType } from '@/lib/theme/theme-contract';
 import '@/styles/dashboard/_demo-catalog.scss';
 
 interface Props {
-	demos: DemoLinkItem[];
+	/** Null when the catalog could not be read. */
+	demos: DemoLinkItem[] | null;
 	/** Canonical public origin (`https://www.celebra-me.com`), never the dashboard host. */
 	shareOrigin: string;
 }
@@ -50,7 +51,12 @@ const DemoCatalog: FC<Props> = ({ demos, shareOrigin }) => {
 					{copyError}
 				</p>
 			)}
-			{demos.length === 0 ? (
+			{demos === null ? (
+				<p role="status">
+					No se pudo leer el catálogo de demos. Actualice la página para intentarlo de
+					nuevo; el resto de Comercial funciona.
+				</p>
+			) : demos.length === 0 ? (
 				<p role="status">No hay demos registradas.</p>
 			) : (
 				<div className="demo-catalog__table" tabIndex={0} role="region" aria-label="Demos">

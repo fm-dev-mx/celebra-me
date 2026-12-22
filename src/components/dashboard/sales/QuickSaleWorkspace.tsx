@@ -80,9 +80,9 @@ export default function QuickSaleWorkspace() {
 						today={today}
 						invitations={invitations}
 						initialInvitationId={formKey === 0 ? preset : null}
-						onSaved={(orderNumber) => {
+						onSaved={(text) => {
 							setFormKey((value) => value + 1);
-							handleChanged(`Venta ${orderNumber} registrada.`);
+							handleChanged(text);
 						}}
 					/>
 				) : (

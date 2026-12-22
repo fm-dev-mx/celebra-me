@@ -1,5 +1,5 @@
 import { dashboardApi } from '@/lib/dashboard/api-client';
-import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
+import type { CustomerChoice, SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 import type { QuickSaleRecord, SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import { OrdersMutationError, getData, postData } from '@/components/dashboard/orders/orders-api';
 import type { QuickSalePayload } from './quick-sale-form';
@@ -27,8 +27,6 @@ export interface QuickSaleEdit {
 	customerName?: string;
 }
 
-export { OrdersMutationError as QuickSaleMutationError };
-
 export function loadRecentSales(): Promise<{ sales: QuickSaleRecord[]; summary: SalesSummary }> {
 	return getData(`${BASE}?view=recent`);
 }
@@ -37,10 +35,32 @@ export function loadInvitationsForSale(): Promise<InvitationForSale[]> {
 	return getData(`${BASE}?view=invitations`);
 }
 
+/** `replayed`: an earlier attempt with the same key had already saved the sale. */
 export function createQuickSale(
 	payload: QuickSalePayload,
-): Promise<{ orderId: string; orderNumber: string }> {
+): Promise<{ orderId: string; orderNumber: string; replayed?: boolean }> {
 	return postData(BASE, payload);
+}
+
+/** A lost answer or a server error: the request may have been saved, so its key must be kept. */
+export function mayHaveBeenSaved(error: unknown): boolean {
+	return !(error instanceof OrdersMutationError) || error.status >= 500 || error.status === 408;
+}
+
+/** The key belongs to a sale already in the list; the form must start a new attempt. */
+export function isSaleAlreadySaved(error: unknown): boolean {
+	return error instanceof OrdersMutationError && error.code === 'sale_already_saved';
+}
+
+/** The key belongs to a payment already recorded; the next one needs its own. */
+export function isPaymentAlreadySaved(error: unknown): boolean {
+	return error instanceof OrdersMutationError && error.code === 'payment_already_saved';
+}
+
+/** The customers to choose from when the email and the phone belong to different people. */
+export function customerChoices(error: unknown): CustomerChoice[] {
+	if (!(error instanceof OrdersMutationError) || error.code !== 'customer_conflict') return [];
+	return (error.details as { customers?: CustomerChoice[] } | undefined)?.customers ?? [];
 }
 
 export async function editQuickSale(orderId: string, changes: QuickSaleEdit): Promise<void> {

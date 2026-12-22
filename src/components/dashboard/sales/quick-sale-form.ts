@@ -5,6 +5,7 @@
 import {
 	SALE_SOURCES,
 	findQuickSalePackage,
+	packagePriceOn,
 	priceQuickSale,
 	type SaleSource,
 } from '@/lib/commercial/quick-sale/sale-sources';
@@ -21,6 +22,8 @@ export interface QuickSaleFormState {
 	customerEmail: string;
 	eventType: string;
 	packageId: string;
+	/** Day whose price is proposed: when the client wrote. It is not saved with the sale. */
+	quotedOn: string;
 	/** Text as typed, in MXN. */
 	chargedAmount: string;
 	payment: PaymentChoice;
@@ -38,6 +41,8 @@ export interface QuickSalePayload {
 	customerName: string;
 	customerPhone?: string;
 	customerEmail?: string;
+	/** Chosen when the email and the phone belong to different customers. */
+	customerId?: string;
 	eventType: string;
 	packageId: string;
 	chargedAmount: number;
@@ -55,8 +60,13 @@ export function todayInCommercialZone(now: Date = new Date()): string {
 	return now.toLocaleDateString('en-CA', { timeZone: COMMERCIAL_TIME_ZONE });
 }
 
+/** The price proposed for a package on a day, as form text; empty when it has none. */
+export function proposedPrice(packageId: string, day: string): string {
+	const price = packagePriceOn(packageId, day);
+	return price === null ? '' : String(price);
+}
+
 export function emptyQuickSaleForm(today: string): QuickSaleFormState {
-	const pkg = findQuickSalePackage('completa');
 	return {
 		isRetroactive: false,
 		invitationId: '',
@@ -64,8 +74,9 @@ export function emptyQuickSaleForm(today: string): QuickSaleFormState {
 		customerPhone: '',
 		customerEmail: '',
 		eventType: 'xv',
-		packageId: pkg?.id ?? 'custom',
-		chargedAmount: pkg?.regularPrice ? String(pkg.regularPrice) : '',
+		packageId: 'completa',
+		quotedOn: today,
+		chargedAmount: proposedPrice('completa', today),
 		payment: 'full',
 		amountPaid: '',
 		soldAt: today,
@@ -75,12 +86,21 @@ export function emptyQuickSaleForm(today: string): QuickSaleFormState {
 	};
 }
 
-/** Empty text is zero; anything that is not a finite, non-negative number is null. */
+/** `1899`, `1899.50` or `.50`: a dot with at most two decimals. */
+const PLAIN_AMOUNT = /^(?:\d+\.?\d{0,2}|\.\d{1,2})$/;
+/** `1,899` or `1,899.50`. */
+const COMMA_THOUSANDS = /^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/;
+/** `1.899`: no peso amount has three decimals, so the dot separates thousands. */
+const DOT_THOUSANDS = /^[1-9]\d{0,2}(?:\.\d{3})+$/;
+
+/** Empty text is zero; an amount that can be read two ways, or none, is null. */
 export function parseMoney(text: string): number | null {
-	const cleaned = text.replace(/[$,\s]/g, '');
+	const cleaned = text.replace(/[$\s]/g, '');
 	if (cleaned === '') return 0;
-	const value = Number(cleaned);
-	return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : null;
+	if (PLAIN_AMOUNT.test(cleaned)) return Number(cleaned);
+	if (COMMA_THOUSANDS.test(cleaned)) return Number(cleaned.replaceAll(',', ''));
+	if (DOT_THOUSANDS.test(cleaned)) return Number(cleaned.replaceAll('.', ''));
+	return null;
 }
 
 /** A past sale registered as cancelled: nothing was paid. */

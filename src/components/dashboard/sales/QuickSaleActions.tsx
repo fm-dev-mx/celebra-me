@@ -7,8 +7,9 @@ import {
 import type { QuickSaleRecord } from '@/lib/commercial/quick-sale/sales-summary';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import {
-	QuickSaleMutationError,
 	editQuickSale,
+	isPaymentAlreadySaved,
+	mayHaveBeenSaved,
 	runQuickSaleAction,
 	type QuickSaleEdit,
 } from '@/components/dashboard/sales/quick-sale-api';
@@ -30,8 +31,7 @@ interface Props {
 }
 
 function errorText(error: unknown): string {
-	if (error instanceof QuickSaleMutationError && error.status < 500 && error.status !== 408)
-		return error.message;
+	if (error instanceof Error && !mayHaveBeenSaved(error)) return error.message;
 	return 'No se pudo guardar por un problema de conexión. Intente de nuevo.';
 }
 
@@ -212,6 +212,9 @@ function PaymentPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 			});
 			onDone(`Pago de ${formatMoney(value)} registrado en ${sale.orderNumber}.`);
 		} catch (caught) {
+			// Any other refusal says nothing about an earlier attempt whose answer was lost, so the
+			// key stays, even if the amount is edited: the payment cannot be recorded twice.
+			if (isPaymentAlreadySaved(caught)) key.current = null;
 			setError(errorText(caught));
 		} finally {
 			setBusy(false);
@@ -230,10 +233,7 @@ function PaymentPanel({ sale, today, onDone, onClose }: Omit<Props, 'panel'>) {
 				<input
 					inputMode="decimal"
 					value={amount}
-					onChange={(event) => {
-						setAmount(event.target.value);
-						key.current = null;
-					}}
+					onChange={(event) => setAmount(event.target.value)}
 				/>
 			</label>
 			<label className="quick-sale-form__field">
@@ -263,7 +263,11 @@ function CorrectPricePanel({ sale, onDone, onClose }: Omit<Props, 'panel' | 'tod
 		if (newTotal === null || (!courtesy && newTotal <= 0))
 			return setError('Escriba el precio correcto con números, por ejemplo 899.');
 		if (newTotal > sale.totalAmount)
-			return setError('La corrección solo baja el precio. Para subirlo, use «Editar».');
+			return setError(
+				balanceDue(sale) > 0
+					? 'La corrección solo baja el precio. Para subirlo, use «Editar».'
+					: 'La corrección solo baja el precio. Para subir el de una venta liquidada, cancélela y regístrela de nuevo.',
+			);
 		if (reason.trim().length < 3) return setError('Escriba el motivo (mínimo 3 letras).');
 		setBusy(true);
 		setError('');

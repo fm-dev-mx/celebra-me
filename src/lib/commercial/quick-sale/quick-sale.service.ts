@@ -4,7 +4,9 @@
  */
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
+import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
 import { createCommercialCustomer } from '@/lib/commercial/customer.service';
+import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
 import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
@@ -13,12 +15,18 @@ import {
 	registerCommercialOrderPayment,
 	type CommercialOrderServiceOptions,
 } from '@/lib/commercial/orders.service';
+import {
+	findSalesOrderByIdempotencyKey,
+	type SalesOrder,
+} from '@/lib/commercial/orders.repository';
+import type { CommercialCustomer } from '@/lib/commercial/customer.types';
 import { findInvitationById } from '@/lib/intake/repositories/invitation.repository';
 import {
 	CUSTOM_PACKAGE_NAME,
 	SALE_SOURCES,
 	findQuickSalePackage,
 	priceQuickSale,
+	type CustomerChoice,
 	type SaleSource,
 } from './sale-sources';
 import { buildSalesSummary, type QuickSaleRecord, type SalesSummary } from './sales-summary';
@@ -28,6 +36,8 @@ export interface RegisterQuickSaleInput {
 	customerName: string;
 	customerPhone?: string;
 	customerEmail?: string;
+	/** Whose sale it is when the email and the phone belong to different customers. */
+	customerId?: string;
 	eventType: string;
 	packageId: string;
 	chargedAmount: number;
@@ -42,6 +52,13 @@ export interface RegisterQuickSaleInput {
 	 * sale with nothing paid can be registered this way.
 	 */
 	cancelReason?: string;
+}
+
+export interface RegisteredQuickSale {
+	orderId: string;
+	orderNumber: string;
+	/** An earlier request with the same key had already saved this sale. */
+	replayed?: boolean;
 }
 
 export interface QuickSaleContext {
@@ -134,7 +151,7 @@ function cancelledSaleReason(input: RegisterQuickSaleInput): string | undefined 
 export async function registerQuickSale(
 	input: RegisterQuickSaleInput,
 	context: QuickSaleContext,
-): Promise<{ orderId: string; orderNumber: string }> {
+): Promise<RegisteredQuickSale> {
 	const pkg = findQuickSalePackage(input.packageId);
 	if (!pkg) throw new ApiError(400, 'bad_request', 'Elija un paquete.');
 	if (!input.isRetroactive && input.chargedAmount <= 0) {
@@ -151,6 +168,12 @@ export async function registerQuickSale(
 		throw new ApiError(400, 'bad_request', 'Elija el origen de la venta.');
 	}
 	const cancelReason = cancelledSaleReason(input);
+	const soldAt = saleDateToTimestamp(input.soldAt);
+
+	// Looked up before anything is written: without a phone or email every attempt would create
+	// another customer, and the order would then clash with its own key.
+	const replayed = await findSalesOrderByIdempotencyKey(input.idempotencyKey);
+	if (replayed) return resumeSavedSale(replayed, input, cancelReason, context);
 
 	if (input.invitationId) {
 		await assertInvitationAvailable(input.invitationId, {
@@ -165,10 +188,11 @@ export async function registerQuickSale(
 		isPastClient: input.isRetroactive || saleSource === 'past_client',
 	});
 	const customer =
-		customerResult.outcome === 'conflict' ? customerResult.matches[0] : customerResult.customer;
+		customerResult.outcome === 'conflict'
+			? chosenCustomer(customerResult.matches, input.customerId)
+			: customerResult.customer;
 
 	const pricing = priceQuickSale(pkg.id, input.chargedAmount);
-	const soldAt = saleDateToTimestamp(input.soldAt);
 	const order = await createCommercialSalesOrder(
 		{
 			customerId: customer.id,
@@ -190,7 +214,10 @@ export async function registerQuickSale(
 			invitationId: input.invitationId,
 		},
 		context.options,
-	).catch((error: unknown) => {
+	).catch(async (error: unknown) => {
+		// The same attempt sent twice at once: the other request saved the sale first.
+		const winner = await findSalesOrderByIdempotencyKey(input.idempotencyKey);
+		if (winner) return { ...winner, wasCreated: false };
 		// Two requests raced for the same invitation; the unique index let only one through.
 		const message = error instanceof Error ? error.message : '';
 		if (/23505|duplicate key/i.test(message) && message.includes('invitation_id')) {
@@ -199,24 +226,100 @@ export async function registerQuickSale(
 		throw error;
 	});
 
+	if (order.wasCreated === false) return resumeSavedSale(order, input, cancelReason, context);
+	return completeSale(order, input, cancelReason, context);
+}
+
+/** Records the first payment, or the cancellation, that follows a saved order. */
+async function completeSale(
+	order: SalesOrder,
+	input: RegisterQuickSaleInput,
+	cancelReason: string | undefined,
+	context: QuickSaleContext,
+): Promise<RegisteredQuickSale> {
 	if (input.amountPaid > 0 && order.amountPaid === 0) {
 		await markCommercialOrderDepositPaid(
 			{
 				orderId: order.id,
 				amountPaid: input.amountPaid,
-				paidAt: soldAt,
+				paidAt: saleDateToTimestamp(input.soldAt),
 				actorId: context.actorId,
 				idempotencyKey: `${input.idempotencyKey}:payment`,
 			},
 			context.options,
 		);
 	}
-
 	if (cancelReason) {
 		await cancelQuickSale(order.id, { reason: cancelReason, refundedAmount: 0 }, context);
 	}
-
 	return { orderId: order.id, orderNumber: order.orderNumber };
+}
+
+async function belongsToAnotherCustomer(
+	order: SalesOrder,
+	input: RegisterQuickSaleInput,
+): Promise<boolean> {
+	if (input.customerId) return order.customerId !== input.customerId;
+	const customer = await findCommercialCustomerById(order.customerId);
+	if (!customer) return true;
+	const phone = normalizeCommercialPhone(input.customerPhone)?.e164;
+	const email = normalizeCommercialEmail(input.customerEmail);
+	if (phone && phone === customer.phoneE164) return false;
+	if (email && email === customer.email) return false;
+	const plain = (name: string) => name.trim().toLocaleLowerCase('es-MX');
+	return plain(customer.displayName) !== plain(input.customerName);
+}
+
+/**
+ * The same attempt arrived again. The saved sale is returned as it is, finishing only the payment
+ * or the cancellation an interrupted attempt left out. Both are refused when the price or the
+ * customer changed since then: they would land on a sale the person is no longer looking at.
+ */
+async function resumeSavedSale(
+	order: SalesOrder,
+	input: RegisterQuickSaleInput,
+	cancelReason: string | undefined,
+	context: QuickSaleContext,
+): Promise<RegisteredQuickSale> {
+	const saved = { orderId: order.id, orderNumber: order.orderNumber, replayed: true };
+	if (order.status === 'cancelled') return saved;
+	const missesPayment = input.amountPaid > 0 && order.amountPaid === 0;
+	if (
+		(missesPayment || cancelReason) &&
+		(money(order.totalAmount) !== money(input.chargedAmount) ||
+			(await belongsToAnotherCustomer(order, input)))
+	) {
+		throw new ApiError(
+			409,
+			'sale_already_saved',
+			`La venta ${order.orderNumber} ya quedó guardada con otros datos. Búsquela en «Ventas recientes» para corregirla, cancelarla o registrar su pago.`,
+		);
+	}
+	await completeSale(order, input, cancelReason, context);
+	return saved;
+}
+
+/**
+ * The email and the phone belong to two customers. Only the person recording the sale knows whose
+ * it is, so nothing is saved until the request names one of them.
+ */
+function chosenCustomer(
+	[byEmail, byPhone]: CommercialCustomer[],
+	customerId: string | undefined,
+): CommercialCustomer {
+	const chosen = [byEmail, byPhone].find((customer) => customer.id === customerId);
+	if (chosen) return chosen;
+	throw new ApiError(
+		409,
+		'customer_conflict',
+		`El correo es de ${byEmail.displayName} y el WhatsApp es de ${byPhone.displayName}. Elija de quién es la venta o corrija el contacto.`,
+		{
+			customers: [
+				{ id: byEmail.id, name: byEmail.displayName, matchedBy: 'email' },
+				{ id: byPhone.id, name: byPhone.displayName, matchedBy: 'phone' },
+			] satisfies CustomerChoice[],
+		},
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -428,7 +531,10 @@ export interface UpdateQuickSaleInput {
 	customerName?: string;
 }
 
-/** Columns for a package or price change. A paid sale keeps its price unless it is a past sale. */
+/**
+ * Columns for a package or price change. A partly paid sale can go up here; going down needs the
+ * audited correction, unless it is a past sale.
+ */
 function priceChangeColumns(
 	order: EditableOrderRow,
 	input: Pick<UpdateQuickSaleInput, 'packageId' | 'chargedAmount'>,
@@ -438,7 +544,7 @@ function priceChangeColumns(
 	const currentNet = Number(order.total_amount);
 	const charged = input.chargedAmount ?? currentNet;
 	const paid = Number(order.amount_paid ?? 0);
-	if (charged !== currentNet && paid > 0 && !order.is_past_sale) {
+	if (charged < currentNet && paid > 0 && !order.is_past_sale) {
 		throw new ApiError(
 			409,
 			'conflict',
@@ -498,18 +604,29 @@ export async function updateQuickSale(
 		if (input.invitationId) await assertInvitationAvailable(input.invitationId, { orderId });
 		body.invitation_id = input.invitationId;
 	}
-	if (input.chargedAmount !== undefined || input.packageId !== undefined) {
-		Object.assign(body, priceChangeColumns(order, input));
-	}
+	const changesPrice = input.chargedAmount !== undefined || input.packageId !== undefined;
+	if (changesPrice) Object.assign(body, priceChangeColumns(order, input));
 	if (Object.keys(body).length === 0) return;
 	body.updated_at = new Date().toISOString();
-	await supabaseRestRequest<unknown>({
-		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}`,
+	// The new price was checked against the payments read above, so it is written only while they
+	// still hold: a payment that settles the sale in between would leave a balance nobody can charge.
+	const unchanged = changesPrice
+		? `&status=eq.${order.status}&amount_paid=eq.${Number(order.amount_paid ?? 0)}`
+		: '';
+	const updated = await supabaseRestRequest<{ id: string }[]>({
+		pathWithQuery: `sales_orders?id=eq.${encodeURIComponent(orderId)}${unchanged}&select=id`,
 		method: 'PATCH',
 		useServiceRole: true,
-		prefer: 'return=minimal',
+		prefer: 'return=representation',
 		body,
 	});
+	if (updated.length === 0) {
+		throw new ApiError(
+			409,
+			'conflict',
+			'La venta cambió mientras la editaba y no se guardó el cambio. Actualice la página e intente de nuevo.',
+		);
+	}
 }
 
 export async function addQuickSalePayment(
@@ -524,14 +641,23 @@ export async function addQuickSalePayment(
 	if (input.amount <= 0) throw new ApiError(400, 'bad_request', 'Escriba el monto del pago.');
 	const paidAt = saleDateToTimestamp(input.paidAt);
 	// A retry of a payment already recorded is a no-op; checking the balance first would refuse
-	// it, because the first attempt already counts in amount_paid.
-	const recorded = await supabaseRestRequest<{ order_id: string }[]>({
-		pathWithQuery: `sales_order_payments?idempotency_key=eq.${encodeURIComponent(input.idempotencyKey)}&select=order_id&limit=1`,
+	// it, because the first attempt already counts in amount_paid. The ledger stores the first
+	// payment of a sale under `deposit:<key>`, and by the retry the sale is no longer unpaid.
+	const keys = `("${input.idempotencyKey}","deposit:${input.idempotencyKey}")`;
+	const [recorded] = await supabaseRestRequest<{ order_id: string; amount: number | string }[]>({
+		pathWithQuery: `sales_order_payments?idempotency_key=in.${encodeURIComponent(keys)}&select=order_id,amount&limit=1`,
 		useServiceRole: true,
 	});
-	if (recorded[0]) {
-		if (recorded[0].order_id === orderId) return;
-		throw new ApiError(409, 'conflict', 'Esta clave de pago ya se usó en otra venta.');
+	if (recorded) {
+		if (recorded.order_id !== orderId) {
+			throw new ApiError(409, 'conflict', 'Esta clave de pago ya se usó en otra venta.');
+		}
+		if (money(Number(recorded.amount)) === money(input.amount)) return;
+		throw new ApiError(
+			409,
+			'payment_already_saved',
+			`Ya había quedado guardado un pago de $${Number(recorded.amount)}. Actualice la página y revise el saldo antes de registrar otro.`,
+		);
 	}
 	const net = Number(order.total_amount);
 	const paid = Number(order.amount_paid ?? 0);

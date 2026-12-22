@@ -30,6 +30,7 @@ import type { ConversionEvent } from '@/components/dashboard/commercial/OutboxLo
 import { getEnv } from '@/lib/server/env';
 import type { LeadCandidate } from '@/lib/commercial/customer.types';
 import { safeErr } from '@/lib/server/safe-error';
+import { valueOrNull } from '@/lib/server/settled-read';
 import LeadOriginCard from '@/components/dashboard/commercial/LeadOriginCard.astro';
 import type { LeadOriginResult } from '@/lib/tracking/lead-origin.server';
 
@@ -64,11 +65,10 @@ const [
 	import('@/lib/commercial/weekly-funnel.server').then((m) => m.loadWeeklyFunnel()),
 ]);
 
-if (demoLinksRead.status === 'rejected') throw demoLinksRead.reason;
-const demoLinks = demoLinksRead.value;
+const demoLinks = valueOrNull(demoLinksRead, 'demo links');
 const weeklyReview = weeklyReviewRead.status === 'fulfilled' ? weeklyReviewRead.value : null;
 // Unavailable reads are displayed as unknown, never partial totals.
-const demoReport = demoReportRead.status === 'fulfilled' ? demoReportRead.value : null;
+const demoReport = valueOrNull(demoReportRead, 'demo report');
 
 let metaInsights: MetaInsightsTable | null = null;
 if (metaInsightsRead.status === 'fulfilled') {
@@ -286,7 +286,7 @@ const revenueAttribution = dashboardData
 
 				<div class="tab-content active" id="tab-ventas" role="tabpanel" aria-labelledby="commercial-tab-ventas" tabindex="0">
 					<LeadOriginCard query={folioQuery} result={leadOrigin} failed={leadOriginFailed} />
-					<SalesWorkspace client:load initialLeads={initialSalesLeads} demoInventory={demoReport?.followupsAvailable ? demoReport.inventory : []} />
+					<SalesWorkspace client:load initialLeads={initialSalesLeads} demoInventory={demoReport?.followupsAvailable ? demoReport.inventory : null} />
 				</div>
 
 				<div class="tab-content" id="tab-atribucion" role="tabpanel" aria-labelledby="commercial-tab-atribucion" tabindex="0" hidden>

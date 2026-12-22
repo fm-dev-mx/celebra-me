@@ -43,7 +43,8 @@ interface ReconciliationResult {
 
 interface SalesWorkspaceProps {
 	initialLeads: LeadCandidate[];
-	demoInventory?: DemoInventoryItem[];
+	/** Null when the demo follow-up could not be read. */
+	demoInventory?: DemoInventoryItem[] | null;
 }
 
 function getSuggestedAction(lead: LeadCandidate): string {
@@ -62,6 +63,22 @@ function getCustomerSuggestedAction(orders: SalesOrder[]): string {
 		return 'Dar seguimiento al saldo pendiente';
 	}
 	return 'Revisar la actividad comercial';
+}
+
+function DemoFollowupSection({ inventory }: { inventory: DemoInventoryItem[] | null }) {
+	if (inventory === null)
+		return (
+			<p className="demo-conversion-report" role="status">
+				El seguimiento por demo no está disponible en este momento. Actualice la página para
+				intentarlo de nuevo.
+			</p>
+		);
+	if (inventory.length === 0) return null;
+	return (
+		<section className="demo-conversion-report" aria-label="Seguimiento por demo">
+			<DemoFollowupForm inventory={inventory} />
+		</section>
+	);
 }
 
 const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInventory = [] }) => {
@@ -241,7 +258,8 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 		setErrorMessage('');
 		setSuccessMessage('');
 		setCustomerLookupError('');
-		if (associatedLead) setSelectedLead(associatedLead);
+		// Without its own lead, the customer must not inherit the one open before.
+		setSelectedLead(associatedLead ?? null);
 		void fetchCustomerOrders(customer.id);
 		void fetchTimeline(customer.id);
 		// When the customer was constructed from lead data, fetch the real
@@ -439,11 +457,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 
 	return (
 		<div className="sales-workspace">
-			{demoInventory.length > 0 && (
-				<section className="demo-conversion-report" aria-label="Seguimiento por demo">
-					<DemoFollowupForm inventory={demoInventory} />
-				</section>
-			)}
+			<DemoFollowupSection inventory={demoInventory} />
 			<header className="sales-workspace__intro">
 				<div>
 					<p className="sales-workspace__eyebrow">CRM comercial</p>

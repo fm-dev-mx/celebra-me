@@ -604,17 +604,43 @@ are rate limited.
 orders by stage or balance and to see the customer with payments and referrals. The recent-sales
 list links there instead of repeating those views.
 
-| Field         | Rule                                                                                                |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| Invitation    | Optional. One sale per invitation; a second one is refused with the existing order number.          |
-| Package       | `PACKAGE_CATALOG` in `src/data/promo-campaign.data.ts` (regular $1,899/$2,299/$2,999), or `custom`. |
-| Charged price | `total_amount` is the **net** price. Below the catalog price, the gap is `discount_amount`.         |
-| Promo price   | «Precio promoción» fills `PRICE_TIERS.promo` ($999/$1,399/$1,999), saved as that discount.          |
-| Payment       | Full, partial (amount ≤ price) or none. More payments are added later from the list.                |
-| Sale date     | Mexico City date, never in the future. It decides the month the sale counts for.                    |
-| Origin        | `SALE_SOURCES` in `src/lib/commercial/quick-sale/sale-sources.ts`; required for new sales.          |
-| Retroactive   | «Venta pasada» makes price and origin optional (`unknown`); it is a past sale, never sent.          |
-| Idempotency   | The form keeps its key after a network error, so a retry cannot create the sale twice.              |
+| Field         | Rule                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| Invitation    | Optional. One sale per invitation; a second one is refused with the existing order number.    |
+| Customer      | An email and a phone of two different customers are refused until the person picks one.       |
+| Package       | `PACKAGE_CATALOG` in `src/data/promo-campaign.data.ts` (Invitación Completa), or `custom`.    |
+| Current price | `packagePriceOn` proposes the price of the day the client wrote; today by default. See below. |
+| Charged price | `total_amount` is the **net** price. Below the regular price, the gap is `discount_amount`.   |
+| Payment       | Full, partial (amount ≤ price) or none. More payments are added later from the list.          |
+| Amounts       | «1899», «1,899», «1.899» and «1899.50» are read; any other separator use is refused.          |
+| Sale date     | Mexico City date, never in the future. It decides the month the sale counts for.              |
+| Origin        | `SALE_SOURCES` in `src/lib/commercial/quick-sale/sale-sources.ts`; required for new sales.    |
+| Retroactive   | «Venta pasada» makes price and origin optional (`unknown`); it is a past sale, never sent.    |
+| Idempotency   | One key per sale attempt, kept when fields are edited. See «Retries» below.                   |
+
+**Current price.** `getPackagePrice` and the campaign of `PROMO_SCHEDULE` decide it, so the form
+changes price on its own when a campaign starts or ends. Prices of Invitación Completa:
+
+| Day the client wrote     | Campaign tier | Price  |
+| ------------------------ | ------------- | ------ |
+| 2026-11-01 to 2026-12-15 | `fuerte`      | $899   |
+| 2026-12-16 to 2027-02-28 | `promo`       | $999   |
+| A day without a campaign | `regular`     | $2,299 |
+
+The day the client wrote is not stored; it only picks the price to propose. The calendar in
+`src/data/promo-campaign.data.ts` is the source; this table is an example.
+
+**Retries.** The server looks the key up before it writes anything. If the sale exists, it returns
+that sale with `replayed: true`, adding the first payment or the cancellation if the earlier attempt
+stopped before them. If either is missing and the price or the customer sent now is another one, it
+answers `409 sale_already_saved` and the person continues from the list. Payments follow the same
+rule: the same key and amount return the saved payment, including the first one (stored as
+`deposit:<key>`); the same key with another amount answers `409 payment_already_saved` with the
+amount already saved. The payment form renews its key only after that answer.
+
+**Customer choice.** When the email and the phone belong to different customers, the API answers
+`409 customer_conflict` with both in `details.customers`, and saves nothing. The form asks whose
+sale it is and sends that `customerId`; an id that is not one of the two is refused.
 
 **Summary.** `buildSalesSummary` groups sales by Mexico City month: count, revenue, collected money,
 discounts, average ticket (priced sales only) and revenue by origin. Cancelled sales leave revenue
@@ -624,8 +650,14 @@ counted.
 **Cancel or refund.** Cancelling needs a reason (3–500 characters) and caps the refund at
 `amount_paid`. It skips the order's Meta events that are still `pending` or `failed`; events already
 `sent` cannot be withdrawn from Meta. Cancelling twice is a no-op. A cancelled sale cannot be
-edited, and the price of a paid sale (other than a past sale) cannot change: cancel it and record it
-again.
+edited.
+
+**Correct a price.** «Editar» raises the price of a sale that still has a balance, even when part of
+it is paid; the balance grows by the difference. Lowering a price after a payment (other than on a
+past sale) goes through «Corregir precio», which asks for a reason. The price of a settled sale
+cannot go up: cancel it and record it again. The new price is saved only if the status and the
+amount paid are still the ones it was checked against; otherwise the API answers `409` and saves
+nothing.
 
 **Mark as QA test.** «Marcar como prueba (QA)» writes a `test_qa` classification on the
 `sales_order` with a reason. The CAPI sender checks `findTestQaClassification`
@@ -636,8 +668,9 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 
 1. Abra «Ventas» en el panel. Si viene de una invitación, el enlace `?invitacion=` ya la elige.
 2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, y pulse
-   «Registrar venta». La lista y el resumen del mes se actualizan. Si vendió con la promoción, pulse
-   «Precio promoción»: el sistema guarda el precio regular y la diferencia como descuento.
+   «Registrar venta». La lista y el resumen del mes se actualizan. El precio vigente ya viene
+   puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se propone el
+   de ese día. Un precio menor al regular se guarda como descuento.
 3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha, tipo o precio use
    «Editar»; para una cancelación use «Cancelar o reembolsar».
 4. Para capturar ventas anteriores marque «Venta pasada (captura retroactiva)». Precio y origen

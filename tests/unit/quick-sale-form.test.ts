@@ -23,10 +23,20 @@ function form(overrides: Partial<QuickSaleFormState> = {}): QuickSaleFormState {
 }
 
 describe('quick sale form defaults', () => {
-	it('starts on the Invitación Completa at its catalog price, paid in full, today', () => {
+	it.each([
+		['the last day before ano-nuevo-2027', '2026-12-15', '899'],
+		['the first day of ano-nuevo-2027', '2026-12-16', '999'],
+		['the last day of ano-nuevo-2027', '2027-01-31', '999'],
+		['a day outside every campaign', '2027-03-15', '2299'],
+	])('proposes the price of %s', (_label, day, price) => {
+		expect(emptyQuickSaleForm(day).chargedAmount).toBe(price);
+	});
+
+	it('starts on the Invitación Completa at its current price, paid in full, today', () => {
 		expect(emptyQuickSaleForm(TODAY)).toMatchObject({
 			packageId: 'completa',
-			chargedAmount: '2299',
+			chargedAmount: '899',
+			quotedOn: TODAY,
 			payment: 'full',
 			soldAt: TODAY,
 			saleSource: '',
@@ -46,14 +56,21 @@ describe('parseMoney', () => {
 		['1899', 1899],
 		['$1,899.50', 1899.5],
 		[' 2 299 ', 2299],
-		['10.005', 10.01],
+		['1899.50', 1899.5],
+		['1899.', 1899],
+		['1.899', 1899],
+		['12.500', 12500],
+		['1.250.000', 1250000],
 	])('reads %p as %p', (text, value) => {
 		expect(parseMoney(text)).toBe(value);
 	});
 
-	it.each(['abc', '-5', '1.2.3'])('rejects %p', (text) => {
-		expect(parseMoney(text)).toBeNull();
-	});
+	it.each(['abc', '-5', '1.2.3', '.', '1e3', '1,89', '1899,50', '1.899,50', '1899.505'])(
+		'rejects %p',
+		(text) => {
+			expect(parseMoney(text)).toBeNull();
+		},
+	);
 });
 
 describe('validateQuickSaleForm', () => {

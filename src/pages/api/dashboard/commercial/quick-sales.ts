@@ -21,6 +21,8 @@ export const RegisterQuickSaleSchema = z.object({
 	customerName: z.string().trim().min(2, 'Escriba el nombre del cliente.').max(160),
 	customerPhone: z.string().trim().max(40).optional(),
 	customerEmail: z.email('Correo inválido.').max(254).optional().or(z.literal('')),
+	/** Whose sale it is when the email and the phone belong to different customers. */
+	customerId: z.uuid().optional(),
 	eventType: z.string().trim().min(1, 'Elija el tipo de evento.').max(40),
 	packageId: z.string().trim().min(1, 'Elija un paquete.').max(80),
 	chargedAmount: z.number().nonnegative().max(MAX_AMOUNT),
