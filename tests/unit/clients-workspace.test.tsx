@@ -143,14 +143,18 @@ describe('ClientsWorkspace', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Ver a Mariana Torres' }));
 		expect(window.location.search).toBe('?filtro=todas&cliente=mariana');
 		expect(panel().getByRole('heading', { name: 'Mariana Torres' })).toHaveFocus();
-		expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0);
+		expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
 
 		fireEvent.click(screen.getByRole('button', { name: /Volver a la lista/ }));
 		await waitFor(() => expect(window.location.search).toBe('?filtro=todas'));
 		await waitFor(() =>
 			expect(screen.getByRole('button', { name: 'Ver a Mariana Torres' })).toHaveFocus(),
 		);
-		expect(window.scrollTo).toHaveBeenLastCalledWith(0, 640);
+		expect(window.scrollTo).toHaveBeenLastCalledWith({
+			top: 640,
+			left: 0,
+			behavior: 'instant',
+		});
 	});
 
 	it('shows what is owed, and retries the payments without the rest', async () => {

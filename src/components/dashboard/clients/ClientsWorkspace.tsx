@@ -33,6 +33,9 @@ function buildAddress({ filter, client }: Address): string {
 /** Matches the `lg` breakpoint of the styles, where list and client stand side by side. */
 const showsBoth = () => window.matchMedia('(min-width: 992px)').matches;
 
+/** `instant`: the page's CSS `scroll-behavior: smooth` would animate the way back to the card. */
+const scrollPage = (top: number) => window.scrollTo({ top, left: 0, behavior: 'instant' });
+
 /** Every client once, from first contact to payment, with what to do next. */
 export default function ClientsWorkspace() {
 	const [address, setAddress] = useState<Address | null>(null);
@@ -81,12 +84,12 @@ export default function ClientsWorkspace() {
 		if (client) {
 			if (!focusHeading.current) return;
 			focusHeading.current = false;
-			if (!showsBoth()) window.scrollTo(0, 0);
+			if (!showsBoth()) scrollPage(0);
 			heading.current?.focus({ preventScroll: true });
 		} else if (leftAt.current) {
 			const { scroll, key } = leftAt.current;
 			leftAt.current = null;
-			if (!showsBoth()) window.scrollTo(0, scroll);
+			if (!showsBoth()) scrollPage(scroll);
 			focusCard(key);
 		}
 	}, [client]);
