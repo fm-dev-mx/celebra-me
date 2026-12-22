@@ -13,7 +13,7 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 ## [0.95.0] - 2026-12-22
 
 Adds one screen to follow and charge each client, lets a confirmed order move forward without a
-deposit and tells Meta about the leads who accepted it. One database migration.
+deposit and reports to Meta only the leads who accepted marketing cookies. One database migration.
 
 ### Added
 
@@ -29,7 +29,7 @@ deposit and tells Meta about the leads who accepted it. One database migration.
   a payment; the migration `20261222010000_order_draft_without_deposit.sql` updates the function
   that creates the draft (#1465).
 - Commercial: the panel is split into Ventas, Números, Demos and Técnico, each with its own reads
-  (#1461, #1466).
+  (#1466); Números opens with the weekly funnel, from spend and conversations to orders (#1461).
 - Commercial: registering a sale with the folio of a lead moves its card (#1470).
 - Tracking: a lead created from a WhatsApp click keeps the visitor's answer to the cookie banner,
   and only those who accepted are reported to Meta; the privacy notice says so (#1469).
@@ -43,14 +43,15 @@ deposit and tells Meta about the leads who accepted it. One database migration.
   longer fail with an error 500 (#1475).
 - Commercial: sales figures leave out cancelled orders, quotes, past sales and test records, and
   leads are counted by their current stage (#1459).
-- Sales: a retry does not duplicate a sale or a payment, amounts such as «1.899» are read correctly
-  and two people with the same name or contact are kept apart (#1464, #1468).
+- Sales: a retry does not duplicate a sale or a payment, amounts such as «1.899» are read correctly,
+  people with the same name are kept apart, and an email and a phone from two clients ask whose sale
+  it is (#1464, #1468).
 - Commercial: a sale does not move the card of another client, and leads sent straight to an order
   count as qualified (#1462, #1471).
 - Tracking: a first visit that accepts cookies is counted without reloading the page; visits and
   opening rates from before this release are not comparable (#1460).
-- Tooling: closing a Git safety session requires its name, and Dependabot bumps of one package are
-  accepted (#1455).
+- Tooling: starting or closing a Git safety session requires its name, and Dependabot bumps of one
+  package are accepted (#1455).
 
 ## [0.94.0] - 2026-12-21
 
