@@ -456,16 +456,22 @@ email or WhatsApp. The owner handles both in «Ventas»:
 
 1. Search the person by phone, email or folio and open the client.
 2. In «Datos», open «Permiso para anuncios» and press «Retirar permiso de anuncios».
-3. If the person already bought, delete their row from the «Descargar lista de clientes para Meta»
-   file before the next upload, and remove them from the audience if it was already uploaded.
-4. Answer the message to confirm. Keep that conversation: it is the record of the request.
+3. If the person already bought, delete their row from the client file for Meta before **every**
+   upload: the file is built again from the confirmed orders and does not know who withdrew. Remove
+   them from the audience too if it was already uploaded.
+4. Answer the message: confirm it, and ask them to turn ads off in «Configurar cookies» on each
+   device they use, because the browser Pixel follows the choice stored there. Label the
+   conversation «Sin anuncios» in the mailbox (or in WhatsApp): those conversations are the record
+   of the requests and the list to check in step 3.
 
-A person who is not in «Ventas» has no stored lead, so there is nothing to switch off. The button
-calls `POST /api/dashboard/commercial/consent-withdrawals`, which sets `leads.consent_marketing` to
-`false` on the client's folios and on every other lead with the same phone or email, and records the
-withdrawal of each linked visitor through `record_visitor_marketing_withdrawal` (their analytics
-choice stays). `hasLeadMarketingConsent()` then skips queued and future lead and order events. Only
-a new consent given by the person turns it on again.
+A client without a folio has no button: with no lead, no order event is sent. Steps 3 and 4 still
+apply. A person who is not in «Ventas» has no stored lead, so there is nothing to switch off. The
+button calls `POST /api/dashboard/commercial/consent-withdrawals`, which sets
+`leads.consent_marketing` to `false` on the client's folios and on every other lead with the same
+phone or email, and records the withdrawal of each linked visitor through
+`record_visitor_marketing_withdrawal` (their analytics choice stays). `hasLeadMarketingConsent()`
+then skips queued and future lead and order events. Only a new consent given by the person turns it
+on again.
 
 ### CRM lead-stage events
 

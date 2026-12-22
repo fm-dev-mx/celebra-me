@@ -150,12 +150,22 @@ function AdsPermission({
 				enviar a Meta sus datos y el avance de su pedido. No se puede deshacer desde aquí.
 			</p>
 			<p>
-				Si ya compró, quite también su renglón del archivo de clientes antes de subirlo a
-				Meta.
+				Pídale que también apague los anuncios en «Configurar cookies», en cada teléfono o
+				computadora que use. Si ya compró, quite su renglón del archivo de clientes cada vez
+				que lo suba a Meta.
 			</p>
-			<button type="button" className="btn-secondary" disabled={saving} onClick={withdraw}>
-				{saving ? 'Guardando…' : 'Retirar permiso de anuncios'}
-			</button>
+			{folios.length > 0 ? (
+				<button
+					type="button"
+					className="btn-secondary"
+					disabled={saving}
+					onClick={withdraw}
+				>
+					{saving ? 'Guardando…' : 'Retirar permiso de anuncios'}
+				</button>
+			) : (
+				<p>Este cliente no tiene folio: no enviamos a Meta el avance de sus pedidos.</p>
+			)}
 			{error && (
 				<p role="alert" className="clients__error">
 					{error}
@@ -182,7 +192,7 @@ export default function ClientRecords({
 					<FolioRecord folio={folio} onSaved={onSaved} />
 				</Disclosure>
 			))}
-			{detail.folios.length > 0 && (
+			{(detail.folios.length > 0 || detail.customerId) && (
 				<Disclosure title="Permiso para anuncios">
 					<AdsPermission folios={detail.folios} onSaved={onSaved} />
 				</Disclosure>
