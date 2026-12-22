@@ -3,6 +3,7 @@ import { DashboardApiClient } from '@/lib/dashboard/api-client';
 import { createLeadCode } from '@/lib/tracking/lead-code';
 import { FOLLOWUP_ACTION_LABELS, LOSS_REASON_LABELS } from '@/lib/commercial/demo-followup';
 import type { DemoInventoryItem } from '@/lib/tracking/demo-conversion-report';
+import '@/styles/dashboard/_demo-followup.scss';
 
 export default function DemoFollowupForm({ inventory }: { inventory: DemoInventoryItem[] }) {
 	const [leadCode, setLeadCode] = useState('');

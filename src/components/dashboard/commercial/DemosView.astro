@@ -1,0 +1,55 @@
+---
+import DemoTable from '@/components/dashboard/commercial/DemoTable';
+import { loadDemoLinks } from '@/lib/commercial/demo-inventory.server';
+import { commercialViewPath } from '@/lib/commercial/commercial-views';
+import { dateRange } from '@/lib/commercial/numbers-text';
+import { resolvePublicSiteOrigin } from '@/lib/invitation/social-metadata';
+import { valueOrNull } from '@/lib/server/settled-read';
+import { commercialPeriod } from '@/lib/tracking/commercial-period';
+import { DEMO_REPORT_DAYS, loadDemoReport } from '@/lib/tracking/demo-conversion-report.server';
+import { presentDemos } from '@/lib/tracking/demo-view';
+import '@/styles/dashboard/_commercial-numbers.scss';
+
+const now = new Date();
+const period = commercialPeriod(DEMO_REPORT_DAYS, now);
+const [linksRead] = await Promise.allSettled([loadDemoLinks()]);
+const links = valueOrNull(linksRead, 'demo links');
+const slugs = (links ?? []).map((demo) => demo.slug);
+const [reportRead] = await Promise.allSettled([loadDemoReport(slugs, now)]);
+const report = valueOrNull(reportRead, 'demo report');
+const view = presentDemos(links ?? [], report);
+---
+<div class="commercial-numbers">
+	<section aria-labelledby="demos-site">
+		<header class="commercial-numbers__heading">
+			<h3 id="demos-site">Del sitio a WhatsApp</h3>
+			<p>{dateRange(period.startDate, period.endDate)}: últimos {DEMO_REPORT_DAYS} días completos.</p>
+		</header>
+		{view.site ? (
+			<div class="commercial-numbers__tiles commercial-numbers__tiles--even">
+				{view.site.map((tile) => (
+					<article class="dashboard-card commercial-numbers__tile">
+						<h4>{tile.label}</h4>
+						<strong>{tile.value}</strong>
+						<small>{tile.note}</small>
+					</article>
+				))}
+			</div>
+		) : (
+			<p role="status">No se pudieron leer las visitas. Recargue la página.</p>
+		)}
+	</section>
+
+	<section class="dashboard-card" aria-labelledby="demos-table">
+		<h3 id="demos-table">¿Qué demo funciona?</h3>
+		{view.takeaway && <p class="commercial-numbers__takeaway">{view.takeaway}</p>}
+		{links === null && <p role="status">No se pudo leer el catálogo de demos. Recargue la página.</p>}
+		{links?.length === 0 && <p>No hay demos registradas.</p>}
+		{view.rows.length > 0 && <DemoTable client:load rows={view.rows} shareOrigin={resolvePublicSiteOrigin()} />}
+		{view.unattributed && <p class="commercial-numbers__note">{view.unattributed}</p>}
+		<p class="commercial-numbers__note">
+			Solo cuentan las visitas que aceptaron las cookies. «Abrieron» son las que abrieron el
+			sobre o la portada. El seguimiento es lo que usted registra en <a href={commercialViewPath('ventas')}>Ventas</a>.
+		</p>
+	</section>
+</div>

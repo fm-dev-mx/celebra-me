@@ -6,67 +6,130 @@ import {
 	weeklyFunnelPeriod,
 	type FunnelAdsRow,
 	type FunnelLeadRow,
-	type FunnelWebRow,
 	type WeeklyFunnel,
 } from '@/lib/commercial/weekly-funnel';
-import { META_ADS_ATTRIBUTION_WINDOW } from '@/lib/meta/insights-dashboard';
+import type { CommercialNumbers, OpenBalances } from '@/lib/commercial/numbers-attention';
+import { META_ADS_ATTRIBUTION_WINDOW } from '@/lib/meta/insights-keys';
 import { safeErr } from '@/lib/server/safe-error';
 import {
 	excludeClassifiedTestRecords,
 	type CommercialRecordClassification,
 } from '@/lib/tracking/commercial-classification';
-import { loadCommercialRows, readAllPages } from '@/lib/tracking/commercial-pagination.server';
+import { readAllPages } from '@/lib/tracking/commercial-pagination.server';
+import { loadTestRecords } from '@/lib/tracking/commercial-test-records.server';
+import { DELIVERY_STATUS_WINDOW_DAYS } from '@/lib/tracking/meta-delivery';
 
 type Period = ReturnType<typeof weeklyFunnelPeriod>;
 
-/** The attribution window leaves out the internal snapshots stored in the same table. */
+/**
+ * The attribution window leaves out the internal snapshots stored in the same table. Open-ended, so
+ * the newest stored day is known even when the week in progress is the only one with it.
+ */
 function loadAds(period: Period): Promise<FunnelAdsRow[]> {
 	return readAllPages<FunnelAdsRow>(
-		`meta_ads_insights_daily?select=insight_date,raw&level=eq.campaign&attribution_window=eq.${META_ADS_ATTRIBUTION_WINDOW}&insight_date=gte.${period.startDate}&insight_date=lte.${period.endDate}&order=insight_date.asc,account_id.asc,object_id.asc`,
+		`meta_ads_insights_daily?select=object_id,insight_date,raw&level=eq.campaign&attribution_window=eq.${META_ADS_ATTRIBUTION_WINDOW}&insight_date=gte.${period.startDate}&order=insight_date.asc,account_id.asc,object_id.asc`,
 	);
 }
 
-async function loadLeads({ start, end }: Period): Promise<FunnelLeadRow[]> {
+async function loadLeads(
+	{ start, end }: Period,
+	classifications: Promise<CommercialRecordClassification[]>,
+): Promise<FunnelLeadRow[]> {
 	const within = [...QUALIFIED_DATE_COLUMNS, 'lost_at', 'created_at']
 		.map(
 			(column) =>
 				`and(${column}.gte.${encodeURIComponent(start)},${column}.lt.${encodeURIComponent(end)})`,
 		)
 		.join(',');
-	const [leads, classifications] = await Promise.all([
-		loadCommercialRows<FunnelLeadRow>(
-			`leads?select=id,customer_id,is_past_sale,stage,created_at,${QUALIFIED_DATE_COLUMNS.join(',')},lost_at,lost_reason&or=(${within})`,
+	const [leads, testRecords] = await Promise.all([
+		readAllPages<FunnelLeadRow>(
+			`leads?select=id,customer_id,is_past_sale,stage,created_at,${QUALIFIED_DATE_COLUMNS.join(',')},lost_at,lost_reason&or=(${within})&order=id.asc`,
 		),
-		loadCommercialRows<CommercialRecordClassification & { id: string }>(
-			'commercial_record_classifications?classification=eq.test_qa&revoked_at=is.null&select=id,record_type,record_id',
-		),
+		classifications,
 	]);
-	return excludeClassifiedTestRecords({ leads, orders: [], conversions: [] }, classifications)
-		.leads;
+	return excludeClassifiedTestRecords({ leads, orders: [], conversions: [] }, testRecords).leads;
 }
 
-function loadWeb({ start, end }: Period): Promise<FunnelWebRow[]> {
-	return loadCommercialRows<FunnelWebRow & { id: string }>(
-		`tracking_events?select=id,session_id,event_name,occurred_at&event_name=in.(page_viewed,demo_viewed,whatsapp_contact_clicked)&is_internal=eq.false&occurred_at=gte.${encodeURIComponent(start)}&occurred_at=lt.${encodeURIComponent(end)}`,
-	);
+/** A source that cannot be read becomes unknown, and the rest still show. */
+async function optional<T>(source: string, read: Promise<T>): Promise<T | null> {
+	try {
+		return await read;
+	} catch (error) {
+		console.error(`[commercial-numbers] Unable to load ${source}.`, safeErr(error));
+		return null;
+	}
 }
 
-/** Each source fails on its own: its figures become unknown and the rest still show. */
-export async function loadWeeklyFunnel(now = new Date()): Promise<WeeklyFunnel> {
+export async function loadWeeklyFunnel(
+	now = new Date(),
+	testRecords = loadTestRecords(),
+): Promise<WeeklyFunnel> {
 	const period = weeklyFunnelPeriod(now);
-	const optional = async <T>(source: string, read: Promise<T>): Promise<T | null> => {
-		try {
-			return await read;
-		} catch (error) {
-			console.error(`[weekly-funnel] Unable to load ${source}.`, safeErr(error));
-			return null;
-		}
-	};
-	const [ads, leads, sales, web] = await Promise.all([
+	const [ads, leads, sales] = await Promise.all([
 		optional('ads', loadAds(period)),
-		optional('leads', loadLeads(period)),
+		optional('leads', loadLeads(period, testRecords)),
 		optional('sales', listQuickSales(period)),
-		optional('web sessions', loadWeb(period)),
 	]);
-	return buildWeeklyFunnel({ ads, leads, sales, web }, now);
+	return buildWeeklyFunnel({ ads, leads, sales }, now);
+}
+
+interface OpenOrderRow {
+	id: string;
+	customer_id: string | null;
+	lead_id: string | null;
+	is_past_sale: boolean | null;
+	total_amount: number | string;
+	amount_paid: number | string | null;
+}
+
+/** Real orders in progress; past sales and QA orders have nothing left to collect. */
+async function loadOpenBalances(
+	testRecords: Promise<CommercialRecordClassification[]>,
+): Promise<OpenBalances> {
+	const [orders, tests] = await Promise.all([
+		readAllPages<OpenOrderRow>(
+			'sales_orders?select=id,customer_id,lead_id,is_past_sale,total_amount,amount_paid&status=in.(confirmed,deposit_paid)&order=id.asc',
+		),
+		testRecords,
+	]);
+	const real = excludeClassifiedTestRecords({ leads: [], orders, conversions: [] }, tests).orders;
+	const pending = real
+		.filter((order) => order.is_past_sale !== true)
+		.map((order) => Number(order.total_amount) - Number(order.amount_paid ?? 0))
+		.filter((balance) => balance > 0);
+	return { count: pending.length, amount: pending.reduce((sum, balance) => sum + balance, 0) };
+}
+
+interface FailedDeliveryRow {
+	id: string;
+	customer_id: string | null;
+	lead_id: string | null;
+	order_id: string | null;
+}
+
+/** Same window as the delivery status: an older failure does not ask for anything today. */
+async function loadFailedDeliveries(
+	now: Date,
+	testRecords: Promise<CommercialRecordClassification[]>,
+): Promise<number> {
+	const since = new Date(now.getTime() - DELIVERY_STATUS_WINDOW_DAYS * 86_400_000).toISOString();
+	const [conversions, tests] = await Promise.all([
+		readAllPages<FailedDeliveryRow>(
+			`meta_conversion_events?select=id,customer_id,lead_id,order_id&status=in.(failed,ambiguous)&updated_at=gte.${encodeURIComponent(since)}&order=id.asc`,
+		),
+		testRecords,
+	]);
+	return excludeClassifiedTestRecords({ leads: [], orders: [], conversions }, tests).conversions
+		.length;
+}
+
+/** Everything the «Números» view shows. */
+export async function loadCommercialNumbers(now = new Date()): Promise<CommercialNumbers> {
+	const testRecords = loadTestRecords();
+	const [funnel, openBalances, failedDeliveries] = await Promise.all([
+		loadWeeklyFunnel(now, testRecords),
+		optional('open balances', loadOpenBalances(testRecords)),
+		optional('failed deliveries', loadFailedDeliveries(now, testRecords)),
+	]);
+	return { funnel, openBalances, failedDeliveries };
 }

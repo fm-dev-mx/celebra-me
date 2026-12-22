@@ -16,7 +16,6 @@ import {
 	buildSyntheticCustomer,
 } from '@/components/dashboard/commercial/LeadCandidatesList';
 import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
-import type { ConversionEvent } from '@/components/dashboard/commercial/OutboxLogList';
 import {
 	CustomerCommercialSummary,
 	EmptyCommercialDetail,
@@ -31,8 +30,7 @@ import {
 	buildCustomerOriginPayload,
 } from '@/components/dashboard/commercial/ReferralFields';
 import { labelLeadStage } from '@/lib/commercial/lead-record';
-import { labelLeadChannel } from '@/lib/tracking/commercial-dashboard';
-import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
+import { labelCommercialEventType, labelLeadChannel } from '@/lib/tracking/commercial-presentation';
 
 interface ReconciliationResult {
 	byLeadCode?: LeadCandidate | null;
@@ -68,14 +66,14 @@ function getCustomerSuggestedAction(orders: SalesOrder[]): string {
 function DemoFollowupSection({ inventory }: { inventory: DemoInventoryItem[] | null }) {
 	if (inventory === null)
 		return (
-			<p className="demo-conversion-report" role="status">
+			<p role="status">
 				El seguimiento por demo no está disponible en este momento. Actualice la página para
 				intentarlo de nuevo.
 			</p>
 		);
 	if (inventory.length === 0) return null;
 	return (
-		<section className="demo-conversion-report" aria-label="Seguimiento por demo">
+		<section aria-label="Seguimiento por demo">
 			<DemoFollowupForm inventory={inventory} />
 		</section>
 	);
@@ -402,7 +400,7 @@ const SalesWorkspace: React.FC<SalesWorkspaceProps> = ({ initialLeads, demoInven
 		setSuccessMessage('');
 		try {
 			const response = await dashboardApi.post<{
-				data: { order: SalesOrder; conversionEvent: ConversionEvent | null };
+				data: { order: SalesOrder; conversionEvent: { id: string; status: string } | null };
 			}>(`/api/dashboard/commercial/orders/${orderId}/deposit-paid`, {
 				amountPaid: amount,
 				idempotencyKey,

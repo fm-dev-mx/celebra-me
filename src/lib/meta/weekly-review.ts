@@ -1,5 +1,6 @@
 /** Aggregate-only contract shared by the weekly job and the server-rendered panel. */
 import { z } from 'zod';
+import { DELIVERY_STATUSES } from '@/lib/tracking/meta-delivery';
 
 const percent = z.number().min(0).max(100).nullable();
 const metaQualityEventSchema = z.object({
@@ -17,29 +18,10 @@ export const metaWeeklyReviewSchema = z.object({
 	endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 	generatedAt: z.iso.datetime(),
 	quality: z.array(metaQualityEventSchema).max(100).nullable(),
-	insights: z
-		.object({
-			spend: z.number().nonnegative(),
-			clicks: z.number().nonnegative(),
-			adsDays: z.number().int().min(0).max(7),
-			pageDays: z.number().int().min(0).max(7),
-			instagramDays: z.number().int().min(0).max(7),
-		})
-		.nullable(),
-	commercial: z
-		.object({
-			/** The delivery state is read apart from the week; null when it could not be read. */
-			capiStatus: z.enum(['correct', 'attention', 'error', 'safe-disabled']).nullable(),
-			pending: z.number().int().nonnegative().nullable(),
-			failed: z.number().int().nonnegative().nullable(),
-			ambiguous: z.number().int().nonnegative().nullable(),
-			/** Reports without it hold totals of the whole history in `leads` and `orders`. */
-			scope: z.literal('week').optional(),
-			/** Qualified leads and confirmed orders of the week; null when they could not be read. */
-			leads: z.number().int().nonnegative().nullable(),
-			orders: z.number().int().nonnegative().nullable(),
-		})
-		.nullable(),
+	/** Days of the week with collected ads; null when they could not be read. */
+	insights: z.object({ adsDays: z.number().int().min(0).max(7) }).nullable(),
+	/** Delivery of server events to Meta when the report was made; null when it could not be read. */
+	commercial: z.object({ capiStatus: z.enum(DELIVERY_STATUSES).nullable() }).nullable(),
 	notice: z.enum(['pending', 'sent', 'unconfigured', 'failed']),
 });
 export type MetaWeeklyReview = z.infer<typeof metaWeeklyReviewSchema>;
@@ -86,10 +68,7 @@ export function metaReviewWeek(lastCompletedDay: string) {
 
 export function metaReviewNeedsAttention(report: MetaWeeklyReview): boolean {
 	return (
-		!report.insights ||
-		report.insights.adsDays < 7 ||
-		report.insights.pageDays < 7 ||
-		report.insights.instagramDays < 7 ||
+		(report.insights?.adsDays ?? 0) < 7 ||
 		!report.quality?.length ||
 		report.quality.some((event) =>
 			Object.entries(event).some(([key, value]) => key !== 'event' && value === null),
@@ -100,9 +79,6 @@ export function metaReviewNeedsAttention(report: MetaWeeklyReview): boolean {
 				(event.coverage !== null && event.coverage < 75) ||
 				(event.dedupCoverage !== null && event.dedupCoverage < 75),
 		) ||
-		!report.commercial ||
-		report.commercial.leads === null ||
-		report.commercial.orders === null ||
-		report.commercial.capiStatus !== 'correct'
+		report.commercial?.capiStatus !== 'correct'
 	);
 }

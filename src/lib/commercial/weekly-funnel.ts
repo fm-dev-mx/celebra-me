@@ -1,15 +1,16 @@
 /**
- * Weekly business funnel: ad spend, conversations, qualified leads, orders, money and web sessions.
+ * Weekly business funnel: ad spend, conversations, qualified leads, orders and money, plus what
+ * each campaign brought in the last four weeks.
  * Pure and client-safe. `null` always means the figure is unknown, never zero.
  */
 import {
 	buildSalesSummary,
 	saleDate,
 	type QuickSaleRecord,
+	type SalesSummary,
 } from '@/lib/commercial/quick-sale/sales-summary';
 import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 import { LEAD_LOST_REASONS, type LeadLostReason } from '@/lib/commercial/lead-record';
-import type { MetaAdsInsightRow } from '@/lib/meta/insights-dashboard';
 import { metaReviewWeek } from '@/lib/meta/weekly-review';
 import {
 	commercialDate,
@@ -28,7 +29,12 @@ export const QUALIFIED_DATE_COLUMNS = [
 ] as const;
 const META_SOURCES: readonly SaleSource[] = ['meta_whatsapp', 'meta_messenger', 'meta_instagram'];
 
-export type FunnelAdsRow = MetaAdsInsightRow;
+/** One campaign on one day. */
+export interface FunnelAdsRow {
+	object_id: string;
+	insight_date: string;
+	raw: Record<string, unknown>;
+}
 
 export interface FunnelLeadRow extends Record<
 	(typeof QUALIFIED_DATE_COLUMNS)[number],
@@ -43,18 +49,11 @@ export interface FunnelLeadRow extends Record<
 	lost_reason: LeadLostReason | null;
 }
 
-export interface FunnelWebRow {
-	session_id: string | null;
-	event_name: string;
-	occurred_at: string;
-}
-
 /** Each source is `null` when it could not be read. */
 export interface FunnelSources {
 	ads: FunnelAdsRow[] | null;
 	leads: FunnelLeadRow[] | null;
 	sales: QuickSaleRecord[] | null;
-	web: FunnelWebRow[] | null;
 }
 
 interface FunnelRange {
@@ -81,15 +80,17 @@ interface OrderFigures {
 	confirmed: number;
 	fromMeta: number;
 	unknownSource: number;
+	/** Only the origins that brought an order. */
+	sources: SalesSummary['totals']['sources'];
 	revenue: number;
 	/** Paid so far on the orders of the range, not the cash received in it. */
 	collected: number;
 }
 
-interface WebFigures {
-	sessions: number;
-	demoSessions: number;
-	whatsappSessions: number;
+export interface CampaignFigures extends AdsFigures {
+	id: string;
+	/** Newest stored name: a campaign can be renamed in Meta. */
+	name: string | null;
 }
 
 export interface FunnelFigures extends FunnelRange {
@@ -97,7 +98,6 @@ export interface FunnelFigures extends FunnelRange {
 	leads: LeadFigures | null;
 	orders: OrderFigures | null;
 	costPerOrder: number | null;
-	web: WebFigures | null;
 }
 
 export interface WeeklyFunnel {
@@ -105,6 +105,10 @@ export interface WeeklyFunnel {
 	weeks: FunnelFigures[];
 	last4: FunnelFigures;
 	previous4: FunnelFigures;
+	/** Campaigns with something stored in the last four weeks, highest spend first. */
+	campaigns: CampaignFigures[] | null;
+	/** Newest day with spend stored, week in progress included; null when there is none. */
+	lastSpendDate: string | null;
 	/** Leads of these weeks still «Nuevo» seven days after they arrived, out of all that old. */
 	leadsWithoutStage: { count: number; total: number } | null;
 }
@@ -207,20 +211,37 @@ function orderFigures(records: QuickSaleRecord[], range: FunnelRange): OrderFigu
 		confirmed: totals.count,
 		fromMeta: countOf(META_SOURCES),
 		unknownSource: countOf(['unknown']),
+		sources: totals.sources,
 		revenue: totals.revenue,
 		collected: totals.collected,
 	};
 }
 
-function webFigures(rows: FunnelWebRow[], range: FunnelRange): WebFigures {
-	const inside = rows.filter((row) => row.session_id && inRange(range, row.occurred_at));
-	const sessions = (event: string) =>
-		new Set(inside.filter((row) => row.event_name === event).map((row) => row.session_id)).size;
-	return {
-		sessions: sessions('page_viewed'),
-		demoSessions: sessions('demo_viewed'),
-		whatsappSessions: sessions('whatsapp_contact_clicked'),
-	};
+function campaignFigures(rows: FunnelAdsRow[], range: FunnelRange): CampaignFigures[] {
+	const inside = rows.filter(
+		(row) => row.insight_date >= range.startDate && row.insight_date <= range.endDate,
+	);
+	const byId = new Map<string, FunnelAdsRow[]>();
+	for (const row of inside) byId.set(row.object_id, [...(byId.get(row.object_id) ?? []), row]);
+	return [...byId.entries()]
+		.map(([id, days]) => {
+			const named = days
+				.filter((row) => typeof row.raw.campaign_name === 'string' && row.raw.campaign_name)
+				.sort((a, b) => b.insight_date.localeCompare(a.insight_date))[0];
+			return {
+				id,
+				name: (named?.raw.campaign_name as string | undefined) ?? null,
+				...adsFigures(days, range),
+			};
+		})
+		.sort((a, b) => (b.spend ?? 0) - (a.spend ?? 0));
+}
+
+function lastSpendDate(rows: FunnelAdsRow[]): string | null {
+	const dates = rows
+		.filter((row) => counter(row.raw.spend) !== null)
+		.map((row) => row.insight_date);
+	return dates.sort().at(-1) ?? null;
 }
 
 function figures(sources: FunnelSources, range: FunnelRange): FunnelFigures {
@@ -232,7 +253,6 @@ function figures(sources: FunnelSources, range: FunnelRange): FunnelFigures {
 		leads: sources.leads && leadFigures(sources.leads, range),
 		orders,
 		costPerOrder: ratio(ads?.spend, orders?.fromMeta),
-		web: sources.web && webFigures(sources.web, range),
 	};
 }
 
@@ -245,17 +265,16 @@ export function buildWeeklyFunnel(sources: FunnelSources, now: Date): WeeklyFunn
 	const oldEnough = leads?.filter(
 		(lead) => inRange(period, lead.created_at) && new Date(lead.created_at) <= settled,
 	);
+	const last4 = { startDate: period.weeks[3].startDate, endDate: period.weeks[0].endDate };
 	return {
 		weeks: period.weeks.map((week) => figures(known, week)),
-		// Whole ranges, not sums of weeks: one session can visit in two weeks.
-		last4: figures(known, {
-			startDate: period.weeks[3].startDate,
-			endDate: period.weeks[0].endDate,
-		}),
+		last4: figures(known, last4),
 		previous4: figures(known, {
 			startDate: period.weeks[7].startDate,
 			endDate: period.weeks[4].endDate,
 		}),
+		campaigns: sources.ads && campaignFigures(sources.ads, last4),
+		lastSpendDate: sources.ads && lastSpendDate(sources.ads),
 		leadsWithoutStage: oldEnough
 			? {
 					count: oldEnough.filter((lead) => !lead.stage || lead.stage === 'new').length,

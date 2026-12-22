@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
+import { loadCommercialNumbers, loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { selectAwareRest } from '../helpers/select-aware-rest';
 
@@ -37,7 +37,11 @@ const order = (id: string, extra: Record<string, unknown> = {}) => ({
 });
 const tables = {
 	meta_ads_insights_daily: [
-		{ insight_date: '2026-12-16', raw: { spend: 120, conversations_started: 6 } },
+		{
+			object_id: 'c1',
+			insight_date: '2026-12-16',
+			raw: { spend: 120, conversations_started: 6 },
+		},
 	],
 	leads: [
 		lead('lead-1'),
@@ -57,9 +61,9 @@ const tables = {
 		{ id: 'c3', record_type: 'sales_order', record_id: 'order-qa' },
 	],
 	sales_orders: [order('order-1'), order('order-qa')],
-	tracking_events: [
-		{ id: 'e1', session_id: 's1', event_name: 'page_viewed', occurred_at: at },
-		{ id: 'e2', session_id: 's1', event_name: 'demo_viewed', occurred_at: at },
+	meta_conversion_events: [
+		{ id: 'm1', customer_id: null, lead_id: 'lead-1', order_id: null },
+		{ id: 'm2', customer_id: null, lead_id: 'lead-qa', order_id: null },
 	],
 };
 
@@ -84,14 +88,13 @@ describe('loadWeeklyFunnel', () => {
 	});
 	afterEach(() => jest.restoreAllMocks());
 
-	it('joins the four sources and leaves QA and past-sale leads out', async () => {
+	it('joins the three sources and leaves QA and past-sale leads out', async () => {
 		answer();
 		expect((await loadWeeklyFunnel(NOW)).weeks[0]).toMatchObject({
 			ads: { spend: 120, conversations: 6, costPerConversation: 20 },
 			leads: { qualified: 2 },
 			orders: { confirmed: 1, fromMeta: 1, revenue: 1000, collected: 250 },
 			costPerOrder: 120,
-			web: { sessions: 1, demoSessions: 1, whatsappSessions: 0 },
 		});
 	});
 
@@ -99,7 +102,7 @@ describe('loadWeeklyFunnel', () => {
 		answer();
 		await loadWeeklyFunnel(NOW);
 		const ads = queryFor('meta_ads_insights_daily');
-		expect(ads).toContain('insight_date=gte.2026-10-26&insight_date=lte.2026-12-20');
+		expect(ads).toContain('insight_date=gte.2026-10-26&');
 		// The table also stores internal snapshots at the same level; they are not spend.
 		expect(ads).toContain('level=eq.campaign&attribution_window=eq.unified');
 		const leads = queryFor('leads');
@@ -117,21 +120,16 @@ describe('loadWeeklyFunnel', () => {
 				`and(sold_at.is.null,confirmed_at.gte.${START},confirmed_at.lt.${END}),` +
 				`and(sold_at.is.null,confirmed_at.is.null,created_at.gte.${START},created_at.lt.${END}))`,
 		);
-		const web = queryFor('tracking_events');
-		expect(web).toContain('is_internal=eq.false');
-		expect(web).toContain(`occurred_at=gte.${START}&occurred_at=lt.${END}`);
-		expect(web).toContain('event_name=in.(page_viewed,demo_viewed,whatsapp_contact_clicked)');
 	});
 
 	it.each([
 		['meta_ads_insights_daily', 'ads'],
 		['leads', 'leads'],
 		['sales_orders', 'orders'],
-		['tracking_events', 'web'],
 	] as const)('keeps the block when %s is down, with that part unknown', async (table, part) => {
 		answer(table);
 		const { last4 } = await loadWeeklyFunnel(NOW);
-		for (const key of ['ads', 'leads', 'orders', 'web'] as const) {
+		for (const key of ['ads', 'leads', 'orders'] as const) {
 			if (key === part) expect(last4[key]).toBeNull();
 			else expect(last4[key]).not.toBeNull();
 		}
@@ -142,5 +140,42 @@ describe('loadWeeklyFunnel', () => {
 		const { last4 } = await loadWeeklyFunnel(NOW);
 		expect(last4).toMatchObject({ leads: null, orders: null });
 		expect(last4.ads).not.toBeNull();
+	});
+});
+
+describe('loadCommercialNumbers', () => {
+	beforeEach(() => {
+		request.mockReset();
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+	});
+	afterEach(() => jest.restoreAllMocks());
+
+	it('adds what is left to collect and the failed deliveries, without QA records', async () => {
+		answer();
+		const numbers = await loadCommercialNumbers(NOW);
+		expect(numbers.openBalances).toEqual({ count: 1, amount: 750 });
+		expect(numbers.failedDeliveries).toBe(1);
+		expect(
+			queries().filter((query) => query.includes('status=in.(confirmed,deposit_paid)&')),
+		).toHaveLength(1);
+		expect(queryFor('meta_conversion_events')).toContain(
+			'status=in.(failed,ambiguous)&updated_at=gte.2026-12-16T18:00:00.000Z',
+		);
+	});
+
+	it('answers in seven reads and never touches the site events', async () => {
+		answer();
+		await loadCommercialNumbers(NOW);
+		expect(queries()).toHaveLength(7);
+		expect(queries().join(' ')).not.toMatch(/tracking_events|visitor_sessions/);
+	});
+
+	it.each([
+		['meta_conversion_events', { failedDeliveries: null, openBalances: { count: 1 } }],
+		['sales_orders', { failedDeliveries: 1, openBalances: null }],
+		['commercial_record_classifications', { failedDeliveries: null, openBalances: null }],
+	])('keeps the rest when %s is down', async (table, expected) => {
+		answer(table);
+		expect(await loadCommercialNumbers(NOW)).toMatchObject(expected);
 	});
 });

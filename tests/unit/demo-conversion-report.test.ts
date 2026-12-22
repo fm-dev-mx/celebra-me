@@ -1,124 +1,174 @@
 import { commercialPeriod } from '@/lib/tracking/commercial-period';
 import {
-	summarizeDemoConversions,
+	buildDemoReport,
 	type DemoMetricEvent,
+	type DemoPayment,
 } from '@/lib/tracking/demo-conversion-report';
+import { presentDemos } from '@/lib/tracking/demo-view';
 import type { DemoFollowupRow } from '@/lib/commercial/demo-followup';
 
-const inventory = Array.from({ length: 13 }, (_, i) => ({
-	slug: `demo-${i}`,
-	title: `Demo ${i}`,
-	eventType: 'xv',
-}));
+const slugs = ['demo-0', 'demo-1'];
+const period = { start: '2026-11-21T07:00:00Z', end: '2026-12-21T07:00:00Z' };
 const event = (
-	id: string,
 	name: string,
 	session = 'session',
-	route = 'demo',
 	at = '2026-12-20T12:00:00Z',
+	properties: Record<string, unknown> = { demo_slug: 'demo-0' },
 ): DemoMetricEvent => ({
-	id,
 	occurred_at: at,
 	event_name: name,
 	session_id: session,
-	route_class: route,
-	event_properties: { demo_slug: 'demo-0' },
+	event_properties: properties,
 });
-const shared = (slug: string): DemoFollowupRow => ({
-	id: slug,
+const followup = (
+	slug: string,
+	action: DemoFollowupRow['action'] = 'demo_shared',
+	at = '2026-12-01T00:00:00Z',
+): DemoFollowupRow => ({
+	id: `${slug}:${action}`,
 	lead_id: 'lead',
 	demo_slug: slug,
-	action: 'demo_shared',
+	action,
 	loss_reason: 'not_reported',
-	occurred_at: '2026-09-01T00:00:00Z',
+	occurred_at: at,
 });
+const payment: DemoPayment = { lead_id: 'lead', deposit_paid_at: '2026-12-10T00:00:00Z' };
 
-describe('complete-day demo conversion report', () => {
-	it('excludes today in the declared business timezone for 30 and 60 days', () => {
+function report(sources: Partial<Parameters<typeof buildDemoReport>[0]>) {
+	return buildDemoReport({
+		slugs,
+		events: [],
+		activities: [],
+		payments: [],
+		period,
+		openingsSince: null,
+		...sources,
+	});
+}
+
+describe('demo report', () => {
+	it('uses complete days in the business timezone', () => {
 		expect(commercialPeriod(30, new Date('2026-09-25T18:00:00Z'))).toMatchObject({
 			startDate: '2026-08-26',
 			endDate: '2026-09-24',
 			start: '2026-08-26T07:00:00.000Z',
 			end: '2026-09-25T07:00:00.000Z',
 		});
-		expect(commercialPeriod(60, new Date('2026-09-25T03:00:00Z'))).toMatchObject({
-			startDate: '2026-07-26',
-			endDate: '2026-09-23',
-		});
 	});
-	it('keeps all demos and unavailable measurement distinct from measured zero clicks', () => {
-		const report = summarizeDemoConversions(inventory, [event('1', 'demo_viewed')], null, []);
-		expect(report).toHaveLength(13);
-		expect(report[0]).toMatchObject({
-			views: 1,
-			clicks: 0,
-			ctr: 0,
-			contacted: null,
-			paid: null,
-		});
-		expect(report[1]).toMatchObject({ views: null, clicks: null, ctr: null });
-	});
-	it('uses same-source measured sessions, not showroom clicks or view counts, for CTR', () => {
-		const report = summarizeDemoConversions(
-			inventory,
-			[
-				event('1', 'demo_viewed'),
-				event('2', 'demo_viewed'),
-				event('3', 'whatsapp_contact_clicked'),
-				event('4', 'whatsapp_contact_clicked'),
-				event('5', 'whatsapp_contact_clicked', 'showroom', 'commercial'),
-			],
-			[],
-			[],
-		);
-		expect(report[0]).toMatchObject({ views: 2, clicks: 3, ctr: 1, contacted: 0 });
-	});
-	it('reports openings over the sessions that viewed the demo, once per session', () => {
-		const [demo] = summarizeDemoConversions(
-			inventory,
-			[
-				event('1', 'demo_viewed', 'a'),
-				event('2', 'demo_viewed', 'b'),
-				event('3', 'envelope_opened', 'a'),
-				event('4', 'envelope_opened', 'a'),
-				event('5', 'envelope_opened', 'view-before-the-period'),
-			],
-			[],
-			[],
-			'2026-12-18T00:00:00Z',
-		);
-		expect(demo).toMatchObject({ sessions: 2, opened: 1, openRate: 0.5 });
-	});
-	it('keeps openings unmeasured before their start and a real zero after it', () => {
-		const old = event('1', 'demo_viewed', 'old', 'demo', '2026-12-10T00:00:00Z');
-		const recent = event('2', 'demo_viewed', 'recent');
-		const since = '2026-12-18T00:00:00Z';
-		const opened = (events: DemoMetricEvent[], start: string | null) =>
-			summarizeDemoConversions(inventory, events, [], [], start)[0];
 
-		expect(opened([old, recent], null)).toMatchObject({ opened: null, openRate: null });
-		expect(opened([old], since)).toMatchObject({ views: 1, opened: null, openRate: null });
-		expect(opened([old, recent], since)).toMatchObject({ opened: 0, openRate: 0 });
+	it('tells a demo nobody opened from a period without measurement', () => {
+		expect(report({}).demos['demo-0']).toMatchObject({ views: null, contacted: null });
+		const measured = report({ events: [event('demo_viewed')] });
+		expect(measured.demos['demo-0']).toMatchObject({ views: 1, contacted: 0 });
+		expect(measured.demos['demo-1']).toMatchObject({ views: 0, contacted: 0 });
 	});
-	it('does not arbitrarily assign multi-style opportunities to one demo', () => {
+
+	it('counts each visit once for the site and for WhatsApp', () => {
+		const events = [
+			event('page_viewed', 'a', undefined, {}),
+			event('page_viewed', 'a', undefined, {}),
+			event('page_viewed', 'b', undefined, {}),
+			event('demo_viewed', 'a'),
+			event('demo_viewed', 'a'),
+			event('whatsapp_contact_clicked', 'a'),
+			event('whatsapp_contact_clicked', 'a'),
+			event('whatsapp_contact_clicked', 'b', undefined, {}),
+		];
+		const result = report({ events });
+		expect(result.site).toEqual({ sessions: 2, demoSessions: 1, whatsappSessions: 2 });
+		expect(result.demos['demo-0']).toMatchObject({ views: 2, contacted: 1 });
+	});
+
+	it('reports openings only over the visits that could measure them', () => {
+		const openingsSince = '2026-12-18T00:00:00Z';
+		const old = event('demo_viewed', 'old', '2026-12-10T00:00:00Z');
+		const opened = (events: DemoMetricEvent[], since: string | null) =>
+			report({ events, openingsSince: since }).demos['demo-0'].opened;
+
+		expect(opened([old, event('demo_viewed', 'a')], null)).toBeNull();
+		expect(opened([old], openingsSince)).toBeNull();
+		expect(opened([old, event('demo_viewed', 'a')], openingsSince)).toEqual({
+			sessions: 0,
+			of: 1,
+		});
 		expect(
-			summarizeDemoConversions(
-				inventory,
-				[],
-				[shared('demo-0'), shared('demo-1')],
-				[{ lead_id: 'lead', deposit_paid_at: '2026-09-20T00:00:00Z' }],
-			)[0].paid,
-		).toBe(0);
-		expect(
-			summarizeDemoConversions(
-				inventory,
-				[],
-				[shared('demo-0')],
+			opened(
 				[
-					{ lead_id: 'lead', deposit_paid_at: '2026-09-20T00:00:00Z' },
-					{ lead_id: 'lead', deposit_paid_at: '2026-09-20T00:00:00Z' },
+					event('demo_viewed', 'a'),
+					event('demo_viewed', 'b'),
+					event('envelope_opened', 'a'),
+					event('envelope_opened', 'a'),
+					event('envelope_opened', 'view-before-the-period'),
 				],
-			)[0].paid,
-		).toBe(1);
+				openingsSince,
+			),
+		).toEqual({ sessions: 1, of: 2 });
+	});
+
+	it('assigns a payment only when a single demo was shared before it', () => {
+		const paid = (activities: DemoFollowupRow[]) => {
+			const result = report({ activities, payments: [payment, payment] });
+			return [result.demos['demo-0'].followup?.paid, result.unattributedPayments];
+		};
+		expect(paid([followup('demo-0')])).toEqual([1, 0]);
+		// Shared before the period, paid inside it.
+		expect(paid([followup('demo-0', 'demo_shared', '2026-09-01T00:00:00Z')])).toEqual([1, 0]);
+		expect(paid([followup('demo-0'), followup('demo-1')])).toEqual([0, 2]);
+		expect(paid([followup('demo-0', 'demo_shared', '2026-12-15T00:00:00Z')])).toEqual([0, 2]);
+	});
+
+	it('keeps unreadable follow-ups unknown', () => {
+		const result = report({ activities: null, payments: [payment] });
+		expect(result.demos['demo-0'].followup).toBeNull();
+		expect(result.unattributedPayments).toBeNull();
+	});
+});
+
+describe('demo view wording', () => {
+	const links = [
+		{ slug: 'demo-1', title: 'Brisa' },
+		{ slug: 'demo-0', title: 'Celestial' },
+	].map((demo) => ({
+		...demo,
+		eventType: 'xv',
+		invitationTitle: 'XV',
+		href: `/xv/${demo.slug}`,
+		inShowroom: true,
+	}));
+
+	it('puts the most viewed demo first and says it in one sentence', () => {
+		const view = presentDemos(
+			links,
+			report({
+				events: [
+					event('page_viewed', 'a', undefined, {}),
+					event('demo_viewed', 'a'),
+					event('demo_viewed', 'b'),
+					event('envelope_opened', 'a'),
+					event('whatsapp_contact_clicked', 'a'),
+				],
+				openingsSince: '2026-12-01T00:00:00Z',
+				activities: [followup('demo-0'), followup('demo-1')],
+				payments: [payment],
+			}),
+		);
+		expect(view.rows.map((row) => row.title)).toEqual(['Celestial', 'Brisa']);
+		expect(view.takeaway).toBe('La más vista es Celestial: 2 vistas y 1 visita tocó WhatsApp.');
+		expect(view.rows[0]).toMatchObject({
+			views: '2',
+			opened: '1 de 2 (50\u00a0%)',
+			contacted: '1',
+			followup: '1 compartida',
+		});
+		expect(view.rows[1]).toMatchObject({ views: '0', opened: 'Sin dato' });
+		expect(view.unattributed).toMatch(/^1 pago no se puede asignar/);
+	});
+
+	it('keeps the catalog usable when the visits could not be read', () => {
+		const view = presentDemos(links, null);
+		expect(view.site).toBeNull();
+		expect(view.takeaway).toBeNull();
+		expect(view.rows).toHaveLength(2);
+		expect(view.rows[0]).toMatchObject({ views: 'Sin dato', followup: 'Sin dato' });
 	});
 });

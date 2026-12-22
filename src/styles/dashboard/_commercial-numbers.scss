@@ -1,0 +1,361 @@
+@use '../global/mixins' as mixins;
+@use '../tokens/type-scale';
+
+.commercial-numbers {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+
+	h3,
+	h4,
+	p {
+		margin: 0;
+	}
+
+	h3 {
+		@include type-scale.text(h4);
+	}
+
+	h4 {
+		@include type-scale.text(body-small);
+	}
+
+	p {
+		color: var(--color-text-secondary);
+	}
+
+	small {
+		display: block;
+		color: var(--color-text-secondary);
+		font-size: 0.8em;
+		font-weight: 400;
+	}
+
+	a:not(.btn-secondary) {
+		color: var(--color-text-emphasis);
+		font-weight: 600;
+		text-underline-offset: 0.2em;
+	}
+
+	a:focus-visible,
+	&__weeks:focus-visible {
+		@include mixins.focus-ring;
+	}
+
+	> .dashboard-card {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.85rem;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+	}
+
+	th,
+	td {
+		padding: 0.65rem 0.75rem;
+		border-bottom: 1px solid var(--dashboard-card-border);
+		text-align: right;
+		vertical-align: top;
+	}
+
+	tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+
+	th:first-child {
+		padding-left: 0;
+		text-align: left;
+	}
+
+	thead th {
+		@include type-scale.text(table-label);
+
+		color: var(--color-text-secondary);
+		font-weight: 500;
+	}
+
+	&__heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 1rem;
+		margin-bottom: 0.85rem;
+	}
+
+	&__attention,
+	&__sources {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__attention li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
+		padding-block: 0.75rem;
+		border-top: 1px solid var(--dashboard-card-border);
+
+		a {
+			flex: none;
+			display: inline-flex;
+			align-items: center;
+
+			@include mixins.touch-target;
+		}
+	}
+
+	&__tiles {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	&__tile {
+		display: grid;
+		grid-column: span 2;
+		align-content: start;
+		gap: 0.25rem;
+
+		// The money and what it cost open the row; the way between them follows.
+		&:nth-child(-n + 2) {
+			grid-column: span 3;
+
+			strong {
+				font-size: 2.4em;
+			}
+		}
+
+		h4 {
+			color: var(--color-text-secondary);
+		}
+
+		strong {
+			font-size: 1.75em;
+			line-height: 1.15;
+			font-variant-numeric: tabular-nums;
+		}
+
+		small {
+			margin-top: 0.35rem;
+		}
+	}
+
+	// Three figures of the same weight.
+	&__tiles--even &__tile:nth-child(-n + 2) {
+		grid-column: span 2;
+
+		strong {
+			font-size: 1.75em;
+		}
+	}
+
+	&__badge {
+		padding: 0.15rem 0.6rem;
+		border-radius: var(--radius-pill);
+
+		@include type-scale.text(badge);
+
+		&--success {
+			@include mixins.status-badge(success);
+		}
+
+		&--warning {
+			@include mixins.status-badge(warning);
+		}
+
+		&--danger {
+			@include mixins.status-badge(danger);
+		}
+
+		&--neutral {
+			@include mixins.status-badge(neutral);
+		}
+	}
+
+	&__subheading {
+		margin-top: 1rem;
+		font-weight: 600;
+	}
+
+	&__takeaway {
+		color: var(--color-text-primary);
+		font-weight: 500;
+	}
+
+	&__note {
+		font-size: 0.85em;
+	}
+
+	// The campaign table is the one with a bar inside a cell.
+	&__records--bars td {
+		width: 21%;
+	}
+
+	&__records--links td:not(.commercial-numbers__wide) {
+		white-space: nowrap;
+	}
+
+	&__actions {
+		.btn-secondary {
+			display: inline-flex;
+			align-items: center;
+			margin-left: 0.4rem;
+		}
+	}
+
+	&__bar {
+		display: block;
+		width: 100%;
+		height: 6px;
+		margin-top: 0.4rem;
+		border-radius: var(--radius-xs);
+		background: rgb(var(--color-action-accent-rgb) / 14%);
+		fill: rgb(var(--color-action-accent-rgb));
+	}
+
+	&__sources li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto 7rem;
+		gap: 0.5rem 1rem;
+		padding-block: 0.5rem;
+		border-top: 1px solid var(--dashboard-card-border);
+
+		strong {
+			text-align: right;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	&__scroll-hint {
+		display: none;
+	}
+
+	&__weeks {
+		overflow-x: auto;
+
+		th,
+		td {
+			white-space: nowrap;
+		}
+
+		// The week stays in view while the figures scroll under it.
+		th:first-child {
+			position: sticky;
+			left: 0;
+			z-index: 1;
+			padding-right: 1rem;
+			background: var(--dashboard-card-bg-soft);
+		}
+	}
+}
+
+@include mixins.respond-below(md) {
+	.commercial-numbers {
+		&__attention li {
+			display: grid;
+			justify-content: stretch;
+			gap: 0;
+		}
+
+		&__tiles {
+			gap: 0.75rem;
+		}
+
+		&__tile,
+		&__tile:nth-child(-n + 2),
+		&__tiles--even &__tile:nth-child(-n + 2) {
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-column: 1 / -1;
+			align-items: baseline;
+			padding: 0.9rem 1rem;
+
+			strong {
+				font-size: 1.5em;
+			}
+
+			p,
+			small {
+				grid-column: 1 / -1;
+				margin-top: 0;
+			}
+		}
+
+		&__scroll-hint {
+			display: block;
+			font-size: 0.85em;
+		}
+
+		// Each campaign reads as a short block: four columns do not fit a phone.
+		&__records {
+			thead {
+				@include mixins.visually-hidden;
+			}
+
+			tr {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 0.5rem 0.75rem;
+				padding-block: 0.85rem;
+				border-top: 1px solid var(--dashboard-card-border);
+			}
+
+			th,
+			td {
+				width: auto;
+				padding: 0;
+				border: 0;
+				text-align: left;
+			}
+
+			th {
+				grid-column: 1 / -1;
+			}
+
+			// The title and its buttons share the first line.
+			&--links tr {
+				grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+			}
+
+			&--links th {
+				grid-column: 1 / 3;
+			}
+
+			&--links td:not(.commercial-numbers__wide) {
+				white-space: normal;
+			}
+
+			td[data-label]::before {
+				content: attr(data-label);
+				display: block;
+				color: var(--color-text-secondary);
+				font-size: 0.75em;
+			}
+		}
+
+		&__records &__wide {
+			grid-column: 1 / -1;
+		}
+
+		&__actions {
+			grid-area: 1 / 3;
+
+			.btn-secondary {
+				@include mixins.touch-target;
+			}
+		}
+
+		&__sources li {
+			grid-template-columns: minmax(0, 1fr) auto;
+
+			span:first-child {
+				grid-column: 1 / -1;
+			}
+		}
+	}
+}

@@ -1,6 +1,6 @@
 /** Server-only. Never stores Graph bodies, credentials, or commercial identity fields. */
 import { MetaGraphClient } from './graph-client';
-import { loadMetaInsightsTable } from './insights-dashboard.server';
+import { META_ADS_ATTRIBUTION_WINDOW } from './insights-keys';
 import {
 	metaWeeklyReviewSchema,
 	metaReviewWeek,
@@ -8,12 +8,10 @@ import {
 	normalizeMetaQuality,
 	type MetaWeeklyReview,
 } from './weekly-review';
-import type { FunnelFigures } from '@/lib/commercial/weekly-funnel';
-import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
+import { commercialViewPath } from '@/lib/commercial/commercial-views';
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
-import { buildCommercialDashboardViewModel } from '@/lib/tracking/commercial-dashboard';
 import { commercialPeriod } from '@/lib/tracking/commercial-period';
+import { loadMetaDelivery } from '@/lib/tracking/meta-delivery.server';
 import { getEnv } from '@/lib/server/env';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 
@@ -52,33 +50,20 @@ async function save(report: MetaWeeklyReview): Promise<void> {
 	});
 }
 
-/** The CAPI state and the figures of the week come from two reads; either can be missing. */
-function commercialState(
-	summary: Awaited<ReturnType<typeof loadCommercialDashboardData>> | null,
-	week: FunnelFigures | null,
-): MetaWeeklyReview['commercial'] {
-	if (!summary && !week) return null;
-	const queue = summary?.conversionStatusCounts;
-	return {
-		capiStatus: summary
-			? buildCommercialDashboardViewModel(summary, {
-					capiDeliveryMode: getEnv('META_CAPI_DELIVERY_MODE'),
-				}).health.capi.status
-			: null,
-		pending: queue?.pending ?? null,
-		failed: queue?.failed ?? null,
-		ambiguous: queue?.ambiguous ?? null,
-		scope: 'week',
-		leads: week?.leads?.qualified ?? null,
-		orders: week?.orders?.confirmed ?? null,
-	};
+/** One row per campaign and day at most, so a week stays far below the default page. */
+async function collectedAdsDays(week: { startDate: string; endDate: string }): Promise<number> {
+	const rows = await supabaseRestRequest<{ insight_date: string }[]>({
+		pathWithQuery: `meta_ads_insights_daily?select=insight_date&level=eq.campaign&attribution_window=eq.${META_ADS_ATTRIBUTION_WINDOW}&insight_date=gte.${week.startDate}&insight_date=lte.${week.endDate}`,
+		useServiceRole: true,
+	});
+	return new Set(rows.map((row) => row.insight_date)).size;
 }
 
 async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeeklyReview> {
 	const week = metaReviewWeek(commercialPeriod(30, now).endDate);
 	// Each source is independent; failures are unknown rather than healthy or zero.
-	const [insights, quality, commercial, funnel] = await Promise.allSettled([
-		loadMetaInsightsTable(now),
+	const [adsDays, quality, delivery] = await Promise.allSettled([
+		collectedAdsDays(week),
 		(async () => {
 			const client = new MetaGraphClient({
 				accessToken: getEnv('META_DATASET_QUALITY_ACCESS_TOKEN'),
@@ -86,34 +71,16 @@ async function generate(now: Date, fetchImpl?: typeof fetch): Promise<MetaWeekly
 			});
 			return normalizeMetaQuality(await client.datasetQuality(META_REVIEW_PIXEL));
 		})(),
-		loadCommercialDashboardData(),
-		loadWeeklyFunnel(now),
+		loadMetaDelivery(now),
 	]);
-	const days =
-		insights.status === 'fulfilled'
-			? insights.value.days.filter(
-					(day) => day.date >= week.startDate && day.date <= week.endDate,
-				)
-			: null;
-	const summary = commercial.status === 'fulfilled' ? commercial.value : null;
-	// The newest funnel week is the week of this report.
-	const figures = funnel.status === 'fulfilled' ? funnel.value.weeks[0] : null;
 	return metaWeeklyReviewSchema.parse({
 		version: 1,
 		...week,
 		generatedAt: now.toISOString(),
 		notice: 'pending',
 		quality: quality.status === 'fulfilled' ? quality.value : null,
-		insights: days
-			? {
-					spend: days.reduce((total, day) => total + (day.spend ?? 0), 0),
-					clicks: days.reduce((total, day) => total + (day.clicks ?? 0), 0),
-					adsDays: days.filter((day) => day.spend !== null && day.clicks !== null).length,
-					pageDays: days.filter((day) => day.pageReach !== null).length,
-					instagramDays: days.filter((day) => day.instagramReach !== null).length,
-				}
-			: null,
-		commercial: commercialState(summary, figures),
+		insights: adsDays.status === 'fulfilled' ? { adsDays: adsDays.value } : null,
+		commercial: delivery.status === 'fulfilled' ? { capiStatus: delivery.value.status } : null,
 	});
 }
 
@@ -139,7 +106,7 @@ async function notify(
 				week: report.endDate,
 				message: 'Su revisión semanal de Meta está disponible en el panel comercial.',
 				needsAttention: metaReviewNeedsAttention(report),
-				path: '/dashboard/commercial',
+				path: commercialViewPath('tecnico'),
 			}),
 		});
 		await response.body?.cancel();
