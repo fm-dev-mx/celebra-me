@@ -628,6 +628,21 @@ capture stores it on the lead as `referral_code_used` together with the referrer
 When a lead was already attributed, the first referrer wins. A code that resolves to the same
 customer (self-referral) is ignored.
 
+**Who is rewarded.** The code on the order decides both the discount and the credit; the lead keeps
+the link it came from. For a prospect who came from a link, the new order form shows «Recomendó»
+with the name and fills in the code:
+
+| Code on the order         | Friend        | Credit goes to        |
+| ------------------------- | ------------- | --------------------- |
+| Left as filled in         | 10 % discount | Who shared the link   |
+| Changed to another client | 10 % discount | The owner of that one |
+| Taken out                 | No discount   | Nobody                |
+| One that nobody has       | Not saved     | Not saved             |
+
+A form that sends no code leaves the decision to the link: the older sales screen, a client who buys
+again, or a referrer lookup that failed. The referrer is then credited, and through the quick sale
+registry the friend pays the price as written, without the discount.
+
 **Rewards.**
 
 | Who      | Reward                                                     | When                                    |
@@ -659,9 +674,11 @@ customer who opts out before the next upload.
 3. **Compartir el enlace de recomendación:** en la ficha del cliente, «Enlace de recomendación»
    muestra el código, el enlace y el saldo a favor. «Copiar mensaje de WhatsApp» copia un mensaje en
    «usted» que menciona los precios actualizados.
-4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el código se toma solo; si no,
-   escríbalo en «Código de recomendación». El descuento de 10 % y el saldo de $200 MXN se ven en la
-   tarjeta de la orden.
+4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el pedido nuevo muestra quién lo
+   recomendó con su código ya puesto; si no, escríbalo en «Código de recomendación». El código del
+   pedido decide quién recibe los $200 MXN de saldo: si lo cambia, son para el dueño del código
+   nuevo; si lo borra, no hay descuento ni saldo. El descuento de 10 % se ve en la tarjeta de la
+   orden.
 5. **Lista para Meta:** «Descargar lista de clientes para Meta (CSV)» descarga el archivo para
    subirlo a una audiencia personalizada.
 

@@ -18,6 +18,7 @@ import {
 	CustomerChoices,
 	PaymentFields,
 	PriceFields,
+	ReferralField,
 } from '@/components/dashboard/clients/OrderFields';
 import OrderOptions, { OPTION_FIELDS } from '@/components/dashboard/clients/OrderOptions';
 import OrderSummary from '@/components/dashboard/clients/OrderSummary';
@@ -182,15 +183,22 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 	// The folio, typed or found, is of the phone's owner: it is not sent for the email's.
 	const isForAnother = chosen?.matchedBy === 'email';
 	const foundFolio = lookup.status === 'found' ? (lookup.lead?.leadCode ?? null) : null;
+	const referral =
+		lookup.status === 'found' && !isForAnother && !form.isRetroactive
+			? (lookup.lead?.referral ?? null)
+			: null;
+	// Nor is the code that folio filled in.
+	const order =
+		isForAnother && !edited.includes('referralCode') ? { ...form, referralCode: '' } : form;
 	const payload = {
 		...buildQuickSalePayload(toSaleForm(form, foundFolio, isForAnother), idempotencyKey),
-		...toOrderExtras(form),
+		...toOrderExtras(order, referral),
 		...(customerId ? { customerId } : {}),
 	};
 
 	function review(event: FormEvent) {
 		event.preventDefault();
-		const found = validateOrderForm(form, today);
+		const found = validateOrderForm(order, today);
 		if (lookup.status === 'rejected') found.contact = lookup.message;
 		if (choices.length && !customerId)
 			Object.assign(found, conflictErrors(choices, form.contact));
@@ -275,6 +283,7 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 			<OrderSummary
 				order={payload}
 				lookup={lookup}
+				referral={referral}
 				chosen={chosen}
 				saving={saving}
 				error={message}
@@ -327,11 +336,20 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 				}
 				onPrice={(chargedAmount) => change({ chargedAmount }, ['chargedAmount'])}
 			/>
+			{referral && (
+				<ReferralField
+					value={order.referralCode}
+					error={errors.referralCode}
+					referral={referral}
+					onChange={(code) => changeOption('referralCode', code)}
+				/>
+			)}
 			<PaymentFields form={form} errors={errors} onChange={(fields) => change(fields, [])} />
 			<OrderOptions
-				form={form}
+				form={order}
 				errors={errors}
 				today={today}
+				referral={referral}
 				open={optionsOpen}
 				onToggle={setOptionsOpen}
 				onChange={changeOption}

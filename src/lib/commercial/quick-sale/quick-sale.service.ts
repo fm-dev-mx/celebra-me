@@ -293,8 +293,8 @@ async function saveQuickSale(
 			// discount or credit is applied on top. A retroactive sale with no known price passes
 			// none, because an explicit discount floors the net total at 1.
 			discountAmount: pricing.listAmount > 0 ? pricing.discountAmount : undefined,
+			referralCodeUsed: input.referralCode,
 			...(hasReferralReward(input) && {
-				referralCodeUsed: input.referralCode,
 				// A lead that came recommended would add the friend discount nobody asked for.
 				applyReferralDiscount: Boolean(input.referralCode),
 				applyReferrerCredit: input.applyReferrerCredit ?? false,

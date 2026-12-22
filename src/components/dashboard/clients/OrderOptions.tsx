@@ -7,11 +7,13 @@ import {
 	type OrderFormErrors,
 	type OrderFormState,
 } from '@/components/dashboard/clients/order-form';
+import { ReferralField } from '@/components/dashboard/clients/OrderFields';
 import {
 	loadInvitationsForSale,
 	type InvitationForSale,
 } from '@/components/dashboard/sales/quick-sale-api';
 import type { OrderDraftField } from '@/lib/client/order-draft';
+import type { LeadReferral } from '@/lib/commercial/quick-sale/sale-lead';
 import { SALE_SOURCE_LABELS, SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 
@@ -103,6 +105,8 @@ interface Props {
 	form: OrderFormState;
 	errors: OrderFormErrors;
 	today: string;
+	/** Who recommended the client: their code is then in sight, outside these options. */
+	referral: LeadReferral | null;
 	open: boolean;
 	onToggle: (open: boolean) => void;
 	onChange: (field: OrderDraftField, value: string) => void;
@@ -111,7 +115,12 @@ interface Props {
 }
 
 /** What only a new order can be: a quote, or one with the reward of a recommendation. */
-function NewSaleFields({ form, errors, onChange }: Pick<Props, 'form' | 'errors' | 'onChange'>) {
+function NewSaleFields({
+	form,
+	errors,
+	referral,
+	onChange,
+}: Pick<Props, 'form' | 'errors' | 'referral' | 'onChange'>) {
 	const isQuote = form.orderStatus === 'quoted';
 	return (
 		<>
@@ -125,22 +134,14 @@ function NewSaleFields({ form, errors, onChange }: Pick<Props, 'form' | 'errors'
 				/>
 				Es una cotización: el cliente aún no confirma
 			</label>
-			<Field
-				id="order-referral"
-				label="Código de recomendación (opcional)"
-				error={errors.referralCode}
-				hint="Del cliente que lo recomendó. Descuenta 10 % del precio al guardar."
-			>
-				{(control) => (
-					<input
-						{...control}
-						autoComplete="off"
-						maxLength={16}
-						value={form.referralCode}
-						onChange={(event) => onChange('referralCode', event.target.value)}
-					/>
-				)}
-			</Field>
+			{!referral && (
+				<ReferralField
+					value={form.referralCode}
+					error={errors.referralCode}
+					referral={null}
+					onChange={(code) => onChange('referralCode', code)}
+				/>
+			)}
 			<label className="clients__choice">
 				<input
 					type="checkbox"
@@ -157,7 +158,15 @@ function NewSaleFields({ form, errors, onChange }: Pick<Props, 'form' | 'errors'
 }
 
 /** What most orders do not need to touch. The summary still shows it before saving. */
-export default function OrderOptions({ form, errors, today, open, onChange, ...on }: Props) {
+export default function OrderOptions({
+	form,
+	errors,
+	today,
+	referral,
+	open,
+	onChange,
+	...on
+}: Props) {
 	return (
 		<details open={open} onToggle={(event) => on.onToggle(event.currentTarget.open)}>
 			<summary>Más opciones</summary>
@@ -277,7 +286,12 @@ export default function OrderOptions({ form, errors, today, open, onChange, ...o
 						onChoose={on.onInvitation}
 					/>
 					{!form.isRetroactive && (
-						<NewSaleFields form={form} errors={errors} onChange={onChange} />
+						<NewSaleFields
+							form={form}
+							errors={errors}
+							referral={referral}
+							onChange={onChange}
+						/>
 					)}
 					<label className="clients__choice">
 						<input

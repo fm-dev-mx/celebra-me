@@ -8,7 +8,13 @@ import {
 	orderFormFromDraft,
 	validateOrderForm,
 } from '@/components/dashboard/clients/order-form';
-import { DESK_NOW, SalesDesk, type DeskAnswer } from '@tests/helpers/sales-desk';
+import {
+	DESK_NOW,
+	OTHER_REFERRAL_CODE,
+	REFERRAL_CODE,
+	SalesDesk,
+	type DeskAnswer,
+} from '@tests/helpers/sales-desk';
 
 const mockGet = jest.fn();
 const mockPost = jest.fn();
@@ -389,6 +395,61 @@ describe('new order', () => {
 		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 registrado.');
 		expect(desk.sales[1]).toMatchObject({ referralCode: 'MARIANA24', amountPaid: 0 });
 		expect(await (await clientPanel()).findAllByText('$900.00')).not.toHaveLength(0);
+	});
+
+	describe('a client who came from a link', () => {
+		const code = () => orderPanel().getByLabelText(/^Código de recomendación/);
+
+		beforeEach(async () => {
+			desk.referral = { name: 'Mariana Torres', code: REFERRAL_CODE };
+			open('?cliente=gaby&pedido=nuevo');
+			await screen.findByText(/^Prospecto CM-AB12CD/);
+			type('Precio', '1000');
+			answerPaid('Aún no');
+		});
+
+		it('has the code in sight and says who receives the credit', async () => {
+			expect(code()).toHaveValue(REFERRAL_CODE);
+			expect(code().closest('details')).toBeNull();
+			expect(code()).toHaveAccessibleDescription(
+				/^Recomendó: Mariana Torres \(MARIANA24\)\. .*Mariana Torres recibe \$200/,
+			);
+			press('Revisar pedido');
+			await screen.findByText(/El saldo de \$200 es para Mariana Torres\./);
+			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: REFERRAL_CODE });
+		});
+
+		it('sends the code that replaces it, and can bring the first one back', async () => {
+			type(/^Código de recomendación/, 'beto24');
+			expect(code()).toHaveAccessibleDescription(/para su dueño y no para Mariana Torres/);
+			press('Usar MARIANA24');
+			expect(code()).toHaveValue(REFERRAL_CODE);
+			type(/^Código de recomendación/, 'beto24');
+			press('Revisar pedido');
+			await screen.findByText(/es para el dueño de ese código\./);
+			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: OTHER_REFERRAL_CODE });
+		});
+
+		it('says that nobody is rewarded when the code is taken out', async () => {
+			type(/^Código de recomendación/, '');
+			press('Revisar pedido');
+			await screen.findByText('Sin código: no hay descuento ni saldo para Mariana Torres.');
+			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
+		});
+
+		it('drops the code with the client it came from', async () => {
+			type('Folio o teléfono', '55 1234 5678');
+			await screen.findByText(/es un cliente nuevo/);
+			expand('Más opciones');
+			await screen.findByRole('option', { name: 'XV de Renata' });
+			expect(code()).toHaveValue('');
+		});
 	});
 
 	it('saves a quote, and confirms it when the client accepts', async () => {

@@ -187,6 +187,57 @@ describe('referral rewards on new sales', () => {
 		);
 	});
 
+	describe('when the lead came from the link of somebody', () => {
+		beforeEach(() => {
+			mockFindAttribution.mockResolvedValue({
+				leadId: 'lead-id',
+				sessionId: null,
+				referredByCustomerId: 'ana-id',
+				referralCodeUsed: 'ANA24',
+			} as never);
+			mockFindReferrer.mockImplementation(async (code) =>
+				code === 'BETO24' ? ({ id: 'beto-id' } as never) : null,
+			);
+		});
+
+		it('rewards the owner of the code on the order, not of the link', async () => {
+			await createCommercialSalesOrder({ ...baseOrderInput, referralCodeUsed: 'beto24' });
+
+			expect(createdOrderInput()).toMatchObject({
+				referredByCustomerId: 'beto-id',
+				referralCodeUsed: 'BETO24',
+				discountAmount: 180,
+				totalAmount: 1620,
+			});
+		});
+
+		it('rewards the owner of the link when the order says nothing', async () => {
+			await createCommercialSalesOrder(baseOrderInput);
+
+			expect(createdOrderInput()).toMatchObject({
+				referredByCustomerId: 'ana-id',
+				referralCodeUsed: 'ANA24',
+				discountAmount: 180,
+			});
+		});
+
+		it('rewards nobody when the code was taken out', async () => {
+			await createCommercialSalesOrder({ ...baseOrderInput, referralCodeUsed: '' });
+
+			const order = createdOrderInput();
+			expect(order).toMatchObject({ discountAmount: 0, totalAmount: 1800 });
+			expect(order.referredByCustomerId).toBeUndefined();
+			expect(order.referralCodeUsed).toBeUndefined();
+		});
+
+		it('never rewards the owner of the link for a code nobody has', async () => {
+			await expect(
+				createCommercialSalesOrder({ ...baseOrderInput, referralCodeUsed: 'NADIE' }),
+			).rejects.toMatchObject({ status: 400, code: 'referral_code_not_found' });
+			expect(mockCreateSalesOrder).not.toHaveBeenCalled();
+		});
+	});
+
 	it('never lets a customer refer themselves', async () => {
 		mockFindReferrer.mockResolvedValue({ id: 'friend-id' } as never);
 

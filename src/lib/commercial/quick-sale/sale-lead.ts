@@ -5,6 +5,12 @@
 import type { CommercialLeadCandidate } from '@/lib/commercial/customer.types';
 import type { SaleSource } from './sale-sources';
 
+/** Who shared the link the client came from, and the code that rewards them. */
+export interface LeadReferral {
+	name: string;
+	code: string;
+}
+
 /** The card behind a folio, as the sale form shows it. */
 export interface SaleLead {
 	leadCode: string;
@@ -13,6 +19,8 @@ export interface SaleLead {
 	origin: string;
 	/** The sale origin it suggests; null when the card does not make it clear. */
 	saleSource: SaleSource | null;
+	/** Null when nobody recommended the client, or it could not be looked up. */
+	referral: LeadReferral | null;
 	createdAt: string | null;
 }
 
@@ -54,12 +62,13 @@ export function describeLeadOrigin(lead: LeadOriginFields): string {
 	return parts.length > 0 ? `Llegó por ${parts.join(' / ')}` : 'Sin campaña registrada';
 }
 
-export function toSaleLead(lead: CommercialLeadCandidate): SaleLead {
+export function toSaleLead(lead: CommercialLeadCandidate, referral: LeadReferral | null): SaleLead {
 	return {
 		leadCode: lead.leadCode,
 		name: lead.name?.trim() || null,
 		origin: describeLeadOrigin(lead),
 		saleSource: saleSourceFromLead(lead),
+		referral,
 		createdAt: lead.createdAt ?? null,
 	};
 }

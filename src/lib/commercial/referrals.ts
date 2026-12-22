@@ -8,7 +8,7 @@ const REFERRAL_FRIEND_DISCOUNT_RATE = 0.1;
 const REFERRAL_FRIEND_DISCOUNT_PERCENT = 10;
 
 /** Credit in MXN awarded to the referring customer for each confirmed/paid referred order. */
-const REFERRAL_REWARD_MXN = 200;
+export const REFERRAL_REWARD_MXN = 200;
 
 /** Canonical customer referral code pattern (e.g. ANA24, CLB1001). */
 const REFERRAL_CODE_PATTERN = /^[A-Z0-9]{4,16}$/;

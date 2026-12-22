@@ -657,6 +657,13 @@ describe('registerQuickSale of a quote or a recommended client', () => {
 		});
 	});
 
+	it('tells a code that was taken out from a form that never asked for one', async () => {
+		await registerQuickSale(baseInput({ referralCode: '' }), context);
+		await registerQuickSale(baseInput(), context);
+		expect(mockCreateOrder.mock.calls[0][0].referralCodeUsed).toBe('');
+		expect(mockCreateOrder.mock.calls[1][0].referralCodeUsed).toBeUndefined();
+	});
+
 	it('refuses the code of the client who is buying', async () => {
 		mockReferrer.mockResolvedValue({ id: 'cust-1' } as never);
 		await expect(

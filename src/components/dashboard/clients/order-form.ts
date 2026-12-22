@@ -16,7 +16,7 @@ import type { InvitationForSale } from '@/components/dashboard/sales/quick-sale-
 import type { OrderDraft, OrderDraftField } from '@/lib/client/order-draft';
 import type { ClientDetail } from '@/lib/commercial/client-view';
 import { normalizeCommercialPhone } from '@/lib/commercial/phone';
-import type { SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
+import type { LeadReferral, SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
 import { SALE_SOURCES } from '@/lib/commercial/quick-sale/sale-sources';
 import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import { normalizeLeadCode } from '@/lib/tracking/lead-origin';
@@ -53,6 +53,7 @@ const IDENTITY_DEFAULTS = {
 	customerEmail: '',
 	eventType: 'xv',
 	saleSource: 'unknown',
+	referralCode: '',
 } satisfies Partial<Record<OrderDraftField, string>>;
 type Identity = Partial<Record<keyof typeof IDENTITY_DEFAULTS, string>>;
 
@@ -77,6 +78,7 @@ export function identityOf(detail: ClientDetail | null, lead: SaleLead | null): 
 		customerEmail: client?.email ?? undefined,
 		eventType: eventType && EVENT_TYPE_LABELS[eventType] ? eventType : undefined,
 		saleSource: lead?.saleSource ?? undefined,
+		referralCode: lead?.referral?.code,
 	};
 }
 
@@ -96,7 +98,6 @@ export function emptyOrderForm(today: string): OrderFormState {
 		invitationId: '',
 		orderStatus: 'confirmed',
 		eventDate: '',
-		referralCode: '',
 		useCredit: '',
 		cancelReason: '',
 		isRetroactive: false,
@@ -176,14 +177,20 @@ export function toSaleForm(
 	};
 }
 
-/** What a past sale cannot be: a quote, or an order with a reward. */
-export function toOrderExtras(form: OrderFormState): Partial<QuickSalePayload> {
+/**
+ * What a past sale cannot be: a quote, or an order with a reward. `referral`: who recommended the
+ * client; without their code or another, the order says that nobody is rewarded.
+ */
+export function toOrderExtras(
+	form: OrderFormState,
+	referral: LeadReferral | null,
+): Partial<QuickSalePayload> {
 	const eventDate = form.eventDate ? { eventDate: form.eventDate } : {};
 	if (form.isRetroactive) return eventDate;
 	const referralCode = form.referralCode.trim().toUpperCase();
 	return {
 		...eventDate,
-		...(referralCode ? { referralCode } : {}),
+		...(referralCode || referral ? { referralCode } : {}),
 		// A quote never spends the client's credit: it may not become a sale.
 		...(form.orderStatus === 'quoted'
 			? { isQuote: true }
