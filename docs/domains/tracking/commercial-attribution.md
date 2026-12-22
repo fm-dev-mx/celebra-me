@@ -324,8 +324,8 @@ activity from contaminating acquisition data.
 The Conversions API (CAPI) reports confirmed `Purchase` events and mirrors the browser `PageView`,
 `ViewContent` (demo or package view), `Contact` (WhatsApp click) and `Lead` (form submission) events
 server-side, so ad blockers and iOS do not lose them. It is supported by an interactive
-administration workspace under `/dashboard/commercial` (under the "Espacio de Ventas" tab) for super
-admins.
+administration workspace in the «Ventas» view of `/dashboard/commercial` for super admins; the state
+of the deliveries is in its «Técnico» view.
 
 ### Architecture Flow
 
@@ -394,8 +394,8 @@ admins.
    rows a day; one page view queues one `PageView` plus one `ViewContent` per demo page or package
    card seen). The sweep skips outside Production and while `META_CAPI_DELIVERY_MODE=disabled`, so
    rows stay `pending` instead of being marked `skipped`. A batch with failed or ambiguous
-   deliveries fails the job (the rows are retried later). The dashboard «Filas sin pedido» check
-   counts only Purchase rows.
+   deliveries fails the job (the rows are retried later). The checks of paid orders in Comercial >
+   Técnico look only at the Purchase and settlement rows.
 
 ### CRM lead-stage events
 
@@ -508,7 +508,7 @@ parses the session's `landing_path` and verifies it using `classifyTrackingRoute
 
 ### Sales Workspace Administration
 
-Super admins can access the Workspace at `/dashboard/commercial` using the tab switcher. The
+Super admins open the workspace at `/dashboard/commercial`; «Ventas» is its first view. The
 workspace enables:
 
 1. **Search**: Find leads by code (`CM-XXXXXX`), phone, or email.
@@ -913,7 +913,8 @@ Owner procedure after deployment:
 2. Review each record; never infer test status only from name, date, or amount.
 3. Use the authenticated commercial classifications API to classify one reviewed record at a time,
    including a reason. Do not run direct production SQL.
-4. Verify commercial totals exclude the record while Salud still retains its technical evidence.
+4. Verify commercial totals exclude the record while the queue in Comercial > Técnico still keeps
+   its technical evidence.
 5. If classification was wrong, revoke that classification with a reason; do not delete the row.
 
 ### Production activation checklist
@@ -977,41 +978,37 @@ received conversation. Before release, validate current official Meta documentat
 configuration, Test Events, GA4 mapping and QA exclusions under separately authorized provider
 access. Server-side `Contact` and `Lead` delivery through the outbox was added on 2026-10-25.
 
-### Existing dashboard and administrative persistence
+### Dashboard views and administrative persistence
 
-The report in `/dashboard/commercial` offers 30/60 complete calendar days in `America/Mazatlan`,
-excluding today. The inventory is the canonical demo collection, including demos not listed in the
-showroom. Keyset pagination continues to an empty page; query errors, non-advancing cursors or
-safety overflow produce unavailable data, never partial totals.
+`/dashboard/commercial` has one address per view (`?vista=`), and each view reads only its own data
+(`src/lib/commercial/commercial-views.ts`). An address without `vista` opens «Ventas»; one with
+`days` and no `folio`, saved from the earlier demo report, opens «Demos».
 
-The older operational overview remains explicitly all-history; it also uses complete pagination.
-Recent lists remain short presentation lists, not data-source limits. Neither surface sums GA4 and
-hosting-provider data. Its figures are labelled «Histórico» and are defined as follows
-(`commercial-dashboard.ts`):
+| View      | `vista`   | Answers                                                       | Reads                                                                                  |
+| --------- | --------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| «Ventas»  | `ventas`  | Who to answer next                                            | The ten newest real leads (`sales-queue.server.ts`); one more read with `folio`        |
+| «Números» | `numeros` | What needs attention today, how it goes, which ad works       | Eight weeks (`weekly-funnel.server.ts`), see [Numbers](#comercial--números)            |
+| «Demos»   | `demos`   | Which demo is seen, opened and leads to WhatsApp              | The last 30 complete days (`demo-conversion-report.server.ts`)                         |
+| «Técnico» | `tecnico` | Whether Meta receives the events and how well it matches them | Undelivered events and Purchases (`meta-delivery.server.ts`), the stored weekly review |
 
-| Figure                            | Definition                                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Pedidos confirmados               | Orders in `confirmed`, `deposit_paid` or `paid`, without QA records or past sales                                |
-| Ingresos, Cobrado, Ticket         | `buildSalesSummary` over those orders: agreed total, amount paid, and the average without courtesy orders        |
-| Pedidos con pago                  | Those orders with `amount_paid` above zero                                                                       |
-| Saldo pendiente                   | Confirmed or paid orders, past sales included (that debt is real), whose total is above the paid amount          |
-| Leads por revisar                 | Every lead with `stage = 'new'`, not only the ten listed; past-sale leads are left out of every lead figure      |
-| Leads por estado                  | `leads.stage` (the legacy `leads.status` is only ever written as `new`)                                          |
-| Leads registrados                 | All leads but those of past sales; the ones from the site are taps on the WhatsApp button, not conversations     |
-| Campañas, «Tráfico»               | External sessions only; their events and leads are not added on top                                              |
-| Eventos externos y consentimiento | Visitor events; `lead_created` is written by the server with a fixed consent snapshot and is left out            |
-| Estado de CAPI                    | `failed` and `ambiguous` rows of the last 7 days; older ones appear as «histórico». Queued rows count at any age |
+A read that fails is shown as unknown («Sin dato» or «No se pudo leer»), never as a zero or a
+partial total, and never takes the rest of the page down. Paged reads continue to an empty page. No
+view reads a whole table without a date or a state filter, except the short append-only follow-up
+ledger. Record by record history stays in Fichas, Pedidos and Ventas.
 
-The revenue of past sales appears only in the sales registry (`/dashboard/ventas`), each in the
-month it happened. **Cut-off 2026-12-21:** the earlier figures added cancelled orders and past sales
-to revenue, mixed sessions, events and leads as traffic, and divided every order by every lead. Do
-not compare figures noted before that date with the current ones.
+**Demos.** The list is the canonical demo collection, including demos the showroom does not list. A
+view, an opening or a tap counts only for visits that accepted cookies.
 
-An observed view establishes that measurement exists for that demo in the selected period; absent
-views are unknown coverage, not proof of zero traffic. A zero contact count means no administrative
-records found, not proof of no WhatsApp conversations. CTR uses measured demo sessions only; the
-click count separately includes showroom activations. Period stage counts are not a cohort
-conversion rate.
+- «Vistas» are `demo_viewed` events; «WhatsApp» are sessions that tapped it on the demo or on its
+  card. With no demo measured at all both read «Sin dato». A zero means no record was found, not
+  that nobody wrote.
+- «Abrieron» compares sessions that opened the envelope with the sessions that saw the demo since
+  the first opening was stored, so older visits never read as unopened.
+- The follow-up counts of the period are not a cohort conversion rate.
+
+**Técnico.** The state looks at failures of the last seven days; older ones are counted apart, and
+rows in the queue count at any age. QA records and past sales are left out. «Pagos por revisar»
+lists paid orders without their event and orders with more collected than their price.
 
 Migration `20260925182713_commercial_demo_followups.sql` is merged to `main`; read its apply state
 per environment from `pnpm dbs`, not from this document. It adds an append-only milestone ledger
@@ -1041,12 +1038,21 @@ Existing order and Purchase transitions remain owned by the Sales Workspace.
 - Exact Preview artifact approval, separately authorized Production publication, and measurement
   cutover timestamp. Local source and tests do not prove deployed behavior.
 
-## Weekly business funnel
+## Comercial > Números
 
-First block of **Comercial > Resumen**: what the business spends, what it gets and what each result
-costs. `src/lib/commercial/weekly-funnel.ts` calculates, `weekly-funnel.server.ts` reads only the
-weeks shown and `weekly-funnel-view.ts` writes the texts. Scroll, sections, CTA, CAPI and the demo
-ranking are diagnosis and come after it.
+What the business gets, what it spends and what each result costs.
+`src/lib/commercial/weekly-funnel.ts` calculates, `weekly-funnel.server.ts` reads, `numbers-view.ts`
+writes the texts and `numbers-attention.ts` decides what needs someone today.
+
+| «Requiere atención hoy»     | Shown when                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Pedidos con saldo           | A confirmed or partly paid order has a balance; past sales are left out                               |
+| Leads sin etapa             | A lead of the eight weeks is still «Nuevo» after seven days                                           |
+| Pedidos sin origen          | An order of the last four weeks has no source, so the cost per Meta order reads higher than it is     |
+| Envíos a Meta sin confirmar | An event failed or stayed unconfirmed in the last seven days                                          |
+| Sin gasto en anuncios       | The last day with spend is 3 to 28 days back: a pause or a failed collection, and the text asks which |
+
+A check that could not run is named, so an empty list always means that nothing is pending.
 
 It covers the last eight **completed** Monday–Sunday weeks (America/Mazatlan) and compares the last
 four with the four before them. The week in progress is left out.
@@ -1060,39 +1066,37 @@ four with the four before them. The week in progress is left out.
 | Lost leads                         | `leads.lost_at`, `lost_reason`                         | Still in stage `lost`                                                                           |
 | Orders, revenue, collected         | `listQuickSales` → `buildSalesSummary`                 | Same sale date and totals as the sales registry; cancelled orders out                           |
 | Cost per Meta order                | Spend and orders                                       | Spend / orders from `meta_whatsapp`, `meta_messenger` and `meta_instagram`                      |
-| Sessions, demo sessions, WhatsApp  | `tracking_events`, `is_internal = false`               | Distinct `session_id` with `page_viewed`, `demo_viewed` or `whatsapp_contact_clicked`           |
 | Orders of unknown source           | `sales_orders.sale_source`                             | Empty or `unknown`, out of all orders of the range                                              |
 | Leads without a stage after 7 days | `leads.stage`                                          | Still «Nuevo», out of the leads of the eight weeks that arrived at least seven days ago         |
 
+- **By campaign** the last four weeks add up the same rows per campaign: spend, conversations, cost
+  of each one and days with spend. Orders cannot be split by campaign yet.
 - **Unknown is never zero.** A source that fails, a week with nothing stored from Meta or a zero
   denominator shows «Sin dato»; the other figures still show. Meta omits an action it has nothing to
   report for, so the collector stores `conversations_started: null` in that case.
-- **Partial days** travel with every ads figure: «N de 7 días» in the table and «N de 28 días» in
-  the cards, costs included. Meta sends no row for a day without delivery, so a paused campaign
-  looks the same as a missed collection, and a cost over missed days reads lower than the real one.
-- **The change in percent** of an ads figure or cost needs all 28 days stored in both ranges. Web
-  sessions never show it, because earlier weeks were undercounted (see the cut-off below).
+- **Partial days** travel with every ads figure: «N de 7 días» in the weekly table and «N de 28
+  días» in the cards, costs included. Meta sends no row for a day without delivery, so a paused
+  campaign looks the same as a missed collection, and a cost over missed days reads lower than the
+  real one.
+- **The change in percent** of an ads figure or cost needs all 28 days stored in both ranges.
 - **Stage dates** keep the last time a lead entered each stage. A lead moved from «Nuevo» straight
   to «Pedido confirmado», «Cancelado» or «Pagado y entregado» counts as qualified on the first of
   those dates; one moved straight to «Perdido» does not. Registering a sale does not change the
   stage of its lead: while the lead stays in «Nuevo», the order counts and the qualified lead does
   not.
-- **Four-week totals** count a web session once even when it visits in two weeks, so they can be
-  lower than the sum of the weeks.
 - **Collected** is what those orders have paid so far, not the cash received in that week.
 - QA records are left out of leads and orders, and past-sale leads out of leads.
 - Meta days follow the time zone of the ad account and are frozen at the next-day collection: a
   conversation that Meta attributes later is not added.
 - **Cut-off 2026-12-21:** conversations exist only for days collected from the release that carries
-  this change; earlier days are «Sin dato». Web sessions before that release miss first visits that
-  accepted cookies, so do not compare them with later weeks.
+  that change; earlier days are «Sin dato».
 
 ## Automated weekly Meta review
 
 The daily analytics cron (`43 10 * * *`) creates one persisted report for the last completed
 Monday–Sunday commercial week (America/Mazatlan). It runs after the existing Insights collector, on
 Production only, and catches up on the next daily run if Monday was missed. No additional cron
-trigger or migration is needed. The dashboard is super-admin only and reads the stored report;
+trigger or migration is needed. Comercial > Técnico (super admins only) shows the stored report;
 viewing it never calls Meta or sends a notice.
 
 Reports reuse the aggregate snapshot convention of the monthly lead-value calculation:
@@ -1102,20 +1106,17 @@ Insights reads select `unified`, so report rows do not affect ad totals. Each ro
 aggregates only, with no commercial identity fields, provider envelopes or credentials. Report
 retention follows the existing Insights table (no automatic purge is introduced).
 
-Weekly spend/clicks use the persisted collector's daily rows. Missing days are not zero; incomplete
-totals are not displayed, and spend is shown as pesos. Qualified leads and confirmed orders are
-those of the reported week, read from the newest week of the
-[weekly funnel](#weekly-business-funnel), apart from the CAPI state; a source that could not be read
-is stored as `null`, shown as «Sin dato» and marks the report for attention. Reports stored before
-2026-12-21 hold totals of the whole history in the same fields, have no `commercial.scope`, and keep
-the label «En todo el historial». Dataset quality and CAPI health are observations taken when the
-report is generated, explicitly distinguished from that week's totals. Dataset quality reads Graph
-v26 `dataset_quality` for pixel `1348260657445453`: per-event EMQ, event coverage and the
+The report holds how many days of the week have collected ads, the state of the deliveries to Meta
+and the dataset quality. A source that could not be read is stored as `null` and marks the report
+for attention. The business figures of the week are not copied into it: Comercial > Números reads
+them live. Reports stored before 2026-12-21 carry extra totals that are ignored. Dataset quality and
+delivery state are observations taken when the report is made. Dataset quality reads Graph v26
+`dataset_quality` for pixel `1348260657445453`: per-event EMQ, event coverage and the
 browser/server/overall `event_id` deduplication feedback. Missing metrics and source errors stay
 unknown. The report is a weekly snapshot; it is not recomputed when retrying a notice.
 
-Attention means a missing source/metric, incomplete daily coverage, non-correct dashboard CAPI
-health, EMQ below 6/10, event coverage below 75%, or deduplication coverage below 75%. These are
+Attention means a missing source/metric, incomplete daily coverage, a delivery state other than
+correct, EMQ below 6/10, event coverage below 75%, or deduplication coverage below 75%. These are
 local review thresholds, not a promise of ad performance or proof that Meta matched a user.
 
 ### Owner setup and activation

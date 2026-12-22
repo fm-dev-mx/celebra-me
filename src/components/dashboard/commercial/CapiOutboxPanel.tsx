@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { dashboardApi } from '@/lib/dashboard/api-client';
-import OutboxLogList, {
-	type ConversionEvent,
-} from '@/components/dashboard/commercial/OutboxLogList';
+import OutboxLogList from '@/components/dashboard/commercial/OutboxLogList';
+import type { MetaDeliveryQueueRow } from '@/lib/tracking/meta-delivery';
 
 interface CapiOutboxPanelProps {
-	initialConversions: ConversionEvent[];
+	initialConversions: MetaDeliveryQueueRow[];
 	deliveryDisabled: boolean;
 }
 
@@ -20,14 +19,14 @@ const CapiOutboxPanel: React.FC<CapiOutboxPanelProps> = ({
 	initialConversions,
 	deliveryDisabled,
 }) => {
-	const [conversions, setConversions] = useState<ConversionEvent[]>(initialConversions);
+	const [conversions, setConversions] = useState<MetaDeliveryQueueRow[]>(initialConversions);
 	const [processingConversions, setProcessingConversions] = useState(false);
 	const [errorMessage, setErrorMessage] = useState('');
 	const [successMessage, setSuccessMessage] = useState('');
 
 	const refreshConversions = async () => {
 		try {
-			const res = await dashboardApi.get<{ data: ConversionEvent[] }>(
+			const res = await dashboardApi.get<{ data: MetaDeliveryQueueRow[] }>(
 				'/api/dashboard/commercial/meta-conversions/process',
 			);
 			if (res.ok) {

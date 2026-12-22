@@ -1,11 +1,10 @@
 import type { ComponentProps } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
-import OutboxLogList, {
-	type ConversionEvent,
-} from '@/components/dashboard/commercial/OutboxLogList';
+import OutboxLogList from '@/components/dashboard/commercial/OutboxLogList';
+import type { MetaDeliveryQueueRow } from '@/lib/tracking/meta-delivery';
 
-const FAILED_CONVERSION: ConversionEvent = {
+const FAILED_CONVERSION: MetaDeliveryQueueRow = {
 	id: 'failed-row',
 	event_name: 'Purchase',
 	event_id: 'purchase:order:deposit_paid',
@@ -13,7 +12,16 @@ const FAILED_CONVERSION: ConversionEvent = {
 	currency: 'MXN',
 	status: 'failed',
 	attempt_count: 2,
+	last_error_code: null,
+	last_error_message: null,
 	created_at: '2026-07-11T12:00:00.000Z',
+	next_attempt_at: null,
+	claimed_at: null,
+	claim_expires_at: null,
+	provider_events_received: null,
+	provider_trace_id: null,
+	attempt_history: [],
+	recovery_history: [],
 };
 
 function renderFailedConversion(
@@ -35,7 +43,7 @@ describe('OutboxLogList', () => {
 		jest.restoreAllMocks();
 	});
 
-	it('makes disabled CAPI explicit and removes delivery actions', () => {
+	it('makes disabled delivery explicit and removes delivery actions', () => {
 		render(
 			<OutboxLogList
 				deliveryDisabled
@@ -44,26 +52,16 @@ describe('OutboxLogList', () => {
 				onRequeueEvent={jest.fn()}
 				conversions={[
 					{
-						id: 'row-1',
-						event_name: 'Purchase',
+						...FAILED_CONVERSION,
 						event_id: 'technical-event-id',
-						value: 899,
-						currency: 'MXN',
 						status: 'skipped',
-						attempt_count: 0,
-						created_at: '2026-07-09T12:00:00.000Z',
 						last_error_message: 'Delivery disabled',
 					},
 				]}
 			/>,
 		);
 
-		expect(
-			screen.getByText('CAPI está desactivado; no se envían eventos reales a Meta.'),
-		).toBeInTheDocument();
-		expect(
-			screen.getByText('Estos registros son solo diagnósticos y no requieren una acción.'),
-		).toBeInTheDocument();
+		expect(screen.getByText(/Los envíos están desactivados/)).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Procesar cola' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Recuperar evento' })).not.toBeInTheDocument();
 		expect(screen.getByText('Ver detalle técnico')).toBeInTheDocument();
@@ -138,27 +136,30 @@ describe('OutboxLogList', () => {
 		expect(onRecover).not.toHaveBeenCalled();
 	});
 
-	it('never exposes recovery for sent events', () => {
+	it('never exposes recovery for an event that is still in the queue', () => {
 		render(
 			<OutboxLogList
 				deliveryDisabled={false}
 				processingConversions={false}
 				onProcessConversions={jest.fn()}
 				onRequeueEvent={jest.fn()}
-				conversions={[
-					{
-						id: 'sent-row',
-						event_name: 'Purchase',
-						event_id: 'purchase:sent:deposit_paid',
-						value: 899,
-						currency: 'MXN',
-						status: 'sent',
-						attempt_count: 1,
-						created_at: '2026-07-11T12:00:00.000Z',
-					},
-				]}
+				conversions={[{ ...FAILED_CONVERSION, status: 'pending' }]}
 			/>,
 		);
 		expect(screen.queryByRole('button', { name: 'Recuperar evento' })).not.toBeInTheDocument();
+	});
+
+	it('offers nothing to process when Meta received everything', () => {
+		render(
+			<OutboxLogList
+				deliveryDisabled={false}
+				processingConversions={false}
+				onProcessConversions={jest.fn()}
+				onRequeueEvent={jest.fn()}
+				conversions={[]}
+			/>,
+		);
+		expect(screen.getByText('No hay envíos pendientes ni con error.')).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Procesar cola' })).not.toBeInTheDocument();
 	});
 });

@@ -6,8 +6,7 @@ import type { SalesOrder } from '@/components/dashboard/commercial/CustomerOrder
 import type { Customer, LeadCandidate } from '@/lib/commercial/customer.types';
 import { getUsableWhatsAppE164 } from '@/lib/commercial/phone';
 import { labelLeadStage } from '@/lib/commercial/lead-record';
-import { labelLeadChannel } from '@/lib/tracking/commercial-dashboard';
-import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
+import { labelCommercialEventType, labelLeadChannel } from '@/lib/tracking/commercial-presentation';
 import { LEAD_CODE_PATTERN } from '@/lib/tracking/lead-origin';
 
 function formatMoney(amount: number): string {

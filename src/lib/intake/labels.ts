@@ -126,16 +126,6 @@ export const INVITATION_STATUS_LABELS: Record<InvitationStatus, string> = {
 	archived: 'Archivada',
 };
 
-export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-	xv: 'XV años',
-	boda: 'Boda',
-	bautizo: 'Bautizo',
-	cumple: 'Cumpleaños',
-	graduacion: 'Graduación',
-	'baby-shower': 'Baby Shower',
-	'primera-comunion': 'Primera Comunión',
-};
-
 export const RSVP_EVENT_STATUS_LABELS: Record<string, string> = {
 	published: 'Activo',
 	archived: 'Desactivado',

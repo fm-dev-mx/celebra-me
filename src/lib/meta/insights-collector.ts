@@ -10,7 +10,7 @@ import {
 	META_IG_REACH_METRIC,
 	META_METRIC_PERIOD,
 	META_PAGE_REACH_METRIC,
-} from '@/lib/meta/insights-dashboard';
+} from '@/lib/meta/insights-keys';
 import { SupabaseHttpError, supabaseRestRequest } from '@/lib/server/supabase';
 import { commercialPeriod } from '@/lib/tracking/commercial-period';
 

@@ -9,26 +9,12 @@ import { loadMetaWeeklyReview, runMetaWeeklyReview } from '@/lib/meta/weekly-rev
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 import { getEnv } from '@/lib/server/env';
-import { loadMetaInsightsTable } from '@/lib/meta/insights-dashboard.server';
-import { loadWeeklyFunnel } from '@/lib/commercial/weekly-funnel.server';
-import { loadCommercialDashboardData } from '@/lib/tracking/commercial-dashboard.server';
+import { loadMetaDelivery } from '@/lib/tracking/meta-delivery.server';
 
 jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn() }));
 jest.mock('@/lib/server/deploy-identity', () => ({ readDeployEnvironment: jest.fn() }));
-jest.mock('@/lib/meta/insights-dashboard.server', () => ({ loadMetaInsightsTable: jest.fn() }));
-jest.mock('@/lib/commercial/weekly-funnel.server', () => ({ loadWeeklyFunnel: jest.fn() }));
-jest.mock('@/lib/tracking/commercial-dashboard.server', () => ({
-	loadCommercialDashboardData: jest.fn(async () => ({
-		totals: { leads: 200 },
-		sales: { orders: 100 },
-		conversionStatusCounts: { pending: 1, failed: 0, ambiguous: 0 },
-		recentLeads: [{ email: 'private@example.test' }],
-	})),
-}));
-jest.mock('@/lib/tracking/commercial-dashboard', () => ({
-	buildCommercialDashboardViewModel: jest.fn(() => ({ health: { capi: { status: 'correct' } } })),
-}));
+jest.mock('@/lib/tracking/meta-delivery.server', () => ({ loadMetaDelivery: jest.fn() }));
 
 const now = new Date('2026-10-26T12:00:00Z');
 const token = 'synthetic-weekly-token';
@@ -53,6 +39,7 @@ const json = (value: unknown, status = 200) => new Response(JSON.stringify(value
 
 describe('weekly Meta review', () => {
 	let stored: unknown;
+	let adsDates: string[] | null;
 	let fetchMock: jest.MockedFunction<typeof fetch>;
 	beforeEach(() => {
 		jest.clearAllMocks();
@@ -65,27 +52,21 @@ describe('weekly Meta review', () => {
 					META_WEEKLY_REVIEW_WEBHOOK_URL: 'https://notify.example.test/hook',
 				})[name] ?? '',
 		);
-		jest.mocked(loadMetaInsightsTable).mockResolvedValue({
-			startDate: '2026-09-26',
-			endDate: '2026-10-25',
-			days: Array.from({ length: 7 }, (_, index) => ({
-				date: `2026-10-${19 + index}`,
-				spend: 1,
-				clicks: 2,
-				pageReach: 3,
-				instagramReach: 4,
-			})),
-			totals: { spend: 7, clicks: 14 },
-			collectedDays: 7,
-		});
-		jest.mocked(loadWeeklyFunnel).mockResolvedValue({
-			weeks: [{ leads: { qualified: 2 }, orders: { confirmed: 1 } }],
-		} as never);
+		jest.mocked(loadMetaDelivery).mockResolvedValue({ status: 'correct' } as never);
+		adsDates = Array.from({ length: 7 }, (_, index) => `2026-10-${19 + index}`);
 		jest.mocked(supabaseRestRequest).mockImplementation(async (request) => {
 			if (request.method === 'POST') {
 				const rows = request.body as { raw: unknown }[];
 				stored = JSON.parse(JSON.stringify(rows[0].raw));
 				return undefined as never;
+			}
+			if (request.pathWithQuery.includes('select=insight_date')) {
+				if (adsDates === null) throw new Error('private failure');
+				// Two campaigns a day: a day counts once.
+				return adsDates.flatMap((date) => [
+					{ insight_date: date },
+					{ insight_date: date },
+				]) as never;
 			}
 			return (stored ? [{ raw: stored }] : []) as never;
 		});
@@ -138,12 +119,11 @@ describe('weekly Meta review', () => {
 			startDate: '2026-10-19',
 			endDate: '2026-10-25',
 			notice: 'sent',
-			insights: { adsDays: 7, spend: 7, clicks: 14 },
+			insights: { adsDays: 7 },
+			commercial: { capiStatus: 'correct' },
 			quality: [{ event: 'Contact', emq: 7, dedupCoverage: 80 }],
 		});
-		expect(JSON.stringify(stored)).not.toMatch(
-			/private@example|synthetic-weekly-token|notify.example/,
-		);
+		expect(JSON.stringify(stored)).not.toMatch(/synthetic-weekly-token|notify.example/);
 		const [url, init] = fetchMock.mock.calls[0];
 		expect(String(url)).toContain('/v26.0/dataset_quality?dataset_id=1348260657445453');
 		expect(String(url)).not.toContain(token);
@@ -186,37 +166,30 @@ describe('weekly Meta review', () => {
 		}
 		expect(metaReviewNeedsAttention({ ...report, commercial: null })).toBe(true);
 	});
-	it('reports the qualified leads and orders of that week, not of the whole history', async () => {
+	it('asks for attention when a day of ads is missing', async () => {
+		adsDates!.pop();
 		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
-		expect(loadWeeklyFunnel).toHaveBeenCalledWith(now);
-		expect(stored).toMatchObject({ commercial: { scope: 'week', leads: 2, orders: 1 } });
-	});
-	it('keeps the week unknown when its leads or orders could not be read', async () => {
-		jest.mocked(loadWeeklyFunnel).mockResolvedValueOnce({
-			weeks: [{ leads: null, orders: { confirmed: 1 } }],
-		} as never);
-		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
-		expect(stored).toMatchObject({ commercial: { leads: null, orders: 1 } });
+		expect(stored).toMatchObject({ insights: { adsDays: 6 } });
 		expect(metaReviewNeedsAttention(metaWeeklyReviewSchema.parse(stored))).toBe(true);
 	});
-	it('keeps the leads and orders of the week when the CAPI state could not be read', async () => {
-		jest.mocked(loadCommercialDashboardData).mockRejectedValueOnce(
-			new Error('private failure'),
-		);
+	it('keeps an unreadable delivery state unknown', async () => {
+		jest.mocked(loadMetaDelivery).mockRejectedValueOnce(new Error('private failure'));
 		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
-		expect(stored).toMatchObject({
-			commercial: { capiStatus: null, pending: null, leads: 2, orders: 1 },
-		});
+		expect(stored).toMatchObject({ commercial: null, insights: { adsDays: 7 } });
 		expect(metaReviewNeedsAttention(metaWeeklyReviewSchema.parse(stored))).toBe(true);
 	});
-	it('still reads a report stored with historical totals', async () => {
+	it('still reads a report stored with sales and reach figures', async () => {
 		await runMetaWeeklyReview({ now, fetchImpl: fetchMock });
-		const { scope: _scope, ...historical } = metaWeeklyReviewSchema.parse(stored).commercial!;
-		stored = { ...(stored as object), commercial: { ...historical, leads: 200, orders: 100 } };
-		expect((await loadMetaWeeklyReview())?.commercial?.scope).toBeUndefined();
+		const report = metaWeeklyReviewSchema.parse(stored);
+		stored = {
+			...report,
+			insights: { adsDays: 7, pageDays: 6, instagramDays: 6, spend: 7, clicks: 14 },
+			commercial: { scope: 'week', leads: 2, orders: 1, pending: 0, capiStatus: 'correct' },
+		};
+		expect(await loadMetaWeeklyReview()).toEqual(report);
 	});
 	it('records missing source as unknown and still notifies about the available report', async () => {
-		jest.mocked(loadMetaInsightsTable).mockRejectedValueOnce(new Error('private failure'));
+		adsDates = null;
 		fetchMock.mockResolvedValueOnce(json({ error: { code: 200 } }, 403));
 		expect(await runMetaWeeklyReview({ now, fetchImpl: fetchMock })).toBe('completed');
 		expect(stored).toMatchObject({ quality: null, insights: null, notice: 'sent' });
@@ -242,7 +215,7 @@ describe('weekly Meta review', () => {
 			expect(fetchMock).toHaveBeenCalledTimes(1);
 			expect(String(fetchMock.mock.calls[0][0])).toContain('graph.facebook.com');
 			fetchMock.mockClear();
-			jest.mocked(loadMetaInsightsTable).mockClear();
+			jest.mocked(loadMetaDelivery).mockClear();
 			jest.mocked(getEnv).mockImplementation((key) =>
 				key === 'META_WEEKLY_REVIEW_WEBHOOK_URL'
 					? 'https://notify.example.test/hook'
@@ -250,7 +223,7 @@ describe('weekly Meta review', () => {
 			);
 			expect(await runMetaWeeklyReview({ now, fetchImpl: fetchMock })).toBe('completed');
 			expect(await loadMetaWeeklyReview()).toEqual({ ...report, notice: 'sent' });
-			expect(loadMetaInsightsTable).not.toHaveBeenCalled();
+			expect(loadMetaDelivery).not.toHaveBeenCalled();
 			expect(fetchMock).toHaveBeenCalledTimes(1);
 			expect(String(fetchMock.mock.calls[0][0])).toBe('https://notify.example.test/hook');
 		},
@@ -272,9 +245,10 @@ describe('weekly Meta review', () => {
 		expect(console.error).toHaveBeenCalledWith('[meta-weekly-review] failed');
 	});
 	it('does not send a notice before a newly generated report is stored', async () => {
-		jest.mocked(supabaseRestRequest)
-			.mockResolvedValueOnce([])
-			.mockRejectedValueOnce(new Error(token));
+		jest.mocked(supabaseRestRequest).mockImplementation(async ({ method }) => {
+			if (method === 'POST') throw new Error(token);
+			return [] as never;
+		});
 		expect(await runMetaWeeklyReview({ now, fetchImpl: fetchMock })).toBe('failed');
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(String(fetchMock.mock.calls[0][0])).toContain('graph.facebook.com');

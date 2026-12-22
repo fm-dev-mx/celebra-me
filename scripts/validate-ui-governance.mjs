@@ -37,9 +37,9 @@ const allowedHydratedComponents = new Set([
 	// Lead records: search and stage changes through the browser-safe dashboard API client;
 	// imports only labels, zod schemas and types. No server-only modules.
 	'LeadRecordsWorkspace',
-	// Demo catalog — clipboard copy feedback only; receives serialized demo links as props
+	// Demo table — clipboard copy feedback only; receives serialized demo rows as props
 	// and imports pure labels/types. No fetch, no server-only modules.
-	'DemoCatalog',
+	'DemoTable',
 	// Small behavior islands and public interactive surfaces.
 	'DashboardUserMenu',
 	'MfaSetupBehavior',

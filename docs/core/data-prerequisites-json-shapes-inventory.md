@@ -75,9 +75,10 @@ schema defaults; no runtime code assumes an internal JSON shape).
   - **Table.column:** `meta_ads_insights_daily.raw`, `meta_organic_insights_daily.raw`
   - **Migration:** `supabase/migrations/20261025040000_meta_insights_daily.sql:12,28`
   - **Reader (file:line):**
-    - `src/lib/meta/insights-dashboard.server.ts:21,25` (selects `raw`), evaluated in
-      `src/lib/meta/insights-dashboard.ts:69-76` (`raw.spend`, `raw.clicks`,
-      `raw.page_total_media_view_unique`, `raw.reach` via `finite()`, safely defaulting to `null`)
+    - `src/lib/commercial/weekly-funnel.server.ts` (selects `raw` where
+      `attribution_window='unified'`), evaluated in `src/lib/commercial/weekly-funnel.ts`
+      (`raw.spend`, `raw.conversations_started` via `counter()`, `raw.campaign_name` when it is a
+      string; anything else reads as unknown). `meta_organic_insights_daily.raw` has no reader
     - `src/lib/meta/weekly-review.server.ts:25` (selects `raw` where
       `attribution_window='weekly_review_v1'`), parsed strictly with `metaWeeklyReviewSchema.parse`
       in `src/lib/meta/weekly-review.ts:14-41`
@@ -87,10 +88,10 @@ schema defaults; no runtime code assumes an internal JSON shape).
     - `scripts/`: none
     - `supabase/functions/`: none (no edge functions directory)
   - **Assumed shape:** Three distinct shapes depending on window/row: (1) Daily collector aggregate
-    object (`spend`, `clicks` numbers; reach metrics), defensively parsed; (2) Weekly review
-    snapshot object matching `metaWeeklyReviewSchema` (version, startDate, endDate, generatedAt,
-    quality, insights, commercial, notice); (3) Monthly estimated lead value calculation snapshot
-    object (`month`, `estimatedValue`).
+    object (`spend`, `conversations_started` numbers, `campaign_name`), defensively parsed; (2)
+    Weekly review snapshot object matching `metaWeeklyReviewSchema` (version, startDate, endDate,
+    generatedAt, quality, insights, commercial, notice); (3) Monthly estimated lead value
+    calculation snapshot object (`month`, `estimatedValue`).
   - **Risk:** Med
   - **Confidence:** traced
 - **#:** 7

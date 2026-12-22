@@ -121,6 +121,7 @@ export async function findCommercialLeadsByEmail(
 export async function findRecentCommercialLeads(input: {
 	eventType?: string;
 	packageInterest?: string;
+	withoutPastSales?: boolean;
 	limit?: number;
 }): Promise<CommercialLeadCandidate[]> {
 	const filters = ['select=' + LEAD_SELECT, 'order=created_at.desc', `limit=${input.limit ?? 8}`];
@@ -128,6 +129,7 @@ export async function findRecentCommercialLeads(input: {
 	const packageInterest = emptyToUndefined(input.packageInterest);
 	if (eventType) filters.push(`event_type=eq.${encodeURIComponent(eventType)}`);
 	if (packageInterest) filters.push(`package_interest=eq.${encodeURIComponent(packageInterest)}`);
+	if (input.withoutPastSales) filters.push('is_past_sale=is.false');
 
 	const rows = await supabaseRestRequest<CommercialLeadRow[]>({
 		pathWithQuery: `leads?${filters.join('&')}`,
