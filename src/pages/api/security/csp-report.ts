@@ -37,17 +37,18 @@ const BLOCKED_KEYWORD = /^[a-z][a-z-]{0,31}$/;
 
 /** Strip query strings and fragments that could contain personal data. */
 function sanitizeUri(raw: unknown): string {
-	if (typeof raw !== 'string') return '';
+	if (typeof raw !== 'string' || !raw) return '';
 	try {
 		const url = new URL(raw);
 		// `data:`, extension and other non-web URLs can carry page content or install ids.
-		if (!WEB_PROTOCOLS.has(url.protocol)) return url.protocol.slice(0, -1);
+		if (!WEB_PROTOCOLS.has(url.protocol)) {
+			const scheme = url.protocol.slice(0, -1);
+			return BLOCKED_KEYWORD.test(scheme) ? scheme : '(invalid)';
+		}
 		return `${url.origin}${url.pathname}`;
 	} catch {
-		// Not a valid URL — keep a keyword or the scheme + host, otherwise use a placeholder.
-		if (BLOCKED_KEYWORD.test(raw)) return raw;
-		const match = /^(https?:\/\/[^/?#]+)/.exec(raw);
-		return match ? match[1] : '(invalid)';
+		// Not a valid URL — keep a keyword; anything else could be free text.
+		return BLOCKED_KEYWORD.test(raw) ? raw : '(invalid)';
 	}
 }
 

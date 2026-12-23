@@ -142,6 +142,9 @@ describe('/api/security/csp-report', () => {
 		['data:text/javascript,alert(document.cookie)', 'data'],
 		['moz-extension://1b2c3d4e/inject.js', 'moz-extension'],
 		['Some free text with john@example.com', '(invalid)'],
+		['https://John Doe john@example.com 555', '(invalid)'],
+		[`${'a'.repeat(40)}:payload`, '(invalid)'],
+		['', ''],
 	])('logs a blocked value of %s as %s', async (blockedUri, logged) => {
 		const report = {
 			'csp-report': { 'effective-directive': 'script-src', 'blocked-uri': blockedUri },
@@ -161,6 +164,8 @@ describe('/api/security/csp-report', () => {
 		['https://connect.facebook.net/en_US/fbevents.js', 'https://connect.facebook.net'],
 		['moz-extension://1b2c3d4e/content.js', 'moz-extension'],
 		['chrome-extension', 'chrome-extension'],
+		['https://John Doe john@example.com 555', '(invalid)'],
+		['', ''],
 	])('logs only the origin of the source file %s', async (sourceFile, logged) => {
 		const report = {
 			'csp-report': {
