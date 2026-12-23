@@ -476,6 +476,11 @@ Every managed digital invitation must define:
   the landing page `/pase-qr` presents them. Invitations created before 2026-12-18 without it keep
   their published pass; `tests/unit/entry-qr-new-invitations.test.ts` freezes that list and fails
   when a new definition leaves the option out.
+- **Venue map links** (`googleMapsUrl`, `wazeUrl`, `appleMapsUrl`): each one points to the confirmed
+  place, shared from the map app (`maps.app.goo.gl/…`) or by coordinates, never to a text search.
+  Ask the client for the pin before publishing. Invitations sold before 2026-12-23 keep their search
+  links; `tests/unit/exact-map-links-new-invitations.test.ts` freezes that list. Demos use invented
+  venues and are exempt.
 - **Creation timestamp** (`createdAt`): canonical UTC. It is part of the release `sourceHash`, so
   changing it on a published definition forces a re-release. `defineCanonicalInvitation` stamps
   `2026-08-29T00:00:00.000Z` (and `photosReceived: true`) on every canonical definition; this is

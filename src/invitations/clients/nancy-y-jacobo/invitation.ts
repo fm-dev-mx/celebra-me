@@ -190,8 +190,7 @@ const content: CanonicalEventContentInput = {
 				city: CITY,
 				date: EVENT_DATE_LONG,
 				time: SCHEDULE.reception,
-				googleMapsUrl:
-					'https://www.google.com/maps/search/?api=1&query=El+Encanto+Jard%C3%ADn+de+Eventos+Los+Mochis',
+				googleMapsUrl: 'https://maps.app.goo.gl/RQiCjaHesYdyziFa8',
 			},
 		],
 		indicationsHeading: 'Consideraciones',
