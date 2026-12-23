@@ -8,14 +8,14 @@
 
 ## Identity
 
-| Parameter              | Value                     |
-| ---------------------- | ------------------------- |
-| **Slug**               | `nancy-y-jacobo`          |
-| **Host Login Alias**   | `nancy_osuna`             |
-| **Event Type**         | `boda`                    |
-| **Preparation Status** | `READY_WITH_PLACEHOLDERS` |
+| Parameter              | Value                      |
+| ---------------------- | -------------------------- |
+| **Slug**               | `nancy-y-jacobo`           |
+| **Host Login Alias**   | `nancy_osuna`              |
+| **Event Type**         | `boda`                     |
+| **Preparation Status** | `READY_FOR_IMPLEMENTATION` |
 
-**Preparation Readiness (prepReadiness):** `READY_WITH_PLACEHOLDERS`
+**Preparation Readiness (prepReadiness):** `READY_FOR_IMPLEMENTATION`
 
 Technical Local/Preview/Production readiness (**envReadiness**) is **out of scope** for this
 document and remains owned by `pnpm invitation:release -- --status` / `invitation-readiness.ts`.
@@ -205,6 +205,7 @@ its role and encoded as WebP.
 
 ## Preparation Readiness History
 
-| date       | readiness                 | helper basis                   | notes                                  |
-| ---------- | ------------------------- | ------------------------------ | -------------------------------------- |
-| 2026-12-11 | `READY_WITH_PLACEHOLDERS` | `evaluatePreparationReadiness` | Reception pin pending; design accepted |
+| date       | readiness                  | helper basis                   | notes                                  |
+| ---------- | -------------------------- | ------------------------------ | -------------------------------------- |
+| 2026-12-11 | `READY_WITH_PLACEHOLDERS`  | `evaluatePreparationReadiness` | Reception pin pending; design accepted |
+| 2026-12-23 | `READY_FOR_IMPLEMENTATION` | `evaluatePreparationReadiness` | Reception pin received                 |
