@@ -52,7 +52,7 @@ Canonical route (creation contract): `/boda/nancy-y-jacobo` — slug must not in
 | distinctVenues        | true                                                         | verified       | wa-export     | Parish and event garden                                 |
 | receptionVenueName    | El Encanto – Jardín de Eventos                               | verified       | wa-export     |                                                         |
 | receptionVenueAddress | Blvd. Rosales Sur, frente al CUM, Ejido 9 de Diciembre       | verified       | wa-export     |                                                         |
-| receptionVenueMapsUrl | [[PENDIENTE:RECEPTION_PIN]]                                  | pending        | wa-export     | A Maps search link stands in until the client's pin     |
+| receptionVenueMapsUrl | maps.app.goo.gl/RQiCjaHesYdyziFa8                            | verified       | wa-export     | Pin sent by the client                                  |
 | brideParents          | Lucio Osuna Miranda; María Tonantzin Villalobos Soto         | verified       | wa-export     |                                                         |
 | groomParents          | Omar Talik Cedano Ponce; Mayte Yadira Rojo Carranza          | verified       | wa-export     |                                                         |
 | godparents            | Yesika Dunely Villalobos Soto; Jesús Enrique Soto Vega       | verified       | wa-export     |                                                         |
@@ -83,7 +83,6 @@ client has not confirmed stays hidden or silent; nothing is invented.
 
 ### Non-blocking gaps
 
-- The reception's Maps link is a search URL until the client sends a pin.
 - The memories space stays off until Production publishes the event (`MEMORIES_SPACE_READY`).
 
 Deterministic question: **Is the available information sufficient to prepare this invitation?**
@@ -93,11 +92,7 @@ Answer: `yes`.
 
 ## Placeholders
 
-| token                       | field                 | guest-facing effect                          |
-| --------------------------- | --------------------- | -------------------------------------------- |
-| [[PENDIENTE:RECEPTION_PIN]] | receptionVenueMapsUrl | «Ver mapa» opens a Maps search for the venue |
-
-Tokens live in this document only; no token is rendered to guests.
+None. The reception pin arrived on 2026-12-23.
 
 ---
 
