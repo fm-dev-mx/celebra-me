@@ -45,6 +45,7 @@ describe('/api/security/csp-report', () => {
 		expect(mockLogSecurityEvent).toHaveBeenCalledWith('csp_violation', {
 			directive: 'script-src',
 			blocked: 'https://evil.example.com/inject.js',
+			source: '',
 		});
 	});
 
@@ -63,6 +64,7 @@ describe('/api/security/csp-report', () => {
 		expect(mockLogSecurityEvent).toHaveBeenCalledWith('csp_violation', {
 			directive: 'img-src',
 			blocked: 'https://tracker.example.com/pixel',
+			source: '',
 		});
 	});
 
@@ -128,7 +130,52 @@ describe('/api/security/csp-report', () => {
 		expect(response.status).toBe(204);
 		expect(mockLogSecurityEvent).toHaveBeenCalledWith('csp_violation', {
 			directive: 'style-src',
-			blocked: '(invalid)',
+			blocked: 'inline',
+			source: '',
+		});
+	});
+
+	it.each([
+		['eval', 'eval'],
+		['wasm-eval', 'wasm-eval'],
+		['chrome-extension', 'chrome-extension'],
+		['data:text/javascript,alert(document.cookie)', 'data'],
+		['moz-extension://1b2c3d4e/inject.js', 'moz-extension'],
+		['Some free text with john@example.com', '(invalid)'],
+	])('logs a blocked value of %s as %s', async (blockedUri, logged) => {
+		const report = {
+			'csp-report': { 'effective-directive': 'script-src', 'blocked-uri': blockedUri },
+		};
+		const request = createMockRequest(report, {}, ENDPOINT_URL);
+		await POST(createApiContext(request) as never);
+
+		expect(mockLogSecurityEvent).toHaveBeenCalledWith('csp_violation', {
+			directive: 'script-src',
+			blocked: logged,
+			source: '',
+		});
+	});
+
+	it.each([
+		['https://www.celebra-me.com/boda/demo?invite=abc', 'https://www.celebra-me.com'],
+		['https://connect.facebook.net/en_US/fbevents.js', 'https://connect.facebook.net'],
+		['moz-extension://1b2c3d4e/content.js', 'moz-extension'],
+		['chrome-extension', 'chrome-extension'],
+	])('logs only the origin of the source file %s', async (sourceFile, logged) => {
+		const report = {
+			'csp-report': {
+				'effective-directive': 'script-src',
+				'blocked-uri': 'eval',
+				'source-file': sourceFile,
+			},
+		};
+		const request = createMockRequest(report, {}, ENDPOINT_URL);
+		await POST(createApiContext(request) as never);
+
+		expect(mockLogSecurityEvent).toHaveBeenCalledWith('csp_violation', {
+			directive: 'script-src',
+			blocked: 'eval',
+			source: logged,
 		});
 	});
 });
