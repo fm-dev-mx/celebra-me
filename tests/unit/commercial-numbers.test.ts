@@ -67,11 +67,11 @@ const NO_SPEND = {
 };
 
 describe('commercial views', () => {
-	it('opens the asked view and falls back to Ventas', () => {
+	it('opens the asked view and falls back to Números', () => {
 		const view = (query: string) => resolveCommercialView(new URLSearchParams(query));
 		expect(view('vista=numeros')).toBe('numeros');
-		expect(view('')).toBe('ventas');
-		expect(view('vista=resumen')).toBe('ventas');
+		expect(view('')).toBe('numeros');
+		expect(view('vista=resumen')).toBe('numeros');
 	});
 });
 
@@ -243,8 +243,8 @@ describe('numbers attention', () => {
 			failedDeliveries: 3,
 		});
 		expect(items.map((item) => [item.title, item.action.href])).toEqual([
-			['1 pedido con saldo', '/dashboard/pedidos'],
-			['2 leads sin etapa', '/dashboard/fichas'],
+			['1 pedido con saldo', '/dashboard/ventas?filtro=por-cobrar'],
+			['2 leads sin etapa', '/dashboard/ventas?filtro=prospectos'],
 			['1 pedido sin origen', '/dashboard/ventas'],
 			['3 envíos a Meta sin confirmar', '/dashboard/commercial?vista=tecnico'],
 		]);

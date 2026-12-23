@@ -1,4 +1,3 @@
-import { eventDateLabel } from '@/components/dashboard/orders/OrderCustomerDetail';
 import {
 	PENDING_LABELS,
 	balanceOf,
@@ -9,6 +8,9 @@ import {
 	type FollowUpOrder,
 } from '@/lib/commercial/order-follow-up';
 import { formatMxn as money } from '@/lib/shared/dashboard-format';
+
+const eventDateLabel = (value: string) =>
+	new Date(`${value}T12:00:00`).toLocaleDateString('es-MX', { dateStyle: 'long' });
 
 function whenLabel(eventDate: string, today: string) {
 	const days = daysUntil(eventDate, today);

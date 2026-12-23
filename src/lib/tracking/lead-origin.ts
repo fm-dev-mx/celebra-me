@@ -102,6 +102,11 @@ export interface LeadOrigin {
 	sharedDemos: { slug: string; title: string; at: string }[] | null;
 }
 
+export type LeadOriginResult =
+	| { status: 'invalid'; query: string }
+	| { status: 'not_found'; leadCode: string }
+	| { status: 'found'; origin: LeadOrigin };
+
 export function normalizeLeadCode(value: string | null | undefined): string | null {
 	const code = (value ?? '').trim().toUpperCase();
 	return LEAD_CODE_PATTERN.test(code) ? code : null;

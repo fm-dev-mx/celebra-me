@@ -1,4 +1,5 @@
 /** What needs someone today in «Números». Pure: only a pending item is listed, never a zero. */
+import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
 import { commercialViewPath } from '@/lib/commercial/commercial-views';
 import { money, plural, shortDate } from '@/lib/commercial/numbers-text';
 import type { WeeklyFunnel } from '@/lib/commercial/weekly-funnel';
@@ -42,7 +43,7 @@ function balanceItem({ count, amount }: OpenBalances): AttentionItem | null {
 		id: 'balances',
 		title: `${plural(count, 'pedido', 'pedidos')} con saldo`,
 		detail: `Faltan por cobrar ${money(amount)}.`,
-		action: { label: 'Ver pedidos', href: '/dashboard/pedidos' },
+		action: { label: 'Ver pedidos', href: `${CLIENTS_PAGE}?filtro=por-cobrar` },
 	};
 }
 
@@ -52,7 +53,7 @@ function stageItem({ count }: { count: number }): AttentionItem | null {
 		id: 'stages',
 		title: `${plural(count, 'lead', 'leads')} sin etapa`,
 		detail: 'Llegaron hace más de 7 días y siguen en «Nuevo»: no cuentan como calificados ni como perdidos.',
-		action: { label: 'Marcar etapa', href: '/dashboard/fichas' },
+		action: { label: 'Marcar etapa', href: `${CLIENTS_PAGE}?filtro=prospectos` },
 	};
 }
 
@@ -63,7 +64,7 @@ function sourceItem(orders: { unknownSource: number }): AttentionItem | null {
 		id: 'sources',
 		title: `${plural(unknownSource, 'pedido', 'pedidos')} sin origen`,
 		detail: 'De las últimas 4 semanas. Mientras falte, el costo por pedido de Meta sale más alto de lo real.',
-		action: { label: 'Completar en Ventas', href: '/dashboard/ventas' },
+		action: { label: 'Completar en Ventas', href: CLIENTS_PAGE },
 	};
 }
 

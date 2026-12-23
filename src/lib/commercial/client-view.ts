@@ -4,7 +4,7 @@ import type { LeadStage } from '@/lib/commercial/lead-record';
 import type { SalesOrderStatus } from '@/lib/commercial/orders.repository';
 import type { SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
 
-export const CLIENTS_PAGE = '/dashboard/ventas/nueva';
+export const CLIENTS_PAGE = '/dashboard/ventas';
 
 /** One client, by customer or lead id, folio or order number. */
 export const clientHref = (reference: string): string =>

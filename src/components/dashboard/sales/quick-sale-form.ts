@@ -217,16 +217,6 @@ export function formatMoney(value: number): string {
 export type SaleStatusKey =
 	'test' | 'cancelled' | 'courtesy' | 'unknown-price' | 'paid' | 'partial' | 'unpaid';
 
-export const SALE_STATUS_LABELS: Record<SaleStatusKey, string> = {
-	test: 'Prueba (QA)',
-	cancelled: 'Cancelada',
-	courtesy: 'Cortesía',
-	'unknown-price': 'Precio desconocido',
-	paid: 'Pagada',
-	partial: 'Pago parcial',
-	unpaid: 'Sin pago',
-};
-
 export function saleStatus(
 	sale: Pick<
 		QuickSaleRecord,

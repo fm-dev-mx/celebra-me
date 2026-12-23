@@ -3,17 +3,15 @@ import { commercialViewPath, resolveCommercialView } from '@/lib/commercial/comm
 const resolve = (query: string) => resolveCommercialView(new URLSearchParams(query));
 
 describe('commercial views', () => {
-	it('opens each view from its own address', () => {
+	it('opens each view from its own address and defaults to Números', () => {
 		expect(commercialViewPath('tecnico')).toBe('/dashboard/commercial?vista=tecnico');
 		expect(resolve('vista=numeros')).toBe('numeros');
-		expect(resolve('')).toBe('ventas');
-		expect(resolve('vista=unknown')).toBe('ventas');
+		expect(resolve('')).toBe('numeros');
+		expect(resolve('vista=unknown')).toBe('numeros');
 	});
 
-	it('sends the addresses saved before the views existed to their new place', () => {
+	it('keeps legacy demo report links opening Demos', () => {
 		expect(resolve('days=60')).toBe('demos');
-		expect(resolve('folio=CM-1000')).toBe('ventas');
-		expect(resolve('days=30&folio=CM-1000')).toBe('ventas');
 		expect(resolve('days=30&vista=tecnico')).toBe('tecnico');
 	});
 });

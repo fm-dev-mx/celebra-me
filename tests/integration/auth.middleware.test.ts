@@ -211,7 +211,7 @@ describe('Middleware: Authentication & Authorization', () => {
 	});
 
 	it('comes back to the same client after signing in again', async () => {
-		const path = '/dashboard/ventas/nueva?cliente=customer-1';
+		const path = '/dashboard/ventas?cliente=customer-1';
 		const next = encodeURIComponent(path);
 		const signedOut = createIsolatedContext(path, {});
 		await middleware(signedOut.context as unknown as APIContext, signedOut.next);
@@ -235,7 +235,7 @@ describe('Middleware: Authentication & Authorization', () => {
 	});
 
 	it('passes an unauthenticated dashboard API request through to its route guard', async () => {
-		const context = createContext('/api/dashboard/commercial/timeline');
+		const context = createContext('/api/dashboard/commercial/clients');
 		mockCookies.get.mockReturnValue(null);
 
 		await middleware(context as unknown as APIContext, mockNext);
@@ -301,7 +301,7 @@ describe('Middleware: Authentication & Authorization', () => {
 	});
 
 	it('returns structured JSON for dashboard API auth-provider failures', async () => {
-		const context = createContext('/api/dashboard/commercial/timeline');
+		const context = createContext('/api/dashboard/commercial/clients');
 		mockCookies.get.mockReturnValue({ value: 'valid-token' });
 		mockFetch.mockRejectedValue(new Error('auth provider unavailable'));
 

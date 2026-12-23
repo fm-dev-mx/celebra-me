@@ -28,7 +28,7 @@ jest.mock('@/lib/dashboard/api-client', () => {
 	return { DashboardApiClient, dashboardApi: new DashboardApiClient() };
 });
 
-const PAGE = '/dashboard/ventas/nueva';
+const PAGE = '/dashboard/ventas';
 const DRAFT = 'celebra:order-draft';
 const TODAY = '2026-12-21';
 const LOST_ANSWER = { ok: false, status: 500, code: 'internal_error', message: 'Failed to fetch' };
@@ -1070,11 +1070,7 @@ describe('records and tools', () => {
 			'href',
 			'/api/dashboard/commercial/customers?export=meta-csv',
 		);
-		expand('Vistas anteriores');
-		expect(tools.getByRole('link', { name: 'Fichas' })).toHaveAttribute(
-			'href',
-			'/dashboard/fichas',
-		);
+		expect(tools.queryByText('Vistas anteriores')).toBeNull();
 	});
 
 	it('offers to try again when a tool cannot be loaded', async () => {
