@@ -78,6 +78,7 @@ type PersonalizedAccessProps = {
 	/** Keepsake passes: who is celebrated, the occasion and when and where it happens. */
 	celebrant?: string;
 	celebrantLeadWords?: number;
+	showAllVenues?: boolean;
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
@@ -287,6 +288,7 @@ function pickPassPresentation(access: PersonalizedAccessContent | undefined) {
 		passStyle: access?.passStyle,
 		checkInQr: access?.checkInQr,
 		celebrantLeadWords: access?.celebrantLeadWords,
+		showAllVenues: access?.showAllVenues,
 	};
 }
 

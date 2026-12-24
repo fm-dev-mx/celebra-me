@@ -23,6 +23,8 @@ interface Props {
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
+	/** Styles that print one venue under the date print every venue instead. */
+	showAllVenues?: boolean;
 	/** Entry QR modules (`checkInQr`): the real door code on a guest pass, a pattern on a demo. */
 	qrPath?: string;
 	qrSize?: number;
@@ -43,6 +45,7 @@ const {
 	eventLabel,
 	eventDate,
 	venues = [],
+	showAllVenues = false,
 	qrPath,
 	qrSize = 25,
 	qrOpensDoorPass = false,
@@ -92,6 +95,7 @@ const accessWord = maxAllowedAttendees === 1 ? 'Acceso' : 'Accesos';
 
 const venueLine = (venue: PassVenue) => [venue.time, venue.name].filter(Boolean).join(' · ');
 const firstVenue = venues[0];
+const inlineVenues = showAllVenues ? venues : venues.slice(0, 1);
 const inlineWhen = style === 'celestial' || style === 'rose' || style === 'hacienda';
 const listWhere =
 	style === 'brisa' || style === 'angelical' || style === 'comunion' || style === 'serenata';
@@ -384,11 +388,15 @@ const shortMark = editionMark.length <= 3 ? editionMark : undefined;
 					}
 
 					{
-						inlineWhen && (eventDate || firstVenue) && (
+						inlineWhen && (eventDate || inlineVenues.length > 0) && (
 							<p class="kp__when">
 								{eventDate}
-								{eventDate && firstVenue && <br />}
-								{firstVenue && <i>{venueLine(firstVenue)}</i>}
+								{inlineVenues.map((venue, index) => (
+									<Fragment>
+										{(eventDate || index > 0) && <br />}
+										<i>{venueLine(venue)}</i>
+									</Fragment>
+								))}
 							</p>
 						)
 					}
