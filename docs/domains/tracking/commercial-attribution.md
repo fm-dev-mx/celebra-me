@@ -183,8 +183,8 @@ for `confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders re
 
 ### Lead record and origin
 
-Every lead row is also the owner's lead record («ficha»), shown at `/dashboard/fichas` (search by
-CM- code, phone or name and change the stage in one form). Owner:
+Every lead row is also the owner's lead record («ficha»), managed inside `/dashboard/ventas` («Ficha
+CM-…» in the client panel; `/dashboard/fichas` redirects there). Owner:
 `src/lib/commercial/lead-record.ts` and `lead-record.service.ts`; API
 `/api/dashboard/commercial/lead-records` and `lead-ad-codes`.
 
@@ -370,9 +370,9 @@ activity from contaminating acquisition data.
 
 The Conversions API (CAPI) reports confirmed `Purchase` events and mirrors the browser `PageView`,
 `ViewContent` (demo or package view), `Contact` (WhatsApp click) and `Lead` (form submission) events
-server-side, so ad blockers and iOS do not lose them. It is supported by an interactive
-administration workspace in the «Ventas» view of `/dashboard/commercial` for super admins; the state
-of the deliveries is in its «Técnico» view.
+server-side, so ad blockers and iOS do not lose them. Orders and prospects are managed in
+`/dashboard/ventas` for super admins; the state of the deliveries is in the «Técnico» view of
+`/dashboard/commercial`.
 
 ### Architecture Flow
 
@@ -595,26 +595,12 @@ parses the session's `landing_path` and verifies it using `classifyTrackingRoute
   sets `event_source_url` to the actual landing URL.
 - Otherwise, it falls back to `https://www.celebra-me.com/` to protect guest anonymity.
 
-### Sales Workspace Administration
+### Commercial numbers and delivery (`/dashboard/commercial`)
 
-Super admins open the workspace at `/dashboard/commercial`; «Ventas» is its first view. The
-workspace enables:
-
-1. **Search**: Find leads by code (`CM-XXXXXX`), phone, or email.
-2. **Reconciliation**: Convert leads into `customers` with E.164 normalized details.
-3. **Order Creation**: Register quoted or confirmed orders with event type, package, total amount
-   (MXN), and optional suggested deposit amount.
-4. **Order Display**: Each order card shows:
-   - Order number (`CMO-YYYYMMDD-XXXXXX`)
-   - Event type (human-readable label, e.g., "XV años")
-   - Package name (when available)
-   - Total amount, amount paid, and outstanding balance
-   - Status badge (Confirmado, Cotizado, Anticipo Pagado, Totalmente Pagado, Cancelado, Perdido)
-   - Deposit paid or fully paid timestamp when available
-5. **Deposit Paid Transition**: Mark a confirmed/quoted order as `deposit_paid`. This is the only
-   trigger for CAPI `Purchase` outbox events.
-6. **CAPI Queue Control**: View CAPI outbox ledger logs (status, value, attempts, errors) and
-   manually trigger batch processing or retry individual skipped/failed events.
+Super admins open «Números» at `/dashboard/commercial` (default view), with «Demos» and «Técnico»
+tabs. Legacy links with `?folio=` or `?vista=ventas` redirect to `/dashboard/ventas`. The «Técnico»
+view exposes CAPI outbox ledger logs (status, value, attempts, errors) and lets super admins trigger
+batch processing or retry individual skipped/failed events.
 
 ### Past clients and referrals
 
@@ -692,7 +678,7 @@ customer who opts out before the next upload.
 5. **Lista para Meta:** «Descargar lista de clientes para Meta (CSV)» descarga el archivo para
    subirlo a una audiencia personalizada.
 
-### Quick sale registry (`/dashboard/ventas`)
+### Quick sale API (`/api/dashboard/commercial/quick-sales`)
 
 Migration `20261129120000_quick_sale_registry.sql` is additive. It adds nullable `sale_source`,
 `cancelled_at`, `cancelled_by` and `cancel_reason` columns plus `refunded_amount` (default 0) to
@@ -700,16 +686,13 @@ Migration `20261129120000_quick_sale_registry.sql` is additive. It adds nullable
 keep a null `sale_source`, which the dashboard reads as «Desconocido». Apply it only through the
 guarded local/Preview workflow; Production is applied by the owner with the release.
 
-The super-admin page `/dashboard/ventas` records one sale in about two minutes, without SQL. Hosts
-are redirected to `/dashboard/invitados`. The API is `/api/dashboard/commercial/quick-sales`
+`/dashboard/ventas` is the single sales screen (replacing the former quick-sale page, Pedidos and
+Fichas, all of which redirect to `/dashboard/ventas` preserving client, invitation and folio). Hosts
+are redirected to `/dashboard/invitados`. Sales writes use `/api/dashboard/commercial/quick-sales`
 (`GET ?view=recent|invitations|summary`, `GET ?view=lead&folio=CM-XXXXXX`, `POST` create) and
 `/api/dashboard/commercial/quick-sales/{orderId}` (`PATCH` edit, `POST` with `action` `payment`,
 `cancel`, `correct-price`, `mark-test` or `sync-lead`). Reads need a strong admin session; writes
 need admin mutation access and are rate limited.
-
-`/dashboard/ventas` is the fast entry point; `/dashboard/pedidos` stays the single place to filter
-orders by stage or balance and to see the customer with payments and referrals. The recent-sales
-list links there instead of repeating those views.
 
 | Field         | Rule                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
@@ -836,14 +819,16 @@ la tercera registra. La hoja tiene datos de clientes: no la agregue a Git.
 Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta, o cuya venta
 cargada se canceló, se omite. Si una corrida dejó una venta sin su pago, la siguiente lo registra.
 
-### Single sales screen (`/dashboard/ventas/nueva`)
+### Single sales screen (`/dashboard/ventas`)
 
 Super-admin page that shows each client once, from first contact to payment, with one next action.
-The menu entry «Ventas» opens it. Ventas, Pedidos, Fichas and Comercial keep working as before and
-are listed under «Vistas anteriores» inside it.
+The menu entry «Ventas» opens it. Legacy URLs (`/dashboard/ventas/nueva`, `/dashboard/fichas`,
+`/dashboard/pedidos`, `?invitacion=`, `?cliente=&lead=`, and
+`/dashboard/commercial?folio=…#origen-folio`) redirect here preserving client, invitation and folio.
 
-- **Read:** `GET /api/dashboard/commercial/clients` takes `filtro`, `q` and `offset`, or `cliente`
-  (customer or lead id, order id, folio or order number) for one client.
+- **Read:** `GET /api/dashboard/commercial/clients` takes `filtro`, `q` and `offset`, `cliente`
+  (customer or lead id, order id, folio or order number) for one client, or `origen` (folio) for the
+  client's «Origen del folio» breakdown (button, ad, visits and demos viewed).
   `client-directory.service.ts` reads every lead, customer, order and data request, leaves out the
   records classified as test (QA) and hands them to the pure `client-directory.ts`. Filters, counts
   and balances cover all the clients before the page of 20 is cut.

@@ -273,7 +273,7 @@ function computeMfaBypass(
 }
 
 /** Pages whose address holds the open record, so signing in again has to come back to it. */
-const RETURN_AFTER_LOGIN_PATHS = new Set(['/dashboard/ventas/nueva']);
+const RETURN_AFTER_LOGIN_PATHS = new Set(['/dashboard/ventas']);
 
 function loginPathFor(url: URL, reason?: string): string {
 	const params = new URLSearchParams();

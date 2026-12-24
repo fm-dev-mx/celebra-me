@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import { rememberLoginReturn, takeLoginReturn } from '@/lib/client/auth/login-return';
 
-const PATH = '/dashboard/ventas/nueva?cliente=customer-1';
+const PATH = '/dashboard/ventas?cliente=customer-1';
 
 it('gives the page asked for before signing in, once', () => {
 	rememberLoginReturn(`?reason=session_expired&next=${encodeURIComponent(PATH)}`);

@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { clientHref } from '@/lib/commercial/client-view';
 import { dashboardApi, type ApiResult } from '@/lib/dashboard/api-client';
 import {
 	LEAD_AD_PLATFORM_LABELS,
@@ -36,118 +37,6 @@ async function request<T>(call: Promise<ApiResult<{ data: T }>>): Promise<Result
 	const result = await call;
 	if (!result.ok) return { ok: false, message: result.message || 'Intente de nuevo.' };
 	return { ok: true, data: result.data.data };
-}
-
-export default function LeadRecordsWorkspace() {
-	const [query, setQuery] = useState('');
-	const [records, setRecords] = useState<LeadRecord[]>([]);
-	const [adCodes, setAdCodes] = useState<LeadAdCode[]>([]);
-	const [selectedId, setSelectedId] = useState<string | null>(null);
-	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState('');
-	const [notice, setNotice] = useState('');
-
-	async function search(value: string) {
-		setLoading(true);
-		setError('');
-		const result = await request<LeadRecord[]>(
-			dashboardApi.get(`${API}/lead-records?q=${encodeURIComponent(value)}`),
-		);
-		setLoading(false);
-		if (!result.ok) return setError(result.message);
-		setRecords(result.data);
-		setSelectedId(result.data.length === 1 ? result.data[0].id : null);
-	}
-
-	async function loadAdCodes() {
-		const result = await request<LeadAdCode[]>(dashboardApi.get(`${API}/lead-ad-codes`));
-		if (result.ok) setAdCodes(result.data);
-	}
-
-	useEffect(() => {
-		void search('');
-		void loadAdCodes();
-	}, []);
-
-	function replaceRecord(record: LeadRecord) {
-		setRecords((current) => {
-			const rest = current.filter((item) => item.id !== record.id);
-			return [record, ...rest];
-		});
-		setSelectedId(record.id);
-	}
-
-	return (
-		<div className="lead-records">
-			<section
-				className="dashboard-card lead-records__search"
-				aria-labelledby="lead-search-title"
-			>
-				<h3 id="lead-search-title">Buscar ficha</h3>
-				<form
-					onSubmit={(event) => {
-						event.preventDefault();
-						void search(query);
-					}}
-				>
-					<label htmlFor="lead-search">Folio, teléfono o nombre</label>
-					<div className="lead-records__inline">
-						<input
-							id="lead-search"
-							type="search"
-							value={query}
-							placeholder="CM-XXXXXX"
-							autoComplete="off"
-							spellCheck={false}
-							onChange={(event) => setQuery(event.target.value)}
-						/>
-						<button type="submit" className="btn-primary" disabled={loading}>
-							Buscar
-						</button>
-					</div>
-				</form>
-				{error && (
-					<p role="alert" className="dashboard-error">
-						{error}
-					</p>
-				)}
-				{notice && <p role="status">{notice}</p>}
-			</section>
-
-			<section
-				className="lead-records__list"
-				aria-labelledby="lead-list-title"
-				aria-busy={loading}
-			>
-				<h3 id="lead-list-title">
-					{query.trim() ? 'Resultados' : 'Fichas recientes abiertas'}
-				</h3>
-				{!loading && records.length === 0 && <p>No hay fichas con esa búsqueda.</p>}
-				{records.map((record) => (
-					<LeadRecordCard
-						key={record.id}
-						record={record}
-						open={record.id === selectedId}
-						onToggle={() => setSelectedId(record.id === selectedId ? null : record.id)}
-						onSaved={(saved) => {
-							replaceRecord(saved);
-							setNotice(`${saved.leadCode}: ${LEAD_STAGE_LABELS[saved.stage]}.`);
-						}}
-					/>
-				))}
-			</section>
-
-			<ChatLeadForm
-				adCodes={adCodes.filter((code) => code.active)}
-				onCreated={(record) => {
-					replaceRecord(record);
-					setNotice(`Ficha ${record.leadCode} creada. Use este folio en el chat.`);
-				}}
-			/>
-
-			<AdCodesSection adCodes={adCodes} onSaved={() => void loadAdCodes()} />
-		</div>
-	);
 }
 
 export function LeadRecordCard({
@@ -239,9 +128,7 @@ export function LeadRecordCard({
 						</ol>
 					)}
 					<StageForm record={record} onSaved={onSaved} />
-					<a
-						href={`/dashboard/commercial?folio=${encodeURIComponent(record.leadCode)}#origen-folio`}
-					>
+					<a href={`${clientHref(record.leadCode)}#origen-folio`}>
 						Ver navegación del folio
 					</a>
 				</div>

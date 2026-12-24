@@ -28,8 +28,8 @@ const TILES: Array<[label: string, value: string, notes: string[]]> = [
 ];
 
 const ATTENTION: Array<[title: string, href: string]> = [
-	['2 pedidos con saldo', '/dashboard/pedidos'],
-	['1 lead sin etapa', '/dashboard/fichas'],
+	['2 pedidos con saldo', '/dashboard/ventas?filtro=por-cobrar'],
+	['1 lead sin etapa', '/dashboard/ventas?filtro=prospectos'],
 	['1 pedido sin origen', '/dashboard/ventas'],
 	['1 envío a Meta sin confirmar', '/dashboard/commercial?vista=tecnico'],
 ];
@@ -108,15 +108,16 @@ for (const viewport of [
 
 test('each view has its own address and works from the keyboard', async ({ page }) => {
 	await page.goto('/dashboard/commercial');
-	const views = page.getByRole('navigation', { name: 'Vistas de Comercial' });
-	await expect(views.getByRole('link', { name: 'Ventas' })).toHaveAttribute(
+	const views = page.getByRole('navigation', { name: 'Vistas de Números' });
+	await expect(views.getByRole('link', { name: 'Números' })).toHaveAttribute(
 		'aria-current',
 		'page',
 	);
+	await expect(views.getByRole('link', { name: 'Ventas' })).toHaveCount(0);
 	for (const [name, id] of [
-		['Números', 'numeros'],
 		['Demos', 'demos'],
 		['Técnico', 'tecnico'],
+		['Números', 'numeros'],
 	]) {
 		await views.getByRole('link', { name }).focus();
 		await page.keyboard.press('Enter');

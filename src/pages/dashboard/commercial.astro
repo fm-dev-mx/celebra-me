@@ -2,30 +2,34 @@
 import DashboardLayout from '@/layouts/DashboardLayout.astro';
 import DemosView from '@/components/dashboard/commercial/DemosView.astro';
 import NumbersView from '@/components/dashboard/commercial/NumbersView.astro';
-import SalesView from '@/components/dashboard/commercial/SalesView.astro';
 import TechnicalView from '@/components/dashboard/commercial/TechnicalView.astro';
 import {
 	COMMERCIAL_VIEWS,
 	commercialViewPath,
 	resolveCommercialView,
 } from '@/lib/commercial/commercial-views';
+import { redirectOldSalesRoute } from '@/lib/commercial/sales-redirects';
 
 if (!Astro.locals.session?.isSuperAdmin) {
 	return Astro.redirect('/dashboard/invitados');
 }
 
+const redirect = redirectOldSalesRoute(Astro.url.pathname, Astro.url.searchParams);
+if (redirect) {
+	return Astro.redirect(redirect);
+}
+
 const view = resolveCommercialView(Astro.url.searchParams);
 ---
 
-<DashboardLayout title="Comercial">
+<DashboardLayout title="Números">
 	<section class="commercial-dashboard">
-		<nav class="commercial-tabs" aria-label="Vistas de Comercial">
+		<nav class="commercial-tabs" aria-label="Vistas de Números">
 			{COMMERCIAL_VIEWS.map(({ id, label }) => (
 				<a href={commercialViewPath(id)} aria-current={id === view ? 'page' : undefined}>{label}</a>
 			))}
 		</nav>
 
-		{view === 'ventas' && <SalesView />}
 		{view === 'numeros' && <NumbersView />}
 		{view === 'demos' && <DemosView />}
 		{view === 'tecnico' && <TechnicalView />}

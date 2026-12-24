@@ -1,7 +1,7 @@
 import type { SalesOrder } from './orders.repository';
 
 /** Order stages shown in Pedidos, in funnel order; they mirror the stored order status. */
-export const ORDER_STAGE_LABELS = {
+const ORDER_STAGE_LABELS = {
 	draft: 'Borrador',
 	quoted: 'Cotizado',
 	confirmed: 'Confirmado',

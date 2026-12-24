@@ -185,7 +185,7 @@ describe('one entry per person', () => {
 		expect(list(rows, 'prospectos').items[0].action).toEqual({
 			kind: 'register_order',
 			label: 'Registrar pedido',
-			href: '/dashboard/ventas/nueva?cliente=c&pedido=nuevo',
+			href: '/dashboard/ventas?cliente=c&pedido=nuevo',
 		});
 	});
 });
@@ -314,7 +314,7 @@ describe('client detail', () => {
 		const detail = toClientDetail(build({ leads: [lead('a', { name: 'Ana' })] })[0]);
 		expect(detail.openLead).toEqual({ id: 'a', leadCode: 'CM-A00000', stage: 'new' });
 		expect(detail.client.action).toMatchObject({
-			href: '/dashboard/ventas/nueva?cliente=a&pedido=nuevo',
+			href: '/dashboard/ventas?cliente=a&pedido=nuevo',
 		});
 	});
 });

@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { CANONICAL_ADMIN_ACCESS_TOKEN } from '../../scripts/playwright/canonical-host-fixture';
 import { DESK_NOW, REFERRAL_CODE, SalesDesk, type DeskAnswer } from '../helpers/sales-desk';
 
-const PAGE = '/dashboard/ventas/nueva';
+const PAGE = '/dashboard/ventas';
 const PHONE = { width: 375, height: 760 };
 const DESKTOP = { width: 1280, height: 900 };
 
@@ -495,7 +495,7 @@ test.describe('orders and payments of a client', () => {
 			expect(desk.changes).toHaveLength(1);
 		});
 
-	test('reaches every tool and the old screens from «Ventas»', async ({ page }, testInfo) => {
+	test('reaches every tool from «Ventas» without old views', async ({ page }, testInfo) => {
 		const { desk } = await mockDesk(page);
 		desk.reminders = [
 			{
@@ -509,15 +509,19 @@ test.describe('orders and payments of a client', () => {
 		];
 		await page.setViewportSize(DESKTOP);
 		await openPage(page);
+		const nav = page.getByRole('navigation');
 		await expect(
-			page.getByRole('navigation').getByRole('link', { name: 'Ventas', exact: true }).first(),
+			nav.getByRole('link', { name: 'Ventas', exact: true }).first(),
 		).toHaveAttribute('href', PAGE);
+		await expect(
+			nav.getByRole('link', { name: 'Números', exact: true }).first(),
+		).toHaveAttribute('href', '/dashboard/commercial');
 		const tools = page.getByRole('region', { name: 'Herramientas' });
 		for (const title of await tools.locator('summary').allTextContents())
 			await tools.locator('summary', { hasText: title }).click();
 		await expect(tools.getByRole('button', { name: 'Enviar recordatorio' })).toBeVisible();
 		await expect(tools.getByRole('list', { name: 'Próximos eventos' })).toBeVisible();
-		await expect(tools.getByRole('link', { name: 'Fichas' })).toBeVisible();
+		await expect(tools.getByText('Vistas anteriores')).toHaveCount(0);
 		for (const [name, size] of [
 			['phone', PHONE],
 			['desktop', DESKTOP],

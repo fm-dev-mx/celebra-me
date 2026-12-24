@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import ClientOrigin from '@/components/dashboard/clients/ClientOrigin';
 import { api } from '@/components/dashboard/clients/clients-api';
 import { LeadRecordCard } from '@/components/dashboard/commercial/LeadRecordsWorkspace';
 import { CustomerReferralPanel } from '@/components/dashboard/commercial/ReferralFields';
@@ -178,15 +179,18 @@ function AdsPermission({
 /** The prospect card of each folio, with its dates and stage, the ads permission and the referral link. */
 export default function ClientRecords({
 	detail,
+	reference,
 	onSaved,
 	onCopied,
 }: {
 	detail: ClientDetail;
+	reference: string;
 	onSaved: (message: string) => void;
 	onCopied: (message: string) => void;
 }) {
 	return (
 		<>
+			<ClientOrigin folios={detail.folios} reference={reference} />
 			{detail.folios.map((folio) => (
 				<Disclosure key={folio} title={`Ficha ${folio}: etapa, fechas y origen`}>
 					<FolioRecord folio={folio} onSaved={onSaved} />

@@ -1,7 +1,7 @@
 ---
 import DemoTable from '@/components/dashboard/commercial/DemoTable';
+import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
 import { loadDemoLinks } from '@/lib/commercial/demo-inventory.server';
-import { commercialViewPath } from '@/lib/commercial/commercial-views';
 import { dateRange } from '@/lib/commercial/numbers-text';
 import { resolvePublicSiteOrigin } from '@/lib/invitation/social-metadata';
 import { valueOrNull } from '@/lib/server/settled-read';
@@ -49,7 +49,7 @@ const view = presentDemos(links ?? [], report);
 		{view.unattributed && <p class="commercial-numbers__note">{view.unattributed}</p>}
 		<p class="commercial-numbers__note">
 			Solo cuentan las visitas que aceptaron las cookies. «Abrieron» son las que abrieron el
-			sobre o la portada. El seguimiento es lo que usted registra en <a href={commercialViewPath('ventas')}>Ventas</a>.
+			sobre o la portada. El seguimiento es lo que usted registra en <a href={CLIENTS_PAGE}>Ventas</a>.
 		</p>
 	</section>
 </div>
