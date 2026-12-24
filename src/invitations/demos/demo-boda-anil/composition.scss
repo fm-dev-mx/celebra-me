@@ -473,7 +473,7 @@ $wall-shade: rgb(14 22 58);
 	.invitation-hero[data-variant='night-arch'] {
 	@include bleed.bleed-cover($wall-shade, 50% 100%, 0% 40%);
 	@include quiet.thread(rgb(224 200 150 / 85%), rgb(255 250 236), rgb(224 200 150 / 65%));
-	@include quiet.name-layout(var(--indigo-ivory));
+	@include quiet.name-layout(var(--indigo-ivory), $underline: var(--indigo-champagne-light));
 
 	--cover-edge: 6.6vw;
 	--cover-detail-size: clamp(1rem, 4.7vw, 1.18rem);

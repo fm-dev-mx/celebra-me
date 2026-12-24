@@ -236,19 +236,16 @@
 		--framed-groups-name-size: clamp(1rem, 0.9rem + 0.8svh, 1.2rem);
 	}
 
-	// Reveal: a silver stroke on the night indigo of the cover; it traces the cover arch at its ring.
+	// Reveal: a silver stroke on the night indigo of the cover; it turns champagne on its way to the
+	// names and stays there as their underline.
 	.envelope-wrapper[data-variant='silver-thread'] {
 		--silver-thread-ground: var(--indigo-indigo-deep);
 		--silver-thread-ink: var(--indigo-silver);
 		--silver-thread-weight: 1.75px;
-		--silver-thread-traces-arch: false;
-		--silver-thread-arch-outset: 5;
+		--silver-thread-reaches-names: true;
+		--silver-thread-accent: var(--indigo-champagne-light);
 		--env-text-primary: var(--indigo-ivory);
 		--env-text-secondary: rgb(var(--indigo-ivory-rgb) / 86%);
 		--env-instruction-color: rgb(222 225 234);
-
-		@media (width >= 62rem) {
-			--silver-thread-arch-outset: 8;
-		}
 	}
 }
