@@ -44,6 +44,8 @@
 	}
 
 	.invitation-reveal-card__inner {
+		// The letter crops the photograph; the shared letter would scroll it instead.
+		overflow: hidden;
 		height: auto;
 		padding: var(--letter-paper-size) 0 0;
 
