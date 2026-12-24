@@ -161,4 +161,6 @@ $paper: rgb(252 244 235);
 	.rsvp__title {
 		@include readable.solid-ink(var(--color-grace-ink));
 	}
+
+	@include readable.answer-row(rgb(var(--color-grace-ink-rgb) / 82%));
 }

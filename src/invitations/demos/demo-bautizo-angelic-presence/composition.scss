@@ -293,7 +293,7 @@ $wall: rgb(214 198 160);
 		--rsvp-button-min-height: 2.75rem;
 	}
 
-	@include readable.answer-row;
+	@include readable.answer-row(rgb(var(--color-eternal-ink-rgb) / 82%));
 
 	// The skin floats the drop cap, which in a centered paragraph leaves «G» stranded at the left
 	// edge with a gap after it; inline it reads as the opening letter of the line.

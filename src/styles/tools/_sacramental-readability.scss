@@ -25,9 +25,9 @@
 	}
 }
 
-/// Chosen answer: «Cambiar» keeps its small frame with a full touch area, and the answer stays on
-/// one line beside it.
-@mixin answer-row {
+/// Answer block: its notes read in one ink before and after the reply, its small buttons keep a full
+/// touch area, and the chosen answer stays on one line beside «Cambiar».
+@mixin answer-row($ink) {
 	.rsvp__attendance-change {
 		min-height: 2.75rem;
 		padding-inline: 0.75rem;
@@ -35,6 +35,33 @@
 
 	.rsvp__attendance-summary-value {
 		white-space: nowrap;
+	}
+
+	// The card's sheen is painted over its content and bleaches the answer it covers.
+	.rsvp__radio-label {
+		position: relative;
+		z-index: 1;
+	}
+
+	// The question's label, the card after the reply, and «Cancelar» while the guest edits it.
+	.rsvp__legend.rsvp__legend,
+	.rsvp__greeting-submessage,
+	.rsvp__cancel-link {
+		color: $ink;
+	}
+
+	.rsvp__button,
+	.rsvp__cancel-link {
+		min-height: 2.75rem;
+	}
+
+	.rsvp .rsvp__edit-response .rsvp__secondary-button {
+		&,
+		&:hover,
+		&:focus-visible {
+			min-height: 2.75rem;
+			color: $ink;
+		}
 	}
 }
 
