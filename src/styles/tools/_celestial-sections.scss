@@ -21,6 +21,15 @@ $gala-action-size: 0.8125rem;
 $gala-arch-radius: 0 12rem 0 0;
 $gala-arch-radius-tablet: 0 8rem 0 0;
 $gala-arch-radius-phone: 0 7rem 0 0;
+$route-gold: rgb(150 120 60 / 40%);
+$route-paper: rgb(238 240 239);
+$route-clock-size: 3.4rem;
+$route-heading-tablet: 3rem;
+$route-hall-radius: 8rem 0 0 0;
+$route-church-radius: 5rem 5rem 0 0;
+$route-star: 1.5rem;
+$route-star-drop: 0.9rem;
+$route-stop-gap: 2.5rem;
 
 // The dress code as a gala page: three looks cropped to the garment beside the one fabric the
 // celebrant keeps, which bleeds off the left margin with its name in script. It needs the
@@ -333,5 +342,205 @@ $gala-arch-radius-phone: 0 7rem 0 0;
 					0 0;
 			}
 		}
+	}
+}
+
+// The route as one night with two stops: the reception runs off the right edge under a half arch,
+// the church stands over its corner in a small arch, and both hours read one after the other on a
+// single gold thread. It is composed for exactly two venues, the church first.
+@mixin one-night-route {
+	overflow-x: clip;
+
+	.event-location__star-route {
+		position: relative;
+		grid-template: repeat(3, auto) / minmax(0, 1fr);
+		gap: 0;
+		margin-top: 2.25rem;
+		padding-bottom: 4rem;
+
+		@media (width >= 768px) {
+			grid-template: repeat(2, auto) / repeat(12, minmax(0, 1fr));
+			column-gap: 1.5rem;
+			margin-top: -4.5rem;
+			padding-bottom: 3rem;
+		}
+
+		@media (width >= 992px) {
+			margin-top: -6.5rem;
+		}
+	}
+
+	.event-location__heading {
+		@media (768px <= width < 992px) {
+			font-size: $route-heading-tablet;
+		}
+	}
+
+	// Both stops share the route's grid, so the photographs can overlap.
+	.event-location__star-row,
+	.event-location__star-stop {
+		display: contents;
+	}
+
+	.event-location__star-row::before,
+	.event-location__star-row::after {
+		content: none;
+	}
+
+	// Where subgrid exists each stop keeps a box over the whole route, which is what the entrance
+	// motion observes; elsewhere the stops simply stand in place. The boxes overlap, so only their
+	// contents take the pointer.
+	@supports (grid-template-rows: subgrid) {
+		.event-location__star-stop {
+			display: grid;
+			grid-area: 1 / 1 / -1 / -1;
+			grid-template: subgrid / subgrid;
+			grid-template-areas: none;
+			gap: inherit;
+			align-items: start;
+			pointer-events: none;
+
+			> * {
+				pointer-events: auto;
+			}
+		}
+
+		.event-location__star-row:first-child .event-location__star-stop {
+			z-index: 1;
+		}
+	}
+
+	.event-location__star-photo {
+		aspect-ratio: auto;
+	}
+
+	.event-location__star-row:last-child .event-location__star-photo {
+		grid-area: 1 / 1;
+		align-self: stretch;
+		height: min(112vw, 30rem);
+		margin-inline: 3.25rem calc((min(68rem, 100vw - 2 * clamp(1.25rem, 6vw, 4rem)) - 100vw) / 2);
+		border-radius: $route-hall-radius;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 8 / 3 / 13;
+			height: auto;
+			margin-inline-start: 0;
+		}
+
+		@media (width >= 992px) {
+			grid-column-start: 7;
+		}
+
+		img {
+			object-position: 45% 60%;
+		}
+	}
+
+	.event-location__star-row:first-child .event-location__star-photo {
+		z-index: 1;
+		grid-area: 1 / 1;
+		place-self: end start;
+		width: 9.25rem;
+		height: 12.5rem;
+		margin-bottom: -2.5rem;
+		border-radius: $route-church-radius;
+		outline: 0.45rem solid $route-paper;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 7 / 3 / 10;
+			width: 9.5rem;
+			height: 13rem;
+			margin-bottom: -2rem;
+		}
+
+		@media (width >= 992px) {
+			grid-column-start: 6;
+			width: clamp(11rem, 17vw, 15.5rem);
+			height: clamp(15rem, 23vw, 21rem);
+		}
+
+		// Closes in on the tower, which is what tells the church from the hall at this size.
+		img {
+			object-position: 64% 4%;
+			transform: scale(1.25);
+			transform-origin: 64% 10%;
+		}
+	}
+
+	.event-location__star-mark,
+	.event-location__star-body {
+		grid-column: 1;
+
+		@media (width >= 768px) {
+			grid-column: 1 / 8;
+		}
+
+		@media (width >= 992px) {
+			grid-column: 1 / 6;
+		}
+	}
+
+	.event-location__star-row:first-child {
+		.event-location__star-mark,
+		.event-location__star-body {
+			--route-stop-top: 4.75rem;
+
+			grid-row: 2;
+
+			@media (width >= 768px) {
+				--route-stop-top: 7.5rem;
+
+				grid-row: 1;
+			}
+
+			@media (width >= 992px) {
+				--route-stop-top: 9.5rem;
+			}
+		}
+	}
+
+	.event-location__star-row:last-child {
+		.event-location__star-mark,
+		.event-location__star-body {
+			--route-stop-top: #{$route-stop-gap};
+
+			grid-row: 3;
+
+			@media (width >= 768px) {
+				grid-row: 2;
+			}
+		}
+	}
+
+	.event-location__star-mark {
+		justify-self: start;
+		width: $route-star;
+		margin-top: calc(var(--route-stop-top) + #{$route-star-drop});
+	}
+
+	.event-location__star-body {
+		position: relative;
+		margin-top: var(--route-stop-top);
+		padding-inline-start: 2.5rem;
+	}
+
+	// The thread leaves the first star and stops just short of the second.
+	.event-location__star-row:first-child .event-location__star-body::before {
+		content: '';
+		position: absolute;
+		top: calc(#{$route-star-drop} + #{$route-star} + 0.5rem);
+		bottom: calc(-1 * (#{$route-stop-gap} + #{$route-star-drop} - 0.5rem));
+		left: calc(#{$route-star} / 2);
+		width: 1px;
+		background: $route-gold;
+		pointer-events: none;
+	}
+
+	.event-location__star-clock {
+		font-size: $route-clock-size;
+	}
+
+	.event-location__star-directions {
+		white-space: nowrap;
 	}
 }

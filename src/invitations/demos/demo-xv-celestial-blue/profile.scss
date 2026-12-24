@@ -660,8 +660,8 @@
 		}
 	}
 
-	// Location: a route of the night, the two venues joined by one gold thread with a star each,
-	// the hour set large in serif.
+	// Location: a route of the night, the two hours joined by one gold thread with a star each. The
+	// composition owns the photographs.
 	.event-location {
 		--location-star-ink: var(--color-deep-blue-graphite);
 		--location-star-muted: var(--color-soft-graphite);
@@ -670,7 +670,6 @@
 		--location-star-glow: rgb(var(--color-satin-blue-rgb) / 90%);
 		--location-star-display-font:
 			'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
-		--location-star-photo-radius: 7rem 0 0 0;
 		--location-star-button-bg: transparent;
 		--location-star-button-color: var(--color-deep-blue-graphite);
 		--location-star-button-border: 1px solid rgb(var(--color-deep-blue-graphite-rgb) / 70%);
