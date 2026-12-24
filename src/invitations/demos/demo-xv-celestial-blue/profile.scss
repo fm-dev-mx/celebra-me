@@ -58,103 +58,43 @@
 		radial-gradient(ellipse 120% 60% at 50% 100%, rgb(34 55 94 / 50%), transparent),
 		rgb(8 14 28);
 
-	// The standard family layout owns the responsive portrait/name split. Family reads as a
-	// constellation: a left-hand header, the portrait run off the right edge under a half arch,
-	// and the names strung on a fine gold line with a star at each person.
+	// Family is a letter on the night's paper: the thank-you line leads in the serif, the
+	// photograph and the names follow. `thanks-letter` in the composition owns the layout.
 	--demo-celestial-gold: rgb(168 144 92);
-	--demo-celestial-gold-ink: color-mix(
-		in srgb,
-		var(--demo-celestial-gold) 78%,
-		var(--color-deep-blue-graphite)
-	);
+	--demo-celestial-gold-ink: rgb(104 84 40);
 	--family-bg: color-mix(in srgb, var(--color-cool-ivory) 65%, var(--color-ice-blue));
 	--family-accent: color-mix(
 		in srgb,
 		var(--color-deep-blue-graphite) 65%,
 		var(--color-satin-blue)
 	);
-	--family-padding-block: clamp(4rem, 6vw, 6rem) clamp(6rem, 7vw, 6.5rem);
+	--family-padding-block: 0;
 	--family-texture-opacity: 0;
-
-	// The family thread's geometry: the line, its indent, each star's drop and the group gap.
-	--demo-celestial-line-x: 0.4rem;
-	--demo-celestial-line-indent: 2rem;
-	--demo-celestial-dot-y: 0.48rem;
-	--demo-celestial-group-gap: 3rem;
-	--demo-celestial-thread: color-mix(in srgb, var(--demo-celestial-gold) 38%, transparent);
-	--demo-celestial-thread-left: calc(
-		var(--demo-celestial-line-x) - var(--demo-celestial-line-indent)
-	);
-	--family-vignette-bg:
-		radial-gradient(
-			ellipse 90% 45% at 50% 30%,
-			color-mix(in srgb, var(--color-ice-blue) 70%, transparent),
-			transparent 70%
-		),
-		radial-gradient(
-			ellipse 80% 35% at 50% 88%,
-			color-mix(in srgb, var(--color-ice-blue) 55%, transparent),
-			transparent 70%
-		);
+	--family-vignette-bg: none;
 	--family-header-filter: none;
 	--family-name-font: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
-	--family-title-font: var(--family-name-font);
-	--family-title-size: clamp(2.5rem, 5vw, 3.5rem);
-	--family-title-line-height: 1.15;
-	--family-title-text-shadow: none;
-	--family-eyebrow-size: 0.875rem;
-	--family-title-margin: 0;
+	--family-eyebrow-size: 0.75rem;
+	--family-eyebrow-letter-spacing: 0.24em;
+	--family-eyebrow-margin: 0;
 	--family-eyebrow-color: var(--demo-celestial-gold-ink);
 	--family-eyebrow-opacity: 100%;
-	--family-divider: linear-gradient(90deg, var(--demo-celestial-gold), transparent);
-	--family-divider-width: 3.5rem;
-	--family-divider-height: 1px;
-	--family-divider-opacity: 100%;
-	--family-divider-margin: 1.25rem 0 0;
-	--family-message-font: var(--font-body);
-	--family-message-size: clamp(1rem, 2vw, 1.125rem);
-	--family-message-color: var(--color-soft-graphite);
-	--family-message-margin: 1rem 0 0;
-	--family-panel-spacing: 0;
-	--family-panel-width: 100%;
-	--family-panel-max-width: none;
-	--family-panel-margin-top: 0;
-	--family-panel-border: 0;
-	--family-panel-radius: 0;
-	--family-panel-bg: transparent;
-	--family-panel-shadow: none;
-	--family-panel-shadow-extra-display: none;
-	--family-panel-rotate: none;
-	--family-panel-surface-bg: transparent;
-	--family-panel-surface-after-bg: none;
-	--family-panel-surface-after-opacity: 0;
-	--family-panel-watermark-opacity: 0;
-	--family-panel-edge-border: none;
-	--family-panel-edge-shadow: none;
-
-	// The portrait is a tall print with a single rounded top-left corner, lifted off the page by
-	// a soft night shadow.
-	--family-media-aspect-ratio: 4 / 5;
-	--family-media-image-height: 100%;
-	--family-media-image-fit: cover;
-	--family-media-padding: 0;
+	--family-title-font: var(--family-name-font);
+	--family-title-size: clamp(2.35rem, 10vw, 3rem);
+	--family-title-line-height: 1.06;
+	--family-title-letter-spacing: 0;
+	--family-title-max-width: 13em;
+	--family-title-margin: 1rem 0 0;
+	--family-title-color: var(--color-deep-blue-graphite);
+	--family-title-text-shadow: none;
+	--family-media-aspect-ratio: auto;
 	--family-media-border: 0;
-	--family-media-radius: 11rem 0 0 0;
-	--family-media-image-radius: 11rem 0 0 0;
-	--family-media-accent-inset: 0.45rem;
+	--family-media-radius: 0;
+	--family-media-image-radius: 0;
 	--family-media-inner-border: 0;
 	--family-media-filter: none;
 	--family-media-bg: var(--color-cool-ivory);
-	--family-media-shadow:
-		0 1.5rem 3rem -1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 38%),
-		0 0.25rem 0.75rem rgb(var(--color-deep-blue-graphite-rgb) / 10%);
-
-	// Hierarchy on the constellation: the parents lead in large night-blue serif, the godparents
-	// follow a size smaller, group titles are quiet italic dedications and roles gold.
-	--family-content-gap: clamp(2.75rem, 5vw, 3.5rem);
+	--family-media-shadow: none;
 	--family-group-text-align: left;
-	--family-item-align: flex-start;
-	--family-group-padding: 0;
 	--family-parents-padding: 0;
 	--family-parents-margin-inline: 0;
 	--family-group-filter: none;
@@ -165,25 +105,23 @@
 	--family-group-title-text-transform: none;
 	--family-group-title-color: var(--family-accent);
 	--family-group-title-opacity: 100%;
-	--family-group-title-margin: 0 0 1.5rem;
-	--family-group-divider-width: 3rem;
-	--family-group-divider-height: 1px;
-	--family-group-divider-opacity: 100%;
-	--family-list-gap: 1.5rem;
-	--family-godparents-list-columns: 1fr;
-	--family-name-size: clamp(1.6rem, 2.6vw, 2.15rem);
-	--family-godparent-name-size: clamp(1.4rem, 1.8vw, 1.6rem);
+	--family-group-title-margin: 0 0 1.1rem;
+	--family-item-align: flex-start;
+	--family-list-gap: 1rem;
+	--family-name-size: clamp(1.2rem, 5.5vw, 1.35rem);
 	--family-name-color: var(--color-deep-blue-graphite);
-	--family-name-line-height: 1.15;
 	--family-name-max-width: 26ch;
 	--family-name-text-shadow: none;
 	--family-meta-font: var(--font-ui);
 	--family-meta-size: 0.75rem;
-	--family-meta-weight: 600;
 	--family-meta-letter-spacing: 0.24em;
-	--family-meta-text-transform: uppercase;
 	--family-meta-color: var(--demo-celestial-gold-ink);
-	--family-meta-margin-top: 0;
+
+	// Beside the photograph the headline grows with the column and the four names share one row.
+	@media (width >= 768px) {
+		--family-title-size: clamp(2.4rem, 4.4vw, 4.1rem);
+		--family-name-size: max(clamp(1.2rem, 4.2vw - 0.81rem, 1.4rem), min(1.9vw, 1.75rem));
+	}
 
 	// The sans has no true italic; the note reads as a whispered aside in the serif italic instead.
 	.itinerary__program-row-desc {
