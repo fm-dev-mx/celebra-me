@@ -295,11 +295,7 @@ $wall: rgb(214 198 160);
 		--rsvp-button-min-height: 2.75rem;
 	}
 
-	// «Cambiar» keeps its small frame and gains a full touch area.
-	.rsvp__attendance-change {
-		min-height: 2.75rem;
-		padding-inline: 0.75rem;
-	}
+	@include readable.answer-row;
 
 	// The skin floats the drop cap, which in a centered paragraph leaves «G» stranded at the left
 	// edge with a gap after it; inline it reads as the opening letter of the line.
@@ -647,5 +643,18 @@ $wall: rgb(214 198 160);
 		--header-nav-cta-hover-color: #{$moss};
 		--hamburger-color: #{$moss};
 		--hamburger-color-menu-open: var(--color-text-primary);
+	}
+
+	// Wide covers end at the dark church column: what sits on it writes in ivory.
+	&:not(:has(.header-base--scrolled)) {
+		@media (width >= 62rem), ((orientation: landscape) and (height <= 500px)) {
+			.music-player {
+				--music-player-button-color: var(--color-pure-ivory);
+			}
+
+			.header-base {
+				--hamburger-color: var(--color-pure-ivory);
+			}
+		}
 	}
 }

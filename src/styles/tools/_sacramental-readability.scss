@@ -25,6 +25,19 @@
 	}
 }
 
+/// Chosen answer: «Cambiar» keeps its small frame with a full touch area, and the answer stays on
+/// one line beside it.
+@mixin answer-row {
+	.rsvp__attendance-change {
+		min-height: 2.75rem;
+		padding-inline: 0.75rem;
+	}
+
+	.rsvp__attendance-summary-value {
+		white-space: nowrap;
+	}
+}
+
 /// Programme rows: every moment shares one row with its icon, the words keep clear of the medallion
 /// and the moments sit closer together.
 @mixin clear-programme($ink) {
