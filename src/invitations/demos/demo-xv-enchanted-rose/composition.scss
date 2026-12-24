@@ -1,0 +1,88 @@
+@use 'sass:list';
+@use '../../../styles/tools/a11y';
+
+// Enchanted Rose composition: what the preset lays out and no token reaches.
+
+// The butterflies released as the envelope opens climb along both edges, clear of the name and the
+// date. Their drift and pace come from the envelope script; here each one only takes its lane.
+.event--demo-xv-enchanted-rose.lantern-send-off .lantern-flight__lantern {
+	$lanes: (4% 5% 0.8) (96% 94% 0.95) (7% 10% 0.7) (93% 86% 0.75) (3% 3% 1) (97% 90% 0.85);
+
+	@each $phone, $wide, $scale in $lanes {
+		&:nth-child(#{list.index($lanes, $phone $wide $scale)}) {
+			left: calc(#{$phone} - 1rem);
+			scale: $scale;
+
+			@media (width >= 62rem) {
+				left: calc(#{$wide} - 1rem);
+				scale: $scale * 1.25;
+			}
+		}
+	}
+}
+
+.event--demo-xv-enchanted-rose.theme-preset--enchanted-rose {
+	.mobile-nav-links__link {
+		@include a11y.touch-target;
+
+		display: inline-flex;
+		align-items: center;
+	}
+
+	// Eyebrow, title and lede start on one edge, and the address breathes above its button.
+	.event-location {
+		.event-location__eyebrow {
+			font-size: 0.75rem;
+		}
+
+		.event-location__heading,
+		.event-location__lede {
+			margin-inline: 0;
+		}
+
+		.event-location__card-content-address {
+			padding-block-end: 1rem;
+		}
+
+		.event-location__nav-button {
+			@include a11y.touch-target;
+		}
+	}
+
+	.section-nav-button__text,
+	.countdown-invitation-text,
+	.gift-card__button,
+	.framed-portrait-hero .framed-portrait-hero__invitation,
+	.rsvp__eyebrow,
+	.rsvp__legend,
+	.rsvp__demo-footer {
+		font-size: 0.75rem;
+	}
+
+	.gift-card__button {
+		@include a11y.touch-target;
+	}
+
+	// The second card keeps the same inner hairline as the first, not the loose dash between gifts.
+	.gifts-section .gift-card + .gift-card::before {
+		width: auto;
+		height: auto;
+		margin: 0;
+		background: none;
+	}
+
+	// The keepsake follows the album without an empty screen in between, and meets the footer in the
+	// same paper.
+	.thank-you-section {
+		padding-block-start: clamp(4.5rem, 7vw, 6rem);
+	}
+
+	#invitation-sections-container {
+		padding-block-end: 0;
+	}
+
+	// The closing phrase waits until the paper has fully turned to velvet.
+	.invitation-footer {
+		padding-block-start: calc(clamp(4.5rem, 12vw, 6.5rem) + 1.25rem);
+	}
+}

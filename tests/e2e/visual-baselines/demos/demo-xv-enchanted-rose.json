@@ -10,9 +10,9 @@
             "preset": "enchanted-rose",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
-            "sha256": "5dc9ff1f49f5d8f9ff5774aa5cdbe64156f285ae0d706916a7dc882f76c4cbde",
-            "contentHash": "1feacdcd19d22a7fb4cf559dbe274c9857044c0c9fa7c6fe6eb146f5fb7e2dff",
-            "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
+            "sha256": "ea1c46930e3fdc637c35b0f0d0b0da5dbec50c3e19222a2b191707e41235cf7f",
+            "contentHash": "c5a55c8b64a74eab928aa9382c1befb34c95a75462f3142065bc67ffff708023",
+            "assetHash": "86319cfb83d8a5a8da8bf0fed848ac5668dbdd081d6a67e42471092287081a89",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "enchanted-rose",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-            "sha256": "1becb780e764a18573767c2e4f53978f984c1f2ca60559e3fe382542bbcdcde1",
-            "contentHash": "1feacdcd19d22a7fb4cf559dbe274c9857044c0c9fa7c6fe6eb146f5fb7e2dff",
-            "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
+            "sha256": "6cd35881b38d24e04d3c0fe04988bd3eee54619b9e73c6febb868833e2956734",
+            "contentHash": "c5a55c8b64a74eab928aa9382c1befb34c95a75462f3142065bc67ffff708023",
+            "assetHash": "86319cfb83d8a5a8da8bf0fed848ac5668dbdd081d6a67e42471092287081a89",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -36,9 +36,9 @@
             "preset": "enchanted-rose",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
-            "sha256": "5dc9ff1f49f5d8f9ff5774aa5cdbe64156f285ae0d706916a7dc882f76c4cbde",
-            "contentHash": "1feacdcd19d22a7fb4cf559dbe274c9857044c0c9fa7c6fe6eb146f5fb7e2dff",
-            "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
+            "sha256": "ea1c46930e3fdc637c35b0f0d0b0da5dbec50c3e19222a2b191707e41235cf7f",
+            "contentHash": "c5a55c8b64a74eab928aa9382c1befb34c95a75462f3142065bc67ffff708023",
+            "assetHash": "86319cfb83d8a5a8da8bf0fed848ac5668dbdd081d6a67e42471092287081a89",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "enchanted-rose",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-            "sha256": "1becb780e764a18573767c2e4f53978f984c1f2ca60559e3fe382542bbcdcde1",
-            "contentHash": "1feacdcd19d22a7fb4cf559dbe274c9857044c0c9fa7c6fe6eb146f5fb7e2dff",
-            "assetHash": "08c18070f62b90ae38005379d1a71b525a1480068960426a538dd129613a3117",
+            "sha256": "6cd35881b38d24e04d3c0fe04988bd3eee54619b9e73c6febb868833e2956734",
+            "contentHash": "c5a55c8b64a74eab928aa9382c1befb34c95a75462f3142065bc67ffff708023",
+            "assetHash": "86319cfb83d8a5a8da8bf0fed848ac5668dbdd081d6a67e42471092287081a89",
             "comparisonResult": "CANDIDATE"
         }
     ]
