@@ -6,6 +6,9 @@
 
 @use '../global/a11y';
 
+// Brass lettering dark enough to read on the cantera (at least 4.5:1).
+$brass-ink: rgb(116 80 34);
+
 // The countdown is one bronze plaque: the four figures share a single dark panel with a double
 // gold rule, split by hairlines, in one row at every width. The date reads in gold on the
 // night, the closing line drops its stray quotation mark, and desktop keeps less empty night
@@ -57,9 +60,10 @@
 	}
 
 	.countdown__label {
+		font-size: 0.75rem;
+
 		@media (width < 600px) {
-			font-size: 0.62rem;
-			letter-spacing: 0.12em;
+			letter-spacing: 0.04em;
 		}
 	}
 
@@ -84,6 +88,11 @@
 @mixin bleed-family {
 	.family__member-name {
 		white-space: nowrap;
+	}
+
+	.family__title {
+		max-inline-size: none;
+		margin-inline: 0;
 	}
 
 	.family__panel {
@@ -217,10 +226,6 @@
 			margin-bottom: 1.5rem;
 		}
 
-		.family__title {
-			max-inline-size: none;
-		}
-
 		.family__media-frame {
 			max-height: 46vh;
 		}
@@ -251,7 +256,6 @@
 // on its own side (partner and parents left, children right). Group titles are brass Cinzel led
 // by a gold diamond, names night ink, roles brass. The portrait rests on a straight gold sill;
 // on desktop it sits in a night mount with a gold fillet instead of the cantera mat.
-$family-brass-ink: rgb(138 98 44);
 $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 
 @mixin family-diamond {
@@ -267,9 +271,9 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 @mixin brass-rule-family {
 	.family__group-title {
 		font-family: var(--font-label);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 600;
-		color: $family-brass-ink;
+		color: $brass-ink;
 		letter-spacing: 0.2em;
 
 		&::before {
@@ -285,7 +289,8 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 	}
 
 	.family__member-role {
-		color: $family-brass-ink;
+		color: $brass-ink;
+		font-size: 0.75rem;
 	}
 
 	.family__media-frame {
@@ -392,9 +397,9 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 
 	.event-location__eyebrow {
 		margin: 0 0 0.6rem;
-		color: var(--color-action-accent);
+		color: $brass-ink;
 		font-family: var(--font-label);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.32em;
 		text-transform: uppercase;
 	}
@@ -408,15 +413,6 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		line-height: 1.1;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-
-		&::after {
-			content: '';
-			display: block;
-			width: 3.5rem;
-			height: 1px;
-			margin: 1.1rem auto 0;
-			background: var(--hacienda-gold);
-		}
 	}
 
 	.event-location__card-flourish {
@@ -433,10 +429,12 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 
 	.event-location__card-title {
 		order: 2;
-		margin: 1.6rem 0 0;
-		color: var(--color-action-accent);
+
+		// The arch below keeps a second gold line 6 px outside its edge, so the label stops short of it.
+		margin: 0 0 1.4rem;
+		color: $brass-ink;
 		font-family: var(--font-label);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.3em;
 		text-transform: uppercase;
 	}
@@ -490,7 +488,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		flex-direction: column;
 		align-items: center;
 		gap: 0.35rem;
-		margin: 0.4rem 0 0;
+		margin: 1.1rem 0 0;
 		padding: 0;
 		border: 0;
 	}
@@ -514,16 +512,19 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 	}
 
 	.event-location__card-content-date {
-		color: var(--color-action-accent);
+		color: $brass-ink;
 		font-family: var(--font-label);
-		font-size: 0.7rem;
-		letter-spacing: 0.26em;
+		font-size: 0.75rem;
+		letter-spacing: 0.2em;
 		text-transform: uppercase;
 	}
 
 	.event-location__card-content-address {
+		// The copy button sits under the address: at its side it would meet the floating music button.
+		flex-direction: column;
+		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: 0.6rem;
 		margin: 0.2rem 0 0;
 		padding: 0;
 		border: 0;
@@ -535,6 +536,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		font-family: var(--font-display);
 		font-size: 1.05rem;
 		text-align: inherit;
+		text-wrap: balance;
 	}
 
 	.event-location__card-content-copy-button {
@@ -572,20 +574,20 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		border: 1px solid color-mix(in srgb, var(--hacienda-gold) 70%, transparent);
 		border-radius: 999px;
 		box-shadow: none;
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.24em;
 	}
 }
 
 // Dress code: its own section, a night tag hung from a gold thread (tilted slightly from the
-// thread). Inside: the attire drawing (dark suit, wine gown, a bougainvillea sprig), the style
+// thread). Inside: the attire drawing (dark suit, linen guayabera, floor-length wine gown), the style
 // in large italics, one explanatory line, the hacienda palette (earth, wine, gold, night), and
 // «solo adultos» as a small note under a rule. «Ver inspiración» is a brass plate that opens the
 // attire photos in a night window with a double gold frame.
 @mixin hanging-tag-dress-code($dress-code-attire) {
 	--location-enclosure-lead-title-color: var(--hacienda-gold);
 	--location-enclosure-lead-title-caps: normal;
-	--location-enclosure-lead-title-size: 0.7rem;
+	--location-enclosure-lead-title-size: 0.75rem;
 	--location-enclosure-lead-title-tracking: 0.3em;
 	--hacienda-dress-palette: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 36'><circle cx='22' cy='18' r='15' fill='%238a5a3a' stroke='%23c9a05a' stroke-width='.9'/><circle cx='22' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/><circle cx='66' cy='18' r='15' fill='%236e2236' stroke='%23c9a05a' stroke-width='.9'/><circle cx='66' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/><circle cx='110' cy='18' r='15' fill='%23c9a05a' stroke='%23c9a05a' stroke-width='.9'/><circle cx='110' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/><circle cx='154' cy='18' r='15' fill='%232a1d12' stroke='%23c9a05a' stroke-width='.9'/><circle cx='154' cy='18' r='12.3' fill='none' stroke='%23fff8ea' stroke-opacity='.7' stroke-width='.7'/></svg>");
 
@@ -650,7 +652,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		margin: 0 0 1.25rem;
 		color: var(--hacienda-gold);
 		font-family: var(--font-label);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-style: normal;
 		font-weight: 400;
 		letter-spacing: 0.32em;
@@ -694,7 +696,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		.event-location__enclosure-text {
 		color: var(--hacienda-gold);
 		font-family: var(--font-label);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.24em;
 		text-transform: uppercase;
 	}
@@ -703,7 +705,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		margin: 0;
 		color: var(--hacienda-gold);
 		font-family: var(--font-label);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.3em;
 		text-transform: uppercase;
 	}
@@ -741,7 +743,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		outline-offset: 3px;
 		color: var(--hacienda-night);
 		font-family: var(--font-label);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-variant-caps: normal;
 		letter-spacing: 0.24em;
 		text-transform: uppercase;
@@ -1039,8 +1041,8 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		box-shadow: 0 1px 0 rgb(0 0 0 / 50%);
 		color: rgb(252 240 214);
 		font-family: var(--font-label);
-		font-size: 0.62rem;
-		letter-spacing: 0.14em;
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
 		line-height: 1.35;
 		text-align: center;
 		text-transform: uppercase;
@@ -1061,10 +1063,6 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 				min-height: 0;
 				aspect-ratio: auto;
 			}
-		}
-
-		.gallery-grid__caption {
-			font-size: 0.66rem;
 		}
 	}
 }
@@ -1178,10 +1176,10 @@ $plate-shade: rgb(70 50 24);
 		box-shadow: none;
 
 		strong {
-			color: $plate-shade;
+			color: rgb(52 36 20);
 			font-family: var(--font-label);
-			font-size: 0.68rem;
-			letter-spacing: 0.16em;
+			font-size: 0.75rem;
+			letter-spacing: 0.08em;
 			text-transform: uppercase;
 		}
 
@@ -1468,9 +1466,14 @@ $pass-sheen: linear-gradient(
 @mixin ledger-rsvp {
 	.rsvp {
 		max-width: 30rem;
+		padding-bottom: 0;
 		border: 0;
 		background: none;
 		box-shadow: none;
+	}
+
+	.rsvp__header {
+		margin-bottom: 1.5rem;
 	}
 
 	.rsvp__separator {
@@ -1495,8 +1498,8 @@ $pass-sheen: linear-gradient(
 	}
 
 	.rsvp__legend {
-		color: rgb(150 108 52);
-		font-size: 0.72rem;
+		color: $brass-ink;
+		font-size: 0.75rem;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
 	}
@@ -1539,7 +1542,7 @@ $pass-sheen: linear-gradient(
 	}
 
 	.rsvp__demo-footer {
-		color: rgb(90 62 36 / 80%);
+		color: rgb(90 62 36);
 	}
 }
 
@@ -1684,10 +1687,11 @@ $pass-sheen: linear-gradient(
 
 // One voice for every section header: the same title cut, size and weight, a gold eyebrow over
 // each title and the gold rule with a diamond (the footer's) under it. Programa and Regalos have no
-// eyebrow field in the content, so their short labels are drawn here as decoration.
+// eyebrow field in the content, and the reply form carries a fixed «RSVP PRIVADO», so their short
+// labels are drawn here.
 @mixin one-voice-headers {
 	$titles: '.family__title, .event-location__heading, .itinerary__title, .gallery-section__title, .gifts-section__title, .rsvp__title';
-	$eyebrows: '.family__eyebrow, .event-location__eyebrow, .gallery-section__eyebrow, .rsvp__eyebrow, .itinerary__title::before, .gifts-section__title::before';
+	$eyebrows: '.family__eyebrow, .event-location__eyebrow, .gallery-section__eyebrow, .itinerary__title::before, .gifts-section__title::before, .rsvp__title::before';
 	$headers: '.family__header-inner, .event-location__intro, .itinerary__header, .gallery-section__header, .gifts-section__header, .rsvp__header';
 
 	#{$titles} {
@@ -1712,9 +1716,9 @@ $pass-sheen: linear-gradient(
 		height: auto;
 		border: 0;
 		background: none;
-		color: rgb(176 138 74);
+		color: $brass-ink;
 		font-family: 'Cinzel Variable', Cinzel, serif;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 500;
 		letter-spacing: 0.32em;
 		text-transform: uppercase;
@@ -1737,6 +1741,12 @@ $pass-sheen: linear-gradient(
 		line-height: 1.4;
 	}
 
+	.rsvp__title::before {
+		content: 'Confirmación privada';
+		margin-bottom: 0.9rem;
+		line-height: 1.4;
+	}
+
 	:is(#{$headers})::after {
 		content: '◆';
 		display: block;
@@ -1754,7 +1764,7 @@ $pass-sheen: linear-gradient(
 		text-align: center;
 	}
 
-	:is(.gifts-section__separator, .rsvp__separator) {
+	:is(.gifts-section__separator, .rsvp__separator, .rsvp__eyebrow) {
 		display: none;
 	}
 
@@ -1820,7 +1830,13 @@ $pass-sheen: linear-gradient(
 		}
 	}
 
+	// The preset fades the button and clears its ground on phones; over the cantera the plate stays.
 	.music-player .music-player__button {
+		opacity: 100%;
+		background: var(--music-player-button-bg);
+		border: var(--music-player-button-border);
+		box-shadow: var(--music-player-button-shadow);
+
 		&,
 		&::before,
 		&::after {
@@ -1844,7 +1860,7 @@ $pass-sheen: linear-gradient(
 		box-shadow: $plate-shadow;
 		color: var(--hacienda-cream);
 		font-family: var(--font-label);
-		font-size: 0.66rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		transform: translateY(8px);
