@@ -93,7 +93,7 @@
         },
         "introEyebrow": "Punta de Mita, Nayarit",
         "introHeading": "Dónde celebraremos",
-        "introLede": "Sábado, 13 de noviembre de 2027. Le esperamos en la misa y después en el jardín para celebrar juntos frente al Pacífico.",
+        "introLede": "Sábado, 13 de noviembre de 2027. Le esperamos en la ceremonia en la playa y después en el jardín para celebrar juntos frente al Pacífico.",
         "indicationsHeading": "Consideraciones",
         "indications": [
             {
@@ -119,17 +119,17 @@
         },
         "venues": [
             {
-                "venueEvent": "Misa",
-                "venueName": "Parroquia de San Pedro y San Pablo",
-                "address": "Calle Hidalgo 25, 63727 Punta de Mita, Nayarit",
+                "venueEvent": "Ceremonia",
+                "venueName": "Playa del Jardín Haramara",
+                "address": "Carretera Punta de Mita–Sayulita km 2, 63734 Punta de Mita, Nayarit",
                 "city": "Punta de Mita",
                 "date": "2027-11-13",
                 "time": "17:30",
                 "type": "ceremony",
                 "isVisible": true,
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Iglesia+de+San+Pedro+y+San+Pablo+Punta+de+Mita&query_place_id=ChIJI4ksqLETIYQReTlPgHDIGMw",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Playa+Conrad+Punta+de+Mita+Nayarit",
                 "durationMinutes": 60,
-                "id": "brisa-mass"
+                "id": "brisa-ceremony"
             },
             {
                 "venueEvent": "Recepción",
@@ -175,7 +175,7 @@
         },
         "calendar": {
             "title": "Boda de Ximena y Diego · Demostración",
-            "description": "Evento ficticio. Misa a las 17:30 en la Parroquia de San Pedro y San Pablo. Recepción a las 19:30 en el Jardín Haramara de Conrad Punta de Mita.",
+            "description": "Evento ficticio. Ceremonia a las 17:30 en la playa del Jardín Haramara. Recepción a las 19:30 en el Jardín Haramara de Conrad Punta de Mita.",
             "startsAt": "2027-11-13T23:30:00.000Z"
         },
         "personalizedAccess": {

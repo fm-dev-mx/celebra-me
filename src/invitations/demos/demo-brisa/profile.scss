@@ -54,6 +54,8 @@
 	--footer-replay-font-size: 0.75rem;
 	--footer-control-font-size: 0.75rem;
 	--footer-powered-size: 0.75rem;
+	--brisa-venue-ceremony: url('./assets/decor/venue-ceremony.webp');
+	--brisa-venue-reception: url('./assets/decor/venue-reception.webp');
 	--brisa-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 8 Q10 0 20 8 T40 8 T60 8 T80 8 M0 18 Q10 10 20 18 T40 18 T60 18 T80 18' fill='none' stroke='%23cbb99a' stroke-width='1.5'/%3E%3C/svg%3E");
 	--brisa-linen:
 		repeating-linear-gradient(0deg, rgb(248 245 238 / 2%) 0 1px, transparent 1px 5px),
@@ -444,7 +446,7 @@
 		--location-lead-time-color: var(--brisa-sand);
 
 		// Sized so «Conrad Punta de Mita» holds one line, also where two cards share a tablet.
-		--location-route-place-size: clamp(1.5rem, 7.1vw, 2rem);
+		--location-route-place-size: clamp(1.25rem, min(7.1vw, 11vw - 0.95rem), 2rem);
 
 		@media (width >= 48rem) and (width < 62rem) {
 			--location-route-place-size: 1.5rem;
@@ -463,6 +465,12 @@
 		--location-copy-button-padding: 0.55rem 0.8rem;
 		--location-copy-button-gap: 0.4rem;
 		--location-route-stack-gap: 35svh;
+
+		// Tablets set the stops side by side, so the scroll spacers would only squeeze them.
+		@media (width >= 48rem) and (width < 62rem) {
+			--location-route-stack-gap: 2.5rem;
+			--location-route-stack-dwell: 0;
+		}
 
 		.section-nav-button {
 			--color-text-emphasis: var(--brisa-sand);

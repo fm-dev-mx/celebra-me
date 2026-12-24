@@ -245,6 +245,39 @@ $wet-sand: rgb(24 40 42);
 		}
 	}
 
+	// The couple marries by the sea at sunset: each stop opens with its own photograph instead of
+	// the shared night drawing.
+	.event-location__vignette {
+		background: var(--brisa-venue-photo) center / cover no-repeat;
+
+		&[data-venue-vignette='church'] {
+			--brisa-venue-photo: var(--brisa-venue-ceremony);
+		}
+
+		&[data-venue-vignette='hall'] {
+			--brisa-venue-photo: var(--brisa-venue-reception);
+		}
+
+		> * {
+			display: none;
+		}
+	}
+
+	// The dress code follows as its own section, so this one ends flush with its cards and clips
+	// their lower border. A hair of room keeps the line whole.
+	.event-location[data-variant='night-route'] .event-location__container {
+		padding-block-end: 2px;
+	}
+
+	// Side by side on tablets nothing covers the first stop, so it does not fade.
+	@media (width >= 48rem) and (width < 62rem) {
+		.event-location[data-variant='night-route']
+			.event-location__container:has(> .event-location__card-wrapper:nth-child(2):last-child)
+			.event-location__card-wrapper:first-child {
+			animation: none;
+		}
+	}
+
 	.footer__music-credit a {
 		display: inline-block;
 		padding: 0.75rem 0.5rem;
