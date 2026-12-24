@@ -51,7 +51,7 @@
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
                 "title": "Vestimenta formal",
-                "text": "<strong>Azul cielo</strong> Solo la quinceañera lo llevará esa noche."
+                "text": "<strong>Azul cielo</strong> Reservado para la quinceañera.<br>Le pedimos elegir otro tono."
             },
             {
                 "iconName": "Calendar",
@@ -92,8 +92,32 @@
         "mapStyle": "dark",
         "indicationsHeading": "Antes de llegar",
         "indicationsReference": {
+            "showcase": {
+                "lead": "Una noche de gala: vestido largo o de cóctel, traje oscuro.",
+                "fabric": "interlude04",
+                "looks": [
+                    {
+                        "image": "dressCodeGallery01",
+                        "alt": "Dama con vestido largo de satén plateado.",
+                        "title": "Plata",
+                        "audience": "Para ella"
+                    },
+                    {
+                        "image": "dressCodeReference",
+                        "alt": "Caballero con traje azul medianoche y corbata plateada.",
+                        "title": "Azul noche",
+                        "audience": "Para él"
+                    },
+                    {
+                        "image": "dressCodeGallery03",
+                        "alt": "Pareja de gala: él con traje grafito, ella con vestido champaña.",
+                        "title": "Champaña y grafito",
+                        "audience": "En pareja"
+                    }
+                ]
+            },
             "image": "dressCodeReference",
-            "label": "Ver inspiración",
+            "label": "Ver los 8 ejemplos",
             "alt": "Caballero con traje azul medianoche y corbata plateada en un patio de hacienda iluminado con faroles.",
             "heading": "Ideas para su look",
             "eyebrow": "Una idea para él",
@@ -404,14 +428,6 @@
             "location": {
                 "family": "arch",
                 "source": "interlude-after-family"
-            },
-            "itinerary": {
-                "family": "atmospheric-blend",
-                "source": "dress-code"
-            },
-            "gifts": {
-                "family": "folio",
-                "source": "gallery"
             },
             "personalized-access": {
                 "family": "stack",
