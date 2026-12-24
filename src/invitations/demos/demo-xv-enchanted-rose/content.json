@@ -177,6 +177,7 @@
             },
             {
                 "image": "gallery04",
+                "layoutRole": "wide",
                 "caption": "Con mamá"
             }
         ]
