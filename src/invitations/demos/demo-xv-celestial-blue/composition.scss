@@ -42,10 +42,19 @@
 		font-size: 0.75rem;
 	}
 
-	// The larger labels leave «Sí, asistiré» its single line between them on a narrow phone.
+	// The answer row closes up so «Sí, asistiré» holds one line on a narrow phone.
+	.rsvp .rsvp__attendance-summary {
+		gap: 0.5rem;
+		padding-inline: 0.5rem;
+	}
+
 	.rsvp .rsvp__attendance-summary-label,
 	.rsvp .rsvp__attendance-change {
-		letter-spacing: 0.06em;
+		letter-spacing: 0.03em;
+	}
+
+	.rsvp .rsvp__attendance-summary-value {
+		white-space: nowrap;
 	}
 
 	.invitation-hero[data-variant] .invitation-hero__label {
