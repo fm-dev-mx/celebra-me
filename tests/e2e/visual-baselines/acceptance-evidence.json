@@ -1,33 +1,32 @@
 {
-    "referenceSha": "17cc8e1d5557537a09fdff722372f0211d5a3682",
-    "acceptedAt": "2026-12-24T06:05:20.224Z",
+    "referenceSha": "c56b00592e66101cf590ed8a82b91422667a2b4b",
+    "acceptedAt": "2026-12-24T17:25:00.339Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "23c320114963f4b5514b568037e39819f86c5d67a56f8425a79bc16d301324f7",
-    "acceptedManifestSha256": "64435741aa4997c707cad3d0a39bed8a50a8c964cf0eb22cf6368f5643ea133a",
+    "candidateManifestSha256": "156cd343cb7ded594094c59e020a20db2ac7d253cac51b777405d13e60400203",
+    "acceptedManifestSha256": "3b1fc9560382d90c5639a74a80913c6a823c3ad3e579147e436129aa40f94900",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-        "pages/demo-xv-demo-xv-celestial-blue-desktop.png"
+        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+        "pages/demo-xv-demo-xv-celestial-blue-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "status": "changed",
-            "sha256": "5c8e01a4603faf2c691afe22a1f00bb83f46e1a5768716a93ac22fe444d409c9",
-            "previousSha256": "6a4ff78bc01908759e4c049df0894c0ee26da122950ff86e2329e829e1371b52",
-            "differentPixels": 791273,
-            "pixelRatio": 0.14894326297203994,
-            "heightDelta": 111
-        },
-        {
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "status": "changed",
-            "sha256": "5c26c59583c8c5af09b759df5ac672e2570b6fe7e102100cbf3a8c2ea4726076",
-            "previousSha256": "48897fbfc7276fcd3a8a9d8dd82f1961bb10be4e37f26c80236808437d7f5055",
-            "differentPixels": 1504229,
-            "pixelRatio": 0.07023960948239795,
-            "heightDelta": -18
+            "sha256": "fd903ee9a11d33fc08d3a2e1f539a9a99642511b0447e03bd39c4839a9f7967a",
+            "previousSha256": "5c26c59583c8c5af09b759df5ac672e2570b6fe7e102100cbf3a8c2ea4726076",
+            "differentPixels": 2024903,
+            "pixelRatio": 0.0946669340843469,
+            "heightDelta": 22
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "status": "changed",
+            "sha256": "85edcc84a35ebe18a7396d755d993c15edbf34818a19787c5593e44842d74d33",
+            "previousSha256": "5c8e01a4603faf2c691afe22a1f00bb83f46e1a5768716a93ac22fe444d409c9",
+            "differentPixels": 152684,
+            "pixelRatio": 0.028507786783473085
         }
     ],
-    "renderNoise": 141,
+    "renderNoise": 143,
     "removed": []
 }
