@@ -31,14 +31,20 @@ it('keeps the family portrait complete and the approved open composition scoped 
 	expect(demo.family.featuredImageAlt).toBe(
 		'Retrato ilustrativo de Camila con vestido azul, acompañada de su madre y su padre.',
 	);
-	expect(demo.family.labels).toMatchObject({ sectionTitle: 'Mi familia' });
+	// An empty message keeps the component from adding its default line under the headline.
+	expect(demo.family.labels).toMatchObject({
+		sectionTitle: 'Gracias a ellos llego a esta noche con el corazón lleno.',
+		sectionSubtitle: 'Mi familia',
+		sectionMessage: '',
+	});
+	// The surnames are held together so a narrow column never splits them.
 	expect(demo.family.parents).toEqual({
-		father: 'Alejandro Torres Mendoza',
-		mother: 'Mariana Fernanda Rivas Hernández',
+		father: 'Alejandro Torres\u00a0Mendoza',
+		mother: 'Mariana Fernanda Rivas\u00a0Hernández',
 	});
 	expect(demo.family.godparents).toEqual([
-		{ name: 'Ricardo Torres Mendoza', role: 'Padrino' },
-		{ name: 'Daniela Rivas Hernández', role: 'Madrina' },
+		{ name: 'Ricardo Torres\u00a0Mendoza', role: 'Padrino' },
+		{ name: 'Daniela Rivas\u00a0Hernández', role: 'Madrina' },
 	]);
 	expect(read('src/invitations/demos/demo-xv-celestial-blue/assets.ts')).toContain(
 		"import family from './assets/family-group.webp'",

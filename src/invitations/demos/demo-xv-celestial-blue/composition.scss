@@ -192,100 +192,18 @@
 	}
 }
 
-// Family as a constellation: header left, arched portrait right, people on a gold thread.
+// The family is a letter: the thank-you line, the photograph and the names in pairs.
 .event--demo-xv-celestial-blue .family {
-	.family__header {
-		margin-inline: 0;
-		text-align: left;
-	}
-
-	.family__header-inner {
-		align-items: flex-start;
-	}
+	@include celestial-sections.thanks-letter;
 
 	.family__eyebrow::before {
 		content: '\2726';
 		margin-right: 0.6em;
-		color: var(--demo-celestial-gold);
-	}
-
-	.family__groups {
-		display: flex;
-		flex-direction: column;
-		gap: var(--demo-celestial-group-gap);
-		padding-left: var(--demo-celestial-line-indent);
-	}
-
-	.family__group + .family__group::before {
-		display: none;
-	}
-
-	.family__group-title {
-		position: relative;
-		max-width: 17rem;
-		font-style: italic;
-		line-height: 1.4;
-		text-wrap: balance;
-	}
-
-	.family__item:not(:last-child)::before,
-	.family__group--godparents .family__group-title::before,
-	.family__group--parents:has(+ .family__group--godparents) .family__item:last-child::before {
-		content: '';
-		position: absolute;
-		top: var(--demo-celestial-dot-y);
-		bottom: calc(-1 * var(--family-list-gap) - var(--demo-celestial-dot-y));
-		left: var(--demo-celestial-thread-left);
-		width: 1px;
-		margin: 0;
-		background: var(--demo-celestial-thread);
-	}
-
-	.family__group--godparents .family__group-title::before {
-		top: calc(-1 * var(--demo-celestial-group-gap));
-	}
-
-	.family__group--parents:has(+ .family__group--godparents) .family__item:last-child::before {
-		bottom: 0;
-	}
-
-	.family__item {
-		position: relative;
-		flex-direction: column-reverse;
-		gap: 0.25rem;
-
-		&::after {
-			content: '';
-			position: absolute;
-			z-index: 1;
-			top: calc(var(--demo-celestial-dot-y) - 2.5px);
-			left: calc(var(--demo-celestial-thread-left) - 2px);
-			width: 5px;
-			height: 5px;
-			margin: 0;
-			border-radius: 50%;
-			background: var(--demo-celestial-gold);
-			box-shadow: 0 0 0 3px var(--family-bg);
-		}
-	}
-
-	.family__meta {
-		line-height: 1.4;
-	}
-
-	.family__name {
-		justify-content: flex-start;
-	}
-
-	@media (width < 992px) {
-		.family__media {
-			margin-right: calc(50% - 50vw);
-			margin-left: 2.5rem;
-		}
 	}
 }
 
-// Location follows the family page: a gold thread with stars, photos under alternating arches.
+// Location follows the family page: one night with two stops on a gold thread. Its small labels sit
+// on silver, so they take the deeper gold.
 .event--demo-xv-celestial-blue .event-location {
 	.event-location__eyebrow {
 		color: var(--demo-celestial-gold-ink);
@@ -300,27 +218,6 @@
 	.event-location__star-mark svg {
 		width: 58%;
 		height: 58%;
-	}
-
-	.event-location__star-photo {
-		--demo-celestial-frame-radius: calc(7rem - 0.55rem) 0 0 0;
-
-		position: relative;
-		box-shadow: 0 1.5rem 2.5rem -1.75rem rgb(var(--color-deep-blue-graphite-rgb) / 55%);
-
-		&::after {
-			content: '';
-			position: absolute;
-			inset: 0.55rem;
-			border: 1px solid rgb(var(--color-diamond-white-rgb) / 42%);
-			border-radius: var(--demo-celestial-frame-radius);
-			pointer-events: none;
-		}
-	}
-
-	.event-location__star-row:nth-child(even) .event-location__star-photo {
-		--location-star-photo-radius: 0 7rem 0 0;
-		--demo-celestial-frame-radius: 0 calc(7rem - 0.55rem) 0 0;
 	}
 
 	.event-location__star-meridiem {
@@ -373,8 +270,8 @@
 		margin-top: 1rem;
 	}
 
-	&:not(.event-location--dress-code) .event-location__star-route {
-		padding-bottom: 4.5rem;
+	&:not(.event-location--dress-code) {
+		@include celestial-sections.one-night-route;
 	}
 }
 
