@@ -1,0 +1,186 @@
+// Indigo stationery on a phone held sideways: a screen too low for one-screen scenes and wide enough
+// for two columns, so the sections take the wide arrangements and grow with their content. Included
+// once, last, inside the invitation scope rule; reads the `--indigo-*` tokens of the visual profile
+// plus `--indigo-cover-wide` (wide cover photograph) and `--indigo-cover-wide-title`.
+@mixin sideways-scenes {
+	@media (orientation: landscape) and (height < 31.25rem) {
+		// The tall photograph is loaded here and its crop is bare wall: the wide one covers it.
+		.invitation-hero[data-variant='night-arch'] {
+			.invitation-hero__background::before {
+				position: absolute;
+				z-index: 1;
+				inset: 0;
+				background: var(--indigo-cover-wide) 0% 40% / cover no-repeat;
+				content: '';
+			}
+
+			.invitation-hero__background::after {
+				z-index: 2;
+			}
+
+			.invitation-hero__title-wrapper {
+				top: 23svh;
+				left: 6vw;
+			}
+
+			.invitation-hero__title {
+				font-size: var(--indigo-cover-wide-title);
+			}
+
+			.invitation-hero__details {
+				right: auto;
+				bottom: 1.5rem;
+				left: calc(6vw + 1.5rem);
+				justify-content: flex-start;
+				gap: 2.5rem;
+			}
+
+			.invitation-hero__date,
+			.invitation-hero__venue {
+				max-width: none;
+			}
+		}
+
+		// Photograph on the left and words on the right.
+		.quote-section[data-variant='veiled-photo'] {
+			height: auto;
+			min-height: 100svh;
+			align-items: center;
+			padding: 2.5rem clamp(1.5rem, 4vw, 3rem) 2.5rem calc(50% + clamp(1.5rem, 4vw, 3rem));
+
+			&::before {
+				inset: 0 50% 0 0;
+				aspect-ratio: auto;
+				background-size: cover;
+			}
+
+			&::after {
+				background:
+					linear-gradient(
+						90deg,
+						transparent 0%,
+						transparent 36%,
+						rgb(var(--indigo-indigo-deep-rgb) / 55%) 46%,
+						var(--indigo-indigo-deep) 50%
+					),
+					var(--indigo-quote-tint);
+			}
+		}
+
+		// Heading and families side by side, as tall as the names need.
+		.family[data-variant='framed-groups'] {
+			height: auto;
+			min-height: 100svh;
+
+			.family__container {
+				display: grid;
+				grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+				place-content: center;
+				align-items: center;
+				column-gap: 2.5rem;
+				max-width: none;
+				padding-block: 2.5rem;
+			}
+
+			.family__header,
+			.family__panel {
+				max-width: none;
+				margin: 0;
+			}
+		}
+
+		// The four figures share one row, so the date stays on screen.
+		.countdown-section[data-variant='framed-scene'] {
+			--framed-scene-title-size: 2.25rem;
+			--framed-scene-value-size: 3.75rem;
+
+			.countdown-container {
+				gap: 1.25rem;
+
+				&::before {
+					display: none;
+				}
+			}
+
+			.countdown-timer-wrapper {
+				max-width: 36rem;
+			}
+
+			.countdown__timer {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+			}
+
+			.countdown__segment[data-unit='days'] {
+				margin: 0;
+				padding: 0.25rem 0.25rem 0.35rem;
+				grid-column: auto;
+
+				&::after {
+					display: none;
+				}
+
+				.countdown__value {
+					line-height: 1;
+				}
+
+				.countdown__label {
+					margin-top: 0.5rem;
+					letter-spacing: 0.24em;
+				}
+			}
+
+			.countdown__segment + .countdown__segment {
+				border-inline-start: 1px solid rgb(var(--indigo-silver-rgb) / 70%);
+			}
+		}
+
+		// One screen would leave the photographs as strips, so the album takes the height its frames ask
+		// for and scrolls like a page.
+		.gallery-section[data-variant='rising-stack'] {
+			height: auto;
+
+			.gallery-section__container,
+			.gallery-grid {
+				flex: none;
+				height: auto;
+			}
+
+			.gallery-grid {
+				grid-template-rows: auto auto;
+			}
+
+			.gallery-grid .gallery-grid__item {
+				height: auto;
+				aspect-ratio: 4 / 5;
+
+				&[data-gallery-index='0'],
+				&[data-gallery-index='4'] {
+					aspect-ratio: 4 / 3;
+				}
+			}
+		}
+
+		&:not([data-scroll-scenes='static'])
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-section-kind='gallery']:has(
+				.gallery-section[data-variant='rising-stack']
+			) {
+			height: auto;
+
+			.gallery-section.gallery-section {
+				position: relative;
+				height: auto;
+			}
+
+			.gallery-section .gallery-section__header,
+			.gallery-section .gallery-grid__item.gallery-grid__item[data-gallery-index] {
+				animation: none;
+			}
+		}
+
+		.thank-you-section[data-variant='veiled-photo'] {
+			--indigo-thanks-frame-top: 2rem;
+			--indigo-thanks-frame-bottom: 2rem;
+		}
+	}
+}
