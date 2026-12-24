@@ -79,7 +79,7 @@
         "stampText": "XV",
         "stampYear": "2027",
         "microcopy": "Le guardé un lugar en mi noche",
-        "tooltipText": "Abrir invitación"
+        "tooltipText": "Toque el sello para escuchar"
     },
     "quote": {
         "text": "Hay canciones que se dedican una sola vez en la vida.",
@@ -123,7 +123,7 @@
         },
         "mapStyle": "minimal",
         "presentationOptions": {
-            "showCalendarLinks": false,
+            "showCalendarLinks": true,
             "indicationsLayout": "enclosure",
             "showNavigationButtons": true
         },
@@ -142,11 +142,6 @@
                 "styleVariant": "reserved",
                 "title": "Verde salvia",
                 "text": "Es el color de mi fajín esa noche; le pido que lo deje solo para mí."
-            },
-            {
-                "iconName": "Forbidden",
-                "styleVariant": "default",
-                "text": "Esta vez, solo adultos."
             }
         ],
         "venues": [
@@ -157,8 +152,9 @@
                 "address": "Espacio ilustrativo · Querétaro, Qro.",
                 "date": "2027-11-20",
                 "time": "18:00",
+                "durationMinutes": 60,
                 "city": "Querétaro",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Hist%C3%B3rico%2C+Quer%C3%A9taro%2C+Quer%C3%A9taro",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines+de+Quer%C3%A9taro%2C+Quer%C3%A9taro",
                 "isVisible": true
             },
             {
@@ -168,8 +164,9 @@
                 "address": "Espacio ilustrativo · Querétaro, Qro.",
                 "date": "2027-11-20",
                 "time": "19:30",
+                "durationMinutes": 330,
                 "city": "Querétaro",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines+de+Quer%C3%A9taro%2C+Quer%C3%A9taro",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines%20de%20Quer%C3%A9taro%2C%20Quer%C3%A9taro",
                 "isVisible": true
             }
         ]
@@ -298,7 +295,7 @@
         "variant": "card",
         "publicSlug": "demo-xv-serenata",
         "title": "Comparta sus fotos de mi noche",
-        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos: usted verá los suyos; mi familia y yo, los de todos.",
         "actionLabel": "Subir fotos y videos",
         "footerText": "Álbum QR · servicio adicional opcional"
     },

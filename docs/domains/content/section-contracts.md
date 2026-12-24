@@ -215,8 +215,10 @@ Footer remains a visual theme surface and has no independent section variant.
   `race-credential` | `celestial` | `brisa` | `editorial` | `rose` | `hacienda` | `angelical` |
   `comunion` | `serenata`; `race-credential` requires the `formal-pass` variant and the eight
   keepsake styles require `keepsake-pass`, which in turn requires one of them),
-  `presentationOptions.checkInQr` (the pass carries the QR that the door page scans, on any variant;
-  demos draw a decorative one that encodes nothing). Every new invitation sets it; see
+  `presentationOptions.showAllVenues` (a keepsake pass that prints its date inline lists every venue
+  with its time; off by default, which keeps only the first one), `presentationOptions.checkInQr`
+  (the pass carries the QR that the door page scans, on any variant; demos draw a decorative one
+  that encodes nothing). Every new invitation sets it; see
   [the creation contract](../../core/invitation-creation-contract.md#3-invitation-identity--requirements).
 - **Variant Contract**: `formal-register` keeps the shared RSVP renderer and owns the underline
   confirmation-register presentation. Values for `rsvp.variant` and
@@ -378,8 +380,10 @@ validated by the schemas; the second table is **authoring guidance, not validate
 
 Demo catalog metadata may declare `conversionPhotos.gallery` and `conversionPhotos.closing` using
 registered asset keys and Spanish alternative text. An explicit gallery conversion photo uses the
-`after-gallery` slot and preserves every authored gallery item. Demos without that metadata retain
-the legacy `last-item` replacement behavior.
+`after-gallery` slot and preserves every authored gallery item. That slot renders after the
+gallery's scroll scene in every variant, so the card never shares the pinned stage of `pinned-track`
+or `album-assemble` with the photos. Demos without that metadata retain the legacy `last-item`
+replacement behavior.
 
 The bank details card supports opt-in `--gifts-bank-chip-display`, `--gifts-bank-number-align` and
 `--gifts-bank-number-inset` hooks. The chip is decorative; account data and copying remain semantic
