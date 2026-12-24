@@ -185,23 +185,23 @@
         },
         "featuredImageAlt": "Retrato ilustrativo de Camila con vestido azul, acompañada de su madre y su padre.",
         "parents": {
-            "father": "Alejandro Torres Mendoza",
-            "mother": "Mariana Fernanda Rivas Hernández"
+            "father": "Alejandro Torres\u00a0Mendoza",
+            "mother": "Mariana Fernanda Rivas\u00a0Hernández"
         },
         "labels": {
-            "sectionTitle": "Mi familia",
-            "sectionSubtitle": "Con amor y gratitud",
+            "sectionTitle": "Gracias a ellos llego a esta noche con el corazón lleno.",
+            "sectionSubtitle": "Mi familia",
             "parentsTitle": "Quienes me dieron la vida, me enseñaron a soñar y hoy caminan a mi lado",
             "godparentsTitle": "Quienes eligieron acompañarme en la fe y guiar cada uno de mis pasos",
-            "sectionMessage": "Gracias a ellos llego a esta noche con el corazón lleno."
+            "sectionMessage": ""
         },
         "godparents": [
             {
-                "name": "Ricardo Torres Mendoza",
+                "name": "Ricardo Torres\u00a0Mendoza",
                 "role": "Padrino"
             },
             {
-                "name": "Daniela Rivas Hernández",
+                "name": "Daniela Rivas\u00a0Hernández",
                 "role": "Madrina"
             }
         ],
