@@ -15,6 +15,10 @@ interface BautizoDemoContent {
 	family: { parents: { father: string; mother: string } };
 	gallery: { items: Array<{ caption?: string }> };
 	interludes: Array<{ afterSection: string }>;
+	location: {
+		venues: Array<{ type: string; time: string; address: string; city: string }>;
+	};
+	itinerary: { items: Array<{ iconName: string; label: string; time: string }> };
 }
 
 const content = JSON.parse(readFileSync(CONTENT_PATH, 'utf8')) as BautizoDemoContent;
@@ -80,6 +84,26 @@ describe('demo-bautizo-angelic-presence composition', () => {
 			expect(targets).toContain(target);
 			expect(targets[targets.indexOf(target) - 1]).toBe(join.source);
 		}
+	});
+
+	it('gives the ceremony one hour in the venue, the programme and the pass', () => {
+		const ceremony = content.location.venues.find((venue) => venue.type === 'ceremony')!;
+		const sacrament = content.itinerary.items.find((item) => item.label === 'Sacramento')!;
+		const arrival = content.itinerary.items.find((item) => item.label === 'Llegada')!;
+		const hour = content.eventTiming.localDateTime.slice(11, 16);
+
+		expect(ceremony.time).toBe('10:00 AM');
+		expect(hour).toBe('10:00');
+		expect(sacrament.time).toBe(hour);
+		expect(arrival.time < sacrament.time).toBe(true);
+	});
+
+	it('names the city in every address and draws each moment with its own icon', () => {
+		for (const venue of content.location.venues) expect(venue.address).toContain(venue.city);
+
+		const icons = content.itinerary.items.map((item) => item.iconName);
+		expect(new Set(icons).size).toBe(icons.length);
+		expect(icons).not.toContain('Reception');
 	});
 
 	it('spells accents in the copy', () => {
