@@ -10,8 +10,8 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "16a2463ffb19540a9d2aed62480903dcd477a147d3d247350b60ec8218cda4ad",
-            "contentHash": "127f58157d2281b591d2e5ff00f21bba902aadc9d7c4c989cf7cff2bc2e8e319",
+            "sha256": "a6448943667091fcc3e3c16d301761d101482ff82b2ee655a8ff4b3d680e1169",
+            "contentHash": "18dc046c65306f21b6a04a7059c4b2de9ed73e4b78f1ee44d3bb79b9abc7eb2a",
             "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "celestial-blue",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-            "sha256": "2390a2a5fb2b4673673281d8b7e38bb59db409477dc1f6e6baab3ef386f56c35",
-            "contentHash": "127f58157d2281b591d2e5ff00f21bba902aadc9d7c4c989cf7cff2bc2e8e319",
+            "sha256": "4dd47aeba56c6ddd8e336f3f9addfab605260fc75d94e161d47808abab1a87aa",
+            "contentHash": "18dc046c65306f21b6a04a7059c4b2de9ed73e4b78f1ee44d3bb79b9abc7eb2a",
             "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "16a2463ffb19540a9d2aed62480903dcd477a147d3d247350b60ec8218cda4ad",
-            "contentHash": "127f58157d2281b591d2e5ff00f21bba902aadc9d7c4c989cf7cff2bc2e8e319",
+            "sha256": "a6448943667091fcc3e3c16d301761d101482ff82b2ee655a8ff4b3d680e1169",
+            "contentHash": "18dc046c65306f21b6a04a7059c4b2de9ed73e4b78f1ee44d3bb79b9abc7eb2a",
             "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "celestial-blue",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-            "sha256": "2390a2a5fb2b4673673281d8b7e38bb59db409477dc1f6e6baab3ef386f56c35",
-            "contentHash": "127f58157d2281b591d2e5ff00f21bba902aadc9d7c4c989cf7cff2bc2e8e319",
+            "sha256": "4dd47aeba56c6ddd8e336f3f9addfab605260fc75d94e161d47808abab1a87aa",
+            "contentHash": "18dc046c65306f21b6a04a7059c4b2de9ed73e4b78f1ee44d3bb79b9abc7eb2a",
             "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
             "comparisonResult": "CANDIDATE"
         }
