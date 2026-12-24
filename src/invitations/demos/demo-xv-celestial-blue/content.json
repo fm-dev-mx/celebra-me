@@ -409,10 +409,6 @@
                 "family": "atmospheric-blend",
                 "source": "dress-code"
             },
-            "gallery": {
-                "family": "arch",
-                "source": "itinerary"
-            },
             "gifts": {
                 "family": "folio",
                 "source": "gallery"

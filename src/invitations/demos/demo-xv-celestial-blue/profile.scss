@@ -222,22 +222,28 @@
 		--quote-ornament-display: none;
 	}
 
+	// Moonlight: the gallery leaves from the program's midnight, brightens behind the photographs
+	// and sets into the graphite of the gifts, so neither edge shows a seam.
 	.gallery-section {
-		--gallery-section-bg: var(--color-cool-ivory);
+		--gallery-section-bg:
+			radial-gradient(ellipse 90% 26% at 80% 42%, rgb(116 146 196 / 50%), transparent),
+			linear-gradient(
+				180deg,
+				rgb(7 12 26) 0%,
+				rgb(28 44 84) 16%,
+				rgb(48 70 116) 45%,
+				rgb(30 45 80) 78%,
+				var(--color-surface-dark) 100%
+			);
 		--gallery-title-font: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
 		--gallery-title-size: clamp(2.5rem, 5vw, 3.5rem);
-		--gallery-title-color: var(--color-deep-blue-graphite);
+		--gallery-title-color: var(--color-cool-ivory);
 		--gallery-title-transform: none;
 		--gallery-title-letter-spacing: 0.02em;
 		--gallery-subtitle-font: var(--font-body);
 		--gallery-subtitle-size: clamp(1rem, 2vw, 1.125rem);
-		--gallery-subtitle-max-width: 40ch;
-		--gallery-subtitle-margin-inline: auto;
-		--gallery-subtitle-color: color-mix(
-			in srgb,
-			var(--color-deep-blue-graphite) 65%,
-			var(--color-satin-blue)
-		);
+		--gallery-subtitle-max-width: 30ch;
+		--gallery-subtitle-color: rgb(var(--color-liquid-silver-rgb));
 		--gallery-subtitle-transform: none;
 		--gallery-subtitle-letter-spacing: 0;
 		--gallery-header-gap: clamp(2rem, 4vw, 3rem);
@@ -268,13 +274,13 @@
 		--gallery-caption-radius: 0;
 		--gallery-caption-color: rgb(var(--color-diamond-white-rgb));
 
-		// The eyebrow reads like the family's: tracked satin-blue capitals.
+		// The eyebrow reads like the family's: tracked gold capitals, in the night's champagne.
 		--gallery-eyebrow-font: var(--font-ui);
 		--gallery-eyebrow-size: 0.875rem;
 		--gallery-eyebrow-weight: 600;
 		--gallery-eyebrow-tracking: 0.26em;
 		--gallery-eyebrow-transform: uppercase;
-		--gallery-eyebrow-color: var(--family-accent);
+		--gallery-eyebrow-color: var(--demo-celestial-champagne);
 
 		// The opening night portrait carries the larger caption, raised above the framed pair.
 		.gallery-grid__item[data-gallery-index='0'] {
@@ -537,21 +543,13 @@
 		);
 	}
 
-	.invitation-section-wrapper[data-section-kind='location'][data-intersection='arch'],
-	.invitation-section-wrapper[data-section-kind='gallery'][data-intersection='arch'] {
+	.invitation-section-wrapper[data-section-kind='location'][data-intersection='arch'] {
+		--intersection-surface: var(--color-pearl-gray);
 		--intersection-arch-height: clamp(2rem, 9vw, 3.25rem);
 		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V21C20 21 34 11 50 11C66 11 80 21 100 21V24Z'/%3E%3C/svg%3E");
 		--intersection-arch-ink: rgb(var(--color-liquid-silver-rgb) / 85%);
 		--intersection-arch-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.5' vector-effect='non-scaling-stroke' d='M0 21C20 21 34 11 50 11C66 11 80 21 100 21'/%3E%3C/svg%3E");
 		--intersection-z: 2;
-	}
-
-	.invitation-section-wrapper[data-section-kind='location'][data-intersection='arch'] {
-		--intersection-surface: var(--color-pearl-gray);
-	}
-
-	.invitation-section-wrapper[data-section-kind='gallery'][data-intersection='arch'] {
-		--intersection-surface: var(--color-cool-ivory);
 	}
 
 	// The dress notes fade into the afternoon sky of the program instead of ending on a seam.
