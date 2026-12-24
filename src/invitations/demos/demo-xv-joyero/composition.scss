@@ -163,10 +163,6 @@ $rose: rgb(92 44 46);
 		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V17C18 16 36 11.5 52 8.6C58 7.6 64 7.5 70 8.2C82 9.6 92 12.4 100 14.8V24Z'/%3E%3C/svg%3E");
 	}
 
-	.countdown-section[data-variant='foil-calendar'] {
-		--countdown-label-size: 0.75rem;
-	}
-
 	.rsvp {
 		.rsvp__attendance-change {
 			@include a11y.touch-target;
@@ -508,6 +504,8 @@ $rose: rgb(92 44 46);
 // Letter: longer beat, larger given name. Envelope: foil ribbon, name/date high, guest in the V.
 .event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper {
 	--env-letter-hold: 2.4s;
+	--env-open-label-size: 0.75rem;
+	--env-open-label-spacing: 0.24em;
 
 	.invitation-reveal-card__name {
 		font-size: clamp(3.6rem, 19vw, 5.4rem);
@@ -561,6 +559,12 @@ $rose: rgb(92 44 46);
 	.envelope-details {
 		font-size: 0.75rem;
 		letter-spacing: 0.012em;
+	}
+
+	.invitation-reveal-card__label,
+	.invitation-reveal-card__guest-label,
+	.envelope-tease .guest-personalized .personalized-label {
+		font-size: 0.75rem;
 	}
 }
 
