@@ -1,3 +1,4 @@
+@use '../../../styles/tools/a11y' as motion;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/quiet-cover' as quiet;
 
@@ -136,6 +137,13 @@ $night: rgb(12 16 19);
 		}
 	}
 
+	// A phone on its side shows a short, wide slice: it is cut at her face, not at the skirt.
+	@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+		.invitation-hero__background img {
+			object-position: 50% 24%;
+		}
+	}
+
 	// Wide screens: the words stand between the guitarist and her, in a pool of shadow that dims the
 	// bulbs behind the numerals.
 	@media (width >= 62rem) {
@@ -182,13 +190,62 @@ $night: rgb(12 16 19);
 	@include quiet.sound-wave(rgb(233 199 126));
 }
 
-// The sales cards keep her face in frame: she stands right of centre in the dinner photograph and
-// high in the portrait that closes the page.
+// The sales cards: her face stays in frame in the portrait that closes the page, and the lit
+// pergola in the one after the album. Champagne carries the button and its label over the night.
 .event--demo-xv-serenata .demo-conversion {
+	--color-action-accent: var(--color-champagne-light);
 	--demo-conversion-photo-position: 50% 26%;
 
 	&[data-placement='gallery'] {
-		--demo-conversion-photo-position: 80% 35%;
+		--demo-conversion-photo-position: 50% 40%;
+	}
+}
+
+// The farewell meets the footer in the same night: the quote pill already steps aside there.
+.event--demo-xv-serenata #invitation-sections-container {
+	padding-block-end: 0;
+}
+
+// A phone on its side is too short for a scattered page: while the album is pinned, its five
+// prints line up in a row. Reduced motion keeps the resting grid.
+@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+	@include motion.motion-safe {
+		.event--demo-xv-serenata .gallery-section[data-variant='album-assemble'] .scroll-scene {
+			.gallery-album__hint {
+				display: none;
+			}
+
+			.gallery-grid__item:nth-child(n) {
+				--row-print: calc((100cqh - 1.75rem) * 0.8);
+
+				top: 0;
+				left: calc((100cqw - var(--row-print)) * var(--album-index) / 4);
+				width: var(--row-print);
+				padding: 4px 4px 12px;
+			}
+		}
+	}
+}
+
+// What the wax does, written under it. Out of the flow, so the seal keeps its place.
+.event--demo-xv-serenata .envelope-wrapper[data-variant='night-envelope'] .envelope-seal-hint {
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	width: max-content;
+	max-width: none;
+	font-family: var(--font-display);
+	font-style: italic;
+	text-transform: none;
+	opacity: 100%;
+	translate: -50% 0;
+
+	// A phone on its side leaves no room under the seal: the line stands beside it.
+	@media (orientation: landscape) and (height <= 500px) {
+		top: 50%;
+		left: 100%;
+		margin: 0 0 0 1rem;
+		translate: 0 -50%;
 	}
 }
 

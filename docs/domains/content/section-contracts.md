@@ -380,8 +380,10 @@ validated by the schemas; the second table is **authoring guidance, not validate
 
 Demo catalog metadata may declare `conversionPhotos.gallery` and `conversionPhotos.closing` using
 registered asset keys and Spanish alternative text. An explicit gallery conversion photo uses the
-`after-gallery` slot and preserves every authored gallery item. Demos without that metadata retain
-the legacy `last-item` replacement behavior.
+`after-gallery` slot and preserves every authored gallery item. That slot renders after the
+gallery's scroll scene in every variant, so the card never shares the pinned stage of `pinned-track`
+or `album-assemble` with the photos. Demos without that metadata retain the legacy `last-item`
+replacement behavior.
 
 The bank details card supports opt-in `--gifts-bank-chip-display`, `--gifts-bank-number-align` and
 `--gifts-bank-number-inset` hooks. The chip is decorative; account data and copying remain semantic

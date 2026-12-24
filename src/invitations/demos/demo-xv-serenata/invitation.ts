@@ -4,6 +4,16 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-serenata',
 	eventType: 'xv',
 	routeSlug: 'serenata',
+	conversionPhotos: {
+		gallery: {
+			key: 'interlude03',
+			alt: 'Mesas largas para la cena bajo una pérgola con luces, al anochecer.',
+		},
+		closing: {
+			key: 'hero',
+			alt: 'Regina escucha su serenata de noche, con vestido champaña y fajín verde salvia.',
+		},
+	},
 	showroom: {
 		title: 'Serenata',
 		styleName: 'Serenata',
