@@ -1,0 +1,158 @@
+@use 'sass:list';
+@use '../../../styles/tools/a11y';
+
+// Lantern Garden composition: what the variants lay out and no token reaches.
+
+// The lanterns released as the envelope opens climb along both edges, clear of the name and the
+// date. Their drift and pace come from the envelope script; here each one only takes its lane.
+.event--demo-xv-lantern-garden.lantern-send-off .lantern-flight__lantern {
+	$lanes: (5% 5% 0.85) (95% 94% 1) (9% 10% 0.7) (91% 86% 0.75) (4% 3% 1) (96% 90% 0.85);
+
+	@each $phone, $wide, $scale in $lanes {
+		&:nth-child(#{list.index($lanes, $phone $wide $scale)}) {
+			left: calc(#{$phone} - 1rem);
+			scale: $scale;
+
+			@media (width >= 62rem) {
+				left: calc(#{$wide} - 1rem);
+			}
+		}
+	}
+}
+
+.event--demo-xv-lantern-garden.theme-preset--storybook-lilac {
+	// The scroll cue keeps the braid in its place beside the words on wide screens, where the
+	// variant lets go of the line and its moving segment would cover them.
+	.invitation-hero[data-variant='bleed-portrait']
+		.framed-portrait-hero__affordance
+		.framed-portrait-hero__scroll-line {
+		position: relative;
+	}
+
+	// The tag swings on its cord as it arrives; its turned corners never widen the page.
+	.event-location--dress-code {
+		overflow-x: clip;
+	}
+
+	.event-header__action-btn {
+		@include a11y.touch-target;
+	}
+
+	// The album's cue leaves with the last print: by then there is nothing left to assemble.
+	.gallery-album__hint {
+		@supports (animation-timeline: view()) {
+			@include a11y.motion-safe {
+				animation: lantern-garden-hint-out linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: contain 80% contain 85%;
+			}
+		}
+	}
+
+	.scroll-scene[data-scene-engine='script'] .gallery-album__hint {
+		opacity: calc((85% - var(--scene-progress, 0%)) * 2000%);
+	}
+
+	// On wide screens the five prints share the whole page, two rows deep, instead of standing small
+	// in a field of paper.
+	@media (width >= 62rem) and (height > 500px) {
+		.gallery-section[data-variant='album-assemble'] {
+			.scroll-scene__stage .gallery-section__container {
+				max-width: min(84rem, 145svh);
+			}
+
+			.scroll-scene__stage .gallery-grid__item {
+				$slots: (2% 0% 24%) (14% 20% 27%) (38% 41% 22%) (4% 56% 25%) (34% 77% 23%);
+
+				@each $top, $left, $width in $slots {
+					&:nth-child(#{list.index($slots, $top $left $width)}) {
+						top: $top;
+						left: $left;
+						width: $width;
+					}
+				}
+			}
+		}
+	}
+
+	// A phone held sideways is lower than one venue or one row of prints, so the scenes let go of
+	// the screen: the night holds both venues side by side and the album lies open as a sheet.
+	@media (orientation: landscape) and (height <= 500px) {
+		.event-location[data-location-scene='lantern-route'],
+		.gallery-section[data-variant='album-assemble'] {
+			.scroll-scene {
+				height: auto;
+
+				> .scroll-scene__stage {
+					position: relative;
+					height: auto;
+					overflow: visible;
+				}
+			}
+		}
+
+		.event-location[data-location-scene='lantern-route'] {
+			.location-route {
+				margin-top: 0;
+			}
+
+			.scroll-scene__stage {
+				gap: 2rem;
+				padding-block: 3rem;
+			}
+
+			.location-route__map {
+				display: none;
+			}
+
+			.scroll-scene__stage > .event-location__program {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				column-gap: 2.5rem;
+				max-width: none;
+
+				> .event-location__program-entry:nth-child(n) {
+					grid-area: auto;
+					animation: none;
+					opacity: 100%;
+					translate: none;
+				}
+			}
+		}
+
+		.gallery-section[data-variant='album-assemble'] {
+			.gallery-section__container {
+				height: auto;
+				gap: 1.5rem;
+				padding-block: 3rem;
+			}
+
+			.gallery-album__count,
+			.gallery-album__footer {
+				display: none;
+			}
+
+			.gallery-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				container-type: normal;
+			}
+
+			.gallery-grid .gallery-grid__item:nth-child(n) {
+				position: relative;
+				inset: auto;
+				width: auto;
+				animation: none;
+				opacity: 100%;
+				translate: none;
+				scale: none;
+				rotate: none;
+			}
+		}
+	}
+
+	@keyframes lantern-garden-hint-out {
+		to {
+			opacity: 0%;
+		}
+	}
+}
