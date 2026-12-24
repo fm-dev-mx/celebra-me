@@ -7,8 +7,7 @@ $moss: rgb(44 58 42);
 $bronze: rgb(84 54 14);
 $wall: rgb(214 198 160);
 
-// Angelic Presence bautismo: the cover at the church wall, the «Camino de luz» venues, the paired album,
-// ink titles and the dawn envelope. Tokens live in the profile.
+// Angelic Presence bautismo: church-wall cover, venues, album and dawn envelope. Tokens: profile.
 
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
 	// Location, «Camino de luz»: the day is read as one path. The shared date is said once on top,
@@ -221,8 +220,7 @@ $wall: rgb(214 198 160);
 		padding-inline: 1.25rem;
 	}
 
-	// The link below the indications names the section the way its own heading does; the arrow keeps
-	// the pulse and the word stays at full ink.
+	// The link below the indications uses the section's own name; only its arrow pulses.
 	#codigo-vestimenta .section-nav-button {
 		--section-nav-animation: none;
 		--section-nav-icon-animation: pulse-chevron-relative 2s infinite ease-in-out;
@@ -315,9 +313,11 @@ $wall: rgb(214 198 160);
 		@include readable.solid-ink(var(--color-sacred-gold-readable));
 	}
 
+	.countdown-invitation-text,
 	.footer__closing-phrase,
 	.invitation-footer .footer__replay-link {
 		color: rgb(var(--color-eternal-ink-rgb) / 82%);
+		opacity: 100%;
 	}
 
 	// On hand-over the card rises into the light and dissolves before the sky fades, so its words

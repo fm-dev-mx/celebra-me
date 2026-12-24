@@ -69,6 +69,10 @@
 		--location-indications-heading-font-size: 0.75rem;
 	}
 
+	.countdown__label {
+		--countdown-type-label-opacity: 100%;
+	}
+
 	// The verse is read slowly as upright serif prose instead of script.
 	.quote-section {
 		--quote-content-font: var(--font-display);
@@ -87,6 +91,7 @@
 	.family {
 		--family-eyebrow-color: var(--color-sacred-gold-readable);
 		--family-eyebrow-opacity: 100%;
+		--family-meta-color: rgb(var(--color-eternal-ink-rgb) / 82%);
 		--family-group-title-color: var(--color-sacred-gold-readable);
 		--family-group-title-opacity: 100%;
 		--family-message-color: rgb(var(--color-eternal-ink-rgb) / 82%);
@@ -116,7 +121,6 @@
 	}
 
 	.invitation-footer {
-		--footer-replay-opacity: 100%;
 		--footer-replay-font-size: 0.75rem;
 	}
 
