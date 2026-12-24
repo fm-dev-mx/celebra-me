@@ -27,6 +27,15 @@
 		--intersection-depth: clamp(3.5rem, 7vw, 6.5rem);
 	}
 
+	// ---- Reply card ----
+	// The shared card writes its notes for a dark ground; on pearl they take the grace ink.
+	.rsvp {
+		--rsvp-guest-hint-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-attendance-summary-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-demo-footer-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
+	}
+
 	// ---- Envelope ----
 	// A letter of grace: a dusk sky where the preset's ink meets a whisper of sage, ink-and-gold
 	// paper with a grace-gold hairline and stars, and the card inside on pearl with grace ink.
