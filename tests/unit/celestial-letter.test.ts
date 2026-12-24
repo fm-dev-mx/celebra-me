@@ -71,4 +71,11 @@ describe('celestial-letter reveal contract', () => {
 		expect(handOver + ms('leave')).toBeLessThanOrEqual(5900);
 		expect(ms('unfold') + ms('swing')).toBeLessThan(handOver);
 	});
+
+	it('sets the words beside the envelope only on phones held sideways', () => {
+		const envelope = readFileSync('src/styles/tools/_celestial-envelope.scss', 'utf8');
+		const low = envelope.match(/@media [^{]*height <= 480px[^{]*(?=\{)/g) ?? [];
+		expect(low).toHaveLength(2);
+		for (const query of low) expect(query).toContain('(orientation: landscape)');
+	});
 });

@@ -19,7 +19,7 @@ $fall: 850ms;
 $unfold: 2750ms;
 $swing: 1050ms;
 $read: 2050ms;
-$leave: 800ms;
+$leave: 700ms;
 
 // The closed flap's shadow on the front: the flap's own outline, softened and set a little lower.
 $flap-shadow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath d='M0 3H100V6C93 23 68 50 55 58.5Q50 62 45 58.5C32 50 7 23 0 6Z' filter='url(%23b)'/%3E%3C/svg%3E");
@@ -226,12 +226,20 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 	}
 
 	// Low screens: a shorter rise and a longer drop, so the letter stays under the top edge.
-	@media (height <= 700px), (width > 640px) and (height <= 860px) {
+	@media (height <= 740px), (width > 640px) and (height <= 900px) {
 		--cl-lift: -8%;
 		--cl-drop: 84%;
 	}
 
-	@media (height <= 480px) {
+	// Very low upright phones: a smaller envelope, so the open letter fits whole.
+	@media (height <= 560px) and (orientation: portrait) {
+		--env-container-width-fallback: min(88vw, 62svh);
+		--cl-caption-room: 8.5rem;
+		--cl-rest-y: 0%;
+		--cl-rest-scale: 0.94;
+	}
+
+	@media (height <= 480px) and (orientation: landscape) {
 		--cl-lift: -46%;
 		--cl-drop: 46%;
 		--cl-caption-room: 0;
@@ -266,7 +274,7 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 		}
 	}
 
-	@media (width <= 640px) and (height <= 480px) {
+	@media (width <= 640px) and (height <= 480px) and (orientation: landscape) {
 		--env-container-width-fallback: 66svh;
 
 		.envelope-external-instruction {
