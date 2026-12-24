@@ -1,22 +1,33 @@
 {
-    "referenceSha": "fbe63f4eb0fce8aab13a17e4e518c8220fafcdef",
-    "acceptedAt": "2026-12-24T12:51:03.265Z",
+    "referenceSha": "b6f0a4a6feec80b06e7f465db87d1638deaee0f2",
+    "acceptedAt": "2026-12-24T21:38:25.356Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "23ba7fc0cf8f005181718d1161a42cdb21dee05b8bab182f29833dc3964df7c8",
-    "acceptedManifestSha256": "2622bbfb9a8ad362b4354072132cb02e9c2c3908c429d1847b7c365c7220a99b",
+    "candidateManifestSha256": "521ac54ec67dc9da2ed4089ffb4c520482caf82a190d97c5a81a1560fa01f6cb",
+    "acceptedManifestSha256": "c77692460277f9a55a3f47f59300681bf45b0d0f7e784e960ef205ffc8c0f4d9",
     "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
+        "pages/demo-boda-demo-boda-anil-mobile.png",
+        "pages/demo-boda-demo-boda-anil-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
             "status": "changed",
-            "sha256": "c0cbe7ca1b77d3ecd6988094de2cf5ceaa233d7262a8875c914e659e6b4146a3",
-            "previousSha256": "297a7a213f4bb0a65771b431bfd4e8a867dc32b737206aa38c280fd060b58ace",
-            "differentPixels": 6847,
-            "pixelRatio": 0.0013170600342393291
+            "sha256": "d630297b5ec18d17683e28ee867a2a97d87aae2352c32b2e350c59394cf781ea",
+            "previousSha256": "1c9b07ca39f292758a39707e1d84296cf880bf052c6f69dc0fa1d870789e8c40",
+            "differentPixels": 44092,
+            "pixelRatio": 0.011313560518003628,
+            "heightDelta": 74
+        },
+        {
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
+            "status": "changed",
+            "sha256": "fb5d75fdc23f8106a7aabc59d7960dd6ce8d24f9f085dbeb303f5e8c894ffc2f",
+            "previousSha256": "2f29bae5bdbeec38b27eadc29e1a2d7063ed6f981660edae70044bb2631fc3b1",
+            "differentPixels": 68822,
+            "pixelRatio": 0.0046239411334709326,
+            "heightDelta": 31
         }
     ],
-    "renderNoise": 153,
+    "renderNoise": 152,
     "removed": []
 }
