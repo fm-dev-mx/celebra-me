@@ -109,8 +109,8 @@
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue
 	.envelope-wrapper[data-variant='celestial-letter'] {
 	@include celestial-envelope.starlit-envelope(
-		$paper: url('./assets/envelope-paper.webp'),
-		$chart: url('./assets/envelope-star-chart.svg')
+		$paper: url('./assets/decor/envelope-paper.webp'),
+		$chart: url('./assets/decor/envelope-star-chart.svg')
 	);
 }
 

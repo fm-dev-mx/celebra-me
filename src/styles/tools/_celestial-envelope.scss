@@ -27,6 +27,7 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 
 @mixin starlit-envelope($paper, $chart) {
 	--ce-soft: rgb(var(--color-liquid-silver-rgb) / 92%);
+	--ce-guest-size: 1.55rem;
 	--ce-relief: #{$paper} 0 0 / 17rem 17rem;
 	--ce-lining-deep: color-mix(in srgb, var(--cl-paper) 48%, black);
 	--ce-lining: color-mix(in srgb, var(--cl-paper) 74%, black);
@@ -172,7 +173,7 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 	}
 
 	.personalized-name {
-		font-size: 1.55rem;
+		font-size: var(--ce-guest-size);
 		font-style: normal;
 		font-weight: 400;
 		line-height: 1.25;
