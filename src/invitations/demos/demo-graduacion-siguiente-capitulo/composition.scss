@@ -181,6 +181,19 @@ $champagne: rgb(236 204 164);
 .event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .header-base {
 	--header-bg-scrolled: rgb(var(--color-surface-dark-rgb) / 95%);
 	--mobile-drawer-bg: rgb(var(--color-surface-dark-rgb) / 98%);
+	--mobile-nav-subtitle-size: 0.75rem;
+	--mobile-nav-copy-size: 0.75rem;
+
+	// Taller targets with a smaller gap keep the drawer's rhythm.
+	.mobile-nav-links {
+		gap: 1.275rem;
+	}
+
+	.mobile-nav-links__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
 
 	.event-header__action-btn {
 		font-size: 0.75rem;
@@ -318,6 +331,7 @@ $champagne: rgb(236 204 164);
 	.rsvp__access-kicker,
 	.rsvp__response-heading,
 	.rsvp__attendance-summary-label,
+	.rsvp__attendance-summary-value,
 	.rsvp__attendance-change {
 		font-size: 0.75rem;
 	}
