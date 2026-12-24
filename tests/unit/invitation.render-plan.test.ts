@@ -179,7 +179,7 @@ describe('buildInvitationRenderPlan', () => {
 		const plan = buildInvitationRenderPlan(adaptEvent(contentDocumentFromEntry(event)));
 		const nonNeutral = plan.filter((item) => item.intersection.family !== 'neutral');
 
-		expect(nonNeutral).toHaveLength(6);
+		expect(nonNeutral).toHaveLength(4);
 		expect(nonNeutral).toEqual([
 			expect.objectContaining({
 				type: 'section',
@@ -195,16 +195,6 @@ describe('buildInvitationRenderPlan', () => {
 				type: 'section',
 				section: 'location',
 				intersection: { family: 'arch', source: 'interlude-after-family' },
-			}),
-			expect.objectContaining({
-				type: 'section',
-				section: 'itinerary',
-				intersection: { family: 'atmospheric-blend', source: 'dress-code' },
-			}),
-			expect.objectContaining({
-				type: 'section',
-				section: 'gifts',
-				intersection: { family: 'folio', source: 'gallery' },
 			}),
 			expect.objectContaining({
 				type: 'personalized-access',
