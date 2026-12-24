@@ -34,7 +34,7 @@ it('keeps the family portrait complete and the approved open composition scoped 
 	expect(demo.family.labels).toMatchObject({ sectionTitle: 'Mi familia' });
 	expect(demo.family.parents).toEqual({
 		father: 'Alejandro Torres Mendoza',
-		mother: 'Mariana Fernanda Rivas',
+		mother: 'Mariana Fernanda Rivas Hernández',
 	});
 	expect(demo.family.godparents).toEqual([
 		{ name: 'Ricardo Torres Mendoza', role: 'Padrino' },
@@ -83,10 +83,14 @@ it('keeps the configured date, coherent identity and only the family interlude',
 	});
 	expect(demo.interludes).toHaveLength(1);
 	expect(demo.interludes[0]).toMatchObject({
-		image: { type: 'internal', key: 'gallery05' },
+		image: { type: 'internal', key: 'gallery06' },
 		afterSection: 'family',
 		height: 'medium',
 	});
+	// The interlude never repeats a photograph the gallery shows.
+	expect(demo.gallery.items.map((item: { image: string }) => item.image)).not.toContain(
+		demo.interludes[0].image.key,
+	);
 	expect(read('src/components/invitation/CountdownTimer.astro')).not.toContain('Math.random');
 });
 it('places the access pass next to RSVP and marks unverified maps as illustrative', () => {
@@ -94,7 +98,7 @@ it('places the access pass next to RSVP and marks unverified maps as illustrativ
 	expect(order[order.indexOf('rsvp') - 1]).toBe('personalizedAccess');
 	expect(demo.rsvp.personalizedAccess).toMatchObject({
 		variant: 'keepsake-pass',
-		presentationOptions: { passStyle: 'celestial' },
+		presentationOptions: { passStyle: 'celestial', showAllVenues: true },
 	});
 	expect(demo.location.introHeading).toEqual(expect.stringMatching(/\S/));
 	expect(JSON.stringify(demo)).not.toMatch(/maps\.app\.goo\.gl\/example/);

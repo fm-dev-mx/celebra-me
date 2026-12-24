@@ -1,3 +1,4 @@
+@use '../../../styles/tools/celestial-sections';
 @use '../../../styles/tools/motion';
 
 // Celestial Blue demo: gold gleam on the envelope name and the night-glass music button.
@@ -18,6 +19,127 @@
 
 .event--demo-xv-celestial-blue .countdown-section .countdown-texture {
 	mask-image: linear-gradient(180deg, transparent, rgb(0 0 0) 30%, rgb(0 0 0) 70%, transparent);
+}
+
+// Small print holds a 12 px floor, and every header link a 44 px target.
+.event--demo-xv-celestial-blue {
+	--header-action-size: 0.75rem;
+	--header-control-min-height: 44px;
+	--mobile-nav-subtitle-size: 0.75rem;
+	--mobile-nav-copy-size: 0.75rem;
+	--footer-replay-font-size: 0.75rem;
+
+	.mobile-nav-links__link {
+		min-height: var(--header-control-min-height);
+	}
+
+	.rsvp .rsvp__field--notes .rsvp__notes-label,
+	.rsvp .rsvp__field .rsvp__label,
+	.rsvp .rsvp__attendance-summary-label,
+	.rsvp .rsvp__attendance-change,
+	.event-location__reference-eyebrow,
+	.event-location__reference-avoid-eyebrow {
+		font-size: 0.75rem;
+	}
+
+	// The larger labels leave «Sí, asistiré» its single line between them on a narrow phone.
+	.rsvp .rsvp__attendance-summary-label,
+	.rsvp .rsvp__attendance-change {
+		letter-spacing: 0.06em;
+	}
+
+	.invitation-hero[data-variant] .invitation-hero__label {
+		font-size: clamp(0.75rem, 1.35vw, 0.85rem);
+	}
+
+	// «7:00 p. m.» reads the same here as in the venues, the program and the pass.
+	.invitation-hero[data-variant] .invitation-hero__time {
+		text-transform: none;
+	}
+}
+
+// A phone on its side is a short, wide window: both portraits crop from the top so the face stays,
+// and the identity block shrinks to clear the header instead of sliding under it.
+@media (orientation: landscape) and (height <= 500px) {
+	.event--demo-xv-celestial-blue.theme-preset--celestial-blue {
+		.invitation-hero[data-variant] {
+			--hero-focal-point-mobile: 50% 8%;
+		}
+
+		.invitation-hero[data-variant] .invitation-hero__content {
+			padding-block: 4rem 2rem;
+		}
+
+		.invitation-hero[data-variant] .invitation-hero__title {
+			margin-block: 0;
+			font-size: 4rem;
+		}
+
+		.invitation-hero[data-variant] .invitation-hero__details {
+			margin-bottom: 0;
+		}
+
+		.invitation-interlude {
+			--interlude-min-height-medium: 82svh;
+		}
+
+		.invitation-interlude .invitation-interlude__image {
+			object-position: 50% 4%;
+			transform-origin: 50% 4%;
+		}
+	}
+}
+
+// While the letter rises its cover and the sheet under it are almost coplanar, and on wide envelopes
+// the browser paints the sheet through the cover. The sheet waits hidden until the letter unfolds.
+.event--demo-xv-celestial-blue.theme-preset--celestial-blue
+	.envelope-wrapper.is-opening
+	.celestial-fold__top {
+	animation: demo-celestial-sheet-wait 4100ms step-end backwards;
+
+	@include motion.reduced-motion {
+		animation: none;
+	}
+
+	@keyframes demo-celestial-sheet-wait {
+		from {
+			visibility: hidden;
+		}
+	}
+}
+
+// The letter scales with the envelope; on a phone its small capitals stop shrinking at 12px.
+.event--demo-xv-celestial-blue.theme-preset--celestial-blue .envelope-wrapper {
+	--cl-meta-size: clamp(0.75rem, 2.5cqi, 0.85rem);
+
+	.envelope-manifest-label,
+	.envelope-stamp span,
+	.envelope-stamp small {
+		letter-spacing: 0.16em;
+	}
+
+	.personalized-label {
+		font-size: 0.75rem;
+		letter-spacing: 0.16em;
+	}
+
+	.celestial-fold {
+		--cf-label-size: max(0.75rem, 9.5 * var(--u));
+	}
+
+	.celestial-fold__label,
+	.celestial-fold__last,
+	.celestial-fold__pass-text > span,
+	.celestial-fold__date span,
+	.celestial-fold__place span {
+		font-size: var(--cf-label-size);
+		letter-spacing: 0.18em;
+	}
+
+	.celestial-fold__last {
+		font-size: max(0.75rem, 11 * var(--u));
+		letter-spacing: 0.3em;
+	}
 }
 
 // After the emblem draws, one gold gleam crosses the name; drop shadow, as text shadow hides it.
@@ -188,6 +310,8 @@
 	}
 
 	.event-location__star-meridiem {
+		letter-spacing: 0.06em;
+		text-transform: none;
 		color: var(--demo-celestial-gold-ink);
 	}
 
@@ -200,10 +324,10 @@
 
 	.event-location__star-event {
 		font-family: var(--font-ui);
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		font-weight: 600;
 		line-height: 1.4;
-		letter-spacing: 0.24em;
+		letter-spacing: 0.22em;
 		text-transform: uppercase;
 		color: var(--demo-celestial-gold-ink);
 	}
@@ -241,340 +365,16 @@
 }
 
 .event--demo-xv-celestial-blue .event-location--dress-code {
-	display: flex;
-	flex-direction: column;
-	min-height: 100svh;
-	padding-bottom: 1.5rem;
-	background-image:
-		linear-gradient(90deg, transparent, var(--demo-celestial-gold) 50%, transparent),
-		radial-gradient(120% 50% at 50% 0%, rgb(var(--color-satin-blue-rgb) / 30%), transparent);
-	background-repeat: no-repeat;
-	background-size:
-		100% 1px,
-		100% 100%;
-
-	.event-location__star-notes {
-		width: 100%;
-		max-width: 26rem;
-		margin: auto;
-		padding-top: clamp(3rem, 7svh, 4.5rem);
-		border-top: 0;
-	}
-
-	.event-location__star-notes-heading {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-		margin-bottom: 1rem;
-		font-family: var(--font-ui);
-		font-size: 0.625rem;
-		letter-spacing: 0.3em;
-		color: var(--demo-celestial-gold-ink);
-
-		&::after {
-			content: '';
-			flex: 1;
-			height: 1px;
-			background: linear-gradient(90deg, var(--demo-celestial-gold), transparent);
-		}
-	}
-
-	.event-location__star-notes-list {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0;
-	}
-
-	.event-location__star-note-title {
-		font-family: var(--font-display);
-		font-weight: 500;
-		color: var(--color-deep-blue-graphite);
-	}
-
-	.event-location__star-note-text {
-		display: block;
-		font-size: 0.875rem;
-		line-height: 1.55;
-	}
-
-	.event-location__star-note--reserved {
-		grid-template-columns: 6.25rem minmax(0, 1fr);
-		grid-template-areas:
-			'title title'
-			'swatch info'
-			'ask ask'
-			'action action';
-		column-gap: 0;
-		color: var(--location-star-muted);
-
-		.event-location__star-note-copy {
-			display: contents;
-		}
-
-		&::before {
-			content: '';
-			grid-area: swatch-start / swatch-start / info-end / info-end;
-			align-self: stretch;
-			border-radius: 0.875rem;
-			background: linear-gradient(
-				160deg,
-				rgb(var(--color-diamond-white-rgb)) 0%,
-				color-mix(in srgb, var(--color-satin-blue) 9%, white) 100%
-			);
-			box-shadow:
-				0 0 0 1px color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent),
-				inset 0 1px 0 rgb(var(--color-diamond-white-rgb)),
-				0 0.25rem 0.5rem -0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 12%),
-				0 1.25rem 2rem -1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%);
-		}
-
-		&::after {
-			content: 'Le pedimos elegir cualquier otro tono.';
-			grid-area: ask;
-			margin-top: 1.25rem;
-			font-size: 0.875rem;
-			line-height: 1.55;
-			color: var(--color-deep-blue-graphite);
-		}
-
-		.event-location__star-note-title {
-			grid-area: title;
-			margin-bottom: 1.25rem;
-			font-size: 1.75rem;
-			line-height: 1.1;
-
-			&::after {
-				content: 'Una noche de gala: vestido largo o de cóctel, traje oscuro.';
-				display: block;
-				max-width: 19rem;
-				margin-top: 0.4rem;
-				font-family: var(--font-body);
-				font-size: 0.875rem;
-				font-weight: 400;
-				line-height: 1.6;
-				color: var(--location-star-muted);
-			}
-		}
-
-		.event-location__star-note-mark {
-			position: relative;
-			grid-area: swatch;
-			justify-self: stretch;
-			width: auto;
-			height: auto;
-			min-height: 8.5rem;
-			margin: 0.5rem 0 0.5rem 0.5rem;
-			border-radius: 999px 999px 0.5rem 0.5rem;
-			background: var(--demo-celestial-satin);
-			box-shadow: var(--demo-celestial-satin-shadow);
-
-			&::before {
-				content: '';
-				position: absolute;
-				top: 54%;
-				left: 50%;
-				width: 3.75rem;
-				height: 5.625rem;
-				background: var(--demo-celestial-gown) center / contain no-repeat;
-				filter: drop-shadow(
-					0 0.125rem 0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%)
-				);
-				transform: translate(-50%, -50%);
-			}
-
-			&::after {
-				content: '';
-				position: absolute;
-				inset: 0.3rem;
-				border: 1px solid rgb(var(--color-diamond-white-rgb) / 45%);
-				border-radius: inherit;
-			}
-		}
-
-		.event-location__star-note-text {
-			display: flex;
-			flex-direction: column;
-			grid-area: info;
-			padding: 0.875rem 0.875rem 0.75rem 1rem;
-			font-size: 0.75rem;
-			line-height: 1.45;
-			text-wrap: pretty;
-
-			&::after {
-				content: 'Celestial · XV';
-				margin-top: auto;
-				padding-top: 0.6rem;
-				border-top: 1px solid
-					color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent);
-				font-family: var(--font-ui);
-				font-size: 0.5625rem;
-				font-weight: 500;
-				line-height: 1;
-				letter-spacing: 0.2em;
-				text-transform: uppercase;
-				color: rgb(var(--color-deep-blue-graphite-rgb) / 55%);
-			}
-		}
-
-		.event-location__star-note-text strong {
-			display: block;
-			margin-bottom: 0.4rem;
-			font-family: var(--font-display);
-			font-size: 1.5rem;
-			font-style: italic;
-			font-weight: 400;
-			line-height: 1;
-			color: color-mix(in srgb, var(--color-satin-blue) 58%, var(--color-deep-blue-graphite));
-
-			&::before {
-				content: 'Color reservado';
-				display: block;
-				width: fit-content;
-				margin-bottom: 0.6rem;
-				font-family: var(--font-ui);
-				font-size: 0.5rem;
-				font-style: normal;
-				font-weight: 600;
-				line-height: 1;
-				letter-spacing: 0.24em;
-				text-transform: uppercase;
-				color: var(--demo-celestial-gold-ink);
-			}
-		}
-
-		.event-location__reference-trigger {
-			grid-area: action;
-			justify-self: start;
-		}
-	}
-
-	.event-location__star-note:not(.event-location__star-note--reserved) {
-		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: 1rem;
-		margin-top: 2.25rem;
-		padding-top: 1.75rem;
-		border-top: 1px solid color-mix(in srgb, var(--demo-celestial-gold) 35%, transparent);
-
-		.event-location__star-note-mark {
-			width: auto;
-			height: auto;
-			margin: 0;
-			border-radius: 0;
-			background: none;
-
-			&::before {
-				content: 'ii';
-				font-family: var(--font-display);
-				font-size: 1.5rem;
-				font-style: italic;
-				line-height: 1;
-				color: var(--demo-celestial-gold);
-			}
-		}
-
-		.event-location__star-note-title {
-			margin-bottom: 0.2rem;
-			font-size: 1.125rem;
-			line-height: 1.2;
-		}
-
-		.event-location__star-note-text {
-			color: var(--location-star-muted);
-		}
-	}
-
-	.event-location__reference-step:hover {
-		background: rgb(var(--color-deep-blue-graphite-rgb) / 92%);
-	}
-
-	.event-location__reference-trigger {
-		display: inline-flex;
-		gap: 0.6rem;
-		align-items: center;
-		min-height: 2.75rem;
-		margin-top: 0.75rem;
-		padding: 0.25rem 1.1rem;
-		border: 1px solid color-mix(in srgb, var(--demo-celestial-gold) 65%, transparent);
-		border-radius: 999px;
-		font-family: var(--font-ui);
-		font-size: 0.625rem;
-		font-weight: 600;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: var(--demo-celestial-gold-ink);
-		cursor: pointer;
-		background: rgb(var(--color-diamond-white-rgb) / 70%);
-
-		&::after {
-			content: '';
-			width: 0.875rem;
-			height: 0.875rem;
-			background: currentcolor;
-			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
-				center / contain no-repeat;
-		}
-
-		&:focus-visible {
-			outline: 2px solid var(--demo-celestial-gold);
-			outline-offset: 3px;
-		}
-	}
-
-	.nav-button-container {
-		margin-top: 2rem;
-	}
-
-	.section-nav-button--event-location {
-		--section-nav-animation: none;
-
-		gap: 0.55rem;
-
-		.section-nav-button__text {
-			font-family: var(--font-ui);
-			font-size: 0.625rem;
-			font-weight: 600;
-			letter-spacing: 0.32em;
-			color: var(--demo-celestial-gold-ink);
-			opacity: 100%;
-		}
-
-		.section-nav-button__icon {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			color: var(--demo-celestial-gold-ink);
-			animation: none;
-
-			&::before {
-				content: '';
-				width: 1px;
-				height: 2.75rem;
-				margin-bottom: -0.4rem;
-				background:
-					linear-gradient(var(--demo-celestial-gold-ink), var(--demo-celestial-gold-ink))
-						0 -1.1rem / 100% 1.1rem no-repeat,
-					linear-gradient(transparent, var(--demo-celestial-gold));
-				animation: demo-celestial-cue-fall 2400ms ease-in-out infinite;
-
-				@include motion.reduced-motion {
-					animation: none;
-				}
-			}
-
-			svg {
-				width: 1rem;
-				height: 1rem;
-				stroke-width: 1.25;
-			}
-		}
-
-		@keyframes demo-celestial-cue-fall {
-			to {
-				background-position:
-					0 2.75rem,
-					0 0;
-			}
-		}
-	}
+	@include celestial-sections.reserved-tone-dress-code(
+		$gold: var(--demo-celestial-gold),
+		$gold-ink: var(--demo-celestial-gold-ink),
+		$swatch: var(--demo-celestial-satin),
+		$swatch-shadow: var(--demo-celestial-satin-shadow),
+		$garment: var(--demo-celestial-gown),
+		$request: 'Le pedimos elegir cualquier otro tono.',
+		$dress-code: 'Una noche de gala: vestido largo o de cóctel, traje oscuro.',
+		$edition: 'Celestial · XV'
+	);
 }
 
 // Gallery as album pages: a full-bleed night portrait, a framed pair over its foot, three details.
@@ -606,6 +406,13 @@
 
 // The reply button wears the pass's gold inked in navy; the satin sheen stays the hover cue.
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue .rsvp-section .rsvp {
+	// The one-line title keeps air on both sides of the card's frame.
+	.rsvp__title {
+		@media (width > 480px) {
+			font-size: clamp(2.6rem, 6vw, 3rem);
+		}
+	}
+
 	.rsvp__button:not(:disabled) {
 		background: var(--demo-celestial-reply-gold);
 		border-color: transparent;
