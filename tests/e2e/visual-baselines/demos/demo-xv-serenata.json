@@ -10,9 +10,9 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "sha256": "7b52fe0ad2314087fffb121fff1fbd90012e9db315bd29e39fc35fd8c8352a80",
-            "contentHash": "f7d584a86b3479cc9ef2999ac3ae273272520dffa9dcd9c40259b03c0447682c",
-            "assetHash": "cec0a4ea2dd4d482f4a51d5ef3f878230f3d6740f027686bb87774ceebfccb53",
+            "sha256": "45a1feee0dfbbe92ee967d72d63869d544709510b470f77cfa832a50b9b6c6f5",
+            "contentHash": "b1b4a5d842d7f99efebed5ed68cce237160e8940e2abd6b70f2d05963cef72ba",
+            "assetHash": "cb94fbcdda36fd4db054fe061aa2b596ed9b5dfa087696cc8c3f8456781cda5c",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "sage-champagne",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
-            "sha256": "f78a0e984dc27c5ca6321d88f2d318e997ac4bc47e79301b65ae29b89314fb45",
-            "contentHash": "f7d584a86b3479cc9ef2999ac3ae273272520dffa9dcd9c40259b03c0447682c",
-            "assetHash": "cec0a4ea2dd4d482f4a51d5ef3f878230f3d6740f027686bb87774ceebfccb53",
+            "sha256": "45a9d4ecf32d6bc794e8c66b614fdbc37dfebf9d713df1fbc20b5f0f5c040f12",
+            "contentHash": "b1b4a5d842d7f99efebed5ed68cce237160e8940e2abd6b70f2d05963cef72ba",
+            "assetHash": "cb94fbcdda36fd4db054fe061aa2b596ed9b5dfa087696cc8c3f8456781cda5c",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -36,9 +36,9 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "sha256": "7b52fe0ad2314087fffb121fff1fbd90012e9db315bd29e39fc35fd8c8352a80",
-            "contentHash": "f7d584a86b3479cc9ef2999ac3ae273272520dffa9dcd9c40259b03c0447682c",
-            "assetHash": "cec0a4ea2dd4d482f4a51d5ef3f878230f3d6740f027686bb87774ceebfccb53",
+            "sha256": "45a1feee0dfbbe92ee967d72d63869d544709510b470f77cfa832a50b9b6c6f5",
+            "contentHash": "b1b4a5d842d7f99efebed5ed68cce237160e8940e2abd6b70f2d05963cef72ba",
+            "assetHash": "cb94fbcdda36fd4db054fe061aa2b596ed9b5dfa087696cc8c3f8456781cda5c",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "sage-champagne",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
-            "sha256": "f78a0e984dc27c5ca6321d88f2d318e997ac4bc47e79301b65ae29b89314fb45",
-            "contentHash": "f7d584a86b3479cc9ef2999ac3ae273272520dffa9dcd9c40259b03c0447682c",
-            "assetHash": "cec0a4ea2dd4d482f4a51d5ef3f878230f3d6740f027686bb87774ceebfccb53",
+            "sha256": "45a9d4ecf32d6bc794e8c66b614fdbc37dfebf9d713df1fbc20b5f0f5c040f12",
+            "contentHash": "b1b4a5d842d7f99efebed5ed68cce237160e8940e2abd6b70f2d05963cef72ba",
+            "assetHash": "cb94fbcdda36fd4db054fe061aa2b596ed9b5dfa087696cc8c3f8456781cda5c",
             "comparisonResult": "CANDIDATE"
         }
     ]

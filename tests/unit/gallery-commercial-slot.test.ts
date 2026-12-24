@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { transpileModule, ScriptTarget } from 'typescript';
 import { getDemoConversion, hasDemoConversion } from '@/lib/invitation/demo-conversion';
+import { groupVenues } from '@/lib/invitation/location-helper';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
@@ -34,6 +35,37 @@ it('preserves all Brisa gallery photos and supplies independent commercial image
 	expect(read('src/components/invitation/Gallery.astro')).toContain(
 		'<slot name="after-gallery" />',
 	);
+});
+
+it('draws the Serenata commercial card after the pinned album and keeps its five photos', () => {
+	const gallery = read('src/components/invitation/Gallery.astro');
+	const [, unpinned] = gallery.split('<SceneWrapper {...sceneProps}>');
+	const [scene, afterScene] = unpinned.split('</SceneWrapper>');
+	expect(scene).not.toContain('after-gallery');
+	expect(afterScene).toContain('<slot name="after-gallery" />');
+
+	const demo = getDemoConversion('demo-xv-serenata');
+	expect(demo?.galleryImage?.image).toBeDefined();
+	expect(demo?.closingImage).toBeDefined();
+	const content = JSON.parse(read('src/invitations/demos/demo-xv-serenata/content.json'));
+	expect(content.gallery.items).toHaveLength(5);
+	const metadata = DEMO_INVITATIONS.find((item) => item.slug === 'demo-xv-serenata');
+	const cardKey = metadata?.conversionPhotos?.gallery.key;
+	expect(cardKey).toBeDefined();
+	expect(cardKey).not.toBe(metadata?.conversionPhotos?.closing.key);
+	expect(JSON.stringify(content)).not.toContain(`"${cardKey}"`);
+});
+
+it('sends both Serenata venues to one map point without merging their cards', () => {
+	const { location } = JSON.parse(read('src/invitations/demos/demo-xv-serenata/content.json'));
+	const points = location.venues.map((venue: { googleMapsUrl: string }) =>
+		new URL(venue.googleMapsUrl).searchParams.get('query'),
+	);
+	expect(points).toHaveLength(2);
+	expect(points[0]).toBe(points[1]);
+	// Identical URL strings collapse into one card and drop the second venue name, so the two
+	// links write the same query with different space encodings.
+	expect(groupVenues(location.venues)).toHaveLength(2);
 });
 
 it('keeps commercial closing after the invitation farewell and retains tracking contracts', () => {
