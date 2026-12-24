@@ -16,7 +16,7 @@ $wall-shade: rgb(14 22 58);
 // Añil demo: every section renders through a shared variant; the client keeps only its palette, art
 // and strings, set as tokens in the profile. The variants expect Cormorant Garamond, loaded here.
 
-// Family: an editorial, left-aligned page. The heading and its champagne sprig hang on the left
+// Family: an editorial, left-aligned page. The heading and its strip of tiles hang on the left
 // margin; each group stands on a silver hairline at its left edge, the script title a step above
 // its names. From 62rem the heading takes a narrow left column and the groups the wider right
 // one, so the block reads across the screen instead of down a centered axis.
@@ -41,6 +41,49 @@ $wall-shade: rgb(14 22 58);
 	.family__groups {
 		row-gap: clamp(1.5rem, 4svh, 2.5rem);
 		padding-inline-start: clamp(0.75rem, 3vw, 2rem);
+	}
+
+	// A straight strip of four tiles, level with the edge of the title.
+	.family__header-divider {
+		width: 9rem;
+		aspect-ratio: 4;
+		margin: 1.1rem 0 0;
+		opacity: 100%;
+		rotate: none;
+		filter: drop-shadow(0 1px 1px rgb(var(--indigo-indigo-deep-rgb) / 18%));
+	}
+
+	// The tiles are laid from left to right; the strip leaves with the rest of the page.
+	@keyframes anil-lay-tiles {
+		0%,
+		20% {
+			opacity: 100%;
+			clip-path: inset(0 100% 0 0);
+		}
+
+		42%,
+		78% {
+			opacity: 100%;
+			clip-path: inset(0);
+		}
+
+		92%,
+		100% {
+			opacity: 0%;
+			clip-path: inset(0);
+		}
+	}
+}
+
+@include motion.motion-safe {
+	@supports (animation-timeline: view()) {
+		.event--demo-boda-anil.theme-preset--jewelry-box-wedding
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-reveal='editorial'][data-section-kind='family']
+			.family[data-variant='framed-groups']
+			.family__header-divider {
+			animation-name: anil-lay-tiles;
+		}
 	}
 }
 
@@ -390,13 +433,16 @@ $wall-shade: rgb(14 22 58);
 	}
 }
 
-// The countdown is set in silver, like the opening monogram: the sprig, the hairlines and the unit
+// The countdown is set in silver, like the opening monogram: the tiles, the hairlines and the unit
 // labels, which are read, not ornament, so they keep a legible size and almost full strength.
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding
 	.countdown-section[data-variant='framed-scene'] {
 	--framed-scene-label-size: clamp(0.75rem, 0.68rem + 0.3vw, 0.875rem);
 
 	.countdown-container::before {
+		width: 9rem;
+		aspect-ratio: 4;
+		margin-bottom: 0.35rem;
 		background: rgb(var(--indigo-silver-rgb) / 90%);
 	}
 

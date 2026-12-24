@@ -1,33 +1,31 @@
 {
-    "referenceSha": "2cdcbe142aed1c2d4b37760d575a0f18dc98d26e",
-    "acceptedAt": "2026-12-24T21:02:32.181Z",
+    "referenceSha": "919da173652fffb3e07d9f1ca3916b13179b8750",
+    "acceptedAt": "2026-12-24T23:31:38.355Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "f6f2a8e3858bb61ccc410d051324366167735d9b06d33322d79a94bbbb648d14",
-    "acceptedManifestSha256": "e542e05a88562b908644fcda2c9d576b2ad270f99382ad6fad4dcd1e49a68ce9",
+    "candidateManifestSha256": "accae7a0efec98ff9262f440f39490711cd8f7db0c93c774b4f6195f46a1fbe4",
+    "acceptedManifestSha256": "12983676a4d9b97f4e6368ad00fa4aeb37c783b22c0c869dee8c6884e56bfc4e",
     "reviewedPaths": [
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png"
+        "pages/demo-boda-demo-boda-anil-mobile.png",
+        "pages/demo-boda-demo-boda-anil-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
             "status": "changed",
-            "sha256": "8c0bd86b599057aea21a0cc616fff59fcedad3f4dfa7a92d6140bd82edc72768",
-            "previousSha256": "369978df774a40e8724185f6b95a029f07edaf224c3b8250fa468c5fa2130db1",
-            "differentPixels": 882971,
-            "pixelRatio": 0.16896993843780916,
-            "heightDelta": -77
+            "sha256": "5076d17f7e97657980358e9589a0400459f0346e6837eda2ffcb64d4b24054a1",
+            "previousSha256": "d630297b5ec18d17683e28ee867a2a97d87aae2352c32b2e350c59394cf781ea",
+            "differentPixels": 14302,
+            "pixelRatio": 0.0036427729086912558
         },
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
             "status": "changed",
-            "sha256": "fb318a7aa782892f99b4b3f64d7a637ee17c4157c8adf66a7aa0ea58defd0020",
-            "previousSha256": "1b2fa4520597dbbc52582399d13d1632ef837af741d6aeec23e433a390ef1054",
-            "differentPixels": 2887481,
-            "pixelRatio": 0.14383438339350757,
-            "heightDelta": 27
+            "sha256": "0fc6f3f79265b70374b68e3d408a98a1753c26a565b545564c22c0b2e57833cd",
+            "previousSha256": "fb5d75fdc23f8106a7aabc59d7960dd6ce8d24f9f085dbeb303f5e8c894ffc2f",
+            "differentPixels": 18899,
+            "pixelRatio": 0.0012659694757939188
         }
     ],
-    "renderNoise": 138,
+    "renderNoise": 152,
     "removed": []
 }
