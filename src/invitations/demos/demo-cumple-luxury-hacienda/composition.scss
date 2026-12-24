@@ -120,6 +120,9 @@ $quote-ranges: (
 	// the lower rule steps aside and the letter keeps room for the gable below the author. The
 	// lines share their words evenly, so no word is left alone on the last line.
 	.quote-section {
+		--quote-author-color: #{sections.$brass-ink};
+		--quote-author-opacity: 100%;
+
 		.quote-content {
 			text-wrap: balance;
 		}
