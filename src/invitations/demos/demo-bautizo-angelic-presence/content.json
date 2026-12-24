@@ -86,7 +86,7 @@
             {
                 "venueEvent": "Ceremonia",
                 "venueName": "Parroquia de San José",
-                "address": "Calle Principal #10, Centro",
+                "address": "Calle Principal #10, Centro, Ciudad de México",
                 "city": "Ciudad de México",
                 "date": "22 de octubre de 2028",
                 "time": "10:00 AM",
@@ -126,7 +126,7 @@
             }
         ],
         "featuredImage": "family",
-        "focalPoint": "50% 36%",
+        "focalPoint": "50% 50%",
         "labels": {
             "sectionTitle": "Los que hacen este momento sagrado",
             "sectionSubtitle": "Familia",
@@ -145,23 +145,19 @@
         "items": [
             {
                 "image": "gallery01",
-                "caption": "Risas con papá"
+                "caption": "Risas con mamá y papá"
             },
             {
                 "image": "gallery04",
-                "caption": "La luz del sacramento"
+                "caption": "Sus primeros zapatitos"
             },
             {
-                "image": "gallery06",
+                "image": "gallery02",
                 "caption": "Su primera cruz"
             },
             {
                 "image": "gallery05",
                 "caption": "Mirando a mamá"
-            },
-            {
-                "image": "gallery02",
-                "caption": "Su ropón de encaje"
             },
             {
                 "image": "gallery03",
@@ -187,19 +183,19 @@
         "subtitle": "Bautismo de María",
         "items": [
             {
-                "iconName": "Reception",
+                "iconName": "MapLocation",
                 "label": "Llegada",
-                "time": "10:00",
+                "time": "09:45",
                 "description": "Recepción en la parroquia"
             },
             {
                 "iconName": "Church",
                 "label": "Sacramento",
-                "time": "10:30",
+                "time": "10:00",
                 "description": "Bautismo de María Santos"
             },
             {
-                "iconName": "Reception",
+                "iconName": "Dinner",
                 "label": "Celebración",
                 "time": "12:00",
                 "description": "Comida familiar"
@@ -233,7 +229,7 @@
         "personalizedAccess": {
             "title": "Pase de acceso",
             "subtitle": "Este pase le identifica como invitado y muestra el número de lugares reservados.",
-            "footerText": "Confirme su asistencia en la sección de RSVP al final de la invitación.",
+            "footerText": "Confirme su asistencia aquí abajo, en la siguiente sección.",
             "variant": "keepsake-pass",
             "presentationOptions": {
                 "passStyle": "angelical"
