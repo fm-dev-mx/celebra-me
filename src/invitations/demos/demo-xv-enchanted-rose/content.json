@@ -5,7 +5,7 @@
     "_assetSlug": "demo-xv-enchanted-rose",
     "visualProfileId": "demo-xv-enchanted-rose",
     "title": "XV Años — Isabella Rose",
-    "description": "Una invitación de jardín en rosa palo, con luz de atardecer y acabados de joyero para celebrar XV años en una hacienda.",
+    "description": "Una invitación de jardín en rosa palo y vino, con rosales y luz de atardecer, para celebrar XV años en una hacienda.",
     "theme": {
         "fontFamily": "serif",
         "preset": "enchanted-rose",
@@ -102,24 +102,24 @@
             {
                 "venueEvent": "Ceremonia religiosa",
                 "venueName": "Capilla de San José",
-                "address": "Camino Real a la Cañada km 4, Hacienda San José, 76246 El Marqués, Qro.",
+                "address": "Hacienda Jardín de las Rosas, Camino Real a la Cañada km 4, 76246 El Marqués, Qro.",
                 "city": "El Marqués",
                 "date": "20 de noviembre de 2027",
                 "time": "5:30 p. m.",
-                "mapUrl": "https://maps.app.goo.gl/example-capilla-san-jose",
-                "image": "mapCeremony",
+                "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Marqu%C3%A9s%2C+Quer%C3%A9taro",
+                "image": "ceremony",
                 "type": "ceremony",
                 "isVisible": true
             },
             {
                 "venueEvent": "Recepción",
                 "venueName": "Hacienda Jardín de las Rosas",
-                "address": "Camino Real a la Cañada km 4, Hacienda San José, 76246 El Marqués, Qro.",
+                "address": "Camino Real a la Cañada km 4, 76246 El Marqués, Qro.",
                 "city": "El Marqués",
                 "date": "20 de noviembre de 2027",
                 "time": "7:00 p. m.",
-                "mapUrl": "https://maps.app.goo.gl/example-jardin-de-las-rosas",
-                "image": "mapReception",
+                "mapUrl": "https://www.google.com/maps/search/?api=1&query=El+Marqu%C3%A9s%2C+Quer%C3%A9taro",
+                "image": "reception",
                 "type": "reception",
                 "isVisible": true
             }
@@ -129,14 +129,14 @@
     "family": {
         "parents": {
             "father": "Fernando Valenzuela Robles",
-            "mother": "María Elena Duarte"
+            "mother": "María Elena Duarte Salazar"
         },
         "labels": {
             "sectionTitle": "Mi familia",
             "sectionSubtitle": "Con amor y gratitud",
             "parentsTitle": "Con la bendición de",
             "godparentsTitle": "Padrinos",
-            "sectionMessage": "Esta tarde honra el amor, la guía y la presencia de quienes han acompañado mi historia con cariño."
+            "sectionMessage": "Esta celebración honra el amor, la guía y la presencia de quienes han acompañado mi historia con cariño."
         },
         "godparents": [
             {
@@ -171,14 +171,9 @@
                 "caption": "Los detalles del día"
             },
             {
-                "image": "gallery06",
+                "image": "gallery07",
                 "layoutRole": "wide",
-                "caption": "El vals con papá"
-            },
-            {
-                "image": "gallery03",
-                "layoutRole": "wide",
-                "caption": "Entre setos y cantera"
+                "caption": "Con mis chambelanes"
             },
             {
                 "image": "gallery04",
@@ -194,7 +189,7 @@
                 "type": "store",
                 "title": "Mesa de regalos",
                 "description": "Isabella eligió algunos detalles para su nueva etapa.",
-                "url": "https://www.elpalaciodehierro.com/mesa-de-regalos"
+                "url": "https://mesaderegalos.liverpool.com.mx/"
             },
             {
                 "type": "cash",
@@ -209,12 +204,12 @@
         "subcopy": "Le pedimos confirmar desde esta invitación para preparar cada lugar con cuidado.",
         "guestCap": 4,
         "accessMode": "hybrid",
-        "confirmationMessage": "Gracias por confirmar. Será una alegría recibirle en esta tarde especial.",
+        "confirmationMessage": "Gracias por confirmar. Será una alegría recibirle en esta celebración.",
         "confirmationMode": "api",
         "personalizedAccess": {
             "title": "Pase de acceso",
             "subtitle": "Este pase le identifica como invitado y muestra el número de lugares reservados.",
-            "footerText": "Confirme su asistencia en la sección de RSVP al final de la invitación.",
+            "footerText": "Confirme su asistencia más abajo, en esta misma invitación.",
             "variant": "keepsake-pass",
             "presentationOptions": {
                 "passStyle": "rose"
@@ -238,7 +233,7 @@
         }
     },
     "quote": {
-        "text": "Entre rosales y luz de atardecer, comienza una tarde que guardaré para siempre.",
+        "text": "Entre rosales y luz de atardecer, comienza una noche que guardaré para siempre.",
         "author": "Isabella Rose"
     },
     "memories": {
@@ -258,7 +253,7 @@
         "closingNameLeadWords": 1
     },
     "itinerary": {
-        "title": "Programa de la tarde",
+        "title": "Programa",
         "items": [
             {
                 "iconName": "Church",
@@ -276,7 +271,7 @@
                 "iconName": "Waltz",
                 "label": "Vals",
                 "time": "8:00 p. m.",
-                "description": "Bajo las luces del jardín, al caer la tarde."
+                "description": "Bajo las luces del jardín."
             },
             {
                 "iconName": "Party",
@@ -297,20 +292,20 @@
     },
     "interludes": [
         {
-            "image": "interlude02",
+            "image": "family",
             "afterSection": "family",
-            "alt": "Isabella Rose con su mamá, que le acomoda el cabello en el jardín de la hacienda",
+            "alt": "Isabella Rose abrazada por su papá y su mamá frente a la hacienda",
             "height": "screen",
-            "focalPoint": "50% 30%",
+            "focalPoint": "46% 30%",
             "lightX": "54%",
             "lightY": "34%"
         },
         {
-            "image": "interlude03",
+            "image": "interlude04",
             "afterSection": "gallery",
-            "alt": "Mesas redondas con flores y luces colgantes en el jardín de la hacienda",
+            "alt": "Isabella Rose baila el vals con su papá bajo las luces del jardín",
             "height": "screen",
-            "focalPoint": "50% 60%",
+            "focalPoint": "56% 12%",
             "lightX": "62%",
             "lightY": "30%",
             "overlayOpacity": "14%"
