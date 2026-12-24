@@ -8,7 +8,7 @@ const REFERRAL_FRIEND_DISCOUNT_RATE = 0.1;
 const REFERRAL_FRIEND_DISCOUNT_PERCENT = 10;
 
 /** Credit in MXN awarded to the referring customer for each confirmed/paid referred order. */
-const REFERRAL_REWARD_MXN = 200;
+export const REFERRAL_REWARD_MXN = 200;
 
 /** Canonical customer referral code pattern (e.g. ANA24, CLB1001). */
 const REFERRAL_CODE_PATTERN = /^[A-Z0-9]{4,16}$/;
@@ -115,7 +115,7 @@ export function buildPastClientReferralWhatsAppMessage(input: {
 	return [
 		`${greeting} Le saluda Francisco de Celebra-me. Muchas gracias por habernos permitido ser parte de su celebración.`,
 		`Quiero compartirle su enlace personal de recomendación: ${link}`,
-		`Ahora contamos con precios actualizados en nuestro catálogo vigente; al compartir su enlace con familiares o amistades, ellos reciben un ${REFERRAL_FRIEND_DISCOUNT_PERCENT} % de descuento sobre el precio actual de su invitación digital y usted acumula $${REFERRAL_REWARD_MXN} MXN de saldo a favor para su próxima invitación por cada pedido confirmado.`,
+		`Ahora contamos con precios actualizados en nuestro catálogo vigente; al compartir su enlace con familiares o amistades, ellos reciben un ${REFERRAL_FRIEND_DISCOUNT_PERCENT} % de descuento sobre el precio actual de su invitación digital y usted acumula $${REFERRAL_REWARD_MXN} MXN de saldo a favor para su próxima invitación por cada pedido confirmado; si uno de esos pedidos se cancela, se retira la parte de ese saldo que aún no haya usado.`,
 	].join('\n\n');
 }
 

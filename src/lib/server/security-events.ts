@@ -17,7 +17,7 @@ type SecurityEventFields = {
 	mfa_failed: {
 		reason: 'invalid_elevated_token' | 'missing_mfa_evidence' | 'verify_rejected';
 	};
-	csp_violation: { directive: string; blocked: string };
+	csp_violation: { directive: string; blocked: string; source: string };
 };
 
 export function logSecurityEvent<K extends SecurityEventKind>(

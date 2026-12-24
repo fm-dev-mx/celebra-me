@@ -18,7 +18,6 @@ import { loadRecentSales } from '@/components/dashboard/sales/quick-sale-api';
 import { todayInCommercialZone } from '@/components/dashboard/sales/quick-sale-form';
 import SalesSummaryPanel from '@/components/dashboard/sales/SalesSummaryPanel';
 import { clientHref, type OrderWork } from '@/lib/commercial/client-view';
-import { commercialViewPath } from '@/lib/commercial/commercial-views';
 import type { LeadAdCode, LeadRecord } from '@/lib/commercial/lead-record.service';
 import type { FollowUpOrder } from '@/lib/commercial/order-follow-up';
 import type { SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
@@ -214,13 +213,6 @@ export function DataToReview({
 	);
 }
 
-const OLD_VIEWS = [
-	['Pedidos', '/dashboard/pedidos'],
-	['Ventas anteriores', '/dashboard/ventas'],
-	['Fichas', '/dashboard/fichas'],
-	['Comercial: ventas', commercialViewPath('ventas')],
-] as const;
-
 interface Props {
 	demoInventory: DemoInventoryItem[] | null;
 	onChanged: () => void;
@@ -261,18 +253,6 @@ export default function SalesTools({ demoInventory, onChanged }: Props) {
 				<a className="btn-secondary" href={`${API}/customers?export=meta-csv`} download>
 					Descargar archivo (CSV)
 				</a>
-			</Disclosure>
-			<Disclosure title="Vistas anteriores">
-				<p>Siguen aquí mientras se prueba esta pantalla. Los datos son los mismos.</p>
-				<ul className="clients__row">
-					{OLD_VIEWS.map(([label, href]) => (
-						<li key={href}>
-							<a className="btn-secondary" href={href}>
-								{label}
-							</a>
-						</li>
-					))}
-				</ul>
 			</Disclosure>
 		</section>
 	);

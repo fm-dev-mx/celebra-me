@@ -68,13 +68,9 @@ Runtime connectivity never authorizes database, publication or release mutations
 
 3. **Integrate** through a GitHub pull request into `develop`, the standard path for every task:
    - The author pushes the task branch, opens the pull request and records it on the board task.
-   - An agent other than the author reviews it at its exact head SHA (d183; the reviewer and the
-     risk rule are in the
-     [board rule](../../.agent/rules/board.md#messaging-closing-and-review-project-additions)).
-     Under d282 a low-risk pull request by Claude (board, tooling, documentation or tests, nothing
-     in invitations, the database, migrations, payments, secrets or Production) is reviewed by a
-     Claude subagent with a clean context; medium and high risk keep Codex or Gemini. A new commit
-     makes the review stale and needs a new round at the new SHA.
+   - A reviewer other than the author reviews it at its exact head SHA; the
+     [board rule](../../.agent/rules/board.md#messaging-closing-and-review-project-additions) says
+     who. A new commit makes the review stale and needs a new round at the new SHA.
    - PR merge authority and conditions follow the tablero core's `docs/agent-rules.md`, «Review
      inside the session» (see [the board rule](../../.agent/rules/board.md)). Use a merge commit,
      the only method the repository allows. A release in progress does not hold merges: it leaves
@@ -657,7 +653,7 @@ Rules:
 - `develop` is never frozen for a release (d289). The candidate is fixed on one `develop` SHA;
   merges into `develop` continue and reach `main` with the next release.
 - The back-merge is an ordinary pull request from `main` into `develop`, merged with a merge commit
-  pinned to its head and reviewed like a low-risk task: its only new commit is the release merge,
+  pinned to its head and reviewed under the board rule: its only new commit is the release merge,
   whose tree equals the candidate. It never rewrites history and it lands before the next candidate
   is cut (`ops:release-checks --candidate` refuses a SHA that does not contain `origin/main`). If it
   conflicts, `main` received something outside a release: resolve it on a task branch through

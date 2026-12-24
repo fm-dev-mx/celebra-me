@@ -124,7 +124,7 @@ const content: CanonicalEventContentInput = {
 				date: '2027-10-23',
 				time: '19:00',
 				googleMapsUrl:
-					'https://maps.google.com/?q=Casino+Imperial,+Carr.+Delicias+-+Ortiz+Km+1,+Ciudad+Delicias,+Chihuahua',
+					'https://www.google.com/maps/place/CASINO+IMPERIAL/@28.2208602,-105.4884722,17z/data=!3m1!4b1!4m6!3m5!1s0x86eb143d2a01a89d:0x349cd86953c386d1!8m2!3d28.2208602!4d-105.4884722!16s%2Fg%2F11xyn1pxkx',
 				isVisible: true,
 			},
 			{
@@ -136,7 +136,7 @@ const content: CanonicalEventContentInput = {
 				date: '2027-10-23',
 				time: '19:30',
 				googleMapsUrl:
-					'https://maps.google.com/?q=Casino+Imperial,+Carr.+Delicias+-+Ortiz+Km+1,+Ciudad+Delicias,+Chihuahua',
+					'https://www.google.com/maps/place/CASINO+IMPERIAL/@28.2208602,-105.4884722,17z/data=!3m1!4b1!4m6!3m5!1s0x86eb143d2a01a89d:0x349cd86953c386d1!8m2!3d28.2208602!4d-105.4884722!16s%2Fg%2F11xyn1pxkx',
 				isVisible: true,
 			},
 		],

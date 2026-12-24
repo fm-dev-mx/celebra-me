@@ -313,6 +313,30 @@ describe('Enforced CSP', () => {
 	});
 });
 
+describe('CSP for GA4 and Meta Pixel', () => {
+	const sources = (name: string): string[] | undefined =>
+		CSP_VALUE.split('; ')
+			.find((entry) => entry.startsWith(`${name} `))
+			?.split(' ');
+
+	it('allows the global and the regional GA4 collector', () => {
+		expect(sources('connect-src')).toContain('https://www.google-analytics.com');
+		expect(sources('connect-src')).toContain('https://region1.google-analytics.com');
+	});
+
+	it('names each Google host instead of using a wildcard', () => {
+		expect(sources('connect-src')?.filter((source) => /\*.*google/.test(source))).toEqual([]);
+	});
+
+	it('allows the Meta Pixel error beacon as an image', () => {
+		expect(sources('img-src')).toContain('https://connect.facebook.net');
+	});
+
+	it('leaves the Conversions API Gateway hosts from the pixel configuration blocked', () => {
+		expect(CSP_VALUE).not.toMatch(/on\.aws|cloud\.run/);
+	});
+});
+
 describe('CSP for Local Supabase', () => {
 	const LOCAL_ORIGIN = 'http://127.0.0.1:54321';
 

@@ -83,6 +83,7 @@ interface OrderRow {
 	sale_source: SaleSource | null;
 	cancel_reason: string | null;
 	refunded_amount: number | string | null;
+	referrer_credit_awarded?: number | string | null;
 	updated_at: string;
 	invitations?: InvitationEmbed | InvitationEmbed[] | null;
 }
@@ -98,7 +99,7 @@ const LEADS =
 const CUSTOMERS =
 	'customers?select=id,display_name,email,phone_e164,created_from_lead_id,created_at&order=id.asc';
 const ORDERS =
-	'sales_orders?select=id,order_number,customer_id,lead_id,status,event_type,event_date,package_name,total_amount,amount_paid,is_courtesy,is_past_sale,created_at,sold_at,cancelled_at,invitation_id,package_id,sale_source,cancel_reason,refunded_amount,updated_at,invitations(status,access:invitation_access_controls(payment_status,public_access))&order=id.asc';
+	'sales_orders?select=id,order_number,customer_id,lead_id,status,event_type,event_date,package_name,total_amount,amount_paid,is_courtesy,is_past_sale,created_at,sold_at,cancelled_at,invitation_id,package_id,sale_source,cancel_reason,refunded_amount,referrer_credit_awarded,updated_at,invitations(status,access:invitation_access_controls(payment_status,public_access))&order=id.asc';
 const DATA_REQUESTS =
 	'invitation_data_requests?select=order_id,status,submitted_at&order=order_id.asc';
 
@@ -166,6 +167,7 @@ function toOrder(row: OrderRow, request: DataRequestRow | undefined): DirectoryO
 		saleSource: row.sale_source,
 		cancelReason: row.cancel_reason,
 		refundedAmount: Number(row.refunded_amount ?? 0),
+		referrerCreditAwarded: Number(row.referrer_credit_awarded ?? 0),
 		updatedAt: row.updated_at,
 	};
 }

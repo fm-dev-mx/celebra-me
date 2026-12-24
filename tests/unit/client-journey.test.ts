@@ -106,6 +106,20 @@ describe('deriveOrderJourney', () => {
 		});
 	});
 
+	it.each([
+		['the data', { invitationStatus: 'draft' }, 'request_data', 'Faltan datos'],
+		[
+			'the design',
+			{ dataRequestStatus: 'submitted', invitationStatus: 'in_production' },
+			'finish_design',
+			'En diseño',
+		],
+	] as const)('asks a paid order for %s before the delivery', (_, facts, action, label) =>
+		expect(
+			order({ status: 'paid', amountPaid: 1600, invitationPaid: false, ...facts }),
+		).toMatchObject({ action, status: { label } }),
+	);
+
 	it('owes nothing once cancelled', () => {
 		const journey = order({ status: 'cancelled', amountPaid: 500 });
 		expect(journey).toMatchObject({

@@ -290,6 +290,7 @@ interface Problem {
 
 function ClientBody({
 	detail,
+	reference,
 	work,
 	problem,
 	currentPrice,
@@ -299,6 +300,7 @@ function ClientBody({
 	renderWork,
 }: {
 	detail: ClientDetail;
+	reference: string;
 	work: OpenWork | null;
 	problem: Problem | null;
 	currentPrice: number | null;
@@ -362,6 +364,7 @@ function ClientBody({
 				<ContactFacts detail={detail} />
 				<ClientRecords
 					detail={detail}
+					reference={reference}
 					onSaved={(message) => onSaved(message)}
 					onCopied={onCopied}
 				/>
@@ -491,6 +494,7 @@ export default function ClientPanel(props: Props) {
 			{detail && error !== 'missing' && (
 				<ClientBody
 					detail={detail}
+					reference={reference}
 					work={work}
 					problem={problem}
 					currentPrice={props.currentPrice}

@@ -22,7 +22,7 @@ jest.mock('@/lib/dashboard/api-client', () => ({
 }));
 
 const NOW = new Date('2026-12-21T19:00:00.000Z');
-const PAGE = '/dashboard/ventas/nueva';
+const PAGE = '/dashboard/ventas';
 
 const prospect: DirectoryLead = {
 	id: 'gaby',
@@ -85,6 +85,47 @@ function answer(path: string) {
 			? failed()
 			: ok({ payments: [{ id: 'p', kind: 'deposit', amount: 600, paidAt: NOW }] });
 	const params = new URL(path, 'https://panel.test').searchParams;
+	const originFolio = params.get('origen');
+	if (originFolio) {
+		return ok({
+			status: 'found',
+			origin: {
+				leadCode: originFolio,
+				hasNavigation: true,
+				click: {
+					label: 'Cotizar por WhatsApp',
+					section: 'Hero',
+					page: '/',
+					demoSlug: null,
+					promoCode: null,
+					at: '2026-12-20T18:00:00.000Z',
+				},
+				arrival: {
+					landingPath: '/demos',
+					referrer: 'https://www.instagram.com/',
+					utm: 'meta / cpc / xv-diciembre',
+					metaAd: true,
+					device: 'mobile',
+					startedAt: '2026-12-20T17:40:00.000Z',
+				},
+				demos: [
+					{
+						slug: 'xv-aurora',
+						title: 'XV Aurora',
+						views: 2,
+						maxDepth: 80,
+						lastSeenAt: '2026-12-20T17:55:00.000Z',
+						otherLinkOnly: false,
+					},
+				],
+				packages: [],
+				visits: 3,
+				firstVisitAt: '2026-12-19T18:00:00.000Z',
+				contactAt: '2026-12-20T18:00:00.000Z',
+				sharedDemos: [],
+			},
+		});
+	}
 	const entries = buildClientDirectory(rows, NOW);
 	const reference = params.get('cliente');
 	if (reference) {
@@ -175,7 +216,7 @@ describe('ClientsWorkspace', () => {
 		).toHaveTextContent('Pagada');
 		expect(panel().getByRole('link', { name: 'Registrar pago' })).toHaveAttribute(
 			'href',
-			'/dashboard/ventas/nueva?cliente=mariana&pago=order-1',
+			'/dashboard/ventas?cliente=mariana&pago=order-1',
 		);
 
 		const retry = await panel().findByRole('button', { name: 'Reintentar los pagos' });
@@ -273,5 +314,17 @@ describe('ClientsWorkspace', () => {
 	it('names a client that does not exist', async () => {
 		open('?cliente=CM-NADIE0');
 		await panel().findByText(/No existe «CM-NADIE0»/);
+	});
+
+	it('shows Origen del folio (button, ad, visits and demos) inside the client panel', async () => {
+		open('?cliente=CM-AB12CD#origen-folio');
+		await panel().findByRole('heading', { name: 'Gabriela Luna' });
+		expect(await panel().findByText(/Cotizar por WhatsApp · Hero/)).toBeInTheDocument();
+		expect(
+			panel().getByText(/meta \/ cpc \/ xv-diciembre · anuncio de Meta/),
+		).toBeInTheDocument();
+		expect(panel().getByText(/3 · primera visita 24 h antes del contacto/)).toBeInTheDocument();
+		expect(panel().getByText('XV Aurora')).toBeInTheDocument();
+		window.location.hash = '';
 	});
 });

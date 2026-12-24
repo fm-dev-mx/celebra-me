@@ -93,3 +93,13 @@ it('answers 404 for an unknown client and fails when a table cannot be read', as
 	jest.mocked(readAllPages).mockRejectedValue(new Error('down'));
 	await expect(loadClientList(input, NOW)).rejects.toThrow('down');
 });
+
+it('reads the referral credit each order gave', async () => {
+	answer({
+		customers: [customerRow('ana')],
+		sales_orders: [orderRow('sale', 'ana', { referrer_credit_awarded: '200.00' })],
+	});
+	const detail = await loadClientDetail('ana', NOW);
+	expect(detail.orders[0].referrerCreditAwarded).toBe(200);
+	expect(readAllPages).toHaveBeenCalledWith(expect.stringContaining('referrer_credit_awarded'));
+});

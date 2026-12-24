@@ -127,10 +127,11 @@ function nextAction(order: JourneyOrder, facts: OrderFacts): ClientActionKind | 
 	const charge = facts.balanceDue > 0 ? 'register_payment' : null;
 	// Once the event passed, or for a sale made before it was registered, only a debt matters.
 	if (order.isPastSale || facts.eventPassed) return charge;
-	// Being paid does not deliver the invitation: a person has to hand over its access.
-	if (facts.settled && order.invitationPaid === false) return 'deliver';
 	if (!facts.dataDone) return 'request_data';
 	if (!facts.published) return 'finish_design';
+	// Being paid does not deliver the invitation: a person has to hand over its access. It comes
+	// last because the temporary password expires, and until then there is nothing to see.
+	if (facts.settled && order.invitationPaid === false) return 'deliver';
 	return charge;
 }
 

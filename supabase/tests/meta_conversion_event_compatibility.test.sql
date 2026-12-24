@@ -1,6 +1,6 @@
 -- Every contract migration on the outbox must keep accepting CompleteRegistration and CRM lead-stage rows.
 begin;
-select plan(5);
+select plan(6);
 
 insert into public.customers (id, display_name) values
   ('a4000000-0000-4000-8000-000000000001', 'Meta event compatibility test');
@@ -51,6 +51,21 @@ select throws_ok(
   '23514',
   null,
   'a confirmed-order Purchase needs the package value'
+);
+
+-- Delivery embeds the client of a lead through this name; a rename would break every Meta event.
+select ok(
+  exists (
+    select 1
+      from pg_constraint c
+      join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+     where c.conname = 'leads_customer_id_fkey'
+       and c.contype = 'f'
+       and c.conrelid = 'public.leads'::regclass
+       and c.confrelid = 'public.customers'::regclass
+       and a.attname = 'customer_id'
+  ),
+  'leads_customer_id_fkey links a lead to its client'
 );
 
 select * from finish();

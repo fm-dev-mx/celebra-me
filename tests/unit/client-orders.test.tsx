@@ -8,7 +8,13 @@ import {
 	orderFormFromDraft,
 	validateOrderForm,
 } from '@/components/dashboard/clients/order-form';
-import { DESK_NOW, SalesDesk, type DeskAnswer } from '@tests/helpers/sales-desk';
+import {
+	DESK_NOW,
+	OTHER_REFERRAL_CODE,
+	REFERRAL_CODE,
+	SalesDesk,
+	type DeskAnswer,
+} from '@tests/helpers/sales-desk';
 
 const mockGet = jest.fn();
 const mockPost = jest.fn();
@@ -22,7 +28,7 @@ jest.mock('@/lib/dashboard/api-client', () => {
 	return { DashboardApiClient, dashboardApi: new DashboardApiClient() };
 });
 
-const PAGE = '/dashboard/ventas/nueva';
+const PAGE = '/dashboard/ventas';
 const DRAFT = 'celebra:order-draft';
 const TODAY = '2026-12-21';
 const LOST_ANSWER = { ok: false, status: 500, code: 'internal_error', message: 'Failed to fetch' };
@@ -340,7 +346,8 @@ describe('new order', () => {
 		expect({ customerId, leadCode }).toEqual(sent);
 	});
 
-	it('does not give the folio it was opened from to the owner of the email', async () => {
+	it('does not give the folio it was opened from, nor its code, to the owner of the email', async () => {
+		desk.referral = { name: 'Ana Soto', code: OTHER_REFERRAL_CODE };
 		open('?cliente=gaby&pedido=nuevo');
 		await waitFor(() =>
 			expect(orderPanel().getByLabelText('Folio o teléfono')).toHaveValue('CM-AB12CD'),
@@ -363,9 +370,13 @@ describe('new order', () => {
 		answerPaid('Mariana Torres, tiene el correo');
 		await saveOrder();
 		await waitFor(() => expect(desk.sales).toHaveLength(2));
-		expect(desk.sales[0].leadCode).toBe('CM-AB12CD');
+		expect(desk.sales[0]).toMatchObject({
+			leadCode: 'CM-AB12CD',
+			referralCode: OTHER_REFERRAL_CODE,
+		});
 		expect(desk.sales[1]).toMatchObject({ customerId: 'mariana' });
 		expect(desk.sales[1].leadCode).toBeUndefined();
+		expect(desk.sales[1].referralCode).toBeUndefined();
 	});
 
 	it('registers a recommended client, and explains a code nobody has', async () => {
@@ -389,6 +400,74 @@ describe('new order', () => {
 		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 registrado.');
 		expect(desk.sales[1]).toMatchObject({ referralCode: 'MARIANA24', amountPaid: 0 });
 		expect(await (await clientPanel()).findAllByText('$900.00')).not.toHaveLength(0);
+	});
+
+	describe('a client who came from a link', () => {
+		const code = () => orderPanel().getByLabelText(/^Código de recomendación/);
+
+		beforeEach(async () => {
+			desk.referral = { name: 'Mariana Torres', code: REFERRAL_CODE };
+			open('?cliente=gaby&pedido=nuevo');
+			await screen.findByText(/^Prospecto CM-AB12CD/);
+			type('Precio', '1000');
+			answerPaid('Aún no');
+		});
+
+		it('has the code in sight and says who receives the credit', async () => {
+			expect(code()).toHaveValue(REFERRAL_CODE);
+			expect(code().closest('details')).toBeNull();
+			expect(code()).toHaveAccessibleDescription(
+				/^Recomendó: Mariana Torres \(MARIANA24\)\. .*Mariana Torres recibe \$200/,
+			);
+			press('Revisar pedido');
+			await screen.findByText(/El saldo de \$200 es para Mariana Torres\./);
+			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: REFERRAL_CODE });
+		});
+
+		it('sends the code that replaces it, and can bring the first one back', async () => {
+			type(/^Código de recomendación/, 'beto24');
+			expect(code()).toHaveAccessibleDescription(/para su dueño y no para Mariana Torres/);
+			press('Usar MARIANA24');
+			expect(code()).toHaveValue(REFERRAL_CODE);
+			type(/^Código de recomendación/, 'beto24');
+			press('Revisar pedido');
+			await screen.findByText(/es para el dueño de ese código\./);
+			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: OTHER_REFERRAL_CODE });
+		});
+
+		it('says that nobody is rewarded when the code is taken out', async () => {
+			type(/^Código de recomendación/, '');
+			press('Revisar pedido');
+			await screen.findByText('Sin código: no hay descuento ni saldo para Mariana Torres.');
+			press('Guardar pedido');
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
+		});
+
+		it('still rewards nobody when the draft comes back without who recommended', async () => {
+			type(/^Código de recomendación/, '');
+			cleanup();
+			desk.referral = null;
+			open('?cliente=gaby&pedido=nuevo');
+			await screen.findByText(/Aquí está lo que dejó sin guardar/);
+			await screen.findByText(/^Prospecto CM-AB12CD/);
+			answerPaid('Aún no');
+			await saveOrder();
+			await (await clientPanel()).findByText(/registrado\.$/);
+			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
+		});
+
+		it('drops the code with the client it came from', async () => {
+			type('Folio o teléfono', '55 1234 5678');
+			await screen.findByText(/es un cliente nuevo/);
+			expand('Más opciones');
+			await screen.findByRole('option', { name: 'XV de Renata' });
+			expect(code()).toHaveValue('');
+		});
 	});
 
 	it('saves a quote, and confirms it when the client accepts', async () => {
@@ -826,6 +905,17 @@ describe('changes to an order', () => {
 		expect(panel().getByText('Falta').nextElementSibling).toHaveTextContent('$0');
 	});
 
+	it('says which referral credit cancelling takes back', async () => {
+		desk.rows.orders[0].referrerCreditAwarded = 200;
+		await openWork('cancelar');
+		write('Motivo', 'Ya no hará fiesta');
+		write('¿Cuánto se le devuelve?', '0');
+		press('Revisar cancelación');
+		expect(panel().getByText(/^¿Cancelar el pedido/)).toHaveTextContent(
+			'Se retira el saldo a favor de $200 que este pedido dio a quien recomendó; lo que ya haya usado no se le cobra.',
+		);
+	});
+
 	it('takes a test order off the screen without calling it an error', async () => {
 		await openWork('prueba');
 		write('Motivo', 'Prueba interna');
@@ -980,11 +1070,7 @@ describe('records and tools', () => {
 			'href',
 			'/api/dashboard/commercial/customers?export=meta-csv',
 		);
-		expand('Vistas anteriores');
-		expect(tools.getByRole('link', { name: 'Fichas' })).toHaveAttribute(
-			'href',
-			'/dashboard/fichas',
-		);
+		expect(tools.queryByText('Vistas anteriores')).toBeNull();
 	});
 
 	it('offers to try again when a tool cannot be loaded', async () => {

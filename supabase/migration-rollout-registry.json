@@ -401,6 +401,11 @@
             "requiresDbCapabilities": ["order_invitation_drafts"],
             "provides": ["order_invitation_drafts_without_deposit"],
             "notes": "Replaces create_order_invitation_draft so confirmed orders without a deposit can create their invitation draft; quoted and cancelled orders remain rejected. Same signature, security invoker, empty search_path and service_role-only grants; compatible with the deployed application."
+        },
+        "20261222180000": {
+            "phase": "neutral",
+            "provides": ["cancel_sale_retires_referral_credit"],
+            "notes": "Replaces cancel_commercial_sales_order so cancelling takes back, down to a zero balance, the referral credit the order gave. Same signature, security definer and service_role-only grants; changes no existing row and is compatible with the deployed application."
         }
     },
     "appCapabilities": {

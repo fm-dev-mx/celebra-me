@@ -4,6 +4,7 @@ import { parseClientFilter } from '@/lib/commercial/client-view';
 import { requireAdminRateLimit } from '@/lib/rsvp/security/admin-rate-limit';
 import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { errorResponse, successResponse, withPrivateCache } from '@/lib/server/http';
+import { loadLeadOrigin } from '@/lib/tracking/lead-origin.server';
 
 const MAX_TEXT = 80;
 
@@ -13,6 +14,9 @@ export const GET: APIRoute = async ({ request }) => {
 		await requireAdminRateLimit(request, 'commercial:clients:read');
 		await requireAdminStrongSession(request);
 		const params = new URL(request.url).searchParams;
+		const originFolio = params.get('origen')?.trim().slice(0, MAX_TEXT);
+		if (originFolio)
+			return withPrivateCache(successResponse(await loadLeadOrigin(originFolio)));
 		const reference = params.get('cliente')?.trim().slice(0, MAX_TEXT);
 		if (reference) return withPrivateCache(successResponse(await loadClientDetail(reference)));
 		const offset = Number(params.get('offset') ?? 0);

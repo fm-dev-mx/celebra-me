@@ -12,6 +12,7 @@ import { verifyTrustedDevice } from '@/lib/rsvp/security/trusted-device';
 import { setCsrfToken } from '@/lib/rsvp/security/csrf';
 import { ApiError, isRejectedAuthCredential } from '@/lib/rsvp/core/errors';
 import { errorResponse } from '@/lib/server/http';
+import { isSalesRoute } from '@/lib/commercial/sales-redirects';
 import { PRIVATE_CACHE_CONTROL } from '@/lib/http/private-cache-path';
 import { isDevMfaBypassEnabled } from '@/lib/server/dev-mfa-bypass';
 import { isLocalProcess } from '@/lib/server/deploy-identity';
@@ -272,13 +273,11 @@ function computeMfaBypass(
 	};
 }
 
-/** Pages whose address holds the open record, so signing in again has to come back to it. */
-const RETURN_AFTER_LOGIN_PATHS = new Set(['/dashboard/ventas/nueva']);
-
 function loginPathFor(url: URL, reason?: string): string {
 	const params = new URLSearchParams();
 	if (reason) params.set('reason', reason);
-	if (RETURN_AFTER_LOGIN_PATHS.has(url.pathname)) params.set('next', url.pathname + url.search);
+	// The address holds the open client, so signing in again has to come back to it.
+	if (isSalesRoute(url.pathname)) params.set('next', url.pathname + url.search);
 	return params.size ? `/login?${params}` : '/login';
 }
 

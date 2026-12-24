@@ -27,6 +27,7 @@ const dbContractSuites = {
 		'/tests/db/dashboard-guest-soft-delete-db\\.test\\.ts$',
 		'/tests/db/invitation-event-date-db\\.test\\.ts$',
 		'/tests/db/prueba-celebra-reset-db\\.test\\.ts$',
+		'/tests/db/cancel-referral-credit-db\\.test\\.ts$',
 	],
 	managed: [
 		'/tests/provision/identity-rekey-disposable-integration\\.test\\.ts$',

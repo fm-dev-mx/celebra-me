@@ -18,6 +18,8 @@ export interface QuickSaleRecord {
 	discountAmount: number;
 	amountPaid: number;
 	refundedAmount: number;
+	/** Referral credit this order gave to whoever recommended it; cancelling takes it back. */
+	referrerCreditAwarded?: number;
 	saleSource: SaleSource | null;
 	isPastSale: boolean;
 	/** Given at no cost: it counts as a sale but adds nothing to revenue or the average ticket. */

@@ -272,8 +272,9 @@ viewed counts. A contact needs the demo's own `demo_slug`. Per demo:
 - **Contactos / 100**: sessions with a `whatsapp_contact_clicked` that names the demo, per 100
   sessions. `cta_clicked` («siguiente demo» included) is not a contact.
 
-**Cut-off 2026-12-21:** before that date, depth and contacts were credited to every demo seen in the
-session and any CTA counted as a contact. Do not compare rankings noted before it with later ones.
+**Cut-off 2026-12-22 (v0.95.0):** before that date, depth and contacts were credited to every demo
+seen in the session and any CTA counted as a contact. Do not compare rankings noted before it with
+later ones.
 
 A demo ranks within its event type with at least 100 sessions in the period. Demos that left the
 repository but still have sessions are listed as retired. Short pages reach the end more easily, so

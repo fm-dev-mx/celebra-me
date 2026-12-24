@@ -1,5 +1,6 @@
 ---
 import CapiOutboxPanel from '@/components/dashboard/commercial/CapiOutboxPanel';
+import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
 import { loadMetaWeeklyReview } from '@/lib/meta/weekly-review.server';
 import { valueOrNull } from '@/lib/server/settled-read';
 import { loadMetaDelivery, loadMetaDeliveryQueue } from '@/lib/tracking/meta-delivery.server';
@@ -48,7 +49,7 @@ const quality = review && presentQuality(review);
 					<p><strong>{check.orders.map((order) => order.label).join(', ')}</strong></p>
 				</div>
 			))}
-			<p><a href="/dashboard/pedidos">Abrir Pedidos</a></p>
+			<p><a href={CLIENTS_PAGE}>Abrir Ventas</a></p>
 		</section>
 	)}
 

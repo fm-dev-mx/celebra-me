@@ -151,12 +151,12 @@ customer.
 ### Invitation data link («Datos de su invitación»)
 
 Once an order is confirmed (`confirmed`, `deposit_paid` or `paid` — no deposit required), the
-order's panel in Pedidos and the Sales Workspace issues a private link `/mi-invitacion/<token>` and
-a prefilled `wa.me` message to the customer's WhatsApp (the message only thanks for a deposit when a
-payment is recorded). The client fills in the invitation texts, family, venues (Google Maps links),
-itinerary, gift registry and music in a step-by-step mobile form; photos still arrive by WhatsApp.
-Once submitted, an invitation draft can be created from the order (`create_order_invitation_draft`)
-for `confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders remain rejected).
+order's panel in Ventas issues a private link `/mi-invitacion/<token>` and a prefilled `wa.me`
+message to the customer's WhatsApp (the message only thanks for a deposit when a payment is
+recorded). The client fills in the invitation texts, family, venues (Google Maps links), itinerary,
+gift registry and music in a step-by-step mobile form; photos still arrive by WhatsApp. Once
+submitted, an invitation draft can be created from the order (`create_order_invitation_draft`) for
+`confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders remain rejected).
 
 - **Table:** `invitation_data_requests`, one row per `sales_orders` row (service role only). It
   stores the SHA-256 of the token, never the token: the dashboard shows the link once, and «Generar
@@ -183,8 +183,8 @@ for `confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders re
 
 ### Lead record and origin
 
-Every lead row is also the owner's lead record («ficha»), shown at `/dashboard/fichas` (search by
-CM- code, phone or name and change the stage in one form). Owner:
+Every lead row is also the owner's lead record («ficha»), managed inside `/dashboard/ventas` («Ficha
+CM-…» in the client panel; `/dashboard/fichas` redirects there). Owner:
 `src/lib/commercial/lead-record.ts` and `lead-record.service.ts`; API
 `/api/dashboard/commercial/lead-records` and `lead-ad-codes`.
 
@@ -213,7 +213,7 @@ through `updateLeadStage`.
 
 | What happens to the order                                   | Card                                                      |
 | ----------------------------------------------------------- | --------------------------------------------------------- |
-| Registered in Ventas or Pedidos, or first deposit           | `order_confirmed`, `package_value` = order total          |
+| Registered in Ventas, or first deposit                      | `order_confirmed`, `package_value` = order total          |
 | Fully paid (or a courtesy) **and** its invitation published | `paid_delivered`, passing through `order_confirmed`       |
 | Cancelled                                                   | `order_cancelled`, unless another sale of the card counts |
 | Quote or draft                                              | Nothing until it becomes a sale                           |
@@ -221,16 +221,16 @@ through `updateLeadStage`.
 - **Only forward.** `new` → `qualified` → `order_confirmed` → `paid_delivered`. A more advanced
   stage set by hand stays. Cancelling is the only step back. A card in `lost` or `order_cancelled`
   comes back only with a new sale, a confirmed quote, a first deposit or «Reintentar».
-- **Quotes from Pedidos.** Pedidos creates the order as `quoted`. «Confirmar sin anticipo» (`POST`
-  `orders/{orderId}/confirm`) makes it `confirmed` without a payment and moves the card; repeating
-  it changes nothing, and a cancelled or lost order answers 409.
+- **Quotes.** An order can still be `quoted`. «Confirmar pedido» (`POST` `quick-sales/{orderId}`
+  with `action: confirm`) makes it `confirmed` without a payment and moves the card; repeating it
+  changes nothing, and a cancelled or lost order answers 409.
 - **Value.** On a card already in its stage, `package_value` is written only when empty or when the
   price of the sale changed. An unknown past price writes nothing.
 - **The sale comes first.** The order is saved before the card moves. If the card fails, the API
-  still answers success with `leadCard.status = failed`, and Ventas and Pedidos show «Reintentar»
-  (`POST` `quick-sales/{orderId}` with `action: sync-lead`). After publishing an invitation the card
-  moves in the background: a failure there is only logged, and any later change of the order moves
-  the card.
+  still answers success with `leadCard.status = failed`, and Ventas shows «Reintentar» (`POST`
+  `quick-sales/{orderId}` with `action: sync-lead`). After publishing an invitation the card moves
+  in the background: a failure there is only logged, and any later change of the order moves the
+  card.
 - **Two people at once.** Each write names the stage it read; a card changed in between is read and
   decided again once.
 - **Meta.** Moving the card queues the same CRM events as doing it by hand. Past sales and
@@ -238,7 +238,7 @@ through `updateLeadStage`.
   courtesy, skips the card's events not yet sent; a corrected price also corrects the unsent
   `Purchase`.
 - **Limits.** Marking a sale as QA skips the unsent events but does not move the card back: correct
-  it in Fichas. Invitations published from the command line
+  it in Ventas, in the client's folio. Invitations published from the command line
   (`scripts/db/publication-application-flow.ts`) do not move the card. Two sales saved at the same
   instant with the same folio are both accepted.
 
@@ -336,7 +336,7 @@ Notes:
   constant fallback value (`150 MXN`, `DEFAULT_FALLBACK_ESTIMATED_LEAD_VALUE_MXN`) applies. A sale
   is an order in `confirmed`, `deposit_paid` or `paid`, valued by its agreed `total_amount` even
   before any payment. Cancelled orders, past sales (`is_past_sale`) and active `test_qa` records
-  never count; leads also exclude spam, past sales and `test_qa`. Before 2026-12-21 the value used
+  never count; leads also exclude spam, past sales and `test_qa`. Before 2026-12-22 the value used
   paid amounts and included cancelled orders, past sales and QA records, so stored values from both
   sides of that date are not comparable.
 - Pixel loading stays route-gated and consent-gated through `route-policy.ts`, `consent-client.ts`,
@@ -370,9 +370,9 @@ activity from contaminating acquisition data.
 
 The Conversions API (CAPI) reports confirmed `Purchase` events and mirrors the browser `PageView`,
 `ViewContent` (demo or package view), `Contact` (WhatsApp click) and `Lead` (form submission) events
-server-side, so ad blockers and iOS do not lose them. It is supported by an interactive
-administration workspace in the «Ventas» view of `/dashboard/commercial` for super admins; the state
-of the deliveries is in its «Técnico» view.
+server-side, so ad blockers and iOS do not lose them. Orders and prospects are managed in
+`/dashboard/ventas` for super admins; the state of the deliveries is in the «Técnico» view of
+`/dashboard/commercial`.
 
 ### Architecture Flow
 
@@ -490,12 +490,19 @@ requires that session's latest marketing-consent snapshot (`hasLeadMarketingCons
 applies the same rule again, also to the order events (`Purchase`, `CompleteRegistration`,
 `OrderSettled`). A visitor who withdraws and later accepts again in the same session is sent again;
 accepting in another session does not reactivate the earlier lead. Delivery also skips a stage when
-every order of its lead is a courtesy or marked `test_qa`. Only a digits-only SHA-256 hash of the
-lead phone, the lead's stored `fbp`/`fbc` and the hashed country (`mx`) are sent as user data; no
-email, raw phone, IP address or user agent is included. CRM stage rows use the outbox creation time
-as `event_time`, do not include `event_source_url`, and follow the same retry lifecycle and 30-day
-terminal-row retention as browser events. In the current workspace, `paid` is emitted when the
-deposit is registered; there is no separate full-payment transition API.
+every order of its lead is a courtesy or marked `test_qa`.
+
+A CRM stage sends as user data the lead's stored `fbp`/`fbc`, the hashed country (`mx`) and one
+hashed contact key: the lead's phone, otherwise the phone of the client linked to the lead card
+(`leads.customer_id`), otherwise that client's email. Landing leads usually have no phone of their
+own because the visitor goes straight to WhatsApp, so the client's phone is the common case. A raw
+phone or email, IP address or user agent is never included. Meta rejects an event whose only user
+data is the country, so delivery skips a stage with no phone, email, `fbp` or `fbc`
+(`MISSING_LEAD_MATCH_DATA`). A skipped row is not queued again when the data is added later. CRM
+stage rows use the outbox creation time as `event_time`, do not include `event_source_url`, and
+follow the same retry lifecycle and 30-day terminal-row retention as browser events. In the current
+workspace, `paid` is emitted when the deposit is registered; there is no separate full-payment
+transition API.
 
 ### CRM sales-stage events
 
@@ -516,8 +523,10 @@ Meta does not deduplicate two server Purchases with different event IDs, so a le
 delivery skips the deposit Purchase (`PURCHASE_SENT_AT_ORDER_CONFIRMED`) while the lead's
 confirmed-order Purchase exists in any status other than `skipped`, and skips the confirmed-order
 Purchase (`PURCHASE_SENT_AT_DEPOSIT`) when the lead's deposit Purchase is `sending`, `sent` or
-`ambiguous` (it may already have reached Meta). A confirmed-order row that is later skipped for
-another reason leaves that lead without a Purchase.
+`ambiguous` (it may already have reached Meta). A `pending` or `failed` confirmed-order row that
+delivery would skip, because the lead has no match data or the row is older than seven days, does
+not hold back the deposit Purchase. A confirmed-order row skipped after the deposit Purchase was
+already held back leaves that lead without a Purchase.
 
 ### Environment Variables
 
@@ -586,26 +595,12 @@ parses the session's `landing_path` and verifies it using `classifyTrackingRoute
   sets `event_source_url` to the actual landing URL.
 - Otherwise, it falls back to `https://www.celebra-me.com/` to protect guest anonymity.
 
-### Sales Workspace Administration
+### Commercial numbers and delivery (`/dashboard/commercial`)
 
-Super admins open the workspace at `/dashboard/commercial`; «Ventas» is its first view. The
-workspace enables:
-
-1. **Search**: Find leads by code (`CM-XXXXXX`), phone, or email.
-2. **Reconciliation**: Convert leads into `customers` with E.164 normalized details.
-3. **Order Creation**: Register quoted or confirmed orders with event type, package, total amount
-   (MXN), and optional suggested deposit amount.
-4. **Order Display**: Each order card shows:
-   - Order number (`CMO-YYYYMMDD-XXXXXX`)
-   - Event type (human-readable label, e.g., "XV años")
-   - Package name (when available)
-   - Total amount, amount paid, and outstanding balance
-   - Status badge (Confirmado, Cotizado, Anticipo Pagado, Totalmente Pagado, Cancelado, Perdido)
-   - Deposit paid or fully paid timestamp when available
-5. **Deposit Paid Transition**: Mark a confirmed/quoted order as `deposit_paid`. This is the only
-   trigger for CAPI `Purchase` outbox events.
-6. **CAPI Queue Control**: View CAPI outbox ledger logs (status, value, attempts, errors) and
-   manually trigger batch processing or retry individual skipped/failed events.
+Super admins open «Números» at `/dashboard/commercial` (default view), with «Demos» and «Técnico»
+tabs. Legacy links with `?folio=` or `?vista=ventas` redirect to `/dashboard/ventas`. The «Técnico»
+view exposes CAPI outbox ledger logs (status, value, attempts, errors) and lets super admins trigger
+batch processing or retry individual skipped/failed events.
 
 ### Past clients and referrals
 
@@ -627,6 +622,21 @@ deployed; merging it does not apply it.
 capture stores it on the lead as `referral_code_used` together with the referrer's `external_id`.
 When a lead was already attributed, the first referrer wins. A code that resolves to the same
 customer (self-referral) is ignored.
+
+**Who is rewarded.** The code on the order decides both the discount and the credit; the lead keeps
+the link it came from. For a prospect who came from a link, the new order form shows «Recomendó»
+with the name and fills in the code:
+
+| Code on the order         | Friend        | Credit goes to        |
+| ------------------------- | ------------- | --------------------- |
+| Left as filled in         | 10 % discount | Who shared the link   |
+| Changed to another client | 10 % discount | The owner of that one |
+| Taken out                 | No discount   | Nobody                |
+| One that nobody has       | Not saved     | Not saved             |
+
+A form that sends no code leaves the decision to the link: the older sales screen, a client who buys
+again, or a referrer lookup that failed. The referrer is then credited, and through the quick sale
+registry the friend pays the price as written, without the discount.
 
 **Rewards.**
 
@@ -652,20 +662,21 @@ customer who opts out before the next upload.
 
 #### CRM how-to (owner)
 
-1. **Registrar un cliente anterior:** en «Vincular o crear cliente», llene nombre, teléfono, ciudad
-   y país, y marque «Cliente anterior».
-2. **Registrar una venta anterior:** en «Crear una nueva orden», marque «Venta anterior» y escriba
-   la fecha real de la venta. Esa orden no se envía a Meta.
-3. **Compartir el enlace de recomendación:** en la ficha del cliente, «Enlace de recomendación»
-   muestra el código, el enlace y el saldo a favor. «Copiar mensaje de WhatsApp» copia un mensaje en
-   «usted» que menciona los precios actualizados.
-4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el código se toma solo; si no,
-   escríbalo en «Código de recomendación». El descuento de 10 % y el saldo de $200 MXN se ven en la
-   tarjeta de la orden.
-5. **Lista para Meta:** «Descargar lista de clientes para Meta (CSV)» descarga el archivo para
+1. **Registrar un cliente anterior:** regístrelo junto con su venta, como en el paso 2. El panel no
+   tiene un formulario para dar de alta a un cliente sin pedido ni para escribir su ciudad y país.
+2. **Registrar una venta anterior:** en «Ventas», abra «Nuevo pedido», marque «Es una venta pasada»
+   y escriba la fecha real de la venta. Ese pedido no se envía a Meta.
+3. **Compartir el enlace de recomendación:** en «Ventas», abra al cliente y luego «Recomendaciones y
+   saldo a favor»: muestra el código, el enlace y el saldo a favor. «Copiar mensaje de WhatsApp»
+   copia un mensaje en «usted» que menciona los precios actualizados.
+4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el pedido nuevo muestra quién lo
+   recomendó con su código ya puesto; si no, escríbalo en «Código de recomendación». El código del
+   pedido decide quién recibe los $200 MXN de saldo: si lo cambia, son para el dueño del código
+   nuevo; si lo borra, no hay descuento ni saldo. El descuento es de 10 %.
+5. **Lista para Meta:** en «Ventas», «Archivo de clientes para Meta» descarga el archivo (CSV) para
    subirlo a una audiencia personalizada.
 
-### Quick sale registry (`/dashboard/ventas`)
+### Quick sale API (`/api/dashboard/commercial/quick-sales`)
 
 Migration `20261129120000_quick_sale_registry.sql` is additive. It adds nullable `sale_source`,
 `cancelled_at`, `cancelled_by` and `cancel_reason` columns plus `refunded_amount` (default 0) to
@@ -673,16 +684,13 @@ Migration `20261129120000_quick_sale_registry.sql` is additive. It adds nullable
 keep a null `sale_source`, which the dashboard reads as «Desconocido». Apply it only through the
 guarded local/Preview workflow; Production is applied by the owner with the release.
 
-The super-admin page `/dashboard/ventas` records one sale in about two minutes, without SQL. Hosts
-are redirected to `/dashboard/invitados`. The API is `/api/dashboard/commercial/quick-sales`
+`/dashboard/ventas` is the single sales screen (replacing the former quick-sale page, Pedidos and
+Fichas, all of which redirect to `/dashboard/ventas` preserving client, invitation and folio). Hosts
+are redirected to `/dashboard/invitados`. Sales writes use `/api/dashboard/commercial/quick-sales`
 (`GET ?view=recent|invitations|summary`, `GET ?view=lead&folio=CM-XXXXXX`, `POST` create) and
 `/api/dashboard/commercial/quick-sales/{orderId}` (`PATCH` edit, `POST` with `action` `payment`,
 `cancel`, `correct-price`, `mark-test` or `sync-lead`). Reads need a strong admin session; writes
 need admin mutation access and are rate limited.
-
-`/dashboard/ventas` is the fast entry point; `/dashboard/pedidos` stays the single place to filter
-orders by stage or balance and to see the customer with payments and referrals. The recent-sales
-list links there instead of repeating those views.
 
 | Field         | Rule                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
@@ -743,8 +751,12 @@ counted.
 
 **Cancel or refund.** Cancelling needs a reason (3–500 characters) and caps the refund at
 `amount_paid`. It skips the order's Meta events that are still `pending` or `failed`; events already
-`sent` cannot be withdrawn from Meta. Cancelling twice is a no-op. A cancelled sale cannot be
-edited.
+`sent` cannot be withdrawn from Meta. It also takes back the referral credit the order gave
+(`referrer_credit_awarded`) from what the referrer has not spent: the balance stops at $0 and
+nothing is charged for the rest. The order keeps that amount as history, and both cancel screens say
+so before saving. Orders cancelled before migration
+`20261222180000_cancel_retires_referral_credit.sql` keep the referrer's balance as it was.
+Cancelling twice is a no-op. A cancelled sale cannot be edited.
 
 **Correct a price.** «Editar» raises the price of a sale that still has a balance, even when part of
 it is paid; the balance grows by the difference. Lowering a price after a payment (other than on a
@@ -763,17 +775,17 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 1. Abra «Ventas» en el panel. Si viene de una invitación, el enlace `?invitacion=` ya la elige. Si
    el cliente tiene folio (CM-…), escríbalo: la ficha avanza sola y se propone el origen. Si aparece
    «la ficha del cliente no se movió», la venta sí quedó guardada; pulse «Reintentar».
-2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, y pulse
-   «Registrar venta». La lista y el resumen del mes se actualizan. El precio vigente ya viene
-   puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se propone el
-   de ese día. Un precio menor al regular se guarda como descuento.
-3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha, tipo o precio use
-   «Editar»; para una cancelación use «Cancelar o reembolsar».
-4. Para capturar ventas anteriores marque «Venta pasada (captura retroactiva)». Precio y origen
-   pueden quedar como desconocidos.
-5. Para un pedido de prueba use «Marcar como prueba (QA)». Deja de contar y no se envía a Meta.
-6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos». Un pedido
-   cotizado que el cliente aceptó sin pagar se confirma con «Confirmar sin anticipo».
+2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, pulse
+   «Revisar pedido» y guarde. La lista y el resumen del mes se actualizan. El precio vigente ya
+   viene puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se
+   propone el de ese día. Un precio menor al regular se guarda como descuento.
+3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha o tipo use «Editar»;
+   para el precio, «Corregir precio o dar cortesía»; para una cancelación, «Cancelar pedido».
+4. Para capturar ventas anteriores marque «Es una venta pasada». Precio y origen pueden quedar como
+   desconocidos.
+5. Para un pedido de prueba use «Marcar como prueba». Deja de contar y no se envía a Meta.
+6. Para ver solo a quienes deben, use el filtro «Por cobrar»; al abrir un cliente se ven sus pagos.
+   Un pedido cotizado que el cliente aceptó sin pagar se confirma con «Confirmar pedido».
 
 #### Carga en lote de ventas pasadas
 
@@ -805,14 +817,16 @@ la tercera registra. La hoja tiene datos de clientes: no la agregue a Git.
 Si hay una fila con error no se registra ninguna. Una invitación que ya tiene venta, o cuya venta
 cargada se canceló, se omite. Si una corrida dejó una venta sin su pago, la siguiente lo registra.
 
-### Single sales screen (`/dashboard/ventas/nueva`)
+### Single sales screen (`/dashboard/ventas`)
 
 Super-admin page that shows each client once, from first contact to payment, with one next action.
-The menu entry «Ventas» opens it. Ventas, Pedidos, Fichas and Comercial keep working as before and
-are listed under «Vistas anteriores» inside it.
+The menu entry «Ventas» opens it. Legacy URLs (`/dashboard/ventas/nueva`, `/dashboard/fichas`,
+`/dashboard/pedidos`, `?invitacion=`, `?cliente=&lead=`, and
+`/dashboard/commercial?folio=…#origen-folio`) redirect here preserving client, invitation and folio.
 
-- **Read:** `GET /api/dashboard/commercial/clients` takes `filtro`, `q` and `offset`, or `cliente`
-  (customer or lead id, order id, folio or order number) for one client.
+- **Read:** `GET /api/dashboard/commercial/clients` takes `filtro`, `q` and `offset`, `cliente`
+  (customer or lead id, order id, folio or order number) for one client, or `origen` (folio) for the
+  client's «Origen del folio» breakdown (button, ad, visits and demos viewed).
   `client-directory.service.ts` reads every lead, customer, order and data request, leaves out the
   records classified as test (QA) and hands them to the pure `client-directory.ts`. Filters, counts
   and balances cover all the clients before the page of 20 is cut.
@@ -824,9 +838,10 @@ are listed under «Vistas anteriores» inside it.
 - **Steps:** `client-journey.ts` derives Contactó, Pidió, Datos, Diseño and Pagada from the order,
   its data request and its invitation. Diseño ends when the invitation is published; the editor's
   `approved` status does not count. The payment has its own label.
-- **Delivery:** a paid order whose invitation is not marked as paid in `invitation_access_controls`
-  (a missing row counts as unpaid) asks for «Marcar como pagada y entregar», which opens the
-  invitation. Nothing marks it automatically.
+- **Delivery:** it is the last step. A paid order still asks for the data and then for the design;
+  once its invitation is published and not marked as paid in `invitation_access_controls` (a missing
+  row counts as unpaid), it asks for «Marcar como pagada y entregar», which opens the invitation.
+  Nothing marks it automatically.
 
 | Filter            | Who is in it                                                                           |
 | ----------------- | -------------------------------------------------------------------------------------- |
@@ -838,7 +853,7 @@ are listed under «Vistas anteriores» inside it.
 
 Everything is saved through the endpoints the older screens already use:
 
-- **«Le interesa» and «No compró»** (with its reason), through the same `PATCH` as Fichas.
+- **«Le interesa» and «No compró»** (with its reason), through `PATCH` `lead-records`.
 - **«Nuevo pedido»**, through `POST /api/dashboard/commercial/quick-sales`. One box takes the folio
   or the phone and fills in what is known of that person, never over what was already written. The
   price in force stays in sight and «¿Ya pagó?» starts with no answer. A summary shows the price and
@@ -853,7 +868,8 @@ Everything is saved through the endpoints the older screens already use:
   again.
 - **«Más acciones» of an order:** confirm a quote, ask for the invitation data and open its draft,
   edit, correct the price or give it as a courtesy (with a reason), cancel and mark as test.
-  Cancelling asks for the refund and then for a yes that names the client, the price and the refund.
+  Cancelling asks for the refund and then for a yes that names the client, the price, the refund and
+  the referral credit it takes back.
 - **«Ficha CM-…»:** stage, reason, package value, dates of each stage, origin and click identifiers.
   «Permiso para anuncios» withdraws the marketing consent of someone who asks in writing.
   «Recomendaciones y saldo a favor» has the client's code and credit.
@@ -1139,9 +1155,9 @@ causality.
   individual consent gates. On acceptance only the open page counts, from that moment: its view, and
   the sections and packages on screen. Earlier taps, scrolling and openings are not reconstructed; a
   depth is reported by the next scroll after accepting.
-- **Cut-off 2026-12-21:** before the release that carries this change, a first visit was not counted
-  until a reload or a second page, so views were too low and some openings had no view. Do not
-  compare views, sessions or opening rates from before it with later ones.
+- **Cut-off 2026-12-22 (v0.95.0):** before that release, a first visit was not counted until a
+  reload or a second page, so views were too low and some openings had no view. Do not compare
+  views, sessions or opening rates from before it with later ones.
 - The first-party event UUID is the tracking row ID. Repeated ingestion returns the existing row
   only for the same session and event name. Purchase idempotency is not modified.
 
@@ -1158,12 +1174,12 @@ access. Server-side `Contact` and `Lead` delivery through the outbox was added o
 ### Dashboard views and administrative persistence
 
 `/dashboard/commercial` has one address per view (`?vista=`), and each view reads only its own data
-(`src/lib/commercial/commercial-views.ts`). An address without `vista` opens «Ventas»; one with
-`days` and no `folio`, saved from the earlier demo report, opens «Demos».
+(`src/lib/commercial/commercial-views.ts`). An address without `vista` opens «Números»; one with
+`days`, saved from the earlier demo report, opens «Demos». `vista=ventas` and `folio` redirect to
+`/dashboard/ventas`.
 
 | View      | `vista`   | Answers                                                       | Reads                                                                                  |
 | --------- | --------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| «Ventas»  | `ventas`  | Who to answer next                                            | The ten newest real leads (`sales-queue.server.ts`); one more read with `folio`        |
 | «Números» | `numeros` | What needs attention today, how it goes, which ad works       | Eight weeks (`weekly-funnel.server.ts`), see [Numbers](#comercial--números)            |
 | «Demos»   | `demos`   | Which demo is seen, opened and leads to WhatsApp              | The last 30 complete days (`demo-conversion-report.server.ts`)                         |
 | «Técnico» | `tecnico` | Whether Meta receives the events and how well it matches them | Undelivered events and Purchases (`meta-delivery.server.ts`), the stored weekly review |
@@ -1171,7 +1187,7 @@ access. Server-side `Contact` and `Lead` delivery through the outbox was added o
 A read that fails is shown as unknown («Sin dato» or «No se pudo leer»), never as a zero or a
 partial total, and never takes the rest of the page down. Paged reads continue to an empty page. No
 view reads a whole table without a date or a state filter, except the short append-only follow-up
-ledger. Record by record history stays in Fichas, Pedidos and Ventas.
+ledger. Record by record history stays in Ventas.
 
 **Demos.** The list is the canonical demo collection, including demos the showroom does not list. A
 view, an opening or a tap counts only for visits that accepted cookies.
@@ -1265,8 +1281,8 @@ four with the four before them. The week in progress is left out.
 - QA records are left out of leads and orders, and past-sale leads out of leads.
 - Meta days follow the time zone of the ad account and are frozen at the next-day collection: a
   conversation that Meta attributes later is not added.
-- **Cut-off 2026-12-21:** conversations exist only for days collected from the release that carries
-  that change; earlier days are «Sin dato».
+- **Cut-off 2026-12-22 (v0.95.0):** conversations exist only for days collected from the release
+  that carries that change; earlier days are «Sin dato».
 
 ## Automated weekly Meta review
 
@@ -1286,7 +1302,7 @@ retention follows the existing Insights table (no automatic purge is introduced)
 The report holds how many days of the week have collected ads, the state of the deliveries to Meta
 and the dataset quality. A source that could not be read is stored as `null` and marks the report
 for attention. The business figures of the week are not copied into it: Comercial > Números reads
-them live. Reports stored before 2026-12-21 carry extra totals that are ignored. Dataset quality and
+them live. Reports stored before 2026-12-22 carry extra totals that are ignored. Dataset quality and
 delivery state are observations taken when the report is made. Dataset quality reads Graph v26
 `dataset_quality` for pixel `1348260657445453`: per-event EMQ, event coverage and the
 browser/server/overall `event_id` deduplication feedback. Missing metrics and source errors stay
