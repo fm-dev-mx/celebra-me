@@ -285,8 +285,11 @@
 	}
 }
 
-// Location follows the family page: a gold thread with stars, photos under alternating arches.
+// Location follows the family page: one night with two stops on a gold thread. Its small labels sit
+// on silver, so they take the deeper gold.
 .event--demo-xv-celestial-blue .event-location {
+	--demo-celestial-gold-ink: #{celestial-sections.$gala-gold-ink};
+
 	.event-location__eyebrow {
 		color: var(--demo-celestial-gold-ink);
 
@@ -300,27 +303,6 @@
 	.event-location__star-mark svg {
 		width: 58%;
 		height: 58%;
-	}
-
-	.event-location__star-photo {
-		--demo-celestial-frame-radius: calc(7rem - 0.55rem) 0 0 0;
-
-		position: relative;
-		box-shadow: 0 1.5rem 2.5rem -1.75rem rgb(var(--color-deep-blue-graphite-rgb) / 55%);
-
-		&::after {
-			content: '';
-			position: absolute;
-			inset: 0.55rem;
-			border: 1px solid rgb(var(--color-diamond-white-rgb) / 42%);
-			border-radius: var(--demo-celestial-frame-radius);
-			pointer-events: none;
-		}
-	}
-
-	.event-location__star-row:nth-child(even) .event-location__star-photo {
-		--location-star-photo-radius: 0 7rem 0 0;
-		--demo-celestial-frame-radius: 0 calc(7rem - 0.55rem) 0 0;
 	}
 
 	.event-location__star-meridiem {
@@ -373,8 +355,8 @@
 		margin-top: 1rem;
 	}
 
-	&:not(.event-location--dress-code) .event-location__star-route {
-		padding-bottom: 4.5rem;
+	&:not(.event-location--dress-code) {
+		@include celestial-sections.one-night-route;
 	}
 }
 
