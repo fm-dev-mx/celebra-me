@@ -1,0 +1,62 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { getDemoConversion } from '@/lib/invitation/demo-conversion';
+import { DEMO_INVITATIONS } from '@/invitations/demos';
+
+const SLUG = 'demo-xv-enchanted-rose';
+const DEMO_DIR = join(process.cwd(), 'src/invitations/demos', SLUG);
+
+interface EnchantedRoseContent {
+	hero: { backgroundImage: string };
+	location: Record<string, unknown>;
+	gallery: { items: Array<{ image: string; caption?: string }> };
+	thankYou: { image: string };
+	interludes: Array<{ image: string }>;
+}
+
+const raw = readFileSync(join(DEMO_DIR, 'content.json'), 'utf8');
+const content = JSON.parse(raw) as EnchantedRoseContent;
+
+/** Every photograph the guest meets while scrolling, in no particular order. */
+function invitationPhotos(): string[] {
+	const venues = [...JSON.stringify(content.location).matchAll(/"image":"([^"]+)"/g)].map(
+		(match) => match[1],
+	);
+	return [
+		content.hero.backgroundImage,
+		...venues,
+		...content.gallery.items.map((item) => item.image),
+		...content.interludes.map((interlude) => interlude.image),
+		content.thankYou.image,
+	];
+}
+
+describe('demo XV Rosa encantada', () => {
+	it('never shows the same photograph twice inside the invitation', () => {
+		const photos = invitationPhotos();
+		expect(photos).toHaveLength(10);
+		expect(new Set(photos).size).toBe(photos.length);
+		expect(photos).not.toContain('gallery03');
+		expect(existsSync(join(DEMO_DIR, 'assets/gallery-03.webp'))).toBe(false);
+	});
+
+	it('keeps the whole album and gives the sales panels their own photographs', () => {
+		const photos = DEMO_INVITATIONS.find((demo) => demo.slug === SLUG)?.conversionPhotos;
+		expect(photos?.gallery.key).toBe('portrait');
+		expect(photos?.closing.key).toBe('hero');
+		expect(invitationPhotos()).not.toContain(photos?.gallery.key);
+		expect(getDemoConversion(SLUG)?.galleryImage?.image).toBeDefined();
+	});
+
+	it('links to pages that exist instead of sample addresses', () => {
+		expect(raw).not.toMatch(/example/i);
+		expect(raw).not.toContain('elpalaciodehierro');
+	});
+
+	it('imports every photograph it ships', () => {
+		const assets = readFileSync(join(DEMO_DIR, 'assets.ts'), 'utf8');
+		for (const file of readdirSync(join(DEMO_DIR, 'assets'))) {
+			expect(assets).toContain(`./assets/${file}`);
+		}
+	});
+});
