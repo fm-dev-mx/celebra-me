@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-24T20:05:22.825Z",
+    "generatedAt": "2026-12-24T21:36:55.935Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -3229,9 +3229,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "2be3e858f6aadf867edfc8f15d37f01a378cc73d",
+    "referenceSha": "431fdbe67359e8da43ac6d2cf71848c2162fcddc",
     "variantManifest": {
-        "generatedAt": "2026-12-24T20:05:22.825Z",
+        "generatedAt": "2026-12-24T21:36:55.935Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5861,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "2be3e858f6aadf867edfc8f15d37f01a378cc73d"
+        "referenceSha": "431fdbe67359e8da43ac6d2cf71848c2162fcddc"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-24T20:05:22.831Z",
+        "generatedAt": "2026-12-24T21:36:55.993Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -6489,9 +6489,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "2be3e858f6aadf867edfc8f15d37f01a378cc73d"
+        "referenceSha": "431fdbe67359e8da43ac6d2cf71848c2162fcddc"
     },
-    "candidateManifestSha256": "f67bcc20ce8dd180ed928f88939d42243714598746a254178338750eec7519c6",
-    "acceptedFromCommit": "2be3e858f6aadf867edfc8f15d37f01a378cc73d",
-    "acceptedAt": "2026-12-24T20:06:05.334Z"
+    "candidateManifestSha256": "41c9045dcc7deed721f46c6eb5ed5bd8a0e9d28abef680d703e72a9f3734630f",
+    "acceptedFromCommit": "431fdbe67359e8da43ac6d2cf71848c2162fcddc",
+    "acceptedAt": "2026-12-24T21:38:00.831Z"
 }

@@ -1,33 +1,33 @@
 {
-    "referenceSha": "2be3e858f6aadf867edfc8f15d37f01a378cc73d",
-    "acceptedAt": "2026-12-24T20:06:05.334Z",
+    "referenceSha": "431fdbe67359e8da43ac6d2cf71848c2162fcddc",
+    "acceptedAt": "2026-12-24T21:38:00.831Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "f67bcc20ce8dd180ed928f88939d42243714598746a254178338750eec7519c6",
-    "acceptedManifestSha256": "a86dfce8c3f477292d3113dbc43d50382a8c7826ae92d948823ff0c6d09180be",
+    "candidateManifestSha256": "41c9045dcc7deed721f46c6eb5ed5bd8a0e9d28abef680d703e72a9f3734630f",
+    "acceptedManifestSha256": "753c8ae8b1c83fe27a09c0503aa768173c0a13b15bc0be6563bab0b142e24e72",
     "reviewedPaths": [
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png"
+        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
+        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
             "status": "changed",
-            "sha256": "6012819b425effdedd328a5b877d12f0a68e3538bda7958ee38e5d8eefbc16aa",
-            "previousSha256": "57c3f9089c3da68564e6b782c767e7221ecf02c72c8fa7f9000f0990180829fe",
-            "differentPixels": 4051446,
-            "pixelRatio": 0.1933812747726075,
-            "heightDelta": -1542
+            "sha256": "3477652b77011b90c715df666b20fef7d81319e200d469eb82ef4f12e5777e6d",
+            "previousSha256": "a48fcdc72d3a7c424432ac2f62012a2758db6da3fcef79681cbaa796c9c865ea",
+            "differentPixels": 1085239,
+            "pixelRatio": 0.2257190219471206,
+            "heightDelta": -278
         },
         {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
             "status": "changed",
-            "sha256": "0a86c97ec7b1bd2f02d20581042dc13e2771f644c70e72a77526ce87420d2d50",
-            "previousSha256": "9d2638e3ad0300d786f1cfc5e598208ccb04b4372d35ea23f593c0b41da1049c",
-            "differentPixels": 1231409,
-            "pixelRatio": 0.23826282631745957,
-            "heightDelta": -853
+            "sha256": "89846f79cd970686b241e08d61a4851aa2064482cf0a2a2f2942989afd7b4507",
+            "previousSha256": "5c21173acd97372c0ec8b8c6b6dbe11838d060f70e1d35e788db8dbeb1caad7c",
+            "differentPixels": 4635017,
+            "pixelRatio": 0.20242511826649617,
+            "heightDelta": -62
         }
     ],
-    "renderNoise": 142,
+    "renderNoise": 146,
     "removed": []
 }
