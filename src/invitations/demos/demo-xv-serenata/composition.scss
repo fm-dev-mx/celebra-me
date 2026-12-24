@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use '../../../styles/tools/a11y' as motion;
+@use '../../../styles/tools/garland-letter' as garland;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/ledger-columns' as ledger;
 @use '../../../styles/tools/quiet-cover' as quiet;
@@ -622,32 +623,29 @@ $bulbs: 0.8, 0.96;
 	}
 }
 
-// The envelope's photograph lands on that shortened frame already fading at its foot, so it never
-// shows a hard lower edge over the dusk.
-@media (width < 62rem) {
-	// The guest's name on the envelope steps out first: that fading foot no longer covers it.
-	.event--demo-xv-serenata .is-handing-off .envelope-guest-external {
-		opacity: 0%;
-		transition: opacity 200ms ease-out;
-	}
+// The letter inside: her name on cream paper that ends on the garden's string of lights, and the
+// cover photograph hanging from it.
+@include garland.keyframes;
 
-	.event--demo-xv-serenata .night-envelope-flight {
-		mask-image: linear-gradient(180deg, rgb(0 0 0) 56%, rgb(0 0 0 / 45%) 80%, transparent 99%);
+.event--demo-xv-serenata .envelope-wrapper[data-variant='night-envelope'] {
+	@include garland.letter(
+		url('./assets/decor/letter-garland.svg'),
+		url('./assets/decor/letter-garland-wide.svg')
+	);
+	@include garland.hand-over;
+
+	@media (width >= 62rem) {
+		--night-envelope-card-width: min(30rem, 54svh);
+		--letter-height: 1.2;
+		--letter-paper: 0.4;
+		--letter-name: 0.155;
 	}
 }
 
-// Wide screens open on a landscape photograph: the card in the envelope frames it full width and
-// shortens to it, instead of a sliver of arch over blank paper.
-@media (width >= 62rem) {
-	.event--demo-xv-serenata.theme-preset--sage-champagne .envelope-reveal-stage {
-		--night-envelope-window-width: 100%;
-
-		.invitation-reveal-card {
-			aspect-ratio: 1;
-		}
-
-		.night-envelope-window {
-			border-radius: 0.3rem;
-		}
+// The photograph lands on a shortened frame already fading at its foot, so it never shows a hard
+// lower edge over the dusk.
+@media (width < 62rem) {
+	.event--demo-xv-serenata .night-envelope-flight {
+		mask-image: linear-gradient(180deg, rgb(0 0 0) 56%, rgb(0 0 0 / 45%) 80%, transparent 99%);
 	}
 }
