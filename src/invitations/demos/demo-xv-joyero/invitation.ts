@@ -6,6 +6,7 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-joyero',
 	eventType: 'xv',
 	routeSlug: 'joyero',
+	ogImageAlt: 'Ivanna con vestido rosa pálido, corona y ramo, en una galería de arcos',
 	showroom: {
 		title: 'Joyero',
 		styleName: 'Joyero',

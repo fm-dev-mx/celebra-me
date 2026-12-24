@@ -1,5 +1,6 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/a11y';
+@use '../../../styles/tools/day-and-night-location';
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/night-stationery-variants' as stationery;
@@ -201,18 +202,6 @@ $wall-shade: rgb(14 22 58);
 			.gallery-grid__item[data-gallery-index='4'] {
 			animation-name: indigo-gallery-last;
 		}
-
-		// The ceremony is already on the card while it rises over the countdown, so scrolling back
-		// up never leaves an empty program on screen.
-		.event--demo-boda-anil.theme-preset--jewelry-box-wedding:not([data-scroll-scenes='static'])
-			#invitation-sections-container
-			> .invitation-section-wrapper.has-motion[data-section-kind='location']:has(
-				.event-location[data-variant='pinned-program']
-			)
-			.event-location
-			.event-location__program-entry:first-child {
-			animation-name: anil-pinned-ceremony;
-		}
 	}
 }
 
@@ -312,50 +301,7 @@ $wall-shade: rgb(14 22 58);
 	@include indigo-stationery-register.framed-pass-access;
 	@include indigo-stationery-scenes.pinned-program-location; // Readable lines, more air per event.
 	@include indigo-stationery-scenes.formal-attire-program;
-
-	@keyframes anil-pinned-ceremony {
-		0%,
-		42.5% {
-			visibility: visible;
-			opacity: 100%;
-			translate: 0 0;
-		}
-
-		57.5%,
-		100% {
-			visibility: hidden;
-			opacity: 0%;
-			translate: -2.5rem 0;
-		}
-	}
-
-	// Taller than a desktop screen: no spare height to share, and the title sits mid-program.
-	@media (width >= 48rem) {
-		.event-location[data-variant='pinned-program'] {
-			// The unit stays: the spare height is added inside calc().
-			// stylelint-disable-next-line length-zero-no-unit
-			--pinned-program-spare-height: 0px;
-			--pinned-program-intro-offset: 6.1rem;
-		}
-	}
-
-	// Phones held sideways: the program drops its vignettes and the second entry its extra air.
-	@media (height < 30rem) and (width >= 48rem) {
-		&:not([data-scroll-scenes='static'])
-			#invitation-sections-container
-			> .invitation-section-wrapper.has-motion[data-section-kind='location']
-			.event-location[data-variant='pinned-program'] {
-			.event-location__program-entry::before {
-				display: none;
-			}
-
-			.event-location__program
-				.event-location__program-entry
-				+ .event-location__program-entry {
-				padding-top: 0.9rem;
-			}
-		}
-	}
+	@include day-and-night-location.split; // Afternoon on paper, evening on night indigo.
 }
 
 // Footer: held like the latest invitations (a pull past the thank-you opens it), in cool ivory ink
@@ -473,7 +419,7 @@ $wall-shade: rgb(14 22 58);
 	.invitation-hero[data-variant='night-arch'] {
 	@include bleed.bleed-cover($wall-shade, 50% 100%, 0% 40%);
 	@include quiet.thread(rgb(224 200 150 / 85%), rgb(255 250 236), rgb(224 200 150 / 65%));
-	@include quiet.name-layout(var(--indigo-ivory));
+	@include quiet.name-layout(var(--indigo-ivory), $underline: var(--indigo-champagne-light));
 
 	--cover-edge: 6.6vw;
 	--cover-detail-size: clamp(1rem, 4.7vw, 1.18rem);

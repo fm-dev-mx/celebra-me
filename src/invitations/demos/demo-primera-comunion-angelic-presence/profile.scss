@@ -6,6 +6,8 @@
 // ==========================================================================
 
 .event--demo-primera-comunion-angelic-presence.theme-preset--eucharistic-grace {
+	--demo-conversion-closing-accent: rgb(204 185 140);
+
 	// ---- Intersection tokens ----
 
 	// Arch into family: pearl fill rising from the interlude
@@ -23,6 +25,15 @@
 			transparent 80%
 		);
 		--intersection-depth: clamp(3.5rem, 7vw, 6.5rem);
+	}
+
+	// ---- Reply card ----
+	// The shared card writes its notes for a dark ground; on pearl they take the grace ink.
+	.rsvp {
+		--rsvp-guest-hint-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-attendance-summary-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-demo-footer-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
 	}
 
 	// ---- Envelope ----

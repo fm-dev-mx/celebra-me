@@ -3,309 +3,293 @@
 // hairlines. Mixins only: nothing here emits CSS until a composition includes it.
 // ==========================================================================
 
+@use '../global/a11y';
 @use 'motion';
 
 $label-size: 0.75rem;
-$copy-size: 0.875rem;
-$note-title-size: 1.125rem;
-$numeral-size: 1.5rem;
-$title-size: 1.75rem;
-$card-radius: 0.875rem;
-$pill-radius: 999px;
-$arch-radius: $pill-radius $pill-radius 0.5rem 0.5rem;
+$gala-ink: rgb(30 42 62);
+$gala-gold-ink: rgb(104 84 40);
+$gala-gold: rgb(176 148 92);
+$gala-gutter: max(6vw, 50% - 34rem);
+$gala-title-size: clamp(2.75rem, 5vw, 4.25rem);
+$gala-script-size: clamp(3.25rem, 5.4vw, 4.75rem);
+$gala-copy-size: 1.0625rem;
+$gala-look-size: 1.25rem;
+$gala-caption-size: 1rem;
+$gala-audience-size: 0.9375rem;
+$gala-action-size: 0.8125rem;
+$gala-arch-radius: 0 12rem 0 0;
+$gala-arch-radius-tablet: 0 8rem 0 0;
+$gala-arch-radius-phone: 0 7rem 0 0;
+$letter-gutter: max(6vw, 100% - 34rem);
+$route-gold: rgb(150 120 60 / 40%);
+$route-paper: rgb(238 240 239);
+$route-clock-size: 3.4rem;
+$route-heading-tablet: 3rem;
+$route-hall-radius: 8rem 0 0 0;
+$route-church-radius: 5rem 5rem 0 0;
+$route-star: 1.5rem;
+$route-star-drop: 0.9rem;
+$route-stop-gap: 2.5rem;
 
-// The dress code opens with a swatch card for the one tone the celebrant keeps: an arched satin
-// sample with the garment over it, then the request, the reference trigger and a falling-line cue.
-// `$request`, `$dress-code` and `$edition` are the invitation's own words, quoted.
-@mixin reserved-tone-dress-code(
-	$gold,
-	$gold-ink,
-	$swatch,
-	$swatch-shadow,
-	$garment,
-	$request,
-	$dress-code,
-	$edition
-) {
-	display: flex;
-	flex-direction: column;
-	min-height: 100svh;
-	padding-bottom: 1.5rem;
-	background-image:
-		linear-gradient(90deg, transparent, $gold 50%, transparent),
-		radial-gradient(120% 50% at 50% 0%, rgb(var(--color-satin-blue-rgb) / 30%), transparent);
-	background-repeat: no-repeat;
-	background-size:
-		100% 1px,
-		100% 100%;
+// The dress code as a gala page: three looks cropped to the garment beside the one fabric the
+// celebrant keeps, which bleeds off the left margin with its name in script. It needs the
+// `showcase` of the dress-code reference; the ground runs from the route's silver to the program's
+// afternoon.
+@mixin gala-showcase($script) {
+	padding: 0 0 3rem;
+	color: $gala-ink;
+	background: linear-gradient(
+		180deg,
+		rgb(238 241 242) 0%,
+		rgb(243 241 234) 34%,
+		rgb(248 238 216) 74%,
+		rgb(250 236 206) 100%
+	);
 
-	.event-location__star-notes {
-		width: 100%;
-		max-width: 26rem;
-		margin: auto;
-		padding-top: clamp(3rem, 7svh, 4.5rem);
-		border-top: 0;
-	}
+	.event-location__showcase {
+		display: grid;
+		row-gap: 1.75rem;
+		padding: clamp(4.5rem, 11vw, 8rem) 6vw 0;
+		font-family: var(--font-body);
 
-	.event-location__star-notes-heading {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-		margin-bottom: 1rem;
-		font-family: var(--font-ui);
-		font-size: $label-size;
-		letter-spacing: 0.24em;
-		color: $gold-ink;
+		@media (width >= 768px) {
+			grid-template-columns: 6vw minmax(0, 17rem) minmax(0, 1fr) 6vw;
+			grid-template-rows: repeat(3, auto) 1fr;
+			row-gap: 0;
+			padding-inline: 0;
+		}
 
-		&::after {
-			content: '';
-			flex: 1;
-			height: 1px;
-			background: linear-gradient(90deg, $gold, transparent);
+		@media (width >= 992px) {
+			grid-template-columns: $gala-gutter minmax(0, 25rem) minmax(0, 1fr) $gala-gutter;
 		}
 	}
 
-	.event-location__star-notes-list {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0;
-	}
-
-	.event-location__star-note-title {
-		font-family: var(--font-display);
-		font-weight: 500;
-		color: var(--color-deep-blue-graphite);
-	}
-
-	.event-location__star-note-text {
-		display: block;
-		font-size: $copy-size;
-		line-height: 1.55;
-	}
-
-	.event-location__star-note--reserved {
-		grid-template-columns: 6.25rem minmax(0, 1fr);
-		grid-template-areas:
-			'title title'
-			'swatch info'
-			'ask ask'
-			'action action';
-		column-gap: 0;
-		color: var(--location-star-muted);
-
-		.event-location__star-note-copy {
-			display: contents;
-		}
-
-		&::before {
-			content: '';
-			grid-area: swatch-start / swatch-start / info-end / info-end;
-			align-self: stretch;
-			border-radius: $card-radius;
-			background: linear-gradient(
-				160deg,
-				rgb(var(--color-diamond-white-rgb)) 0%,
-				color-mix(in srgb, var(--color-satin-blue) 9%, white) 100%
-			);
-			box-shadow:
-				0 0 0 1px color-mix(in srgb, $gold 30%, transparent),
-				inset 0 1px 0 rgb(var(--color-diamond-white-rgb)),
-				0 0.25rem 0.5rem -0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 12%),
-				0 1.25rem 2rem -1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%);
-		}
-
-		&::after {
-			content: $request;
-			grid-area: ask;
-			margin-top: 1.25rem;
-			font-size: $copy-size;
-			line-height: 1.55;
-			color: var(--color-deep-blue-graphite);
-		}
-
-		.event-location__star-note-title {
-			grid-area: title;
-			margin-bottom: 1.25rem;
-			font-size: $title-size;
-			line-height: 1.1;
-
-			&::after {
-				content: $dress-code;
-				display: block;
-				max-width: 19rem;
-				margin-top: 0.4rem;
-				font-family: var(--font-body);
-				font-size: $copy-size;
-				font-weight: 400;
-				line-height: 1.6;
-				color: var(--location-star-muted);
-			}
-		}
-
-		.event-location__star-note-mark {
-			position: relative;
-			grid-area: swatch;
-			justify-self: stretch;
-			width: auto;
-			height: auto;
-			min-height: 8.5rem;
-			margin: 0.5rem 0 0.5rem 0.5rem;
-			border-radius: $arch-radius;
-			background: $swatch;
-			box-shadow: $swatch-shadow;
-
-			&::before {
-				content: '';
-				position: absolute;
-				top: 54%;
-				left: 50%;
-				width: 3.75rem;
-				height: 5.625rem;
-				background: $garment center / contain no-repeat;
-				filter: drop-shadow(
-					0 0.125rem 0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%)
-				);
-				transform: translate(-50%, -50%);
-			}
-
-			&::after {
-				content: '';
-				position: absolute;
-				inset: 0.3rem;
-				border: 1px solid rgb(var(--color-diamond-white-rgb) / 45%);
-				border-radius: inherit;
-			}
-		}
-
-		.event-location__star-note-text {
-			display: flex;
-			flex-direction: column;
-			grid-area: info;
-			padding: 0.875rem 0.875rem 0.75rem 1rem;
-			font-size: $label-size;
-			line-height: 1.45;
-			text-wrap: pretty;
-
-			&::after {
-				content: $edition;
-				margin-top: auto;
-				padding-top: 0.6rem;
-				border-top: 1px solid color-mix(in srgb, $gold 30%, transparent);
-				font-family: var(--font-ui);
-				font-size: $label-size;
-				font-weight: 500;
-				line-height: 1;
-				letter-spacing: 0.12em;
-				text-transform: uppercase;
-				color: rgb(var(--color-deep-blue-graphite-rgb) / 55%);
-			}
-		}
-
-		.event-location__star-note-text strong {
-			display: block;
-			margin-bottom: 0.4rem;
-			font-family: var(--font-display);
-			font-size: $numeral-size;
-			font-style: italic;
-			font-weight: 400;
-			line-height: 1;
-			color: color-mix(in srgb, var(--color-satin-blue) 58%, var(--color-deep-blue-graphite));
-
-			&::before {
-				content: 'Color reservado';
-				display: block;
-				width: fit-content;
-				margin-bottom: 0.6rem;
-				font-family: var(--font-ui);
-				font-size: $label-size;
-				font-style: normal;
-				font-weight: 600;
-				line-height: 1.2;
-				letter-spacing: 0.1em;
-				text-transform: uppercase;
-				color: $gold-ink;
-			}
-		}
-
-		.event-location__reference-trigger {
-			grid-area: action;
-			justify-self: start;
+	// The words, the looks and the closing note share the column right of the fabric.
+	.event-location__showcase-head,
+	.event-location__showcase-looks,
+	.event-location__reference-trigger,
+	.event-location__showcase-note {
+		@media (width >= 768px) {
+			grid-column: 3;
+			margin-inline-start: clamp(2.5rem, 6vw, 5.5rem);
 		}
 	}
 
-	.event-location__star-note:not(.event-location__star-note--reserved) {
-		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: 1rem;
-		margin-top: 2.25rem;
-		padding-top: 1.75rem;
-		border-top: 1px solid color-mix(in srgb, $gold 35%, transparent);
-
-		.event-location__star-note-mark {
-			width: auto;
-			height: auto;
-			margin: 0;
-			border-radius: 0;
-			background: none;
-
-			&::before {
-				content: 'ii';
-				font-family: var(--font-display);
-				font-size: $numeral-size;
-				font-style: italic;
-				line-height: 1;
-				color: $gold;
-			}
-		}
-
-		.event-location__star-note-title {
-			margin-bottom: 0.2rem;
-			font-size: $note-title-size;
-			line-height: 1.2;
-		}
-
-		.event-location__star-note-text {
-			color: var(--location-star-muted);
+	.event-location__showcase-head {
+		@media (width >= 768px) {
+			margin-top: 1rem;
 		}
 	}
 
-	.event-location__reference-step:hover {
-		background: rgb(var(--color-deep-blue-graphite-rgb) / 92%);
-	}
-
-	.event-location__reference-trigger {
-		display: inline-flex;
-		gap: 0.6rem;
-		align-items: center;
-		min-height: 2.75rem;
-		margin-top: 0.75rem;
-		padding: 0.25rem 1.1rem;
-		border: 1px solid color-mix(in srgb, $gold 65%, transparent);
-		border-radius: $pill-radius;
+	.event-location__showcase-eyebrow {
+		margin: 0;
 		font-family: var(--font-ui);
 		font-size: $label-size;
 		font-weight: 600;
-		letter-spacing: 0.16em;
+		line-height: 1.4;
+		letter-spacing: 0.24em;
 		text-transform: uppercase;
-		color: $gold-ink;
-		cursor: pointer;
-		background: rgb(var(--color-diamond-white-rgb) / 70%);
+		color: $gala-gold-ink;
+	}
 
-		&::after {
-			content: '';
-			width: 0.875rem;
-			height: 0.875rem;
-			background: currentcolor;
-			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
-				center / contain no-repeat;
-		}
+	.event-location__showcase-title {
+		margin: 0.9rem 0 0;
+		font-family: var(--font-display);
+		font-size: $gala-title-size;
+		font-weight: 400;
+		line-height: 1;
+		color: inherit;
+	}
 
-		&:focus-visible {
-			outline: 2px solid $gold;
-			outline-offset: 3px;
+	.event-location__showcase-lead {
+		max-width: 25rem;
+		margin: 1rem 0 0;
+		font-size: $gala-copy-size;
+		line-height: 1.6;
+		text-wrap: balance;
+	}
+
+	.event-location__showcase-looks {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.75rem;
+		align-items: start;
+		margin-block: 0;
+		padding: 0;
+		list-style: none;
+
+		@media (width >= 768px) {
+			margin-top: 2.25rem;
 		}
 	}
 
+	.event-location__showcase-frame {
+		display: block;
+		overflow: hidden;
+		aspect-ratio: 3 / 5;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transform: var(--look-crop);
+			transform-origin: 50% 34%;
+		}
+	}
+
+	// Each crop brings the garment forward, not the person.
+	.event-location__showcase-look:nth-child(1) {
+		--look-crop: scale(1.55) translateY(-2%);
+	}
+
+	.event-location__showcase-look:nth-child(2) {
+		--look-crop: scale(1.4) translateY(4%);
+	}
+
+	.event-location__showcase-look:nth-child(3) {
+		--look-crop: scale(1.45) translateY(-3%);
+	}
+
+	.event-location__showcase-look-title {
+		display: block;
+		margin-top: 0.7rem;
+		font-family: var(--font-display);
+		font-size: $gala-look-size;
+		font-weight: 500;
+		line-height: 1.15;
+	}
+
+	.event-location__showcase-look-audience {
+		display: block;
+		margin-top: 0.2rem;
+		font-size: $gala-audience-size;
+		line-height: 1.35;
+		color: rgb(70 80 98);
+	}
+
+	.event-location__reference-trigger {
+		justify-self: start;
+		min-height: 2.75rem;
+		margin-top: -1rem;
+		padding: 0.75rem 0;
+		border: 0;
+		border-bottom: 1px solid $gala-gold;
+		font-family: var(--font-ui);
+		font-size: $gala-action-size;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: $gala-gold-ink;
+		cursor: pointer;
+		background: none;
+
+		@media (width >= 768px) {
+			margin-top: 0.75rem;
+		}
+
+		&:focus-visible {
+			@include a11y.focus-ring($gala-gold-ink);
+		}
+	}
+
+	.event-location__showcase-fabric {
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 1;
+		margin: 1.25rem 0 0 -6vw;
+		border-radius: $gala-arch-radius-phone;
+
+		@media (width >= 768px) {
+			grid-row: 1 / 5;
+			grid-column: 1 / 3;
+			aspect-ratio: auto;
+			margin: 0;
+			border-radius: $gala-arch-radius-tablet;
+		}
+
+		@media (width >= 992px) {
+			min-height: 44rem;
+			border-radius: $gala-arch-radius;
+		}
+
+		// Close on the skirt and lifted to a daylight blue, so the fabric is what reads.
+		img {
+			position: absolute;
+			inset: -34% -22% -4% -30%;
+			width: 152%;
+			max-width: none;
+			height: 138%;
+			object-fit: cover;
+			object-position: 50% 100%;
+			filter: brightness(1.72) saturate(0.7) contrast(0.95);
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(
+				180deg,
+				transparent 28%,
+				rgb(14 28 58 / 58%) 62%,
+				rgb(14 28 58 / 84%) 100%
+			);
+
+			@media (width >= 768px) {
+				background: linear-gradient(180deg, transparent 52%, rgb(14 28 58 / 78%) 100%);
+			}
+		}
+	}
+
+	.event-location__showcase-reserved {
+		position: absolute;
+		z-index: 1;
+		inset: auto 1.5rem 1.5rem 6vw;
+		font-size: $gala-caption-size;
+		line-height: 1.5;
+		color: rgb(244 246 250);
+
+		@media (width >= 992px) {
+			inset-inline-start: max(6vw, 50vw - 34rem - 0.5rem);
+		}
+
+		strong {
+			display: block;
+			margin-bottom: 0.7rem;
+			font-family: $script;
+			font-size: $gala-script-size;
+			font-weight: 400;
+			line-height: 0.95;
+			color: rgb(255 255 255);
+		}
+	}
+
+	.event-location__showcase-note {
+		align-self: start;
+		margin-block: 0.5rem 0;
+		padding-top: 1.25rem;
+		border-top: 1px solid rgb(176 148 92 / 45%);
+		font-size: $gala-copy-size;
+		line-height: 1.55;
+
+		@media (width >= 768px) {
+			margin-top: 2rem;
+		}
+	}
+
+	// The cue to the program hangs from the page's own gutter.
 	.nav-button-container {
+		justify-content: flex-start;
 		margin-top: 2rem;
+		padding-inline-start: $gala-gutter;
+	}
+
+	.section-nav-button {
+		align-items: flex-start;
+		padding-inline: 0;
 	}
 
 	.section-nav-button--event-location {
@@ -318,7 +302,7 @@ $arch-radius: $pill-radius $pill-radius 0.5rem 0.5rem;
 			font-size: $label-size;
 			font-weight: 600;
 			letter-spacing: 0.26em;
-			color: $gold-ink;
+			color: $gala-gold-ink;
 			opacity: 100%;
 		}
 
@@ -326,7 +310,7 @@ $arch-radius: $pill-radius $pill-radius 0.5rem 0.5rem;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			color: $gold-ink;
+			color: $gala-gold-ink;
 			animation: none;
 
 			&::before {
@@ -335,9 +319,10 @@ $arch-radius: $pill-radius $pill-radius 0.5rem 0.5rem;
 				height: 2.75rem;
 				margin-bottom: -0.4rem;
 				background:
-					linear-gradient($gold-ink, $gold-ink) 0 -1.1rem / 100% 1.1rem no-repeat,
-					linear-gradient(transparent, $gold);
-				animation: reserved-tone-cue-fall 2400ms ease-in-out infinite;
+					linear-gradient($gala-gold-ink, $gala-gold-ink) 0 -1.1rem / 100% 1.1rem
+						no-repeat,
+					linear-gradient(transparent, $gala-gold);
+				animation: gala-cue-fall 2400ms ease-in-out infinite;
 
 				@include motion.reduced-motion {
 					animation: none;
@@ -351,12 +336,317 @@ $arch-radius: $pill-radius $pill-radius 0.5rem 0.5rem;
 			}
 		}
 
-		@keyframes reserved-tone-cue-fall {
+		@keyframes gala-cue-fall {
 			to {
 				background-position:
 					0 2.75rem,
 					0 0;
 			}
 		}
+	}
+}
+
+// The route as one night with two stops: the reception runs off the right edge under a half arch,
+// the church stands over its corner in a small arch, and both hours read one after the other on a
+// single gold thread. It is composed for exactly two venues, the church first.
+@mixin one-night-route {
+	overflow-x: clip;
+
+	.event-location__star-route {
+		position: relative;
+		grid-template: repeat(3, auto) / minmax(0, 1fr);
+		gap: 0;
+		margin-top: 2.25rem;
+		padding-bottom: 4rem;
+
+		@media (width >= 768px) {
+			grid-template: repeat(2, auto) / repeat(12, minmax(0, 1fr));
+			column-gap: 1.5rem;
+			margin-top: -4.5rem;
+			padding-bottom: 3rem;
+		}
+
+		@media (width >= 992px) {
+			margin-top: -6.5rem;
+		}
+	}
+
+	.event-location__heading {
+		@media (768px <= width < 992px) {
+			font-size: $route-heading-tablet;
+		}
+	}
+
+	// Both stops share the route's grid, so the photographs can overlap.
+	.event-location__star-row,
+	.event-location__star-stop {
+		display: contents;
+	}
+
+	.event-location__star-row::before,
+	.event-location__star-row::after {
+		content: none;
+	}
+
+	// Where subgrid exists each stop keeps a box over the whole route, which is what the entrance
+	// motion observes; elsewhere the stops simply stand in place. The boxes overlap, so only their
+	// contents take the pointer.
+	@supports (grid-template-rows: subgrid) {
+		.event-location__star-stop {
+			display: grid;
+			grid-area: 1 / 1 / -1 / -1;
+			grid-template: subgrid / subgrid;
+			grid-template-areas: none;
+			gap: inherit;
+			align-items: start;
+			pointer-events: none;
+
+			> * {
+				pointer-events: auto;
+			}
+		}
+
+		.event-location__star-row:first-child .event-location__star-stop {
+			z-index: 1;
+		}
+	}
+
+	.event-location__star-photo {
+		aspect-ratio: auto;
+	}
+
+	.event-location__star-row:last-child .event-location__star-photo {
+		grid-area: 1 / 1;
+		align-self: stretch;
+		height: min(112vw, 30rem);
+		margin-inline: 3.25rem calc((min(68rem, 100vw - 2 * clamp(1.25rem, 6vw, 4rem)) - 100vw) / 2);
+		border-radius: $route-hall-radius;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 8 / 3 / 13;
+			height: auto;
+			margin-inline-start: 0;
+		}
+
+		@media (width >= 992px) {
+			grid-column-start: 7;
+		}
+
+		img {
+			object-position: 45% 60%;
+		}
+	}
+
+	.event-location__star-row:first-child .event-location__star-photo {
+		z-index: 1;
+		grid-area: 1 / 1;
+		place-self: end start;
+		width: 9.25rem;
+		height: 12.5rem;
+		margin-bottom: -2.5rem;
+		border-radius: $route-church-radius;
+		outline: 0.45rem solid $route-paper;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 7 / 3 / 10;
+			width: 9.5rem;
+			height: 13rem;
+			margin-bottom: -2rem;
+		}
+
+		@media (width >= 992px) {
+			grid-column-start: 6;
+			width: clamp(11rem, 17vw, 15.5rem);
+			height: clamp(15rem, 23vw, 21rem);
+		}
+
+		// Closes in on the tower, which is what tells the church from the hall at this size.
+		img {
+			object-position: 64% 4%;
+			transform: scale(1.25);
+			transform-origin: 64% 10%;
+		}
+	}
+
+	.event-location__star-mark,
+	.event-location__star-body {
+		grid-column: 1;
+
+		@media (width >= 768px) {
+			grid-column: 1 / 8;
+		}
+
+		@media (width >= 992px) {
+			grid-column: 1 / 6;
+		}
+	}
+
+	.event-location__star-row:first-child {
+		.event-location__star-mark,
+		.event-location__star-body {
+			--route-stop-top: 4.75rem;
+
+			grid-row: 2;
+
+			@media (width >= 768px) {
+				--route-stop-top: 7.5rem;
+
+				grid-row: 1;
+			}
+
+			@media (width >= 992px) {
+				--route-stop-top: 9.5rem;
+			}
+		}
+	}
+
+	.event-location__star-row:last-child {
+		.event-location__star-mark,
+		.event-location__star-body {
+			--route-stop-top: #{$route-stop-gap};
+
+			grid-row: 3;
+
+			@media (width >= 768px) {
+				grid-row: 2;
+			}
+		}
+	}
+
+	.event-location__star-mark {
+		justify-self: start;
+		width: $route-star;
+		margin-top: calc(var(--route-stop-top) + #{$route-star-drop});
+	}
+
+	.event-location__star-body {
+		position: relative;
+		margin-top: var(--route-stop-top);
+		padding-inline-start: 2.5rem;
+	}
+
+	// The thread leaves the first star and stops just short of the second.
+	.event-location__star-row:first-child .event-location__star-body::before {
+		content: '';
+		position: absolute;
+		top: calc(#{$route-star-drop} + #{$route-star} + 0.5rem);
+		bottom: calc(-1 * (#{$route-stop-gap} + #{$route-star-drop} - 0.5rem));
+		left: calc(#{$route-star} / 2);
+		width: 1px;
+		background: $route-gold;
+		pointer-events: none;
+	}
+
+	.event-location__star-clock {
+		font-size: $route-clock-size;
+	}
+
+	.event-location__star-directions {
+		white-space: nowrap;
+	}
+}
+
+// The family as a letter: the thank-you line is the headline, the photograph runs landscape to the
+// page's edge and the four names sit in pairs under their dedication. From 768px the headline
+// stands beside the photograph and the two pairs share one row.
+@mixin thanks-letter {
+	.family__container {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		max-width: none;
+		padding: 4rem 0 8.5rem;
+
+		@media (width >= 768px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			padding: 0 0 clamp(8rem, 13vw, 11rem);
+		}
+	}
+
+	// The panel only groups; its children join the page grid.
+	.family__panel,
+	.family__groups {
+		display: contents;
+	}
+
+	.family__panel::before,
+	.family__panel::after,
+	.family__content-overlay,
+	.family__header-divider,
+	.family__group + .family__group::before {
+		display: none;
+	}
+
+	.family__header {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding-inline: 6vw;
+		text-align: start;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 1;
+			align-self: end;
+			padding-inline: $letter-gutter 2rem;
+		}
+	}
+
+	.family__header-inner {
+		align-items: flex-start;
+	}
+
+	.family__media {
+		height: 74vw;
+		margin-top: 2.25rem;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 2;
+			height: clamp(20rem, 38vw, 34rem);
+			margin-top: 0;
+		}
+	}
+
+	.family__media-frame {
+		height: 100%;
+
+		img {
+			object-position: 50% 14%;
+		}
+	}
+
+	.family__group {
+		margin-top: 2.5rem;
+		padding-inline: 6vw;
+
+		@media (width >= 768px) {
+			margin-top: 3.5rem;
+			padding-inline: $letter-gutter 2rem;
+
+			+ .family__group {
+				padding-inline: 0 $letter-gutter;
+			}
+		}
+	}
+
+	.family__group-title {
+		max-width: 22rem;
+		font-style: italic;
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	.family__list {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	}
+
+	// The role reads first; the names of a pair start on the same line.
+	.family__item {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		gap: 0.25rem;
+	}
+
+	.family__name {
+		justify-content: flex-start;
 	}
 }
