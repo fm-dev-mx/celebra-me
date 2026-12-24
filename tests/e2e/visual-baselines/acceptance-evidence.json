@@ -1,33 +1,33 @@
 {
-    "referenceSha": "c740154b04933fad5b819d0b1eaa9d5dce1f0998",
-    "acceptedAt": "2026-12-24T21:13:45.250Z",
+    "referenceSha": "431fdbe67359e8da43ac6d2cf71848c2162fcddc",
+    "acceptedAt": "2026-12-24T21:38:00.831Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "c3f0a1cc1a9673d332889546cc851422c19416b42de5ae429e9aee859d4d15dc",
-    "acceptedManifestSha256": "23ea0ffabe9cf8bb2603eabe24036a99ad35a87c417d2480042e55234001e281",
+    "candidateManifestSha256": "41c9045dcc7deed721f46c6eb5ed5bd8a0e9d28abef680d703e72a9f3734630f",
+    "acceptedManifestSha256": "e860782763d1df3676842a78a0e555c911688fcb9de9a5bf44cfe05fdc91fffd",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
-        "pages/demo-xv-demo-xv-celestial-blue-mobile.png"
+        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
+        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
             "status": "changed",
-            "sha256": "98f00352858a566959b9444340cf689bde748784b264f5b1b9a3698e8d7ebf03",
-            "previousSha256": "a6448943667091fcc3e3c16d301761d101482ff82b2ee655a8ff4b3d680e1169",
-            "differentPixels": 1437944,
-            "pixelRatio": 0.26054949455415854,
-            "heightDelta": -235
+            "sha256": "3477652b77011b90c715df666b20fef7d81319e200d469eb82ef4f12e5777e6d",
+            "previousSha256": "a48fcdc72d3a7c424432ac2f62012a2758db6da3fcef79681cbaa796c9c865ea",
+            "differentPixels": 1085239,
+            "pixelRatio": 0.2257190219471206,
+            "heightDelta": -278
         },
         {
-            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
             "status": "changed",
-            "sha256": "544d500044230de53c4e3a75c3d202171f333f5203031ee44356690b981df2ea",
-            "previousSha256": "4dd47aeba56c6ddd8e336f3f9addfab605260fc75d94e161d47808abab1a87aa",
-            "differentPixels": 748680,
-            "pixelRatio": 0.034865656294706726,
-            "heightDelta": 2
+            "sha256": "89846f79cd970686b241e08d61a4851aa2064482cf0a2a2f2942989afd7b4507",
+            "previousSha256": "5c21173acd97372c0ec8b8c6b6dbe11838d060f70e1d35e788db8dbeb1caad7c",
+            "differentPixels": 4635017,
+            "pixelRatio": 0.20242511826649617,
+            "heightDelta": -62
         }
     ],
-    "renderNoise": 139,
+    "renderNoise": 146,
     "removed": []
 }
