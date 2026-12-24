@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-21T13:45:43.289Z",
+    "generatedAt": "2026-12-24T05:15:33.539Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -11,9 +11,9 @@
         "locale": "en-US",
         "timezone": "UTC",
         "deviceScaleFactor": 1,
-        "lockfileSha256": "da3ea88f985a4b88da42683dcd4ec570260704bfd54a6cbff0ae35eb0e35ef2a",
-        "cssSha256": "a798a1ba4a23907e97a90d63b965723aefb48d06148d131d80b93bf72d447877",
-        "assetSha256": "30e180d8af9067c4e76f5ed9d9ed0113b5cdbfee9293bbbdb0bfb5aee6d89a5a",
+        "lockfileSha256": "ecc23a6a1c999bdbb25cc1c73ae409a654ee41552cef7314daa63c9afc1721df",
+        "cssSha256": "d49f46c45c8f38736b0da02c78199faee286c230d7245ba5cf15252213b943e8",
+        "assetSha256": "a37b404359010a354dfad7826a553e13f48a8c0d30ba2f986b60f27c1ffb49b3",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
     },
@@ -3092,7 +3092,7 @@
             "viewport": "mobile",
             "file": "pages/invitation-boda-daniela-y-david-mobile.png",
             "sha256": "0d0217af7b8ee8fa32bfc865c20aaa16da67430073e75652d91b9325af71f9f1",
-            "contentHash": "9dc7118b98ae7094c05f53760dd9318c862ccdbd0f38129f722bcb2a9f4ecf69",
+            "contentHash": "69c782f87964fb3410b81c6431270961f02580d185f8478324fcdce5a312415e",
             "assetHash": "2c35d8f1a42f02f1816ed48552daf001263482140eb1a771f85101638cd368a6",
             "comparisonResult": "ACCEPTED"
         },
@@ -3104,7 +3104,7 @@
             "viewport": "desktop",
             "file": "pages/invitation-boda-daniela-y-david-desktop.png",
             "sha256": "64f08e632e2d1868cd5809119f23cd6f391db2907bec07211a9797cf7d51559b",
-            "contentHash": "9dc7118b98ae7094c05f53760dd9318c862ccdbd0f38129f722bcb2a9f4ecf69",
+            "contentHash": "69c782f87964fb3410b81c6431270961f02580d185f8478324fcdce5a312415e",
             "assetHash": "2c35d8f1a42f02f1816ed48552daf001263482140eb1a771f85101638cd368a6",
             "comparisonResult": "ACCEPTED"
         },
@@ -3116,7 +3116,7 @@
             "viewport": "mobile",
             "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
             "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
-            "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+            "contentHash": "7cd1059b1a7962e379bf3d3b17b6d639c0b034cefa56cca62b8a882decd2d369",
             "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
             "comparisonResult": "ACCEPTED"
         },
@@ -3128,7 +3128,7 @@
             "viewport": "desktop",
             "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
             "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
-            "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+            "contentHash": "7cd1059b1a7962e379bf3d3b17b6d639c0b034cefa56cca62b8a882decd2d369",
             "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
             "comparisonResult": "ACCEPTED"
         },
@@ -3188,7 +3188,7 @@
             "viewport": "mobile",
             "file": "pages/invitation-xv-valeria-hernandez-mobile.png",
             "sha256": "32dd48dc0aa352fbfbdd65b243b0ac804ae40d65ba4f0acf893bc00e7c86a81d",
-            "contentHash": "fc1cfe9335473aa0878d207a1e4ab9a96559a6bf6e573df4deafa93b77aa989c",
+            "contentHash": "a4961ce69628d0ca646c204ccad04d8fb5f51abcf6fc6dabb704feef612c7c38",
             "assetHash": "7ca2d80d24dc04508869ad1727c98ad909125ceb06bbe9e20044066c183d1319",
             "comparisonResult": "ACCEPTED"
         },
@@ -3200,7 +3200,7 @@
             "viewport": "desktop",
             "file": "pages/invitation-xv-valeria-hernandez-desktop.png",
             "sha256": "50b50a891ddc01cb216f24cb7946012e083b95ce4ff3fa54f3694a1e5e11ddcd",
-            "contentHash": "fc1cfe9335473aa0878d207a1e4ab9a96559a6bf6e573df4deafa93b77aa989c",
+            "contentHash": "a4961ce69628d0ca646c204ccad04d8fb5f51abcf6fc6dabb704feef612c7c38",
             "assetHash": "7ca2d80d24dc04508869ad1727c98ad909125ceb06bbe9e20044066c183d1319",
             "comparisonResult": "ACCEPTED"
         },
@@ -3212,7 +3212,7 @@
             "viewport": "mobile",
             "file": "pages/invitation-xv-yireh-ana-mobile.png",
             "sha256": "e485f5a7e05a7621ea2d6df980ddbe022b0a8e438dc6472965d7d08f9158ee45",
-            "contentHash": "82d166d6a024e522e1e04ee4454a382a90e3906047a5e08e9a180d6e65b27212",
+            "contentHash": "e1004acd65f9390df00ecfd9ae9c6720b7481de828e653653d2b486baabb1ce3",
             "assetHash": "e36e5ae75c39c74fd85b4ffea8d7d74696374305e4b42c1a03f86840226cfae5",
             "comparisonResult": "ACCEPTED"
         },
@@ -3224,14 +3224,14 @@
             "viewport": "desktop",
             "file": "pages/invitation-xv-yireh-ana-desktop.png",
             "sha256": "b3847074013ded27d37121ca29af2aae3810cc1cadff9b2b9b0600d0961ac124",
-            "contentHash": "82d166d6a024e522e1e04ee4454a382a90e3906047a5e08e9a180d6e65b27212",
+            "contentHash": "e1004acd65f9390df00ecfd9ae9c6720b7481de828e653653d2b486baabb1ce3",
             "assetHash": "e36e5ae75c39c74fd85b4ffea8d7d74696374305e4b42c1a03f86840226cfae5",
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "b3deba5762a508af34b0b86b586751024dc348a0",
+    "referenceSha": "762c67f71dcf376c56facbc507f833cf1c67f741",
     "variantManifest": {
-        "generatedAt": "2026-12-21T13:45:43.289Z",
+        "generatedAt": "2026-12-24T05:15:33.539Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3243,9 +3243,9 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "da3ea88f985a4b88da42683dcd4ec570260704bfd54a6cbff0ae35eb0e35ef2a",
-            "cssSha256": "a798a1ba4a23907e97a90d63b965723aefb48d06148d131d80b93bf72d447877",
-            "assetSha256": "30e180d8af9067c4e76f5ed9d9ed0113b5cdbfee9293bbbdb0bfb5aee6d89a5a",
+            "lockfileSha256": "ecc23a6a1c999bdbb25cc1c73ae409a654ee41552cef7314daa63c9afc1721df",
+            "cssSha256": "d49f46c45c8f38736b0da02c78199faee286c230d7245ba5cf15252213b943e8",
+            "assetSha256": "a37b404359010a354dfad7826a553e13f48a8c0d30ba2f986b60f27c1ffb49b3",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
@@ -5861,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "b3deba5762a508af34b0b86b586751024dc348a0"
+        "referenceSha": "762c67f71dcf376c56facbc507f833cf1c67f741"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-21T13:45:43.293Z",
+        "generatedAt": "2026-12-24T05:15:33.548Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5876,9 +5876,9 @@
             "locale": "en-US",
             "timezone": "UTC",
             "deviceScaleFactor": 1,
-            "lockfileSha256": "da3ea88f985a4b88da42683dcd4ec570260704bfd54a6cbff0ae35eb0e35ef2a",
-            "cssSha256": "a798a1ba4a23907e97a90d63b965723aefb48d06148d131d80b93bf72d447877",
-            "assetSha256": "30e180d8af9067c4e76f5ed9d9ed0113b5cdbfee9293bbbdb0bfb5aee6d89a5a",
+            "lockfileSha256": "ecc23a6a1c999bdbb25cc1c73ae409a654ee41552cef7314daa63c9afc1721df",
+            "cssSha256": "d49f46c45c8f38736b0da02c78199faee286c230d7245ba5cf15252213b943e8",
+            "assetSha256": "a37b404359010a354dfad7826a553e13f48a8c0d30ba2f986b60f27c1ffb49b3",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
         },
@@ -6352,7 +6352,7 @@
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-daniela-y-david-mobile.png",
                 "sha256": "0d0217af7b8ee8fa32bfc865c20aaa16da67430073e75652d91b9325af71f9f1",
-                "contentHash": "9dc7118b98ae7094c05f53760dd9318c862ccdbd0f38129f722bcb2a9f4ecf69",
+                "contentHash": "69c782f87964fb3410b81c6431270961f02580d185f8478324fcdce5a312415e",
                 "assetHash": "2c35d8f1a42f02f1816ed48552daf001263482140eb1a771f85101638cd368a6",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6364,7 +6364,7 @@
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-daniela-y-david-desktop.png",
                 "sha256": "64f08e632e2d1868cd5809119f23cd6f391db2907bec07211a9797cf7d51559b",
-                "contentHash": "9dc7118b98ae7094c05f53760dd9318c862ccdbd0f38129f722bcb2a9f4ecf69",
+                "contentHash": "69c782f87964fb3410b81c6431270961f02580d185f8478324fcdce5a312415e",
                 "assetHash": "2c35d8f1a42f02f1816ed48552daf001263482140eb1a771f85101638cd368a6",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6376,7 +6376,7 @@
                 "viewport": "mobile",
                 "file": "pages/invitation-boda-nancy-y-jacobo-mobile.png",
                 "sha256": "bb710b4da87ba1278d354da47157b7fc2656e8148a826177b6292f99df843fa3",
-                "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+                "contentHash": "7cd1059b1a7962e379bf3d3b17b6d639c0b034cefa56cca62b8a882decd2d369",
                 "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6388,7 +6388,7 @@
                 "viewport": "desktop",
                 "file": "pages/invitation-boda-nancy-y-jacobo-desktop.png",
                 "sha256": "7570b37516185e06fef2485b73ae1bb5c681c5620c1cba5d79d0862007b62cca",
-                "contentHash": "b58ac8858e3d7b82d42272d3bb32b01a7518949ad4d39694c0ab690abe5d7158",
+                "contentHash": "7cd1059b1a7962e379bf3d3b17b6d639c0b034cefa56cca62b8a882decd2d369",
                 "assetHash": "f617a07745448b624224fb4118de40309bba9557229254242fcc69a900613f0c",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6448,7 +6448,7 @@
                 "viewport": "mobile",
                 "file": "pages/invitation-xv-valeria-hernandez-mobile.png",
                 "sha256": "32dd48dc0aa352fbfbdd65b243b0ac804ae40d65ba4f0acf893bc00e7c86a81d",
-                "contentHash": "fc1cfe9335473aa0878d207a1e4ab9a96559a6bf6e573df4deafa93b77aa989c",
+                "contentHash": "a4961ce69628d0ca646c204ccad04d8fb5f51abcf6fc6dabb704feef612c7c38",
                 "assetHash": "7ca2d80d24dc04508869ad1727c98ad909125ceb06bbe9e20044066c183d1319",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6460,7 +6460,7 @@
                 "viewport": "desktop",
                 "file": "pages/invitation-xv-valeria-hernandez-desktop.png",
                 "sha256": "50b50a891ddc01cb216f24cb7946012e083b95ce4ff3fa54f3694a1e5e11ddcd",
-                "contentHash": "fc1cfe9335473aa0878d207a1e4ab9a96559a6bf6e573df4deafa93b77aa989c",
+                "contentHash": "a4961ce69628d0ca646c204ccad04d8fb5f51abcf6fc6dabb704feef612c7c38",
                 "assetHash": "7ca2d80d24dc04508869ad1727c98ad909125ceb06bbe9e20044066c183d1319",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6472,7 +6472,7 @@
                 "viewport": "mobile",
                 "file": "pages/invitation-xv-yireh-ana-mobile.png",
                 "sha256": "e485f5a7e05a7621ea2d6df980ddbe022b0a8e438dc6472965d7d08f9158ee45",
-                "contentHash": "82d166d6a024e522e1e04ee4454a382a90e3906047a5e08e9a180d6e65b27212",
+                "contentHash": "e1004acd65f9390df00ecfd9ae9c6720b7481de828e653653d2b486baabb1ce3",
                 "assetHash": "e36e5ae75c39c74fd85b4ffea8d7d74696374305e4b42c1a03f86840226cfae5",
                 "comparisonResult": "CANDIDATE"
             },
@@ -6484,14 +6484,14 @@
                 "viewport": "desktop",
                 "file": "pages/invitation-xv-yireh-ana-desktop.png",
                 "sha256": "b3847074013ded27d37121ca29af2aae3810cc1cadff9b2b9b0600d0961ac124",
-                "contentHash": "82d166d6a024e522e1e04ee4454a382a90e3906047a5e08e9a180d6e65b27212",
+                "contentHash": "e1004acd65f9390df00ecfd9ae9c6720b7481de828e653653d2b486baabb1ce3",
                 "assetHash": "e36e5ae75c39c74fd85b4ffea8d7d74696374305e4b42c1a03f86840226cfae5",
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "b3deba5762a508af34b0b86b586751024dc348a0"
+        "referenceSha": "762c67f71dcf376c56facbc507f833cf1c67f741"
     },
-    "candidateManifestSha256": "fd810250b9a486216256dc091e34c1a63eeba3e50e94de20f490cf0974bc2c7b",
-    "acceptedFromCommit": "b3deba5762a508af34b0b86b586751024dc348a0",
-    "acceptedAt": "2026-12-21T13:47:12.031Z"
+    "candidateManifestSha256": "de38ef58b094399f77b947ad3b87c267c76491a0d12e6b2fc3c98855097f43dd",
+    "acceptedFromCommit": "762c67f71dcf376c56facbc507f833cf1c67f741",
+    "acceptedAt": "2026-12-24T05:17:57.936Z"
 }
