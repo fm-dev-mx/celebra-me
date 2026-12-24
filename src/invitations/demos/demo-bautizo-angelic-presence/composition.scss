@@ -1,9 +1,10 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/quiet-cover' as quiet;
+@use '../../../styles/tools/sacramental-readability' as readable;
 
 // Moss ink of the name on the lime wall, bronze of the opening words, and the shade of the wall.
 $moss: rgb(44 58 42);
-$bronze: rgb(118 80 28);
+$bronze: rgb(84 54 14);
 $wall: rgb(214 198 160);
 
 // Angelic Presence bautismo: the cover at the church wall, the «Camino de luz» venues, the paired album,
@@ -49,7 +50,7 @@ $wall: rgb(214 198 160);
 		gap: 0.35rem;
 		margin: 1.4rem 0 0.6rem;
 		font: italic 400 1.1rem / 1 var(--font-display);
-		color: rgb(var(--color-eternal-ink-rgb) / 60%);
+		color: rgb(var(--color-eternal-ink-rgb) / 82%);
 		background:
 			linear-gradient(transparent, var(--color-sacred-gold)) top / 1px 1.6rem no-repeat,
 			linear-gradient(var(--color-sacred-gold), transparent) bottom / 1px 1.6rem no-repeat;
@@ -111,6 +112,20 @@ $wall: rgb(214 198 160);
 		mask-image: linear-gradient(black 55%, transparent);
 	}
 
+	// The cake stands above the glass tile, not behind it.
+	.event-location__card-wrapper:last-child .event-location__card-image-container img {
+		object-position: 50% 100%;
+
+		@media (width >= 768px) {
+			object-position: 50% 78%;
+		}
+	}
+
+	.event-location .copy-button {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+	}
+
 	// The ivory glass tile.
 	.event-location__card-content {
 		position: relative;
@@ -135,10 +150,10 @@ $wall: rgb(214 198 160);
 		margin: 0;
 		display: block;
 		text-align: center;
-		font: 600 0.56rem / 1.5 var(--font-body);
-		letter-spacing: 0.2em;
+		font: 600 0.75rem / 1.5 var(--font-body);
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: rgb(var(--color-eternal-ink-rgb) / 55%);
+		color: rgb(var(--color-eternal-ink-rgb) / 82%);
 
 		&::first-line {
 			font: 500 1.45rem / 1.1 var(--font-display);
@@ -159,7 +174,7 @@ $wall: rgb(214 198 160);
 	.event-location__card-navigation-buttons {
 		justify-content: flex-start;
 		margin-top: 1rem;
-		padding-top: 0.9rem;
+		padding-top: 0.25rem;
 		border-top: 1px solid rgb(var(--color-sacred-gold-rgb) / 30%);
 	}
 
@@ -167,6 +182,7 @@ $wall: rgb(214 198 160);
 	.event-location__nav-button--maps {
 		flex: 0 0 auto;
 		gap: 0.5rem;
+		min-height: 2.75rem;
 		padding: 0;
 		border: none;
 		background: transparent;
@@ -200,11 +216,31 @@ $wall: rgb(214 198 160);
 		}
 	}
 
+	// The indications keep the page margin; the venues above run edge to edge on purpose.
+	.event-location__indications-container {
+		padding-inline: 1.25rem;
+	}
+
+	// The link below the indications names the section the way its own heading does; the arrow keeps
+	// the pulse and the word stays at full ink.
+	#codigo-vestimenta .section-nav-button {
+		--section-nav-animation: none;
+		--section-nav-icon-animation: pulse-chevron-relative 2s infinite ease-in-out;
+
+		color: var(--color-sacred-gold-readable);
+	}
+
+	#codigo-vestimenta .section-nav-button__text {
+		@include readable.section-word('Programa', var(--color-sacred-gold-readable));
+	}
+
+	@include readable.clear-programme(rgb(var(--color-eternal-ink-rgb) / 82%));
+
 	// Gallery label matches the family eyebrow: small gold capitals, not a body-size word.
 	.gallery-section__eyebrow {
 		display: block;
 		margin-bottom: 0.7rem;
-		color: rgb(var(--color-sacred-gold-rgb));
+		color: var(--color-sacred-gold-readable);
 		font-family: var(--font-label);
 		font-size: 0.72rem;
 		font-weight: 600;
@@ -212,41 +248,57 @@ $wall: rgb(214 198 160);
 		text-transform: uppercase;
 	}
 
-	@media (width < 768px) {
-		// Phones: the first photo opens full width, the rest pair up in two columns so the album
-		// reads as one page instead of four screens of single photos.
-		.gallery-section[data-variant='uniform-grid'] .gallery-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0.75rem;
-		}
+	// One solid ink, like the other section titles.
+	.gallery-section__title {
+		@include readable.solid-ink(var(--color-eternal-ink));
+	}
 
-		.gallery-section[data-variant='uniform-grid'] .gallery-grid__item {
-			aspect-ratio: 4 / 5;
-		}
+	.mobile-nav-links {
+		gap: 1.25rem;
 
-		.gallery-section[data-variant='uniform-grid'] .gallery-grid__item:first-child {
-			grid-column: 1 / -1;
+		&__link {
+			min-height: 2.75rem;
 		}
+	}
 
-		// The RSVP card no longer floats in a full-screen band of empty ivory.
-		.rsvp-section {
-			min-height: 0;
-			padding-block: 5rem;
+	// Four photos close every row: in pairs on phones, on one line from md.
+	.gallery-section[data-variant='uniform-grid'] .gallery-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+
+		@media (width >= 768px) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 1rem;
 		}
+	}
+
+	.gallery-section[data-variant='uniform-grid'] .gallery-grid__item {
+		aspect-ratio: 4 / 5;
+	}
+
+	// The card opens with the word of the section; guests never read «RSVP».
+	.rsvp__eyebrow {
+		@include readable.section-word('Confirmación', var(--color-sacred-gold-readable), 0.22em);
+	}
+
+	.rsvp__field--notes {
+		margin-top: 1.5rem;
 	}
 
 	// The skin's light-gold gradient washes «Confirme» out on ivory; a solid ink title reads like
 	// every other section heading.
 	.rsvp__title {
-		background: none;
-		color: var(--color-eternal-ink);
-		-webkit-text-fill-color: currentcolor;
+		@include readable.solid-ink(var(--color-eternal-ink));
 	}
 
-	// The demo note inherits a near-white tone meant for dark cards; on the ivory card it vanished
-	// and left a blank band under the options.
-	.rsvp__demo-footer {
-		color: rgb(var(--color-eternal-ink-rgb) / 62%);
+	.rsvp {
+		--rsvp-button-min-height: 2.75rem;
+	}
+
+	// «Cambiar» keeps its small frame and gains a full touch area.
+	.rsvp__attendance-change {
+		min-height: 2.75rem;
+		padding-inline: 0.75rem;
 	}
 
 	// The skin floats the drop cap, which in a centered paragraph leaves «G» stranded at the left
@@ -258,7 +310,18 @@ $wall: rgb(214 198 160);
 		padding: 0;
 		letter-spacing: 0;
 		font-size: 1.6em;
+		color: var(--color-sacred-gold-readable);
 		line-height: 1;
+	}
+
+	// The signature is one solid ink; the skin's gold gradient lost the letters on ivory.
+	.closing-name {
+		@include readable.solid-ink(var(--color-sacred-gold-readable));
+	}
+
+	.footer__closing-phrase,
+	.invitation-footer .footer__replay-link {
+		color: rgb(var(--color-eternal-ink-rgb) / 82%);
 	}
 
 	// On hand-over the card rises into the light and dissolves before the sky fades, so its words
@@ -431,8 +494,9 @@ $wall: rgb(214 198 160);
 		.invitation-hero__background::after {
 			background: linear-gradient(
 				rgb(246 240 224 / 62%),
-				rgb(246 240 224 / 30%) 10%,
-				transparent 22%
+				rgb(246 240 224 / 46%) 18%,
+				rgb(246 240 224 / 34%) 40%,
+				transparent 54%
 			);
 		}
 
@@ -520,9 +584,37 @@ $wall: rgb(214 198 160);
 			text-align: left;
 		}
 
+		// Phones held sideways see the two faces, and the light opens on the left for the words.
+		@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+			--cover-top: 23svh;
+			--cover-name-size: 23svh;
+
+			.invitation-hero__background img {
+				object-position: 50% 59%;
+			}
+
+			.invitation-hero__background::after {
+				background: linear-gradient(
+					90deg,
+					rgb(246 240 224 / 78%),
+					rgb(246 240 224 / 62%) 28%,
+					transparent 46%
+				);
+			}
+		}
+
 		@media (width >= 62rem) {
 			--cover-top: 13svh;
 			--cover-name-size: min(10vw, 19svh);
+
+			.invitation-hero__background::after {
+				background: linear-gradient(
+					90deg,
+					rgb(246 240 224 / 52%),
+					rgb(246 240 224 / 40%) 30%,
+					transparent 48%
+				);
+			}
 
 			.invitation-hero__title-wrapper,
 			.invitation-hero__label,

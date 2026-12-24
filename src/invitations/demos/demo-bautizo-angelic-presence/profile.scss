@@ -9,6 +9,24 @@
 	--bautizo-linen: rgb(246 241 232);
 	--bautizo-linen-deep: rgb(236 228 214);
 
+	// Menu links and header buttons keep a full touch area.
+	--header-control-min-height: 2.75rem;
+
+	// The page ends on the farewell, where the sales pill already hides: no spare strip above it.
+	#invitation-sections-container {
+		--demo-floating-quote-clearance: 0;
+	}
+
+	// The sales pill steps aside where the guest reads the venues, the hours and the pass, answers,
+	// and says goodbye.
+	[data-section-kind='location'],
+	[data-section-kind='itinerary'],
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'],
+	[data-section-kind='thankYou'] {
+		--demo-floating-quote-over: hidden;
+	}
+
 	// Location, «Camino de luz»: venues without cards; the composition draws the path.
 	.event-location {
 		--location-bg: linear-gradient(
@@ -48,16 +66,31 @@
 		--location-address-text-max-width: 100%;
 		--location-address-text-max-width-xs: 100%;
 		--location-nav-after-display: block;
+		--location-indications-heading-font-size: 0.75rem;
 	}
 
 	// The verse is read slowly as upright serif prose instead of script.
 	.quote-section {
 		--quote-content-font: var(--font-display);
 		--quote-content-style: normal;
+		--quote-author-color: var(--color-sacred-gold-readable);
+		--quote-author-opacity: 100%;
 	}
 
-	// Family: one page with the portrait, no card, no shadow.
+	// The programme reads in full ink, with the four moments closer together.
+	.itinerary {
+		--itinerary-item-desc-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+	}
+
+	// Family: one page with the portrait, no card, no shadow. The landscape frame keeps the three
+	// faces and ends at the chest.
 	.family {
+		--family-eyebrow-color: var(--color-sacred-gold-readable);
+		--family-eyebrow-opacity: 100%;
+		--family-group-title-color: var(--color-sacred-gold-readable);
+		--family-group-title-opacity: 100%;
+		--family-message-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+		--family-media-aspect-ratio: 3 / 2;
 		--family-panel-border: 0;
 		--family-panel-bg: transparent;
 		--family-panel-shadow: none;
@@ -65,6 +98,26 @@
 
 	.gifts-section {
 		--gifts-title-color: var(--color-eternal-ink);
+		--gifts-card-description-color: var(--color-eternal-ink);
+	}
+
+	// The shared card writes its notes for a dark ground; on ivory they take the eternal ink. The card
+	// takes its own height instead of a whole screen.
+	.rsvp-section {
+		--rsvp-section-min-height: 0;
+		--rsvp-shell-padding-block: 5rem;
+	}
+
+	.rsvp {
+		--rsvp-guest-hint-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+		--rsvp-attendance-summary-label-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+		--rsvp-demo-footer-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+		--rsvp-label-color: rgb(var(--color-eternal-ink-rgb) / 82%);
+	}
+
+	.invitation-footer {
+		--footer-replay-opacity: 100%;
+		--footer-replay-font-size: 0.75rem;
 	}
 
 	// The envelope is a letter at first light: a dawn sky of pure ivory and angelic blue under a
