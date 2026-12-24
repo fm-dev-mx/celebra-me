@@ -1,4 +1,5 @@
 @use '../../../styles/fonts/cormorant-garamond';
+@use '../../../styles/tools/a11y' as a11y;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/quiet-cover' as quiet;
@@ -9,7 +10,9 @@ $rose: rgb(92 44 46);
 
 // Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, wax-medallion envelope.
 
-// The header floats over plain paper: no scrim, navigation in ink, the call to action edged in gold.
+// The header floats over plain paper on phones; desktop gets a soft ivory scrim over the cover
+// photograph so the ink links remain legible. When the mobile drawer opens over its dark bar,
+// both the close cross and the initials switch to light ink.
 .event--demo-xv-joyero.theme-preset--jewelry-box #event-header {
 	--nav-transparent-scrim: none;
 	--hamburger-color: var(--color-text-primary);
@@ -19,6 +22,16 @@ $rose: rgb(92 44 46);
 	--header-nav-cta-color: var(--color-text-primary);
 	--header-nav-cta-border: rgb(var(--vellum-rose-rgb) / 100%);
 	--header-control-min-height: 44px;
+
+	@media (width >= 62rem) {
+		--nav-transparent-scrim: var(--joyero-header-scrim);
+	}
+
+	&.header-base--menu-open {
+		--hamburger-color: var(--color-text-on-dark);
+		--header-nav-title-color: var(--color-text-on-dark);
+		--header-nav-color-transparent: var(--color-text-on-dark);
+	}
 }
 
 // Cover: Ivanna on the balcony, edge to edge on phones, her name on the ivory that rises from the
@@ -149,6 +162,58 @@ $rose: rgb(92 44 46);
 		--intersection-arch-height: clamp(2.85rem, 5.5vw, 5.25rem);
 		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V17C18 16 36 11.5 52 8.6C58 7.6 64 7.5 70 8.2C82 9.6 92 12.4 100 14.8V24Z'/%3E%3C/svg%3E");
 	}
+
+	.countdown-section[data-variant='foil-calendar'] {
+		--countdown-label-size: 0.75rem;
+	}
+
+	.rsvp {
+		.rsvp__attendance-change {
+			@include a11y.touch-target;
+
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding-inline: 0.5rem;
+		}
+
+		.rsvp__demo-footer {
+			font-size: 0.75rem;
+		}
+	}
+
+	.gifts-section[data-variant='sealed-envelope'] {
+		--gifts-title-size: clamp(2.5rem, 5vw, 3.5rem);
+		--gifts-title-weight: 500;
+		--gifts-title-letter-spacing: 0;
+
+		.gifts-section__title {
+			line-height: 1.1;
+			text-transform: none;
+		}
+	}
+
+	// Joyero follows a light memories section, so omit inked-letter's dark espresso top band.
+	.thank-you-section[data-variant='inked-letter'] {
+		--thank-you-letter-background: var(--joyero-thank-you-bg);
+	}
+
+	.itinerary__title,
+	.gallery-section__title {
+		color: var(--color-text-primary);
+		font-family: var(--font-display);
+		font-size: clamp(2.5rem, 5vw, 3.5rem);
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1.1;
+		text-transform: none;
+	}
+
+	.invitation-footer {
+		--footer-control-font-size: 0.75rem;
+		--footer-rights-size: 0.75rem;
+		--footer-replay-font-size: 0.75rem;
+	}
 }
 
 .event--demo-xv-joyero {
@@ -180,6 +245,10 @@ $rose: rgb(92 44 46);
 // Guest pass: the rose keepsake pass in espresso and deep champagne, closed like a jewel case.
 .event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
 	@include vellum.keepsake-pass;
+
+	.kp__scan {
+		font-size: 0.75rem;
+	}
 }
 
 // Family: a plain letterhead on the page's paper, so it does not seam against its neighbours.
@@ -369,17 +438,6 @@ $rose: rgb(92 44 46);
 		text-transform: uppercase;
 	}
 
-	// Sentence-case display title in ink, like the family letterhead.
-	.gallery-section__title {
-		color: var(--color-text-primary);
-		font-family: var(--font-display);
-		font-size: clamp(2.5rem, 5vw, 3.5rem);
-		font-weight: 500;
-		letter-spacing: 0;
-		line-height: 1.1;
-		text-transform: none;
-	}
-
 	// Foil hairline inside the mat.
 	.gallery-grid__item::after {
 		content: '';
@@ -501,7 +559,7 @@ $rose: rgb(92 44 46);
 	}
 
 	.envelope-details {
-		font-size: 0.66rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.012em;
 	}
 }
@@ -539,8 +597,15 @@ $rose: rgb(92 44 46);
 	--location-reference-caption-accent: rgb(236 220 190);
 	--location-reference-arrow-ink: rgb(var(--vellum-ink-rgb));
 
+	background: var(--joyero-dress-code-bg);
+
 	.event-location__enclosure-note {
 		gap: 1.15rem;
+	}
+
+	.event-location__reference-eyebrow,
+	.event-location__reference-avoid-eyebrow {
+		font-size: 0.75rem;
 	}
 
 	.event-location__enclosure-note:first-of-type .event-location__enclosure-text {

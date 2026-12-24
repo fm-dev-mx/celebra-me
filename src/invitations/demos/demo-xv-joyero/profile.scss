@@ -89,6 +89,7 @@
 	--color-action-primary-rgb: var(--vellum-rose-deep-rgb);
 	--color-action-accent: rgb(var(--vellum-rose-deep-rgb));
 	--color-action-accent-rgb: var(--vellum-rose-deep-rgb);
+	--demo-conversion-closing-accent: rgb(var(--vellum-petal-rgb));
 	--color-border-subtle: rgb(var(--vellum-rose-rgb) / 30%);
 	--color-glass-bg: rgb(255 255 255 / 80%);
 	--color-glass-border: rgb(var(--vellum-rose-rgb) / 38%);
@@ -135,8 +136,11 @@
 	// a left-aligned letter on desktop; small tracked occasion, the name in script, the date and
 	// venue in the variant's own voice. The photograph is 4:5, so its width also follows the
 	// viewport height (the letter and the cue take about 24rem) to keep the cover on one screen.
-	--vellum-eyebrow-size: 0.55rem;
-	--vellum-eyebrow-spacing: 0.24em;
+	--vellum-eyebrow-size: 0.75rem;
+	--vellum-eyebrow-spacing: 0.18em;
+	--mobile-nav-subtitle-size: 0.75rem;
+	--mobile-nav-copy-size: 0.75rem;
+	--header-action-size: 0.75rem;
 	--hero-portrait-radius: 0;
 	--hero-portrait-max-width: 100%;
 	--hero-portrait-width-mobile: min(
@@ -169,8 +173,17 @@
 
 	// Countdown and quote
 	--countdown-section-background: rgb(var(--vellum-blush-rgb));
+	--foil-calendar-label-size: 0.75rem;
+	--section-nav-label-size: 0.75rem;
+	--location-plates-eyebrow-size: 0.75rem;
 
 	// Location
+	--arched-scenes-card-title-size: 0.75rem;
+	--arched-scenes-map-label-size: 0.75rem;
+	--arched-scenes-date-size: 0.75rem;
+	--arched-scenes-address-size: 0.75rem;
+	--location-address-text-align: center;
+	--location-address-justify: center;
 	--location-outer-frame-bg: rgb(var(--vellum-pearl-rgb));
 	--location-inner-frame-bg: rgb(255 255 255);
 	--location-indications-panel-bg-fallback: rgb(var(--vellum-blush-rgb) / 80%);
@@ -245,7 +258,34 @@
 		transparent 72%
 	);
 	--footer-pull-label: 'Deslice hacia arriba';
-	--footer-pull-label-color: rgb(var(--vellum-rose-deep-rgb));
+	--footer-pull-label-color: rgb(var(--vellum-petal-rgb));
 	--footer-pull-label-size: 0.875rem;
 	--footer-pull-breathe: footer-pull-breathe;
+
+	// Surface transitions and header scrim consumed by composition.scss.
+	--joyero-header-scrim: linear-gradient(
+		to bottom,
+		rgb(250 238 228 / 92%) 0%,
+		rgb(250 238 228 / 78%) 68%,
+		rgb(250 238 228 / 0%) 100%
+	);
+	--joyero-dress-code-bg: linear-gradient(
+		180deg,
+		var(--color-surface-secondary) 0%,
+		var(--color-surface-secondary) 72%,
+		var(--color-surface-primary) 100%
+	);
+	--joyero-thank-you-bg:
+		radial-gradient(
+				ellipse 90% 100% at 38% 0%,
+				rgb(var(--vellum-foil-hi-rgb) / 45%) 0%,
+				transparent 100%
+			)
+			top / 100% clamp(9rem, 22vw, 14rem) no-repeat,
+		linear-gradient(
+			170deg,
+			rgb(var(--vellum-pearl-rgb)) 0%,
+			rgb(var(--vellum-blush-rgb)) 55%,
+			rgb(var(--vellum-pearl-rgb)) 100%
+		);
 }
