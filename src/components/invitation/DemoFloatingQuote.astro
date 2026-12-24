@@ -32,7 +32,17 @@ const available = !isPlaceholderContactPhone(getContactPhone());
 	const root = sections?.closest<HTMLElement>('[data-reveal-state]');
 	const hero = document.getElementById('inicio');
 	const consentBar = document.getElementById('consent-banner-bar');
-	const hideZones = [...document.querySelectorAll('.demo-conversion, .demo-conversion-farewell')];
+	// A demo may also clear a section of its own: `--demo-floating-quote-over: hidden` on its wrapper.
+	const quietSections = [
+		...document.querySelectorAll('#invitation-sections-container > .invitation-section-wrapper'),
+	].filter(
+		(section) =>
+			getComputedStyle(section).getPropertyValue('--demo-floating-quote-over').trim() === 'hidden',
+	);
+	const hideZones = [
+		...document.querySelectorAll('.demo-conversion, .demo-conversion-farewell'),
+		...quietSections,
+	];
 
 	if (quote && sections && 'IntersectionObserver' in window) {
 		let sectionsVisible = false;

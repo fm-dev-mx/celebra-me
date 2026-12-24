@@ -10,8 +10,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-boda-anil-mobile.png",
-            "sha256": "cdb5262cae98febfee1cfe8d6a368884c29a6ee120c074eafbfe06d4f9de7439",
-            "contentHash": "dec19197040ae0787e0e3ad44fc6bc4b7825f04963cf42b20e7e9015476305b7",
+            "sha256": "7b5f11b543c20913f4f57fbb5bf46b35d71b34d6219e1e98a8e236dfcce4e7c8",
+            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "ACCEPTED"
         },
@@ -22,8 +22,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-boda-anil-desktop.png",
-            "sha256": "f8a68f74e7249a9aacf9b345cdfb6cfce807f3f2b036ce3eb3bf1d9f251dc0bb",
-            "contentHash": "dec19197040ae0787e0e3ad44fc6bc4b7825f04963cf42b20e7e9015476305b7",
+            "sha256": "ef03c079d930d056c10dedad17aad454e4af203fba6f12a81df6e7af091afebc",
+            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "ACCEPTED"
         }
@@ -36,8 +36,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-boda-anil-mobile.png",
-            "sha256": "cdb5262cae98febfee1cfe8d6a368884c29a6ee120c074eafbfe06d4f9de7439",
-            "contentHash": "dec19197040ae0787e0e3ad44fc6bc4b7825f04963cf42b20e7e9015476305b7",
+            "sha256": "7b5f11b543c20913f4f57fbb5bf46b35d71b34d6219e1e98a8e236dfcce4e7c8",
+            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "CANDIDATE"
         },
@@ -48,8 +48,8 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-boda-anil-desktop.png",
-            "sha256": "f8a68f74e7249a9aacf9b345cdfb6cfce807f3f2b036ce3eb3bf1d9f251dc0bb",
-            "contentHash": "dec19197040ae0787e0e3ad44fc6bc4b7825f04963cf42b20e7e9015476305b7",
+            "sha256": "ef03c079d930d056c10dedad17aad454e4af203fba6f12a81df6e7af091afebc",
+            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "CANDIDATE"
         }
