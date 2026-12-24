@@ -151,12 +151,12 @@ customer.
 ### Invitation data link («Datos de su invitación»)
 
 Once an order is confirmed (`confirmed`, `deposit_paid` or `paid` — no deposit required), the
-order's panel in Pedidos and the Sales Workspace issues a private link `/mi-invitacion/<token>` and
-a prefilled `wa.me` message to the customer's WhatsApp (the message only thanks for a deposit when a
-payment is recorded). The client fills in the invitation texts, family, venues (Google Maps links),
-itinerary, gift registry and music in a step-by-step mobile form; photos still arrive by WhatsApp.
-Once submitted, an invitation draft can be created from the order (`create_order_invitation_draft`)
-for `confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders remain rejected).
+order's panel in Ventas issues a private link `/mi-invitacion/<token>` and a prefilled `wa.me`
+message to the customer's WhatsApp (the message only thanks for a deposit when a payment is
+recorded). The client fills in the invitation texts, family, venues (Google Maps links), itinerary,
+gift registry and music in a step-by-step mobile form; photos still arrive by WhatsApp. Once
+submitted, an invitation draft can be created from the order (`create_order_invitation_draft`) for
+`confirmed`, `deposit_paid` or `paid` orders (quotes and cancelled orders remain rejected).
 
 - **Table:** `invitation_data_requests`, one row per `sales_orders` row (service role only). It
   stores the SHA-256 of the token, never the token: the dashboard shows the link once, and «Generar
@@ -213,7 +213,7 @@ through `updateLeadStage`.
 
 | What happens to the order                                   | Card                                                      |
 | ----------------------------------------------------------- | --------------------------------------------------------- |
-| Registered in Ventas or Pedidos, or first deposit           | `order_confirmed`, `package_value` = order total          |
+| Registered in Ventas, or first deposit                      | `order_confirmed`, `package_value` = order total          |
 | Fully paid (or a courtesy) **and** its invitation published | `paid_delivered`, passing through `order_confirmed`       |
 | Cancelled                                                   | `order_cancelled`, unless another sale of the card counts |
 | Quote or draft                                              | Nothing until it becomes a sale                           |
@@ -221,16 +221,16 @@ through `updateLeadStage`.
 - **Only forward.** `new` → `qualified` → `order_confirmed` → `paid_delivered`. A more advanced
   stage set by hand stays. Cancelling is the only step back. A card in `lost` or `order_cancelled`
   comes back only with a new sale, a confirmed quote, a first deposit or «Reintentar».
-- **Quotes from Pedidos.** Pedidos creates the order as `quoted`. «Confirmar sin anticipo» (`POST`
-  `orders/{orderId}/confirm`) makes it `confirmed` without a payment and moves the card; repeating
-  it changes nothing, and a cancelled or lost order answers 409.
+- **Quotes.** An order can still be `quoted`. «Confirmar pedido» (`POST` `quick-sales/{orderId}`
+  with `action: confirm`) makes it `confirmed` without a payment and moves the card; repeating it
+  changes nothing, and a cancelled or lost order answers 409.
 - **Value.** On a card already in its stage, `package_value` is written only when empty or when the
   price of the sale changed. An unknown past price writes nothing.
 - **The sale comes first.** The order is saved before the card moves. If the card fails, the API
-  still answers success with `leadCard.status = failed`, and Ventas and Pedidos show «Reintentar»
-  (`POST` `quick-sales/{orderId}` with `action: sync-lead`). After publishing an invitation the card
-  moves in the background: a failure there is only logged, and any later change of the order moves
-  the card.
+  still answers success with `leadCard.status = failed`, and Ventas shows «Reintentar» (`POST`
+  `quick-sales/{orderId}` with `action: sync-lead`). After publishing an invitation the card moves
+  in the background: a failure there is only logged, and any later change of the order moves the
+  card.
 - **Two people at once.** Each write names the stage it read; a card changed in between is read and
   decided again once.
 - **Meta.** Moving the card queues the same CRM events as doing it by hand. Past sales and
@@ -238,7 +238,7 @@ through `updateLeadStage`.
   courtesy, skips the card's events not yet sent; a corrected price also corrects the unsent
   `Purchase`.
 - **Limits.** Marking a sale as QA skips the unsent events but does not move the card back: correct
-  it in Fichas. Invitations published from the command line
+  it in Ventas, in the client's folio. Invitations published from the command line
   (`scripts/db/publication-application-flow.ts`) do not move the card. Two sales saved at the same
   instant with the same folio are both accepted.
 
@@ -662,20 +662,18 @@ customer who opts out before the next upload.
 
 #### CRM how-to (owner)
 
-1. **Registrar un cliente anterior:** en «Vincular o crear cliente», llene nombre, teléfono, ciudad
-   y país, y marque «Cliente anterior».
-2. **Registrar una venta anterior:** en «Crear una nueva orden», marque «Venta anterior» y escriba
-   la fecha real de la venta. Esa orden no se envía a Meta.
-3. **Compartir el enlace de recomendación:** en la ficha del cliente, «Enlace de recomendación»
-   muestra el código, el enlace y el saldo a favor. «Copiar mensaje de WhatsApp» copia un mensaje en
-   «usted» que menciona los precios actualizados.
+1. **Registrar un cliente anterior:** regístrelo junto con su venta, como en el paso 2. El panel no
+   tiene un formulario para dar de alta a un cliente sin pedido ni para escribir su ciudad y país.
+2. **Registrar una venta anterior:** en «Ventas», abra «Nuevo pedido», marque «Es una venta pasada»
+   y escriba la fecha real de la venta. Ese pedido no se envía a Meta.
+3. **Compartir el enlace de recomendación:** en «Ventas», abra al cliente y luego «Recomendaciones y
+   saldo a favor»: muestra el código, el enlace y el saldo a favor. «Copiar mensaje de WhatsApp»
+   copia un mensaje en «usted» que menciona los precios actualizados.
 4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el pedido nuevo muestra quién lo
    recomendó con su código ya puesto; si no, escríbalo en «Código de recomendación». El código del
    pedido decide quién recibe los $200 MXN de saldo: si lo cambia, son para el dueño del código
-   nuevo; si lo borra, no hay descuento ni saldo. En la pantalla anterior de pedidos el código no
-   aparece puesto: si lo deja vacío, los $200 son para quien compartió el enlace. El descuento se ve
-   en la tarjeta de la orden y es de 10 %.
-5. **Lista para Meta:** «Descargar lista de clientes para Meta (CSV)» descarga el archivo para
+   nuevo; si lo borra, no hay descuento ni saldo. El descuento es de 10 %.
+5. **Lista para Meta:** en «Ventas», «Archivo de clientes para Meta» descarga el archivo (CSV) para
    subirlo a una audiencia personalizada.
 
 ### Quick sale API (`/api/dashboard/commercial/quick-sales`)
@@ -777,17 +775,17 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 1. Abra «Ventas» en el panel. Si viene de una invitación, el enlace `?invitacion=` ya la elige. Si
    el cliente tiene folio (CM-…), escríbalo: la ficha avanza sola y se propone el origen. Si aparece
    «la ficha del cliente no se movió», la venta sí quedó guardada; pulse «Reintentar».
-2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, y pulse
-   «Registrar venta». La lista y el resumen del mes se actualizan. El precio vigente ya viene
-   puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se propone el
-   de ese día. Un precio menor al regular se guarda como descuento.
-3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha, tipo o precio use
-   «Editar»; para una cancelación use «Cancelar o reembolsar».
-4. Para capturar ventas anteriores marque «Venta pasada (captura retroactiva)». Precio y origen
-   pueden quedar como desconocidos.
-5. Para un pedido de prueba use «Marcar como prueba (QA)». Deja de contar y no se envía a Meta.
-6. Para filtrar por etapa o saldo, o ver el cliente con sus pagos, abra «Pedidos». Un pedido
-   cotizado que el cliente aceptó sin pagar se confirma con «Confirmar sin anticipo».
+2. Escriba el nombre del cliente, elija paquete, precio cobrado, pago, fecha y origen, pulse
+   «Revisar pedido» y guarde. La lista y el resumen del mes se actualizan. El precio vigente ya
+   viene puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se
+   propone el de ese día. Un precio menor al regular se guarda como descuento.
+3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha o tipo use «Editar»;
+   para el precio, «Corregir precio o dar cortesía»; para una cancelación, «Cancelar pedido».
+4. Para capturar ventas anteriores marque «Es una venta pasada». Precio y origen pueden quedar como
+   desconocidos.
+5. Para un pedido de prueba use «Marcar como prueba». Deja de contar y no se envía a Meta.
+6. Para ver solo a quienes deben, use el filtro «Por cobrar»; al abrir un cliente se ven sus pagos.
+   Un pedido cotizado que el cliente aceptó sin pagar se confirma con «Confirmar pedido».
 
 #### Carga en lote de ventas pasadas
 
@@ -855,7 +853,7 @@ The menu entry «Ventas» opens it. Legacy URLs (`/dashboard/ventas/nueva`, `/da
 
 Everything is saved through the endpoints the older screens already use:
 
-- **«Le interesa» and «No compró»** (with its reason), through the same `PATCH` as Fichas.
+- **«Le interesa» and «No compró»** (with its reason), through `PATCH` `lead-records`.
 - **«Nuevo pedido»**, through `POST /api/dashboard/commercial/quick-sales`. One box takes the folio
   or the phone and fills in what is known of that person, never over what was already written. The
   price in force stays in sight and «¿Ya pagó?» starts with no answer. A summary shows the price and
@@ -1176,12 +1174,12 @@ access. Server-side `Contact` and `Lead` delivery through the outbox was added o
 ### Dashboard views and administrative persistence
 
 `/dashboard/commercial` has one address per view (`?vista=`), and each view reads only its own data
-(`src/lib/commercial/commercial-views.ts`). An address without `vista` opens «Ventas»; one with
-`days` and no `folio`, saved from the earlier demo report, opens «Demos».
+(`src/lib/commercial/commercial-views.ts`). An address without `vista` opens «Números»; one with
+`days`, saved from the earlier demo report, opens «Demos». `vista=ventas` and `folio` redirect to
+`/dashboard/ventas`.
 
 | View      | `vista`   | Answers                                                       | Reads                                                                                  |
 | --------- | --------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| «Ventas»  | `ventas`  | Who to answer next                                            | The ten newest real leads (`sales-queue.server.ts`); one more read with `folio`        |
 | «Números» | `numeros` | What needs attention today, how it goes, which ad works       | Eight weeks (`weekly-funnel.server.ts`), see [Numbers](#comercial--números)            |
 | «Demos»   | `demos`   | Which demo is seen, opened and leads to WhatsApp              | The last 30 complete days (`demo-conversion-report.server.ts`)                         |
 | «Técnico» | `tecnico` | Whether Meta receives the events and how well it matches them | Undelivered events and Purchases (`meta-delivery.server.ts`), the stored weekly review |
@@ -1189,7 +1187,7 @@ access. Server-side `Contact` and `Lead` delivery through the outbox was added o
 A read that fails is shown as unknown («Sin dato» or «No se pudo leer»), never as a zero or a
 partial total, and never takes the rest of the page down. Paged reads continue to an empty page. No
 view reads a whole table without a date or a state filter, except the short append-only follow-up
-ledger. Record by record history stays in Fichas, Pedidos and Ventas.
+ledger. Record by record history stays in Ventas.
 
 **Demos.** The list is the canonical demo collection, including demos the showroom does not list. A
 view, an opening or a tap counts only for visits that accepted cookies.
