@@ -566,3 +566,49 @@ for (const viewport of [
 		await expect(trigger).toBeFocused();
 	});
 }
+
+// The Celestial invitation keeps a 12 px floor for everything the guest reads, the messages that only
+// appear while the reply is being corrected included.
+for (const viewport of [
+	{ width: 360, height: 800 },
+	{ width: 844, height: 390 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`celestial text stays at 12 px or more at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		const textUnderFloor = () =>
+			page.evaluate(() => {
+				const small = new Set<string>();
+				const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+				while (walker.nextNode()) {
+					const text = walker.currentNode.textContent?.trim() ?? '';
+					const element = walker.currentNode.parentElement;
+					if (!element || !/[\p{L}\p{N}]/u.test(text) || !element.checkVisibility()) {
+						continue;
+					}
+					const size = Number.parseFloat(getComputedStyle(element).fontSize);
+					if (size > 0 && size < 12) small.add(`${size}px ${element.className}: ${text}`);
+				}
+				return [...small];
+			});
+
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/xv/demo-xv-celestial-blue?skipEnvelope=true');
+		await waitForVisualHydration(page);
+		expect(await textUnderFloor()).toEqual([]);
+
+		const reply = page.locator('.rsvp');
+		await reply.scrollIntoViewIfNeeded();
+		const guestCount = reply.locator('#guestCount');
+		await expect(async () => {
+			await reply.getByText('Sí, asistiré').first().click();
+			await expect(guestCount).toBeVisible({ timeout: 1000 });
+		}).toPass();
+		await guestCount.fill('99');
+		await guestCount.blur();
+		await expect(reply.locator('.rsvp__field-error')).toBeVisible();
+		expect(await textUnderFloor()).toEqual([]);
+	});
+}
