@@ -34,6 +34,8 @@ export interface DemoInvitationDocument {
 	};
 	/** `false` keeps the gallery photos intact; the commercial card then lives only at the close. */
 	galleryConversion?: false;
+	/** Optional alt text for the generated social preview when it differs from the showroom card. */
+	ogImageAlt?: string;
 	showroom: DemoShowroomCard;
 }
 

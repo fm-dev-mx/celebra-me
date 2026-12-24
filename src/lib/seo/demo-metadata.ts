@@ -21,7 +21,7 @@ export function getDemoMetadata(slug: string) {
 		...(isPublic
 			? {
 					image: `/images/demo-previews/${demo.routeSlug}.jpg`,
-					imageAlt: demo.showroom.thumbnail.alt,
+					imageAlt: demo.ogImageAlt ?? demo.showroom.thumbnail.alt,
 					imageWidth: DEMO_PREVIEW_WIDTH,
 					imageHeight: DEMO_PREVIEW_HEIGHT,
 				}

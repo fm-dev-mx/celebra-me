@@ -269,7 +269,7 @@
 
 		.demo-conversion__eyebrow {
 			font-size: 1.125rem;
-			color: var(--color-action-accent);
+			color: var(--demo-conversion-closing-accent, var(--color-action-accent));
 			letter-spacing: 0;
 		}
 
@@ -289,13 +289,18 @@
 
 		.demo-conversion__primary {
 			padding: 12px 18px;
-			border: 1px solid var(--color-action-accent);
+			border: 1px solid var(--demo-conversion-closing-accent, var(--color-action-accent));
 			border-radius: 4px;
-			background: var(--color-action-accent);
+			background: var(--demo-conversion-closing-accent, var(--color-action-accent));
 			color: var(--color-surface-dark);
 
 			&:hover {
+				border-color: var(--color-text-on-dark);
 				background: var(--color-text-on-dark);
+			}
+
+			&:focus-visible {
+				outline-color: var(--demo-conversion-closing-accent, var(--color-action-accent));
 			}
 		}
 	}
@@ -330,11 +335,13 @@
 				object-position: var(--demo-conversion-photo-position, 50% 50%);
 			}
 
+			// The brand label starts 230px down, still over the photo: the scrim is dense by then.
 			&::before {
 				background: linear-gradient(
 					to bottom,
 					rgb(var(--color-surface-dark-rgb) / 12%) 0,
-					rgb(var(--color-surface-dark-rgb) / 42%) 180px,
+					rgb(var(--color-surface-dark-rgb) / 36%) 140px,
+					rgb(var(--color-surface-dark-rgb) / 90%) 228px,
 					var(--color-surface-dark) 330px
 				);
 			}
@@ -373,4 +380,12 @@
 	--color-border-subtle: transparent;
 	--footer-control-min-height-fallback: 44px;
 	--footer-replay-opacity-fallback: 100%;
+}
+
+// When the farewell footer is held, reserve bottom clearance on the closing card so the
+// fixed pull cue («Deslice hacia arriba») rests below the closing navigation links.
+.demo-conversion-farewell[data-footer-reveal='held'] ~ .demo-conversion[data-placement='closing'] {
+	.demo-conversion__content {
+		padding-bottom: max(6.5rem, calc(var(--footer-pull-scale, 1) * 2.25rem + 3.5rem));
+	}
 }
