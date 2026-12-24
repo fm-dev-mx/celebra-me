@@ -408,9 +408,28 @@
 
 // Gallery as album pages: a full-bleed night portrait, a framed pair over its foot, three details.
 .event--demo-xv-celestial-blue .gallery-section[data-variant='paired-feature-band'] {
-	// Same light serif as the titles before it.
+	// The words hold the grid's left edge, like the family, the route and the program.
+	.gallery-section__header {
+		max-width: 34rem;
+		margin-inline: auto;
+		text-align: start;
+	}
+
+	.gallery-section__eyebrow {
+		font-family: var(--gallery-eyebrow-font);
+		font-size: var(--gallery-eyebrow-size);
+		font-weight: var(--gallery-eyebrow-weight);
+		letter-spacing: var(--gallery-eyebrow-tracking);
+		text-transform: var(--gallery-eyebrow-transform);
+		color: var(--gallery-eyebrow-color);
+	}
+
 	.gallery-section__title {
 		font-weight: 400;
+	}
+
+	.gallery-section__subtitle {
+		text-wrap: balance;
 	}
 
 	.gallery-grid {

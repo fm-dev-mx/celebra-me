@@ -59,11 +59,12 @@ it('joins the night sections with folio, blend and arch seams in reading order',
 		'interlude-after-family': { family: 'atmospheric-blend', source: 'family' },
 		location: { family: 'arch', source: 'interlude-after-family' },
 		itinerary: { family: 'atmospheric-blend', source: 'dress-code' },
-		gallery: { family: 'arch', source: 'itinerary' },
 		gifts: { family: 'folio', source: 'gallery' },
 		'personalized-access': { family: 'stack', source: 'gifts' },
 	});
 	const order = demo.sectionOrder;
+	// The gallery takes the program's midnight without a seam of its own.
+	expect(order[order.indexOf('gallery') - 1]).toBe('itinerary');
 	expect(order[order.indexOf('family') - 1]).toBe('countdown');
 	expect(order[order.indexOf('gifts') - 1]).toBe('gallery');
 	expect(order[order.indexOf('personalizedAccess') - 1]).toBe('gifts');

@@ -1,33 +1,32 @@
 {
-    "referenceSha": "ba4eabbaefa7a0e23faa5e3976de87d662defc8a",
-    "acceptedAt": "2026-12-24T11:39:08.536Z",
+    "referenceSha": "c56b00592e66101cf590ed8a82b91422667a2b4b",
+    "acceptedAt": "2026-12-24T17:25:00.339Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "c74fa34ba99077858b4ad6e244e5a7fa52fc1e1727bf16daf2b73c3bd345a1f8",
-    "acceptedManifestSha256": "ec48be83267649eac63886300b41a648176947ffb6095316fcc36ca519383061",
+    "candidateManifestSha256": "156cd343cb7ded594094c59e020a20db2ac7d253cac51b777405d13e60400203",
+    "acceptedManifestSha256": "7ab2c2257cb9ac5b50b3248b0dc9da9d4d823ce5ce44e4d126f011610a126d7d",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
-        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png"
+        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+        "pages/demo-xv-demo-xv-celestial-blue-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "status": "changed",
-            "sha256": "ea1c46930e3fdc637c35b0f0d0b0da5dbec50c3e19222a2b191707e41235cf7f",
-            "previousSha256": "5dc9ff1f49f5d8f9ff5774aa5cdbe64156f285ae0d706916a7dc882f76c4cbde",
-            "differentPixels": 2002088,
-            "pixelRatio": 0.38453625276097186,
-            "heightDelta": -520
+            "sha256": "fd903ee9a11d33fc08d3a2e1f539a9a99642511b0447e03bd39c4839a9f7967a",
+            "previousSha256": "5c26c59583c8c5af09b759df5ac672e2570b6fe7e102100cbf3a8c2ea4726076",
+            "differentPixels": 2024903,
+            "pixelRatio": 0.0946669340843469,
+            "heightDelta": 22
         },
         {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
             "status": "changed",
-            "sha256": "6cd35881b38d24e04d3c0fe04988bd3eee54619b9e73c6febb868833e2956734",
-            "previousSha256": "1becb780e764a18573767c2e4f53978f984c1f2ca60559e3fe382542bbcdcde1",
-            "differentPixels": 2301265,
-            "pixelRatio": 0.10867736786429408,
-            "heightDelta": 93
+            "sha256": "85edcc84a35ebe18a7396d755d993c15edbf34818a19787c5593e44842d74d33",
+            "previousSha256": "5c8e01a4603faf2c691afe22a1f00bb83f46e1a5768716a93ac22fe444d409c9",
+            "differentPixels": 152684,
+            "pixelRatio": 0.028507786783473085
         }
     ],
-    "renderNoise": 142,
+    "renderNoise": 143,
     "removed": []
 }
