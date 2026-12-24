@@ -10,6 +10,49 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-23
+
+Leaves Ventas as the only sales screen, takes back unused referral credit when an order is cancelled
+and points the map buttons of four invitations at the exact venue. One database migration.
+
+### Added
+
+- Commercial: a new order shows who recommended the client with the code already filled in; the code
+  sent with the order decides who receives the credit, and an unknown code is refused (#1479).
+- Security: the reports of blocked content keep the blocked keyword and the origin of the file that
+  caused it, without paths or free text (#1489).
+
+### Changed
+
+- Commercial: the client card proposes «Marcar como pagada y entregar» only when the order is paid,
+  its data is complete and its invitation is published (#1479).
+- Dashboard: the client screen moves to `/dashboard/ventas` and shows the origin of each folio; the
+  menu entry «Comercial» becomes «Números» (#1492).
+- Agents: a Claude Opus subagent with a clean context reviews every Claude pull request (#1481).
+- Tracking: the metric cut-off dates of v0.95.0 are documented (#1486).
+
+### Removed
+
+- Dashboard: the previous sales screens (the quick-sale Ventas, Fichas, Pedidos and Comercial ›
+  Ventas) and the parts only they used; their addresses redirect to the new screen. The dashboard no
+  longer has a form to add a client without an order or to write a client's city and country
+  (#1492).
+
+### Fixed
+
+- Commercial: cancelling an order takes back the referral credit it gave and that was not spent; the
+  migration `20261222180000_cancel_retires_referral_credit.sql` updates the function that cancels
+  (#1480). The privacy notice and the referral message say so (#1483).
+- Tracking: the stages of a lead reach Meta when its card has no phone, matched by the linked client
+  or the ad click, only with marketing consent (#1487).
+- Security: the content policy allows the regional Google Analytics collector and the error beacon
+  of the Meta Pixel (#1488).
+- Dashboard: signing in again from an old sales address comes back to the same client, and «Ventas»
+  and «Números» show their icons in the menu (#1495).
+- Invitations: the map buttons of nancy-y-jacobo, daniela-y-david, valeria-hernandez and yireh-ana
+  open the exact place; guests see it once each invitation is published in Production. A newly sold
+  invitation with a map search now fails the tests (#1491, #1493).
+
 ## [0.95.0] - 2026-12-22
 
 Adds one screen to follow and charge each client, lets a confirmed order move forward without a
