@@ -1,33 +1,11 @@
 {
-    "referenceSha": "2be3e858f6aadf867edfc8f15d37f01a378cc73d",
-    "acceptedAt": "2026-12-24T20:06:05.334Z",
+    "referenceSha": "a08f801290704dd37373da48a1492289c7551d9f",
+    "acceptedAt": "2026-12-24T21:17:33.767Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "f67bcc20ce8dd180ed928f88939d42243714598746a254178338750eec7519c6",
-    "acceptedManifestSha256": "a86dfce8c3f477292d3113dbc43d50382a8c7826ae92d948823ff0c6d09180be",
-    "reviewedPaths": [
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png"
-    ],
-    "items": [
-        {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-            "status": "changed",
-            "sha256": "6012819b425effdedd328a5b877d12f0a68e3538bda7958ee38e5d8eefbc16aa",
-            "previousSha256": "57c3f9089c3da68564e6b782c767e7221ecf02c72c8fa7f9000f0990180829fe",
-            "differentPixels": 4051446,
-            "pixelRatio": 0.1933812747726075,
-            "heightDelta": -1542
-        },
-        {
-            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "status": "changed",
-            "sha256": "0a86c97ec7b1bd2f02d20581042dc13e2771f644c70e72a77526ce87420d2d50",
-            "previousSha256": "9d2638e3ad0300d786f1cfc5e598208ccb04b4372d35ea23f593c0b41da1049c",
-            "differentPixels": 1231409,
-            "pixelRatio": 0.23826282631745957,
-            "heightDelta": -853
-        }
-    ],
-    "renderNoise": 142,
+    "candidateManifestSha256": "4db35924549b1a5f4a0fa819d5c18e0a43d062c607272c459e380d958bc2481d",
+    "acceptedManifestSha256": "e697320898ef0f55b4a1da7047d0379a5faa6c1b9ba0f9b95df5cef2029aedf2",
+    "reviewedPaths": [],
+    "items": [],
+    "renderNoise": 145,
     "removed": []
 }
