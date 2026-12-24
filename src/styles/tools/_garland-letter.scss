@@ -1,0 +1,181 @@
+@use 'a11y' as motion;
+
+// The letter of a night envelope without its arched window: plain paper with the name on top,
+// ending on a string of lights, and the cover photograph hanging below it at full width. Include it
+// on `.envelope-wrapper[data-variant='night-envelope']` inside the demo's own scope.
+// Sizes are shares of the letter's width, so the hand-over can work out how much of the photograph
+// the letter shows: `--letter-height` is the tallest it gets (a flatter cover shortens it),
+// `--letter-paper` the blank paper above the photograph and `--letter-name` the size of the name.
+// $edge and $edge-wide: lower edge of the paper with its lights, 320 units wide. The wide one is
+// shallower, for covers where her head comes close to the top of the photograph.
+@mixin letter($edge, $edge-wide) {
+	--letter-height: 1.64;
+	--letter-paper: 0.56;
+	--letter-name: 0.215;
+	--letter-paper-size: calc(var(--reveal-card-width) * var(--letter-paper));
+	--night-envelope-card-rest-y: -12%;
+	--night-envelope-card-name-size: calc(var(--reveal-card-width) * var(--letter-name));
+
+	@media (height <= 700px) {
+		--night-envelope-card-width: min(60vw, 14.5rem);
+		--night-envelope-card-rest-y: -3%;
+		--letter-tracking: 0.12em;
+	}
+
+	// A phone on its side: a wide, short letter.
+	@media (orientation: landscape) and (height <= 500px) {
+		--night-envelope-card-width: min(20rem, 82svh);
+		--night-envelope-card-rest-y: 5%;
+		--letter-height: 0.74;
+		--letter-paper: 0.36;
+		--letter-name: 0.14;
+	}
+
+	.invitation-reveal-card {
+		overflow: hidden;
+		aspect-ratio: auto;
+		max-height: calc(var(--reveal-card-width) * var(--letter-height));
+
+		// Night behind the photograph: no paper shows through where the flying copy fades.
+		background: linear-gradient(
+			var(--reveal-card-bg) var(--letter-paper-size),
+			var(--night-envelope-field-deep) 0
+		);
+	}
+
+	.invitation-reveal-card__inner {
+		height: auto;
+		padding: var(--letter-paper-size) 0 0;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.night-envelope-window {
+		position: relative;
+		overflow: visible;
+		width: 100%;
+		min-height: 0;
+		margin: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.night-envelope-window::after,
+	.night-envelope-flight::after {
+		content: '';
+		position: absolute;
+		inset: -3px 0 auto;
+		aspect-ratio: 320 / 90;
+
+		// The strip on top covers the hairline a fraction of a pixel leaves between both papers.
+		background:
+			linear-gradient(var(--reveal-card-bg), var(--reveal-card-bg)) 0 0 / 100% 5px no-repeat,
+			$edge 50% 2px / 100% auto no-repeat;
+
+		@media (width >= 48rem) {
+			background-image:
+				linear-gradient(var(--reveal-card-bg), var(--reveal-card-bg)), $edge-wide;
+		}
+	}
+
+	.invitation-reveal-card__label,
+	.invitation-reveal-card__name,
+	.invitation-reveal-card__date {
+		position: absolute;
+		inset: calc(var(--letter-paper-size) * var(--letter-line)) 0 auto;
+		z-index: 1;
+		margin: 0;
+		letter-spacing: var(--letter-tracking, 0.24em);
+		white-space: nowrap;
+	}
+
+	.invitation-reveal-card__label {
+		--letter-line: 0.17;
+	}
+
+	.invitation-reveal-card__name {
+		--letter-line: 0.29;
+
+		font-family: var(--font-calligraphy);
+		line-height: 1;
+		letter-spacing: normal;
+	}
+
+	.invitation-reveal-card__date {
+		--letter-line: 0.76;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	.invitation-reveal-card__divider {
+		display: none;
+	}
+}
+
+// Only one photograph on screen while it grows into the cover: the night stays behind it, dark,
+// instead of clearing early over the finished cover. Include it on the same element as `letter`.
+@mixin hand-over {
+	&::before {
+		transition:
+			opacity 900ms var(--ease-standard),
+			filter 450ms ease-out;
+	}
+
+	&.is-handing-off {
+		&::before {
+			opacity: 100%;
+			filter: brightness(0.22) saturate(0.5);
+		}
+
+		.invitation-reveal-card {
+			transition: opacity 420ms var(--ease-standard);
+		}
+
+		// The guest's name steps out first: the photograph passes over it.
+		.envelope-guest-external {
+			opacity: 0%;
+			transition: opacity 200ms ease-out;
+		}
+	}
+
+	.night-envelope-flight::after {
+		animation: garland-letter-edge-out 420ms var(--ease-standard) both;
+	}
+
+	// The photograph leaves the letter cropped where its foot was, and opens to the whole cover.
+	.night-envelope-flight {
+		animation: garland-letter-unfold 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+	}
+
+	@include motion.reduced-motion {
+		.night-envelope-flight,
+		.night-envelope-flight::after {
+			animation: none;
+		}
+	}
+}
+
+@mixin keyframes {
+	@keyframes garland-letter-edge-out {
+		to {
+			opacity: 0%;
+		}
+	}
+
+	@keyframes garland-letter-unfold {
+		from {
+			clip-path: inset(
+				0 0 max(0px, 100% - (var(--letter-height) - var(--letter-paper)) * 100vw) 0
+			);
+		}
+
+		to {
+			clip-path: inset(0);
+		}
+	}
+}
