@@ -31,6 +31,13 @@ describe('day-and-night location of the Añil demo', () => {
 		expect(declarations('#codigo-vestimenta')).toContain('min-height: 13rem');
 	});
 
+	it('lets the city wrap below 360px instead of clipping it', () => {
+		expect(declarations('#event-location .event-location__lede')).not.toContain('nowrap');
+		expect(css).toMatch(
+			/@media \(width >= 360px\) \{[^{}]*\.event-location__lede \{\s*white-space: nowrap/u,
+		);
+	});
+
 	it.each(['adriana-e-israel', 'daniela-y-david'])(
 		'leaves the published location of %s on its pinned program',
 		(slug) => {

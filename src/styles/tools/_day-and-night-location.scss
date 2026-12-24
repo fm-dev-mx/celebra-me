@@ -50,11 +50,16 @@ $stars: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260
 			padding: clamp(5.5rem, 11svh, 6.5rem) $gutter clamp(1rem, 3svh, 1.75rem);
 		}
 
-		// The city keeps to one line on phones.
 		.event-location__lede {
 			margin-bottom: 0.6rem;
 			letter-spacing: clamp(0.1em, 0.6vw, 0.24em);
-			white-space: nowrap;
+		}
+
+		// The city keeps to one line on phones; narrower screens wrap it instead of clipping it.
+		@media (width >= 360px) {
+			.event-location__lede {
+				white-space: nowrap;
+			}
 		}
 
 		.event-location__heading::after,
