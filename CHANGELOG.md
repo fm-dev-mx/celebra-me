@@ -24,6 +24,8 @@ and points the map buttons of four invitations at the exact venue. One database 
 
 ### Changed
 
+- Commercial: the client card proposes «Marcar como pagada y entregar» only when the order is paid,
+  its data is complete and its invitation is published (#1479).
 - Dashboard: the client screen moves to `/dashboard/ventas` and shows the origin of each folio; the
   menu entry «Comercial» becomes «Números» (#1492).
 - Agents: a Claude Opus subagent with a clean context reviews every Claude pull request (#1481).
@@ -31,8 +33,10 @@ and points the map buttons of four invitations at the exact venue. One database 
 
 ### Removed
 
-- Dashboard: the previous sales screens (Fichas, Pedidos and Comercial › Ventas) and the parts only
-  they used; their addresses redirect to the new screen (#1492).
+- Dashboard: the previous sales screens (the quick-sale Ventas, Fichas, Pedidos and Comercial ›
+  Ventas) and the parts only they used; their addresses redirect to the new screen. The dashboard no
+  longer has a form to add a client without an order or to write a client's city and country
+  (#1492).
 
 ### Fixed
 
@@ -46,7 +50,8 @@ and points the map buttons of four invitations at the exact venue. One database 
 - Dashboard: signing in again from an old sales address comes back to the same client, and «Ventas»
   and «Números» show their icons in the menu (#1495).
 - Invitations: the map buttons of nancy-y-jacobo, daniela-y-david, valeria-hernandez and yireh-ana
-  open the exact place; a sold invitation with a map search now fails the tests (#1491, #1493).
+  open the exact place; guests see it once each invitation is published in Production. A newly sold
+  invitation with a map search now fails the tests (#1491, #1493).
 
 ## [0.95.0] - 2026-12-22
 
