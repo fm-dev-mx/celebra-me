@@ -12,6 +12,8 @@ export default defineDemoInvitation({
 	slug: 'demo-boda-anil',
 	eventType: 'boda',
 	routeSlug: 'anil',
+	// The album fills one fixed screen; a sales card inside it takes the height of the photographs.
+	galleryConversion: false,
 	showroom: {
 		title: 'Añil',
 		styleName: 'Añil',
