@@ -10,9 +10,9 @@
             "preset": "angelic-presence",
             "viewport": "mobile",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "sha256": "9d2638e3ad0300d786f1cfc5e598208ccb04b4372d35ea23f593c0b41da1049c",
-            "contentHash": "c2d6ff1cf5b65469e5c299a7ec5b6ec0dbdc07e01c70f221749ea21fa7126be6",
-            "assetHash": "072add04f177ad31251fb7d3742e6f616e9d15a920304fe1e8ebfed8b04ffed6",
+            "sha256": "0a86c97ec7b1bd2f02d20581042dc13e2771f644c70e72a77526ce87420d2d50",
+            "contentHash": "f2d81af71a51b6e03ad541f875a353d5f57525760ea3d0797e42efe68f22a5c0",
+            "assetHash": "46a342a9deb5ef92736046f7ed677919305ea2e0f738fb1ccaa8e527c5f17c61",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "angelic-presence",
             "viewport": "desktop",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-            "sha256": "57c3f9089c3da68564e6b782c767e7221ecf02c72c8fa7f9000f0990180829fe",
-            "contentHash": "c2d6ff1cf5b65469e5c299a7ec5b6ec0dbdc07e01c70f221749ea21fa7126be6",
-            "assetHash": "072add04f177ad31251fb7d3742e6f616e9d15a920304fe1e8ebfed8b04ffed6",
+            "sha256": "6012819b425effdedd328a5b877d12f0a68e3538bda7958ee38e5d8eefbc16aa",
+            "contentHash": "f2d81af71a51b6e03ad541f875a353d5f57525760ea3d0797e42efe68f22a5c0",
+            "assetHash": "46a342a9deb5ef92736046f7ed677919305ea2e0f738fb1ccaa8e527c5f17c61",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -36,9 +36,9 @@
             "preset": "angelic-presence",
             "viewport": "mobile",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "sha256": "9d2638e3ad0300d786f1cfc5e598208ccb04b4372d35ea23f593c0b41da1049c",
-            "contentHash": "c2d6ff1cf5b65469e5c299a7ec5b6ec0dbdc07e01c70f221749ea21fa7126be6",
-            "assetHash": "072add04f177ad31251fb7d3742e6f616e9d15a920304fe1e8ebfed8b04ffed6",
+            "sha256": "0a86c97ec7b1bd2f02d20581042dc13e2771f644c70e72a77526ce87420d2d50",
+            "contentHash": "f2d81af71a51b6e03ad541f875a353d5f57525760ea3d0797e42efe68f22a5c0",
+            "assetHash": "46a342a9deb5ef92736046f7ed677919305ea2e0f738fb1ccaa8e527c5f17c61",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "angelic-presence",
             "viewport": "desktop",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
-            "sha256": "57c3f9089c3da68564e6b782c767e7221ecf02c72c8fa7f9000f0990180829fe",
-            "contentHash": "c2d6ff1cf5b65469e5c299a7ec5b6ec0dbdc07e01c70f221749ea21fa7126be6",
-            "assetHash": "072add04f177ad31251fb7d3742e6f616e9d15a920304fe1e8ebfed8b04ffed6",
+            "sha256": "6012819b425effdedd328a5b877d12f0a68e3538bda7958ee38e5d8eefbc16aa",
+            "contentHash": "f2d81af71a51b6e03ad541f875a353d5f57525760ea3d0797e42efe68f22a5c0",
+            "assetHash": "46a342a9deb5ef92736046f7ed677919305ea2e0f738fb1ccaa8e527c5f17c61",
             "comparisonResult": "CANDIDATE"
         }
     ]
