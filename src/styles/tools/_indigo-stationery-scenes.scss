@@ -587,3 +587,59 @@
 		}
 	}
 }
+
+// Attire for a formal dress code: a suit beside a long dress, and links at a readable size.
+@mixin formal-attire-program {
+	.event-location[data-variant='pinned-program'] {
+		--pinned-program-program-link-size: 0.75rem;
+
+		// The dress code is formal here, so its vignette is attire: a suit beside a long dress.
+		.event-location__indications-container .event-location__enclosure::before {
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 100' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22Q16 16 22 14L30 34L38 14Q44 16 48 22L50 58H10Z'/%3E%3Cpath d='M22 14L18 28L30 44L42 28L38 14M30 44V58'/%3E%3Cpath d='M30 19L25 16V23ZM30 19L35 16V23Z'/%3E%3Cpath d='M14 58L16 92H28L30 66L32 92H44L46 58'/%3E%3Cpath d='M62 16V26Q62 32 60 36L64 46L54 92Q68 97 84 92L74 46L78 36Q76 32 76 26V16M62 26Q69 33 76 26M64 46H74M66 58L62 88M72 58L76 88'/%3E%3C/svg%3E")
+				center / contain no-repeat;
+		}
+	}
+}
+
+// Thank-you in two columns: the photograph unframed on the left, the words on the right half of the
+// indigo ground. The invitation includes it inside the media query that has room for both.
+@mixin side-by-side-thanks {
+	.thank-you-section[data-variant='veiled-photo'] {
+		--indigo-thanks-frame-top: calc(
+			var(--header-height-scrolled, 64px) + var(--preview-banner-height, 0px) + 2.5rem
+		);
+		--indigo-thanks-frame-bottom: 3.5rem;
+		--indigo-thanks-gutter: max(6vw, calc((100vw - 72rem) / 2));
+		--thank-you-bleed-veil: radial-gradient(
+			ellipse 55% 70% at 72% 50%,
+			rgb(var(--indigo-indigo-rgb) / 45%),
+			transparent 75%
+		);
+		--thank-you-bleed-photo-veil-content: none;
+
+		padding: var(--indigo-thanks-frame-top) var(--indigo-thanks-gutter)
+			var(--indigo-thanks-frame-bottom);
+		background: var(--indigo-indigo-deep);
+
+		.photo-frame {
+			--thank-you-focal-point: 50% 60%;
+
+			inset: var(--indigo-thanks-frame-top) auto var(--indigo-thanks-frame-bottom)
+				var(--indigo-thanks-gutter);
+			width: auto;
+			height: auto;
+			aspect-ratio: 3 / 4;
+			box-shadow: 0 30px 60px -24px rgb(0 0 0 / 60%);
+		}
+
+		.hairline-frame {
+			display: none;
+		}
+
+		.thank-you-content {
+			align-self: center;
+			width: min(30rem, 40vw);
+			margin: 0 0 0 auto;
+		}
+	}
+}

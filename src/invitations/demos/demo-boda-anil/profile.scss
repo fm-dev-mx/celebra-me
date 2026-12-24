@@ -129,9 +129,29 @@
 	--hairline-frame-ink: rgb(var(--indigo-silver-rgb) / 85%);
 	--hairline-frame-inset: 12px;
 
+	#event-header {
+		--header-action-size: 0.8125rem;
+	}
+
 	#event-header.header-base--transparent {
 		--header-nav-color: var(--color-text-on-dark);
 	}
+
+	// The page ends on the sales panel, where the pill already hides: no spare strip under it.
+	#invitation-sections-container {
+		--demo-floating-quote-clearance: 0;
+	}
+
+	// The sales pill steps aside where the guest reads the pass and fills in the form.
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'] {
+		--demo-floating-quote-over: hidden;
+	}
+
+	// Smallest reading size of the page: 12px.
+	--rising-stack-eyebrow-size: 0.75rem;
+	--framed-pass-eyebrow-size: 0.75rem;
+	--framed-pass-label-size: 0.75rem;
 
 	.invitation-hero[data-variant='night-arch'] {
 		--hero-heading-weight: 500;
@@ -155,6 +175,17 @@
 	--framed-scene-sprig-display: block;
 	--framed-pass-art-corner: var(--indigo-art-corner);
 	--veiled-photo-image: var(--indigo-quote-photo);
+
+	// Cover on a phone held sideways, which loads the tall photograph.
+	--indigo-cover-wide: url('./assets/hero-desktop.webp');
+	--indigo-cover-wide-title: min(11.8vw, 21svh);
+
+	// Lettering of the second button after the answer, like the first.
+	--indigo-action-size: 1.3rem;
+
+	// Closing sales panel: ivory, because the silver accent reads as a disabled button.
+	--demo-conversion-closing-accent: var(--indigo-ivory);
+	--sealed-gift-initials: 'N·E';
 	--framed-closing-reply-eyebrow: 'Su lugar está apartado';
 	--framed-closing-reply-question: '¿Nos acompaña el 13 de noviembre?';
 	--framed-closing-reply-note: 'Será un honor contar con usted';
