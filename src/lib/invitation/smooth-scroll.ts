@@ -27,6 +27,19 @@ function restingTop(target: HTMLElement, root: Document): number {
 	);
 }
 
+/**
+ * A sticky target, or one inside a sticky block, held at its `top` reports where it is pinned, not
+ * where it sits in the page, so its position cannot tell whether the glide missed.
+ */
+function isPinned(target: HTMLElement): boolean {
+	for (let el: HTMLElement | null = target; el; el = el.parentElement) {
+		const { position, top } = getComputedStyle(el);
+		if (position !== 'sticky') continue;
+		if (Math.abs(el.getBoundingClientRect().top - Number.parseFloat(top)) < 1) return true;
+	}
+	return false;
+}
+
 type Glider = {
 	scrollTo: (target: HTMLElement, options: { onComplete?: () => void }) => void;
 };
@@ -43,6 +56,7 @@ export function glideTo(
 ): void {
 	lenis.scrollTo(target, {
 		onComplete: () => {
+			if (isPinned(target)) return;
 			const miss = target.getBoundingClientRect().top - restingTop(target, root);
 			if (retries > 0 && Math.abs(miss) > AIM_SLACK_PX)
 				glideTo(lenis, target, root, retries - 1);

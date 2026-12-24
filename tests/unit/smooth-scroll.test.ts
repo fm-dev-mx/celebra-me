@@ -147,4 +147,28 @@ describe('glideTo', () => {
 		expect(lenis.scrollTo).toHaveBeenCalledTimes(1);
 		styles.mockRestore();
 	});
+
+	it.each(['target', 'block around the target'])(
+		'does not aim again at a pinned %s',
+		(pinned) => {
+			const target = targetAt([pinned === 'target' ? 0 : -398]);
+			const block = document.createElement('div');
+			block.append(target);
+			const sticky = pinned === 'target' ? target : block;
+			const styles = jest
+				.spyOn(window, 'getComputedStyle')
+				.mockImplementation(
+					(element) =>
+						(element === sticky
+							? { position: 'sticky', top: '0px', scrollMarginTop: '-1000px' }
+							: { scrollPaddingTop: '94px' }) as unknown as CSSStyleDeclaration,
+				);
+			const lenis = lenisMock();
+
+			glideTo(lenis, target);
+
+			expect(lenis.scrollTo).toHaveBeenCalledTimes(1);
+			styles.mockRestore();
+		},
+	);
 });
