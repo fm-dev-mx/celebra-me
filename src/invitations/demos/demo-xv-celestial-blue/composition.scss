@@ -379,27 +379,12 @@
 }
 
 .event--demo-xv-celestial-blue .event-location--dress-code {
-	@include celestial-sections.reserved-tone-dress-code(
-		$gold: var(--demo-celestial-gold),
-		$gold-ink: var(--demo-celestial-gold-ink),
-		$swatch: var(--demo-celestial-satin),
-		$swatch-shadow: var(--demo-celestial-satin-shadow),
-		$garment: var(--demo-celestial-gown),
-		$request: 'Le pedimos elegir cualquier otro tono.',
-		$dress-code: 'Una noche de gala: vestido largo o de cóctel, traje oscuro.',
-		$edition: 'Celestial · XV'
+	@include celestial-sections.gala-showcase(
+		$script: (
+			'Pinyon Script',
+			cursive,
+		)
 	);
-}
-
-// The cue to the program hangs from the note's own left edge, the axis the program picks up.
-.event--demo-xv-celestial-blue .event-location--dress-code .nav-button-container {
-	justify-content: flex-start;
-	padding-inline-start: max(0px, 50% - 13rem);
-
-	.section-nav-button {
-		align-items: flex-start;
-		padding-inline: 0;
-	}
 }
 
 .event--demo-xv-celestial-blue .itinerary[data-variant='timeline-paper'] {
