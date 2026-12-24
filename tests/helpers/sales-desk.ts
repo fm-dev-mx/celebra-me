@@ -17,13 +17,10 @@ import {
 	type DirectoryOrder,
 	type DirectoryRows,
 } from '../../src/lib/commercial/client-directory';
-import type { LeadReferral } from '../../src/lib/commercial/quick-sale/sale-lead';
 import { parseClientFilter } from '../../src/lib/commercial/client-view';
 import type { LeadStageUpdateInput } from '../../src/lib/commercial/lead-record';
 import type { LeadRecord } from '../../src/lib/commercial/lead-record.service';
-import type { QuoteReminderItem } from '../../src/lib/commercial/quote-reminders';
 import { findQuickSalePackage } from '../../src/lib/commercial/quick-sale/sale-sources';
-import { buildSalesSummary } from '../../src/lib/commercial/quick-sale/sales-summary';
 
 export const DESK_NOW = new Date('2026-12-21T19:00:00.000Z');
 
@@ -41,10 +38,6 @@ type OrderChange = Exclude<QuickSaleAction, PaymentBody>;
 const SALE_CHANGED: DeskAnswer = {
 	error: { status: 409, code: 'sale_changed', message: 'La venta cambió.' },
 };
-
-/** Mariana's, for a client recommended by them. */
-export const REFERRAL_CODE = 'MARIANA24';
-export const OTHER_REFERRAL_CODE = 'BETO24';
 
 function deskLead(overrides: Partial<DirectoryLead> = {}): DirectoryLead {
 	return {
@@ -100,8 +93,6 @@ const orderRow = (overrides: Partial<DirectoryOrder>): DirectoryOrder => ({
 });
 
 export class SalesDesk {
-	/** Who shared the link the prospects came from. */
-	referral: LeadReferral | null = null;
 	/** A prospect without an order, and a client who owes $1,000 of a published invitation. */
 	rows: DirectoryRows = {
 		leads: [deskLead()],
@@ -132,7 +123,6 @@ export class SalesDesk {
 	changes: ({ orderId: string } & Record<string, unknown>)[] = [];
 	/** Forms the clients sent and nobody has looked at. */
 	inbox: InvitationDataInboxItem[] = [];
-	reminders: QuoteReminderItem[] = [];
 	/** Answers the next save with this, without saving it. */
 	refuseNext: DeskFailure | null = null;
 	private readonly saved = new Map<string, unknown>();
@@ -157,18 +147,8 @@ export class SalesDesk {
 		switch (resource) {
 			case 'quick-sales':
 				return this.saleData(searchParams);
-			case 'orders':
-				return { data: { items: this.upcoming(), nextOffset: null } };
 			case 'invitation-data':
 				return { data: this.inbox };
-			case 'quote-reminders':
-				return { data: this.reminders };
-			case 'lead-ad-codes':
-				return { data: [] };
-			case 'lead-records':
-				return { data: this.records(searchParams.get('q')) };
-			case 'customers':
-				return { data: { referralCode: REFERRAL_CODE, referralCreditMxn: 200 } };
 			case 'clients':
 				return this.clients(searchParams);
 			default:
@@ -294,17 +274,6 @@ export class SalesDesk {
 		return { data: {} };
 	}
 
-	private upcoming() {
-		return this.rows.orders.map((order) => ({
-			id: order.id,
-			orderNumber: order.orderNumber,
-			totalAmount: order.totalAmount,
-			amountPaid: order.amountPaid,
-			eventDate: order.eventDate,
-			stage: 'deposit',
-		}));
-	}
-
 	private records(folio: string | null): LeadRecord[] {
 		return this.rows.leads
 			.filter(({ leadCode }) => leadCode === folio)
@@ -341,8 +310,6 @@ export class SalesDesk {
 	}
 
 	private saleData(params: URLSearchParams): DeskAnswer {
-		if (params.get('view') === 'recent')
-			return { data: { sales: [], summary: buildSalesSummary([]) } };
 		if (params.get('view') === 'invitations')
 			return {
 				data: [
@@ -387,22 +354,13 @@ export class SalesDesk {
 				name: lead.name,
 				origin: 'Llegó por facebook / paid',
 				saleSource: 'meta_whatsapp',
-				referral: this.referral,
 				createdAt: lead.createdAt,
 			},
 		};
 	}
 
 	private sell(sale: QuickSalePayload): DeskAnswer {
-		if (sale.referralCode && ![REFERRAL_CODE, OTHER_REFERRAL_CODE].includes(sale.referralCode))
-			return {
-				error: {
-					status: 400,
-					code: 'referral_code_not_found',
-					message: 'Ningún cliente tiene ese código de recomendación.',
-				},
-			};
-		const status = sale.isQuote ? 'quoted' : sale.cancelReason ? 'cancelled' : 'confirmed';
+		const status = sale.cancelReason ? 'cancelled' : 'confirmed';
 		const number = this.rows.orders.length + 1;
 		const lead = this.rows.leads.find(({ leadCode }) => leadCode === sale.leadCode);
 		const customerId = sale.customerId ?? lead?.customerId ?? `customer-${number}`;
@@ -425,12 +383,12 @@ export class SalesDesk {
 			leadId: lead?.id ?? null,
 			eventType: sale.eventType,
 			packageName: findQuickSalePackage(sale.packageId)?.name ?? null,
-			totalAmount: sale.chargedAmount * (sale.referralCode ? 0.9 : 1),
+			totalAmount: sale.chargedAmount,
 			amountPaid: 0,
 			status,
 			eventDate: sale.eventDate ?? null,
 			isPastSale: sale.isRetroactive,
-			soldAt: sale.isQuote ? null : `${sale.soldAt}T12:00:00.000Z`,
+			soldAt: `${sale.soldAt}T12:00:00.000Z`,
 			cancelReason: sale.cancelReason ?? null,
 			cancelledAt: sale.cancelReason ? DESK_NOW.toISOString() : null,
 			createdAt: DESK_NOW.toISOString(),

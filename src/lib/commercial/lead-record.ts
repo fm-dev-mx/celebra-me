@@ -1,7 +1,4 @@
 import { z } from 'zod';
-import { normalizeCommercialPhone } from '@/lib/commercial/phone';
-import { LEAD_CODE_PATTERN } from '@/lib/tracking/lead-origin';
-import type { LeadRoute } from '@/lib/tracking/lead.repository';
 
 /** Sales stages of a lead record, in funnel order. */
 export const LEAD_STAGES = [
@@ -39,19 +36,8 @@ export const LEAD_LOST_REASON_LABELS: Record<LeadLostReason, string> = {
 
 export type { LeadRoute } from '@/lib/tracking/lead.repository';
 
-export const LEAD_ROUTE_LABELS: Record<LeadRoute, string> = {
-	landing: 'Landing',
-	chat: 'Chat',
-};
-
+/** Platforms the `lead_ad_codes` table accepts. */
 export const LEAD_AD_PLATFORMS = ['meta', 'tiktok', 'other'] as const;
-export type LeadAdPlatform = (typeof LEAD_AD_PLATFORMS)[number];
-
-export const LEAD_AD_PLATFORM_LABELS: Record<LeadAdPlatform, string> = {
-	meta: 'Meta',
-	tiktok: 'TikTok',
-	other: 'Otra',
-};
 
 /** Column that keeps the last time each stage (other than the initial one) was entered. */
 const STAGE_TIMESTAMP_COLUMNS: Record<Exclude<LeadStage, 'new'>, string> = {
@@ -61,50 +47,6 @@ const STAGE_TIMESTAMP_COLUMNS: Record<Exclude<LeadStage, 'new'>, string> = {
 	paid_delivered: 'paid_delivered_at',
 	lost: 'lost_at',
 };
-
-const AD_CODE_PATTERN = /^[A-Z]{1,3}[0-9]{1,4}$/;
-
-/** Uppercases and strips spaces and dashes: «a-07» → «A07». */
-export function normalizeAdCode(value: string): string | undefined {
-	const code = value.replace(/[\s-]/g, '').toUpperCase();
-	return AD_CODE_PATTERN.test(code) ? code : undefined;
-}
-
-/** First known ad code written as a separate word in a chat message, e.g. «Hola, vengo por A07». */
-export function findAdCodeInMessage(message: string, knownCodes: Iterable<string>): string | null {
-	const known = new Set(knownCodes);
-	for (const word of message.toUpperCase().split(/[^A-Z0-9]+/)) {
-		if (known.has(word)) return word;
-	}
-	return null;
-}
-
-export type LeadRecordQuery =
-	| { kind: 'code'; leadCode: string }
-	| { kind: 'phone'; digits: string }
-	| { kind: 'name'; text: string };
-
-/** Reads a search box: a CM- code, a phone number or a name. Returns null when it is unusable. */
-export function parseLeadRecordQuery(raw: string): LeadRecordQuery | null {
-	const value = raw.trim();
-	const code = value.toUpperCase().replace(/\s/g, '');
-	const withPrefix = code.startsWith('CM-') ? code : `CM-${code}`;
-	// Without the prefix a code needs a digit, so a six-letter name is still searched as a name.
-	if (LEAD_CODE_PATTERN.test(withPrefix) && (code.startsWith('CM-') || /\d/.test(code))) {
-		return { kind: 'code', leadCode: withPrefix };
-	}
-	const digits = value.replace(/\D/g, '');
-	if (digits.length >= 7 && /^[\d\s()+-]+$/.test(value)) {
-		return { kind: 'phone', digits: digits.slice(-10) };
-	}
-	// Letters and spaces only, so the text is safe inside a PostgREST filter.
-	const text = value
-		.normalize('NFC')
-		.replace(/[^\p{L}\s]/gu, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
-	return text.length >= 2 ? { kind: 'name', text: text.slice(0, 60) } : null;
-}
 
 const optionalText = (max: number) =>
 	z
@@ -163,41 +105,3 @@ export function buildLeadStageUpdate(
 	}
 	return update;
 }
-
-export const ChatLeadSchema = z.object({
-	adCode: z
-		.string()
-		.trim()
-		.transform((value, context) => {
-			const code = normalizeAdCode(value);
-			if (!code) context.addIssue({ code: 'custom', message: 'Código de anuncio inválido.' });
-			return code ?? '';
-		}),
-	name: optionalText(160),
-	phone: z
-		.string()
-		.trim()
-		.max(60)
-		.refine((value) => normalizeCommercialPhone(value) !== undefined, 'Teléfono inválido.'),
-	eventType: optionalText(40),
-	eventDate: optionalIsoDate,
-});
-export type ChatLeadInput = z.output<typeof ChatLeadSchema>;
-
-export const LeadAdCodeSchema = z.object({
-	code: z
-		.string()
-		.trim()
-		.transform((value, context) => {
-			const code = normalizeAdCode(value);
-			if (!code)
-				context.addIssue({ code: 'custom', message: 'Use letras y números, p. ej. A07.' });
-			return code ?? '';
-		}),
-	label: z.string().trim().min(1).max(120),
-	platform: z.enum(LEAD_AD_PLATFORMS).default('meta'),
-	campaign: optionalText(180),
-	adName: optionalText(180),
-	active: z.boolean().default(true),
-});
-export type LeadAdCodeInput = z.output<typeof LeadAdCodeSchema>;

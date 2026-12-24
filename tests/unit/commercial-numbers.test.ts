@@ -1,3 +1,4 @@
+import { workHref } from '@/lib/commercial/client-view';
 import { resolveCommercialView } from '@/lib/commercial/commercial-views';
 import { buildNumbersAttention, type CommercialNumbers } from '@/lib/commercial/numbers-attention';
 import { dateRange } from '@/lib/commercial/numbers-text';
@@ -29,6 +30,7 @@ const figures = (startDate: string, endDate: string, extra: Overrides = {}): Fun
 		confirmed: 3,
 		fromMeta: 2,
 		unknownSource: 0,
+		unknownSourceOrderId: null,
 		sources: [
 			{ source: 'meta_whatsapp', count: 1, revenue: 900 },
 			{ source: 'referral', count: 2, revenue: 2000 },
@@ -51,7 +53,6 @@ function funnel(
 		previous4: figures('2026-10-26', '2026-11-22', previous4),
 		campaigns: [],
 		lastSpendDate: '2026-12-22',
-		leadsWithoutStage: { count: 0, total: 4 },
 		...extra,
 	} satisfies WeeklyFunnel;
 }
@@ -103,6 +104,7 @@ describe('numbers view', () => {
 			confirmed: 0,
 			fromMeta: 0,
 			unknownSource: 0,
+			unknownSourceOrderId: null,
 			sources: [],
 			revenue: 0,
 			collected: 0,
@@ -222,7 +224,7 @@ describe('numbers attention', () => {
 		buildNumbersAttention(
 			{
 				funnel: funnel(),
-				openBalances: { count: 0, amount: 0 },
+				month: null,
 				failedDeliveries: 0,
 				...numbers,
 			},
@@ -237,18 +239,21 @@ describe('numbers attention', () => {
 
 	it('names each pending thing with its count and where to solve it', () => {
 		const orders = { ...figures('', '').orders!, unknownSource: 1 };
-		const { items } = attention({
-			funnel: funnel({ orders }, {}, { leadsWithoutStage: { count: 2, total: 4 } }),
-			openBalances: { count: 1, amount: 750 },
-			failedDeliveries: 3,
-		});
-		expect(items.map((item) => [item.title, item.action.href])).toEqual([
-			['1 pedido con saldo', '/dashboard/ventas?filtro=por-cobrar'],
-			['2 leads sin etapa', '/dashboard/ventas?filtro=prospectos'],
+		const { items } = attention({ funnel: funnel({ orders }), failedDeliveries: 3 });
+		expect(items.map((item) => [item.title, item.action?.href])).toEqual([
 			['1 pedido sin origen', '/dashboard/ventas'],
 			['3 envíos a Meta sin confirmar', '/dashboard/commercial?vista=tecnico'],
 		]);
-		expect(items[0].detail).toContain('$750.00');
+	});
+
+	it('opens the order without origin in Ventas', () => {
+		const orders = {
+			...figures('', '').orders!,
+			unknownSource: 1,
+			unknownSourceOrderId: 'order-9',
+		};
+		const [item] = attention({ funnel: funnel({ orders }) }).items;
+		expect(item.action?.href).toBe(workHref('order-9', 'editar', 'order-9'));
 	});
 
 	it.each([
@@ -263,11 +268,10 @@ describe('numbers attention', () => {
 
 	it('names what it could not check instead of saying nothing is pending', () => {
 		const down = attention({
-			funnel: funnel(DOWN, DOWN, { leadsWithoutStage: null }),
-			openBalances: null,
+			funnel: funnel(DOWN, DOWN),
 			failedDeliveries: null,
 		});
 		expect(down.items).toEqual([]);
-		expect(down.unread).toHaveLength(5);
+		expect(down.unread).toHaveLength(3);
 	});
 });

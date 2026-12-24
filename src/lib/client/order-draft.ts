@@ -16,11 +16,7 @@ const DRAFT_FIELDS = [
 	'soldAt',
 	'saleSource',
 	'invitationId',
-	'orderStatus',
 	'eventDate',
-	'referralCode',
-	'useCredit',
-	'cancelReason',
 ] as const;
 
 export type OrderDraftField = (typeof DRAFT_FIELDS)[number];
@@ -32,7 +28,6 @@ export interface OrderDraft {
 	client: string | null;
 	/** Identifies the attempt: one whose answer was lost is found again, not recorded twice. */
 	idempotencyKey: string;
-	isRetroactive: boolean;
 	fields: Partial<Record<OrderDraftField, string>>;
 	/** Fields the person wrote; the others were filled in from the client's data. */
 	edited: OrderDraftField[];
@@ -48,12 +43,11 @@ function pickFields(source: Partial<Record<OrderDraftField, unknown>>): OrderDra
 }
 
 export function saveOrderDraft(draft: OrderDraft): void {
-	const { userId, client, idempotencyKey, isRetroactive, fields, edited } = draft;
+	const { userId, client, idempotencyKey, fields, edited } = draft;
 	const kept: OrderDraft = {
 		userId,
 		client,
 		idempotencyKey,
-		isRetroactive,
 		fields: pickFields(fields),
 		edited,
 	};
@@ -74,7 +68,6 @@ export function readOrderDraft(userId: string, client: string | null): OrderDraf
 			userId,
 			client,
 			idempotencyKey: draft.idempotencyKey,
-			isRetroactive: draft.isRetroactive === true,
 			fields: pickFields(draft.fields ?? {}),
 			edited: DRAFT_FIELDS.filter((field) => draft.edited?.includes(field)),
 		};

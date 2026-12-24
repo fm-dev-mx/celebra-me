@@ -318,7 +318,8 @@ const byEventDate = (a: string | null, b: string | null) =>
 
 /** The order that asks for something comes first, by its event; then the open and newest one. */
 function compareOrders(a: OrderEntry, b: OrderEntry): number {
-	const rank = ({ journey }: OrderEntry) => (journey.action ? 0 : journey.closed ? 2 : 1);
+	const rank = ({ journey }: OrderEntry) =>
+		journey.action ? 0 : journey.overpaid ? 1 : journey.closed ? 3 : 2;
 	return (
 		rank(a) - rank(b) ||
 		(a.journey.action ? byEventDate(a.order.eventDate, b.order.eventDate) : 0) ||
@@ -387,7 +388,7 @@ function pickFocus(
 	today: string,
 ): Focus {
 	const [first] = orders;
-	if (first && (first.journey.action !== null || !open))
+	if (first && (first.journey.action !== null || first.journey.overpaid || !open))
 		return { order: first.order, lead: null, journey: first.journey };
 	const entry = open ?? leads[0];
 	if (entry) return { order: null, ...entry };
@@ -429,7 +430,7 @@ function lastActivityOf({ customer, leads, orders }: Group): string {
 const hasNoIdentity = (lead: DirectoryLead) => !lead.name?.trim() && !lead.phone && !lead.phoneE164;
 
 function needsAttention(focus: Focus, open: LeadEntry | null, now: Date): boolean {
-	if (focus.order) return focus.journey.action !== null;
+	if (focus.order) return focus.journey.action !== null || focus.journey.overpaid;
 	return open !== null && isRecentLead(open.lead, now);
 }
 
@@ -514,7 +515,6 @@ const FILTERS: Record<ClientFilter, (entry: ClientEntry) => boolean> = {
 	prospectos: (entry) => !entry.isUnidentified && entry.isProspect,
 	'por-cobrar': (entry) => entry.summary.balanceDue > 0,
 	todas: (entry) => !entry.isUnidentified,
-	'sin-identificar': (entry) => entry.isUnidentified,
 };
 
 const recentFirst = (a: ClientEntry, b: ClientEntry) =>
@@ -570,7 +570,6 @@ export function listClients(
 			prospectos: count('prospectos'),
 			'por-cobrar': count('por-cobrar'),
 			todas: count('todas'),
-			'sin-identificar': count('sin-identificar'),
 		},
 		nextEvent: findNextEvent(entries, commercialDate(input.now)),
 		searchIssue: query && found.length === 0 ? searchIssueOf(query) : null,

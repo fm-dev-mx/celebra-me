@@ -6,15 +6,13 @@ export interface DemoRow extends DemoLinkItem {
 	views: string;
 	opened: string;
 	contacted: string;
-	followup: string;
 }
 
 export interface DemosPresentation {
-	/** Null when the visits could not be read. */
-	site: { label: string; value: string; note: string }[] | null;
+	/** The site visits in one line; null when they could not be read. */
+	site: string | null;
 	takeaway: string | null;
 	rows: DemoRow[];
-	unattributed: string | null;
 }
 
 /** «12 (39 %)»: how many got this far out of the group they come from. */
@@ -27,32 +25,10 @@ function openedText(opened: DemoFigures['opened']): string {
 	return `${count(opened.sessions)} de ${count(opened.of)} (${share(opened.sessions, opened.of)})`;
 }
 
-function followupText(followup: DemoFigures['followup']): string {
-	if (followup === null) return NO_DATA;
-	const parts = [
-		followup.shared && plural(followup.shared, 'compartida', 'compartidas'),
-		followup.received && plural(followup.received, 'consulta', 'consultas'),
-		followup.quoted && plural(followup.quoted, 'cotización', 'cotizaciones'),
-		followup.paid && plural(followup.paid, 'pago', 'pagos'),
-		followup.lost && plural(followup.lost, 'perdida', 'perdidas'),
-	].filter(Boolean);
-	return parts.join(' · ') || 'Sin registro';
-}
-
 function presentSite({ sessions, demoSessions, whatsappSessions }: DemoReport['site']) {
-	const ofSite = (part: number) => {
-		const value = share(part, sessions);
-		return value ? `${value} de las visitas` : 'Sin visitas registradas';
-	};
-	return [
-		{ label: 'Visitas al sitio', value: count(sessions), note: 'Con cookies aceptadas' },
-		{ label: 'Vieron una demo', value: count(demoSessions), note: ofSite(demoSessions) },
-		{
-			label: 'Tocaron WhatsApp',
-			value: count(whatsappSessions),
-			note: ofSite(whatsappSessions),
-		},
-	];
+	if (sessions === 0) return 'Sin visitas registradas al sitio.';
+	const part = (value: number) => `${count(value)} (${share(value, sessions)})`;
+	return `${plural(sessions, 'visita', 'visitas')} al sitio; ${part(demoSessions)} vieron una demo y ${part(whatsappSessions)} tocaron WhatsApp.`;
 }
 
 export function presentDemos(links: DemoLinkItem[], report: DemoReport | null): DemosPresentation {
@@ -63,7 +39,6 @@ export function presentDemos(links: DemoLinkItem[], report: DemoReport | null): 
 	);
 	const first = sorted[0];
 	const top = first && figures(first);
-	const loose = report?.unattributedPayments ?? 0;
 	return {
 		site: report && presentSite(report.site),
 		takeaway: top?.views
@@ -76,12 +51,7 @@ export function presentDemos(links: DemoLinkItem[], report: DemoReport | null): 
 				views: count(own?.views),
 				opened: openedText(own?.opened ?? null),
 				contacted: count(own?.contacted),
-				followup: followupText(own?.followup ?? null),
 			};
 		}),
-		unattributed:
-			loose > 0
-				? `${plural(loose, 'pago no se puede', 'pagos no se pueden')} asignar a una demo: a ese prospecto se le compartieron varias, o ninguna quedó registrada.`
-				: null,
 	};
 }
