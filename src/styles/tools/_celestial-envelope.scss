@@ -1,0 +1,604 @@
+@use 'motion';
+
+// ==========================================================================
+// CELESTIAL ENVELOPE — one invitation's refined copy of the celestial letter opening.
+// Mixin only: include `starlit-envelope` on the envelope wrapper of an invitation that uses the
+// `celestial-letter` reveal and its folded sheet. It adds real paper relief, a star chart printed
+// on the lining and an opening that follows weight, glue and one light from above.
+// ==========================================================================
+
+// The opening, in one place. The letter is held in the air from `$pull` on, so the envelope drops
+// away under it; the sheet unfolds once it is almost at rest, and the page follows after `$read`,
+// clear of the envelope once `$leave` is over.
+$peel: 250ms;
+$turn: 1000ms;
+$pull: 1000ms;
+$flight: 1900ms;
+$clear: 1045ms;
+$fall: 850ms;
+$unfold: 2750ms;
+$swing: 1050ms;
+$read: 2050ms;
+$leave: 800ms;
+
+// The closed flap's shadow on the front: the flap's own outline, softened and set a little lower.
+$flap-shadow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath d='M0 3H100V6C93 23 68 50 55 58.5Q50 62 45 58.5C32 50 7 23 0 6Z' filter='url(%23b)'/%3E%3C/svg%3E");
+
+// The front's side flaps under the opening, a touch darker, and the bottom flap, a touch lighter.
+$front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C18 24 38 33 50 33V60C36 60 16 74 0 100Z' fill-opacity='.2'/%3E%3Cpath d='M100 0C82 24 62 33 50 33V60C64 60 84 74 100 100Z' fill-opacity='.2'/%3E%3Cpath d='M0 100C16 74 36 60 50 60S84 74 100 100Z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E");
+
+@mixin starlit-envelope($paper, $chart) {
+	--ce-soft: rgb(var(--color-liquid-silver-rgb) / 92%);
+	--ce-guest-size: 1.55rem;
+	--ce-relief: #{$paper} 0 0 / 17rem 17rem;
+	--ce-lining-deep: color-mix(in srgb, var(--cl-paper) 48%, black);
+	--ce-lining: color-mix(in srgb, var(--cl-paper) 74%, black);
+	--env-container-radius-fallback: 0.125rem;
+	--celestial-letter-hold: #{$read};
+	--cl-caption-room: 12.25rem;
+
+	transition-duration: $leave;
+
+	// Rise and drop still add up to clear the pocket, but the letter never leaves the screen.
+	--cl-lift: -46%;
+	--cl-drop: 46%;
+
+	// ------------------------------------------------------------------------------------------
+	// Paper: the relief tile is neutral grey, so blending only lights and shades the colour below.
+	// ------------------------------------------------------------------------------------------
+	.envelope-base,
+	.envelope-flap {
+		&::before {
+			content: none;
+		}
+	}
+
+	.envelope-base,
+	.envelope-flap-shadow {
+		background-blend-mode: normal, soft-light, normal;
+	}
+
+	.envelope-base {
+		background:
+			#{$chart} center / 100% 100%,
+			var(--ce-relief),
+			linear-gradient(180deg, var(--ce-lining-deep), var(--ce-lining) 55%);
+	}
+
+	// The lining turns with the flap, so its chart hangs upside down until the flap is up. Its
+	// deep end stays at the crease, where it meets the inside of the envelope.
+	.envelope-flap-shadow {
+		background:
+			#{$chart} center / 100% 100%,
+			var(--ce-relief),
+			linear-gradient(0deg, var(--ce-lining-deep), var(--ce-lining) 55%);
+		transform: scaleY(-1);
+	}
+
+	.envelope-flap {
+		background:
+			var(--ce-relief),
+			radial-gradient(
+				80% 60% at 50% 0%,
+				color-mix(in srgb, var(--cl-star) 7%, transparent),
+				transparent 70%
+			),
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, var(--cl-paper) 96%, var(--cl-star)),
+				color-mix(in srgb, var(--cl-paper) 88%, black) 60%
+			);
+		background-blend-mode: overlay, normal, normal;
+		filter: none;
+	}
+
+	.envelope-pocket {
+		background:
+			var(--ce-relief),
+			#{$front-shade} center / 100% 100%,
+			linear-gradient(
+				172deg,
+				color-mix(in srgb, var(--cl-paper) 92%, var(--cl-star)),
+				color-mix(in srgb, var(--cl-paper) 82%, black)
+			);
+		background-blend-mode: overlay, normal, normal;
+
+		&::before {
+			background: #{$flap-shadow} center / 100% 100%;
+			opacity: 60%;
+		}
+	}
+
+	// The letter's paper is smoother than the envelope's: a veil of its own colour halves the relief.
+	.celestial-fold__sheet {
+		background:
+			linear-gradient(color-mix(in srgb, var(--cf-paper) 45%, transparent) 0 100%),
+			var(--ce-relief),
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, var(--cf-paper) 70%, white) 0%,
+				var(--cf-paper) 70%,
+				color-mix(in srgb, var(--cf-paper) 95%, var(--cl-card-ink)) 100%
+			);
+		background-blend-mode: normal, hard-light, normal;
+	}
+
+	// Lit from above, the upper half throws no shadow on the half that hangs from it.
+	.celestial-fold__top {
+		box-shadow: none;
+	}
+
+	// The gold of the rule is too pale for words this small: they take a deeper cut of it.
+	.celestial-fold {
+		--cf-ink-soft: color-mix(in srgb, var(--cl-card-ink) 82%, transparent);
+		--ce-words: color-mix(in srgb, var(--cf-mark) 58%, var(--cl-card-ink));
+	}
+
+	.celestial-fold__pass-text small {
+		font-weight: 500;
+	}
+
+	.celestial-fold__top .celestial-fold__label,
+	.celestial-fold__pass-text small,
+	.celestial-fold__date span,
+	.celestial-fold__place span {
+		color: var(--ce-words);
+	}
+
+	.celestial-fold__cover {
+		background: var(--ce-relief), var(--celestial-letter-fold-cover);
+		background-blend-mode: overlay, normal;
+		box-shadow:
+			inset 0 1px 0 color-mix(in srgb, var(--cl-card) 38%, transparent),
+			inset 0 -1px 0 rgb(0 0 0 / 28%),
+			0 1rem 1.6rem -0.6rem rgb(0 0 0 / 67%);
+
+		&::before {
+			content: none;
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Words
+	// ------------------------------------------------------------------------------------------
+	.guest-personalized {
+		align-self: flex-start;
+		align-items: flex-start;
+		margin: 0.55rem 0 0;
+		padding: 0;
+		text-align: left;
+		opacity: 100%;
+	}
+
+	.personalized-label {
+		letter-spacing: 0.14em;
+		color: var(--ce-soft);
+		opacity: 100%;
+	}
+
+	.personalized-name {
+		font-size: var(--ce-guest-size);
+		font-style: normal;
+		font-weight: 400;
+		line-height: 1.25;
+		letter-spacing: 0;
+		color: var(--color-diamond-white);
+		opacity: 100%;
+	}
+
+	.envelope-details__accent {
+		letter-spacing: 0.14em;
+		color: var(--ce-soft);
+		opacity: 100%;
+	}
+
+	.envelope-stamp,
+	.envelope-stamp span,
+	.envelope-stamp small,
+	.envelope-manifest-label {
+		color: var(--ce-soft);
+	}
+
+	.envelope-external-instruction,
+	.envelope-external-instruction__button {
+		color: var(--color-diamond-white);
+	}
+
+	&:not(.is-opening) .envelope-external-instruction__button {
+		opacity: 100%;
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Fit: the open letter stays whole on every screen; on a phone held sideways the words stand
+	// beside the envelope instead of under it.
+	// ------------------------------------------------------------------------------------------
+	@media (width > 640px) {
+		--cl-lift: -26%;
+		--cl-drop: 66%;
+		--cl-rest-y: -10%;
+		--cl-rest-scale: 0.92;
+	}
+
+	// Short phones: the XV emblem keeps its own sky above the envelope.
+	@media (height <= 780px) {
+		--celestial-letter-moon-size: 3.4rem;
+		--cl-caption-room: 9.5rem;
+	}
+
+	// Low screens: a shorter rise and a longer drop, so the letter stays under the top edge.
+	@media (height <= 700px), (width > 640px) and (height <= 860px) {
+		--cl-lift: -8%;
+		--cl-drop: 84%;
+	}
+
+	@media (height <= 480px) {
+		--cl-lift: -46%;
+		--cl-drop: 46%;
+		--cl-caption-room: 0;
+		--cl-rest-y: -44%;
+		--cl-rest-scale: 0.9;
+
+		.envelope-container {
+			margin: 0 21rem 0 0;
+		}
+
+		.envelope-zone--stamp,
+		.envelope-zone--identity {
+			right: -19rem;
+			left: calc(100% + 2.5rem);
+		}
+
+		.envelope-zone--stamp {
+			top: 4%;
+			white-space: nowrap;
+		}
+
+		.envelope-zone--identity {
+			top: 16%;
+		}
+
+		.envelope-external-instruction {
+			position: absolute;
+			bottom: 4.6rem;
+			left: calc(50% + 1.2rem);
+			width: 16.5rem;
+			margin: 0;
+		}
+	}
+
+	@media (width <= 640px) and (height <= 480px) {
+		--env-container-width-fallback: 66svh;
+
+		.envelope-external-instruction {
+			bottom: 1rem;
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Weight and glue. The wax is stuck to the flap: it shares the flap's hinge and turns with it
+	// until its back faces us.
+	// ------------------------------------------------------------------------------------------
+	.envelope-tease {
+		transform-style: preserve-3d;
+	}
+
+	.envelope-zone--seal {
+		top: 0;
+		height: 100%;
+		grid-area: auto;
+		pointer-events: none;
+		transform: translateX(-50%);
+		transform-origin: 50% 0;
+		backface-visibility: hidden;
+	}
+
+	.envelope-seal-button {
+		pointer-events: auto;
+	}
+
+	&.is-opening {
+		// Fading the whole layer would flatten the seal's turn, so only the words fade.
+		.envelope-tease {
+			opacity: 100%;
+			transition: none;
+		}
+
+		.envelope-zone--stamp,
+		.envelope-zone--identity {
+			opacity: 0%;
+			transition: opacity 450ms ease-out;
+		}
+
+		.envelope-external-instruction {
+			transition: opacity 450ms ease-out;
+		}
+
+		.envelope-seal-button__visual {
+			animation: demo-celestial-seal-press $peel ease-out both;
+		}
+
+		.envelope-zone--seal {
+			animation: demo-celestial-seal-turn $turn linear $peel both;
+		}
+
+		.envelope-flap {
+			animation:
+				demo-celestial-flap-turn $turn linear $peel both,
+				demo-celestial-flap-light $turn linear $peel both,
+				cl-envelope-drop $clear cubic-bezier(0.45, 0, 0.25, 1) $pull forwards,
+				demo-celestial-envelope-fall $fall cubic-bezier(0.5, 0, 0.85, 0.5) ($pull + $clear)
+					forwards;
+		}
+
+		.envelope-flap-shadow {
+			animation-duration: $turn;
+			animation-delay: $peel;
+		}
+
+		.envelope-pocket::before {
+			animation: demo-celestial-flap-shadow ($turn * 0.5) ease-in $peel both;
+		}
+
+		.envelope-base,
+		.envelope-pocket,
+		.envelope-container::after {
+			animation:
+				cl-envelope-drop $clear cubic-bezier(0.45, 0, 0.25, 1) $pull forwards,
+				demo-celestial-envelope-fall $fall cubic-bezier(0.5, 0, 0.85, 0.5) ($pull + $clear)
+					forwards;
+		}
+
+		// Keeps the `envCardRise` prefix: EnvelopeReveal hands over on that animationend.
+		.envelope-reveal-stage {
+			animation: envCardRiseStarlit $flight linear $pull both;
+		}
+
+		// While the letter rises its cover and the sheet under it are almost coplanar, and on wide
+		// envelopes the browser paints the sheet through the cover. The sheet waits hidden until
+		// the very moment the letter unfolds.
+		.celestial-fold__top {
+			animation: demo-celestial-sheet-wait $unfold step-end backwards;
+		}
+
+		.celestial-fold__fold {
+			animation: demo-celestial-unfold $swing linear $unfold both;
+		}
+
+		.celestial-fold__front::after {
+			animation: demo-celestial-front-light $swing linear $unfold both;
+		}
+
+		// Inside the pocket the letter casts nothing; its shadow grows as it comes out. A shadow
+		// reaching past the flap's hinge would also make the browser cut the flap in two.
+		.celestial-fold__cover {
+			animation: demo-celestial-cast 700ms ease-out ($pull + 200ms) both;
+		}
+
+		.celestial-fold__cover::after {
+			animation: demo-celestial-cover-light $swing linear $unfold both;
+		}
+
+		.celestial-fold__first {
+			background-image: linear-gradient(
+				105deg,
+				var(--cf-ink) 36%,
+				var(--cf-mark) 44%,
+				color-mix(in srgb, var(--cf-mark) 72%, white) 50%,
+				var(--cf-mark) 56%,
+				var(--cf-ink) 64%
+			);
+			animation: demo-celestial-foil 1100ms ease-in-out ($unfold + $swing) both;
+		}
+	}
+
+	@include motion.reduced-motion {
+		&.is-opening {
+			.envelope-zone--seal,
+			.envelope-pocket::before,
+			.celestial-fold__top {
+				animation: none;
+			}
+		}
+	}
+}
+
+@mixin starlit-envelope-keyframes {
+	// A finger presses the wax before the flap lifts.
+	@keyframes demo-celestial-seal-press {
+		45% {
+			transform: scale(0.965);
+		}
+
+		100% {
+			transform: none;
+		}
+	}
+
+	// Slow while the glue gives, quick past the middle, then it flops just past upright and
+	// the crease brings it back. Its hinge never leaves the envelope's edge.
+	@keyframes demo-celestial-flap-turn {
+		0% {
+			transform: translateZ(3px) rotateX(0deg);
+			animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.65);
+		}
+
+		50% {
+			transform: translateZ(3px) rotateX(90deg);
+			animation-timing-function: step-end;
+		}
+
+		50.5% {
+			transform: translateZ(-8px) rotateX(91deg);
+			animation-timing-function: cubic-bezier(0.2, 0.45, 0.5, 1);
+		}
+
+		80% {
+			transform: translateZ(-8px) rotateX(188deg);
+			animation-timing-function: ease-in-out;
+		}
+
+		100% {
+			transform: translateZ(-8px) rotateX(182deg);
+		}
+	}
+
+	@keyframes demo-celestial-seal-turn {
+		0% {
+			transform: translateX(-50%) rotateX(0deg);
+			animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.65);
+		}
+
+		50% {
+			visibility: visible;
+			transform: translateX(-50%) rotateX(90deg);
+			animation-timing-function: step-end;
+		}
+
+		50.5%,
+		100% {
+			visibility: hidden;
+			transform: translateX(-50%) rotateX(91deg);
+		}
+	}
+
+	// Lit from above: the outside brightens as it tips up; the lining starts in its own shade.
+	@keyframes demo-celestial-flap-light {
+		0% {
+			filter: brightness(1);
+		}
+
+		28% {
+			filter: brightness(1.1);
+		}
+
+		50% {
+			filter: brightness(0.8);
+			animation-timing-function: step-end;
+		}
+
+		50.5% {
+			filter: brightness(0.35);
+			animation-timing-function: ease-out;
+		}
+
+		82%,
+		100% {
+			filter: brightness(1);
+		}
+	}
+
+	// The shadow slides down and thins out as the flap leaves the front.
+	@keyframes demo-celestial-flap-shadow {
+		to {
+			opacity: 0%;
+			transform: translateY(14%);
+		}
+	}
+
+	// Let go, the envelope falls: it only gathers speed, and stays solid until it is out of sight.
+	@keyframes demo-celestial-envelope-fall {
+		from {
+			translate: 0 var(--cl-drop);
+		}
+
+		to {
+			translate: 0 calc(var(--cl-drop) + 105svh);
+		}
+	}
+
+	// Up out of the pocket, then forward to rest. It comes nearer all along, with no step in size.
+	@keyframes envCardRiseStarlit {
+		0% {
+			transform: translate3d(0, 4%, 1px);
+			animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+		}
+
+		55% {
+			transform: translate3d(0, var(--cl-lift), 1px);
+			animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1);
+		}
+
+		100% {
+			transform: translate3d(0, var(--cl-rest-y), 40px) scale(var(--cl-rest-scale));
+		}
+	}
+
+	@keyframes demo-celestial-cast {
+		from {
+			box-shadow:
+				inset 0 1px 0 color-mix(in srgb, var(--cl-card) 38%, transparent),
+				inset 0 -1px 0 rgb(0 0 0 / 28%),
+				0 0 0 0 transparent;
+		}
+	}
+
+	@keyframes demo-celestial-sheet-wait {
+		from {
+			visibility: hidden;
+		}
+	}
+
+	// A band of light crosses the foil name. No halo: ink on paper does not glow.
+	@keyframes demo-celestial-foil {
+		from {
+			background-position: 100% 0;
+		}
+
+		to {
+			background-position: 0 0;
+		}
+	}
+
+	// The lower half hangs from its crease: it drops, swings and settles, never past flat, because
+	// a folded sheet keeps a little of its fold.
+	@keyframes demo-celestial-unfold {
+		0% {
+			transform: rotateX(179.8deg);
+			animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.7);
+		}
+
+		42% {
+			transform: rotateX(90deg);
+			animation-timing-function: cubic-bezier(0.2, 0.4, 0.5, 1);
+		}
+
+		72% {
+			transform: rotateX(1deg);
+			animation-timing-function: ease-in-out;
+		}
+
+		87% {
+			transform: rotateX(8deg);
+			animation-timing-function: ease-in-out;
+		}
+
+		100% {
+			transform: rotateX(4deg);
+		}
+	}
+
+	// The outside turns away from the light above; the inside turns into it.
+	@keyframes demo-celestial-cover-light {
+		0% {
+			opacity: 0%;
+			animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.7);
+		}
+
+		42%,
+		100% {
+			opacity: 85%;
+		}
+	}
+
+	@keyframes demo-celestial-front-light {
+		0%,
+		42% {
+			opacity: 26%;
+		}
+
+		62%,
+		100% {
+			opacity: 3%;
+		}
+	}
+}

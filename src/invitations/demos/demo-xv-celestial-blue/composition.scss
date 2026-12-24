@@ -1,3 +1,4 @@
+@use '../../../styles/tools/celestial-envelope';
 @use '../../../styles/tools/celestial-program';
 @use '../../../styles/tools/celestial-sections';
 @use '../../../styles/tools/motion';
@@ -104,23 +105,16 @@
 	}
 }
 
-// While the letter rises its cover and the sheet under it are almost coplanar, and on wide envelopes
-// the browser paints the sheet through the cover. The sheet waits hidden until the letter unfolds.
+// The refined envelope: paper relief, a star chart on the lining and an opening with real weight.
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue
-	.envelope-wrapper.is-opening
-	.celestial-fold__top {
-	animation: demo-celestial-sheet-wait 4100ms step-end backwards;
-
-	@include motion.reduced-motion {
-		animation: none;
-	}
-
-	@keyframes demo-celestial-sheet-wait {
-		from {
-			visibility: hidden;
-		}
-	}
+	.envelope-wrapper[data-variant='celestial-letter'] {
+	@include celestial-envelope.starlit-envelope(
+		$paper: url('./assets/decor/envelope-paper.webp'),
+		$chart: url('./assets/decor/envelope-star-chart.svg')
+	);
 }
+
+@include celestial-envelope.starlit-envelope-keyframes;
 
 // The letter scales with the envelope; on a phone its small capitals stop shrinking at 12px.
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue .envelope-wrapper {
