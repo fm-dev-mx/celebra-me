@@ -25,6 +25,11 @@ $rose: rgb(92 44 46);
 
 	@media (width >= 62rem) {
 		--nav-transparent-scrim: var(--joyero-header-scrim);
+
+		.header-base__logo {
+			position: relative;
+			z-index: 1; // Above the scrim, which is a positioned layer.
+		}
 	}
 
 	&.header-base--menu-open {
@@ -270,11 +275,6 @@ $rose: rgb(92 44 46);
 
 	.family__name {
 		text-wrap: balance;
-	}
-
-	// Godparents carry their role on each line, so the demo drops their group heading.
-	.family__group-title:empty {
-		display: none;
 	}
 
 	// Asymmetric pair under a centred letterhead: parents left, godparents right.

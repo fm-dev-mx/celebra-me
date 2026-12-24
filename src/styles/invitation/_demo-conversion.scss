@@ -335,11 +335,13 @@
 				object-position: var(--demo-conversion-photo-position, 50% 50%);
 			}
 
+			// The brand label starts 230px down, still over the photo: the scrim is dense by then.
 			&::before {
 				background: linear-gradient(
 					to bottom,
 					rgb(var(--color-surface-dark-rgb) / 12%) 0,
-					rgb(var(--color-surface-dark-rgb) / 42%) 180px,
+					rgb(var(--color-surface-dark-rgb) / 36%) 140px,
+					rgb(var(--color-surface-dark-rgb) / 90%) 228px,
 					var(--color-surface-dark) 330px
 				);
 			}
