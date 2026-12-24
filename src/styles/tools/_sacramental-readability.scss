@@ -1,0 +1,111 @@
+// Readable words for the sacramental skins (angelic presence, eucharistic grace) on light paper.
+// Each demo opts in from its own composition; the skins and the published invitations keep theirs.
+
+/// Paint a title in one solid ink instead of the skin's gold gradient, which loses letters on ivory.
+@mixin solid-ink($ink) {
+	background: none;
+	color: $ink;
+	-webkit-text-fill-color: currentcolor;
+	text-shadow: none;
+}
+
+/// Show another word in place of the built-in label. The built-in word is hidden from the
+/// accessible name too, so the label is announced as it reads.
+@mixin section-word($word, $ink, $tracking: 0.15em, $size: 0.75rem) {
+	visibility: hidden;
+	font-size: 0%;
+	color: $ink;
+	opacity: 100%;
+
+	&::after {
+		content: $word;
+		visibility: visible;
+		font-size: $size;
+		letter-spacing: $tracking;
+	}
+}
+
+/// Answer block: its notes read in one ink before and after the reply, its small buttons keep a full
+/// touch area, and the chosen answer stays on one line beside «Cambiar».
+@mixin answer-row($ink) {
+	.rsvp__attendance-change {
+		min-height: 2.75rem;
+		padding-inline: 0.75rem;
+	}
+
+	.rsvp__attendance-summary-value {
+		white-space: nowrap;
+	}
+
+	// The card's sheen is painted over its content and bleaches the answer it covers.
+	.rsvp__radio-label {
+		position: relative;
+		z-index: 1;
+	}
+
+	// The question's label, the card after the reply, and «Cancelar» while the guest edits it.
+	.rsvp__legend.rsvp__legend,
+	.rsvp__greeting-submessage,
+	.rsvp__cancel-link {
+		color: $ink;
+	}
+
+	.rsvp__button,
+	.rsvp__cancel-link {
+		min-height: 2.75rem;
+	}
+
+	.rsvp .rsvp__edit-response .rsvp__secondary-button {
+		&,
+		&:hover,
+		&:focus-visible {
+			min-height: 2.75rem;
+			color: $ink;
+		}
+	}
+}
+
+/// Programme rows: every moment shares one row with its icon, the words keep clear of the medallion
+/// and the moments sit closer together.
+@mixin clear-programme($ink) {
+	.itinerary__subtitle {
+		color: $ink;
+	}
+
+	.itinerary__items {
+		gap: 2.25rem;
+	}
+
+	.itinerary__item-time {
+		letter-spacing: 0.12em;
+	}
+
+	@media (width > 768px) {
+		.itinerary {
+			padding-block: 5.5rem;
+		}
+
+		.itinerary__item-content,
+		.itinerary__item-icon-wrapper {
+			grid-row: 1;
+		}
+
+		.itinerary__item--left .itinerary__item-content {
+			padding-right: 4rem;
+		}
+
+		.itinerary__item--right .itinerary__item-content {
+			padding-left: 4rem;
+		}
+	}
+
+	@media (width <= 768px) {
+		.itinerary__item {
+			padding-left: 4.5rem;
+		}
+
+		.itinerary__item .itinerary__item-icon-wrapper {
+			left: -4rem;
+		}
+	}
+}
