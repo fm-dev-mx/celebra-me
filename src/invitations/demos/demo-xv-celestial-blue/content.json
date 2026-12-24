@@ -71,7 +71,7 @@
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Catedral+de+la+Asuncion+Cuernavaca",
                 "city": "Cuernavaca",
                 "date": "12 de septiembre de 2027",
-                "time": "5:00 PM",
+                "time": "5:00 p. m.",
                 "image": "ceremony",
                 "type": "ceremony",
                 "isVisible": true
@@ -83,7 +83,7 @@
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Hacienda+Los+Claustros+Cuernavaca",
                 "city": "Cuernavaca",
                 "date": "12 de septiembre de 2027",
-                "time": "7:00 PM",
+                "time": "7:00 p. m.",
                 "image": "reception",
                 "type": "reception",
                 "isVisible": true
@@ -162,7 +162,7 @@
         "featuredImageAlt": "Retrato ilustrativo de Camila con vestido azul, acompañada de su madre y su padre.",
         "parents": {
             "father": "Alejandro Torres Mendoza",
-            "mother": "Mariana Fernanda Rivas"
+            "mother": "Mariana Fernanda Rivas Hernández"
         },
         "labels": {
             "sectionTitle": "Mi familia",
@@ -251,7 +251,8 @@
             "noteText": "Su pase incluye a {count} {personWord}.",
             "footerText": "Confirme a continuación para apartar sus lugares",
             "presentationOptions": {
-                "passStyle": "celestial"
+                "passStyle": "celestial",
+                "showAllVenues": true
             }
         },
         "variant": "standard",
@@ -342,7 +343,7 @@
         {
             "image": {
                 "type": "internal",
-                "key": "gallery05",
+                "key": "gallery06",
                 "delivery": {
                     "mode": "original",
                     "width": 1080,
@@ -350,10 +351,10 @@
                 }
             },
             "afterSection": "family",
-            "alt": "Camila con vestido azul en un balcón al anochecer.",
+            "alt": "Camila con vestido azul, sentada en una banca de piedra junto a la ventana.",
             "height": "medium",
             "focalPoint": "50% 30%",
-            "focalPointDesktop": "50% 12%",
+            "focalPointDesktop": "50% 8%",
             "lightX": "54%",
             "lightY": "34%"
         }

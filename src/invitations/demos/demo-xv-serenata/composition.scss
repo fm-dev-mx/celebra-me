@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '../../../styles/tools/a11y' as motion;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/quiet-cover' as quiet;
@@ -223,6 +224,243 @@ $night: rgb(12 16 19);
 				width: var(--row-print);
 				padding: 4px 4px 12px;
 			}
+		}
+	}
+}
+
+// The album ends at night. One tall sky climbs behind the prints, from late sun through the blue
+// hour to dark, so the page never fades through grey; then a garland crosses the top, its bulbs
+// switch on one by one, and the lit pergola follows on the same dark ground. Reduced motion, or a
+// browser that pins nothing, keeps the paper page.
+$album-night: rgb(27 38 38);
+$album-sky:
+	radial-gradient(90vmax 30svh at 50% 100svh, rgb(255 196 104 / 15%), transparent 70%),
+	linear-gradient(
+		180deg,
+		rgb(246 244 238 / 0%) 0,
+		rgb(248 230 198) 22svh,
+		rgb(236 188 142) 37svh,
+		rgb(168 126 116) 50svh,
+		rgb(78 82 94) 63svh,
+		rgb(30 42 54) 80svh,
+		rgb(15 23 32) 100svh,
+		rgb(20 31 36) 150svh,
+		$album-night 200svh
+	);
+
+// Shares of the pinned scroll: when the sky climbs, when the dark passes behind the hint and then
+// the heading (their ink turns light), and when the cable and its bulbs appear.
+$sky: 0.46, 0.84;
+$hint-turn: 0.54, 0.545;
+$heading-turn: 0.7, 0.705;
+$heading-turn-sideways: 0.645, 0.65; // A phone on its side: the heading sits lower on the sky.
+$cable: 0.73, 0.8;
+$bulbs: 0.8, 0.96;
+
+// The same stretch of scroll for each engine of the scene: a timeline range, or a 0–1 share.
+@function album-range($stretch) {
+	$from: list.nth($stretch, 1) * 100%;
+	$to: list.nth($stretch, 2) * 100%;
+
+	@return contain $from contain $to;
+}
+
+@function album-share($stretch) {
+	$from: list.nth($stretch, 1);
+	$length: list.nth($stretch, 2) - $from;
+
+	@return clamp(0, (var(--scene-progress, 0) - $from) / $length, 1);
+}
+
+.event--demo-xv-serenata[data-motion='editorial'] .gallery-section[data-variant='album-assemble'] {
+	@mixin night-page {
+		.scroll-scene__stage {
+			// The section still clips the sky; the stage lets it reach the side edges.
+			overflow: visible;
+
+			&::before {
+				inset: 0 calc(50% - 50vw) auto;
+				height: 250svh;
+				background: $album-sky;
+				opacity: 100%;
+			}
+		}
+
+		.scroll-scene__stage::after,
+		.gallery-section__container::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			top: 4px;
+			inset-inline: calc(50% - 50vw);
+			height: 100px;
+			background: 0 0 / 390px 100px round;
+			pointer-events: none;
+		}
+
+		.scroll-scene__stage::after {
+			background-image: url('./assets/decor/garland-cable.svg');
+		}
+
+		.gallery-section__container::before {
+			background-image: url('./assets/decor/garland-light.svg');
+			mask: linear-gradient(90deg, rgb(0 0 0) 47%, transparent 53%) 0 0 / 220% 100% no-repeat;
+		}
+
+		.gallery-section__subtitle {
+			color: inherit;
+		}
+
+		.gallery-album__progress {
+			background: rgb(120 120 100 / 28%);
+		}
+
+		.gallery-album__progress-bar {
+			background: rgb(196 164 104);
+		}
+
+		.demo-conversion {
+			box-shadow: 0 0 0 100vmax $album-night;
+			clip-path: inset(-1.6rem -100vmax -12rem);
+		}
+	}
+
+	// Day and night ink. The header carries the subtitle's, which plays its own entrance.
+	.gallery-section__header {
+		--album-day-ink: rgb(var(--color-forest-ink-rgb) / 75%);
+		--album-night-ink: rgb(218 226 210);
+	}
+
+	.gallery-section__title {
+		--album-day-ink: var(--color-sage-deep);
+		--album-night-ink: rgb(248 244 234);
+	}
+
+	.gallery-album__count {
+		--album-day-ink: var(--gallery-album-accent);
+		--album-night-ink: rgb(228 205 152);
+	}
+
+	.gallery-album__hint {
+		--album-day-ink: var(--gallery-album-ink);
+		--album-night-ink: rgb(228 205 152);
+	}
+
+	@include motion.motion-safe {
+		@supports (animation-timeline: view()) {
+			@include night-page;
+
+			.scroll-scene__stage::before {
+				animation: serenata-sky linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: album-range($sky);
+			}
+
+			.scroll-scene__stage::after {
+				animation: serenata-cable linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: album-range($cable);
+			}
+
+			.gallery-section__container::before {
+				animation: serenata-bulbs linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: album-range($bulbs);
+			}
+
+			.gallery-section__header,
+			.gallery-section__title,
+			.gallery-album__count,
+			.gallery-album__hint {
+				animation: serenata-ink linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: album-range($heading-turn);
+			}
+
+			.gallery-album__hint {
+				animation-range: album-range($hint-turn);
+			}
+
+			@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+				.gallery-section__header,
+				.gallery-section__title,
+				.gallery-album__count {
+					animation-range: album-range($heading-turn-sideways);
+				}
+			}
+		}
+
+		&:has(.scroll-scene[data-scene-engine='script']) {
+			@include night-page;
+
+			.scroll-scene__stage::before {
+				transform: translateY(calc(100svh - 200svh * #{album-share($sky)}));
+			}
+
+			.scroll-scene__stage::after {
+				opacity: album-share($cable);
+			}
+
+			.gallery-section__container::before {
+				mask-position: calc(100% * (1 - #{album-share($bulbs)})) 0;
+			}
+
+			.gallery-section__header,
+			.gallery-section__title,
+			.gallery-album__count,
+			.gallery-album__hint {
+				--album-turn: #{album-share($heading-turn)};
+
+				color: color-mix(
+					in srgb,
+					var(--album-night-ink) calc(var(--album-turn) * 100%),
+					var(--album-day-ink)
+				);
+			}
+
+			.gallery-album__hint {
+				--album-turn: #{album-share($hint-turn)};
+			}
+
+			@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+				.gallery-section__header,
+				.gallery-section__title,
+				.gallery-album__count {
+					--album-turn: #{album-share($heading-turn-sideways)};
+				}
+			}
+		}
+	}
+
+	@keyframes serenata-sky {
+		from {
+			transform: translateY(100svh);
+		}
+
+		to {
+			transform: translateY(-100svh);
+		}
+	}
+
+	@keyframes serenata-cable {
+		from {
+			opacity: 0%;
+		}
+	}
+
+	@keyframes serenata-bulbs {
+		from {
+			mask-position: 100% 0;
+		}
+	}
+
+	@keyframes serenata-ink {
+		from {
+			color: var(--album-day-ink);
+		}
+
+		to {
+			color: var(--album-night-ink);
 		}
 	}
 }

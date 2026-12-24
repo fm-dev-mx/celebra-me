@@ -7,6 +7,7 @@
 @use '../../../styles/tools/indigo-stationery-gifts';
 @use '../../../styles/tools/indigo-stationery-register';
 @use '../../../styles/tools/indigo-stationery-scenes';
+@use '../../../styles/tools/indigo-stationery-sideways';
 
 // Indigo of the wall in shade; the foot of the cover falls into it.
 $wall-shade: rgb(14 22 58);
@@ -136,7 +137,7 @@ $wall-shade: rgb(14 22 58);
 	// gallery01 (index 0) has both faces spread across the frame, so it takes the wide strip. Faces
 	// sit in the upper part of every portrait: the focal points match content.json and also hold
 	// for content published before them.
-	@each $index, $area, $focal in (0 c 10%, 1 a 15%, 2 b 25%, 3 d 15%, 4 e 20%) {
+	@each $index, $area, $focal in (0 c 22%, 1 a 15%, 2 b 25%, 3 d 15%, 4 e 20%) {
 		.gallery-grid .gallery-grid__item[data-gallery-index='#{$index}'] {
 			grid-area: $area;
 
@@ -158,6 +159,10 @@ $wall-shade: rgb(14 22 58);
 			grid-template-rows: repeat(2, minmax(0, 1fr));
 			grid-template-columns: repeat(6, minmax(0, 1fr));
 			gap: 0.9rem;
+		}
+
+		.gallery-grid .gallery-grid__item[data-gallery-index='0'] img {
+			object-position: 50% 10%;
 		}
 	}
 
@@ -306,6 +311,7 @@ $wall-shade: rgb(14 22 58);
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-register.framed-pass-access;
 	@include indigo-stationery-scenes.pinned-program-location; // Readable lines, more air per event.
+	@include indigo-stationery-scenes.formal-attire-program;
 
 	@keyframes anil-pinned-ceremony {
 		0%,
@@ -430,48 +436,11 @@ $wall-shade: rgb(14 22 58);
 	}
 }
 
-// Thank-you: the couple's portrait under the indigo veil, with their words at the foot. A portrait
-// spread across a wide screen would put the message on the bride's face, so from 62rem the photo
-// stands unframed on the left, and the words take the right half of the indigo ground.
-@media (width >= 62rem) {
-	.event--demo-boda-anil.theme-preset--jewelry-box-wedding
-		.thank-you-section[data-variant='veiled-photo'] {
-		--indigo-thanks-frame-top: calc(
-			var(--header-height-scrolled, 64px) + var(--preview-banner-height, 0px) + 2.5rem
-		);
-		--indigo-thanks-frame-bottom: 3.5rem;
-		--indigo-thanks-gutter: max(6vw, calc((100vw - 72rem) / 2));
-		--thank-you-bleed-veil: radial-gradient(
-			ellipse 55% 70% at 72% 50%,
-			rgb(var(--indigo-indigo-rgb) / 45%),
-			transparent 75%
-		);
-		--thank-you-bleed-photo-veil-content: none;
-
-		padding: var(--indigo-thanks-frame-top) var(--indigo-thanks-gutter)
-			var(--indigo-thanks-frame-bottom);
-		background: var(--indigo-indigo-deep);
-
-		.photo-frame {
-			--thank-you-focal-point: 50% 60%;
-
-			inset: var(--indigo-thanks-frame-top) auto var(--indigo-thanks-frame-bottom)
-				var(--indigo-thanks-gutter);
-			width: auto;
-			height: auto;
-			aspect-ratio: 3 / 4;
-			box-shadow: 0 30px 60px -24px rgb(0 0 0 / 60%);
-		}
-
-		.hairline-frame {
-			display: none;
-		}
-
-		.thank-you-content {
-			align-self: center;
-			width: min(30rem, 40vw);
-			margin: 0 0 0 auto;
-		}
+// Thank-you: the portrait under the indigo veil, its words at the foot. Spread across a wide screen
+// it would put the message on the bride's face, so there the two stand side by side.
+@media (width >= 62rem), (orientation: landscape) and (height < 31.25rem) {
+	.event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+		@include indigo-stationery-scenes.side-by-side-thanks;
 	}
 }
 
@@ -495,6 +464,7 @@ $wall-shade: rgb(14 22 58);
 /* stylelint-disable-next-line no-duplicate-selectors */
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-register.framed-register-rsvp;
+	@include indigo-stationery-register.quiet-register-steps;
 }
 
 // Cover: the demo's name is the photograph. The couple laughs in daylight against an indigo wall that
@@ -591,7 +561,24 @@ $wall-shade: rgb(14 22 58);
 		}
 
 		.invitation-hero__title {
-			font-size: min(11.8vw, 21svh);
+			font-size: var(--indigo-cover-wide-title);
+		}
+
+		// The menu crosses the lit wall here, so the head of the photograph falls into shade too.
+		.invitation-hero__background::after {
+			background:
+				linear-gradient(
+					180deg,
+					color-mix(in srgb, $wall-shade 78%, transparent) 0%,
+					color-mix(in srgb, $wall-shade 45%, transparent) 9%,
+					transparent 20%
+				),
+				linear-gradient(
+					0deg,
+					color-mix(in srgb, $wall-shade 88%, transparent) 0%,
+					color-mix(in srgb, $wall-shade 60%, transparent) 14%,
+					transparent 30%
+				);
 		}
 	}
 }
@@ -622,7 +609,7 @@ $wall-shade: rgb(14 22 58);
 		pointer-events: none;
 		animation: anil-crossfade 14s ease-in-out infinite;
 
-		@media (width >= 62rem) {
+		@media (width >= 62rem), (orientation: landscape) and (height < 31.25rem) {
 			inset: 0 50% 0 0;
 			aspect-ratio: auto;
 			background-size: cover;
@@ -654,5 +641,20 @@ $wall-shade: rgb(14 22 58);
 				filter: opacity(100%);
 			}
 		}
+	}
+}
+
+// Phone menu, and the arrangements for a phone held sideways, last so they win over every section.
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+	@include indigo-stationery-sideways.sideways-scenes;
+
+	// The phone menu prints the first name only; the couple signs it together.
+	.mobile-nav-header__name::after {
+		content: ' y Emilio';
+	}
+
+	.mobile-nav-header__subtitle {
+		font-size: 0.75rem;
 	}
 }

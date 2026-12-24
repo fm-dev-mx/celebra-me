@@ -178,49 +178,12 @@
 	--family-name-max-width: 26ch;
 	--family-name-text-shadow: none;
 	--family-meta-font: var(--font-ui);
-	--family-meta-size: 0.6875rem;
+	--family-meta-size: 0.75rem;
 	--family-meta-weight: 600;
 	--family-meta-letter-spacing: 0.24em;
 	--family-meta-text-transform: uppercase;
 	--family-meta-color: var(--demo-celestial-gold-ink);
 	--family-meta-margin-top: 0;
-
-	// Programa: plain readable numbers and hours (13 px floor), no monogram behind the list, and
-	// titles with real line height so «Le recibimos» never touches «Recepción».
-	--itinerary-paper-monogram-display: none;
-	--itinerary-paper-num-size: 0.8125rem;
-	--itinerary-paper-num-size-sm: 0.8125rem;
-	--itinerary-paper-num-opacity: 100%;
-	--itinerary-paper-num-opacity-sm: 100%;
-	--itinerary-paper-time-size: 0.875rem;
-	--itinerary-paper-time-size-sm: 0.875rem;
-	--itinerary-paper-time-opacity: 100%;
-	--itinerary-paper-time-opacity-sm: 100%;
-	--itinerary-paper-title-line-height: 1.1;
-	--itinerary-paper-title-line-height-sm: 1.2;
-
-	// Hierarchy: the script title leads in deep ink, the hour follows in strong small capitals,
-	// the gold ordinal only marks the step, and the note recedes; each title sits under its hour.
-	--itinerary-paper-title-margin-top: 0.5rem;
-	--itinerary-paper-title-size-sm: 2.25rem;
-	--itinerary-paper-row-padding-sm: 1.75rem;
-	--itinerary-paper-row-rule: color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent);
-	--itinerary-paper-ink-filter: none;
-	--itinerary-paper-letterpress: none;
-	--itinerary-paper-time-tracking: 0.12em;
-	--itinerary-paper-desc-color: rgb(var(--color-deep-blue-graphite-rgb) / 72%);
-	--itinerary-paper-desc-color-sm: rgb(var(--color-deep-blue-graphite-rgb) / 72%);
-	--itinerary-ink-dark-rgb: var(--color-deep-blue-graphite-rgb);
-
-	// Cormorant draws old-style figures, so «01» shrank to x-height; the UI face keeps them legible.
-	--itinerary-paper-num-font: var(--font-ui);
-	--itinerary-paper-num-numeric: lining-nums tabular-nums;
-	--itinerary-paper-num-weight: 600;
-	--itinerary-paper-num-color: var(--demo-celestial-gold-ink);
-	--itinerary-paper-num-tracking: 0.2em;
-	--itinerary-paper-time-weight: 500;
-	--itinerary-paper-desc-size: 1.125rem;
-	--itinerary-paper-desc-size-sm: 1.0625rem;
 
 	// The sans has no true italic; the note reads as a whispered aside in the serif italic instead.
 	.itinerary__program-row-desc {
@@ -512,6 +475,9 @@
 		--countdown-clock-value-size: clamp(2.4rem, 8vw, 3.4rem);
 		--countdown-clock-value-color: var(--color-diamond-white);
 		--countdown-clock-label-size: 0.8125rem;
+
+		// Tight enough for «Noches» and «Minutos» to hold one line inside the dial at 360px.
+		--countdown-label-letter-spacing: 0.08em;
 		--countdown-clock-label-color: var(--color-satin-blue);
 		--countdown-label-color: var(--color-satin-blue);
 		--countdown-clock-date-margin: 1.5rem;
@@ -588,7 +554,7 @@
 		--intersection-surface: var(--color-cool-ivory);
 	}
 
-	// The dress notes fade into the program paper instead of ending on a seam.
+	// The dress notes fade into the afternoon sky of the program instead of ending on a seam.
 	.invitation-section-wrapper[data-section-kind='itinerary'][data-intersection='atmospheric-blend'] {
 		--intersection-depth: clamp(4rem, 16vw, 6rem);
 		--intersection-blend-layer: 2;
@@ -605,6 +571,25 @@
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		--section-wrapper-position: relative;
 		--section-wrapper-z: 2;
+	}
+
+	// The QR album crosses the pinned pass too, so it carries its own opaque night: without a ground
+	// the pass shows through it. The card is the pass's navy with a champagne rule and gold action.
+	.invitation-section-wrapper[data-section-kind='memories'] {
+		--section-wrapper-position: relative;
+		--section-wrapper-z: 2;
+		--section-band-paper: var(--demo-celestial-night-scene);
+		--memories-card-bg: radial-gradient(
+			ellipse at 50% 14%,
+			rgb(34 55 94),
+			rgb(11 20 38) 60%,
+			rgb(7 13 25)
+		);
+		--memories-card-ink: var(--color-text-on-dark);
+		--memories-card-muted: rgb(var(--color-diamond-white-rgb) / 80%);
+		--memories-card-rule: rgb(var(--demo-celestial-champagne-rgb) / 34%);
+		--memories-action-bg: var(--demo-celestial-champagne);
+		--memories-action-ink: var(--color-deep-blue-graphite);
 	}
 
 	.invitation-section-wrapper[data-section-kind='thankYou'] {
@@ -651,6 +636,8 @@
 		);
 		--celestial-letter-ink: rgb(var(--color-liquid-silver-rgb) / 70%);
 		--celestial-letter-card: var(--color-pearl-gray);
+		--env-open-label-size: 0.75rem;
+		--env-open-label-spacing: 0.32em;
 
 		// The sky emblem: XV drawn in stars under a pole star whose beam crosses them, with two orbits.
 		--celestial-letter-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3E%40media (prefers-reduced-motion:no-preference){.p{transform-box:view-box;transform-origin:50px 13px;animation:p 5s ease-in-out infinite}.g{transform-box:fill-box;transform-origin:center;animation:g 5s ease-in-out infinite}.s{opacity:0;transform-box:fill-box;transform-origin:center;animation:s 4.8s ease-in-out infinite}.s2{animation-delay:1.2s}.s3{animation-delay:2.4s}.s4{animation-delay:3.6s}.x{transform-box:fill-box;transform-origin:center;animation:x 2.6s ease-in-out 3.4s both}.x2{animation-delay:3.9s}.x3{animation-delay:4.4s}.b{transform-box:view-box;transform-origin:50px 13px;animation:b 1.8s cubic-bezier(.3,0,.2,1) .3s both}.o{stroke-dasharray:1 1;animation:o 2s cubic-bezier(.45,0,.2,1) .6s both}.o2{animation:f 1.4s ease-out 1.8s both}}%40keyframes b{0%{opacity:0;transform:scale(.05)}35%{opacity:.9}}%40keyframes o{0%{stroke-dashoffset:1;opacity:.4}}%40keyframes f{0%{opacity:0}}%40keyframes p{0%,100%{transform:scale(1) rotate(0)}12%{transform:scale(1.18) rotate(10deg)}30%{transform:scale(.94) rotate(4deg)}}%40keyframes g{0%,100%{opacity:.6;transform:scale(1)}12%{opacity:.9;transform:scale(1.15)}}%40keyframes s{0%,100%{opacity:0;transform:scale(.3) rotate(0)}10%{opacity:1;transform:scale(1) rotate(20deg)}24%{opacity:0;transform:scale(.4) rotate(40deg)}}%40keyframes x{40%{opacity:.85;transform:scale(1.7)}100%{opacity:.5;transform:scale(1.15)}}%3C/style%3E%3Cdefs%3E%3CradialGradient id='eh'%3E%3Cstop offset='0' stop-color='%23eef4ff'/%3E%3Cstop offset='.35' stop-color='%23dfe8f7' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23dfe8f7' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='eb' gradientUnits='userSpaceOnUse' x1='50' y1='13' x2='4' y2='26'%3E%3Cstop offset='0' stop-color='%23cfd9ea' stop-opacity='0.75'/%3E%3Cstop offset='1' stop-color='%23cfd9ea' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='eo' gradientUnits='userSpaceOnUse' x1='20' y1='0' x2='62' y2='0'%3E%3Cstop offset='0' stop-color='%23cfd9ea' stop-opacity='0'/%3E%3Cstop offset='0.6' stop-color='%23cfd9ea' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%23cfd9ea' stop-opacity='0.15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath class='b' d='M50 13 4 25.5 4 27Z' fill='url(%23eb)' opacity='.55'/%3E%3Cpath class='o' pathLength='1' d='M24 60C40 60 55 52 61 38' fill='none' stroke='url(%23eo)' stroke-width='.75'/%3E%3Cpath class='o2' d='M33 63C47 62 58 56 63 47' fill='none' stroke='url(%23eo)' stroke-width='.5' stroke-dasharray='.7 1.7'/%3E%3Ccircle cx='55' cy='51.5' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='55' cy='51.5' r='0.8' fill='%23fff'/%3E%3Cpolyline points='6,31 12,40 18,49' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='18,31 12,40 6,49' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='23,31 29.5,50 36,31' fill='none' stroke='%23cfd9ea' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle class='x' cx='6' cy='31' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='6' cy='31' r='1.05' fill='%23fff'/%3E%3Ccircle cx='18' cy='31' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='18' cy='31' r='0.8' fill='%23fff'/%3E%3Ccircle cx='6' cy='49' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='6' cy='49' r='0.8' fill='%23fff'/%3E%3Ccircle cx='18' cy='49' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='18' cy='49' r='1.05' fill='%23fff'/%3E%3Ccircle class='x x2' cx='12' cy='40' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='12' cy='40' r='1.05' fill='%23fff'/%3E%3Ccircle cx='23' cy='31' r='2.6' fill='url(%23eh)' opacity='0.28'/%3E%3Ccircle cx='23' cy='31' r='0.8' fill='%23fff'/%3E%3Ccircle class='x x3' cx='36' cy='31' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='36' cy='31' r='1.05' fill='%23fff'/%3E%3Ccircle cx='29.5' cy='50' r='3.8' fill='url(%23eh)' opacity='0.32'/%3E%3Ccircle cx='29.5' cy='50' r='1.05' fill='%23fff'/%3E%3Ccircle class='g' cx='50' cy='13' r='10.5' fill='url(%23eh)' opacity='0.6'/%3E%3Cg class='p'%3E%3Cpath fill='%23fff' d='M50 1L50.55 12.45L62 13L50.55 13.55L50 25L49.45 13.55L38 13L49.45 12.45Z'/%3E%3Cpath fill='%23fff' opacity='0.65' transform='rotate(45 50 13)' d='M50 7.6L50.35 12.65L55.4 13L50.35 13.35L50 18.4L49.65 13.35L44.6 13L49.65 12.65Z'/%3E%3C/g%3E%3Ccircle cx='50' cy='13' r='1.7' fill='%23fff'/%3E%3Ccircle cx='30' cy='6' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='61' cy='28' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='42' cy='42' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='15' cy='15' r='0.5' fill='%23fff' opacity='0.55'/%3E%3Cpath class='s ' fill='%23fff' d='M30 3.4L30.3 5.7L32.6 6L30.3 6.3L30 8.6L29.7 6.3L27.4 6L29.7 5.7Z'/%3E%3Cpath class='s s2' fill='%23fff' d='M61 25.4L61.3 27.7L63.6 28L61.3 28.3L61 30.6L60.7 28.3L58.4 28L60.7 27.7Z'/%3E%3Cpath class='s s3' fill='%23fff' d='M15 12.4L15.3 14.7L17.6 15L15.3 15.3L15 17.6L14.7 15.3L12.4 15L14.7 14.7Z'/%3E%3Cpath class='s s4' fill='%23fff' d='M42 39.4L42.3 41.7L44.6 42L42.3 42.3L42 44.6L41.7 42.3L39.4 42L41.7 41.7Z'/%3E%3C/svg%3E");
