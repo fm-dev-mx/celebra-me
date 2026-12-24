@@ -117,4 +117,34 @@ describe('glideTo', () => {
 		glideTo(lenis, targetAt([500]));
 		expect(lenis.scrollTo).toHaveBeenCalledTimes(3);
 	});
+
+	it('leaves the header to the page padding instead of subtracting it again', () => {
+		document.body.innerHTML = '<header id="event-header"></header>';
+		const header = document.getElementById('event-header') as HTMLElement;
+		header.getBoundingClientRect = () => ({ height: 70 }) as DOMRect;
+		const lenis = lenisMock();
+
+		glideTo(lenis, targetAt([0]));
+
+		expect(lenis.scrollTo.mock.calls[0][1]).not.toHaveProperty('offset');
+		document.body.innerHTML = '';
+	});
+
+	it('does not aim again at a target resting below the page padding and its own margin', () => {
+		const target = targetAt([122]);
+		const styles = jest
+			.spyOn(window, 'getComputedStyle')
+			.mockImplementation(
+				(element) =>
+					(element === target
+						? { scrollMarginTop: '28px' }
+						: { scrollPaddingTop: '94px' }) as unknown as CSSStyleDeclaration,
+			);
+		const lenis = lenisMock();
+
+		glideTo(lenis, target);
+
+		expect(lenis.scrollTo).toHaveBeenCalledTimes(1);
+		styles.mockRestore();
+	});
 });
