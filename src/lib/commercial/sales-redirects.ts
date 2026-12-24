@@ -51,11 +51,16 @@ const ROUTE_REDIRECTS: Record<string, (params: URLSearchParams) => string | null
 	'/dashboard/commercial': redirectCommercial,
 };
 
+const routeOf = (pathname: string): string => pathname.replace(/\/+$/, '') || '/';
+
+/** Whether the address can name a client: `/dashboard/ventas` or one that redirects to it. */
+export const isSalesRoute = (pathname: string): boolean =>
+	Object.hasOwn(ROUTE_REDIRECTS, routeOf(pathname));
+
 /**
  * Resolves a legacy sales or commercial URL to its canonical `/dashboard/ventas` destination.
  * Returns `null` when the URL does not need a redirect.
  */
 export function redirectOldSalesRoute(pathname: string, params: URLSearchParams): string | null {
-	const path = pathname.replace(/\/+$/, '') || '/';
-	return ROUTE_REDIRECTS[path]?.(params) ?? null;
+	return ROUTE_REDIRECTS[routeOf(pathname)]?.(params) ?? null;
 }

@@ -33,7 +33,7 @@ const copy = {
 	loading: 'Cargando demos…',
 	error: 'No fue posible cargar las demos. Intente de nuevo más tarde.',
 	empty: 'No hay sesiones de demos en este periodo.',
-	funnel: 'Ver demos en Comercial',
+	funnel: 'Ver demos en Números',
 	retired: 'Retirada',
 	insufficient: (min: number) => `Muestra insuficiente: menos de ${min} sesiones en el periodo.`,
 	columns: {
