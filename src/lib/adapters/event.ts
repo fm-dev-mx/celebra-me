@@ -457,6 +457,24 @@ function toVenueEntry(v: VenueEntryInput, eventSlug: string, eventTitle: string)
 	};
 }
 
+interface DressShowcaseInput {
+	lead: string;
+	fabric: AssetSource | string;
+	looks: { image: AssetSource | string; alt: string; title: string; audience: string }[];
+}
+
+/** The showcase needs every picture; with one missing the section keeps its note rows. */
+function resolveDressShowcase(eventSlug: string, showcase: DressShowcaseInput | undefined) {
+	if (!showcase) return undefined;
+	const fabric = resolveAsset(eventSlug, showcase.fabric, '');
+	const looks = showcase.looks.flatMap(({ image, alt, title, audience }) => {
+		const picture = resolveAsset(eventSlug, image, alt);
+		return picture ? [{ ...picture, alt, title, audience }] : [];
+	});
+	if (!fabric || looks.length !== showcase.looks.length) return undefined;
+	return { lead: showcase.lead, fabric: { ...fabric, alt: '' }, looks };
+}
+
 function resolveIndicationsReference(
 	eventSlug: string,
 	reference:
@@ -475,12 +493,14 @@ function resolveIndicationsReference(
 					caption?: string;
 				}[];
 				avoid?: { label: string; color: string; note?: string };
+				showcase?: DressShowcaseInput;
 		  }
 		| undefined,
 ) {
 	if (!reference) return undefined;
 	const asset = resolveAsset(eventSlug, reference.image, reference.alt);
 	if (!asset) return undefined;
+	const showcase = resolveDressShowcase(eventSlug, reference.showcase);
 	return {
 		image: { ...asset, alt: reference.alt },
 		label: reference.label,
@@ -489,6 +509,7 @@ function resolveIndicationsReference(
 		...(reference.eyebrow && { eyebrow: reference.eyebrow }),
 		...(reference.caption && { caption: reference.caption }),
 		...(reference.avoid && { avoid: reference.avoid }),
+		...(showcase && { showcase }),
 		...(reference.gallery && {
 			gallery: reference.gallery.flatMap((entry) => {
 				const picture = resolveAsset(eventSlug, entry.image, entry.alt);

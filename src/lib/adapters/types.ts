@@ -309,6 +309,12 @@ export interface LocationSection {
 		caption?: string;
 		gallery?: (ImageAsset & { eyebrow?: string; caption?: string })[];
 		avoid?: { label: string; color: string; note?: string };
+		/** Star route only: three looks and the reserved fabric in place of the note rows. */
+		showcase?: {
+			lead: string;
+			fabric: ImageAsset;
+			looks: (ImageAsset & { title: string; audience: string })[];
+		};
 	};
 	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
