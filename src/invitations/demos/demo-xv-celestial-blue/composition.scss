@@ -1,3 +1,4 @@
+@use '../../../styles/tools/celestial-program';
 @use '../../../styles/tools/celestial-sections';
 @use '../../../styles/tools/motion';
 
@@ -390,8 +391,28 @@
 	);
 }
 
+// The cue to the program hangs from the note's own left edge, the axis the program picks up.
+.event--demo-xv-celestial-blue .event-location--dress-code .nav-button-container {
+	justify-content: flex-start;
+	padding-inline-start: max(0px, 50% - 13rem);
+
+	.section-nav-button {
+		align-items: flex-start;
+		padding-inline: 0;
+	}
+}
+
+.event--demo-xv-celestial-blue .itinerary[data-variant='timeline-paper'] {
+	@include celestial-program.one-sky-program;
+}
+
 // Gallery as album pages: a full-bleed night portrait, a framed pair over its foot, three details.
 .event--demo-xv-celestial-blue .gallery-section[data-variant='paired-feature-band'] {
+	// Same light serif as the titles before it.
+	.gallery-section__title {
+		font-weight: 400;
+	}
+
 	.gallery-grid {
 		grid-template-columns: repeat(6, minmax(0, 1fr));
 		align-items: start;

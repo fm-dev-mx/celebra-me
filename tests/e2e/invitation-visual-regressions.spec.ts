@@ -612,3 +612,61 @@ for (const viewport of [
 		expect(await textUnderFloor()).toEqual([]);
 	});
 }
+
+// The Celestial program draws a sun, a star or a moon beside each moment: the words keep the left
+// side, no body touches them, and the moon that leaves by the right edge adds no sideways scroll.
+for (const viewport of [
+	{ width: 360, height: 800 },
+	{ width: 768, height: 1024 },
+	{ width: 844, height: 390 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`celestial program keeps its words clear of the sky bodies at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/xv/demo-xv-celestial-blue?skipEnvelope=true');
+		await waitForVisualHydration(page);
+		const program = page.locator('#itinerary');
+		await program.scrollIntoViewIfNeeded();
+		await expect(program.locator('.itinerary__program-row')).toHaveCount(5);
+
+		const layout = await program.evaluate((section) => {
+			const box = (element: Element) => {
+				const range = document.createRange();
+				range.selectNodeContents(element);
+				return range.getBoundingClientRect();
+			};
+			const bodies = [...section.querySelectorAll('.itinerary__program-row-num')].map(
+				(element) => element.getBoundingClientRect(),
+			);
+			const words = [
+				...section.querySelectorAll(
+					'.itinerary__program-row-time, .itinerary__program-row-title, .itinerary__program-row-desc',
+				),
+			];
+			return {
+				bodyWidths: bodies.map((body) => body.width),
+				covered: words
+					.filter((word) => {
+						const text = box(word);
+						return bodies.some(
+							(body) =>
+								text.left < body.right &&
+								body.left < text.right &&
+								text.top < body.bottom &&
+								body.top < text.bottom,
+						);
+					})
+					.map((word) => word.textContent?.trim()),
+				sidewaysScroll:
+					document.documentElement.scrollWidth > document.documentElement.clientWidth,
+			};
+		});
+
+		for (const width of layout.bodyWidths) expect(width).toBeGreaterThan(40);
+		expect(layout.covered).toEqual([]);
+		expect(layout.sidewaysScroll).toBe(false);
+	});
+}

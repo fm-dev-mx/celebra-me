@@ -1,0 +1,315 @@
+// ==========================================================================
+// CELESTIAL PROGRAM — the evening as one sky, from golden afternoon to midnight.
+// Mixins only: include `one-sky-program` on a `timeline-paper` itinerary of five moments. The words
+// hold the left margin; the sun, the dusk, the first star, the crescent and the full moon travel
+// down the right side, one per moment, drawn over the row numbers.
+// ==========================================================================
+
+$afternoon-ink: 16 24 32;
+$night-ink: 247 246 241;
+$sun-core: rgb(255 253 246);
+$champagne-light: rgb(248 233 194);
+
+// The neighbours' measures: the page gutter and the half width of the dress-note column, whose left
+// edge the moments' names share.
+$gutter: max(6vw, 50% - 34rem);
+$note-half: 13rem;
+$stars:
+	radial-gradient(1.2px 1.2px at 12% 18%, rgb(255 255 255), transparent),
+	radial-gradient(1.8px 1.8px at 82% 9%, rgb(255 255 255), transparent),
+	radial-gradient(1.2px 1.2px at 68% 31%, rgb(255 255 255), transparent),
+	radial-gradient(1.2px 1.2px at 90% 52%, rgb(255 255 255), transparent),
+	radial-gradient(1.8px 1.8px at 76% 74%, rgb(255 255 255), transparent),
+	radial-gradient(1.8px 1.8px at 92% 92%, $champagne-light, transparent),
+	radial-gradient(1.3px 1.3px at 95% 33%, rgb(255 255 255), transparent);
+
+// Places a moment's body: diameter, distance from the right margin and drop from the row's top.
+@mixin -body($moment, $size, $east, $drop) {
+	.itinerary__program-row:nth-child(#{$moment}) .itinerary__program-row-num {
+		top: $drop;
+		right: $east;
+		width: $size;
+		height: $size;
+	}
+}
+
+@mixin -bodies {
+	.itinerary__program-row-num {
+		position: absolute;
+		border-radius: 50%;
+	}
+
+	// High sun.
+	.itinerary__program-row:nth-child(1) .itinerary__program-row-num {
+		background: radial-gradient(
+			circle,
+			$sun-core 0 34%,
+			rgb(251 230 180) 66%,
+			rgb(239 202 132)
+		);
+		box-shadow:
+			0 0 0 0.55rem rgb(255 248 224 / 38%),
+			0 0 0 1.25rem rgb(255 246 216 / 20%),
+			0 0 3.5rem 1rem rgb(255 238 192 / 80%);
+	}
+
+	// Setting sun: half a disc on a horizon that leaves by the right edge, over its reflection.
+	.itinerary__program-row:nth-child(2) .itinerary__program-row-num {
+		background: linear-gradient(rgb(255 240 201), rgb(240 168 115) 50%, transparent 50%);
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+		}
+
+		&::before {
+			inset: 56% 14% 18%;
+			background: repeating-linear-gradient(rgb(214 128 88 / 70%) 0 1px, transparent 1px 6px);
+			mask: linear-gradient(90deg, transparent, rgb(0 0 0) 30% 70%, transparent);
+		}
+
+		&::after {
+			inset: 50% -40rem auto -55%;
+			height: 1px;
+			background: linear-gradient(90deg, transparent, rgb(150 84 62 / 85%) 8%);
+		}
+	}
+
+	// First star.
+	.itinerary__program-row:nth-child(3) .itinerary__program-row-num {
+		border-radius: 0;
+		background: radial-gradient(circle, rgb(255 255 255) 0 12%, $champagne-light 60%);
+		clip-path: polygon(
+			50% 0,
+			53.5% 43%,
+			64% 36%,
+			57% 46.5%,
+			100% 50%,
+			57% 53.5%,
+			64% 64%,
+			53.5% 57%,
+			50% 100%,
+			46.5% 57%,
+			36% 64%,
+			43% 53.5%,
+			0 50%,
+			43% 46.5%,
+			36% 36%,
+			46.5% 43%
+		);
+	}
+
+	// Crescent.
+	.itinerary__program-row:nth-child(4) .itinerary__program-row-num {
+		background: linear-gradient(135deg, $sun-core, rgb(232 210 156));
+		mask: radial-gradient(circle at 70% 36%, transparent 45%, rgb(0 0 0) 46%);
+	}
+
+	// Full moon, half out of the page.
+	.itinerary__program-row:nth-child(5) .itinerary__program-row-num {
+		background:
+			radial-gradient(circle at 32% 36%, rgb(176 188 212 / 55%) 0 7%, transparent 14%),
+			radial-gradient(circle at 62% 58%, rgb(176 188 212 / 50%) 0 11%, transparent 19%),
+			radial-gradient(circle at 42% 74%, rgb(176 188 212 / 45%) 0 5%, transparent 11%),
+			radial-gradient(circle at 40% 36%, rgb(255 254 250) 40%, rgb(223 227 236));
+		box-shadow:
+			0 0 0 0.7rem rgb(220 230 255 / 9%),
+			0 0 3.5rem 0.6rem rgb(214 226 255 / 42%);
+	}
+}
+
+@mixin one-sky-program {
+	--itinerary-ink-dark-rgb: #{$afternoon-ink};
+	--itinerary-title-tracking: 0;
+	--itinerary-paper-title-color: rgb(#{$afternoon-ink});
+	--itinerary-paper-header-gap: clamp(2.5rem, 5vw, 4rem);
+	--itinerary-paper-tilt: 0deg;
+	--itinerary-paper-curl-display: none;
+	--itinerary-paper-corner-opacity: 0%;
+	--itinerary-paper-flourish-display: none;
+	--itinerary-paper-monogram-display: none;
+	--itinerary-paper-ink-filter: none;
+	--itinerary-paper-letterpress: none;
+	--itinerary-paper-row-rule: transparent;
+	--itinerary-paper-row-padding: 0;
+	--itinerary-paper-row-padding-sm: 0;
+	--itinerary-paper-row-gap-sm: 0.3rem;
+	--itinerary-paper-row-areas: 'time' 'content';
+	--itinerary-paper-row-areas-sm: 'time' 'content';
+	--itinerary-paper-row-columns: minmax(0, 1fr);
+	--itinerary-paper-row-columns-sm: minmax(0, 1fr);
+	--itinerary-paper-num-size: 0;
+	--itinerary-paper-num-size-sm: 0;
+	--itinerary-paper-num-opacity: 100%;
+	--itinerary-paper-num-opacity-sm: 100%;
+	--itinerary-paper-time-font: var(--font-display);
+	--itinerary-paper-time-size: 1.625rem;
+	--itinerary-paper-time-size-sm: 1.625rem;
+	--itinerary-paper-time-tracking: 0.02em;
+	--itinerary-paper-time-opacity: 100%;
+	--itinerary-paper-time-opacity-sm: 100%;
+	--itinerary-paper-time-align-sm: start;
+	--itinerary-paper-title-margin-top: 0;
+	--itinerary-paper-title-size: 3.25rem;
+	--itinerary-paper-title-size-sm: 3.25rem;
+	--itinerary-paper-title-line-height: 1.1;
+	--itinerary-paper-title-line-height-sm: 1.1;
+	--itinerary-paper-desc-size: 1.25rem;
+	--itinerary-paper-desc-size-sm: 1.25rem;
+	--itinerary-paper-section-bg:
+		radial-gradient(60% 4% at 96% 33%, rgb(255 238 212 / 55%), transparent),
+		radial-gradient(75% 4% at 88% 42%, rgb(248 190 160 / 45%), transparent),
+		linear-gradient(
+			180deg,
+			rgb(241 238 230) 0%,
+			rgb(249 233 200) 12%,
+			rgb(245 215 174) 26%,
+			rgb(238 196 164) 37%,
+			rgb(220 171 164) 42%,
+			rgb(155 134 164) 45%,
+			rgb(86 97 143) 48%,
+			rgb(43 63 108) 57%,
+			rgb(21 35 74) 71%,
+			rgb(12 21 48) 85%,
+			rgb(7 12 26) 100%
+		);
+
+	padding: clamp(4rem, 8vw, 6rem) $gutter clamp(6rem, 11vw, 8.5rem);
+
+	// Stars come out with the night, away from the words.
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 47% 0 0;
+		background: $stars, $stars;
+		background-size:
+			100% 46%,
+			61% 29%;
+		mask:
+			linear-gradient(transparent, rgb(0 0 0 / 65%) 25%, rgb(0 0 0) 70%),
+			linear-gradient(90deg, transparent 52%, rgb(0 0 0) 78%);
+		mask-composite: intersect;
+		pointer-events: none;
+	}
+
+	.itinerary__container {
+		z-index: 1;
+		max-width: none;
+	}
+
+	.itinerary__header {
+		text-align: start;
+	}
+
+	.itinerary__title {
+		margin-block: 0;
+		font-size: clamp(2.4rem, 7vw, 3.75rem);
+		line-height: 1.05;
+	}
+
+	.itinerary__program {
+		align-items: stretch;
+	}
+
+	.itinerary__program-paper-surface {
+		display: none;
+	}
+
+	.itinerary__program-panel {
+		max-width: none;
+		padding: 0;
+	}
+
+	.itinerary__program-list {
+		display: grid;
+		gap: clamp(2.75rem, 5vw, 4.25rem);
+	}
+
+	.itinerary__program-row {
+		padding-inline-end: 6.5rem;
+
+		&:nth-child(2) {
+			margin-block-end: clamp(3.5rem, 6vw, 5.5rem);
+		}
+
+		&:nth-child(n + 3) {
+			--itinerary-ink-dark-rgb: #{$night-ink};
+		}
+	}
+
+	.itinerary__program-row-time,
+	.itinerary__program-row-title,
+	.itinerary__program-row-desc {
+		color: rgb(var(--itinerary-ink-dark-rgb));
+	}
+
+	.itinerary__program-row-time {
+		line-height: 1.2;
+		font-variant-numeric: lining-nums;
+		white-space: nowrap;
+	}
+
+	.itinerary__program-row-title {
+		margin-block-end: 0.3rem;
+	}
+
+	.itinerary__program-row-desc {
+		max-width: 26ch;
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	@include -bodies;
+	@include -body(1, 4rem, 1.5rem, 1.25rem);
+	@include -body(2, 5.5rem, -0.25rem, 2.25rem);
+	@include -body(3, 3.5rem, 3rem, 0.75rem);
+	@include -body(4, 4.25rem, 0.5rem, 1rem);
+	@include -body(5, 9.5rem, -5.25rem, -1rem);
+
+	@media (width >= 768px) {
+		--itinerary-paper-row-areas: 'time content';
+		--itinerary-paper-time-size: clamp(1.625rem, 2.8vw, 2.5rem);
+		--itinerary-paper-title-size: clamp(3.25rem, 4.6vw, 4.25rem);
+		--itinerary-paper-desc-size: clamp(1.25rem, 1.6vw, 1.45rem);
+
+		// The base fixes three columns from its own desktop breakpoint, past the token.
+		.itinerary__program-row {
+			grid-template-columns: calc(50% - #{$note-half}) minmax(0, 1fr);
+			column-gap: 0;
+			padding-inline-end: 0;
+		}
+
+		.itinerary__program-row-content {
+			max-width: 60%;
+		}
+
+		.itinerary__program-row-desc {
+			max-width: 30ch;
+		}
+
+		@include -body(1, 5rem, 16%, 0.75rem);
+		@include -body(2, clamp(6.5rem, 9vw, 8.5rem), 0, 1rem);
+		@include -body(3, 4.5rem, 9%, 0.5rem);
+		@include -body(4, clamp(4.5rem, 6vw, 5.5rem), 20%, 0);
+		@include -body(5, clamp(11rem, 17vw, 15rem), calc(-4rem - max(6vw, 50vw - 34rem)), -1.5rem);
+	}
+
+	// With room to spare, a fading hairline carries each hour to its moment.
+	@media (width >= 1200px) {
+		.itinerary__program-row-time {
+			display: flex;
+			gap: 1.25rem;
+			align-items: center;
+			margin-inline-end: 2rem;
+
+			&::after {
+				content: '';
+				flex: 1;
+				height: 1px;
+				background: linear-gradient(90deg, currentcolor, transparent);
+				opacity: 50%;
+			}
+		}
+	}
+}

@@ -185,43 +185,6 @@
 	--family-meta-color: var(--demo-celestial-gold-ink);
 	--family-meta-margin-top: 0;
 
-	// Programa: plain readable numbers and hours (13 px floor), no monogram behind the list, and
-	// titles with real line height so «Le recibimos» never touches «Recepción».
-	--itinerary-paper-monogram-display: none;
-	--itinerary-paper-num-size: 0.8125rem;
-	--itinerary-paper-num-size-sm: 0.8125rem;
-	--itinerary-paper-num-opacity: 100%;
-	--itinerary-paper-num-opacity-sm: 100%;
-	--itinerary-paper-time-size: 0.875rem;
-	--itinerary-paper-time-size-sm: 0.875rem;
-	--itinerary-paper-time-opacity: 100%;
-	--itinerary-paper-time-opacity-sm: 100%;
-	--itinerary-paper-title-line-height: 1.1;
-	--itinerary-paper-title-line-height-sm: 1.2;
-
-	// Hierarchy: the script title leads in deep ink, the hour follows in strong small capitals,
-	// the gold ordinal only marks the step, and the note recedes; each title sits under its hour.
-	--itinerary-paper-title-margin-top: 0.5rem;
-	--itinerary-paper-title-size-sm: 2.25rem;
-	--itinerary-paper-row-padding-sm: 1.75rem;
-	--itinerary-paper-row-rule: color-mix(in srgb, var(--demo-celestial-gold) 30%, transparent);
-	--itinerary-paper-ink-filter: none;
-	--itinerary-paper-letterpress: none;
-	--itinerary-paper-time-tracking: 0.12em;
-	--itinerary-paper-desc-color: rgb(var(--color-deep-blue-graphite-rgb) / 72%);
-	--itinerary-paper-desc-color-sm: rgb(var(--color-deep-blue-graphite-rgb) / 72%);
-	--itinerary-ink-dark-rgb: var(--color-deep-blue-graphite-rgb);
-
-	// Cormorant draws old-style figures, so «01» shrank to x-height; the UI face keeps them legible.
-	--itinerary-paper-num-font: var(--font-ui);
-	--itinerary-paper-num-numeric: lining-nums tabular-nums;
-	--itinerary-paper-num-weight: 600;
-	--itinerary-paper-num-color: var(--demo-celestial-gold-ink);
-	--itinerary-paper-num-tracking: 0.2em;
-	--itinerary-paper-time-weight: 500;
-	--itinerary-paper-desc-size: 1.125rem;
-	--itinerary-paper-desc-size-sm: 1.0625rem;
-
 	// The sans has no true italic; the note reads as a whispered aside in the serif italic instead.
 	.itinerary__program-row-desc {
 		--font-body: var(--font-display);
@@ -591,7 +554,7 @@
 		--intersection-surface: var(--color-cool-ivory);
 	}
 
-	// The dress notes fade into the program paper instead of ending on a seam.
+	// The dress notes fade into the afternoon sky of the program instead of ending on a seam.
 	.invitation-section-wrapper[data-section-kind='itinerary'][data-intersection='atmospheric-blend'] {
 		--intersection-depth: clamp(4rem, 16vw, 6rem);
 		--intersection-blend-layer: 2;
