@@ -4,6 +4,16 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-enchanted-rose',
 	eventType: 'xv',
 	routeSlug: 'rose',
+	conversionPhotos: {
+		gallery: {
+			key: 'portrait',
+			alt: 'Isabella Rose sonríe con las manos juntas junto al muro de cantera de la hacienda',
+		},
+		closing: {
+			key: 'hero',
+			alt: 'Isabella Rose de cuerpo entero junto a la fuente del jardín',
+		},
+	},
 	showroom: {
 		title: 'Rosa encantada',
 		description: 'Floral y romántica.',
