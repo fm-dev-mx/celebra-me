@@ -1,5 +1,6 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/quiet-cover' as quiet;
+@use '../../../styles/tools/sacramental-readability' as readable;
 
 // Cocoa ink of the name, bronze of the opening words and the cream paper the picture ends in.
 $cocoa: rgb(82 50 38);
@@ -151,4 +152,15 @@ $paper: rgb(252 244 235);
 		--hamburger-color: #{$cocoa};
 		--hamburger-color-menu-open: var(--color-text-primary);
 	}
+
+	// Reply card: the skin's light-gold gradient washes «Confirme» out on pearl.
+	.rsvp__eyebrow {
+		color: color-mix(in srgb, var(--color-grace-gold-readable) 85%, var(--color-grace-ink));
+	}
+
+	.rsvp__title {
+		@include readable.solid-ink(var(--color-grace-ink));
+	}
+
+	@include readable.answer-row(rgb(var(--color-grace-ink-rgb) / 82%));
 }
