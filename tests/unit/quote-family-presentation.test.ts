@@ -111,7 +111,7 @@ describe('Quote and family presentation controls', () => {
 		).toBe(false);
 	});
 
-	it('scopes the editorial quote and the gold-thread family overrides to Celestial Blue without a blur or compositing workaround', () => {
+	it('scopes the editorial quote and the letter family overrides to Celestial Blue without a blur or compositing workaround', () => {
 		const quote = profileRules.find(
 			(rule) => rule.selectorText === `${profileSelector} .quote-section`,
 		)!;
@@ -126,7 +126,8 @@ describe('Quote and family presentation controls', () => {
 		expect(quote.style.getPropertyValue('--quote-line-margin-start')).toBe('0');
 		expect(family.style.getPropertyValue('--family-item-align')).toBe('flex-start');
 		expect(family.style.getPropertyValue('--family-group-text-align')).toBe('left');
-		expect(family.style.getPropertyValue('--family-divider')).toContain('linear-gradient');
+		// The letter has no rule under its headline, so the divider keeps no token of its own.
+		expect(family.style.getPropertyValue('--family-divider')).toBe('');
 		for (const property of [
 			'filter',
 			'backdrop-filter',

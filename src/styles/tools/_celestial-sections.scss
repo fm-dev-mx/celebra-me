@@ -21,6 +21,7 @@ $gala-action-size: 0.8125rem;
 $gala-arch-radius: 0 12rem 0 0;
 $gala-arch-radius-tablet: 0 8rem 0 0;
 $gala-arch-radius-phone: 0 7rem 0 0;
+$letter-gutter: max(6vw, 100% - 34rem);
 $route-gold: rgb(150 120 60 / 40%);
 $route-paper: rgb(238 240 239);
 $route-clock-size: 3.4rem;
@@ -542,5 +543,110 @@ $route-stop-gap: 2.5rem;
 
 	.event-location__star-directions {
 		white-space: nowrap;
+	}
+}
+
+// The family as a letter: the thank-you line is the headline, the photograph runs landscape to the
+// page's edge and the four names sit in pairs under their dedication. From 768px the headline
+// stands beside the photograph and the two pairs share one row.
+@mixin thanks-letter {
+	.family__container {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		max-width: none;
+		padding: 4rem 0 8.5rem;
+
+		@media (width >= 768px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			padding: 0 0 clamp(8rem, 13vw, 11rem);
+		}
+	}
+
+	// The panel only groups; its children join the page grid.
+	.family__panel,
+	.family__groups {
+		display: contents;
+	}
+
+	.family__panel::before,
+	.family__panel::after,
+	.family__content-overlay,
+	.family__header-divider,
+	.family__group + .family__group::before {
+		display: none;
+	}
+
+	.family__header {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding-inline: 6vw;
+		text-align: start;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 1;
+			align-self: end;
+			padding-inline: $letter-gutter 2rem;
+		}
+	}
+
+	.family__header-inner {
+		align-items: flex-start;
+	}
+
+	.family__media {
+		height: 74vw;
+		margin-top: 2.25rem;
+
+		@media (width >= 768px) {
+			grid-area: 1 / 2;
+			height: clamp(20rem, 38vw, 34rem);
+			margin-top: 0;
+		}
+	}
+
+	.family__media-frame {
+		height: 100%;
+
+		img {
+			object-position: 50% 14%;
+		}
+	}
+
+	.family__group {
+		margin-top: 2.5rem;
+		padding-inline: 6vw;
+
+		@media (width >= 768px) {
+			margin-top: 3.5rem;
+			padding-inline: $letter-gutter 2rem;
+
+			+ .family__group {
+				padding-inline: 0 $letter-gutter;
+			}
+		}
+	}
+
+	.family__group-title {
+		max-width: 22rem;
+		font-style: italic;
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	.family__list {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	}
+
+	// The role reads first; the names of a pair start on the same line.
+	.family__item {
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		gap: 0.25rem;
+	}
+
+	.family__name {
+		justify-content: flex-start;
 	}
 }
