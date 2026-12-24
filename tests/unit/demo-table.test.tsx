@@ -11,7 +11,7 @@ const row = {
 	views: '23',
 	opened: 'Sin dato',
 	contacted: '4',
-	followup: 'Sin registro',
+	invitationTitle: 'XV',
 } as DemoRow;
 
 describe('DemoTable', () => {

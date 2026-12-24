@@ -296,7 +296,6 @@ function ClientBody({
 	currentPrice,
 	onFollow,
 	onSaved,
-	onCopied,
 	renderWork,
 }: {
 	detail: ClientDetail;
@@ -306,7 +305,6 @@ function ClientBody({
 	currentPrice: number | null;
 	onFollow: OnFollow;
 	onSaved: (message: string, outcome?: LeadCardOutcome) => void;
-	onCopied: (message: string) => void;
 	/** The form open on that order. */
 	renderWork: (order: ClientOrderView, kind: OrderWorkKind) => ReactNode;
 }) {
@@ -366,7 +364,6 @@ function ClientBody({
 					detail={detail}
 					reference={reference}
 					onSaved={(message) => onSaved(message)}
-					onCopied={onCopied}
 				/>
 			</section>
 		</>
@@ -500,7 +497,6 @@ export default function ClientPanel(props: Props) {
 					currentPrice={props.currentPrice}
 					onFollow={(event) => props.onFollow(event, reference)}
 					onSaved={onSaved}
-					onCopied={setNotice}
 					renderWork={(order, kind) => (
 						<OrderWork
 							key={`${workKey} ${order.updatedAt}`}

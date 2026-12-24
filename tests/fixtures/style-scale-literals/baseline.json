@@ -1,6 +1,6 @@
 {
     "src/styles/dashboard/_asset-library.scss": 23,
-    "src/styles/dashboard/_commercial-outbox.scss": 48,
+    "src/styles/dashboard/_commercial-outbox.scss": 44,
     "src/styles/dashboard/_common.scss": 7,
     "src/styles/dashboard/_dashboard-buttons.scss": 5,
     "src/styles/dashboard/_dashboard-guests-actions.scss": 10,

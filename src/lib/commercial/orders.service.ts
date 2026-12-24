@@ -9,7 +9,6 @@ import {
 	confirmQuotedSalesOrder,
 	createSalesOrder,
 	findSalesOrderByIdempotencyKey,
-	redeemCustomerReferralCredit,
 	registerSalesOrderDepositPurchase,
 	findOrderProductionSources,
 	findSalesOrderById,
@@ -40,16 +39,7 @@ import {
 	type LeadOrderAttribution,
 } from '@/lib/tracking/lead.repository';
 import { enqueueMetaCrmLeadStageEvent } from '@/lib/commercial/meta-capi/lead-stage-events';
-import {
-	findCommercialCustomerById,
-	findCommercialCustomerByReferralCode,
-	linkCommercialLeadToCustomer,
-} from '@/lib/commercial/customer.repository';
-import {
-	applyReferrerCreditPricing,
-	calculateFriendReferralPricing,
-	normalizeReferralCode,
-} from '@/lib/commercial/referrals';
+import { linkCommercialLeadToCustomer } from '@/lib/commercial/customer.repository';
 
 const COMMERCIAL_ORDER_CURRENCY = 'MXN';
 
@@ -71,14 +61,7 @@ export interface CreateCommercialSalesOrderInput {
 	idempotencyKey?: string;
 	isPastSale?: boolean;
 	soldAt?: string;
-	/**
-	 * The code written on the order: its owner is the referrer, whoever the lead's link belongs to.
-	 * Blank when the person took it out, so nobody is rewarded. Without it the lead's link decides.
-	 */
-	referralCodeUsed?: string;
 	discountAmount?: number;
-	applyReferralDiscount?: boolean;
-	applyReferrerCredit?: boolean;
 	eventDate?: string;
 	saleSource?: string;
 	invitationId?: string;
@@ -201,8 +184,6 @@ async function resolveOrderAttribution(
 		leadId: attribution.leadId,
 		sessionId: sessionId ?? attribution.sessionId ?? undefined,
 		isPastSale: attribution.isPastSale,
-		referredByCustomerId: attribution.referredByCustomerId,
-		referralCodeUsed: attribution.referralCodeUsed,
 	};
 }
 
@@ -221,124 +202,23 @@ async function findReplayedOrder(
 	return { ...existing, wasCreated: false };
 }
 
-interface OrderReferrer {
-	referredByCustomerId?: string;
-	referralCodeUsed?: string;
-}
-
-/** A wrong code is refused: saved, it would cost the friend the discount and somebody the reward. */
-async function requireCodeOwner(writtenCode: string): Promise<OrderReferrer> {
-	const referralCodeUsed = normalizeReferralCode(writtenCode);
-	const referrer = referralCodeUsed
-		? await findCommercialCustomerByReferralCode(referralCodeUsed)
-		: null;
-	if (!referrer)
-		throw new ApiError(
-			400,
-			'referral_code_not_found',
-			'Ningún cliente tiene ese código de recomendación.',
-		);
-	return { referredByCustomerId: referrer.id, referralCodeUsed };
-}
-
-/** Who shared the link the lead came from. A failed lookup never blocks the order. */
-async function findLinkOwner(attribution: Partial<LeadOrderAttribution>): Promise<OrderReferrer> {
-	let referredByCustomerId = attribution.referredByCustomerId || undefined;
-	const referralCodeUsed = normalizeReferralCode(attribution.referralCodeUsed);
-	if (referralCodeUsed && !referredByCustomerId) {
-		try {
-			const referrer = await findCommercialCustomerByReferralCode(referralCodeUsed);
-			referredByCustomerId = referrer?.id;
-		} catch (error) {
-			console.error('[orders-service] Referrer customer lookup failed:', safeErr(error));
-		}
-	}
-	return { referredByCustomerId, referralCodeUsed };
-}
-
-/** The code on the order decides; the lead's link only fills in for it. Nobody refers themself. */
-async function resolveReferrer(
-	input: CreateCommercialSalesOrderInput,
-	attribution: Partial<LeadOrderAttribution>,
-): Promise<OrderReferrer> {
-	if (input.referralCodeUsed === '') return {};
-	const referrer = input.referralCodeUsed
-		? await requireCodeOwner(input.referralCodeUsed)
-		: await findLinkOwner(attribution);
-	if (referrer.referredByCustomerId !== input.customerId) return referrer;
-	return { referralCodeUsed: referrer.referralCodeUsed };
-}
-
-interface OrderPricing {
+/** Only an explicit discount changes the price; a referral gives no discount and no credit. */
+function priceOrder(input: CreateCommercialSalesOrderInput): {
 	discountAmount: number;
 	netTotalAmount: number;
-	referrerCreditRedeemed: number;
-}
-
-async function findCustomerReferralCredit(customerId: string): Promise<number> {
-	const customer = await findCommercialCustomerById(customerId).catch((error: unknown) => {
-		console.error('[orders-service] Customer credit lookup failed:', safeErr(error));
-		return null;
-	});
-	return customer?.referralCreditMxn ?? 0;
-}
-
-/** Prices the order net of the friend discount and the customer's own referral credit. */
-async function priceOrder(
-	input: CreateCommercialSalesOrderInput,
-	isPastSale: boolean,
-	referredByCustomerId: string | undefined,
-): Promise<OrderPricing> {
-	if (input.discountAmount !== undefined) {
-		const discountAmount = Math.max(0, input.discountAmount);
-		return {
-			discountAmount,
-			netTotalAmount: Math.max(1, input.totalAmount - discountAmount),
-			referrerCreditRedeemed: 0,
-		};
+} {
+	if (input.discountAmount === undefined) {
+		return { discountAmount: 0, netTotalAmount: input.totalAmount };
 	}
-	const pricing: OrderPricing = {
-		discountAmount: 0,
-		netTotalAmount: input.totalAmount,
-		referrerCreditRedeemed: 0,
-	};
-	// Past sales keep the price that was really charged; rewards apply to new sales only.
-	if (isPastSale) return pricing;
-	if (referredByCustomerId && input.applyReferralDiscount !== false) {
-		const friend = calculateFriendReferralPricing(input.totalAmount);
-		pricing.discountAmount = friend.discountAmount;
-		pricing.netTotalAmount = friend.netTotalAmount;
-	}
-	if (input.applyReferrerCredit === false) return pricing;
-	const credit = await findCustomerReferralCredit(input.customerId);
-	if (credit > 0) {
-		const redeemed = applyReferrerCreditPricing(pricing.netTotalAmount, credit);
-		pricing.referrerCreditRedeemed = redeemed.discountAmount;
-		pricing.discountAmount += redeemed.discountAmount;
-		pricing.netTotalAmount = redeemed.netTotalAmount;
-	}
-	return pricing;
+	const discountAmount = Math.max(0, input.discountAmount);
+	return { discountAmount, netTotalAmount: Math.max(1, input.totalAmount - discountAmount) };
 }
 
 async function finishCreatedOrder(
 	order: SalesOrder,
-	referrerCreditRedeemed: number,
 	isPastSale: boolean,
 	options: CommercialOrderServiceOptions,
 ): Promise<void> {
-	if (referrerCreditRedeemed > 0) {
-		const redeemed = await redeemCustomerReferralCredit(
-			order.customerId,
-			referrerCreditRedeemed,
-		).catch((error: unknown) => {
-			console.error('[orders-service] Referral credit redemption failed:', safeErr(error));
-			return false;
-		});
-		if (!redeemed)
-			console.error(
-				`[orders-service] Order ${order.id} discounts ${referrerCreditRedeemed} MXN of referral credit that could not be spent.`,
-			);
-	}
 	if (isPastSale && order.leadId) {
 		await markLeadAsPastSale(order.leadId).catch((error: unknown) => {
 			console.error('[orders-service] Past-sale lead flag failed:', safeErr(error));
@@ -368,8 +248,7 @@ export async function createCommercialSalesOrder(
 	assertNonNegativeAmount(input.depositAmount, 'Deposit amount cannot be negative.');
 	assertMxnCurrency(input.currency);
 
-	// A replayed request returns the stored order before any pricing is recomputed, so a credit
-	// spent by the first request never changes the replay's total.
+	// A replayed request returns the stored order before any pricing is recomputed.
 	const replayed = await findReplayedOrder(input);
 	if (replayed) return replayed;
 
@@ -379,8 +258,7 @@ export async function createCommercialSalesOrder(
 	const soldAt = isPastSale
 		? (input.soldAt ?? (input.now ?? new Date()).toISOString())
 		: input.soldAt;
-	const { referredByCustomerId, referralCodeUsed } = await resolveReferrer(input, attribution);
-	const pricing = await priceOrder(input, isPastSale, referredByCustomerId);
+	const pricing = priceOrder(input);
 
 	const order = await createSalesOrder({
 		idempotencyKey,
@@ -399,10 +277,7 @@ export async function createCommercialSalesOrder(
 		createdBy: input.createdBy,
 		isPastSale,
 		soldAt,
-		referredByCustomerId,
-		referralCodeUsed,
 		discountAmount: pricing.discountAmount,
-		referrerCreditRedeemed: pricing.referrerCreditRedeemed,
 		eventDate: input.eventDate,
 		saleSource: input.saleSource,
 		invitationId: input.invitationId,
@@ -413,7 +288,7 @@ export async function createCommercialSalesOrder(
 		throw error;
 	});
 	if (order.wasCreated !== false) {
-		await finishCreatedOrder(order, pricing.referrerCreditRedeemed, isPastSale, options);
+		await finishCreatedOrder(order, isPastSale, options);
 	}
 	return order;
 }

@@ -57,13 +57,7 @@ export interface QuickSalePayload {
 	isRetroactive: boolean;
 	idempotencyKey: string;
 	cancelReason?: string;
-	/** Saved as a quote: the client has not said yes. */
-	isQuote?: boolean;
 	eventDate?: string;
-	/** Code of the client who recommended this one. The server applies its discount. */
-	/** Blank: nobody is rewarded, not even who shared the link the client came from. */
-	referralCode?: string;
-	applyReferrerCredit?: boolean;
 }
 
 export type QuickSaleFormErrors = Partial<Record<keyof QuickSaleFormState, string>>;

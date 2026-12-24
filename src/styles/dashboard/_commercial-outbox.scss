@@ -168,8 +168,7 @@
 }
 
 .candidate-item,
-.order-item-box,
-.crm-timeline__item {
+.order-item-box {
 	padding: 0.75rem;
 	border: 1px solid var(--dashboard-card-border);
 	border-radius: 0.5rem;
@@ -219,8 +218,7 @@
 }
 
 .sales-customer-header,
-.order-item-header,
-.crm-timeline__header {
+.order-item-header {
 	@include mixins.flex-row($gap: 0.75rem);
 }
 
@@ -328,48 +326,6 @@
 .status-paid {
 	background: var(--color-state-success-bg);
 	color: var(--color-state-success-text);
-}
-
-.crm-timeline {
-	display: grid;
-	max-height: 25rem;
-	gap: 0.75rem;
-	overflow-y: auto;
-	padding: 0.25rem 0;
-}
-
-.crm-timeline__item {
-	display: flex;
-	gap: 0.75rem;
-}
-
-.crm-timeline__dot {
-	flex-shrink: 0;
-	font-size: 1.2rem;
-	line-height: 1.5;
-}
-
-.crm-timeline__content {
-	min-width: 0;
-	flex: 1;
-}
-
-.crm-timeline__label {
-	color: var(--color-text-primary);
-	font-size: 0.9rem;
-}
-
-.crm-timeline__time {
-	flex-shrink: 0;
-	color: var(--color-text-muted);
-	font-size: 0.75rem;
-}
-
-.crm-timeline__desc {
-	margin: 0.25rem 0 0;
-	color: var(--color-text-secondary);
-	font-size: 0.82rem;
-	line-height: 1.4;
 }
 
 .crm-work-queue {
@@ -775,8 +731,7 @@
 
 @include mixins.respond-below(sm) {
 	.sales-workspace__intro,
-	.sales-customer-header,
-	.crm-timeline__header {
+	.sales-customer-header {
 		align-items: start;
 		flex-direction: column;
 	}
