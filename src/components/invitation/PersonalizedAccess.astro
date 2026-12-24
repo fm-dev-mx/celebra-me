@@ -32,6 +32,7 @@ interface Props {
 	/** Keepsake passes: who is celebrated, the event lead, the date and the venues. */
 	celebrant?: string;
 	celebrantLeadWords?: number;
+	showAllVenues?: boolean;
 	eventLabel?: string;
 	eventDate?: string;
 	venues?: PassVenue[];
@@ -55,6 +56,7 @@ const {
 	checkInInviteId,
 	celebrant,
 	celebrantLeadWords,
+	showAllVenues,
 	eventLabel,
 	eventDate,
 	venues = [],
@@ -163,6 +165,7 @@ const doorSeatsWord = maxAllowedAttendees === 1 ? 'lugar' : 'lugares';
 				editionMark={editionMark}
 				celebrant={celebrant}
 				celebrantLeadWords={celebrantLeadWords}
+				showAllVenues={showAllVenues}
 				eventLabel={eventLabel}
 				eventDate={eventDate}
 				venues={venues}

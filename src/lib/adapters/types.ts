@@ -452,6 +452,7 @@ export interface InvitationViewModel {
 				passStyle: PersonalizedAccessPassStyle;
 				checkInQr: boolean;
 				celebrantLeadWords?: number;
+				showAllVenues?: boolean;
 			};
 		};
 		gifts?: {

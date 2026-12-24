@@ -641,6 +641,7 @@ function buildRsvpSectionData(context: AdaptationContext, entrySlug: string) {
 			),
 			celebrantLeadWords:
 				data.rsvp.personalizedAccess.presentationOptions?.celebrantLeadWords,
+			showAllVenues: data.rsvp.personalizedAccess.presentationOptions?.showAllVenues,
 		},
 		eventSlug: entrySlug,
 		eventType: data.eventType,

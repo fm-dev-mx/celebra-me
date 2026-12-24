@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { waitForSettledAnimations } from './harness/settled-animations';
 
 /**
@@ -24,6 +25,8 @@ const VIEWPORTS = [
 
 const TOLERANCE_PX = 24;
 const STEP_PX = 24;
+// Recompositing alone moves a channel by up to 30 levels; a section showing through moves it further.
+const SHOW_THROUGH_LEVELS = 40;
 
 interface PinnedReading {
 	kind: string;
@@ -198,6 +201,91 @@ for (const route of ROUTES) {
 					reading.coveredBy,
 					`${reading.kind} paints over every pinned section`,
 				).toEqual([]);
+			}
+		});
+	}
+}
+
+async function countChangedPixels(before: Buffer, after: Buffer): Promise<number> {
+	const [a, b] = await Promise.all(
+		[before, after].map((image) => sharp(image).removeAlpha().raw().toBuffer()),
+	);
+	let changed = 0;
+	for (let i = 0; i < a.length; i += 3) {
+		const moved = [0, 1, 2].some(
+			(channel) => Math.abs(a[i + channel] - b[i + channel]) > SHOW_THROUGH_LEVELS,
+		);
+		if (moved) changed += 1;
+	}
+	return changed;
+}
+
+// Winning the hit test is not enough: a transparent section still lets the pin show through it. With
+// each later section filling the viewport, hiding the pinned sections must leave it as it was.
+for (const route of ROUTES) {
+	for (const viewport of VIEWPORTS) {
+		test(`hides the pin behind every later section of ${route.name} on ${viewport.name}`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await page.goto(route.path);
+			await page.evaluate(() =>
+				window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+			);
+			await waitForSettledAnimations(page);
+
+			const { pinned, followers } = await page.evaluate(() => {
+				const wrappers = [
+					...document.querySelectorAll<HTMLElement>(
+						'#invitation-sections-container > .invitation-section-wrapper',
+					),
+				];
+				const sticky = wrappers.filter(
+					(wrapper) => getComputedStyle(wrapper).position === 'sticky',
+				);
+				for (const wrapper of sticky) wrapper.dataset.pinned = '';
+				const anchor = wrappers.findIndex(
+					(wrapper) => wrapper.dataset.intersectionAnchor === 'stack',
+				);
+				return {
+					pinned: sticky.length,
+					followers: wrappers
+						.slice(anchor + 2)
+						.filter((wrapper) => !sticky.includes(wrapper))
+						.map((wrapper) => wrapper.dataset.sectionKind ?? ''),
+				};
+			});
+			expect(pinned).toBeGreaterThan(0);
+			expect(followers.length).toBeGreaterThan(0);
+
+			for (const kind of followers) {
+				const clip = await page.evaluate((sectionKind) => {
+					const wrapper = document.querySelector<HTMLElement>(
+						`#invitation-sections-container > [data-section-kind="${sectionKind}"]`,
+					)!;
+					const top = wrapper.getBoundingClientRect().top + window.scrollY;
+					window.scrollTo({ top, behavior: 'instant' });
+					const box = wrapper.getBoundingClientRect();
+					const y = Math.max(0, Math.ceil(box.top));
+					return {
+						x: 0,
+						y,
+						width: document.documentElement.clientWidth,
+						height: Math.floor(Math.min(box.bottom, window.innerHeight)) - y,
+					};
+				}, kind);
+				await waitForSettledAnimations(page);
+				const shown = await page.screenshot({ clip, animations: 'disabled' });
+				const hide = await page.addStyleTag({
+					content: '[data-pinned], [data-pinned] * { visibility: hidden !important; }',
+				});
+				const hidden = await page.screenshot({ clip, animations: 'disabled' });
+				await hide.evaluate((node) => (node as Element).remove());
+				expect(
+					await countChangedPixels(shown, hidden),
+					`${kind} lets the pinned section show through`,
+				).toBe(0);
 			}
 		});
 	}

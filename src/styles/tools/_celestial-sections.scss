@@ -1,0 +1,362 @@
+// ==========================================================================
+// CELESTIAL SECTIONS — experimental section variants for a pearl-and-night invitation with gold
+// hairlines. Mixins only: nothing here emits CSS until a composition includes it.
+// ==========================================================================
+
+@use 'motion';
+
+$label-size: 0.75rem;
+$copy-size: 0.875rem;
+$note-title-size: 1.125rem;
+$numeral-size: 1.5rem;
+$title-size: 1.75rem;
+$card-radius: 0.875rem;
+$pill-radius: 999px;
+$arch-radius: $pill-radius $pill-radius 0.5rem 0.5rem;
+
+// The dress code opens with a swatch card for the one tone the celebrant keeps: an arched satin
+// sample with the garment over it, then the request, the reference trigger and a falling-line cue.
+// `$request`, `$dress-code` and `$edition` are the invitation's own words, quoted.
+@mixin reserved-tone-dress-code(
+	$gold,
+	$gold-ink,
+	$swatch,
+	$swatch-shadow,
+	$garment,
+	$request,
+	$dress-code,
+	$edition
+) {
+	display: flex;
+	flex-direction: column;
+	min-height: 100svh;
+	padding-bottom: 1.5rem;
+	background-image:
+		linear-gradient(90deg, transparent, $gold 50%, transparent),
+		radial-gradient(120% 50% at 50% 0%, rgb(var(--color-satin-blue-rgb) / 30%), transparent);
+	background-repeat: no-repeat;
+	background-size:
+		100% 1px,
+		100% 100%;
+
+	.event-location__star-notes {
+		width: 100%;
+		max-width: 26rem;
+		margin: auto;
+		padding-top: clamp(3rem, 7svh, 4.5rem);
+		border-top: 0;
+	}
+
+	.event-location__star-notes-heading {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		margin-bottom: 1rem;
+		font-family: var(--font-ui);
+		font-size: $label-size;
+		letter-spacing: 0.24em;
+		color: $gold-ink;
+
+		&::after {
+			content: '';
+			flex: 1;
+			height: 1px;
+			background: linear-gradient(90deg, $gold, transparent);
+		}
+	}
+
+	.event-location__star-notes-list {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+
+	.event-location__star-note-title {
+		font-family: var(--font-display);
+		font-weight: 500;
+		color: var(--color-deep-blue-graphite);
+	}
+
+	.event-location__star-note-text {
+		display: block;
+		font-size: $copy-size;
+		line-height: 1.55;
+	}
+
+	.event-location__star-note--reserved {
+		grid-template-columns: 6.25rem minmax(0, 1fr);
+		grid-template-areas:
+			'title title'
+			'swatch info'
+			'ask ask'
+			'action action';
+		column-gap: 0;
+		color: var(--location-star-muted);
+
+		.event-location__star-note-copy {
+			display: contents;
+		}
+
+		&::before {
+			content: '';
+			grid-area: swatch-start / swatch-start / info-end / info-end;
+			align-self: stretch;
+			border-radius: $card-radius;
+			background: linear-gradient(
+				160deg,
+				rgb(var(--color-diamond-white-rgb)) 0%,
+				color-mix(in srgb, var(--color-satin-blue) 9%, white) 100%
+			);
+			box-shadow:
+				0 0 0 1px color-mix(in srgb, $gold 30%, transparent),
+				inset 0 1px 0 rgb(var(--color-diamond-white-rgb)),
+				0 0.25rem 0.5rem -0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 12%),
+				0 1.25rem 2rem -1.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%);
+		}
+
+		&::after {
+			content: $request;
+			grid-area: ask;
+			margin-top: 1.25rem;
+			font-size: $copy-size;
+			line-height: 1.55;
+			color: var(--color-deep-blue-graphite);
+		}
+
+		.event-location__star-note-title {
+			grid-area: title;
+			margin-bottom: 1.25rem;
+			font-size: $title-size;
+			line-height: 1.1;
+
+			&::after {
+				content: $dress-code;
+				display: block;
+				max-width: 19rem;
+				margin-top: 0.4rem;
+				font-family: var(--font-body);
+				font-size: $copy-size;
+				font-weight: 400;
+				line-height: 1.6;
+				color: var(--location-star-muted);
+			}
+		}
+
+		.event-location__star-note-mark {
+			position: relative;
+			grid-area: swatch;
+			justify-self: stretch;
+			width: auto;
+			height: auto;
+			min-height: 8.5rem;
+			margin: 0.5rem 0 0.5rem 0.5rem;
+			border-radius: $arch-radius;
+			background: $swatch;
+			box-shadow: $swatch-shadow;
+
+			&::before {
+				content: '';
+				position: absolute;
+				top: 54%;
+				left: 50%;
+				width: 3.75rem;
+				height: 5.625rem;
+				background: $garment center / contain no-repeat;
+				filter: drop-shadow(
+					0 0.125rem 0.25rem rgb(var(--color-deep-blue-graphite-rgb) / 30%)
+				);
+				transform: translate(-50%, -50%);
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 0.3rem;
+				border: 1px solid rgb(var(--color-diamond-white-rgb) / 45%);
+				border-radius: inherit;
+			}
+		}
+
+		.event-location__star-note-text {
+			display: flex;
+			flex-direction: column;
+			grid-area: info;
+			padding: 0.875rem 0.875rem 0.75rem 1rem;
+			font-size: $label-size;
+			line-height: 1.45;
+			text-wrap: pretty;
+
+			&::after {
+				content: $edition;
+				margin-top: auto;
+				padding-top: 0.6rem;
+				border-top: 1px solid color-mix(in srgb, $gold 30%, transparent);
+				font-family: var(--font-ui);
+				font-size: $label-size;
+				font-weight: 500;
+				line-height: 1;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				color: rgb(var(--color-deep-blue-graphite-rgb) / 55%);
+			}
+		}
+
+		.event-location__star-note-text strong {
+			display: block;
+			margin-bottom: 0.4rem;
+			font-family: var(--font-display);
+			font-size: $numeral-size;
+			font-style: italic;
+			font-weight: 400;
+			line-height: 1;
+			color: color-mix(in srgb, var(--color-satin-blue) 58%, var(--color-deep-blue-graphite));
+
+			&::before {
+				content: 'Color reservado';
+				display: block;
+				width: fit-content;
+				margin-bottom: 0.6rem;
+				font-family: var(--font-ui);
+				font-size: $label-size;
+				font-style: normal;
+				font-weight: 600;
+				line-height: 1.2;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: $gold-ink;
+			}
+		}
+
+		.event-location__reference-trigger {
+			grid-area: action;
+			justify-self: start;
+		}
+	}
+
+	.event-location__star-note:not(.event-location__star-note--reserved) {
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 1rem;
+		margin-top: 2.25rem;
+		padding-top: 1.75rem;
+		border-top: 1px solid color-mix(in srgb, $gold 35%, transparent);
+
+		.event-location__star-note-mark {
+			width: auto;
+			height: auto;
+			margin: 0;
+			border-radius: 0;
+			background: none;
+
+			&::before {
+				content: 'ii';
+				font-family: var(--font-display);
+				font-size: $numeral-size;
+				font-style: italic;
+				line-height: 1;
+				color: $gold;
+			}
+		}
+
+		.event-location__star-note-title {
+			margin-bottom: 0.2rem;
+			font-size: $note-title-size;
+			line-height: 1.2;
+		}
+
+		.event-location__star-note-text {
+			color: var(--location-star-muted);
+		}
+	}
+
+	.event-location__reference-step:hover {
+		background: rgb(var(--color-deep-blue-graphite-rgb) / 92%);
+	}
+
+	.event-location__reference-trigger {
+		display: inline-flex;
+		gap: 0.6rem;
+		align-items: center;
+		min-height: 2.75rem;
+		margin-top: 0.75rem;
+		padding: 0.25rem 1.1rem;
+		border: 1px solid color-mix(in srgb, $gold 65%, transparent);
+		border-radius: $pill-radius;
+		font-family: var(--font-ui);
+		font-size: $label-size;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: $gold-ink;
+		cursor: pointer;
+		background: rgb(var(--color-diamond-white-rgb) / 70%);
+
+		&::after {
+			content: '';
+			width: 0.875rem;
+			height: 0.875rem;
+			background: currentcolor;
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
+				center / contain no-repeat;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $gold;
+			outline-offset: 3px;
+		}
+	}
+
+	.nav-button-container {
+		margin-top: 2rem;
+	}
+
+	.section-nav-button--event-location {
+		--section-nav-animation: none;
+
+		gap: 0.55rem;
+
+		.section-nav-button__text {
+			font-family: var(--font-ui);
+			font-size: $label-size;
+			font-weight: 600;
+			letter-spacing: 0.26em;
+			color: $gold-ink;
+			opacity: 100%;
+		}
+
+		.section-nav-button__icon {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			color: $gold-ink;
+			animation: none;
+
+			&::before {
+				content: '';
+				width: 1px;
+				height: 2.75rem;
+				margin-bottom: -0.4rem;
+				background:
+					linear-gradient($gold-ink, $gold-ink) 0 -1.1rem / 100% 1.1rem no-repeat,
+					linear-gradient(transparent, $gold);
+				animation: reserved-tone-cue-fall 2400ms ease-in-out infinite;
+
+				@include motion.reduced-motion {
+					animation: none;
+				}
+			}
+
+			svg {
+				width: 1rem;
+				height: 1rem;
+				stroke-width: 1.25;
+			}
+		}
+
+		@keyframes reserved-tone-cue-fall {
+			to {
+				background-position:
+					0 2.75rem,
+					0 0;
+			}
+		}
+	}
+}
