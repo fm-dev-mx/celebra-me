@@ -76,6 +76,9 @@ describe('celestial-letter reveal contract', () => {
 		const envelope = readFileSync('src/styles/tools/_celestial-envelope.scss', 'utf8');
 		const low = envelope.match(/@media [^{]*height <= 480px[^{]*(?=\{)/g) ?? [];
 		expect(low).toHaveLength(2);
-		for (const query of low) expect(query).toContain('(orientation: landscape)');
+		for (const query of low) expect(query).toContain('(aspect-ratio >= 3 / 2)');
+		expect(envelope).toMatch(
+			/height <= 620px\) and \(aspect-ratio < 3 \/ 2\) \{\s+--env-container-width-fallback: min\(88vw, 62svh\)/,
+		);
 	});
 });

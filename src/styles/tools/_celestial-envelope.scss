@@ -231,15 +231,15 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 		--cl-drop: 84%;
 	}
 
-	// Very low upright phones: a smaller envelope, so the open letter fits whole.
-	@media (height <= 560px) and (orientation: portrait) {
+	// Low screens that are not clearly sideways: a smaller envelope, so the open letter fits whole.
+	@media (height <= 620px) and (aspect-ratio < 3 / 2) {
 		--env-container-width-fallback: min(88vw, 62svh);
 		--cl-caption-room: 8.5rem;
 		--cl-rest-y: 0%;
 		--cl-rest-scale: 0.94;
 	}
 
-	@media (height <= 480px) and (orientation: landscape) {
+	@media (height <= 480px) and (aspect-ratio >= 3 / 2) {
 		--cl-lift: -46%;
 		--cl-drop: 46%;
 		--cl-caption-room: 0;
@@ -274,7 +274,7 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 		}
 	}
 
-	@media (width <= 640px) and (height <= 480px) and (orientation: landscape) {
+	@media (width <= 640px) and (height <= 480px) and (aspect-ratio >= 3 / 2) {
 		--env-container-width-fallback: 66svh;
 
 		.envelope-external-instruction {
