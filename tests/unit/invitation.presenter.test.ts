@@ -184,7 +184,7 @@ describe('prepareInvitationPageContext', () => {
 		expect(context.viewModel.hero.focalPointTablet).toBe('50% 28%');
 		expect(context.viewModel.hero.focalPointDesktop).toBe('50% 26%');
 		expect(context.viewModel.interludes?.[1]).toMatchObject({
-			focalPoint: '50% 60%',
+			focalPoint: '56% 12%',
 		});
 	});
 
