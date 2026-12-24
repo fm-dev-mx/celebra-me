@@ -8,7 +8,8 @@
 // ==========================================================================
 
 // The opening, in one place. The letter is held in the air from `$pull` on, so the envelope drops
-// away under it; the sheet unfolds once it is almost at rest, and the page follows after `$read`.
+// away under it; the sheet unfolds once it is almost at rest, and the page follows after `$read`,
+// clear of the envelope once `$leave` is over.
 $peel: 250ms;
 $turn: 1000ms;
 $pull: 1000ms;
@@ -17,7 +18,8 @@ $clear: 1045ms;
 $fall: 850ms;
 $unfold: 2750ms;
 $swing: 1050ms;
-$read: 2300ms;
+$read: 2050ms;
+$leave: 800ms;
 
 // The closed flap's shadow on the front: the flap's own outline, softened and set a little lower.
 $flap-shadow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cpath d='M0 3H100V6C93 23 68 50 55 58.5Q50 62 45 58.5C32 50 7 23 0 6Z' filter='url(%23b)'/%3E%3C/svg%3E");
@@ -34,6 +36,8 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 	--env-container-radius-fallback: 0.125rem;
 	--celestial-letter-hold: #{$read};
 	--cl-caption-room: 12.25rem;
+
+	transition-duration: $leave;
 
 	// Rise and drop still add up to clear the pocket, but the letter never leaves the screen.
 	--cl-lift: -46%;
@@ -221,6 +225,12 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 		--cl-caption-room: 9.5rem;
 	}
 
+	// Low screens: a shorter rise and a longer drop, so the letter stays under the top edge.
+	@media (height <= 700px), (width > 640px) and (height <= 860px) {
+		--cl-lift: -8%;
+		--cl-drop: 84%;
+	}
+
 	@media (height <= 480px) {
 		--cl-lift: -46%;
 		--cl-drop: 46%;
@@ -253,6 +263,14 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 			left: calc(50% + 1.2rem);
 			width: 16.5rem;
 			margin: 0;
+		}
+	}
+
+	@media (width <= 640px) and (height <= 480px) {
+		--env-container-width-fallback: 66svh;
+
+		.envelope-external-instruction {
+			bottom: 1rem;
 		}
 	}
 
@@ -369,7 +387,7 @@ $front-shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 				var(--cf-mark) 56%,
 				var(--cf-ink) 64%
 			);
-			animation: demo-celestial-foil 1400ms ease-in-out ($unfold + $swing) both;
+			animation: demo-celestial-foil 1100ms ease-in-out ($unfold + $swing) both;
 		}
 	}
 

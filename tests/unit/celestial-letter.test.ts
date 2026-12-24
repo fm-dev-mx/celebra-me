@@ -64,9 +64,11 @@ describe('celestial-letter reveal contract', () => {
 		expect(envelope).toContain('demo-celestial-sheet-wait $unfold step-end backwards');
 		expect(envelope).toContain('demo-celestial-unfold $swing linear $unfold both');
 		expect(envelope).toContain('--celestial-letter-hold: #{$read};');
-		// The sheet is open, and read for a moment, before the page takes over.
+		expect(envelope).toContain('transition-duration: $leave;');
+		// The sheet is open, and read for a moment, before the page takes over; six seconds after
+		// the tap nothing of the envelope is left on screen.
 		const handOver = ms('pull') + ms('flight') + ms('read');
-		expect(handOver).toBeLessThanOrEqual(6000);
+		expect(handOver + ms('leave')).toBeLessThanOrEqual(5900);
 		expect(ms('unfold') + ms('swing')).toBeLessThan(handOver);
 	});
 });
