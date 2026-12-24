@@ -1,11 +1,33 @@
 {
-    "referenceSha": "a08f801290704dd37373da48a1492289c7551d9f",
-    "acceptedAt": "2026-12-24T21:17:33.767Z",
+    "referenceSha": "b6f0a4a6feec80b06e7f465db87d1638deaee0f2",
+    "acceptedAt": "2026-12-24T21:38:25.356Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "4db35924549b1a5f4a0fa819d5c18e0a43d062c607272c459e380d958bc2481d",
-    "acceptedManifestSha256": "ad1cb6060fb59d45079898a82b5ba4830f8661f323c4466d677e860023c99bc4",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 145,
+    "candidateManifestSha256": "521ac54ec67dc9da2ed4089ffb4c520482caf82a190d97c5a81a1560fa01f6cb",
+    "acceptedManifestSha256": "3b9d403d0c88b50c1de1448a510c4d9c8550f4dcc5928c58515a3b57768bf6f1",
+    "reviewedPaths": [
+        "pages/demo-boda-demo-boda-anil-mobile.png",
+        "pages/demo-boda-demo-boda-anil-desktop.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
+            "status": "changed",
+            "sha256": "d630297b5ec18d17683e28ee867a2a97d87aae2352c32b2e350c59394cf781ea",
+            "previousSha256": "1c9b07ca39f292758a39707e1d84296cf880bf052c6f69dc0fa1d870789e8c40",
+            "differentPixels": 44092,
+            "pixelRatio": 0.011313560518003628,
+            "heightDelta": 74
+        },
+        {
+            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
+            "status": "changed",
+            "sha256": "fb5d75fdc23f8106a7aabc59d7960dd6ce8d24f9f085dbeb303f5e8c894ffc2f",
+            "previousSha256": "2f29bae5bdbeec38b27eadc29e1a2d7063ed6f981660edae70044bb2631fc3b1",
+            "differentPixels": 68822,
+            "pixelRatio": 0.0046239411334709326,
+            "heightDelta": 31
+        }
+    ],
+    "renderNoise": 152,
     "removed": []
 }
