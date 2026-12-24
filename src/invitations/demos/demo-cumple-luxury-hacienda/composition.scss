@@ -98,6 +98,22 @@ $quote-ranges: (
 		--music-player-button-color: var(--hacienda-gold);
 	}
 
+	// No label of the invitation goes under 12 px.
+	--header-action-size: 0.75rem;
+	--section-nav-label-size: 0.75rem;
+	--section-nav-label-opacity: 100%;
+	--footer-replay-font-size: 0.75rem;
+	--rsvp-demo-footer-size: 0.75rem;
+
+	.mobile-nav-header__subtitle,
+	.mobile-nav-footer__copy {
+		font-size: 0.75rem;
+	}
+
+	.section-nav-button .section-nav-button__text {
+		color: sections.$brass-ink;
+	}
+
 	@include sections.night-plate-floating-controls;
 
 	// The quote ends on its signature: the bell gable that rises from the next band crowns it, so
@@ -119,6 +135,12 @@ $quote-ranges: (
 
 	.countdown-section {
 		@include sections.bronze-plaque-countdown;
+
+		@media (width < 48rem) {
+			.countdown-title {
+				font-size: 1.65rem;
+			}
+		}
 	}
 
 	.family {
@@ -149,6 +171,23 @@ $quote-ranges: (
 			$programme-mariachi: url('./assets/decor/programme-mariachi.svg'),
 			$programme-dance: url('./assets/decor/programme-dance.svg')
 		);
+
+		// Stuck cards need a tall screen; on a phone lying down they would cover each other's hours.
+		@media (orientation: landscape) and (height <= 500px) {
+			.stacked-card.stacked-card {
+				position: relative;
+				top: auto;
+			}
+
+			.stacked-card.stacked-card .stacked-card__surface {
+				min-height: 0;
+
+				&,
+				&::after {
+					animation: none;
+				}
+			}
+		}
 	}
 
 	.gallery-section.gallery-section {
@@ -181,14 +220,21 @@ $quote-ranges: (
 			max-width: min(40rem, calc((100svh - 7.5rem) / 1.51));
 			margin-inline: auto;
 		}
+
+		// A phone lying down is too short for the whole pass: it keeps a readable width and scrolls.
+		@media (orientation: landscape) and (height <= 500px) {
+			.personalized-access__container {
+				max-width: 25rem;
+			}
+		}
 	}
 
-	// The RSVP card no longer stands alone on a full screen: the shell hugs the card, keeping room below it for the music player and the demo pill. The inner shell (RSVP nests .rsvp-section) adds no second band.
+	// The RSVP card no longer stands alone on a full screen: the shell hugs the card, and the guest photo card follows close below it. The inner shell (RSVP nests .rsvp-section) adds no second band.
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		@include sections.ledger-rsvp;
 
 		.rsvp-section {
-			padding-block: clamp(2.5rem, 7vh, 4.5rem) clamp(4.5rem, 11vh, 6.5rem);
+			padding-block: clamp(2.5rem, 7vh, 4.5rem) 1.5rem;
 		}
 
 		.rsvp-section .rsvp-section {
@@ -538,6 +584,37 @@ $quote-ranges: (
 				left: 6vw;
 			}
 		}
+
+		// A phone lying down sees a thin band of the tall photograph: the band moves down to his
+		// face, the name stays on the sky at its left and the earth rises behind the date.
+		@media (orientation: landscape) and (height <= 500px) {
+			--cover-edge: 2rem;
+			--cover-name-size: min(13vw, 25svh);
+
+			.invitation-hero__background img {
+				object-position: 50% 46%;
+			}
+
+			.invitation-hero__background::after {
+				background: linear-gradient(
+					0deg,
+					color-mix(in srgb, $earth 92%, transparent) 0%,
+					color-mix(in srgb, $earth 82%, transparent) 22%,
+					transparent 42%
+				);
+			}
+
+			.invitation-hero__details,
+			.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+				left: 2rem;
+			}
+
+			.invitation-hero__title-wrapper,
+			.invitation-hero__label {
+				top: 4.25rem;
+				left: 2rem;
+			}
+		}
 	}
 
 	@include quiet.sound-wave(rgb(240 206 140));
@@ -547,7 +624,7 @@ $quote-ranges: (
 	}
 
 	// Over the pale sky the menu writes in the same ink as the name, with no shade behind it.
-	&:not(:has(.header-base--scrolled)) .header-base {
+	&:not(:has(.header-base--scrolled)) .header-base:not(.header-base--menu-open) {
 		--nav-transparent-scrim: none;
 		--header-nav-title-color: #{$roast};
 		--header-nav-color: #{$roast};
@@ -558,6 +635,11 @@ $quote-ranges: (
 		--header-nav-cta-border: #{$roast};
 		--header-nav-cta-hover-color: #{$roast};
 		--hamburger-color: #{$roast};
-		--hamburger-color-menu-open: var(--color-text-primary);
+	}
+
+	// The open menu lies on the night: the cross and the monogram turn gold.
+	.header-base--menu-open {
+		--hamburger-color: var(--hacienda-gold);
+		--header-nav-title-color: var(--hacienda-gold);
 	}
 }
