@@ -2,6 +2,7 @@
 import { LEAD_LOST_REASON_LABELS } from '@/lib/commercial/lead-record';
 import { NO_DATA, count, dateRange, money, plural } from '@/lib/commercial/numbers-text';
 import { SALE_SOURCE_LABELS } from '@/lib/commercial/quick-sale/sale-sources';
+import type { SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import type { CampaignFigures, FunnelFigures, WeeklyFunnel } from '@/lib/commercial/weekly-funnel';
 
 const RANGE_DAYS = 28;
@@ -210,6 +211,15 @@ function buildCampaigns(campaigns: CampaignFigures[]): NonNullable<NumbersView['
 		})),
 		takeaway: campaignTakeaway(campaigns),
 	};
+}
+
+/** «Este mes»: what was sold in the running month and how much of it is paid. */
+export function presentMonth(totals: SalesSummary['totals']) {
+	return [
+		{ label: 'Ventas', value: count(totals.count) },
+		{ label: 'Ingresos', value: money(totals.revenue) },
+		{ label: 'Cobrado', value: money(totals.collected) },
+	];
 }
 
 export function presentNumbers(funnel: WeeklyFunnel): NumbersView {

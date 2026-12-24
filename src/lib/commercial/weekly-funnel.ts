@@ -19,7 +19,6 @@ import {
 } from '@/lib/tracking/commercial-period';
 
 const WEEKS = 8;
-const STAGE_GRACE_DAYS = 7;
 /** A lead that reached any order stage was qualified, even if nobody marked it so. */
 export const QUALIFIED_DATE_COLUMNS = [
 	'qualified_at',
@@ -82,6 +81,8 @@ interface OrderFigures {
 	confirmed: number;
 	fromMeta: number;
 	unknownSource: number;
+	/** The newest of them, so its origin can be completed in Ventas. */
+	unknownSourceOrderId: string | null;
 	/** Only the origins that brought an order. */
 	sources: SalesSummary['totals']['sources'];
 	revenue: number;
@@ -111,8 +112,6 @@ export interface WeeklyFunnel {
 	campaigns: CampaignFigures[] | null;
 	/** Newest day with spend stored, week in progress included; null when there is none. */
 	lastSpendDate: string | null;
-	/** Leads of these weeks still «Nuevo» seven days after they arrived, out of all that old. */
-	leadsWithoutStage: { count: number; total: number } | null;
 }
 
 function addDays(date: string, days: number): string {
@@ -203,8 +202,13 @@ function leadFigures(rows: FunnelLeadRow[], range: FunnelRange): LeadFigures {
 }
 
 function orderFigures(records: QuickSaleRecord[], range: FunnelRange): OrderFigures {
-	const { totals } = buildSalesSummary(
-		records.filter((record) => inRange(range, saleDate(record))),
+	const inside = records.filter((record) => inRange(range, saleDate(record)));
+	const { totals } = buildSalesSummary(inside);
+	const unsourced = inside.find(
+		(record) =>
+			!record.isTestQa &&
+			record.status !== 'cancelled' &&
+			(record.saleSource ?? 'unknown') === 'unknown',
 	);
 	const countOf = (sources: readonly SaleSource[]) =>
 		totals.sources
@@ -214,6 +218,7 @@ function orderFigures(records: QuickSaleRecord[], range: FunnelRange): OrderFigu
 		confirmed: totals.count,
 		fromMeta: countOf(META_SOURCES),
 		unknownSource: countOf(['unknown']),
+		unknownSourceOrderId: unsourced?.id ?? null,
 		sources: totals.sources,
 		revenue: totals.revenue,
 		collected: totals.collected,
@@ -263,11 +268,6 @@ export function buildWeeklyFunnel(sources: FunnelSources, now: Date): WeeklyFunn
 	const period = weeklyFunnelPeriod(now);
 	const leads = sources.leads?.filter((lead) => lead.is_past_sale !== true) ?? null;
 	const known = { ...sources, leads };
-	const settled = new Date(now);
-	settled.setUTCDate(settled.getUTCDate() - STAGE_GRACE_DAYS);
-	const oldEnough = leads?.filter(
-		(lead) => inRange(period, lead.created_at) && new Date(lead.created_at) <= settled,
-	);
 	const last4 = { startDate: period.weeks[3].startDate, endDate: period.weeks[0].endDate };
 	return {
 		weeks: period.weeks.map((week) => figures(known, week)),
@@ -278,11 +278,5 @@ export function buildWeeklyFunnel(sources: FunnelSources, now: Date): WeeklyFunn
 		}),
 		campaigns: sources.ads && campaignFigures(sources.ads, last4),
 		lastSpendDate: sources.ads && lastSpendDate(sources.ads),
-		leadsWithoutStage: oldEnough
-			? {
-					count: oldEnough.filter((lead) => !lead.stage || lead.stage === 'new').length,
-					total: oldEnough.length,
-				}
-			: null,
 	};
 }

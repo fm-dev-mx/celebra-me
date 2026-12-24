@@ -1,27 +1,24 @@
 /** What needs someone today in «Números». Pure: only a pending item is listed, never a zero. */
-import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
+import { CLIENTS_PAGE, workHref } from '@/lib/commercial/client-view';
 import { commercialViewPath } from '@/lib/commercial/commercial-views';
-import { money, plural, shortDate } from '@/lib/commercial/numbers-text';
+import { plural, shortDate } from '@/lib/commercial/numbers-text';
+import type { SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import type { WeeklyFunnel } from '@/lib/commercial/weekly-funnel';
 import { commercialPeriod } from '@/lib/tracking/commercial-period';
-
-export interface OpenBalances {
-	count: number;
-	amount: number;
-}
 
 /** `null` means the source could not be read. */
 export interface CommercialNumbers {
 	funnel: WeeklyFunnel;
-	openBalances: OpenBalances | null;
+	/** Sales of the running month. */
+	month: SalesSummary['totals'] | null;
 	failedDeliveries: number | null;
 }
 
 interface AttentionItem {
-	id: 'balances' | 'stages' | 'sources' | 'deliveries' | 'spend';
+	id: 'sources' | 'deliveries' | 'spend';
 	title: string;
 	detail: string;
-	action: { label: string; href: string };
+	action?: { label: string; href: string };
 }
 
 export interface NumbersAttention {
@@ -37,34 +34,20 @@ export interface NumbersAttention {
 const SPEND_GAP_DAYS = { from: 3, to: 28 };
 const DAY_MS = 86_400_000;
 
-function balanceItem({ count, amount }: OpenBalances): AttentionItem | null {
-	if (count === 0) return null;
-	return {
-		id: 'balances',
-		title: `${plural(count, 'pedido', 'pedidos')} con saldo`,
-		detail: `Faltan por cobrar ${money(amount)}.`,
-		action: { label: 'Ver pedidos', href: `${CLIENTS_PAGE}?filtro=por-cobrar` },
-	};
-}
-
-function stageItem({ count }: { count: number }): AttentionItem | null {
-	if (count === 0) return null;
-	return {
-		id: 'stages',
-		title: `${plural(count, 'lead', 'leads')} sin etapa`,
-		detail: 'Llegaron hace más de 7 días y siguen en «Nuevo»: no cuentan como calificados ni como perdidos.',
-		action: { label: 'Marcar etapa', href: `${CLIENTS_PAGE}?filtro=prospectos` },
-	};
-}
-
-function sourceItem(orders: { unknownSource: number }): AttentionItem | null {
-	const { unknownSource } = orders;
+function sourceItem(orders: {
+	unknownSource: number;
+	unknownSourceOrderId: string | null;
+}): AttentionItem | null {
+	const { unknownSource, unknownSourceOrderId: id } = orders;
 	if (unknownSource === 0) return null;
 	return {
 		id: 'sources',
 		title: `${plural(unknownSource, 'pedido', 'pedidos')} sin origen`,
 		detail: 'De las últimas 4 semanas. Mientras falte, el costo por pedido de Meta sale más alto de lo real.',
-		action: { label: 'Completar en Ventas', href: CLIENTS_PAGE },
+		action: {
+			label: 'Completar en Ventas',
+			href: id ? workHref(id, 'editar', id) : CLIENTS_PAGE,
+		},
 	};
 }
 
@@ -88,12 +71,11 @@ function spendItem(lastSpendDate: string | null, now: Date): AttentionItem | nul
 		id: 'spend',
 		title: `Sin gasto en anuncios desde el ${shortDate(lastSpendDate)}`,
 		detail: 'Si los puso en pausa, es normal. Si siguen activos, falló la lectura de Meta.',
-		action: { label: 'Revisar conexión', href: commercialViewPath('tecnico') },
 	};
 }
 
 export function buildNumbersAttention(
-	{ funnel, openBalances, failedDeliveries }: CommercialNumbers,
+	{ funnel, failedDeliveries }: CommercialNumbers,
 	now: Date,
 ): NumbersAttention {
 	const { ads, orders } = funnel.last4;
@@ -108,8 +90,6 @@ export function buildNumbersAttention(
 		const found = item(value);
 		if (found) items.push(found);
 	};
-	check('saldos', openBalances, balanceItem);
-	check('etapas de leads', funnel.leadsWithoutStage, stageItem);
 	check('origen de pedidos', orders, sourceItem);
 	check('envíos a Meta', failedDeliveries, deliveryItem);
 	check('gasto en anuncios', ads, () => spendItem(funnel.lastSpendDate, now));
