@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-12-24T05:15:33.539Z",
+    "generatedAt": "2026-12-24T06:02:14.429Z",
     "runtimeFingerprint": {
         "node": "v24.14.1",
         "pnpm": "11.23.0",
@@ -12,7 +12,7 @@
         "timezone": "UTC",
         "deviceScaleFactor": 1,
         "lockfileSha256": "ecc23a6a1c999bdbb25cc1c73ae409a654ee41552cef7314daa63c9afc1721df",
-        "cssSha256": "d49f46c45c8f38736b0da02c78199faee286c230d7245ba5cf15252213b943e8",
+        "cssSha256": "904b8c7f77b198f0ab38c5071b12a64c8efbbc7a17a763aae5b5c87ca90f9971",
         "assetSha256": "a37b404359010a354dfad7826a553e13f48a8c0d30ba2f986b60f27c1ffb49b3",
         "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
         "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -3229,9 +3229,9 @@
             "comparisonResult": "ACCEPTED"
         }
     ],
-    "referenceSha": "762c67f71dcf376c56facbc507f833cf1c67f741",
+    "referenceSha": "17cc8e1d5557537a09fdff722372f0211d5a3682",
     "variantManifest": {
-        "generatedAt": "2026-12-24T05:15:33.539Z",
+        "generatedAt": "2026-12-24T06:02:14.429Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -3244,7 +3244,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "ecc23a6a1c999bdbb25cc1c73ae409a654ee41552cef7314daa63c9afc1721df",
-            "cssSha256": "d49f46c45c8f38736b0da02c78199faee286c230d7245ba5cf15252213b943e8",
+            "cssSha256": "904b8c7f77b198f0ab38c5071b12a64c8efbbc7a17a763aae5b5c87ca90f9971",
             "assetSha256": "a37b404359010a354dfad7826a553e13f48a8c0d30ba2f986b60f27c1ffb49b3",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -5861,10 +5861,10 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "762c67f71dcf376c56facbc507f833cf1c67f741"
+        "referenceSha": "17cc8e1d5557537a09fdff722372f0211d5a3682"
     },
     "pageManifest": {
-        "generatedAt": "2026-12-24T05:15:33.548Z",
+        "generatedAt": "2026-12-24T06:02:14.438Z",
         "runtimeFingerprint": {
             "node": "v24.14.1",
             "pnpm": "11.23.0",
@@ -5877,7 +5877,7 @@
             "timezone": "UTC",
             "deviceScaleFactor": 1,
             "lockfileSha256": "ecc23a6a1c999bdbb25cc1c73ae409a654ee41552cef7314daa63c9afc1721df",
-            "cssSha256": "d49f46c45c8f38736b0da02c78199faee286c230d7245ba5cf15252213b943e8",
+            "cssSha256": "904b8c7f77b198f0ab38c5071b12a64c8efbbc7a17a763aae5b5c87ca90f9971",
             "assetSha256": "a37b404359010a354dfad7826a553e13f48a8c0d30ba2f986b60f27c1ffb49b3",
             "fontSha256": "9bcee32b307b85434f22cd004c35f4c4bb0f865f3b18982bbf10f6bfceac7648",
             "osImageDigest": "sha256:c091b21d9fae78c76e85cd4356431e9b018402f172a214fc7d7a5e9a7e29d8ac"
@@ -6489,9 +6489,9 @@
                 "comparisonResult": "CANDIDATE"
             }
         ],
-        "referenceSha": "762c67f71dcf376c56facbc507f833cf1c67f741"
+        "referenceSha": "17cc8e1d5557537a09fdff722372f0211d5a3682"
     },
-    "candidateManifestSha256": "de38ef58b094399f77b947ad3b87c267c76491a0d12e6b2fc3c98855097f43dd",
-    "acceptedFromCommit": "762c67f71dcf376c56facbc507f833cf1c67f741",
-    "acceptedAt": "2026-12-24T05:17:57.936Z"
+    "candidateManifestSha256": "23c320114963f4b5514b568037e39819f86c5d67a56f8425a79bc16d301324f7",
+    "acceptedFromCommit": "17cc8e1d5557537a09fdff722372f0211d5a3682",
+    "acceptedAt": "2026-12-24T06:05:20.224Z"
 }
