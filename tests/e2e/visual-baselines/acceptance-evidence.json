@@ -1,33 +1,11 @@
 {
-    "referenceSha": "431fdbe67359e8da43ac6d2cf71848c2162fcddc",
-    "acceptedAt": "2026-12-24T21:38:00.831Z",
+    "referenceSha": "a08f801290704dd37373da48a1492289c7551d9f",
+    "acceptedAt": "2026-12-24T21:17:33.767Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "41c9045dcc7deed721f46c6eb5ed5bd8a0e9d28abef680d703e72a9f3734630f",
-    "acceptedManifestSha256": "e860782763d1df3676842a78a0e555c911688fcb9de9a5bf44cfe05fdc91fffd",
-    "reviewedPaths": [
-        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-        "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png"
-    ],
-    "items": [
-        {
-            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-mobile.png",
-            "status": "changed",
-            "sha256": "3477652b77011b90c715df666b20fef7d81319e200d469eb82ef4f12e5777e6d",
-            "previousSha256": "a48fcdc72d3a7c424432ac2f62012a2758db6da3fcef79681cbaa796c9c865ea",
-            "differentPixels": 1085239,
-            "pixelRatio": 0.2257190219471206,
-            "heightDelta": -278
-        },
-        {
-            "file": "pages/demo-graduacion-demo-graduacion-siguiente-capitulo-desktop.png",
-            "status": "changed",
-            "sha256": "89846f79cd970686b241e08d61a4851aa2064482cf0a2a2f2942989afd7b4507",
-            "previousSha256": "5c21173acd97372c0ec8b8c6b6dbe11838d060f70e1d35e788db8dbeb1caad7c",
-            "differentPixels": 4635017,
-            "pixelRatio": 0.20242511826649617,
-            "heightDelta": -62
-        }
-    ],
-    "renderNoise": 146,
+    "candidateManifestSha256": "4db35924549b1a5f4a0fa819d5c18e0a43d062c607272c459e380d958bc2481d",
+    "acceptedManifestSha256": "ad1cb6060fb59d45079898a82b5ba4830f8661f323c4466d677e860023c99bc4",
+    "reviewedPaths": [],
+    "items": [],
+    "renderNoise": 145,
     "removed": []
 }
