@@ -38,8 +38,24 @@ $champagne: rgb(236 204 164);
 			linear-gradient(180deg, rgb(20 30 47 / 45%), transparent 14%);
 	}
 
+	// «Mi graduación» says what is celebrated; it opens the block, right above the label.
 	.invitation-hero__nickname-badge {
-		display: none;
+		position: absolute;
+		inset: auto auto calc(11.85rem + var(--cover-name-size) * 0.9) 1.35rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		backdrop-filter: none;
+
+		span {
+			font: 600 0.8125rem/1 var(--font-body);
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
+			color: $cream;
+			text-shadow: none;
+		}
 	}
 
 	// «El siguiente capítulo de» opens the sentence; the shared layout would hide it.
@@ -76,6 +92,52 @@ $champagne: rgb(236 204 164);
 		text-shadow: none;
 	}
 
+	// A phone on its side has no room to stack the words under her face: she keeps the right of the
+	// screen and the name takes the canvas on the left.
+	@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+		--cover-name-size: min(17vw, 34svh);
+
+		background: $canvas;
+
+		.invitation-hero__background {
+			left: 44%;
+			width: 56%;
+
+			img {
+				object-position: 50% 14%;
+			}
+
+			&::after {
+				background: linear-gradient(90deg, $canvas, transparent 30%);
+			}
+		}
+
+		.invitation-hero__nickname-badge {
+			bottom: calc(7.35rem + var(--cover-name-size) * 0.9);
+		}
+
+		.invitation-hero__label {
+			bottom: calc(5.4rem + var(--cover-name-size) * 0.9);
+		}
+
+		.invitation-hero__title-wrapper {
+			bottom: 4.7rem;
+		}
+
+		.invitation-hero__details {
+			right: auto;
+			bottom: 1.6rem;
+			left: 2.6rem;
+			gap: 1.5rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			white-space: nowrap;
+		}
+	}
+
 	@media (width >= 62rem) {
 		--cover-name-size: min(17vw, 32svh);
 
@@ -87,6 +149,14 @@ $champagne: rgb(236 204 164);
 
 			&::after {
 				background: linear-gradient(90deg, $canvas, transparent 30%);
+			}
+		}
+
+		.invitation-hero__nickname-badge {
+			inset: calc(30svh - 2.4rem) auto auto var(--cover-edge);
+
+			span {
+				font-size: max(0.875rem, min(1.05vw, 1.9svh));
 			}
 		}
 
@@ -107,11 +177,222 @@ $champagne: rgb(236 204 164);
 	@include quiet.sound-wave($cream);
 }
 
+// The menu bar and its drawer keep the page's navy instead of the preset's black.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .header-base {
+	--header-bg-scrolled: rgb(var(--color-surface-dark-rgb) / 95%);
+	--mobile-drawer-bg: rgb(var(--color-surface-dark-rgb) / 98%);
+	--mobile-nav-subtitle-size: 0.75rem;
+	--mobile-nav-copy-size: 0.75rem;
+
+	// Taller targets with a smaller gap keep the drawer's rhythm.
+	.mobile-nav-links {
+		gap: 1.275rem;
+	}
+
+	.mobile-nav-links__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
+	.event-header__action-btn {
+		font-size: 0.75rem;
+	}
+}
+
+// Quote in book type; the script is kept for her signature.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .quote-section {
+	--quote-content-font: var(--font-display);
+	--quote-content-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+	--quote-content-line-height: 1.4;
+	--quote-content-weight: 400;
+	--quote-content-max-width: 36rem;
+	--quote-content-wrap: pretty;
+
+	.quote-closing-line {
+		font: 400 clamp(1rem, 0.95rem + 0.25vw, 1.125rem) / 1.75 var(--font-body);
+	}
+}
+
+// The cap on the folder is a tall photograph: wide screens show it whole, frame included.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial
+	.invitation-interlude[data-interlude-index='1'] {
+	@media (width >= 48rem) {
+		--interlude-framed-max-width: max(18rem, (100svh - 13rem) * 0.8);
+	}
+}
+
+// Every photograph holds its place before it loads, so the menu lands where it points. The group
+// photographs share one treatment: no panel behind them, no box under the words.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial
+	.gallery-section[data-variant='narrative-stack'] {
+	.gallery-grid .gallery-grid__item {
+		img {
+			aspect-ratio: 4 / 5;
+		}
+
+		&[data-image-orientation='landscape'] img {
+			aspect-ratio: 1600 / 1067;
+		}
+
+		&::before {
+			content: none;
+		}
+	}
+
+	.gallery-grid__item[data-image-orientation='landscape'] .gallery-grid__overlay {
+		margin-top: 0;
+		background: none;
+	}
+}
+
+// The enlarged photograph and its words stand one under the other.
+.event--demo-graduacion-siguiente-capitulo .gallery-lightbox {
+	.gallery-lightbox__content img {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		max-height: calc(100svh - 14rem);
+		margin-inline: auto;
+	}
+
+	.gallery-lightbox__footer {
+		position: static;
+		margin-top: 1rem;
+	}
+
+	@media (orientation: landscape) and (height <= 500px) {
+		.gallery-lightbox__content img {
+			max-height: calc(100svh - 7rem);
+		}
+
+		.gallery-lightbox__footer p {
+			font-size: 0.9375rem;
+		}
+	}
+}
+
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial
+	.countdown-section[data-variant='written-days']
+	.countdown-invitation-text {
+	font: italic 400 1.25rem/1.5 var(--font-display);
+	color: var(--color-text-primary);
+}
+
+// Venue: navy words on the champagne fill, and a copy control a thumb can hit.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .event-location {
+	--location-band-heading-font: 500 clamp(1.9rem, 7vw, 2.75rem) / 1.2 var(--font-display);
+	--section-nav-label-size: 0.8125rem;
+	--section-nav-label-opacity: 100%;
+
+	.event-location__nav-button--maps:is(:hover, :focus-visible) {
+		color: var(--color-surface-dark);
+	}
+
+	.event-location__card-content-copy-button {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+	}
+
+	.event-location__calendar {
+		margin-block: 0.5rem 1rem;
+	}
+}
+
+// Program on the cream of her cover's lettering, with navy ink and numerals in the canvas blue.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial
+	.itinerary[data-variant='editorial-program'] {
+	--editorial-program-paper: #{$cream};
+	--editorial-program-ink: #{$night};
+	--editorial-program-ink-rgb: 20 30 47;
+	--editorial-program-accent: #{$canvas};
+	--editorial-program-display: var(--font-display);
+	--editorial-program-label: var(--font-body);
+	--editorial-program-body: var(--font-body);
+}
+
+// Reply: one label, the question and the answers. The nested shells no longer add their paddings.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .rsvp-section {
+	--rsvp-section-min-height: 0;
+	--rsvp-shell-padding-block: clamp(4rem, 9vw, 6.5rem);
+
+	.rsvp-section {
+		--rsvp-shell-padding-block: 0;
+	}
+
+	.rsvp__eyebrow,
+	.rsvp__separator,
+	.rsvp__edition-label,
+	.rsvp__demo-footer,
+	.rsvp__response-heading span:last-child {
+		display: none;
+	}
+
+	.rsvp__access-kicker,
+	.rsvp__response-heading,
+	.rsvp__attendance-summary-label,
+	.rsvp__attendance-summary-value,
+	.rsvp__attendance-change {
+		font-size: 0.75rem;
+	}
+
+	.rsvp__access-kicker,
+	.rsvp__response-heading {
+		letter-spacing: 0.12em;
+	}
+
+	.rsvp__title {
+		line-height: 1.02;
+	}
+
+	.rsvp__subcopy {
+		margin-bottom: 1.25rem;
+		text-wrap: balance;
+		color: rgb(var(--color-text-on-dark-rgb) / 76%);
+	}
+
+	.rsvp__attendance-change {
+		flex: none;
+		min-height: 2.75rem;
+		padding-inline: 0.75rem;
+		letter-spacing: 0.06em;
+	}
+
+	.rsvp__attendance-summary-label {
+		letter-spacing: 0.08em;
+	}
+}
+
+// The opening letter sits on the line it starts, so centered words never drift away from it.
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .thank-you-message .drop-cap {
+	float: none;
+	padding: 0;
+	font-size: 2.4em;
+	line-height: 0;
+}
+
+.event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .invitation-footer {
+	--footer-rights-size: 0.75rem;
+	--footer-link-tap-padding: 0.875rem;
+	--footer-powered-opacity: 80%;
+
+	.footer__music-credit a {
+		display: inline-block;
+	}
+}
+
 // The commercial panels keep her face in frame: she stands right of centre in both photographs.
 .event--demo-graduacion-siguiente-capitulo .demo-conversion {
-	--demo-conversion-photo-position: 55% 20%;
+	--demo-conversion-photo-position: 60% 0%;
 
 	&[data-placement='closing'] {
 		--demo-conversion-photo-position: 72% 12%;
+	}
+}
+
+// The smooth glide subtracts the fixed header on top of the page padding that already clears it.
+.event--demo-graduacion-siguiente-capitulo section[id] {
+	:root.lenis & {
+		scroll-margin-top: calc(-1 * var(--invitation-header-height));
 	}
 }

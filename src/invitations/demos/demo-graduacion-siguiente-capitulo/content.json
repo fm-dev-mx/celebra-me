@@ -8,7 +8,8 @@
     "description": "Una celebración ficticia de graduación: Lucía, 24 años, comparte el logro y el camino con su familia. Demo sin vínculo institucional.",
     "theme": {
         "fontFamily": "serif",
-        "preset": "editorial"
+        "preset": "editorial",
+        "motion": "editorial"
     },
     "sectionOrder": [
         "quote",
@@ -25,7 +26,7 @@
         "variant": "night-arch",
         "name": "Lucía",
         "label": "El siguiente capítulo",
-        "nickname": "Mi graduación · Un logro que quiero compartir con usted",
+        "nickname": "Mi graduación",
         "date": "2027-06-19T12:00:00.000Z",
         "backgroundImage": "hero",
         "backgroundImageDesktop": "heroDesktop",
@@ -103,7 +104,7 @@
             "visibility": "public"
         },
         "presentationOptions": {
-            "showCalendarLinks": false,
+            "showCalendarLinks": true,
             "indicationsLayout": "band"
         },
         "indicationsHeading": "Para compartir este momento",
@@ -112,16 +113,11 @@
                 "iconName": "DressCode",
                 "title": "Vestimenta",
                 "text": "Formal, con libertad para elegir los colores que más le gusten."
-            },
-            {
-                "iconName": "Enveloped",
-                "title": "Una celebración de muestra",
-                "text": "Demo: los nombres, la fecha y la sede son ficticios; no es un acto oficial."
             }
         ],
         "venues": [
             {
-                "venueEvent": "Celebración de graduación · Demo",
+                "venueEvent": "Celebración de graduación",
                 "venueName": "Patio del Capítulo",
                 "address": "Paseo de los Bocetos 24",
                 "city": "Chihuahua, Chihuahua",
@@ -139,7 +135,7 @@
     "itinerary": {
         "variant": "editorial-program",
         "timeFormat": "12h-es",
-        "title": "Una tarde para celebrar",
+        "title": "Una noche para celebrar",
         "items": [
             {
                 "iconName": "Reception",
@@ -170,7 +166,7 @@
     "rsvp": {
         "variant": "editorial-press-pass",
         "title": "¿Me acompaña a celebrar?",
-        "subcopy": "Cuénteme si podrá acompañarme. Es una confirmación de muestra: no se registra su respuesta.",
+        "subcopy": "Cuénteme si podrá acompañarme. Esta invitación es una demo: los nombres, la fecha y la sede son ficticios, y su respuesta no se guarda.",
         "guestCap": 2,
         "accessMode": "hybrid",
         "confirmationMode": "api",

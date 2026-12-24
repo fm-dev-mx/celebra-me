@@ -51,6 +51,15 @@ describe('demo search and sharing metadata', () => {
 		expect(titles.size).toBe(publicDemos.length);
 	});
 
+	it('describes the sharing photo with its own alt text and falls back to the thumbnail', () => {
+		const joyero = getDemoMetadata('demo-xv-joyero')!;
+		expect(joyero.imageAlt).toBe(
+			'Ivanna con vestido rosa pálido, corona y ramo, en una galería de arcos',
+		);
+		const plain = DEMO_INVITATIONS.find((demo) => !demo.ogImageAlt)!;
+		expect(getDemoMetadata(plain.slug)!.imageAlt).toBe(plain.showroom.thumbnail.alt);
+	});
+
 	it('excludes every hidden or unapproved demo from search and public previews', () => {
 		const pages = buildDemoSitemapPages(
 			origin,

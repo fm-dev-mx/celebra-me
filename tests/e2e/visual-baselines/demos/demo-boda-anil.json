@@ -10,7 +10,7 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-boda-anil-mobile.png",
-            "sha256": "1c9b07ca39f292758a39707e1d84296cf880bf052c6f69dc0fa1d870789e8c40",
+            "sha256": "d630297b5ec18d17683e28ee867a2a97d87aae2352c32b2e350c59394cf781ea",
             "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "ACCEPTED"
@@ -22,7 +22,7 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-boda-anil-desktop.png",
-            "sha256": "2f29bae5bdbeec38b27eadc29e1a2d7063ed6f981660edae70044bb2631fc3b1",
+            "sha256": "fb5d75fdc23f8106a7aabc59d7960dd6ce8d24f9f085dbeb303f5e8c894ffc2f",
             "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "jewelry-box-wedding",
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-boda-anil-mobile.png",
-            "sha256": "1c9b07ca39f292758a39707e1d84296cf880bf052c6f69dc0fa1d870789e8c40",
+            "sha256": "d630297b5ec18d17683e28ee867a2a97d87aae2352c32b2e350c59394cf781ea",
             "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "CANDIDATE"
@@ -48,7 +48,7 @@
             "preset": "jewelry-box-wedding",
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-boda-anil-desktop.png",
-            "sha256": "2f29bae5bdbeec38b27eadc29e1a2d7063ed6f981660edae70044bb2631fc3b1",
+            "sha256": "fb5d75fdc23f8106a7aabc59d7960dd6ce8d24f9f085dbeb303f5e8c894ffc2f",
             "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
             "assetHash": "d318d7db21558bb9fb5e0f7a7fc0aa30f98889cdece4c2318b562d355267b713",
             "comparisonResult": "CANDIDATE"
