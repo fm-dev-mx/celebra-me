@@ -104,7 +104,17 @@
 		--family-bg: var(--brisa-ivory);
 		--family-media-filter: none;
 		--family-media-aspect-ratio: 3 / 2;
-		--family-split-padding-block: 3rem;
+
+		// The next photograph climbs 3rem over the section; the rest is the air under the godparents.
+		--family-split-padding-block: 3rem 6rem;
+
+		// Two names never break apart; they wrap between one another.
+		--family-godparent-role-name-white-space: nowrap;
+
+		@media (width >= 62rem) {
+			--family-split-padding-block: 3rem 7rem;
+		}
+
 		--family-split-header-gap: 1.5rem;
 		--family-split-group-gap: 1rem;
 		--family-split-godparents-gap: 1.5rem;
@@ -236,7 +246,7 @@
 		--gifts-bank-meta-tracking: 0.18em;
 		--gifts-bank-meta-transform: uppercase;
 		--gifts-bank-name-row: 1;
-		--gifts-bank-name-size: 0.6875rem;
+		--gifts-bank-name-size: 0.75rem;
 		--gifts-bank-name-weight: 600;
 		--gifts-bank-name-color: var(--brisa-sand);
 		--gifts-bank-holder-row: 3;
@@ -260,7 +270,7 @@
 		--gifts-copy-margin-top: 1rem;
 		--gifts-copy-label-display: inline;
 		--gifts-copy-label-font: var(--font-label);
-		--gifts-copy-label-size: 0.6875rem;
+		--gifts-copy-label-size: 0.75rem;
 		--gifts-copy-label-tracking: 0.14em;
 		--gifts-copy-gap: 0.5rem;
 		--gifts-copy-min-height: 2.75rem;
@@ -432,7 +442,14 @@
 
 		--location-lead-time-size: 1.5rem;
 		--location-lead-time-color: var(--brisa-sand);
-		--location-route-place-size: 2rem;
+
+		// Sized so «Conrad Punta de Mita» holds one line, also where two cards share a tablet.
+		--location-route-place-size: clamp(1.5rem, 7.1vw, 2rem);
+
+		@media (width >= 48rem) and (width < 62rem) {
+			--location-route-place-size: 1.5rem;
+		}
+
 		--location-calendar-order: 1;
 		--location-calendar-border: 0;
 		--location-nav-bg: var(--brisa-sand);
@@ -450,6 +467,9 @@
 		.section-nav-button {
 			--color-text-emphasis: var(--brisa-sand);
 			--section-nav-label-opacity: 100%;
+
+			// The shared pulse fades the label under 4.5:1 on this sea, so the cue holds still.
+			--section-nav-animation: none;
 		}
 
 		.event-location__card-title {
@@ -471,6 +491,18 @@
 		--night-envelope-card-bg: var(--brisa-ivory);
 		--night-envelope-card-ink: var(--brisa-sea);
 		--night-envelope-card-label-ink: var(--brisa-sand-ink);
+		--env-seal-hint-display: block;
+		--env-seal-hint-color: var(--brisa-ivory);
+		--env-seal-hint-size: 0.8125rem;
+		--env-open-label-opacity: 100%;
+		--env-open-label-spacing: 0.12em;
+		--env-open-label-spacing-compact: 0.12em;
+
+		@media (orientation: landscape) and (height <= 500px) {
+			--env-seal-size-min: 48px;
+			--env-seal-size-max: 48px;
+			--env-title-size: 2.25rem;
+		}
 	}
 
 	.rsvp[data-variant='formal-register'],
@@ -674,5 +706,15 @@
 		--color-border-subtle: rgb(var(--brisa-sand-rgb) / 22%);
 		--color-border-premium: rgb(var(--brisa-sand-rgb) / 45%);
 		--color-text-on-light: var(--brisa-sea-deep);
+	}
+
+	// The closing already reserves its own room for the floating button, so the page adds none.
+	#invitation-sections-container {
+		--demo-floating-quote-clearance: 0;
+	}
+
+	// The arch over the venue rises in the tone of its own sky.
+	.invitation-section-wrapper[data-section-kind='location'] {
+		--intersection-surface: var(--brisa-sea);
 	}
 }

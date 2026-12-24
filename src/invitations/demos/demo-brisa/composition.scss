@@ -72,6 +72,28 @@ $wet-sand: rgb(24 40 42);
 		}
 	}
 
+	// A phone on its side: the names start under the menu, and the date and the
+	// place join them on the clear sky, in the same ink, off the veil and the foam.
+	@media (orientation: landscape) and (height <= 500px) and (width < 62rem) {
+		.invitation-hero__title-wrapper {
+			top: 4.25rem;
+		}
+
+		.invitation-hero__details {
+			inset: calc(5rem + 21.6svh) auto auto 1.5rem;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.1rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			text-align: left;
+			color: $sea-ink;
+		}
+	}
+
 	@media (width >= 62rem) {
 		.invitation-hero__title-wrapper {
 			top: 13svh;
@@ -87,6 +109,17 @@ $wet-sand: rgb(24 40 42);
 .event--demo-brisa {
 	@include quiet.sound-wave(rgb(236 222 194));
 
+	// The scrolled bar and the open menu are pale paper: the icon keeps the ink of the names.
+	.header-base {
+		--hamburger-color: #{$sea-ink};
+		--hamburger-color-menu-open: #{$sea-ink};
+	}
+
+	// The shared menu prints only the bride's name; the couple's names are completed here.
+	#event-header .mobile-nav-header__name::after {
+		content: ' & Diego';
+	}
+
 	// Over the pale sky the menu writes in the same ink as the names, with no shade behind it.
 	&:not(:has(.header-base--scrolled)) .header-base {
 		--nav-transparent-scrim: none;
@@ -95,8 +128,6 @@ $wet-sand: rgb(24 40 42);
 		--header-nav-color-transparent: #{$sea-ink};
 		--header-nav-shadow-transparent: none;
 		--header-nav-filter-transparent: none;
-		--hamburger-color: #{$sea-ink};
-		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 }
 
@@ -126,5 +157,97 @@ $wet-sand: rgb(24 40 42);
 		.night-envelope-window {
 			border-radius: 0.3rem;
 		}
+	}
+}
+
+.event--demo-brisa.theme-preset--jewelry-box-wedding {
+	// Wide screens hold the text on the left, so the veil stays there and off the faces.
+	@media (width >= 62rem) {
+		.demo-conversion[data-placement='gallery']::before {
+			background:
+				radial-gradient(
+					ellipse 40% 74% at 6% 92%,
+					rgb(var(--brisa-sea-deep-rgb) / 92%) 0%,
+					rgb(var(--brisa-sea-deep-rgb) / 80%) 40%,
+					rgb(var(--brisa-sea-deep-rgb) / 38%) 70%,
+					rgb(var(--brisa-sea-deep-rgb) / 10%) 90%,
+					transparent 100%
+				),
+				linear-gradient(to top, rgb(var(--brisa-sea-deep-rgb) / 55%) 0%, transparent 20%);
+		}
+	}
+
+	// The godparents hang from the same left edge as the parents.
+	.family[data-variant='asymmetric-groups'] .family__group--godparents {
+		&,
+		.family__group-title,
+		.family__meta,
+		.family__name {
+			text-align: left;
+		}
+
+		.family__list,
+		.family__item {
+			align-items: flex-start;
+		}
+
+		.family__name {
+			justify-content: flex-start;
+		}
+	}
+
+	.envelope-wrapper[data-variant='night-envelope'] {
+		.personalized-label {
+			opacity: 100%;
+		}
+
+		// The words hang under the seal without lifting it from the fold.
+		.envelope-seal-hint {
+			position: absolute;
+			top: 100%;
+			left: 50%;
+			max-width: none;
+			white-space: nowrap;
+			translate: -50% 0;
+		}
+
+		@media (orientation: landscape) and (height <= 500px) {
+			.envelope-seal-button {
+				translate: 0 -0.75rem;
+			}
+
+			.envelope-seal-hint {
+				margin-top: 0.25rem;
+			}
+		}
+	}
+
+	.thank-you-section[data-variant='full-bleed-photo'] {
+		// Tablets and phones on their side center the message by default, over the faces.
+		.thank-you-content {
+			align-self: end;
+		}
+
+		// The first letter belongs to the message, and the signature hangs from its same edge.
+		.thank-you-message .drop-cap {
+			color: inherit;
+		}
+
+		.message-container,
+		.signature-block {
+			padding-inline: clamp(1rem, 3.5vw, 2.4rem);
+		}
+
+		// A phone on its side is too low for the faces and the words: the photograph grows past
+		// the screen and the message waits under the couple.
+		@media (orientation: landscape) and (height <= 500px) {
+			min-height: 46rem;
+		}
+	}
+
+	.footer__music-credit a {
+		display: inline-block;
+		padding: 0.75rem 0.5rem;
+		font-size: 0.8125rem;
 	}
 }
