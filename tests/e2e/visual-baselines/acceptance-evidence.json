@@ -1,11 +1,33 @@
 {
-    "referenceSha": "6d0967b843568ad209f0bfa2a0d38ddef5a92b31",
-    "acceptedAt": "2026-12-24T12:11:14.122Z",
+    "referenceSha": "ba4eabbaefa7a0e23faa5e3976de87d662defc8a",
+    "acceptedAt": "2026-12-24T11:39:08.536Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "d9549d4eed47d330c74aa5bfd9c1c3789c7de3165a0685d2cacaac9d13c4aebb",
-    "acceptedManifestSha256": "8984c034342aeb1f6902537b62e3405a6e5f9146a2aff30dfda7cf3e2c9a1da8",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 144,
+    "candidateManifestSha256": "c74fa34ba99077858b4ad6e244e5a7fa52fc1e1727bf16daf2b73c3bd345a1f8",
+    "acceptedManifestSha256": "ec48be83267649eac63886300b41a648176947ffb6095316fcc36ca519383061",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+            "status": "changed",
+            "sha256": "ea1c46930e3fdc637c35b0f0d0b0da5dbec50c3e19222a2b191707e41235cf7f",
+            "previousSha256": "5dc9ff1f49f5d8f9ff5774aa5cdbe64156f285ae0d706916a7dc882f76c4cbde",
+            "differentPixels": 2002088,
+            "pixelRatio": 0.38453625276097186,
+            "heightDelta": -520
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+            "status": "changed",
+            "sha256": "6cd35881b38d24e04d3c0fe04988bd3eee54619b9e73c6febb868833e2956734",
+            "previousSha256": "1becb780e764a18573767c2e4f53978f984c1f2ca60559e3fe382542bbcdcde1",
+            "differentPixels": 2301265,
+            "pixelRatio": 0.10867736786429408,
+            "heightDelta": 93
+        }
+    ],
+    "renderNoise": 142,
     "removed": []
 }

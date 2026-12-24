@@ -12,14 +12,23 @@ function formatIcsDate(isoString: string): string {
 	return isoString.replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
+const MAX_LINE_OCTETS = 75;
+
+/** Folds by UTF-8 octets (RFC 5545 §3.1) and never splits a character. */
 function foldLine(line: string): string {
-	if (line.length <= 75) return line;
-	const parts: string[] = [];
-	for (let i = 0; i < line.length; i += 75) {
-		const chunk = line.slice(i, i + 75);
-		parts.push(parts.length === 0 ? chunk : ' ' + chunk);
+	const encoder = new TextEncoder();
+	let folded = '';
+	let octets = 0;
+	for (const character of line) {
+		const size = encoder.encode(character).length;
+		if (octets + size > MAX_LINE_OCTETS) {
+			folded += '\r\n ';
+			octets = 1;
+		}
+		folded += character;
+		octets += size;
 	}
-	return parts.join('\r\n');
+	return folded;
 }
 
 export function generateIcsString(input: CalendarEventInput): string {

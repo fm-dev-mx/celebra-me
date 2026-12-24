@@ -10,6 +10,10 @@ function makeInput(overrides: Partial<CalendarEventInput> = {}): CalendarEventIn
 	};
 }
 
+function unfold(ics: string): string {
+	return ics.replace(/\r\n /g, '');
+}
+
 describe('generateIcsString', () => {
 	it('generates a valid .ics with required fields', () => {
 		const result = generateIcsString(makeInput());
@@ -81,7 +85,7 @@ describe('generateIcsString', () => {
 				},
 			}),
 		);
-		expect(result).toContain(
+		expect(unfold(result)).toContain(
 			'LOCATION:Salón García\\, Victoriano Huerta 51\\, Col. San Francisco\\, Uruapan',
 		);
 	});
@@ -133,7 +137,7 @@ describe('generateIcsString', () => {
 			}),
 		);
 
-		const unfoldedLines = result.replace(/\r\n /g, '').split('\r\n');
+		const unfoldedLines = unfold(result).split('\r\n');
 		expect(unfoldedLines[0]).toBe('BEGIN:VCALENDAR');
 		expect(unfoldedLines[unfoldedLines.length - 1]).toBe('END:VCALENDAR');
 
@@ -188,12 +192,17 @@ describe('generateIcsString', () => {
 		);
 	});
 
-	it('folds lines longer than 75 octets', () => {
-		const longTitle = 'A'.repeat(100);
-		const result = generateIcsString(makeInput({ title: longTitle }));
-		const summaryLine = result.split('\r\n').find((l) => l.startsWith('SUMMARY:'));
-		expect(summaryLine).toBeDefined();
-		expect(summaryLine!.length).toBeLessThanOrEqual(76);
+	it.each([
+		['ASCII', 'A'.repeat(200)],
+		['accented', 'ñ'.repeat(200)],
+		['emoji', `A${'🎉'.repeat(80)}`],
+	])('folds %s text at 75 octets without losing characters', (_label, title) => {
+		const result = generateIcsString(makeInput({ title }));
+		for (const line of result.split('\r\n')) {
+			expect(Buffer.byteLength(line, 'utf8')).toBeLessThanOrEqual(75);
+		}
+		expect(() => encodeURIComponent(result)).not.toThrow();
+		expect(unfold(result)).toContain(`SUMMARY:${title}`);
 	});
 
 	it('succeeds with minimal input (only title and startsAt)', () => {

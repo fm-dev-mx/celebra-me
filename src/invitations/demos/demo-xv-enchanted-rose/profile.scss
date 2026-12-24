@@ -1,6 +1,9 @@
-// Enchanted Rose demo — jewelry-box garden: the cover portrait rests in a velvet case clasped by
+@use './composition';
+
+// Enchanted Rose demo — rose garden at dusk: the cover portrait rests in a velvet case clasped by
 // gold corner brackets, and the keepsake sits in a window with concave (cut-in) corners, the
 // die-cut shape of a printed XV card; quiet, widely tracked caps carry the small type. No arches.
+// Structure that no token reaches lives in composition.scss.
 
 .event--demo-xv-enchanted-rose.theme-preset--enchanted-rose {
 	// Velvet and gold for the quiet equalizer control.
@@ -9,6 +12,21 @@
 	--music-player-button-border: 1px solid rgb(var(--color-action-accent-rgb) / 55%);
 	--music-player-ring-color: rgb(var(--color-candle-gold-rgb) / 40%);
 	--music-player-prompt-accent: rgb(var(--color-candle-gold-rgb));
+
+	// No label under 12px, no control under 44px.
+	--header-control-min-height: 44px;
+	--header-action-size: 0.75rem;
+	--mobile-nav-subtitle-size: 0.75rem;
+	--mobile-nav-copy-size: 0.75rem;
+	--family-eyebrow-size: 0.75rem;
+	--family-meta-size: 0.75rem;
+	--footer-replay-font-size: 0.75rem;
+
+	// Both sales photographs are full portraits: the crop holds the face.
+	--demo-conversion-photo-position: 50% 12%;
+
+	// The family photo is a landscape of three: a shorter window on phones keeps the parents in frame.
+	--interlude-min-height-1-sm: 27rem;
 
 	.invitation-hero.framed-portrait-hero {
 		// The arched frame gives way to a square velvet case (structure in the preset hero), and
@@ -116,6 +134,28 @@
 	// written for a dark ground, so it fell to 1.04:1 here; burgundy reads at about 12:1.
 	.event-location {
 		--location-indication-strong-color: var(--color-velvet-burgundy);
+		--location-title-font-size-fallback: 0.75rem;
+		--location-date-font-size: 0.75rem;
+		--location-nav-font-size: 0.75rem;
+		--location-copy-button-width-fallback: 2.75rem;
+		--location-copy-button-height-fallback: 2.75rem;
+	}
+
+	.countdown-section {
+		--countdown-clock-label-size: 0.75rem;
+	}
+
+	.itinerary {
+		--itinerary-paper-num-size: 0.9375rem;
+		--itinerary-paper-num-size-sm: 0.9375rem;
+		--itinerary-paper-num-color: var(--color-velvet-burgundy);
+	}
+
+	// The veil under each caption stays whole, so the words read over any photograph.
+	.gallery-section[data-variant='feature-mosaic'] {
+		--gallery-overlay-emphasis-opacity: 1;
+		--gallery-overlay-hover-opacity: 1;
+		--gallery-caption-size: clamp(0.8125rem, 1.2vw, 0.95rem);
 	}
 
 	// Phones: a smaller quote pill (its position lives in the preset shell).
