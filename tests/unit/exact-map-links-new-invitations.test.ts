@@ -6,13 +6,7 @@ import type { UploadedAssetMap } from '../../scripts/provision/invitations/invit
  * Invitations sold with a map button that runs a text search, before an exact place link became
  * mandatory. This list only shrinks: never add a slug to make a new definition pass.
  */
-const SOLD_WITH_MAP_SEARCH = [
-	'camila-beltran',
-	'daniela-y-david',
-	'maripau-charles',
-	'valeria-hernandez',
-	'yireh-ana',
-];
+const SOLD_WITH_MAP_SEARCH = ['camila-beltran', 'maripau-charles'];
 
 /** Short links the map apps create when a place is shared. */
 const SHARED_PLACE_LINKS = [
