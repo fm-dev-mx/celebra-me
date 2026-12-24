@@ -1,73 +1,22 @@
 {
-    "referenceSha": "b09ddcc9f5227900675acf1c47f8913f04fa8998",
-    "acceptedAt": "2026-12-24T06:25:58.045Z",
+    "referenceSha": "fbe63f4eb0fce8aab13a17e4e518c8220fafcdef",
+    "acceptedAt": "2026-12-24T12:51:03.265Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "fd4ac78600880efca27c7b9637a0020ca1d63d917fb5c5d03370dcd4d97c8311",
-    "acceptedManifestSha256": "60496e7acaa7488d07904bfc9f567ee9ca36fefc307e6f5165e1955680c6c991",
+    "candidateManifestSha256": "23ba7fc0cf8f005181718d1161a42cdb21dee05b8bab182f29833dc3964df7c8",
+    "acceptedManifestSha256": "11e215bee3438f6273eeb0b41685e0f01aa9489e607f88384774178872ecbee2",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-joyero-mobile.png",
-        "pages/demo-xv-demo-xv-joyero-desktop.png",
-        "pages/demo-boda-demo-brisa-mobile.png",
-        "pages/demo-boda-demo-brisa-desktop.png",
-        "pages/demo-boda-demo-boda-anil-mobile.png",
-        "pages/demo-boda-demo-boda-anil-desktop.png"
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
             "status": "changed",
-            "sha256": "7737960892fe64fdfa97d49029473c80d0918da78355c75a7dd30f57852b7538",
-            "previousSha256": "0d20d3e432c5c2867162cc1a0ea52ac0756f2b3d6e02c5cac1d8d77eb1ac93f6",
-            "differentPixels": 2267613,
-            "pixelRatio": 0.11416059518631289,
-            "heightDelta": 188
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "status": "changed",
-            "sha256": "9df9cc1b1a10885200a5e2a51f007cc25f1b3d9b5ce4a35bd02d4640d246349a",
-            "previousSha256": "04b7099f607fcddbd86d9080765420a236f4844b374f988586b19eba9d4f6e37",
-            "differentPixels": 710190,
-            "pixelRatio": 0.11968452185343412,
-            "heightDelta": 179
-        },
-        {
-            "file": "pages/demo-boda-demo-brisa-mobile.png",
-            "status": "changed",
-            "sha256": "a34b900c1367335187d20717637fe48c1fa7c0f9490d4a0155893dfe8d8f66f1",
-            "previousSha256": "4eb42c27470082a6e98d530dd607b05f05e64d0c6df47f8a0b2a0c64b7e12581",
-            "differentPixels": 61269,
-            "pixelRatio": 0.010262607786778155,
-            "heightDelta": 120
-        },
-        {
-            "file": "pages/demo-boda-demo-brisa-desktop.png",
-            "status": "changed",
-            "sha256": "1a1aacfd80339e483da377baf0634604c31a4612fddba7510641e594447c2fe8",
-            "previousSha256": "c828c3b779a0fe6b36be6d16b33e79125dab632b2db085622fee21ef01415829",
-            "differentPixels": 144322,
-            "pixelRatio": 0.006308926797879335,
-            "heightDelta": 77
-        },
-        {
-            "file": "pages/demo-boda-demo-boda-anil-mobile.png",
-            "status": "changed",
-            "sha256": "6fb7cb941b522f01408b633298d007937b3c9244e0e58765eff757f05194a001",
-            "previousSha256": "7b5f11b543c20913f4f57fbb5bf46b35d71b34d6219e1e98a8e236dfcce4e7c8",
-            "differentPixels": 44088,
-            "pixelRatio": 0.011481429397334333,
-            "heightDelta": 74
-        },
-        {
-            "file": "pages/demo-boda-demo-boda-anil-desktop.png",
-            "status": "changed",
-            "sha256": "972733e09252d4bd830438de5676da3965495fc16945ad1875451a65b8061185",
-            "previousSha256": "ef03c079d930d056c10dedad17aad454e4af203fba6f12a81df6e7af091afebc",
-            "differentPixels": 68743,
-            "pixelRatio": 0.004615507535960983,
-            "heightDelta": 31
+            "sha256": "c0cbe7ca1b77d3ecd6988094de2cf5ceaa233d7262a8875c914e659e6b4146a3",
+            "previousSha256": "297a7a213f4bb0a65771b431bfd4e8a867dc32b737206aa38c280fd060b58ace",
+            "differentPixels": 6847,
+            "pixelRatio": 0.0013170600342393291
         }
     ],
-    "renderNoise": 148,
+    "renderNoise": 153,
     "removed": []
 }
