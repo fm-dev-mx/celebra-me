@@ -270,7 +270,7 @@
 				line-height: 1;
 				letter-spacing: 0.02em;
 				color: var(--indigo-indigo-deep);
-				content: 'A·I';
+				content: var(--sealed-gift-initials, 'A·I');
 			}
 		}
 
