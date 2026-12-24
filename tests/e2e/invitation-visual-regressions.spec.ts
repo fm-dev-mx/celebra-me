@@ -528,3 +528,41 @@ for (const check of [
 		});
 	}
 }
+
+// Scrolling down and back up brings the fixed header in. An enlarged photograph must open above it, so
+// a real pointer reaches the close button wherever the gallery section sits in the page's stacking.
+for (const viewport of [
+	{ width: 390, height: 844 },
+	{ width: 768, height: 1024 },
+	{ width: 844, height: 390 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`enlarged photograph keeps its close button above the header at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/xv/demo-xv-celestial-blue?skipEnvelope=true');
+		await waitForVisualHydration(page);
+		const trigger = page.locator('.gallery-section [data-gallery-item]').first();
+		await trigger.evaluate((element) =>
+			element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+		);
+		await page.mouse.wheel(0, 300);
+		for (let step = 0; step < 8; step += 1) {
+			await page.mouse.wheel(0, -38);
+			await page.waitForTimeout(50);
+		}
+		await trigger.focus();
+		await page.keyboard.press('Enter');
+
+		const lightbox = page.locator('[data-gallery-lightbox]');
+		const close = lightbox.locator('[data-gallery-close]');
+		await expect(lightbox).toBeVisible();
+		await expect(close).toBeFocused();
+		// Playwright refuses the click while another element receives the pointer at that spot.
+		await close.click({ timeout: 5000 });
+		await expect(lightbox).toBeHidden();
+		await expect(trigger).toBeFocused();
+	});
+}
