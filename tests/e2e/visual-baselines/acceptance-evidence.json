@@ -1,33 +1,33 @@
 {
-    "referenceSha": "1a8fb4a1ade49592a2de5f6ba96ea943499e36c5",
-    "acceptedAt": "2026-12-24T23:59:52.356Z",
+    "referenceSha": "26f4246949d1aa0620a45d103a7a21de93da57a2",
+    "acceptedAt": "2026-12-25T00:50:15.276Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "1ff5b9faffbbcf1565253bc202b4192e75d6c904aeeaa10b22cd4bdb2f464665",
-    "acceptedManifestSha256": "dce71e84ace545bd7f8242dd109a6f6a710fe03ad13b485b0dc5879347279351",
+    "candidateManifestSha256": "b9b4c3f9261195a00328614543958541e32322cbbe3ba57f471e28695e3a7cc8",
+    "acceptedManifestSha256": "ca8e74f6f0ec8296ace1946f9c0526e51cf2210b2cd99ff192a76866d9cfdae4",
     "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
+        "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
+        "pages/demo-xv-demo-xv-lantern-garden-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "file": "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
             "status": "changed",
-            "sha256": "d4d6463a40e926983b614b8044879ac16252b892a0e12c8cf452e19f1602853c",
-            "previousSha256": "8a34ffbd04e6ad60c4c4aee1136e94ab6bd9364e38973be5931106d1940c6250",
-            "differentPixels": 1901117,
-            "pixelRatio": 0.08410652601700254,
-            "heightDelta": -821
+            "sha256": "ac36a6ea7f0d296c217f5b8d0812879d6e7a098c7675f48a414c51bfa62cd0ca",
+            "previousSha256": "5f5ad96d8775dd23074508171193df69c84b4919aac5068511c76c70644e2b88",
+            "differentPixels": 542198,
+            "pixelRatio": 0.020529218084558577,
+            "heightDelta": 20
         },
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "file": "pages/demo-xv-demo-xv-lantern-garden-mobile.png",
             "status": "changed",
-            "sha256": "a462341bf9e2bd4ccab7584d369a92030e1aae121ff36c256657c459a7637e02",
-            "previousSha256": "c0cbe7ca1b77d3ecd6988094de2cf5ceaa233d7262a8875c914e659e6b4146a3",
-            "differentPixels": 699228,
-            "pixelRatio": 0.13450054821397658,
-            "heightDelta": -728
+            "sha256": "5a0c50033650924dfc12f1061621af540dc2217762e49fe46d17ae87290e5dbf",
+            "previousSha256": "7e75454de8ed071030d51be46e3fcbdebd529b8e5ebf4fd014c674df671b944a",
+            "differentPixels": 239427,
+            "pixelRatio": 0.03687400952702172,
+            "heightDelta": 19
         }
     ],
-    "renderNoise": 151,
+    "renderNoise": 150,
     "removed": []
 }
