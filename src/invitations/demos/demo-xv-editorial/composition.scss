@@ -1,0 +1,152 @@
+@use '../../../styles/tools/a11y';
+
+// Rest state of an entrance that has not run yet: dim ink instead of nothing, so a fast scroll
+// crosses a page with its text on it and never an empty black screen.
+$resting-ink: 45%;
+
+// Editorial composition: how the issue is laid out on the page. Color and type tokens live in
+// `profile.scss`.
+.event--demo-xv-editorial.theme-preset--editorial {
+	// A phone on its side has no room for a portrait over a masthead: they share one row, so the
+	// whole name and the date read on the first screen.
+	@media (orientation: landscape) and (height <= 500px) {
+		// The doubled class outranks the variant's own one-column grid and the profile's sizes.
+		.invitation-hero.framed-portrait-hero[data-variant='framed-portrait'] {
+			--hero-section-padding: 4rem 1.5rem 1rem;
+			--hero-portrait-width-mobile: min(58svh, 34vw);
+			--hero-portrait-margin: 0 0 0 auto;
+			--hero-title-size: clamp(3rem, 21svh, 5.5rem);
+			--hero-scroll-display: none;
+
+			.framed-portrait-hero__layout {
+				grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+				gap: 2.5rem;
+			}
+		}
+
+		// The pinned portfolio keeps its title, a photograph and its credit inside the short screen.
+		.gallery-section[data-variant='pinned-track'] {
+			--gallery-title-size: 1.375rem;
+			--editorial-credit-height: 3rem;
+
+			.gallery-section__container[data-gallery-track] {
+				gap: 0.6rem;
+			}
+
+			.gallery-section__eyebrow {
+				display: none;
+			}
+		}
+	}
+
+	// The countdown's closing phrase prints in the display italic, not in the hairline body one.
+	.countdown-section .countdown-invitation-text {
+		font-family: var(--font-display);
+		font-weight: 500;
+	}
+
+	// The hour lines up with the title under it.
+	.itinerary .itinerary__items .itinerary__item-time {
+		padding: 0;
+	}
+
+	// The captions are set as magazine credits: on the page, under each photograph.
+	.gallery-grid > .gallery-grid__item:nth-child(n) {
+		box-sizing: border-box;
+		padding-bottom: var(--editorial-credit-height);
+		border: 0;
+		background: transparent;
+	}
+
+	// The reply mounts a second section of the same class inside the first one; only the outer one
+	// carries the margin, or the page would add it twice.
+	.rsvp-section .rsvp-section {
+		--rsvp-shell-padding-block: 0;
+	}
+
+	.event-location__card-content-copy-button {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+	}
+
+	.gift-card__button {
+		min-height: 2.75rem;
+	}
+
+	// The running heads of the pass and the reply scale with their card; they stop at 12 px.
+	.kp :is(.kp__pase, .kp__celeb, dt) {
+		font-size: max(0.75rem, 20 * var(--kp-u));
+	}
+
+	.footer__replay-link,
+	.rsvp__access-kicker,
+	.rsvp__edition-label {
+		font-size: 0.75rem;
+	}
+
+	@include a11y.motion-safe {
+		#invitation-sections-container
+			> .invitation-section-wrapper[data-reveal='editorial'].has-motion {
+			[data-reveal-pending]:not([data-reveal-role='title'], [data-reveal-role='media']),
+			[data-reveal-role='title'][data-reveal-pending] .word {
+				opacity: $resting-ink;
+			}
+
+			[data-reveal-role='label'].is-visible {
+				animation-name: editorial-demo-rise;
+			}
+
+			[data-reveal-role='title'].is-visible .word {
+				animation: editorial-demo-word 600ms var(--editorial-ease) backwards;
+				animation-delay: calc(40ms * var(--i, 0));
+			}
+
+			[data-reveal-role='lede'].is-visible {
+				animation-name: editorial-demo-rise;
+				animation-delay: 80ms;
+			}
+
+			:is([data-reveal-item], [data-reveal-role='item']).is-visible {
+				animation-name: editorial-demo-rise;
+				animation-delay: calc(60ms + 50ms * var(--editorial-order));
+			}
+		}
+
+		#invitation-sections-container
+			> .invitation-section-wrapper[data-reveal='editorial'][data-reveal-pending] {
+			opacity: $resting-ink;
+		}
+
+		#invitation-sections-container
+			> .invitation-section-wrapper[data-reveal='editorial'].is-visible:not(
+				:has([data-reveal-item], [data-reveal-role])
+			) {
+			animation-name: editorial-demo-rise;
+			animation-delay: 60ms;
+		}
+	}
+
+	@keyframes editorial-demo-rise {
+		from {
+			opacity: $resting-ink;
+			translate: 0 12px;
+		}
+
+		to {
+			opacity: 100%;
+			translate: 0 0;
+		}
+	}
+
+	@keyframes editorial-demo-word {
+		from {
+			opacity: $resting-ink;
+			translate: 0 0.35em;
+		}
+
+		to {
+			opacity: 100%;
+			translate: 0 0;
+		}
+	}
+}

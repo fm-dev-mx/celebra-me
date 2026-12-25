@@ -8,6 +8,7 @@ interface EditorialDemoContent {
 	sectionOrder: string[];
 	composition: unknown;
 	eventTiming: { localDateTime: string; timeZone: string; startsAtUtc: string };
+	location: { venues: Array<{ durationMinutes?: number }> };
 	hero: { variant: string; date: string };
 	interludes: Array<{ afterSection: string }>;
 	envelope: { coverIssue?: string; backdropImage?: string };
@@ -105,5 +106,16 @@ describe('demo-xv-editorial composition', () => {
 		const slots = photoSlots(content);
 		expect(slots).toContain(content.envelope.backdropImage);
 		expect(new Set(slots).size).toBe(slots.length);
+	});
+
+	it('gives the calendar entry a duration', () => {
+		for (const venue of content.location.venues)
+			expect(venue.durationMinutes).toBeGreaterThan(0);
+	});
+
+	it('sends every map link to the exact place printed as the address', () => {
+		const maps = stringValues(content).filter((text) => /^https?:\/\/.*(maps|waze)/.test(text));
+		expect(maps.length).toBeGreaterThan(0);
+		for (const url of maps) expect(decodeURIComponent(url)).toContain('Parque+Lincoln');
 	});
 });
