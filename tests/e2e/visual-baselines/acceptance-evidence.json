@@ -1,18 +1,31 @@
 {
-    "referenceSha": "8bb0306a4db5c368784cb1bc8a01e2eb5bc3aba8",
-    "acceptedAt": "2026-12-25T02:09:45.784Z",
+    "referenceSha": "26f4246949d1aa0620a45d103a7a21de93da57a2",
+    "acceptedAt": "2026-12-25T00:50:15.276Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "0a789053f424c71e0b35f343865dc77257b586b7eca84c7ec228ad0feb585bf8",
-    "acceptedManifestSha256": "1857fbdb56b2d4ebd965fdf5f6fcfd7b676f1f56d1211292ac0431edd652ea55",
-    "reviewedPaths": ["pages/demo-boda-demo-brisa-desktop.png"],
+    "candidateManifestSha256": "b9b4c3f9261195a00328614543958541e32322cbbe3ba57f471e28695e3a7cc8",
+    "acceptedManifestSha256": "244ffbb0ae152636b3e8b499bef04c0df50c85b47e61e8e9483b77ecbd9003d2",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
+        "pages/demo-xv-demo-xv-lantern-garden-mobile.png"
+    ],
     "items": [
         {
-            "file": "pages/demo-boda-demo-brisa-desktop.png",
+            "file": "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
             "status": "changed",
-            "sha256": "10bde1bf91c3c4e50445497028c0d4b7df0d90f12fac16bbcccbf1d3a3274225",
-            "previousSha256": "2a9bfac7fdfe6ff32952d6ed994836ec9b1e722dbd12c77971ae820e37669cca",
-            "differentPixels": 60198,
-            "pixelRatio": 0.002605432637374052
+            "sha256": "ac36a6ea7f0d296c217f5b8d0812879d6e7a098c7675f48a414c51bfa62cd0ca",
+            "previousSha256": "5f5ad96d8775dd23074508171193df69c84b4919aac5068511c76c70644e2b88",
+            "differentPixels": 542198,
+            "pixelRatio": 0.020529218084558577,
+            "heightDelta": 20
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-lantern-garden-mobile.png",
+            "status": "changed",
+            "sha256": "5a0c50033650924dfc12f1061621af540dc2217762e49fe46d17ae87290e5dbf",
+            "previousSha256": "7e75454de8ed071030d51be46e3fcbdebd529b8e5ebf4fd014c674df671b944a",
+            "differentPixels": 239427,
+            "pixelRatio": 0.03687400952702172,
+            "heightDelta": 19
         }
     ],
     "renderNoise": 150,

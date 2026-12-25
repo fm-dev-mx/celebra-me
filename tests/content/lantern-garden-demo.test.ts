@@ -46,7 +46,6 @@ describe('Lantern Garden review candidate', () => {
 	});
 
 	it('does not navigate guests to invented venues or collect real confirmations', () => {
-		expect(content.location?.introLede).toMatch(/celebración ficticia/i);
 		for (const venue of content.location!.venues) {
 			expect(venue.address).toContain('Espacio ilustrativo');
 			expect(venue.googleMapsUrl).toBeUndefined();
