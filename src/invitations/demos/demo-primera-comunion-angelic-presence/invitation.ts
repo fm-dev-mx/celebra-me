@@ -6,7 +6,7 @@ export default defineDemoInvitation({
 	routeSlug: 'comunion-angelical',
 	showroom: {
 		title: 'Comunión Angelical',
-		description: 'En perla, oro y salvia, con familia y padrinos.',
+		description: 'Entre rosas, perla y oro, con familia y padrinos.',
 		styleTags: ['sacra', 'editorial'],
 		visibility: 'featured',
 		reviewStatus: 'approved',

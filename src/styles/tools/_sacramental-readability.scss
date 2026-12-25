@@ -1,6 +1,8 @@
 // Readable words for the sacramental skins (angelic presence, eucharistic grace) on light paper.
 // Each demo opts in from its own composition; the skins and the published invitations keep theirs.
 
+@use '../global/a11y';
+
 /// Paint a title in one solid ink instead of the skin's gold gradient, which loses letters on ivory.
 @mixin solid-ink($ink) {
 	background: none;
@@ -53,6 +55,11 @@
 	.rsvp__button,
 	.rsvp__cancel-link {
 		min-height: 2.75rem;
+	}
+
+	// Its base rule marks focus with a color change only, which the fixed ink above cancels.
+	.rsvp__cancel-link:focus-visible {
+		@include a11y.focus-ring($ink);
 	}
 
 	.rsvp .rsvp__edit-response .rsvp__secondary-button {

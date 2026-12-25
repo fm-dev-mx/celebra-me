@@ -7,6 +7,10 @@ $cocoa: rgb(82 50 38);
 $bronze: rgb(106 62 26);
 $paper: rgb(252 244 235);
 
+// Words of the sections: the gold that reads on pearl and the ink for quiet notes.
+$gold-ink: color-mix(in srgb, var(--color-grace-gold-readable) 85%, var(--color-grace-ink));
+$soft-ink: rgb(var(--color-grace-ink-rgb) / 82%);
+
 // Primera comunión cover: Camila in prayer before the altar. The illustration melts into cream
 // paper, and the paper holds «Mi primera comunión / Camila Aurora», the date and the parish.
 .event--demo-primera-comunion-angelic-presence.event-theme-wrapper.theme-preset--eucharistic-grace {
@@ -94,6 +98,57 @@ $paper: rgb(252 244 235);
 			font-weight: 600;
 		}
 
+		// Short phones: the picture closes sooner, so the opening words stay off the dress.
+		@media (orientation: portrait) and (height <= 700px) {
+			.invitation-hero__background {
+				height: 58svh;
+			}
+		}
+
+		// Tablets held upright: the wider picture reaches the opening words sooner.
+		@media (orientation: portrait) and (width >= 600px) {
+			.invitation-hero__background {
+				height: 66svh;
+			}
+		}
+
+		// Phones held sideways: her picture on the left and the name, larger, on the paper beside it.
+		@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
+			--cover-name-size: 27svh;
+
+			.invitation-hero__background {
+				inset: 0 auto 0 0;
+				width: 54vw;
+				height: 100%;
+				mask-image: linear-gradient(270deg, transparent, black 26%);
+			}
+
+			.invitation-hero__title-wrapper,
+			.invitation-hero__label {
+				bottom: auto;
+				left: var(--cover-edge);
+			}
+
+			.invitation-hero__label {
+				top: 17svh;
+				font-size: 5.6svh;
+			}
+
+			.invitation-hero__title-wrapper {
+				top: 28svh;
+			}
+
+			.invitation-hero__details {
+				bottom: 3.6rem;
+				left: var(--cover-edge);
+			}
+
+			.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
+				left: var(--cover-edge);
+				height: 2.75rem;
+			}
+		}
+
 		// Wide screens: the picture takes the left half and the name faces her on the paper.
 		@media (width >= 62rem) {
 			--cover-name-size: min(13vw, 24svh);
@@ -153,14 +208,188 @@ $paper: rgb(252 244 235);
 		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 
-	// Reply card: the skin's light-gold gradient washes «Confirme» out on pearl.
+	// ---- Words on pearl ----
+	// The skin's gold is a drawing colour: on pearl it stays near 2.5:1, so words take its readable
+	// tone or the ink, and small labels start at 12px.
+	.quote-author,
+	.gifts-section__title,
+	.family__eyebrow,
+	.family__group-title,
+	.event-location__card-title,
+	.event-location__indications-heading {
+		color: $gold-ink;
+	}
+
+	.quote-author-container,
+	.countdown__label,
+	.countdown-invitation-text.is-visible,
+	.family__group-title {
+		opacity: 100%;
+	}
+
+	.gallery-section__title {
+		@include readable.solid-ink(var(--color-grace-ink));
+	}
+
+	.kp[data-keepsake-style='comunion'] {
+		--kp-accent: #{$gold-ink};
+		--kp-script-color: #{$gold-ink};
+	}
+
+	.family__eyebrow,
+	.family__group-title,
+	.family__member-role,
+	.countdown__label,
+	.itinerary__subtitle,
+	.event-location__card-title,
+	.event-location__card-content-date,
+	.event-location__indications-heading {
+		font-size: 0.75rem;
+	}
+
+	.family__member-role,
+	.family__message,
+	.countdown__label,
+	.countdown-invitation-text,
+	.gift-card__description,
+	.event-location__card-content-hour,
+	.event-location__card-content-address,
+	.footer__closing-phrase {
+		color: $soft-ink;
+	}
+
+	.event-header__action-btn {
+		min-height: 2.75rem;
+		font-size: 0.75rem;
+	}
+
+	.invitation-footer .footer__replay-link {
+		font-size: 0.75rem;
+		color: $soft-ink;
+		opacity: 100%;
+	}
+
+	// The skin floats the drop cap, which in a centred paragraph strands «G» at the left edge.
+	.thank-you-message .drop-cap {
+		display: inline;
+		float: none;
+		margin: 0;
+		padding: 0;
+		font-size: 1.6em;
+		line-height: 1;
+		letter-spacing: 0;
+		color: $gold-ink;
+	}
+
+	.closing-name {
+		@include readable.solid-ink($gold-ink);
+	}
+
+	// ---- Places ----
+	.event-location__card-content-copy-button,
+	.event-location__nav-button {
+		min-height: 2.75rem;
+	}
+
+	.event-location__nav-button {
+		font-size: 0.75rem;
+	}
+
+	@media (width < 768px) {
+		.event-location__container,
+		.event-location__indications-container {
+			padding-inline: 1.25rem;
+		}
+	}
+
+	@include readable.clear-programme($soft-ink);
+
+	// The page already clears the header (`scroll-padding-top`): a margin here cleared it twice.
+	.itinerary,
+	.gallery-section {
+		scroll-margin-top: var(--preview-banner-height, 0);
+	}
+
+	// ---- Album ----
+	// The altar scene closes the album in the sales card, so one print is left: it stands centred.
+	.gallery-section[data-variant='uniform-grid'] .gallery-grid {
+		@media (width >= 600px) {
+			grid-template-columns: minmax(0, 30rem);
+			justify-content: center;
+		}
+	}
+
+	// Beside the words from 601px: across the whole card the crop lost her behind them.
+	.demo-conversion[data-placement='gallery'] {
+		// Phones: the shade climbs to the first line of the words and stops below her hands.
+		&::before {
+			background: linear-gradient(
+				to top,
+				var(--color-surface-dark) 0%,
+				rgb(var(--color-surface-dark-rgb) / 94%) 30%,
+				rgb(var(--color-surface-dark-rgb) / 74%) 49%,
+				transparent 66%
+			);
+		}
+
+		@media (width > 600px) {
+			.demo-conversion__photo {
+				left: auto;
+				width: 56%;
+				object-position: 50% 50%;
+				mask-image: linear-gradient(90deg, transparent, black 34%);
+			}
+
+			&::before {
+				background: none;
+			}
+
+			.demo-conversion__content {
+				width: 56%;
+				padding-block: 3rem;
+				align-self: center;
+			}
+		}
+	}
+
+	// ---- Reply card ----
+	// The skin's light-gold gradient washes «Confirme» out on pearl.
 	.rsvp__eyebrow {
-		color: color-mix(in srgb, var(--color-grace-gold-readable) 85%, var(--color-grace-ink));
+		font-size: 0.75rem;
+		color: $gold-ink;
 	}
 
 	.rsvp__title {
 		@include readable.solid-ink(var(--color-grace-ink));
 	}
 
-	@include readable.answer-row(rgb(var(--color-grace-ink-rgb) / 82%));
+	.rsvp__attendance-summary-label,
+	.rsvp__attendance-change,
+	.rsvp__demo-footer {
+		font-size: 0.75rem;
+	}
+
+	.rsvp .rsvp__field input[type] {
+		min-height: 2.75rem;
+	}
+
+	.rsvp__field--notes {
+		margin-top: 1.5rem;
+	}
+
+	@include readable.answer-row($soft-ink);
+
+	// The form's inner section repeated the padding and the screen height of the outer one.
+	.gifts-section {
+		padding-bottom: 4rem;
+	}
+
+	.rsvp-section {
+		min-height: 0;
+		padding-block: 4rem;
+
+		.rsvp-section {
+			padding-block: 0;
+		}
+	}
 }
