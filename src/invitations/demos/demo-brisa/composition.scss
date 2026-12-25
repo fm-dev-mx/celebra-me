@@ -57,7 +57,7 @@ $wet-sand: rgb(24 40 42);
 		font-size: 1em;
 		font-style: italic;
 		line-height: inherit;
-		color: rgb(150 114 60);
+		color: rgb(126 93 44);
 	}
 
 	.invitation-hero__secondary-name {
@@ -69,6 +69,38 @@ $wet-sand: rgb(24 40 42);
 	@media (40rem <= width < 62rem) {
 		.invitation-hero__background img {
 			object-position: 58% 36%;
+		}
+
+		// The lowered photograph leaves lighter sand under the place, so the shade climbs with it.
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, $wet-sand 82%, transparent) 0%,
+				color-mix(in srgb, $wet-sand 58%, transparent) 14%,
+				transparent 32%
+			);
+		}
+	}
+
+	// A phone on its side: the names start under the menu, and the date and the
+	// place join them on the clear sky, in the same ink, off the veil and the foam.
+	@media (orientation: landscape) and (height <= 500px) and (width < 62rem) {
+		.invitation-hero__title-wrapper {
+			top: 4.25rem;
+		}
+
+		.invitation-hero__details {
+			inset: calc(5rem + 21.6svh) auto auto 1.5rem;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.1rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			text-align: left;
+			color: $sea-ink;
 		}
 	}
 
@@ -87,6 +119,24 @@ $wet-sand: rgb(24 40 42);
 .event--demo-brisa {
 	@include quiet.sound-wave(rgb(236 222 194));
 
+	// The scrolled bar and the open menu are pale paper: the icon keeps the ink of the names.
+	.header-base {
+		--hamburger-color: #{$sea-ink};
+		--hamburger-color-menu-open: #{$sea-ink};
+		--mobile-drawer-footer-copy: rgb(var(--brisa-sea-rgb) / 92%);
+	}
+
+	// Quiet lines of the bar and the open menu, over the pale paper.
+	.header-base .event-header__action-btn:not(.event-header__action-btn--cta),
+	.header-base .mobile-nav-return .mobile-nav-return__btn {
+		opacity: 100%;
+	}
+
+	// The shared menu prints only the bride's name; the couple's names are completed here.
+	#event-header .mobile-nav-header__name::after {
+		content: ' & Diego';
+	}
+
 	// Over the pale sky the menu writes in the same ink as the names, with no shade behind it.
 	&:not(:has(.header-base--scrolled)) .header-base {
 		--nav-transparent-scrim: none;
@@ -95,8 +145,6 @@ $wet-sand: rgb(24 40 42);
 		--header-nav-color-transparent: #{$sea-ink};
 		--header-nav-shadow-transparent: none;
 		--header-nav-filter-transparent: none;
-		--hamburger-color: #{$sea-ink};
-		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 }
 
@@ -126,5 +174,171 @@ $wet-sand: rgb(24 40 42);
 		.night-envelope-window {
 			border-radius: 0.3rem;
 		}
+	}
+}
+
+.event--demo-brisa.theme-preset--jewelry-box-wedding {
+	// Wide screens hold the text on the left, so the veil stays there and off the faces.
+	@media (width >= 62rem) {
+		.demo-conversion[data-placement='gallery']::before {
+			background:
+				radial-gradient(
+					ellipse 40% 74% at 6% 92%,
+					rgb(var(--brisa-sea-deep-rgb) / 92%) 0%,
+					rgb(var(--brisa-sea-deep-rgb) / 80%) 40%,
+					rgb(var(--brisa-sea-deep-rgb) / 38%) 70%,
+					rgb(var(--brisa-sea-deep-rgb) / 10%) 90%,
+					transparent 100%
+				),
+				linear-gradient(to top, rgb(var(--brisa-sea-deep-rgb) / 55%) 0%, transparent 20%);
+		}
+	}
+
+	// Below that width the text covers the foot of the photograph: the veil deepens under the words
+	// and clears before the faces.
+	@media (width < 62rem) {
+		.demo-conversion[data-placement='gallery']::before {
+			background: linear-gradient(
+				to top,
+				rgb(var(--brisa-sea-deep-rgb)) 0%,
+				rgb(var(--brisa-sea-deep-rgb) / 92%) 20%,
+				rgb(var(--brisa-sea-deep-rgb) / 72%) 42%,
+				rgb(var(--brisa-sea-deep-rgb) / 8%) 64%,
+				transparent 100%
+			);
+		}
+	}
+
+	.countdown-invitation-text {
+		opacity: 100%;
+	}
+
+	// Small lettering on the reply sheet: the sheet is a gradient, so each tone clears its lightest part.
+	.rsvp[data-variant='formal-register'] {
+		--rsvp-placeholder-color: rgb(var(--brisa-ivory-rgb) / 80%);
+
+		.rsvp__eyebrow,
+		.rsvp__attendance-change,
+		.rsvp__field--notes .rsvp__notes-label {
+			color: var(--brisa-sand-light);
+		}
+
+		.rsvp__guest-hint,
+		.rsvp__demo-footer {
+			color: rgb(var(--brisa-ivory-rgb) / 88%);
+		}
+	}
+
+	// The pass prints its place names and seat breakdown in a deeper sage.
+	.kp[data-keepsake-style='brisa'] {
+		--kp-soft: rgb(82 102 93);
+	}
+
+	// The godparents hang from the same left edge as the parents.
+	.family[data-variant='asymmetric-groups'] .family__group--godparents {
+		&,
+		.family__group-title,
+		.family__meta,
+		.family__name {
+			text-align: left;
+		}
+
+		.family__list,
+		.family__item {
+			align-items: flex-start;
+		}
+
+		.family__name {
+			justify-content: flex-start;
+		}
+	}
+
+	.envelope-wrapper[data-variant='night-envelope'] {
+		.personalized-label {
+			opacity: 100%;
+		}
+
+		// The words hang under the seal without lifting it from the fold.
+		.envelope-seal-hint {
+			position: absolute;
+			top: 100%;
+			left: 50%;
+			max-width: none;
+			white-space: nowrap;
+			translate: -50% 0;
+			opacity: 100%;
+		}
+
+		@media (orientation: landscape) and (height <= 500px) {
+			.envelope-seal-button {
+				translate: 0 -0.75rem;
+			}
+
+			.envelope-seal-hint {
+				margin-top: 0.25rem;
+			}
+		}
+	}
+
+	.thank-you-section[data-variant='full-bleed-photo'] {
+		// Tablets and phones on their side center the message by default, over the faces.
+		.thank-you-content {
+			align-self: end;
+		}
+
+		// The first letter belongs to the message, and the signature hangs from its same edge.
+		.thank-you-message .drop-cap {
+			color: inherit;
+		}
+
+		.message-container,
+		.signature-block {
+			padding-inline: clamp(1rem, 3.5vw, 2.4rem);
+		}
+
+		// A phone on its side is too low for the faces and the words: the photograph grows past
+		// the screen and the message waits under the couple.
+		@media (orientation: landscape) and (height <= 500px) {
+			min-height: 46rem;
+		}
+	}
+
+	// The couple marries by the sea at sunset: each stop opens with its own photograph instead of
+	// the shared night drawing.
+	.event-location__vignette {
+		background: var(--brisa-venue-photo) center / cover no-repeat;
+
+		&[data-venue-vignette='church'] {
+			--brisa-venue-photo: var(--brisa-venue-ceremony);
+		}
+
+		&[data-venue-vignette='hall'] {
+			--brisa-venue-photo: var(--brisa-venue-reception);
+		}
+
+		> * {
+			display: none;
+		}
+	}
+
+	// The dress code follows as its own section, so this one ends flush with its cards and clips
+	// their lower border. A hair of room keeps the line whole.
+	.event-location[data-variant='night-route'] .event-location__container {
+		padding-block-end: 2px;
+	}
+
+	// Side by side on tablets nothing covers the first stop, so it does not fade.
+	@media (width >= 48rem) and (width < 62rem) {
+		.event-location[data-variant='night-route']
+			.event-location__container:has(> .event-location__card-wrapper:nth-child(2):last-child)
+			.event-location__card-wrapper:first-child {
+			animation: none;
+		}
+	}
+
+	.footer__music-credit a {
+		display: inline-block;
+		padding: 0.75rem 0.5rem;
+		font-size: 0.8125rem;
 	}
 }
