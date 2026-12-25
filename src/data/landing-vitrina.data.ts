@@ -107,7 +107,7 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		ref: 'ROSE',
 		person: 'Isabella',
 		date: '2027-11-20',
-		focal: '62% 38%',
+		focal: '30% 10%',
 		cover: 'portrait',
 	},
 	'demo-xv-editorial': {
