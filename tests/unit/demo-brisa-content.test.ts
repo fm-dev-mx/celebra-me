@@ -1,0 +1,55 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildVenueCalendarLinks } from '@/lib/calendar/venue-calendar-links';
+
+const DEMO_DIR = join(process.cwd(), 'src/invitations/demos/demo-brisa');
+
+interface Venue {
+	venueEvent: string;
+	venueName: string;
+	date: string;
+	time: string;
+	type: 'ceremony' | 'reception';
+	durationMinutes?: number;
+}
+
+interface BrisaContent {
+	eventTiming: { timeZone: string; startsAtUtc: string };
+	location: { venues: Venue[] };
+	rsvp: { calendar: { title: string; startsAt: string } };
+}
+
+const content = JSON.parse(readFileSync(join(DEMO_DIR, 'content.json'), 'utf8')) as BrisaContent;
+const styles = ['profile.scss', 'composition.scss']
+	.map((file) => readFileSync(join(DEMO_DIR, file), 'utf8'))
+	.join('\n');
+
+describe('Brisa demo venues', () => {
+	it('saves both stops in Punta de Mita time with a real ending', () => {
+		const dates = content.location.venues.map((venue) => {
+			const links = buildVenueCalendarLinks(venue, {
+				eventTitle: content.rsvp.calendar.title,
+				timeZone: content.eventTiming.timeZone,
+			});
+			return new URL(links!.googleUrl).searchParams.get('dates');
+		});
+
+		expect(dates).toEqual([
+			'20271113T233000Z/20271114T003000Z',
+			'20271114T013000Z/20271114T073000Z',
+		]);
+	});
+
+	it('starts the event when the ceremony starts', () => {
+		expect(content.rsvp.calendar.startsAt).toBe('2027-11-13T23:30:00.000Z');
+		expect(content.eventTiming.startsAtUtc).toBe(content.rsvp.calendar.startsAt);
+	});
+
+	it.each(['ceremony', 'reception'])('opens the %s with its own photograph', (stop) => {
+		const file = `./assets/decor/venue-${stop}.webp`;
+
+		expect(styles).toContain(`--brisa-venue-${stop}: url('${file}')`);
+		expect(styles).toContain(`--brisa-venue-photo: var(--brisa-venue-${stop})`);
+		expect(existsSync(join(DEMO_DIR, file))).toBe(true);
+	});
+});

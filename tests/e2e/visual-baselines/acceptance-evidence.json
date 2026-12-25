@@ -1,33 +1,33 @@
 {
-    "referenceSha": "1a8fb4a1ade49592a2de5f6ba96ea943499e36c5",
-    "acceptedAt": "2026-12-24T23:59:52.356Z",
+    "referenceSha": "ff4b02e6256ac470969bd052eb8fac732de46d82",
+    "acceptedAt": "2026-12-24T23:33:56.172Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "1ff5b9faffbbcf1565253bc202b4192e75d6c904aeeaa10b22cd4bdb2f464665",
-    "acceptedManifestSha256": "dce71e84ace545bd7f8242dd109a6f6a710fe03ad13b485b0dc5879347279351",
+    "candidateManifestSha256": "e51ccd5644b97bc7e3743cdd9ec373108a76852b87d4fc4565a09ff609f6fa47",
+    "acceptedManifestSha256": "83921af33dbfdb1c057ab839e1e8e6d1a0e6c2d234f73c40e51b6943ee4f1af8",
     "reviewedPaths": [
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
-        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
+        "pages/demo-boda-demo-brisa-desktop.png",
+        "pages/demo-boda-demo-brisa-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "file": "pages/demo-boda-demo-brisa-mobile.png",
             "status": "changed",
-            "sha256": "d4d6463a40e926983b614b8044879ac16252b892a0e12c8cf452e19f1602853c",
-            "previousSha256": "8a34ffbd04e6ad60c4c4aee1136e94ab6bd9364e38973be5931106d1940c6250",
-            "differentPixels": 1901117,
-            "pixelRatio": 0.08410652601700254,
-            "heightDelta": -821
+            "sha256": "1dde4f568413bdac25a6389c1da5c8cda3e4cf43bd8fa0e135be687b3919edb6",
+            "previousSha256": "a34b900c1367335187d20717637fe48c1fa7c0f9490d4a0155893dfe8d8f66f1",
+            "differentPixels": 671723,
+            "pixelRatio": 0.11163901132140697,
+            "heightDelta": -104
         },
         {
-            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "file": "pages/demo-boda-demo-brisa-desktop.png",
             "status": "changed",
-            "sha256": "a462341bf9e2bd4ccab7584d369a92030e1aae121ff36c256657c459a7637e02",
-            "previousSha256": "c0cbe7ca1b77d3ecd6988094de2cf5ceaa233d7262a8875c914e659e6b4146a3",
-            "differentPixels": 699228,
-            "pixelRatio": 0.13450054821397658,
-            "heightDelta": -728
+            "sha256": "631937b5d7b1a3b54c0affba7b842e0ecc9b8bc6f3db30f21bfd2a1cb9d8a2ed",
+            "previousSha256": "1a1aacfd80339e483da377baf0634604c31a4612fddba7510641e594447c2fe8",
+            "differentPixels": 2328096,
+            "pixelRatio": 0.10128004343377393,
+            "heightDelta": 82
         }
     ],
-    "renderNoise": 151,
+    "renderNoise": 153,
     "removed": []
 }

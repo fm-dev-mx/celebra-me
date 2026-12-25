@@ -18,6 +18,9 @@
 	--brisa-sand: rgb(203 185 154);
 	--brisa-sand-rgb: 203 185 154;
 	--brisa-sand-ink: rgb(107 89 60);
+
+	// Sand for small lettering over the sea tones, where the plain sand stays under 4.5:1.
+	--brisa-sand-light: rgb(234 221 196);
 	--brisa-label-size: 0.8125rem;
 	--brisa-label-tracking: 0.16em;
 	--brisa-title-size: 2rem;
@@ -55,6 +58,8 @@
 	--footer-replay-font-size: 0.75rem;
 	--footer-control-font-size: 0.75rem;
 	--footer-powered-size: 0.75rem;
+	--brisa-venue-ceremony: url('./assets/decor/venue-ceremony.webp');
+	--brisa-venue-reception: url('./assets/decor/venue-reception.webp');
 	--brisa-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 8 Q10 0 20 8 T40 8 T60 8 T80 8 M0 18 Q10 10 20 18 T40 18 T60 18 T80 18' fill='none' stroke='%23cbb99a' stroke-width='1.5'/%3E%3C/svg%3E");
 	--brisa-linen:
 		repeating-linear-gradient(0deg, rgb(248 245 238 / 2%) 0 1px, transparent 1px 5px),
@@ -105,7 +110,17 @@
 		--family-bg: var(--brisa-ivory);
 		--family-media-filter: none;
 		--family-media-aspect-ratio: 3 / 2;
-		--family-split-padding-block: 3rem;
+
+		// The next photograph climbs 3rem over the section; the rest is the air under the godparents.
+		--family-split-padding-block: 3rem 6rem;
+
+		// Two names never break apart; they wrap between one another.
+		--family-godparent-role-name-white-space: nowrap;
+
+		@media (width >= 62rem) {
+			--family-split-padding-block: 3rem 8rem;
+		}
+
 		--family-split-header-gap: 1.5rem;
 		--family-split-group-gap: 1rem;
 		--family-split-godparents-gap: 1.5rem;
@@ -237,9 +252,9 @@
 		--gifts-bank-meta-tracking: 0.18em;
 		--gifts-bank-meta-transform: uppercase;
 		--gifts-bank-name-row: 1;
-		--gifts-bank-name-size: 0.6875rem;
+		--gifts-bank-name-size: 0.75rem;
 		--gifts-bank-name-weight: 600;
-		--gifts-bank-name-color: var(--brisa-sand);
+		--gifts-bank-name-color: var(--brisa-sand-light);
 		--gifts-bank-holder-row: 3;
 		--gifts-bank-holder-size: 0.75rem;
 		--gifts-bank-holder-weight: 500;
@@ -261,7 +276,7 @@
 		--gifts-copy-margin-top: 1rem;
 		--gifts-copy-label-display: inline;
 		--gifts-copy-label-font: var(--font-label);
-		--gifts-copy-label-size: 0.6875rem;
+		--gifts-copy-label-size: 0.75rem;
 		--gifts-copy-label-tracking: 0.14em;
 		--gifts-copy-gap: 0.5rem;
 		--gifts-copy-min-height: 2.75rem;
@@ -330,7 +345,7 @@
 		--countdown-type-label-opacity: 100%;
 		--color-text-primary: var(--brisa-sand-ink);
 		--event-calendar-ink: var(--brisa-sea);
-		--event-calendar-day-ink: rgb(var(--brisa-slate-rgb) / 85%);
+		--event-calendar-day-ink: var(--brisa-slate);
 		--event-calendar-event-ink: var(--brisa-sea);
 		--event-calendar-mark-ink: var(--brisa-sand);
 		--event-calendar-mark-width: 1.55;
@@ -433,7 +448,14 @@
 
 		--location-lead-time-size: 1.5rem;
 		--location-lead-time-color: var(--brisa-sand);
-		--location-route-place-size: 2rem;
+
+		// Sized so «Conrad Punta de Mita» holds one line, also where two cards share a tablet.
+		--location-route-place-size: clamp(1.25rem, min(7.1vw, 11vw - 0.95rem), 2rem);
+
+		@media (width >= 48rem) and (width < 62rem) {
+			--location-route-place-size: 1.5rem;
+		}
+
 		--location-calendar-order: 1;
 		--location-calendar-border: 0;
 		--location-nav-bg: var(--brisa-sand);
@@ -442,15 +464,27 @@
 		--location-nav-hover-bg: var(--brisa-ivory);
 		--location-nav-hover-color: var(--brisa-sea-deep);
 		--location-nav-hover-border-color: var(--brisa-ivory);
+		--location-title-color: var(--brisa-sand-light);
 		--location-copy-label-display: inline;
+		--location-copy-button-color: var(--brisa-sand-light);
+		--location-copy-button-opacity: 100%;
 		--location-copy-button-width: auto;
 		--location-copy-button-padding: 0.55rem 0.8rem;
 		--location-copy-button-gap: 0.4rem;
 		--location-route-stack-gap: 35svh;
 
+		// Tablets set the stops side by side, so the scroll spacers would only squeeze them.
+		@media (width >= 48rem) and (width < 62rem) {
+			--location-route-stack-gap: 2.5rem;
+			--location-route-stack-dwell: 0;
+		}
+
 		.section-nav-button {
 			--color-text-emphasis: var(--brisa-sand);
 			--section-nav-label-opacity: 100%;
+
+			// The shared pulse fades the label under 4.5:1 on this sea, so the cue holds still.
+			--section-nav-animation: none;
 		}
 
 		.event-location__card-title {
@@ -472,6 +506,18 @@
 		--night-envelope-card-bg: var(--brisa-ivory);
 		--night-envelope-card-ink: var(--brisa-sea);
 		--night-envelope-card-label-ink: var(--brisa-sand-ink);
+		--env-seal-hint-display: block;
+		--env-seal-hint-color: var(--brisa-ivory);
+		--env-seal-hint-size: 0.8125rem;
+		--env-open-label-opacity: 100%;
+		--env-open-label-spacing: 0.12em;
+		--env-open-label-spacing-compact: 0.12em;
+
+		@media (orientation: landscape) and (height <= 500px) {
+			--env-seal-size-min: 48px;
+			--env-seal-size-max: 48px;
+			--env-title-size: 2.25rem;
+		}
 	}
 
 	.rsvp[data-variant='formal-register'],
@@ -583,13 +629,26 @@
 			var(--brisa-sea-deep) 88%
 		);
 		--thank-you-bleed-photo-veil-content: '';
+
+		// On its side the message starts higher over the photograph, so the veil closes sooner.
+		@media (orientation: landscape) and (height <= 500px) {
+			--thank-you-bleed-veil: linear-gradient(
+				to bottom,
+				rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,
+				transparent 15%,
+				transparent 36%,
+				rgb(var(--brisa-sea-deep-rgb) / 84%) 55%,
+				var(--brisa-sea-deep) 82%
+			);
+		}
+
 		--thank-you-bleed-grid-opacity: 0%;
 		--thank-you-bleed-message-bg: transparent;
 		--thank-you-bleed-message-shadow: none;
 		--thank-you-bleed-message-backdrop: none;
 		--thank-you-bleed-message-border: 0;
 		--thank-you-bleed-monogram-display: none;
-		--thank-you-bleed-message-color: rgb(var(--brisa-ivory-rgb) / 88%);
+		--thank-you-bleed-message-color: var(--brisa-ivory);
 		--thank-you-bleed-message-style: italic;
 		--thank-you-bleed-message-size: 1.25rem;
 		--thank-you-bleed-message-line-height: 1.5;
@@ -675,5 +734,21 @@
 		--color-border-subtle: rgb(var(--brisa-sand-rgb) / 22%);
 		--color-border-premium: rgb(var(--brisa-sand-rgb) / 45%);
 		--color-text-on-light: var(--brisa-sea-deep);
+	}
+
+	// The closing already reserves its own room for the floating button, so the page adds none.
+	#invitation-sections-container {
+		--demo-floating-quote-clearance: 0;
+	}
+
+	// The sales pill steps aside where the guest reads the pass and fills in the form.
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'] {
+		--demo-floating-quote-over: hidden;
+	}
+
+	// The arch over the venue rises in the tone of its own sky.
+	.invitation-section-wrapper[data-section-kind='location'] {
+		--intersection-surface: var(--brisa-sea);
 	}
 }
