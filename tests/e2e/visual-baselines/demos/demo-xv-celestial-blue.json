@@ -12,7 +12,7 @@
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
             "sha256": "98f00352858a566959b9444340cf689bde748784b264f5b1b9a3698e8d7ebf03",
             "contentHash": "c0fd0779fb68b4687c93fc7708e310846f92a6bdea05f3c0fc139e3dbb125d02",
-            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
+            "assetHash": "33adf651c322094022ab701f8c9edbb75c2b0382435a89ef0eedcc049764079b",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -24,7 +24,7 @@
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "sha256": "544d500044230de53c4e3a75c3d202171f333f5203031ee44356690b981df2ea",
             "contentHash": "c0fd0779fb68b4687c93fc7708e310846f92a6bdea05f3c0fc139e3dbb125d02",
-            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
+            "assetHash": "33adf651c322094022ab701f8c9edbb75c2b0382435a89ef0eedcc049764079b",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -38,7 +38,7 @@
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
             "sha256": "98f00352858a566959b9444340cf689bde748784b264f5b1b9a3698e8d7ebf03",
             "contentHash": "c0fd0779fb68b4687c93fc7708e310846f92a6bdea05f3c0fc139e3dbb125d02",
-            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
+            "assetHash": "33adf651c322094022ab701f8c9edbb75c2b0382435a89ef0eedcc049764079b",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -50,7 +50,7 @@
             "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
             "sha256": "544d500044230de53c4e3a75c3d202171f333f5203031ee44356690b981df2ea",
             "contentHash": "c0fd0779fb68b4687c93fc7708e310846f92a6bdea05f3c0fc139e3dbb125d02",
-            "assetHash": "9f4ec77ab59150e41636032c02d512ea342d18a8100665baff444753fca3b6af",
+            "assetHash": "33adf651c322094022ab701f8c9edbb75c2b0382435a89ef0eedcc049764079b",
             "comparisonResult": "CANDIDATE"
         }
     ]

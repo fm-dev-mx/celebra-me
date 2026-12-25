@@ -1,33 +1,20 @@
 {
-    "referenceSha": "ff4b02e6256ac470969bd052eb8fac732de46d82",
-    "acceptedAt": "2026-12-24T23:33:56.172Z",
+    "referenceSha": "a2f1b43234405f404e38dcf5651595f5de716d3a",
+    "acceptedAt": "2026-12-25T01:05:33.945Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "e51ccd5644b97bc7e3743cdd9ec373108a76852b87d4fc4565a09ff609f6fa47",
-    "acceptedManifestSha256": "83921af33dbfdb1c057ab839e1e8e6d1a0e6c2d234f73c40e51b6943ee4f1af8",
-    "reviewedPaths": [
-        "pages/demo-boda-demo-brisa-desktop.png",
-        "pages/demo-boda-demo-brisa-mobile.png"
-    ],
+    "candidateManifestSha256": "9b8d6c558b7097b7d232fa79cfe6f5103b3b9c00f360b1aead48c06d276557e0",
+    "acceptedManifestSha256": "c9ecd687047f2f68ab83524bd6003b576b0945efb6381c8e92e5a74fdcbfc886",
+    "reviewedPaths": ["pages/demo-boda-demo-brisa-mobile.png"],
     "items": [
         {
             "file": "pages/demo-boda-demo-brisa-mobile.png",
             "status": "changed",
-            "sha256": "1dde4f568413bdac25a6389c1da5c8cda3e4cf43bd8fa0e135be687b3919edb6",
-            "previousSha256": "a34b900c1367335187d20717637fe48c1fa7c0f9490d4a0155893dfe8d8f66f1",
-            "differentPixels": 671723,
-            "pixelRatio": 0.11163901132140697,
-            "heightDelta": -104
-        },
-        {
-            "file": "pages/demo-boda-demo-brisa-desktop.png",
-            "status": "changed",
-            "sha256": "631937b5d7b1a3b54c0affba7b842e0ecc9b8bc6f3db30f21bfd2a1cb9d8a2ed",
-            "previousSha256": "1a1aacfd80339e483da377baf0634604c31a4612fddba7510641e594447c2fe8",
-            "differentPixels": 2328096,
-            "pixelRatio": 0.10128004343377393,
-            "heightDelta": 82
+            "sha256": "fcb288d89ee74139d82b6ecc77499633d83418f2bcd5b190a3378b4f33c7be7e",
+            "previousSha256": "1dde4f568413bdac25a6389c1da5c8cda3e4cf43bd8fa0e135be687b3919edb6",
+            "differentPixels": 17521,
+            "pixelRatio": 0.002931717634145199
         }
     ],
-    "renderNoise": 153,
+    "renderNoise": 152,
     "removed": []
 }
