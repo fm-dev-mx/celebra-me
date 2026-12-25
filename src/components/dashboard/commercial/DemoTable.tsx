@@ -45,7 +45,6 @@ const DemoTable: FC<Props> = ({ rows, shareOrigin }) => {
 						<th scope="col">Vistas</th>
 						<th scope="col">Abrieron</th>
 						<th scope="col">WhatsApp</th>
-						<th scope="col">Seguimiento</th>
 						<th scope="col">Enlace</th>
 					</tr>
 				</thead>
@@ -62,9 +61,6 @@ const DemoTable: FC<Props> = ({ rows, shareOrigin }) => {
 							<td data-label="Vistas">{demo.views}</td>
 							<td data-label="Abrieron">{demo.opened}</td>
 							<td data-label="WhatsApp">{demo.contacted}</td>
-							<td data-label="Seguimiento" className="commercial-numbers__wide">
-								{demo.followup}
-							</td>
 							<td className="commercial-numbers__actions">
 								<button
 									type="button"

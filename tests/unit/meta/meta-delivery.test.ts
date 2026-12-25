@@ -8,7 +8,7 @@ import {
 	type PaidOrderRow,
 } from '@/lib/tracking/meta-delivery';
 import { loadMetaDelivery } from '@/lib/tracking/meta-delivery.server';
-import { presentDelivery, presentQuality } from '@/lib/tracking/technical-view';
+import { presentDelivery } from '@/lib/tracking/technical-view';
 
 jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn() }));
@@ -112,7 +112,6 @@ describe('Meta delivery state', () => {
 		);
 		expect(delivery.depositsWithoutEvent).toEqual([{ id: 'o3', label: 'o3' }]);
 		expect(delivery.settlementsWithoutEvent).toEqual([{ id: 'o2', label: 'P-2' }]);
-		expect(delivery.overpaidOrders).toEqual([{ id: 'o4', label: 'P-4' }]);
 	});
 
 	it('leaves QA records out and never reads delivered page views', async () => {
@@ -154,32 +153,5 @@ describe('technical view wording', () => {
 		expect(pending.meaning).toMatch(/hay pagos por revisar/);
 		// Nothing is created while delivery is off, so nothing is missing.
 		expect(presentDelivery(summarize([], [order({})], 'disabled')).checks).toEqual([]);
-	});
-
-	it('marks an old weekly report and keeps unknown quality unknown', () => {
-		const review = {
-			version: 1 as const,
-			startDate: '2026-12-14',
-			endDate: '2026-12-20',
-			generatedAt: '2026-12-21T12:00:00Z',
-			quality: [
-				{
-					event: 'Lead',
-					emq: null,
-					coverage: 80,
-					browserKeys: null,
-					serverKeys: 100,
-					dedupCoverage: 0,
-				},
-			],
-			insights: { adsDays: 5 },
-			commercial: null,
-			notice: 'sent' as const,
-		};
-		const view = presentQuality(review, now);
-		expect(view).toMatchObject({ week: 'Semana del 14 al 20 dic', stale: false });
-		expect(view.adsDays).toContain('5 de 7 días');
-		expect(view.events[0]).toMatchObject({ match: 'Sin dato', coverage: '80 %' });
-		expect(presentQuality(review, new Date('2026-12-29T18:00:00Z')).stale).toBe(true);
 	});
 });

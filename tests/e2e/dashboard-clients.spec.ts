@@ -383,8 +383,9 @@ test.describe('dashboard clients', () => {
 		// A search is personal data, so the address never holds it.
 		expect(new URL(page.url()).search).toBe('');
 
-		await page.getByRole('button', { name: 'Sin identificar 1' }).click();
-		await expect(search).toHaveValue('');
+		// A folio without name or phone has no filter of its own; the search still finds it.
+		await expect(page.getByRole('button', { name: /^Sin identificar/ })).toHaveCount(0);
+		await search.fill('CM-XX00XX');
 		await expect(cards(page)).toHaveCount(1);
 		await expect(cards(page)).toContainText('Prospecto CM-XX00XX');
 	});

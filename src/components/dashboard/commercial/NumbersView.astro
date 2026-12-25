@@ -1,7 +1,7 @@
 ---
 // Server-rendered only: no client directive, the view ships as static HTML.
 import { buildNumbersAttention } from '@/lib/commercial/numbers-attention';
-import { presentNumbers } from '@/lib/commercial/numbers-view';
+import { presentMonth, presentNumbers } from '@/lib/commercial/numbers-view';
 import { loadCommercialNumbers } from '@/lib/commercial/weekly-funnel.server';
 import '@/styles/dashboard/_commercial-numbers.scss';
 
@@ -9,6 +9,7 @@ const now = new Date();
 const numbers = await loadCommercialNumbers(now);
 const attention = buildNumbersAttention(numbers, now);
 const view = presentNumbers(numbers.funnel);
+const month = numbers.month && presentMonth(numbers.month);
 ---
 <div class="commercial-numbers">
 	<section class="dashboard-card" aria-labelledby="numbers-attention">
@@ -21,7 +22,7 @@ const view = presentNumbers(numbers.funnel);
 							<strong>{item.title}</strong>
 							<p>{item.detail}</p>
 						</div>
-						<a href={item.action.href}>{item.action.label}</a>
+						{item.action && <a href={item.action.href}>{item.action.label}</a>}
 					</li>
 				))}
 			</ul>
@@ -31,6 +32,24 @@ const view = presentNumbers(numbers.funnel);
 		)}
 		{attention.unread.length > 0 && (
 			<p role="status">No se pudo revisar: {attention.unread.join(', ')}. Recargue la página.</p>
+		)}
+	</section>
+
+	<section aria-labelledby="numbers-month">
+		<header class="commercial-numbers__heading">
+			<h3 id="numbers-month">Este mes</h3>
+		</header>
+		{month ? (
+			<div class="commercial-numbers__tiles commercial-numbers__tiles--even">
+				{month.map((tile) => (
+					<article class="dashboard-card commercial-numbers__tile">
+						<h4>{tile.label}</h4>
+						<strong>{tile.value}</strong>
+					</article>
+				))}
+			</div>
+		) : (
+			<p role="status">No se pudieron leer las ventas del mes. Recargue la página.</p>
 		)}
 	</section>
 

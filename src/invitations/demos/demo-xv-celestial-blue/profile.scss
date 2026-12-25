@@ -108,7 +108,7 @@
 	--family-group-title-margin: 0 0 1.1rem;
 	--family-item-align: flex-start;
 	--family-list-gap: 1rem;
-	--family-name-size: clamp(1.2rem, 5.5vw, 1.35rem);
+	--family-name-size: clamp(1.05rem, 5.5vw, 1.35rem);
 	--family-name-color: var(--color-deep-blue-graphite);
 	--family-name-max-width: 26ch;
 	--family-name-text-shadow: none;
@@ -557,7 +557,6 @@
 		// guest, that opens once it has left the envelope. The emblem stays on the envelope.
 		--celestial-letter-card-display: none;
 		--celestial-letter-fold-display: block;
-		--celestial-letter-hold: 4000ms;
 		--celestial-letter-fold-accent: color-mix(
 			in srgb,
 			var(--color-deep-blue-graphite) 54%,
