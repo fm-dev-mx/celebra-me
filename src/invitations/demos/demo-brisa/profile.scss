@@ -643,6 +643,25 @@
 			);
 		}
 
+		// On a wide screen the message sits beside the couple, so a soft shade waits behind it.
+		@media (orientation: landscape) and (height > 500px) {
+			--thank-you-bleed-veil:
+				radial-gradient(
+					ellipse 30% 48% at 20% 60%,
+					rgb(var(--brisa-sea-deep-rgb) / 82%) 0%,
+					rgb(var(--brisa-sea-deep-rgb) / 72%) 50%,
+					transparent 100%
+				),
+				linear-gradient(
+					to bottom,
+					rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,
+					transparent 15%,
+					transparent 40%,
+					rgb(var(--brisa-sea-deep-rgb) / 72%) 58%,
+					var(--brisa-sea-deep) 88%
+				);
+		}
+
 		// On its side the message starts higher over the photograph, so the veil closes sooner.
 		@media (orientation: landscape) and (height <= 500px) {
 			--thank-you-bleed-veil: linear-gradient(
@@ -650,7 +669,7 @@
 				rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,
 				transparent 15%,
 				transparent 36%,
-				rgb(var(--brisa-sea-deep-rgb) / 84%) 55%,
+				rgb(var(--brisa-sea-deep-rgb) / 88%) 54%,
 				var(--brisa-sea-deep) 82%
 			);
 		}

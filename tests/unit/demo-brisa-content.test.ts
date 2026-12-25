@@ -20,6 +20,7 @@ interface BrisaContent {
 }
 
 const content = JSON.parse(readFileSync(join(DEMO_DIR, 'content.json'), 'utf8')) as BrisaContent;
+const composition = readFileSync(join(DEMO_DIR, 'composition.scss'), 'utf8');
 const styles = ['profile.scss', 'composition.scss']
 	.map((file) => readFileSync(join(DEMO_DIR, file), 'utf8'))
 	.join('\n');
@@ -61,5 +62,13 @@ describe('Brisa demo sales button', () => {
 		);
 
 		expect(styles).toMatch(rule);
+	});
+});
+
+describe('Brisa demo thank-you photograph', () => {
+	it('keeps the message under the faces on low screens', () => {
+		expect(composition).toMatch(
+			/\.thank-you-section\[data-variant='full-bleed-photo'\] \{[^{}]*min-height: max\(46rem, 100svh\);/,
+		);
 	});
 });
