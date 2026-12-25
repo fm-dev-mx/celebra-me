@@ -20,6 +20,7 @@ interface BrisaContent {
 }
 
 const content = JSON.parse(readFileSync(join(DEMO_DIR, 'content.json'), 'utf8')) as BrisaContent;
+const composition = readFileSync(join(DEMO_DIR, 'composition.scss'), 'utf8');
 const styles = ['profile.scss', 'composition.scss']
 	.map((file) => readFileSync(join(DEMO_DIR, file), 'utf8'))
 	.join('\n');
@@ -51,5 +52,23 @@ describe('Brisa demo venues', () => {
 		expect(styles).toContain(`--brisa-venue-${stop}: url('${file}')`);
 		expect(styles).toContain(`--brisa-venue-photo: var(--brisa-venue-${stop})`);
 		expect(existsSync(join(DEMO_DIR, file))).toBe(true);
+	});
+});
+
+describe('Brisa demo sales button', () => {
+	it.each(['personalized-access', 'rsvp'])('steps aside over the %s section', (kind) => {
+		const rule = new RegExp(
+			`\\[data-section-kind='${kind}'\\][^{}]*\\{[^{}]*--demo-floating-quote-over: hidden;`,
+		);
+
+		expect(styles).toMatch(rule);
+	});
+});
+
+describe('Brisa demo thank-you photograph', () => {
+	it('keeps the message under the faces on low screens', () => {
+		expect(composition).toMatch(
+			/\.thank-you-section\[data-variant='full-bleed-photo'\] \{[^{}]*min-height: max\(46rem, 100svh\);/,
+		);
 	});
 });
