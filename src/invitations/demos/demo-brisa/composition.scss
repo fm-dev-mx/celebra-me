@@ -57,7 +57,7 @@ $wet-sand: rgb(24 40 42);
 		font-size: 1em;
 		font-style: italic;
 		line-height: inherit;
-		color: rgb(150 114 60);
+		color: rgb(126 93 44);
 	}
 
 	.invitation-hero__secondary-name {
@@ -69,6 +69,16 @@ $wet-sand: rgb(24 40 42);
 	@media (40rem <= width < 62rem) {
 		.invitation-hero__background img {
 			object-position: 58% 36%;
+		}
+
+		// The lowered photograph leaves lighter sand under the place, so the shade climbs with it.
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, $wet-sand 82%, transparent) 0%,
+				color-mix(in srgb, $wet-sand 58%, transparent) 14%,
+				transparent 32%
+			);
 		}
 	}
 
@@ -113,6 +123,13 @@ $wet-sand: rgb(24 40 42);
 	.header-base {
 		--hamburger-color: #{$sea-ink};
 		--hamburger-color-menu-open: #{$sea-ink};
+		--mobile-drawer-footer-copy: rgb(var(--brisa-sea-rgb) / 92%);
+	}
+
+	// Quiet lines of the bar and the open menu, over the pale paper.
+	.header-base .event-header__action-btn:not(.event-header__action-btn--cta),
+	.header-base .mobile-nav-return .mobile-nav-return__btn {
+		opacity: 100%;
 	}
 
 	// The shared menu prints only the bride's name; the couple's names are completed here.
@@ -177,6 +194,46 @@ $wet-sand: rgb(24 40 42);
 		}
 	}
 
+	// Below that width the text covers the foot of the photograph: the veil deepens under the words
+	// and clears before the faces.
+	@media (width < 62rem) {
+		.demo-conversion[data-placement='gallery']::before {
+			background: linear-gradient(
+				to top,
+				rgb(var(--brisa-sea-deep-rgb)) 0%,
+				rgb(var(--brisa-sea-deep-rgb) / 92%) 20%,
+				rgb(var(--brisa-sea-deep-rgb) / 72%) 42%,
+				rgb(var(--brisa-sea-deep-rgb) / 8%) 64%,
+				transparent 100%
+			);
+		}
+	}
+
+	.countdown-invitation-text {
+		opacity: 100%;
+	}
+
+	// Small lettering on the reply sheet: the sheet is a gradient, so each tone clears its lightest part.
+	.rsvp[data-variant='formal-register'] {
+		--rsvp-placeholder-color: rgb(var(--brisa-ivory-rgb) / 80%);
+
+		.rsvp__eyebrow,
+		.rsvp__attendance-change,
+		.rsvp__field--notes .rsvp__notes-label {
+			color: var(--brisa-sand-light);
+		}
+
+		.rsvp__guest-hint,
+		.rsvp__demo-footer {
+			color: rgb(var(--brisa-ivory-rgb) / 88%);
+		}
+	}
+
+	// The pass prints its place names and seat breakdown in a deeper sage.
+	.kp[data-keepsake-style='brisa'] {
+		--kp-soft: rgb(82 102 93);
+	}
+
 	// The godparents hang from the same left edge as the parents.
 	.family[data-variant='asymmetric-groups'] .family__group--godparents {
 		&,
@@ -209,6 +266,7 @@ $wet-sand: rgb(24 40 42);
 			max-width: none;
 			white-space: nowrap;
 			translate: -50% 0;
+			opacity: 100%;
 		}
 
 		@media (orientation: landscape) and (height <= 500px) {

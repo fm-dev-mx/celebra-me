@@ -18,6 +18,9 @@
 	--brisa-sand: rgb(203 185 154);
 	--brisa-sand-rgb: 203 185 154;
 	--brisa-sand-ink: rgb(107 89 60);
+
+	// Sand for small lettering over the sea tones, where the plain sand stays under 4.5:1.
+	--brisa-sand-light: rgb(234 221 196);
 	--brisa-label-size: 0.8125rem;
 	--brisa-label-tracking: 0.16em;
 	--brisa-title-size: 2rem;
@@ -251,7 +254,7 @@
 		--gifts-bank-name-row: 1;
 		--gifts-bank-name-size: 0.75rem;
 		--gifts-bank-name-weight: 600;
-		--gifts-bank-name-color: var(--brisa-sand);
+		--gifts-bank-name-color: var(--brisa-sand-light);
 		--gifts-bank-holder-row: 3;
 		--gifts-bank-holder-size: 0.75rem;
 		--gifts-bank-holder-weight: 500;
@@ -342,7 +345,7 @@
 		--countdown-type-label-opacity: 100%;
 		--color-text-primary: var(--brisa-sand-ink);
 		--event-calendar-ink: var(--brisa-sea);
-		--event-calendar-day-ink: rgb(var(--brisa-slate-rgb) / 85%);
+		--event-calendar-day-ink: var(--brisa-slate);
 		--event-calendar-event-ink: var(--brisa-sea);
 		--event-calendar-mark-ink: var(--brisa-sand);
 		--event-calendar-mark-width: 1.55;
@@ -461,7 +464,10 @@
 		--location-nav-hover-bg: var(--brisa-ivory);
 		--location-nav-hover-color: var(--brisa-sea-deep);
 		--location-nav-hover-border-color: var(--brisa-ivory);
+		--location-title-color: var(--brisa-sand-light);
 		--location-copy-label-display: inline;
+		--location-copy-button-color: var(--brisa-sand-light);
+		--location-copy-button-opacity: 100%;
 		--location-copy-button-width: auto;
 		--location-copy-button-padding: 0.55rem 0.8rem;
 		--location-copy-button-gap: 0.4rem;
@@ -623,13 +629,26 @@
 			var(--brisa-sea-deep) 88%
 		);
 		--thank-you-bleed-photo-veil-content: '';
+
+		// On its side the message starts higher over the photograph, so the veil closes sooner.
+		@media (orientation: landscape) and (height <= 500px) {
+			--thank-you-bleed-veil: linear-gradient(
+				to bottom,
+				rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,
+				transparent 15%,
+				transparent 36%,
+				rgb(var(--brisa-sea-deep-rgb) / 84%) 55%,
+				var(--brisa-sea-deep) 82%
+			);
+		}
+
 		--thank-you-bleed-grid-opacity: 0%;
 		--thank-you-bleed-message-bg: transparent;
 		--thank-you-bleed-message-shadow: none;
 		--thank-you-bleed-message-backdrop: none;
 		--thank-you-bleed-message-border: 0;
 		--thank-you-bleed-monogram-display: none;
-		--thank-you-bleed-message-color: rgb(var(--brisa-ivory-rgb) / 88%);
+		--thank-you-bleed-message-color: var(--brisa-ivory);
 		--thank-you-bleed-message-style: italic;
 		--thank-you-bleed-message-size: 1.25rem;
 		--thank-you-bleed-message-line-height: 1.5;
@@ -720,6 +739,12 @@
 	// The closing already reserves its own room for the floating button, so the page adds none.
 	#invitation-sections-container {
 		--demo-floating-quote-clearance: 0;
+	}
+
+	// The sales pill steps aside where the guest reads the pass and fills in the form.
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'] {
+		--demo-floating-quote-over: hidden;
 	}
 
 	// The arch over the venue rises in the tone of its own sky.
