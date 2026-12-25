@@ -1,22 +1,18 @@
 ---
 import CapiOutboxPanel from '@/components/dashboard/commercial/CapiOutboxPanel';
 import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
-import { loadMetaWeeklyReview } from '@/lib/meta/weekly-review.server';
 import { valueOrNull } from '@/lib/server/settled-read';
 import { loadMetaDelivery, loadMetaDeliveryQueue } from '@/lib/tracking/meta-delivery.server';
-import { presentDelivery, presentQuality } from '@/lib/tracking/technical-view';
+import { presentDelivery } from '@/lib/tracking/technical-view';
 import '@/styles/dashboard/_commercial-numbers.scss';
 
-const [deliveryRead, queueRead, reviewRead] = await Promise.allSettled([
+const [deliveryRead, queueRead] = await Promise.allSettled([
 	loadMetaDelivery(),
 	loadMetaDeliveryQueue(),
-	loadMetaWeeklyReview(),
 ]);
 const delivery = valueOrNull(deliveryRead, 'Meta delivery');
 const queue = valueOrNull(queueRead, 'Meta delivery queue');
-const review = valueOrNull(reviewRead, 'Meta weekly review');
 const state = delivery && presentDelivery(delivery);
-const quality = review && presentQuality(review);
 ---
 <div class="commercial-numbers">
 	<section aria-labelledby="technical-delivery">
@@ -58,52 +54,4 @@ const quality = review && presentQuality(review);
 	) : (
 		<p role="status">No se pudo leer la cola de envíos. Recargue la página.</p>
 	)}
-
-	<section class="dashboard-card" aria-labelledby="technical-quality">
-		<header class="commercial-numbers__heading">
-			<h3 id="technical-quality">Qué tan bien reconoce Meta a sus clientes</h3>
-			{quality && <p>{quality.week}</p>}
-		</header>
-		{!quality && (
-			<p role="status">Todavía no hay informe semanal, o no se pudo leer. Se genera solo cada lunes en Producción.</p>
-		)}
-		{quality?.stale && (
-			<p role="status" class="commercial-numbers__takeaway">Este informe es de una semana anterior: la tarea que lo genera no ha corrido.</p>
-		)}
-		{quality?.events.length === 0 && (
-			<p>Meta no entregó la calidad de los datos. Revise el permiso de lectura del token de calidad.</p>
-		)}
-		{quality && quality.events.length > 0 && (
-			<table class="commercial-numbers__records">
-				<thead>
-					<tr>
-						<th scope="col">Evento</th>
-						<th scope="col">Coincidencia</th>
-						<th scope="col">Cobertura del servidor</th>
-						<th scope="col">Navegador con clave</th>
-						<th scope="col">Servidor con clave</th>
-						<th scope="col">Sin duplicar</th>
-					</tr>
-				</thead>
-				<tbody>
-					{quality.events.map((event) => (
-						<tr>
-							<th scope="row">{event.name}</th>
-							<td data-label="Coincidencia">{event.match}</td>
-							<td data-label="Cobertura del servidor">{event.coverage}</td>
-							<td data-label="Navegador con clave">{event.browserKeys}</td>
-							<td data-label="Servidor con clave">{event.serverKeys}</td>
-							<td data-label="Sin duplicar">{event.dedupCoverage}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-			<p class="commercial-numbers__note">
-				Conviene una coincidencia de 6 o más, y 75 % o más en cobertura y en «Sin duplicar».
-				Por debajo, Meta reconoce a menos personas y reparte peor el gasto.
-			</p>
-		)}
-		{quality?.adsDays && <p class="commercial-numbers__note">{quality.adsDays}</p>}
-		{quality && <p class="commercial-numbers__note">{quality.made}</p>}
-	</section>
 </div>

@@ -150,6 +150,7 @@ describe('weekly funnel figures', () => {
 			confirmed: 6,
 			fromMeta: 3,
 			unknownSource: 2,
+			unknownSourceOrderId: expect.any(String),
 			sources: [
 				{ source: 'meta_whatsapp', count: 1, revenue: 1000 },
 				{ source: 'meta_messenger', count: 1, revenue: 1000 },
@@ -441,21 +442,6 @@ describe('weekly funnel figures', () => {
 		});
 	});
 
-	it('counts leads still without a stage seven days after they arrived', () => {
-		const stale = { stage: 'new', qualified_at: null };
-		const { leadsWithoutStage } = build({
-			leads: [
-				lead({ ...stale, created_at: '2026-12-10T18:00:00Z' }),
-				lead({ ...stale, created_at: '2026-12-16T17:59:00Z' }),
-				lead({ ...stale, created_at: '2026-12-16T18:01:00Z' }), // not seven days yet
-				lead({ created_at: '2026-12-10T18:00:00Z' }),
-				lead({ ...stale, created_at: '2026-10-01T18:00:00Z' }), // before the eight weeks
-				lead({ ...stale, created_at: '2026-12-10T18:00:00Z', is_past_sale: true }),
-			],
-		});
-		expect(leadsWithoutStage).toEqual({ count: 2, total: 3 });
-	});
-
 	it('keeps each missing source unknown without hiding the others', () => {
 		const funnel = build({ ads: null, sales: [sale()] });
 		expect(funnel.last4).toMatchObject({
@@ -473,7 +459,6 @@ describe('weekly funnel figures', () => {
 		expect(none).toMatchObject({
 			campaigns: null,
 			lastSpendDate: null,
-			leadsWithoutStage: null,
 		});
 	});
 });

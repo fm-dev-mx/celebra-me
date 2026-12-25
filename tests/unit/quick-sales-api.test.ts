@@ -19,7 +19,6 @@ jest.mock('@/lib/commercial/quick-sale/quick-sale.service', () => ({
 }));
 jest.mock('@/lib/commercial/quick-sale/sale-lead.service', () => ({
 	findLeadForSale: jest.fn(),
-	findLeadReferral: jest.fn(),
 }));
 jest.mock('@/lib/commercial/lead-card-sync.service', () => ({ syncLeadCardFromOrder: jest.fn() }));
 
@@ -36,7 +35,7 @@ import {
 	updateQuickSale,
 } from '@/lib/commercial/quick-sale/quick-sale.service';
 import { syncLeadCardFromOrder } from '@/lib/commercial/lead-card-sync.service';
-import { findLeadForSale, findLeadReferral } from '@/lib/commercial/quick-sale/sale-lead.service';
+import { findLeadForSale } from '@/lib/commercial/quick-sale/sale-lead.service';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { GET, POST } from '@/pages/api/dashboard/commercial/quick-sales';
 import { PATCH, POST as postAction } from '@/pages/api/dashboard/commercial/quick-sales/[orderId]';
@@ -114,8 +113,6 @@ describe('GET /quick-sales', () => {
 			utmCampaign: 'xv',
 			createdAt: '2026-12-01T00:00:00.000Z',
 		} as never);
-		const referral = { name: 'Beto Ruiz', code: 'BETO24' };
-		jest.mocked(findLeadReferral).mockResolvedValue(referral);
 		const response = await GET(getContext('?view=lead&folio=CM-AB12CD'));
 		expect(response.status).toBe(200);
 		expect(findLeadForSale).toHaveBeenCalledWith('CM-AB12CD');
@@ -124,7 +121,6 @@ describe('GET /quick-sales', () => {
 			name: 'Ana Pérez',
 			origin: 'Llegó por meta / xv',
 			saleSource: 'meta_whatsapp',
-			referral,
 			createdAt: '2026-12-01T00:00:00.000Z',
 		});
 	});

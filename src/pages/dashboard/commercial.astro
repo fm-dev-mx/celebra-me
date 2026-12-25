@@ -4,7 +4,7 @@ import DemosView from '@/components/dashboard/commercial/DemosView.astro';
 import NumbersView from '@/components/dashboard/commercial/NumbersView.astro';
 import TechnicalView from '@/components/dashboard/commercial/TechnicalView.astro';
 import {
-	COMMERCIAL_VIEWS,
+	COMMERCIAL_TABS,
 	commercialViewPath,
 	resolveCommercialView,
 } from '@/lib/commercial/commercial-views';
@@ -25,7 +25,7 @@ const view = resolveCommercialView(Astro.url.searchParams);
 <DashboardLayout title="Números">
 	<section class="commercial-dashboard">
 		<nav class="commercial-tabs" aria-label="Vistas de Números">
-			{COMMERCIAL_VIEWS.map(({ id, label }) => (
+			{COMMERCIAL_TABS.map(({ id, label }) => (
 				<a href={commercialViewPath(id)} aria-current={id === view ? 'page' : undefined}>{label}</a>
 			))}
 		</nav>

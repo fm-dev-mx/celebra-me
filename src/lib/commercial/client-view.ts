@@ -42,13 +42,7 @@ export const workHref = (clientKey: string, kind: OrderWork, orderId: string): s
 
 export const CLIENT_PAGE_SIZE = 20;
 
-export const CLIENT_FILTERS = [
-	'por-atender',
-	'prospectos',
-	'por-cobrar',
-	'todas',
-	'sin-identificar',
-] as const;
+export const CLIENT_FILTERS = ['por-atender', 'prospectos', 'por-cobrar', 'todas'] as const;
 export type ClientFilter = (typeof CLIENT_FILTERS)[number];
 export const DEFAULT_CLIENT_FILTER: ClientFilter = 'por-atender';
 
@@ -57,7 +51,6 @@ export const CLIENT_FILTER_LABELS: Record<ClientFilter, string> = {
 	prospectos: 'Prospectos',
 	'por-cobrar': 'Por cobrar',
 	todas: 'Todas',
-	'sin-identificar': 'Sin identificar',
 };
 
 export function parseClientFilter(value: string | null): ClientFilter {

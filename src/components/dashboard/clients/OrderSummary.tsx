@@ -6,13 +6,11 @@ import {
 	formatMoney,
 	type QuickSalePayload,
 } from '@/components/dashboard/sales/quick-sale-form';
-import type { LeadReferral } from '@/lib/commercial/quick-sale/sale-lead';
 import {
 	findQuickSalePackage,
 	SALE_SOURCE_LABELS,
 	type CustomerChoice,
 } from '@/lib/commercial/quick-sale/sale-sources';
-import { REFERRAL_REWARD_MXN } from '@/lib/commercial/referrals';
 import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
 
 function describeClient(
@@ -29,9 +27,7 @@ function describeClient(
 
 function describePayment(order: QuickSalePayload): string {
 	const { chargedAmount, amountPaid } = order;
-	if (chargedAmount === 0 || order.isQuote || order.cancelReason) return 'Sin pago registrado.';
-	if (order.referralCode || order.applyReferrerCredit)
-		return 'Ninguno. Al guardar verá cuánto queda debiendo.';
+	if (chargedAmount === 0) return 'Sin pago registrado.';
 	if (amountPaid === 0) return `Ninguno. Queda debiendo ${formatMoney(chargedAmount)}.`;
 	const due = Math.round((chargedAmount - amountPaid) * 100) / 100;
 	return due > 0
@@ -39,17 +35,9 @@ function describePayment(order: QuickSalePayload): string {
 		: `Se registran ${formatMoney(amountPaid)}. Queda pagado.`;
 }
 
-function describeReferral(code: string | undefined, referral: LeadReferral | null): string | null {
-	if (!code) return referral && `Sin código: no hay descuento ni saldo para ${referral.name}.`;
-	const owner = code === referral?.code ? referral.name : 'el dueño de ese código';
-	return `Código ${code}: se descuenta 10 % al guardar. El saldo de $${REFERRAL_REWARD_MXN} es para ${owner}.`;
-}
-
 interface Props {
 	order: QuickSalePayload;
 	lookup: ContactLookup;
-	/** Who shared the link the client came from. */
-	referral: LeadReferral | null;
 	chosen: CustomerChoice | undefined;
 	saving: boolean;
 	error: string;
@@ -58,15 +46,7 @@ interface Props {
 }
 
 /** What is about to be saved, with its price. Nothing has changed until «Guardar pedido». */
-export default function OrderSummary({
-	order,
-	lookup,
-	referral,
-	chosen,
-	saving,
-	error,
-	...on
-}: Props) {
+export default function OrderSummary({ order, lookup, chosen, saving, error, ...on }: Props) {
 	const heading = useRef<HTMLHeadingElement>(null);
 	useEffect(() => heading.current?.focus(), []);
 	const price = order.chargedAmount > 0 ? formatMoney(order.chargedAmount) : 'Desconocido';
@@ -81,21 +61,10 @@ export default function OrderSummary({
 		],
 		['Precio', discount ? `${price}. ${discount}.` : price],
 		['Pago', describePayment(order)],
-		[
-			'Fecha',
-			order.isQuote
-				? 'La del día en que se confirme'
-				: formatDay(order.soldAt) + (order.isRetroactive ? ' · venta pasada' : ''),
-		],
+		['Fecha', formatDay(order.soldAt)],
 		['Origen', SALE_SOURCE_LABELS[order.saleSource]],
 	];
-	if (order.isQuote) facts.push(['Estado', 'Cotización: el cliente aún no confirma.']);
-	if (order.cancelReason) facts.push(['Estado', `Venta cancelada: ${order.cancelReason}.`]);
 	if (order.eventDate) facts.push(['Evento', formatDay(order.eventDate)]);
-	const recommendation = describeReferral(order.referralCode, referral);
-	if (recommendation) facts.push(['Recomendación', recommendation]);
-	if (order.applyReferrerCredit)
-		facts.push(['Saldo a favor', 'Si tiene, se descuenta del precio al guardar.']);
 	if (order.invitationId) facts.push(['Invitación', 'Se une a la invitación elegida.']);
 
 	return (

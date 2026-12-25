@@ -8,13 +8,7 @@ import {
 	orderFormFromDraft,
 	validateOrderForm,
 } from '@/components/dashboard/clients/order-form';
-import {
-	DESK_NOW,
-	OTHER_REFERRAL_CODE,
-	REFERRAL_CODE,
-	SalesDesk,
-	type DeskAnswer,
-} from '@tests/helpers/sales-desk';
+import { DESK_NOW, SalesDesk, type DeskAnswer } from '@tests/helpers/sales-desk';
 
 const mockGet = jest.fn();
 const mockPost = jest.fn();
@@ -138,27 +132,12 @@ describe('order rules', () => {
 		expect(Object.keys(errors)).toEqual(['chargedAmount']);
 	});
 
-	it('does not take a past sale without a price as fully paid', () =>
-		expect(
-			validateOrderForm(
-				{
-					...emptyOrderForm(TODAY),
-					customerName: 'Laura',
-					chargedAmount: '',
-					isRetroactive: true,
-					payment: 'full',
-				},
-				TODAY,
-			),
-		).toEqual({ chargedAmount: 'Escriba el precio para registrar el pago.' }));
-
 	it('takes back only the days that were written, and the price of today', () => {
 		const written = emptyOrderForm('2026-12-20');
 		const draft = {
 			userId: 'paco',
 			client: null,
 			idempotencyKey: 'key',
-			isRetroactive: false,
 			fields: { ...written, chargedAmount: '1' },
 		};
 		expect(orderFormFromDraft({ ...draft, edited: ['contact'] }, TODAY)).toMatchObject({
@@ -346,8 +325,7 @@ describe('new order', () => {
 		expect({ customerId, leadCode }).toEqual(sent);
 	});
 
-	it('does not give the folio it was opened from, nor its code, to the owner of the email', async () => {
-		desk.referral = { name: 'Ana Soto', code: OTHER_REFERRAL_CODE };
+	it('does not give the folio it was opened from to the owner of the email', async () => {
 		open('?cliente=gaby&pedido=nuevo');
 		await waitFor(() =>
 			expect(orderPanel().getByLabelText('Folio o teléfono')).toHaveValue('CM-AB12CD'),
@@ -370,153 +348,29 @@ describe('new order', () => {
 		answerPaid('Mariana Torres, tiene el correo');
 		await saveOrder();
 		await waitFor(() => expect(desk.sales).toHaveLength(2));
-		expect(desk.sales[0]).toMatchObject({
-			leadCode: 'CM-AB12CD',
-			referralCode: OTHER_REFERRAL_CODE,
-		});
+		expect(desk.sales[0]).toMatchObject({ leadCode: 'CM-AB12CD' });
 		expect(desk.sales[1]).toMatchObject({ customerId: 'mariana' });
 		expect(desk.sales[1].leadCode).toBeUndefined();
-		expect(desk.sales[1].referralCode).toBeUndefined();
 	});
 
-	it('registers a recommended client, and explains a code nobody has', async () => {
-		open('?pedido=nuevo');
-		await fillNewPerson();
-		type('Precio', '1000');
-		expand('Más opciones');
-		type(/^Código de recomendación/, 'nadie1');
-		await saveOrder();
-		await waitFor(() =>
-			expect(orderPanel().getByLabelText(/^Código de recomendación/)).toBeInvalid(),
-		);
-		expect(
-			orderPanel().getByText('Ningún cliente tiene ese código de recomendación.'),
-		).toBeInTheDocument();
-
-		type(/^Código de recomendación/, 'mariana24');
-		press('Revisar pedido');
-		await screen.findByText('Ninguno. Al guardar verá cuánto queda debiendo.');
-		press('Guardar pedido');
-		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 registrado.');
-		expect(desk.sales[1]).toMatchObject({ referralCode: 'MARIANA24', amountPaid: 0 });
-		expect(await (await clientPanel()).findAllByText('$900.00')).not.toHaveLength(0);
-	});
-
-	describe('a client who came from a link', () => {
-		const code = () => orderPanel().getByLabelText(/^Código de recomendación/);
-
-		beforeEach(async () => {
-			desk.referral = { name: 'Mariana Torres', code: REFERRAL_CODE };
-			open('?cliente=gaby&pedido=nuevo');
-			await screen.findByText(/^Prospecto CM-AB12CD/);
-			type('Precio', '1000');
-			answerPaid('Aún no');
-		});
-
-		it('has the code in sight and says who receives the credit', async () => {
-			expect(code()).toHaveValue(REFERRAL_CODE);
-			expect(code().closest('details')).toBeNull();
-			expect(code()).toHaveAccessibleDescription(
-				/^Recomendó: Mariana Torres \(MARIANA24\)\. .*Mariana Torres recibe \$200/,
-			);
-			press('Revisar pedido');
-			await screen.findByText(/El saldo de \$200 es para Mariana Torres\./);
-			press('Guardar pedido');
-			await (await clientPanel()).findByText(/registrado\.$/);
-			expect(desk.sales[0]).toMatchObject({ referralCode: REFERRAL_CODE });
-		});
-
-		it('sends the code that replaces it, and can bring the first one back', async () => {
-			type(/^Código de recomendación/, 'beto24');
-			expect(code()).toHaveAccessibleDescription(/para su dueño y no para Mariana Torres/);
-			press('Usar MARIANA24');
-			expect(code()).toHaveValue(REFERRAL_CODE);
-			type(/^Código de recomendación/, 'beto24');
-			press('Revisar pedido');
-			await screen.findByText(/es para el dueño de ese código\./);
-			press('Guardar pedido');
-			await (await clientPanel()).findByText(/registrado\.$/);
-			expect(desk.sales[0]).toMatchObject({ referralCode: OTHER_REFERRAL_CODE });
-		});
-
-		it('says that nobody is rewarded when the code is taken out', async () => {
-			type(/^Código de recomendación/, '');
-			press('Revisar pedido');
-			await screen.findByText('Sin código: no hay descuento ni saldo para Mariana Torres.');
-			press('Guardar pedido');
-			await (await clientPanel()).findByText(/registrado\.$/);
-			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
-		});
-
-		it('still rewards nobody when the draft comes back without who recommended', async () => {
-			type(/^Código de recomendación/, '');
-			cleanup();
-			desk.referral = null;
-			open('?cliente=gaby&pedido=nuevo');
-			await screen.findByText(/Aquí está lo que dejó sin guardar/);
-			await screen.findByText(/^Prospecto CM-AB12CD/);
-			answerPaid('Aún no');
-			await saveOrder();
-			await (await clientPanel()).findByText(/registrado\.$/);
-			expect(desk.sales[0]).toMatchObject({ referralCode: '' });
-		});
-
-		it('drops the code with the client it came from', async () => {
-			type('Folio o teléfono', '55 1234 5678');
-			await screen.findByText(/es un cliente nuevo/);
-			expand('Más opciones');
-			await screen.findByRole('option', { name: 'XV de Renata' });
-			expect(code()).toHaveValue('');
-		});
-	});
-
-	it('saves a quote, and confirms it when the client accepts', async () => {
-		open('?pedido=nuevo');
-		await fillNewPerson();
-		expand('Más opciones');
-		fireEvent.click(screen.getByRole('checkbox', { name: /saldo a favor/ }));
-		fireEvent.click(screen.getByRole('checkbox', { name: /^Es una cotización/ }));
-		const credit = screen.getByRole('checkbox', { name: /no se usa en una cotización/ });
-		expect(credit).toBeDisabled();
-		expect(credit).not.toBeChecked();
-		type(/^Fecha del evento/, '2027-05-01');
-		await saveOrder();
-		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 registrado.');
-		expect(desk.sales[0]).toMatchObject({ isQuote: true, eventDate: '2027-05-01' });
-		expect(desk.sales[0]).not.toHaveProperty('applyReferrerCredit');
-
-		const [confirm] = panel().getAllByRole('link', { name: 'Confirmar pedido' });
+	it('confirms a saved quote when the client accepts', async () => {
+		Object.assign(desk.rows.orders[0], { status: 'quoted', amountPaid: 0 });
+		open('?cliente=mariana');
+		const [confirm] = await (
+			await clientPanel()
+		).findAllByRole('link', { name: 'Confirmar pedido' });
 		fireEvent.click(confirm);
 		await screen.findByRole('form', { name: /^Confirmar CMO/ });
 		// Another tab changed the price: the amount on screen is not the one being accepted.
-		desk.touch('order-2', { totalAmount: 950 });
+		desk.touch('order-1', { totalAmount: 950 });
 		press('Confirmar pedido');
 		await (await clientPanel()).findByText(/cambió en otra pestaña y no se guardó nada/);
-		expect(desk.rows.orders[1].status).toBe('quoted');
+		expect(desk.rows.orders[0].status).toBe('quoted');
 		await screen.findByRole('form', { name: /^Confirmar CMO/ });
 		press('Confirmar pedido');
-		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 confirmado por $950.');
-		expect(desk.rows.orders[1].status).toBe('confirmed');
+		await (await clientPanel()).findByText('Pedido CMO-20261201-AAAA confirmado por $950.');
+		expect(desk.rows.orders[0].status).toBe('confirmed');
 		await (await clientPanel()).findByRole('link', { name: 'Registrar pago' });
-	});
-
-	it('registers a past sale that was cancelled, with nothing to collect', async () => {
-		open('?pedido=nuevo');
-		await fillNewPerson();
-		expand('Más opciones');
-		fireEvent.click(screen.getByRole('checkbox', { name: /^Es una venta pasada/ }));
-		type('Fecha de la venta', '2026-10-15');
-		type(/^Si esa venta se canceló/, 'Cambió de fecha');
-		await saveOrder();
-		await (await clientPanel()).findByText('Pedido CMO-20261221-0002 registrado.');
-		expect(desk.sales[0]).toMatchObject({
-			isRetroactive: true,
-			soldAt: '2026-10-15',
-			cancelReason: 'Cambió de fecha',
-			amountPaid: 0,
-		});
-		await waitFor(() => expect(panel().getByText('Falta')).toBeInTheDocument());
-		expect(panel().queryByRole('link', { name: 'Registrar pago' })).toBeNull();
 	});
 
 	it('opens from an invitation with its data, and only when it is not sold', async () => {
@@ -972,16 +826,10 @@ describe('changes to an order', () => {
 });
 
 describe('records and tools', () => {
-	it('changes the stage of a folio and shows where it came from', async () => {
+	it('saves that a prospect is interested', async () => {
 		open('?cliente=gaby');
-		await (await clientPanel()).findByText(/^Ficha CM-AB12CD/);
-		expand('Ficha CM-AB12CD: etapa, fechas y origen');
-		await (await clientPanel()).findByText('Identificadores de clic');
-		expect(panel().getByText(/anuncio A07/)).toBeInTheDocument();
-		expect(panel().getByLabelText('Valor del paquete (MXN)')).toHaveValue(1899);
-		fireEvent.click(panel().getByRole('radio', { name: 'Lead calificado' }));
-		press('Guardar etapa');
-		await (await clientPanel()).findByText('CM-AB12CD: Lead calificado.');
+		fireEvent.click(await (await clientPanel()).findByRole('button', { name: 'Le interesa' }));
+		await screen.findByText('Guardado: le interesa.');
 		expect(desk.rows.leads[0].stage).toBe('qualified');
 	});
 
@@ -1000,14 +848,6 @@ describe('records and tools', () => {
 		expect(mockPost).toHaveBeenLastCalledWith('/api/dashboard/commercial/consent-withdrawals', {
 			leadCodes: ['CM-AB12CD'],
 		});
-	});
-
-	it('shows the referral code and credit of a client', async () => {
-		open('?cliente=mariana');
-		await (await clientPanel()).findByText('Recomendaciones y saldo a favor');
-		expand('Recomendaciones y saldo a favor');
-		expect(await (await clientPanel()).findAllByText(/MARIANA24/)).not.toHaveLength(0);
-		expect(panel().getByText(/Saldo a favor: \$200/)).toBeInTheDocument();
 	});
 
 	it('opens the data to review on its order', async () => {
@@ -1030,55 +870,20 @@ describe('records and tools', () => {
 		await (await clientPanel()).findByRole('button', { name: 'Generar enlace' });
 	});
 
-	it('loads each tool when it is opened', async () => {
-		desk.reminders = [
-			{
-				id: 'gaby',
-				leadCode: 'CM-AB12CD',
-				name: 'Gabriela Luna',
-				customerId: null,
-				lastActivityAt: DESK_NOW.toISOString(),
-				canRemind: true,
-			},
-		];
-		open('');
-		const tools = within(await screen.findByRole('region', { name: 'Herramientas' }));
-		const asked = (part: string) =>
-			mockGet.mock.calls.some(([path]) => String(path).includes(part));
-		expect(asked('quote-reminders') || asked('lead-ad-codes')).toBe(false);
-
-		expand('Resumen del mes');
-		await tools.findByText('Aún no hay ventas para resumir.');
-		expand('Próximos eventos y etapas');
-		const events = within(await tools.findByRole('list', { name: 'Próximos eventos' }));
-		expect(events.getByRole('link', { name: 'CMO-20261201-AAAA' })).toHaveAttribute(
-			'href',
-			`${PAGE}?cliente=CMO-20261201-AAAA`,
-		);
-		fireEvent.change(tools.getByLabelText('Hasta (opcional)'), {
-			target: { value: '2027-03-01' },
-		});
-		await waitFor(() => expect(asked('eventTo=2027-03-01')).toBe(true));
-		expand('Cotizaciones sin respuesta');
-		await tools.findByRole('button', { name: 'Enviar recordatorio' });
-		expand('Prospectos y códigos de anuncios');
-		await tools.findByText('Nueva ficha desde un chat');
-		expand('Importar ventas pasadas');
-		expect(document.querySelector('.past-sales input[type="file"]')).not.toBeNull();
-		expand('Archivo de clientes para Meta');
-		expect(tools.getByRole('link', { name: 'Descargar archivo (CSV)' })).toHaveAttribute(
-			'href',
-			'/api/dashboard/commercial/customers?export=meta-csv',
-		);
-		expect(tools.queryByText('Vistas anteriores')).toBeNull();
-	});
-
-	it('offers to try again when a tool cannot be loaded', async () => {
-		open('');
-		await screen.findByRole('region', { name: 'Herramientas' });
-		mockGet.mockResolvedValueOnce(LOST_ANSWER);
-		expand('Resumen del mes');
-		fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
-		await screen.findByText('Aún no hay ventas para resumir.');
+	it('offers no tools, referral balance, quote or past sale', async () => {
+		open('?cliente=mariana');
+		await (await clientPanel()).findByText('Permiso para anuncios');
+		expect(screen.queryByRole('region', { name: 'Herramientas' })).toBeNull();
+		expect(screen.queryByText('Recomendaciones y saldo a favor')).toBeNull();
+		cleanup();
+		open('?pedido=nuevo');
+		await fillNewPerson();
+		expand('Más opciones');
+		// The invitations load on opening; waiting for them keeps the update inside the test.
+		await screen.findByRole('option', { name: 'XV de Renata' });
+		expect(
+			orderPanel().queryByRole('checkbox', { name: /cotización|venta pasada/ }),
+		).toBeNull();
+		expect(orderPanel().queryByLabelText(/Código de recomendación/)).toBeNull();
 	});
 });

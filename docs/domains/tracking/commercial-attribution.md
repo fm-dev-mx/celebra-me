@@ -186,7 +186,8 @@ submitted, an invitation draft can be created from the order (`create_order_invi
 Every lead row is also the owner's lead record («ficha»), managed inside `/dashboard/ventas` («Ficha
 CM-…» in the client panel; `/dashboard/fichas` redirects there). Owner:
 `src/lib/commercial/lead-record.ts` and `lead-record.service.ts`; API
-`/api/dashboard/commercial/lead-records` and `lead-ad-codes`.
+`/api/dashboard/commercial/lead-records` (only `PATCH`). The panel has no screen to capture chat
+leads or manage ad codes.
 
 - **Origin fields:** `route` (`landing` or `chat`), `utm_campaign` (campaign), `utm_content` (ad),
   `ad_code`, `fbc`, `fbp`, `fbclid`, `ttclid` and `ctwa_clid`. `ctwa_clid` stays empty until it is
@@ -221,9 +222,9 @@ through `updateLeadStage`.
 - **Only forward.** `new` → `qualified` → `order_confirmed` → `paid_delivered`. A more advanced
   stage set by hand stays. Cancelling is the only step back. A card in `lost` or `order_cancelled`
   comes back only with a new sale, a confirmed quote, a first deposit or «Reintentar».
-- **Quotes.** An order can still be `quoted`. «Confirmar pedido» (`POST` `quick-sales/{orderId}`
-  with `action: confirm`) makes it `confirmed` without a payment and moves the card; repeating it
-  changes nothing, and a cancelled or lost order answers 409.
+- **Quotes.** The panel creates no new quotes; saved ones stay `quoted`. «Confirmar pedido» (`POST`
+  `quick-sales/{orderId}` with `action: confirm`) makes it `confirmed` without a payment and moves
+  the card; repeating it changes nothing, and a cancelled or lost order answers 409.
 - **Value.** On a card already in its stage, `package_value` is written only when empty or when the
   price of the sale changed. An unknown past price writes nothing.
 - **The sale comes first.** The order is saved before the card moves. If the card fails, the API
@@ -475,15 +476,14 @@ on again.
 
 ### CRM lead-stage events
 
-The commercial outbox also sends CRM stage events for existing lead milestones: `quote_sent` maps to
-`LeadQuoted`, marking an order's deposit paid maps its linked lead to `LeadPaid`, and the `lost`
-demo follow-up maps to `LeadLost`. The current app has no generic lead-status mutation endpoint, so
-these events follow the existing quote, deposit-paid and loss actions. These rows use
-`crm_lead_quoted`, `crm_lead_paid` or `crm_lead_lost` as `trigger_status`, have a stable `event_id`
-per lead and stage, and carry `lead_id` without an order, customer, value or event source URL. The
-existing foreign key clears `lead_id` if a lead is deleted, so pending outbox rows do not block that
-deletion. The `custom_data` identifies `event_source=crm`, `lead_event_source=Celebra-me` and the
-stage; `action_source` is `system_generated`.
+The commercial outbox also sends CRM stage events for existing lead milestones: marking an order's
+deposit paid maps its linked lead to `LeadPaid`. `LeadQuoted` and `LeadLost` were queued only by the
+demo follow-up, which was removed, so no new ones are queued; rows already stored are delivered as
+before. These rows use `crm_lead_quoted`, `crm_lead_paid` or `crm_lead_lost` as `trigger_status`,
+have a stable `event_id` per lead and stage, and carry `lead_id` without an order, customer, value
+or event source URL. The existing foreign key clears `lead_id` if a lead is deleted, so pending
+outbox rows do not block that deletion. The `custom_data` identifies `event_source=crm`,
+`lead_event_source=Celebra-me` and the stage; `action_source` is `system_generated`.
 
 The queue checks `leads.consent_marketing` before inserting and, when the lead has a session, also
 requires that session's latest marketing-consent snapshot (`hasLeadMarketingConsent()`). Delivery
@@ -597,10 +597,11 @@ parses the session's `landing_path` and verifies it using `classifyTrackingRoute
 
 ### Commercial numbers and delivery (`/dashboard/commercial`)
 
-Super admins open «Números» at `/dashboard/commercial` (default view), with «Demos» and «Técnico»
-tabs. Legacy links with `?folio=` or `?vista=ventas` redirect to `/dashboard/ventas`. The «Técnico»
-view exposes CAPI outbox ledger logs (status, value, attempts, errors) and lets super admins trigger
-batch processing or retry individual skipped/failed events.
+Super admins open «Números» at `/dashboard/commercial` (default view), with a «Demos» tab. «Técnico»
+has no tab: it is reached from the delivery notice in «Números» and from the link of the weekly
+review. Legacy links with `?folio=` or `?vista=ventas` redirect to `/dashboard/ventas`. The
+«Técnico» view exposes CAPI outbox ledger logs (status, value, attempts, errors) and lets super
+admins trigger batch processing or retry individual skipped/failed events.
 
 ### Past clients and referrals
 
@@ -608,8 +609,9 @@ Migration `20261102180000_past_clients_and_referrals.sql` adds past sales and th
 It must be applied (owner-authorized, guarded workflow) before the application code that uses it is
 deployed; merging it does not apply it.
 
-**Past sales.** An order created with «Venta anterior» stores `is_past_sale = true` and its real
-`sold_at` date, and flags the linked lead `is_past_sale`. A past sale never reaches Meta:
+**Past sales.** The panel no longer records them; `pnpm sales:past` does. A past sale stores
+`is_past_sale = true` and its real `sold_at` date, and flags the linked lead `is_past_sale`. A past
+sale never reaches Meta:
 
 - `register_commercial_deposit_purchase` returns `conversion_event: null` and inserts no outbox row,
   so no CAPI `Purchase` is sent when its deposit is marked paid;
@@ -623,58 +625,21 @@ capture stores it on the lead as `referral_code_used` together with the referrer
 When a lead was already attributed, the first referrer wins. A code that resolves to the same
 customer (self-referral) is ignored.
 
-**Who is rewarded.** The code on the order decides both the discount and the credit; the lead keeps
-the link it came from. For a prospect who came from a link, the new order form shows «Recomendó»
-with the name and fills in the code:
+**Rewards are no longer applied.** A new order gets no referral discount, awards no credit and
+spends no balance, also for a prospect who came from a link; the API takes no referral code. Stored
+codes, balances and orders stay as they are. Cancelling an older order that awarded credit still
+takes it back (see «Cancel or refund»).
 
-| Code on the order         | Friend        | Credit goes to        |
-| ------------------------- | ------------- | --------------------- |
-| Left as filled in         | 10 % discount | Who shared the link   |
-| Changed to another client | 10 % discount | The owner of that one |
-| Taken out                 | No discount   | Nobody                |
-| One that nobody has       | Not saved     | Not saved             |
-
-A form that sends no code leaves the decision to the link: the older sales screen, a client who buys
-again, or a referrer lookup that failed. The referrer is then credited, and through the quick sale
-registry the friend pays the price as written, without the discount.
-
-**Rewards.**
-
-| Who      | Reward                                                     | When                                    |
-| -------- | ---------------------------------------------------------- | --------------------------------------- |
-| Friend   | 10 % off the current package price (`discount_amount`)     | Order created with a valid code         |
-| Referrer | $200 MXN credit (`referral_credit_mxn`) per confirmed sale | Friend's deposit is registered          |
-| Referrer | Credit is spent on their own next order, $1 MXN floor      | Order created with «Usar saldo a favor» |
-
-`total_amount` is always the **net** amount after the discount and credit. The CAPI `Purchase` value
-reads `total_amount`, so Meta receives the net amount. The manual lead-record CRM `Purchase` uses
-the `packageValue` the operator types; enter the net amount there too.
-
-**Meta customer list.** `GET /api/dashboard/commercial/customers?export=meta-csv` (strong admin
-session, `no-store`) downloads `celebra-me-clientes-meta.csv` with the columns
-`phone,fn,ln,ct,st,country`. It lists only customers with a confirmed sale, one row per E.164 phone,
-`country` defaulting to `MX`. A Mexican city found in `src/lib/commercial/mexican-cities.ts` is
-written under its canonical name (`cd juarez` → `Ciudad Juárez`) with its state in `st`; any other
-city is kept as stored and `st` stays empty. RSVP and guest data are never part of it. The file is
-uploaded to Meta by the owner by hand; no code uploads it. The privacy notice
-(`src/pages/privacidad.astro`, sections 2, 4, 6 and 7) discloses this use and the opt-out; remove a
-customer who opts out before the next upload.
+`total_amount` is always the **net** amount. The CAPI `Purchase` value reads `total_amount`, so Meta
+receives the net amount. The manual lead-record CRM `Purchase` uses the `packageValue` the operator
+types; enter the net amount there too.
 
 #### CRM how-to (owner)
 
-1. **Registrar un cliente anterior:** regístrelo junto con su venta, como en el paso 2. El panel no
-   tiene un formulario para dar de alta a un cliente sin pedido ni para escribir su ciudad y país.
-2. **Registrar una venta anterior:** en «Ventas», abra «Nuevo pedido», marque «Es una venta pasada»
-   y escriba la fecha real de la venta. Ese pedido no se envía a Meta.
-3. **Compartir el enlace de recomendación:** en «Ventas», abra al cliente y luego «Recomendaciones y
-   saldo a favor»: muestra el código, el enlace y el saldo a favor. «Copiar mensaje de WhatsApp»
-   copia un mensaje en «usted» que menciona los precios actualizados.
-4. **Venta de un recomendado:** si el prospecto llegó con `?ref=`, el pedido nuevo muestra quién lo
-   recomendó con su código ya puesto; si no, escríbalo en «Código de recomendación». El código del
-   pedido decide quién recibe los $200 MXN de saldo: si lo cambia, son para el dueño del código
-   nuevo; si lo borra, no hay descuento ni saldo. El descuento es de 10 %.
-5. **Lista para Meta:** en «Ventas», «Archivo de clientes para Meta» descarga el archivo (CSV) para
-   subirlo a una audiencia personalizada.
+1. **Registrar un cliente:** regístrelo junto con su venta, como en «Registro de ventas». El panel
+   no tiene un formulario para dar de alta a un cliente sin pedido.
+2. **Registrar una venta anterior:** el panel ya no lo hace; se cargan con `pnpm sales:past` en
+   Local o Preview. Esos pedidos no se envían a Meta.
 
 ### Quick sale API (`/api/dashboard/commercial/quick-sales`)
 
@@ -781,8 +746,7 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
    propone el de ese día. Un precio menor al regular se guarda como descuento.
 3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha o tipo use «Editar»;
    para el precio, «Corregir precio o dar cortesía»; para una cancelación, «Cancelar pedido».
-4. Para capturar ventas anteriores marque «Es una venta pasada». Precio y origen pueden quedar como
-   desconocidos.
+4. El panel no registra cotizaciones, ventas pasadas, códigos de recomendación ni saldo a favor.
 5. Para un pedido de prueba use «Marcar como prueba». Deja de contar y no se envía a Meta.
 6. Para ver solo a quienes deben, use el filtro «Por cobrar»; al abrir un cliente se ven sus pagos.
    Un pedido cotizado que el cliente aceptó sin pagar se confirma con «Confirmar pedido».
@@ -790,11 +754,8 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
 #### Carga en lote de ventas pasadas
 
 `pnpm sales:past` arma la hoja de las invitaciones sin venta y la carga de una vez en Local o
-Preview. Producción no es un destino del comando: sus ventas se cargan desde el panel publicado
-(sección «Cargar ventas pasadas desde una hoja» de Ventas): se sube la hoja, se ve la vista previa
-en seco fila por fila y, al confirmar, se registran en tandas de 8 filas por petición
-(`POST /api/dashboard/commercial/quick-sales/past-sales`). Repetir la carga es seguro. Las ventas
-pasadas nunca se envían a Meta.
+Preview. Producción no es un destino del comando y el panel ya no tiene una pantalla para cargar la
+hoja. Repetir la carga es seguro. Las ventas pasadas nunca se envían a Meta.
 
 ```bash
 pnpm sales:past -- --template .agent/tmp/reports/ventas-pasadas.csv
@@ -843,13 +804,18 @@ The menu entry «Ventas» opens it. Legacy URLs (`/dashboard/ventas/nueva`, `/da
   row counts as unpaid), it asks for «Marcar como pagada y entregar», which opens the invitation.
   Nothing marks it automatically.
 
-| Filter            | Who is in it                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| `por-atender`     | Orders with a next action, and prospects who wrote or changed stage in the last 7 days |
-| `prospectos`      | People with an open lead or a quote                                                    |
-| `por-cobrar`      | Clients with a balance due                                                             |
-| `todas`           | Everyone who can be identified                                                         |
-| `sin-identificar` | Folios with neither name nor phone; never counted as pending                           |
+- **Filter:** `por-atender`
+  - **Who is in it:** Orders with a next action or with more collected than their price, and
+    prospects who wrote or changed stage in the last 7 days
+- **Filter:** `prospectos`
+  - **Who is in it:** People with an open lead or a quote
+- **Filter:** `por-cobrar`
+  - **Who is in it:** Clients with a balance due
+- **Filter:** `todas`
+  - **Who is in it:** Everyone who can be identified
+
+Folios with neither name nor phone have no filter and are never counted as pending; searching for
+the folio still finds them.
 
 Everything is saved through the endpoints the older screens already use:
 
@@ -857,12 +823,9 @@ Everything is saved through the endpoints the older screens already use:
 - **«Nuevo pedido»**, through `POST /api/dashboard/commercial/quick-sales`. One box takes the folio
   or the phone and fills in what is known of that person, never over what was already written. The
   price in force stays in sight and «¿Ya pagó?» starts with no answer. A summary shows the price and
-  what will change before anything is saved. The day the client wrote, the source, the invitation,
-  the event date, quotes, referral codes and past sales (also cancelled ones) are under «Más
-  opciones». A quote, an order with a referral reward and a cancelled past sale are saved without a
-  payment. An unknown referral code, or the buyer's own, answers `400 referral_code_not_found` and
-  saves nothing. A quote has no sale day (it counts on the day it is confirmed) and never spends the
-  client's credit. The 10 % of a recommendation is only taken when its code is written.
+  what will change before anything is saved. The day the client wrote, the source, the invitation
+  and the event date are under «Más opciones». The form creates no quote or past sale and takes no
+  referral code or credit.
 - **«Registrar pago»**, through `POST /api/dashboard/commercial/quick-sales/{orderId}`, starting
   from the balance. An amount above the balance is refused before it is sent, and the server checks
   again.
@@ -870,29 +833,21 @@ Everything is saved through the endpoints the older screens already use:
   edit, correct the price or give it as a courtesy (with a reason), cancel and mark as test.
   Cancelling asks for the refund and then for a yes that names the client, the price, the refund and
   the referral credit it takes back.
-- **«Ficha CM-…»:** stage, reason, package value, dates of each stage, origin and click identifiers.
-  «Permiso para anuncios» withdraws the marketing consent of someone who asks in writing.
-  «Recomendaciones y saldo a favor» has the client's code and credit.
+- **The client:** «Le interesa» / «No compró», «Origen del folio» and «Permiso para anuncios», which
+  withdraws the marketing consent of someone who asks in writing.
 
-Under the list, each tool loads when it is opened: month summary, upcoming events and stages,
-unanswered quotes, chat leads and ad codes, demo follow-up, past-sales file and the customer file
-for Meta. Forms the clients sent and nobody has reviewed are shown above the tools.
+Forms the clients sent and nobody has reviewed («Datos por revisar») are shown above the list. There
+are no other tools under it.
 
 Each form keeps one idempotency key across retries, so an attempt whose answer was lost can be sent
-again without recording it twice. A refused folio, phone, email, invitation or referral code is
-explained next to its field.
+again without recording it twice. A refused folio, phone, email or invitation is explained next to
+its field.
 
 **Two tabs.** Confirm, pay, edit (also only the name), correct price and cancel send
 `expectedUpdatedAt`, the `updated_at` of the order on screen. If the order changed since, the API
 answers `409 sale_changed`, saves nothing, and the panel shows the order as it is now. The value is
 optional: the older screens do not send it. The panel also reads the order again when the answer of
 a change is lost.
-
-**Unanswered quotes.** `quote-reminders.service.ts` starts from real orders in `quoted`, not from a
-lead status: a customer whose quote has no sale confirmed after it, whose lead is not `lost` and
-whose event day has not passed. Each customer appears once, and test (QA) orders are left out. A
-quote without a folio is not listed, because the permission to contact the person is stored in the
-lead.
 
 The address keeps the filter, the client and the open form: `pedido=nuevo`, or `pago`, `confirmar`,
 `datos`, `editar`, `precio`, `cancelar` or `prueba` with the order id. It never keeps the search,
@@ -1184,10 +1139,12 @@ access. Server-side `Contact` and `Lead` delivery through the outbox was added o
 | «Demos»   | `demos`   | Which demo is seen, opened and leads to WhatsApp              | The last 30 complete days (`demo-conversion-report.server.ts`)                         |
 | «Técnico» | `tecnico` | Whether Meta receives the events and how well it matches them | Undelivered events and Purchases (`meta-delivery.server.ts`), the stored weekly review |
 
+«Técnico» has no tab: it is reached from the delivery notice in «Números» and from the link of the
+weekly review.
+
 A read that fails is shown as unknown («Sin dato» or «No se pudo leer»), never as a zero or a
 partial total, and never takes the rest of the page down. Paged reads continue to an empty page. No
-view reads a whole table without a date or a state filter, except the short append-only follow-up
-ledger. Record by record history stays in Ventas.
+view reads a whole table without a date or a state filter. Record by record history stays in Ventas.
 
 **Demos.** The list is the canonical demo collection, including demos the showroom does not list. A
 view, an opening or a tap counts only for visits that accepted cookies.
@@ -1197,30 +1154,17 @@ view, an opening or a tap counts only for visits that accepted cookies.
   that nobody wrote.
 - «Abrieron» compares sessions that opened the envelope with the sessions that saw the demo since
   the first opening was stored, so older visits never read as unopened.
-- The follow-up counts of the period are not a cohort conversion rate.
+- Each demo keeps its links to copy and open it, and one line with the site visits. The panel has no
+  follow-up or payment record per demo.
 
 **Técnico.** The state looks at failures of the last seven days; older ones are counted apart, and
 rows in the queue count at any age. QA records and past sales are left out. «Pagos por revisar»
-lists paid orders without their event and orders with more collected than their price.
+lists paid orders without their event. Orders with more collected than their price are under «Por
+atender» in Ventas.
 
 Migration `20260925182713_commercial_demo_followups.sql` is merged to `main`; read its apply state
-per environment from `pnpm dbs`, not from this document. It adds an append-only milestone ledger
-linked to existing leads and authenticated actors. It does not create a new CRM, alter order/payment
-state, or emit provider events. Service-role SELECT/INSERT only; anonymous and authenticated direct
-access is denied by privileges and RLS. The existing admin authentication, CSRF, runtime mutation
-guard and rate limiting protect the POST endpoint.
-
-A lead code selects an existing opportunity; only sharing/contact milestones can create a missing
-opportunity, with no personal fields or marketing consent. Operators reuse the same code for the
-same opportunity and link existing conversations manually. Each lead/demo/action is recorded once.
-Retries preserve the request ID and return the original milestone without changing its timestamp.
-This minimal ledger does not provide corrections or reopening; those require a separately reviewed
-administrative workflow. Loss reasons use a closed list and default to “No informado”.
-
-Payments use existing orders and the first confirmed-deposit timestamp. A payment is assigned only
-when exactly one style was recorded as shared before that payment; ambiguous/unlinked payments
-remain unattributed. Multiple styles and later shares cannot arbitrarily change historical credit.
-Existing order and Purchase transitions remain owned by the Sales Workspace.
+per environment from `pnpm dbs`, not from this document. It added an append-only ledger of demo
+follow-up milestones. The application no longer reads or writes it; the table and its rows are kept.
 
 ### Remaining acceptance gates
 
@@ -1239,28 +1183,29 @@ writes the texts and `numbers-attention.ts` decides what needs someone today.
 
 | «Requiere atención hoy»     | Shown when                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Pedidos con saldo           | A confirmed or partly paid order has a balance; past sales are left out                               |
-| Leads sin etapa             | A lead of the eight weeks is still «Nuevo» after seven days                                           |
 | Pedidos sin origen          | An order of the last four weeks has no source, so the cost per Meta order reads higher than it is     |
 | Envíos a Meta sin confirmar | An event failed or stayed unconfirmed in the last seven days                                          |
 | Sin gasto en anuncios       | The last day with spend is 3 to 28 days back: a pause or a failed collection, and the text asks which |
 
-A check that could not run is named, so an empty list always means that nothing is pending.
+A check that could not run is named, so an empty list always means that nothing is pending. «Pedidos
+sin origen» opens one of those orders in Ventas; the spend notice has no button. Balances are under
+«Por cobrar» in Ventas.
+
+«Este mes» shows the sales, revenue and collected money of the running month.
 
 It covers the last eight **completed** Monday–Sunday weeks (America/Mazatlan) and compares the last
 four with the four before them. The week in progress is left out.
 
-| Figure                             | Source                                                 | Rule                                                                                            |
-| ---------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Spend                              | `meta_ads_insights_daily`, `campaign` level, `unified` | Sum of `raw.spend`; the internal snapshots of the same table use other windows and are not read |
-| Conversations                      | Same rows, `raw.conversations_started`                 | Sum of `onsite_conversion.messaging_conversation_started_7d`                                    |
-| Cost per conversation              | Both                                                   | Spend / conversations, only when every day with spend was collected with conversations          |
-| Qualified leads                    | `leads.qualified_at` and the dates of the order stages | First of those dates; not sent back to «Nuevo»                                                  |
-| Lost leads                         | `leads.lost_at`, `lost_reason`                         | Still in stage `lost`                                                                           |
-| Orders, revenue, collected         | `listQuickSales` → `buildSalesSummary`                 | Same sale date and totals as the sales registry; cancelled orders out                           |
-| Cost per Meta order                | Spend and orders                                       | Spend / orders from `meta_whatsapp`, `meta_messenger` and `meta_instagram`                      |
-| Orders of unknown source           | `sales_orders.sale_source`                             | Empty or `unknown`, out of all orders of the range                                              |
-| Leads without a stage after 7 days | `leads.stage`                                          | Still «Nuevo», out of the leads of the eight weeks that arrived at least seven days ago         |
+| Figure                     | Source                                                 | Rule                                                                                            |
+| -------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Spend                      | `meta_ads_insights_daily`, `campaign` level, `unified` | Sum of `raw.spend`; the internal snapshots of the same table use other windows and are not read |
+| Conversations              | Same rows, `raw.conversations_started`                 | Sum of `onsite_conversion.messaging_conversation_started_7d`                                    |
+| Cost per conversation      | Both                                                   | Spend / conversations, only when every day with spend was collected with conversations          |
+| Qualified leads            | `leads.qualified_at` and the dates of the order stages | First of those dates; not sent back to «Nuevo»                                                  |
+| Lost leads                 | `leads.lost_at`, `lost_reason`                         | Still in stage `lost`                                                                           |
+| Orders, revenue, collected | `listQuickSales` → `buildSalesSummary`                 | Same sale date and totals as the sales registry; cancelled orders out                           |
+| Cost per Meta order        | Spend and orders                                       | Spend / orders from `meta_whatsapp`, `meta_messenger` and `meta_instagram`                      |
+| Orders of unknown source   | `sales_orders.sale_source`                             | Empty or `unknown`, out of all orders of the range                                              |
 
 - **By campaign** the last four weeks add up the same rows per campaign: spend, conversations, cost
   of each one and days with spend. Orders cannot be split by campaign yet.

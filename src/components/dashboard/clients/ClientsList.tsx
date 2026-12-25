@@ -9,8 +9,6 @@ import {
 	type ClientSearchIssue,
 } from '@/lib/commercial/client-view';
 
-const MAIN_FILTERS = CLIENT_FILTERS.filter((filter) => filter !== 'sin-identificar');
-
 const SEARCH_ISSUES: Record<ClientSearchIssue, (query: string) => string> = {
 	unknown_folio: (query) =>
 		`No existe el folio ${query.toUpperCase()}. Revíselo: es CM- y seis letras o números.`,
@@ -76,7 +74,6 @@ export default function ClientsList(props: Props) {
 	const { filter, query, clients, onFilter, onOpen } = props;
 	const { list, phase } = clients;
 	const counts = list?.counts;
-	const unidentified = counts?.['sin-identificar'] ?? 0;
 	const isActive = (value: ClientFilter) => !query && filter === value;
 	const showsItems = list && phase !== 'loading' && phase !== 'error';
 
@@ -95,7 +92,7 @@ export default function ClientsList(props: Props) {
 				/>
 			</form>
 			<div className="clients__filters" role="group" aria-label="Filtrar clientes">
-				{MAIN_FILTERS.map((value) => (
+				{CLIENT_FILTERS.map((value) => (
 					<button
 						key={value}
 						type="button"
@@ -120,11 +117,6 @@ export default function ClientsList(props: Props) {
 			)}
 			{showsItems && (
 				<>
-					{filter === 'sin-identificar' && !query && (
-						<p className="clients__meta">
-							Folios sin nombre ni teléfono. No cuentan como pendientes.
-						</p>
-					)}
 					<p role="status" className={list.items.length ? 'clients__meta' : 'sr-only'}>
 						{list.total === 1 ? '1 resultado' : `${list.total} resultados`}
 						{list.items.length < list.total && `, se muestran ${list.items.length}`}
@@ -160,16 +152,6 @@ export default function ClientsList(props: Props) {
 						</button>
 					)}
 				</>
-			)}
-			{(unidentified > 0 || filter === 'sin-identificar') && (
-				<button
-					type="button"
-					className="btn-ghost clients__unidentified"
-					aria-pressed={isActive('sin-identificar')}
-					onClick={() => onFilter('sin-identificar')}
-				>
-					{CLIENT_FILTER_LABELS['sin-identificar']} {unidentified}
-				</button>
 			)}
 		</>
 	);

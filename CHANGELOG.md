@@ -10,6 +10,18 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+### Changed
+
+- Commercial: a new order gives no referral discount or credit and spends no balance. Stored codes,
+  balances and orders stay as they are.
+- Commercial: orders with more collected than their price are listed under «Por atender» in Ventas,
+  Números adds the running month and Técnico is no longer a tab.
+
+### Removed
+
+- Commercial: the tools under Ventas, the lead stage card, the demo follow-up and the panels, API
+  routes and styles that only they used.
+
 ## [0.96.0] - 2026-12-23
 
 Leaves Ventas as the only sales screen, takes back unused referral credit when an order is cancelled
