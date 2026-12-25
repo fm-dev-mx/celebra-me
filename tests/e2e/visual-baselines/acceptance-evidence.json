@@ -1,33 +1,33 @@
 {
-    "referenceSha": "2cdcbe142aed1c2d4b37760d575a0f18dc98d26e",
-    "acceptedAt": "2026-12-24T21:02:32.181Z",
+    "referenceSha": "1a8fb4a1ade49592a2de5f6ba96ea943499e36c5",
+    "acceptedAt": "2026-12-24T23:59:52.356Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "f6f2a8e3858bb61ccc410d051324366167735d9b06d33322d79a94bbbb648d14",
-    "acceptedManifestSha256": "e542e05a88562b908644fcda2c9d576b2ad270f99382ad6fad4dcd1e49a68ce9",
+    "candidateManifestSha256": "1ff5b9faffbbcf1565253bc202b4192e75d6c904aeeaa10b22cd4bdb2f464665",
+    "acceptedManifestSha256": "2be9aaa70e8e4a5e20daec2f0e430dbb52c180a7ac26054c812ecc4e9e58e342",
     "reviewedPaths": [
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
-        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png"
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
             "status": "changed",
-            "sha256": "8c0bd86b599057aea21a0cc616fff59fcedad3f4dfa7a92d6140bd82edc72768",
-            "previousSha256": "369978df774a40e8724185f6b95a029f07edaf224c3b8250fa468c5fa2130db1",
-            "differentPixels": 882971,
-            "pixelRatio": 0.16896993843780916,
-            "heightDelta": -77
+            "sha256": "d4d6463a40e926983b614b8044879ac16252b892a0e12c8cf452e19f1602853c",
+            "previousSha256": "8a34ffbd04e6ad60c4c4aee1136e94ab6bd9364e38973be5931106d1940c6250",
+            "differentPixels": 1901117,
+            "pixelRatio": 0.08410652601700254,
+            "heightDelta": -821
         },
         {
-            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
             "status": "changed",
-            "sha256": "fb318a7aa782892f99b4b3f64d7a637ee17c4157c8adf66a7aa0ea58defd0020",
-            "previousSha256": "1b2fa4520597dbbc52582399d13d1632ef837af741d6aeec23e433a390ef1054",
-            "differentPixels": 2887481,
-            "pixelRatio": 0.14383438339350757,
-            "heightDelta": 27
+            "sha256": "a462341bf9e2bd4ccab7584d369a92030e1aae121ff36c256657c459a7637e02",
+            "previousSha256": "c0cbe7ca1b77d3ecd6988094de2cf5ceaa233d7262a8875c914e659e6b4146a3",
+            "differentPixels": 699228,
+            "pixelRatio": 0.13450054821397658,
+            "heightDelta": -728
         }
     ],
-    "renderNoise": 138,
+    "renderNoise": 151,
     "removed": []
 }
