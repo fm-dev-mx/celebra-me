@@ -22,8 +22,8 @@
 	--family-meta-size: 0.75rem;
 	--footer-replay-font-size: 0.75rem;
 
-	// Both sales photographs are full portraits: the crop holds the face.
-	--demo-conversion-photo-position: 50% 12%;
+	// The closing photograph is a full-length portrait: the crop lifts her face clear of the veil.
+	--demo-conversion-photo-position: 50% 36%;
 
 	// The family photo is a landscape of three: a shorter window on phones keeps the parents in frame.
 	--interlude-min-height-1-sm: 27rem;
@@ -156,6 +156,9 @@
 		--gallery-overlay-emphasis-opacity: 1;
 		--gallery-overlay-hover-opacity: 1;
 		--gallery-caption-size: clamp(0.8125rem, 1.2vw, 0.95rem);
+
+		// She stands right of centre in the wide panel photograph; phones crop it to her.
+		--demo-conversion-photo-position: 76% 12%;
 	}
 
 	// Phones: a smaller quote pill (its position lives in the preset shell).

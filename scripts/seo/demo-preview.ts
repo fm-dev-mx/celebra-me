@@ -45,7 +45,12 @@ const compositions: Record<string, DemoPreviewComposition> = {
 		zoom: 1.15,
 	},
 	'demo-xv-joyero': { sourceKey: 'gallery02', verticalPosition: 0.04 },
-	'demo-xv-enchanted-rose': { sourceKey: 'heroDesktop', verticalPosition: 0.5 },
+	'demo-xv-enchanted-rose': {
+		sourceKey: 'heroDesktop',
+		verticalPosition: 0.1,
+		focusX: 0.62,
+		zoom: 1.25,
+	},
 };
 
 export function getDemoPreviewComposition(slug: string): DemoPreviewComposition {

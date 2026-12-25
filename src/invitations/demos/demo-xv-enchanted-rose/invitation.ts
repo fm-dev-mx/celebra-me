@@ -6,12 +6,12 @@ export default defineDemoInvitation({
 	routeSlug: 'rose',
 	conversionPhotos: {
 		gallery: {
-			key: 'portrait',
-			alt: 'Isabella Rose sonríe con las manos juntas junto al muro de cantera de la hacienda',
+			key: 'heroDesktop',
+			alt: 'Isabella Rose sonríe con su vestido palo de rosa junto a la capilla',
 		},
 		closing: {
 			key: 'hero',
-			alt: 'Isabella Rose de cuerpo entero junto a la fuente del jardín',
+			alt: 'Isabella Rose abre la falda de su vestido palo de rosa frente a la capilla',
 		},
 	},
 	showroom: {

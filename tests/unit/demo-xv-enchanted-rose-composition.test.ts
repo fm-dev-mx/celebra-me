@@ -34,15 +34,22 @@ function invitationPhotos(): string[] {
 describe('demo XV Rosa encantada', () => {
 	it('never shows the same photograph twice inside the invitation', () => {
 		const photos = invitationPhotos();
-		expect(photos).toHaveLength(10);
+		expect(photos).toHaveLength(9);
 		expect(new Set(photos).size).toBe(photos.length);
-		expect(photos).not.toContain('gallery03');
-		expect(existsSync(join(DEMO_DIR, 'assets/gallery-03.webp'))).toBe(false);
+		for (const retired of ['03', '07']) {
+			expect(photos).not.toContain(`gallery${retired}`);
+			expect(existsSync(join(DEMO_DIR, `assets/gallery-${retired}.webp`))).toBe(false);
+		}
+	});
+
+	it('reserves the colour of the dress in the photographs', () => {
+		expect(raw).toContain('<strong>palo de rosa</strong> está reservado para la quinceañera');
+		expect(raw).not.toMatch(/blush<|chambelanes/i);
 	});
 
 	it('keeps the whole album and gives the sales panels their own photographs', () => {
 		const photos = DEMO_INVITATIONS.find((demo) => demo.slug === SLUG)?.conversionPhotos;
-		expect(photos?.gallery.key).toBe('portrait');
+		expect(photos?.gallery.key).toBe('heroDesktop');
 		expect(photos?.closing.key).toBe('hero');
 		expect(invitationPhotos()).not.toContain(photos?.gallery.key);
 		expect(getDemoConversion(SLUG)?.galleryImage?.image).toBeDefined();
