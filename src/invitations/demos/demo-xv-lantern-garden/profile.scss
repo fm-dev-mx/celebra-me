@@ -198,17 +198,17 @@ $america-lantern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 	// the godparents is drawn out from its centre on the way.
 	--family-shine: linear-gradient(
 		100deg,
-		var(--color-gold-ink) 0 40%,
-		color-mix(in srgb, var(--color-lantern-amber) 60%, var(--color-gold-ink)) 47%,
+		var(--color-gold-ink) 0 44%,
+		color-mix(in srgb, var(--color-lantern-amber) 60%, var(--color-gold-ink)) 49%,
 		currentcolor 54% 100%
 	);
-	--family-shine-size: 220% 100%;
+	--family-shine-size: 240% 100%;
 	--family-shine-clip: text;
 	--family-shine-fill: transparent;
 	--family-shine-name: family-light;
 	--family-shine-timeline: --family-name-light;
-	--family-shine-range: entry 100% cover 55%;
-	--family-shine-range-godparents: entry 100% cover 55%;
+	--family-shine-range: entry 100% cover 45%;
+	--family-shine-range-godparents: entry 100% cover 45%;
 	--family-shine-glow: rgb(232 160 64 / 45%);
 	--family-divider-draw: family-divider-draw;
 

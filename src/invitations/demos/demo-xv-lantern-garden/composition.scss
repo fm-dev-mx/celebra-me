@@ -34,6 +34,12 @@
 		overflow-x: clip;
 	}
 
+	// Each name is lit by its own way up the screen. A hidden overflow makes the section the scroller
+	// those timelines measure, which never moves and leaves the light stuck halfway across a name.
+	.family {
+		overflow: clip;
+	}
+
 	.event-header__action-btn {
 		@include a11y.touch-target;
 	}
