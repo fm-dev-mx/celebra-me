@@ -53,3 +53,13 @@ describe('Brisa demo venues', () => {
 		expect(existsSync(join(DEMO_DIR, file))).toBe(true);
 	});
 });
+
+describe('Brisa demo sales button', () => {
+	it.each(['personalized-access', 'rsvp'])('steps aside over the %s section', (kind) => {
+		const rule = new RegExp(
+			`\\[data-section-kind='${kind}'\\][^{}]*\\{[^{}]*--demo-floating-quote-over: hidden;`,
+		);
+
+		expect(styles).toMatch(rule);
+	});
+});

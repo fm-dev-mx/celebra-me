@@ -630,6 +630,18 @@
 		);
 		--thank-you-bleed-photo-veil-content: '';
 
+		// On a phone the first lines cross the white dress, below the faces.
+		@media (orientation: portrait) and (width <= 30rem) {
+			--thank-you-bleed-veil: linear-gradient(
+				to bottom,
+				rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,
+				transparent 15%,
+				transparent 32%,
+				rgb(var(--brisa-sea-deep-rgb) / 82%) 46%,
+				var(--brisa-sea-deep) 84%
+			);
+		}
+
 		// On its side the message starts higher over the photograph, so the veil closes sooner.
 		@media (orientation: landscape) and (height <= 500px) {
 			--thank-you-bleed-veil: linear-gradient(
