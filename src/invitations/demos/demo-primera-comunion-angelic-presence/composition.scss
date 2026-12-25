@@ -304,6 +304,12 @@ $soft-ink: rgb(var(--color-grace-ink-rgb) / 82%);
 
 	@include readable.clear-programme($soft-ink);
 
+	// The page already clears the header (`scroll-padding-top`): a margin here cleared it twice.
+	.itinerary,
+	.gallery-section {
+		scroll-margin-top: var(--preview-banner-height, 0);
+	}
+
 	// ---- Album ----
 	// The altar scene closes the album in the sales card, so one print is left: it stands centred.
 	.gallery-section[data-variant='uniform-grid'] .gallery-grid {
