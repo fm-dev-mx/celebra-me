@@ -1,29 +1,18 @@
 {
-    "referenceSha": "4e032c0672b5e2602588f6c835b4994428f68dfa",
-    "acceptedAt": "2026-12-25T01:27:05.271Z",
+    "referenceSha": "8bb0306a4db5c368784cb1bc8a01e2eb5bc3aba8",
+    "acceptedAt": "2026-12-25T02:09:45.784Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "3185e662a75d3a2eff776cc629f97e94c1d78559d94ef538a336ea5ce0c7b8e2",
-    "acceptedManifestSha256": "92c120ed12f292c1df6c863cc4ffa0c28dd45e0aff5665b83c3c1b65db313603",
-    "reviewedPaths": [
-        "pages/demo-boda-demo-brisa-mobile.png",
-        "pages/demo-boda-demo-brisa-desktop.png"
-    ],
+    "candidateManifestSha256": "0a789053f424c71e0b35f343865dc77257b586b7eca84c7ec228ad0feb585bf8",
+    "acceptedManifestSha256": "1857fbdb56b2d4ebd965fdf5f6fcfd7b676f1f56d1211292ac0431edd652ea55",
+    "reviewedPaths": ["pages/demo-boda-demo-brisa-desktop.png"],
     "items": [
         {
             "file": "pages/demo-boda-demo-brisa-desktop.png",
             "status": "changed",
-            "sha256": "2a9bfac7fdfe6ff32952d6ed994836ec9b1e722dbd12c77971ae820e37669cca",
-            "previousSha256": "631937b5d7b1a3b54c0affba7b842e0ecc9b8bc6f3db30f21bfd2a1cb9d8a2ed",
-            "differentPixels": 330957,
-            "pixelRatio": 0.014324166406980367
-        },
-        {
-            "file": "pages/demo-boda-demo-brisa-mobile.png",
-            "status": "changed",
-            "sha256": "1259edf3d0bce701c00925e02fe247e7a19a483a47505b4c546136e7cf088241",
-            "previousSha256": "fcb288d89ee74139d82b6ecc77499633d83418f2bcd5b190a3378b4f33c7be7e",
-            "differentPixels": 43136,
-            "pixelRatio": 0.007217771352462034
+            "sha256": "10bde1bf91c3c4e50445497028c0d4b7df0d90f12fac16bbcccbf1d3a3274225",
+            "previousSha256": "2a9bfac7fdfe6ff32952d6ed994836ec9b1e722dbd12c77971ae820e37669cca",
+            "differentPixels": 60198,
+            "pixelRatio": 0.002605432637374052
         }
     ],
     "renderNoise": 150,
