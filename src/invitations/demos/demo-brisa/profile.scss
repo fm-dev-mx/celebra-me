@@ -531,7 +531,6 @@
 		--intersection-stack-recede-scale: 0.94;
 		--intersection-stack-recede-dim: 0.62;
 		--intersection-stack-recede-fade: 0%;
-		--intersection-stack-floor: var(--brisa-sea-deep);
 		--formal-chapter-band: var(--brisa-sea-deep);
 		--formal-chapter-band-rgb: var(--brisa-sea-deep-rgb);
 		--formal-chapter-cream: var(--brisa-ivory);
@@ -576,7 +575,9 @@
 
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		--formal-register-band-bg: transparent;
-		--intersection-stack-surface: transparent;
+
+		// The pass scrolls with the page, so the form carries its own ground and ends where it ends.
+		--intersection-stack-surface: var(--brisa-sea-deep);
 		--intersection-stack-shadow: none;
 	}
 
