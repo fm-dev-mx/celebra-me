@@ -3,25 +3,6 @@
 
 // Lantern Garden composition: what the variants lay out and no token reaches.
 
-/// Slots of the five album prints on a wide pinned stage: top, left and width of each one.
-@mixin spread-album {
-	.scroll-scene__stage .gallery-section__container {
-		max-width: min(84rem, 145svh);
-	}
-
-	.scroll-scene__stage .gallery-grid__item {
-		$slots: (2% 0% 24%) (14% 20% 27%) (38% 41% 22%) (4% 56% 25%) (34% 77% 23%);
-
-		@each $top, $left, $width in $slots {
-			&:nth-child(#{list.index($slots, $top $left $width)}) {
-				top: $top;
-				left: $left;
-				width: $width;
-			}
-		}
-	}
-}
-
 // The lanterns released as the envelope opens climb along both edges, clear of the name and the
 // date. Their drift and pace come from the envelope script; here each one only takes its lane.
 .event--demo-xv-lantern-garden.lantern-send-off .lantern-flight__lantern {
@@ -78,6 +59,25 @@
 		--album-hint: calc((0.85 - var(--scene-progress, 0)) * 20);
 
 		opacity: var(--album-hint);
+	}
+
+	// Slots of the five album prints on a wide pinned stage: top, left and width of each one.
+	@mixin spread-album {
+		.scroll-scene__stage .gallery-section__container {
+			max-width: min(84rem, 145svh);
+		}
+
+		.scroll-scene__stage .gallery-grid__item {
+			$slots: (2% 0% 24%) (14% 20% 27%) (38% 41% 22%) (4% 56% 25%) (34% 77% 23%);
+
+			@each $top, $left, $width in $slots {
+				&:nth-child(#{list.index($slots, $top $left $width)}) {
+					top: $top;
+					left: $left;
+					width: $width;
+				}
+			}
+		}
 	}
 
 	// On wide screens the five prints share the whole page, two rows deep, instead of standing small
