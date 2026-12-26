@@ -397,6 +397,9 @@
 
 // The reply rises over the pass: the pass pins whole (bottom edge if tall) and dims under it.
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue #invitation-sections-container {
+	// The thank-you meets the farewell in the same night: no pale room is kept for the quote pill.
+	--demo-floating-quote-clearance: 0;
+
 	@supports (animation-timeline: view()) {
 		timeline-scope: --intersection-stack, --demo-celestial-reply;
 
