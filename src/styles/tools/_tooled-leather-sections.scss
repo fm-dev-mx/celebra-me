@@ -1273,3 +1273,429 @@
 		color: var(--kp-ink);
 	}
 }
+
+// The reply form at night: the photograph holds the first screen and the question sits under it, or
+// beside it once there is room. The form island nests two `.rsvp-section`; only `#rsvp` is drawn.
+@mixin candlelit-reply($photo) {
+	$line: rgb(var(--piteado-gold-light-rgb) / 55%);
+	$soft: rgb(var(--piteado-stone-rgb));
+
+	&:not(#rsvp) {
+		display: block;
+		width: 100%;
+		max-width: none;
+		min-height: 0;
+		padding: 0;
+		background: none;
+	}
+
+	.rsvp-state {
+		width: 100%;
+		max-width: none;
+	}
+
+	&#rsvp,
+	#rsvp {
+		--color-text-primary: rgb(var(--piteado-lime-rgb));
+		--color-text-primary-rgb: var(--piteado-lime-rgb);
+		--color-text-secondary: #{$soft};
+		--color-text-muted: #{$soft};
+		--color-action-accent: rgb(var(--piteado-gold-light-rgb));
+		--color-action-accent-rgb: var(--piteado-gold-light-rgb);
+		--rsvp-title-color: rgb(var(--piteado-gold-light-rgb));
+		--rsvp-label-color: rgb(var(--piteado-lime-rgb));
+		--rsvp-radius-field: var(--piteado-button-radius);
+		--rsvp-field-bg: rgb(var(--piteado-lime-rgb) / 8%);
+		--rsvp-field-bg-focus: rgb(var(--piteado-lime-rgb) / 12%);
+		--rsvp-field-border: #{$line};
+		--rsvp-placeholder-color: #{$soft};
+		--rsvp-guest-hint-color: #{$soft};
+		--rsvp-demo-footer-color: #{$soft};
+
+		position: relative;
+		box-sizing: border-box;
+		display: block;
+		width: 100%;
+		max-width: none;
+		min-height: 0;
+		padding: 22.5rem 1.5rem 4.5rem;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(var(--piteado-wine-deep-rgb));
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			display: block;
+			width: auto;
+			height: 26rem;
+			background:
+				linear-gradient(180deg, transparent 58%, rgb(var(--piteado-wine-deep-rgb)) 96%),
+				$photo 31% 0 / cover no-repeat;
+			opacity: 100%;
+		}
+
+		&::after {
+			display: none;
+		}
+	}
+
+	.rsvp {
+		position: relative;
+		display: block;
+		width: auto;
+		max-width: 27rem;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+		backdrop-filter: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.rsvp__eyebrow,
+	.rsvp__separator,
+	.rsvp__legend,
+	.rsvp__radio-indicator,
+	.rsvp__field-line,
+	.rsvp__attendance-summary-label,
+	.rsvp__greeting-icon,
+	.rsvp__title::after {
+		display: none;
+	}
+
+	.rsvp__header,
+	.rsvp__form,
+	.rsvp__locked-card {
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.rsvp__title,
+	.rsvp__greeting-message {
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-question-size);
+		font-weight: 400;
+		line-height: 1.1;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-gold-light-rgb));
+		text-shadow: 0 1px 1rem rgb(var(--piteado-wine-deep-rgb));
+	}
+
+	.rsvp__title {
+		white-space: nowrap;
+	}
+
+	.rsvp__subcopy,
+	.rsvp__closed,
+	.rsvp__locked-message,
+	.rsvp__locked-detail,
+	.rsvp__greeting-message-body,
+	.rsvp__greeting-submessage {
+		max-width: 26ch;
+		margin: 0.7rem 0 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0;
+		text-align: left;
+		color: rgb(var(--piteado-lime-rgb));
+	}
+
+	.rsvp__fieldset {
+		margin: 1.75rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.rsvp__radio-group {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.8rem;
+	}
+
+	.rsvp__radio-card {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		min-height: 3.75rem;
+		padding: 0.9rem 1.3rem;
+		color: rgb(var(--piteado-lime-rgb));
+		background: none;
+		border: 1px solid $line;
+		border-radius: var(--piteado-button-radius);
+		box-shadow: none;
+
+		&:first-child {
+			color: rgb(var(--piteado-wine-deep-rgb));
+			background: rgb(var(--piteado-gold-light-rgb));
+			border-color: transparent;
+		}
+
+		&:hover {
+			border-color: rgb(var(--piteado-lime-rgb));
+		}
+
+		&:has(input:focus-visible) {
+			@include focus-ring(rgb(var(--piteado-lime-rgb)));
+		}
+	}
+
+	.rsvp__radio-card .rsvp__radio-label {
+		font-family: var(--font-body);
+		font-size: var(--piteado-name-size);
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: 0;
+		text-transform: none;
+		color: inherit;
+	}
+
+	.rsvp__attendance-summary {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		margin: 1.75rem 0 1.4rem;
+		padding: 0 0 0.5rem;
+		background: none;
+		border: 0;
+		border-bottom: 1px solid $line;
+		border-radius: 0;
+	}
+
+	.rsvp__attendance-summary-value {
+		font-family: var(--font-body);
+		font-size: var(--piteado-name-size);
+		font-weight: 600;
+		color: inherit;
+	}
+
+	.rsvp__attendance-change,
+	.rsvp__cancel-link,
+	.rsvp__secondary-button {
+		width: auto;
+		min-height: 2.75rem;
+		padding: 0.4rem 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-weight: 600;
+		letter-spacing: 0;
+		text-align: left;
+		text-decoration: underline;
+		text-transform: none;
+		text-underline-offset: 0.25em;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.rsvp__label,
+	.rsvp__notes-label {
+		position: static;
+		display: block;
+		margin: 0 0 0.4rem;
+		padding: 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-copy-size);
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-lime-rgb));
+		transform: none;
+	}
+
+	.rsvp__field input:not([type='radio']),
+	.rsvp__field textarea {
+		width: 100%;
+		padding: 0.7rem 0.9rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 600;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(var(--piteado-lime-rgb) / 8%);
+		border: 1px solid $line;
+		border-radius: var(--piteado-button-radius);
+		color-scheme: dark;
+
+		&::placeholder {
+			color: $soft;
+			opacity: 100%;
+		}
+	}
+
+	.rsvp__field textarea {
+		min-height: 5.5rem;
+		font-weight: 500;
+		resize: none;
+	}
+
+	.rsvp__guest-hint,
+	.rsvp__field-error,
+	.rsvp__error,
+	.rsvp__demo-footer {
+		margin: 0.4rem 0 1.4rem;
+		padding: 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: $soft;
+	}
+
+	.rsvp__field-error,
+	.rsvp__error {
+		font-weight: 700;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+		border: 0;
+	}
+
+	// The error takes the hint's place: if the button moved when it clears, the tap would be lost.
+	.rsvp__field:has(.rsvp__field-error) + .rsvp__guest-hint {
+		display: none;
+	}
+
+	.rsvp__demo-footer {
+		margin: 1.4rem 0 0;
+	}
+
+	.rsvp__actions {
+		margin: 1.5rem 0 0;
+		padding: 0;
+	}
+
+	.rsvp__button {
+		width: 100%;
+		min-height: 3.5rem;
+		padding: 0.9rem 1.3rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-deep-rgb));
+		background: rgb(var(--piteado-gold-light-rgb));
+		border: 0;
+		border-radius: var(--piteado-button-radius);
+		box-shadow: none;
+
+		&:hover:not(:disabled) {
+			color: rgb(var(--piteado-wine-deep-rgb));
+			background: rgb(var(--piteado-lime-rgb));
+			box-shadow: none;
+			transform: none;
+		}
+
+		&::before {
+			display: none;
+		}
+	}
+
+	.rsvp__greeting {
+		display: block;
+		padding: 0;
+		text-align: left;
+	}
+
+	.rsvp__calendar {
+		margin: 1.75rem 0 0.5rem;
+	}
+
+	.rsvp__button--calendar {
+		gap: 0.6rem;
+	}
+
+	.rsvp__calendar-popover {
+		background: rgb(var(--piteado-wine-rgb));
+		border: 1px solid $line;
+		border-radius: var(--piteado-button-radius);
+	}
+
+	.rsvp__calendar-option {
+		min-height: 2.75rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-lime-rgb));
+	}
+
+	.rsvp__button,
+	.rsvp__calendar-option,
+	.rsvp__attendance-change,
+	.rsvp__cancel-link,
+	.rsvp__secondary-button,
+	.rsvp__field input:not([type='radio']),
+	.rsvp__field textarea {
+		&:focus-visible {
+			@include focus-ring(rgb(var(--piteado-lime-rgb)));
+
+			box-shadow: none;
+		}
+	}
+
+	// Inside the field: the collapsible wrapper would clip an outer ring.
+	.rsvp__field input:not([type='radio']):focus-visible,
+	.rsvp__field textarea:focus-visible {
+		outline-offset: -2px;
+	}
+
+	// The photograph keeps one scale while the form grows, so it does not zoom on each answer.
+	@include respond-to('md') {
+		&#rsvp,
+		#rsvp {
+			display: grid;
+			align-items: center;
+			min-height: 48rem;
+			padding: 4rem 2rem 4rem calc(50% + 2rem);
+
+			&::before {
+				inset: 0 50% 0 0;
+				height: auto;
+				background:
+					linear-gradient(90deg, transparent 70%, rgb(var(--piteado-wine-deep-rgb))),
+					$photo 28% 0 / max(100%, 84rem) auto no-repeat;
+			}
+		}
+	}
+
+	@include respond-to('xl') {
+		&#rsvp,
+		#rsvp {
+			min-height: 50rem;
+			padding: 4.5rem 4rem 4.5rem 62%;
+
+			&::before {
+				inset-inline-end: 38%;
+			}
+		}
+
+		.rsvp__title,
+		.rsvp__greeting-message {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
