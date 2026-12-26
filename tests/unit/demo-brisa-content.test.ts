@@ -16,6 +16,7 @@ interface Venue {
 interface BrisaContent {
 	eventTiming: { timeZone: string; startsAtUtc: string };
 	location: { venues: Venue[] };
+	gallery: { variant: string; items: { image: string; aspectRatio?: string }[] };
 	rsvp: { calendar: { title: string; startsAt: string } };
 }
 
@@ -70,5 +71,14 @@ describe('Brisa demo thank-you photograph', () => {
 		expect(composition).toMatch(
 			/\.thank-you-section\[data-variant='full-bleed-photo'\] \{[^{}]*min-height: max\(46rem, 100svh\);/,
 		);
+	});
+});
+
+describe('Brisa demo gallery', () => {
+	it('fills the two mirrored blocks and leaves the photo ratios to the sheet', () => {
+		expect(content.gallery.variant).toBe('mirrored-mosaic');
+		expect(content.gallery.items).toHaveLength(6);
+		// An item ratio becomes an inline style, which would open gaps in the sheet.
+		expect(content.gallery.items.filter((item) => item.aspectRatio)).toEqual([]);
 	});
 });
