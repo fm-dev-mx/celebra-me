@@ -1,9 +1,9 @@
 {
-    "referenceSha": "31c7c64de35b46cdc24324069cb3fb05c6d866bc",
-    "acceptedAt": "2026-12-26T18:29:30.308Z",
+    "referenceSha": "e4b3d2e62247c5011c9b3fcfef51352d8f7e35a2",
+    "acceptedAt": "2026-12-26T19:08:34.580Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "b411da57f003867fe3dbccaa447e5c1fc04de2d47f64a17835264ceb484f8a62",
-    "acceptedManifestSha256": "24197d432ec1b7b3b986926f07f7333e68997fd7f36567ebcb802ce2d1afd2eb",
+    "candidateManifestSha256": "4e3657797632627809da120d0f3c460b17a81ac12e2bec62c10a3ebef38f11a2",
+    "acceptedManifestSha256": "dfce8a5d89cd61d8cfaf6b41d4c2fd5efc165b14e30163e00c6af359817a7b3f",
     "reviewedPaths": [
         "pages/demo-xv-demo-xv-editorial-desktop.png",
         "pages/demo-xv-demo-xv-editorial-mobile.png"
@@ -12,20 +12,19 @@
         {
             "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
             "status": "changed",
-            "sha256": "f1e282460ade32019b5598db554ece1fa79d63448f06d51744a47fb91f0f94ce",
-            "previousSha256": "2a47b87b217af3ecf7b4258052bb25881f5d2999a70245f6c136481178dd983d",
-            "differentPixels": 3016270,
-            "pixelRatio": 0.1274960097659288,
-            "heightDelta": -670
+            "sha256": "46966ffd3b5bb8670a027cc7ca708df97a4f84b2b9be0d7b5a39081423f4150a",
+            "previousSha256": "f1e282460ade32019b5598db554ece1fa79d63448f06d51744a47fb91f0f94ce",
+            "differentPixels": 1334360,
+            "pixelRatio": 0.05880061481622494,
+            "heightDelta": 140
         },
         {
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
             "status": "changed",
-            "sha256": "c91483356d2072ced11f19af99e27d4329a278c5266795a5aabc5c6e01319a84",
-            "previousSha256": "63c97cd91ddfa00eae6b71a12d92252ef7e3d9f8fa50b0f30501e154081001e7",
-            "differentPixels": 911777,
-            "pixelRatio": 0.15220636351495725,
-            "heightDelta": -548
+            "sha256": "13bc9237d5f8d821b2debc8a676a12a5550a869371ac96dc1b9ee100ae5cca13",
+            "previousSha256": "c91483356d2072ced11f19af99e27d4329a278c5266795a5aabc5c6e01319a84",
+            "differentPixels": 36894,
+            "pixelRatio": 0.006386713475560356
         }
     ],
     "renderNoise": 147,
