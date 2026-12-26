@@ -114,23 +114,50 @@
         "mapStyle": "minimal",
         "presentationOptions": {
             "showCalendarLinks": true,
-            "showNavigationButtons": true
+            "showNavigationButtons": true,
+            "indicationsLayout": "enclosure"
         },
         "introHeading": "La misa y la fiesta",
         "introLede": "Sábado 23 de octubre de 2027, todo en la misma hacienda.",
-        "indicationsHeading": "Código de vestimenta",
+        "indicationsHeading": "Vestimenta formal con toque western",
+        "indicationsReference": {
+            "image": "dressCodeReference",
+            "alt": "Traje negro con camisa marfil, sombrero de fieltro y botines cafés.",
+            "label": "Ver inspiración",
+            "heading": "Ideas para su atuendo",
+            "eyebrow": "Ellos",
+            "gallery": [
+                {
+                    "image": "dressCodeGallery01",
+                    "alt": "Vestido largo de satín verde con botines color miel y cinto piteado.",
+                    "eyebrow": "Ellas"
+                }
+            ]
+        },
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
-                "title": "Formal con toque western",
-                "text": "Traje oscuro y camisa clara, o vestido largo o midi. Botín, sombrero o un accesorio piteado, si gusta."
+                "title": "Ellos",
+                "text": "Traje oscuro y camisa clara. Botín o sombrero, opcional."
+            },
+            {
+                "iconName": "DressCode",
+                "styleVariant": "default",
+                "title": "Ellas",
+                "text": "Vestido largo o midi. Botín o accesorio piteado, opcional."
             },
             {
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
                 "title": "Rojo vino",
                 "text": "Es el color de mi vestido; le pido que lo deje solo para mí."
+            },
+            {
+                "iconName": "DressCode",
+                "styleVariant": "default",
+                "title": "No niños",
+                "text": "Celebración solo para adultos."
             }
         ],
         "venues": [

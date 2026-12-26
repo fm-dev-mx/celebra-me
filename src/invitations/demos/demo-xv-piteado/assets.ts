@@ -9,6 +9,8 @@ import gallery04 from './assets/gallery-04.webp';
 import family from './assets/family.webp';
 import ceremony from './assets/ceremony.webp';
 import reception from './assets/reception.webp';
+import dressCodeReference from './assets/look-him.webp';
+import dressCodeGallery01 from './assets/look-her.webp';
 import thankYouPortrait from './assets/closing.webp';
 import ogShare from './assets/og.jpg';
 
@@ -24,6 +26,8 @@ export const assets = {
 	family,
 	ceremony,
 	reception,
+	dressCodeReference,
+	dressCodeGallery01,
 	thankYouPortrait,
 	ogShare,
 };

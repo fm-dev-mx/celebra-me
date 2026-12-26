@@ -1,6 +1,7 @@
 @use '../../../styles/fonts/cinzel';
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/fonts/pinyon-script';
+@use '../../../styles/tools/tooled-leather-sections';
 
 $wine: rgb(34 6 11);
 $gold-light: rgb(236 217 168);
@@ -625,4 +626,21 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 		font-variant-caps: normal;
 		font-weight: 500;
 	}
+}
+
+// The clothes themselves explain the dress code; her satin marks the colour kept for her.
+.event--demo-xv-piteado.theme-preset--jewelry-box
+	#codigo-vestimenta.event-location.event-location--dress-code {
+	@include tooled-leather-sections.laid-out-clothes-dress-code(
+		$photo: url('./assets/decor/laid-out-clothes.webp'),
+		$satin: url('./assets/decor/satin-wine.webp')
+	);
+}
+
+// The Arriaga iron: an A on a rocker, burned into the same honey leather as the belt.
+.event--demo-xv-piteado.theme-preset--jewelry-box #family-section.family {
+	@include tooled-leather-sections.branded-leather-family(
+		$brand: url('./assets/decor/family-brand.webp'),
+		$grain: $grain
+	);
 }
