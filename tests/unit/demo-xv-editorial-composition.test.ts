@@ -11,6 +11,7 @@ interface EditorialDemoContent {
 	location: { venues: Array<{ durationMinutes?: number }> };
 	hero: { variant: string; date: string };
 	interludes: Array<{ afterSection: string }>;
+	gallery: { items: Array<{ focalPoint?: string }> };
 	envelope: { coverIssue?: string; backdropImage?: string };
 }
 
@@ -117,5 +118,9 @@ describe('demo-xv-editorial composition', () => {
 		const maps = stringValues(content).filter((text) => /^https?:\/\/.*(maps|waze)/.test(text));
 		expect(maps.length).toBeGreaterThan(0);
 		for (const url of maps) expect(decodeURIComponent(url)).toContain('Parque+Lincoln');
+	});
+
+	it('crops the gallery photographs from the foot, never from the head', () => {
+		for (const item of content.gallery.items) expect(item.focalPoint).toBe('50% 0%');
 	});
 });

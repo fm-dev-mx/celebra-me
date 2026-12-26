@@ -148,30 +148,35 @@
                 "image": "gallery01",
                 "alt": "Valentina sentada junto al ventanal, en blanco y negro.",
                 "layoutRole": "feature",
+                "focalPoint": "50% 0%",
                 "caption": "Junto al ventanal, antes de la noche."
             },
             {
                 "image": "gallery02",
                 "alt": "Valentina gira en el salón y la falda se abre.",
                 "layoutRole": "feature",
+                "focalPoint": "50% 0%",
                 "caption": "Primer ensayo del vals."
             },
             {
                 "image": "gallery05",
                 "alt": "Valentina camina por el salón frente a las cortinas, en blanco y negro.",
                 "layoutRole": "wide",
+                "focalPoint": "50% 0%",
                 "caption": "La caminata por el salón."
             },
             {
                 "image": "gallery07",
                 "alt": "Perfil de Valentina a contraluz, en blanco y negro.",
                 "layoutRole": "feature",
+                "focalPoint": "50% 0%",
                 "caption": "Contraluz en el estudio."
             },
             {
                 "image": "gallery04",
                 "alt": "Valentina ríe junto a una lámpara cálida.",
                 "layoutRole": "feature",
+                "focalPoint": "50% 0%",
                 "caption": "La risa que no estaba en el guion."
             }
         ]

@@ -212,6 +212,8 @@
 		--location-band-heading-color: var(--color-action-accent);
 		--location-band-icon-color: var(--color-action-accent);
 		--location-band-text-color: rgb(var(--color-text-primary-rgb) / 78%);
+		--location-hour-color: rgb(var(--color-text-primary-rgb) / 78%);
+		--location-address-color: rgb(var(--color-text-primary-rgb) / 72%);
 
 		// The notes are read, not scanned: book serif in sentence case instead of tracked caps.
 		--location-band-text-font: 400 1.0625rem / 1.6 var(--font-display);

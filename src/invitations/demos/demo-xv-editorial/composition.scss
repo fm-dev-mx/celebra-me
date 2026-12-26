@@ -78,6 +78,34 @@ $resting-ink: 45%;
 		font-size: max(0.75rem, 20 * var(--kp-u));
 	}
 
+	// The label column keeps up with that floor, so a label never touches its value.
+	.kp .kp__facts > div {
+		grid-template-columns: max(5.25rem, 136 * var(--kp-u)) 1fr;
+	}
+
+	// On a wide page the commercial portrait takes the right side at its own size instead of
+	// stretching across the panel; the shade moves to the words on the left.
+	@media (width >= 992px) {
+		.demo-conversion[data-placement='gallery'] {
+			--demo-conversion-min-height: 640px;
+			--demo-conversion-photo-position: 50% 12%;
+
+			.demo-conversion__photo {
+				left: auto;
+				width: min(64%, 56rem);
+			}
+
+			&::before {
+				background: linear-gradient(
+					to right,
+					var(--color-surface-dark) 36%,
+					rgb(var(--color-surface-dark-rgb) / 70%) 48%,
+					transparent 68%
+				);
+			}
+		}
+	}
+
 	.footer__replay-link,
 	.rsvp__access-kicker,
 	.rsvp__edition-label {
