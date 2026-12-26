@@ -250,6 +250,11 @@ function mapLocationFromDraft(
 			const coordinates = v.coordinates ?? priorVenue?.coordinates;
 			const venueEvent = str(priorVenue?.venueEvent) || venueLabel(v.type, label);
 			const venueId = str(v.id);
+			// Drafts saved without the duration take it from the same venue only: borrowing it by
+			// type or position would invent one for a venue added later.
+			const samePriorVenue = !str(priorVenue?.id) || priorVenue?.id === venueId;
+			const durationMinutes =
+				v.durationMinutes ?? (samePriorVenue ? priorVenue?.durationMinutes : undefined);
 			const persistVenueId =
 				venueId && (!venueId.startsWith('venue_legacy_') || Boolean(str(priorVenue?.id)));
 			return {
@@ -261,6 +266,7 @@ function mapLocationFromDraft(
 				city: v.city || '',
 				date: publishVenueDate(v.date) || '',
 				time: publishVenueTime(v.time) || '',
+				...(durationMinutes ? { durationMinutes } : {}),
 				...Object.fromEntries(
 					VENUE_URL_FIELDS.map((f) => [
 						f,

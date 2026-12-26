@@ -5,6 +5,7 @@ import {
 } from '../../scripts/provision/invitations/romina-rios-chaparro.ts';
 import { mapDraftToPublished } from '@/lib/intake/mappers/draft-to-published.mapper';
 import { mapNestedToDraftContent } from '@/lib/intake/services/draft-content-mapper';
+import { locationDraftSchema } from '@/lib/intake/schemas/draft-sections.schema';
 import { computeEffectiveContent } from '@/lib/intake/services/merge-content.service';
 import { createPublicationComparison } from '@/lib/intake/services/publication-diff.service';
 import { eventContentSchema } from '@/lib/schemas/content/base-event.schema';
@@ -95,5 +96,75 @@ describe('published restore round-trip', () => {
 
 		expect(comparison.changedPaths).toEqual([]);
 		expect(comparison.changedSections).toEqual([]);
+	});
+});
+
+describe('venue duration through a republication', () => {
+	type Venue = { id?: string; durationMinutes?: number };
+	const venuesOf = (content: unknown) =>
+		(content as { location: { venues: Venue[] } }).location.venues;
+	const durations = venuesOf(published).map((_, index) => 60 + index * 30);
+	const timed = {
+		...published,
+		location: {
+			...(published.location as Record<string, unknown>),
+			venues: venuesOf(published).map((venue, index) => ({
+				...venue,
+				durationMinutes: durations[index],
+			})),
+		},
+	};
+	const republish = (
+		draftContent: ReturnType<typeof mapNestedToDraftContent>,
+		prior: Record<string, unknown> = timed,
+	) =>
+		eventContentSchema.parse(
+			mapDraftToPublished({
+				invitation: { title: ROMINA_EVENT.title, eventType: ROMINA_EVENT.eventType },
+				themePreset: ROMINA_EVENT.themeId,
+				assetSlug: ROMINA_EVENT.assetSlug,
+				draftContent: computeEffectiveContent(draftContent, prior),
+				priorPublishedContent: prior,
+			}),
+		);
+
+	it('keeps durationMinutes from published to draft and back', () => {
+		const draft = mapNestedToDraftContent(timed);
+		const saved = locationDraftSchema.parse(draft.location);
+
+		expect(venuesOf({ location: saved }).map((venue) => venue.durationMinutes)).toEqual(
+			durations,
+		);
+		expect(venuesOf(republish(draft)).map((venue) => venue.durationMinutes)).toEqual(durations);
+	});
+
+	it('keeps the published duration when a saved draft does not carry it', () => {
+		const draft = mapNestedToDraftContent(published);
+
+		expect(venuesOf(republish(draft)).map((venue) => venue.durationMinutes)).toEqual(durations);
+	});
+
+	it('does not lend the duration to a venue added later', () => {
+		const draft = mapNestedToDraftContent(timed);
+		const venues = draft.location?.venues ?? [];
+		draft.location = {
+			...draft.location,
+			venues: [
+				...venues,
+				{ ...venues[0], id: 'added-venue', durationMinutes: undefined, isVisible: true },
+			],
+		};
+		const withIds = {
+			...timed,
+			location: {
+				...timed.location,
+				venues: timed.location.venues.map((venue, index) => ({
+					...venue,
+					id: venue.id ?? venues[index]?.id,
+				})),
+			},
+		};
+
+		expect(venuesOf(republish(draft, withIds)).at(-1)?.durationMinutes).toBeUndefined();
 	});
 });
