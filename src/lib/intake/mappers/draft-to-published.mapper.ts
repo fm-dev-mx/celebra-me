@@ -188,6 +188,22 @@ function findPriorVenue(
 	return isRecord(byIndex) ? byIndex : undefined;
 }
 
+/**
+ * The published venue a draft venue was built from: same id or, when it had none, same position.
+ * Unlike `findPriorVenue` it never falls back to another venue of the same type.
+ */
+function findSameVenue(
+	priorLocation: Record<string, unknown> | undefined,
+	venueId: string | undefined,
+): Record<string, unknown> | undefined {
+	const priorVenues = priorLocation?.venues;
+	if (!Array.isArray(priorVenues)) return undefined;
+	const same = priorVenues.find(
+		(entry, index) => isRecord(entry) && (str(entry.id) || `venue_legacy_${index}`) === venueId,
+	);
+	return isRecord(same) ? same : undefined;
+}
+
 function resolveIntroFields(
 	draftLocation: NonNullable<DraftContent['location']>,
 ): Record<string, unknown> {
@@ -250,11 +266,9 @@ function mapLocationFromDraft(
 			const coordinates = v.coordinates ?? priorVenue?.coordinates;
 			const venueEvent = str(priorVenue?.venueEvent) || venueLabel(v.type, label);
 			const venueId = str(v.id);
-			// Drafts saved without the duration take it from the same venue only: borrowing it by
-			// type or position would invent one for a venue added later.
-			const samePriorVenue = !str(priorVenue?.id) || priorVenue?.id === venueId;
+			// Drafts saved without the duration take it from that same venue, never a borrowed one.
 			const durationMinutes =
-				v.durationMinutes ?? (samePriorVenue ? priorVenue?.durationMinutes : undefined);
+				v.durationMinutes ?? findSameVenue(priorLocation, venueId)?.durationMinutes;
 			const persistVenueId =
 				venueId && (!venueId.startsWith('venue_legacy_') || Boolean(str(priorVenue?.id)));
 			return {

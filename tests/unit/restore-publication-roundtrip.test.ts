@@ -144,27 +144,48 @@ describe('venue duration through a republication', () => {
 		expect(venuesOf(republish(draft)).map((venue) => venue.durationMinutes)).toEqual(durations);
 	});
 
-	it('does not lend the duration to a venue added later', () => {
-		const draft = mapNestedToDraftContent(timed);
+	const withIds = {
+		...timed,
+		location: {
+			...timed.location,
+			venues: timed.location.venues.map((venue, index) => ({
+				...venue,
+				id: venue.id ?? `venue-${index}`,
+			})),
+		},
+	};
+
+	it.each([
+		['published venues with ids', withIds],
+		['published venues without ids', timed],
+	])('does not lend the duration to a venue added later (%s)', (_, prior) => {
+		const draft = mapNestedToDraftContent(prior);
 		const venues = draft.location?.venues ?? [];
 		draft.location = {
 			...draft.location,
 			venues: [
 				...venues,
-				{ ...venues[0], id: 'added-venue', durationMinutes: undefined, isVisible: true },
+				{ ...venues[0], id: 'venue_9', durationMinutes: undefined, isVisible: true },
 			],
 		};
-		const withIds = {
+
+		expect(venuesOf(republish(draft, prior)).at(-1)?.durationMinutes).toBeUndefined();
+	});
+
+	it('does not lend the duration to another venue of the same type', () => {
+		const venue = timed.location.venues[0];
+		const prior = {
 			...timed,
 			location: {
 				...timed.location,
-				venues: timed.location.venues.map((venue, index) => ({
-					...venue,
-					id: venue.id ?? venues[index]?.id,
-				})),
+				venues: [venue, { ...venue, durationMinutes: undefined }],
 			},
 		};
+		const draft = mapNestedToDraftContent(prior);
 
-		expect(venuesOf(republish(draft, withIds)).at(-1)?.durationMinutes).toBeUndefined();
+		expect(venuesOf(republish(draft, prior)).map((entry) => entry.durationMinutes)).toEqual([
+			durations[0],
+			undefined,
+		]);
 	});
 });
