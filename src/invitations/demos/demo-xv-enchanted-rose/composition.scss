@@ -3,10 +3,47 @@
 
 // Enchanted Rose composition: what the preset lays out and no token reaches.
 
-// The butterflies released as the envelope opens climb along both edges, clear of the name and the
-// date. Their drift and pace come from the envelope script; here each one only takes its lane.
+// Rose petals take the place of the butterflies, over the closed envelope and once it opens. Both
+// drawings are turned by the same slow tumble; the fall itself belongs to each scene.
+@mixin petal($drawing: 'open') {
+	background: url('./art/petal-#{$drawing}.svg') center / contain no-repeat;
+	animation: enchanted-rose-petal-turn 3s ease-in-out infinite alternate;
+}
+
+// Released as the envelope opens, the petals fall along both edges, clear of the name and the date.
+// The envelope script sends its flyers upward: turned half a circle, the same flight comes down.
 .event--demo-xv-enchanted-rose.lantern-send-off .lantern-flight__lantern {
-	$lanes: (4% 5% 0.8) (96% 94% 0.95) (7% 10% 0.7) (93% 86% 0.75) (3% 3% 1) (97% 90% 0.85);
+	$lanes: (2% 4% 0.85) (97% 95% 0.9) (5% 9% 0.7) (98% 88% 0.75) (1% 2% 1) (95% 91% 0.7);
+
+	top: -4rem;
+	bottom: auto;
+	rotate: 180deg;
+
+	svg {
+		display: none;
+	}
+
+	&::before,
+	&:nth-child(-n + 4)::after {
+		@include petal;
+
+		content: '';
+		position: absolute;
+		inset: 0;
+		filter: drop-shadow(0 3px 4px rgb(40 8 18 / 45%));
+	}
+
+	&:nth-child(even)::before,
+	&:nth-child(odd)::after {
+		@include petal('curled');
+	}
+
+	// A second petal trails each of the first four.
+	&:nth-child(-n + 4)::after {
+		inset: -16rem 0.4rem auto -0.3rem;
+		height: 1.8rem;
+		animation-duration: 2.3s;
+	}
 
 	@each $phone, $wide, $scale in $lanes {
 		&:nth-child(#{list.index($lanes, $phone $wide $scale)}) {
@@ -15,18 +52,221 @@
 
 			@media (width >= 62rem) {
 				left: calc(#{$wide} - 1rem);
-				scale: $scale * 1.25;
+				scale: $scale * 1.4;
 			}
 		}
 	}
 }
 
 .event--demo-xv-enchanted-rose.theme-preset--enchanted-rose {
+	@keyframes enchanted-rose-petal-turn {
+		from {
+			transform: rotate(-35deg) rotateX(10deg);
+		}
+
+		to {
+			transform: rotate(60deg) rotateY(65deg) rotateX(35deg);
+		}
+	}
+
+	@keyframes enchanted-rose-petal-fall {
+		0% {
+			opacity: 0%;
+			transform: translate3d(0, 0, 0);
+		}
+
+		8% {
+			opacity: 100%;
+		}
+
+		50% {
+			transform: translate3d(12px, 80cqh, 0);
+		}
+
+		92% {
+			opacity: 100%;
+		}
+
+		100% {
+			opacity: 0%;
+			transform: translate3d(-10px, 160cqh, 0);
+		}
+	}
+
+	.envelope-wrapper[data-variant='storybook-butterflies'] {
+		// The seal is one piece of wax with a rose pressed into it: the relief is the whole seal, so
+		// the drawn disc, its rim and the initials step aside.
+		.envelope-seal-button__visual {
+			background: none;
+			box-shadow: none;
+
+			&::before,
+			.seal-icon,
+			.envelope-seal-monogram {
+				display: none;
+			}
+
+			&::after {
+				inset: -7%;
+				display: block;
+				background: url('./art/rose-seal.webp') center / contain no-repeat;
+				mask: none;
+				filter: drop-shadow(0 2px 2px rgb(18 0 6 / 50%))
+					drop-shadow(0 9px 12px rgb(18 0 6 / 45%));
+			}
+		}
+
+		// Petals falling beside the envelope, in the lanes where the butterflies climbed.
+		.storybook-sky__lantern {
+			$falls: (8% 24px 15s 62%) (86% 26px 18s 12%) (15% 22px 15s 88%) (81% 18px 18s 82%)
+				(11% 20px 15s 8%);
+
+			top: -12%;
+			animation-name: enchanted-rose-petal-fall;
+
+			svg {
+				display: none;
+			}
+
+			&::before {
+				@include petal;
+
+				inset: 0;
+				animation-duration: 4.5s;
+			}
+
+			&::after {
+				@include petal('curled');
+
+				content: '';
+				position: absolute;
+				inset: -18rem auto auto -40%;
+				width: 85%;
+				aspect-ratio: 3 / 4;
+			}
+
+			@each $x, $size, $time, $rest in $falls {
+				&:nth-child(#{list.index($falls, $x $size $time $rest)}) {
+					--x: #{$x};
+					--size: #{$size};
+
+					animation-duration: $time;
+
+					// Without motion the petals rest beside the envelope.
+					@include a11y.reduced-motion {
+						top: $rest;
+					}
+				}
+			}
+
+			&:nth-child(even)::before {
+				@include petal('curled');
+
+				animation-duration: 4.5s;
+			}
+		}
+	}
+
 	.mobile-nav-links__link {
 		@include a11y.touch-target;
 
 		display: inline-flex;
 		align-items: center;
+	}
+
+	// The cover shows the whole gown: a taller photograph anchored to the hem, and a smaller paper
+	// that rests under the skirt instead of over it.
+	.invitation-hero.framed-portrait-hero[data-variant='cased-portrait'] {
+		.framed-portrait-hero__photograph img {
+			aspect-ratio: 2 / 3;
+			object-fit: cover;
+			object-position: 50% 100%;
+		}
+
+		@media (width < 992px) {
+			--hero-details-font: 500 0.75rem / 1.6 var(--font-body);
+			--hero-details-letter-spacing: 0.1em;
+			--hero-title-size: 2rem;
+
+			.framed-portrait-hero__photograph {
+				width: min(88%, 24rem, 37svh);
+			}
+
+			.framed-portrait-hero__letter {
+				width: min(88%, 22rem);
+				margin-top: -1.75rem;
+				padding: 1rem 1rem 1.125rem;
+			}
+
+			.framed-portrait-hero__occasion {
+				font-size: 2.25rem;
+			}
+
+			.framed-portrait-hero__details::before {
+				margin-block: 0.625rem 0.5rem;
+			}
+		}
+
+		// A phone on its side sets the photograph and the paper next to each other.
+		@media (width < 62rem) and (height <= 31.25rem) and (orientation: landscape) {
+			--hero-title-size: 1.75rem;
+			--hero-scroll-display: none;
+
+			row-gap: 0;
+			padding-block: 0.75rem;
+
+			.framed-portrait-hero__layout {
+				grid-template-columns: auto minmax(0, 22rem);
+				gap: 0;
+				justify-content: center;
+			}
+
+			.framed-portrait-hero__photograph {
+				width: fit-content;
+				max-width: none;
+				margin: 0;
+
+				img {
+					width: auto;
+					height: calc(100svh - 3.5rem);
+					max-width: none;
+					aspect-ratio: 3 / 4;
+					object-position: 50% 90%;
+				}
+			}
+
+			.framed-portrait-hero__letter {
+				width: 100%;
+				margin: 0 0 0 -1.5rem;
+			}
+
+			.framed-portrait-hero__occasion {
+				font-size: 2rem;
+			}
+		}
+
+		@media (width >= 992px) {
+			--hero-portrait-height-desktop: min(calc(100svh - 14rem), 46rem);
+
+			// Photograph and paper stay in contact at every width.
+			.framed-portrait-hero__layout {
+				grid-template-columns: auto minmax(0, 30rem);
+				gap: 0;
+				justify-content: center;
+			}
+
+			.framed-portrait-hero__photograph {
+				max-width: none;
+
+				img {
+					max-width: none;
+				}
+			}
+
+			.framed-portrait-hero__letter {
+				margin-left: -1.5rem;
+			}
+		}
 	}
 
 	// Eyebrow, title and lede start on one edge, and the address breathes above its button.
@@ -71,15 +311,201 @@
 		background: none;
 	}
 
-	// Three photographs share one row from tablets up, so the grid never leaves an empty cell.
+	// The torn sheets start in their own ivory: the grounds below pick up their tint further down.
+	.family::before,
+	.family::after,
+	.family__bg-texture {
+		mask: linear-gradient(transparent, black 12rem);
+	}
+
+	.gifts-section::before {
+		mask: linear-gradient(transparent 2rem, black 16rem);
+	}
+
+	.gifts-section::after {
+		content: none;
+	}
+
+	// Prints on a wine tablecloth: one large photograph lies open and two smaller ones, on the
+	// cover's torn paper, rest over its corners among a few petals.
 	.gallery-section[data-variant='feature-mosaic'] {
-		@media (width >= 768px) {
-			.gallery-grid {
-				grid-template-columns: repeat(3, minmax(0, 1fr));
+		box-shadow: none;
+
+		&::before,
+		&::after {
+			content: none;
+		}
+
+		.gallery-section__eyebrow {
+			color: var(--color-candle-gold);
+		}
+
+		.gallery-section__title {
+			font-weight: 500;
+			text-shadow: none;
+		}
+
+		.gallery-section__subtitle {
+			font-size: 1rem;
+		}
+
+		.gallery-grid {
+			position: relative;
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			gap: 0;
+
+			&::before,
+			&::after {
+				content: '';
+				position: absolute;
+				z-index: 4;
+				width: 2.3rem;
+				aspect-ratio: 1;
+				filter: drop-shadow(0 0.35rem 0.4rem rgb(var(--color-rose-shadow-rgb) / 60%));
+				pointer-events: none;
 			}
 
-			.gallery-grid__item {
-				grid-column: auto;
+			&::before {
+				right: 12%;
+				bottom: 46%;
+				rotate: 24deg;
+				background: url('./art/petal-open.svg') center / contain no-repeat;
+			}
+
+			&::after {
+				bottom: 6%;
+				left: 14%;
+				rotate: -40deg;
+				background: url('./art/petal-curled.svg') center / contain no-repeat;
+			}
+		}
+
+		.gallery-grid__item[data-gallery-index] {
+			z-index: 2;
+			grid-row: 2;
+			grid-column: 1 / 9;
+			aspect-ratio: auto;
+			margin-block-start: -5.5rem;
+			padding: 0.55rem 0.55rem 0.7rem;
+			overflow: visible;
+			box-shadow: none;
+			filter: drop-shadow(0 0.8rem 1.1rem rgb(var(--color-rose-shadow-rgb) / 60%));
+
+			// The paper is its own layer, so its torn edge never cuts the focus ring.
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				background: var(--case-card-bg);
+				mask: var(--case-card-mask);
+			}
+
+			&::after {
+				content: none;
+			}
+
+			img {
+				position: static;
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 4 / 5;
+				object-fit: cover;
+			}
+		}
+
+		.gallery-grid__overlay {
+			position: static;
+			display: block;
+			padding: 0;
+		}
+
+		.gallery-grid__caption {
+			margin-block-start: 0.5rem;
+			color: var(--color-velvet-burgundy);
+			line-height: 1.15;
+			text-align: center;
+		}
+
+		.gallery-grid__item[data-gallery-index='0'] {
+			z-index: 1;
+			grid-row: 1;
+			grid-column: 1 / -1;
+			margin: 0 -1rem;
+			padding: 0;
+			filter: none;
+
+			&::before {
+				content: none;
+			}
+
+			img {
+				mask: linear-gradient(black 82%, transparent);
+			}
+
+			.gallery-grid__overlay {
+				position: absolute;
+				inset: auto auto 6.6rem 1.35rem;
+			}
+
+			.gallery-grid__caption {
+				color: var(--color-warm-ivory);
+				font-size: clamp(1.6rem, 2.2vw, 1.9rem);
+				text-shadow:
+					0 0 2px rgb(var(--color-rose-shadow-rgb) / 80%),
+					0 1px 10px rgb(var(--color-rose-shadow-rgb) / 90%);
+			}
+		}
+
+		.gallery-grid__item[data-gallery-index='2'] {
+			z-index: 3;
+			grid-row: 3;
+			grid-column: 6 / -1;
+			margin-block-start: 0.9rem;
+		}
+
+		@media (width >= 768px) {
+			.gallery-grid {
+				max-width: 66rem;
+				margin: 0 auto 5rem;
+
+				&::before {
+					right: 7%;
+					bottom: 8%;
+					width: 3.4rem;
+				}
+
+				&::after {
+					inset: 9% auto auto 12%;
+					width: 3rem;
+				}
+			}
+
+			.gallery-grid__item[data-gallery-index] {
+				grid-row: 1;
+				grid-column: 1 / 5;
+				align-self: end;
+				margin: 0;
+				padding: 0.9rem 0.9rem 1.1rem;
+			}
+
+			.gallery-grid__item[data-gallery-index='0'] {
+				grid-column: 4 / 10;
+				padding: 0;
+
+				img {
+					mask: none;
+				}
+
+				.gallery-grid__overlay {
+					inset: auto 0 1.4rem;
+				}
+			}
+
+			.gallery-grid__item[data-gallery-index='2'] {
+				grid-column: 9 / -1;
+				align-self: start;
 			}
 		}
 	}
