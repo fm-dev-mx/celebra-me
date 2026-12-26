@@ -91,9 +91,9 @@
         "accessPolicy": {
             "visibility": "public"
         },
-        "introEyebrow": "Punta Mita, Nayarit",
+        "introEyebrow": "Punta de Mita, Nayarit",
         "introHeading": "Dónde celebraremos",
-        "introLede": "Sábado, 13 de noviembre de 2027. Le esperamos en la misa y después en el jardín para celebrar juntos frente al Pacífico.",
+        "introLede": "Sábado, 13 de noviembre de 2027. Le esperamos en la ceremonia en la playa y después en el jardín para celebrar juntos frente al Pacífico.",
         "indicationsHeading": "Consideraciones",
         "indications": [
             {
@@ -119,27 +119,29 @@
         },
         "venues": [
             {
-                "venueEvent": "Misa",
-                "venueName": "Parroquia de San Pedro y San Pablo",
-                "address": "Calle Hidalgo 25, 63727 Punta de Mita, Nayarit",
-                "city": "Punta Mita",
+                "venueEvent": "Ceremonia",
+                "venueName": "Playa del Jardín Haramara",
+                "address": "Carretera Punta de Mita–Sayulita km 2, 63734 Punta de Mita, Nayarit",
+                "city": "Punta de Mita",
                 "date": "2027-11-13",
                 "time": "17:30",
                 "type": "ceremony",
                 "isVisible": true,
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Iglesia+de+San+Pedro+y+San+Pablo+Punta+de+Mita&query_place_id=ChIJI4ksqLETIYQReTlPgHDIGMw",
-                "id": "brisa-mass"
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Playa+Conrad+Punta+de+Mita+Nayarit",
+                "durationMinutes": 60,
+                "id": "brisa-ceremony"
             },
             {
                 "venueEvent": "Recepción",
-                "venueName": "Jardín Haramara · Conrad Punta de Mita",
+                "venueName": "Jardín Haramara · Conrad Punta de Mita",
                 "address": "Carretera Punta de Mita–Sayulita km 2, 63734 Punta de Mita, Nayarit",
-                "city": "Punta Mita",
+                "city": "Punta de Mita",
                 "date": "2027-11-13",
                 "time": "19:30",
                 "type": "reception",
                 "isVisible": true,
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Conrad+Punta+de+Mita+Carretera+Punta+de+Mita+Sayulita+Km+2",
+                "durationMinutes": 360,
                 "id": "brisa-reception"
             }
         ],
@@ -173,8 +175,8 @@
         },
         "calendar": {
             "title": "Boda de Ximena y Diego · Demostración",
-            "description": "Evento ficticio. Misa a las 17:30 en la Parroquia de San Pedro y San Pablo. Recepción a las 19:30 en el Jardín Haramara de Conrad Punta de Mita.",
-            "startsAt": "2027-11-14T00:30:00.000Z"
+            "description": "Evento ficticio. Ceremonia a las 17:30 en la playa del Jardín Haramara. Recepción a las 19:30 en el Jardín Haramara de Conrad Punta de Mita.",
+            "startsAt": "2027-11-13T23:30:00.000Z"
         },
         "personalizedAccess": {
             "variant": "keepsake-pass",
@@ -190,7 +192,7 @@
     "quote": {
         "text": "El amor es paciente, es bondadoso. Todo lo disculpa, todo lo cree, todo lo espera,",
         "closingLine": "todo lo soporta.",
-        "author": "1 Corintios 13:4–7"
+        "author": "Cf. 1 Corintios 13:4–7"
     },
     "family": {
         "groups": [
@@ -252,7 +254,7 @@
         "variant": "pinned-track",
         "eyebrow": "Galería",
         "title": "Nuestra historia",
-        "subtitle": "Retratos frente al mar antes del gran día.",
+        "subtitle": "Retratos de los dos, entre el jardín y el mar.",
         "items": [
             {
                 "image": "gallery01",
@@ -325,8 +327,8 @@
     },
     "countdown": {
         "variant": "standard",
-        "title": "Falta poco para decir que sí",
-        "footerText": "Punta Mita, Nayarit",
+        "title": "Nos vemos frente al mar",
+        "footerText": "Punta de Mita, Nayarit",
         "presentationOptions": {
             "calendar": {
                 "mark": "ring"
@@ -338,7 +340,7 @@
         "revealVariant": "night-envelope",
         "cardLabel": "BODA",
         "envelopeName": "Ximena & Diego",
-        "teaserDetails": "13 · NOV · 2027 · PUNTA MITA",
+        "teaserDetails": "13 · NOV · 2027 · PUNTA DE MITA",
         "cardName": "Ximena",
         "cardSecondaryName": "Diego",
         "guestPlacement": "outside-envelope",
@@ -370,8 +372,8 @@
     ],
     "eventTiming": {
         "localDateTime": "2027-11-13T17:30",
-        "timeZone": "America/Mazatlan",
-        "startsAtUtc": "2027-11-14T00:30:00.000Z"
+        "timeZone": "America/Bahia_Banderas",
+        "startsAtUtc": "2027-11-13T23:30:00.000Z"
     },
     "music": {
         "url": "https://media.celebra-me.com/shared/music/in-this-moment-43b9990a6e989695303d12079cab826951ade8b599eb0f73ed092431a81baf92.mp3",
