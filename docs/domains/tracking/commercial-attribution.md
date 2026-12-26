@@ -172,7 +172,7 @@ submitted, an invitation draft can be created from the order (`create_order_invi
   (`celebrant_names`, `event_date`).
 - **Corrections:** after sending, the link stays open; every save keeps the form received and moves
   `last_saved_at`.
-- **Owner notice:** the Sales Workspace lists received forms whose latest save is newer than
+- **Owner notice:** the sales area lists received forms whose latest save is newer than
   `owner_reviewed_at` («Datos de invitación por revisar») until the owner marks them as reviewed.
 - **Meta:** the first submission queues one `CompleteRegistration` outbox row per order
   (`event_id = complete_registration:<orderId>`, `trigger_status = invitation_data_submitted`, no
@@ -654,8 +654,8 @@ Fichas, all of which redirect to `/dashboard/ventas` preserving client, invitati
 are redirected to `/dashboard/invitados`. Sales writes use `/api/dashboard/commercial/quick-sales`
 (`GET ?view=recent|invitations|summary`, `GET ?view=lead&folio=CM-XXXXXX`, `POST` create) and
 `/api/dashboard/commercial/quick-sales/{orderId}` (`PATCH` edit, `POST` with `action` `payment`,
-`cancel`, `correct-price`, `mark-test` or `sync-lead`). Reads need a strong admin session; writes
-need admin mutation access and are rate limited.
+`confirm`, `cancel`, `correct-price`, `mark-test` or `sync-lead`). Reads need a strong admin
+session; writes need admin mutation access and are rate limited.
 
 | Field         | Rule                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------- |
@@ -744,8 +744,10 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
    «Revisar pedido» y guarde. La lista y el resumen del mes se actualizan. El precio vigente ya
    viene puesto; si el cliente escribió otro día, cambie «Día en que escribió el cliente» y se
    propone el de ese día. Un precio menor al regular se guarda como descuento.
-3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha o tipo use «Editar»;
-   para el precio, «Corregir precio o dar cortesía»; para una cancelación, «Cancelar pedido».
+3. Para un pago posterior use «Registrar pago»; para corregir origen, fecha o tipo, o para subir el
+   precio de un pedido con saldo pendiente, use «Editar». «Corregir precio o dar cortesía» solo baja
+   el precio y pide el motivo. Para subir el de un pedido liquidado, cancélelo y regístrelo de
+   nuevo. Para una cancelación, «Cancelar pedido».
 4. El panel no registra cotizaciones, ventas pasadas, códigos de recomendación ni saldo a favor.
 5. Para un pedido de prueba use «Marcar como prueba». Deja de contar y no se envía a Meta.
 6. Para ver solo a quienes deben, use el filtro «Por cobrar»; al abrir un cliente se ven sus pagos.
@@ -952,7 +954,7 @@ contaminating production acquisition data:
    META_PIXEL_ID=<your_pixel_id>
    META_TEST_EVENT_CODE=<test_event_code_from_step_1>
    ```
-3. **Trigger Event**: In the Sales Workspace, register a sales order and mark its deposit paid.
+3. **Trigger Event**: In `/dashboard/ventas`, register a sales order and mark its deposit paid.
 4. **Verify in Events Manager**: Look at the **Test Events** dashboard in Meta Events Manager. You
    should see a `Purchase` event show up immediately with:
    - Event Source: `Server`
