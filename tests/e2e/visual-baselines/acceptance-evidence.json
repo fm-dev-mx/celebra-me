@@ -1,32 +1,11 @@
 {
-    "referenceSha": "e4b3d2e62247c5011c9b3fcfef51352d8f7e35a2",
-    "acceptedAt": "2026-12-26T19:08:34.580Z",
+    "referenceSha": "3ca9f4592cad665fbc4c9142b7e504e2273e22aa",
+    "acceptedAt": "2026-12-26T20:06:07.476Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "4e3657797632627809da120d0f3c460b17a81ac12e2bec62c10a3ebef38f11a2",
-    "acceptedManifestSha256": "814044faba41c8cf8db0aae75a2a0cd9b5d14ece00ec3b330cc167de8526a380",
-    "reviewedPaths": [
-        "pages/demo-xv-demo-xv-editorial-desktop.png",
-        "pages/demo-xv-demo-xv-editorial-mobile.png"
-    ],
-    "items": [
-        {
-            "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
-            "status": "changed",
-            "sha256": "46966ffd3b5bb8670a027cc7ca708df97a4f84b2b9be0d7b5a39081423f4150a",
-            "previousSha256": "f1e282460ade32019b5598db554ece1fa79d63448f06d51744a47fb91f0f94ce",
-            "differentPixels": 1334360,
-            "pixelRatio": 0.05880061481622494,
-            "heightDelta": 140
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "status": "changed",
-            "sha256": "13bc9237d5f8d821b2debc8a676a12a5550a869371ac96dc1b9ee100ae5cca13",
-            "previousSha256": "c91483356d2072ced11f19af99e27d4329a278c5266795a5aabc5c6e01319a84",
-            "differentPixels": 36894,
-            "pixelRatio": 0.006386713475560356
-        }
-    ],
+    "candidateManifestSha256": "d183922a8d692a23030ee5d7c145db5895a988bee40cdb8fd75e8b0a360b82d5",
+    "acceptedManifestSha256": "ca4786686584cf3330147c5d922d9bb05aeebf0bbb1ee10a0ade58b16fb18cf2",
+    "reviewedPaths": [],
+    "items": [],
     "renderNoise": 147,
     "removed": []
 }
