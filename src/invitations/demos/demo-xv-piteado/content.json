@@ -107,7 +107,7 @@
         "footerText": "para mis quince"
     },
     "location": {
-        "variant": "standard",
+        "variant": "program-sheet",
         "accessPolicy": {
             "visibility": "public"
         },
@@ -116,8 +116,8 @@
             "showCalendarLinks": true,
             "showNavigationButtons": true
         },
-        "introHeading": "Apunte la fecha",
-        "introLede": "Misa a las seis y fiesta a las siete y media, en la misma hacienda.",
+        "introHeading": "La misa y la fiesta",
+        "introLede": "Sábado 23 de octubre de 2027, todo en la misma hacienda.",
         "indicationsHeading": "Código de vestimenta",
         "indications": [
             {
@@ -155,7 +155,7 @@
                 "time": "19:30",
                 "durationMinutes": 330,
                 "city": "Durango",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Durango%2C+Durango",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Victoria+de+Durango%2C+Durango",
                 "isVisible": true
             }
         ]

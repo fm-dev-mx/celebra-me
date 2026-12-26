@@ -484,3 +484,145 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 		color: rgb(var(--piteado-muted-rgb));
 	}
 }
+
+// Each venue photograph sits in a frame cut from the same embroidered belt leather.
+.event--demo-xv-piteado.theme-preset--jewelry-box
+	#event-location.event-location[data-variant='program-sheet'] {
+	--location-bg: rgb(var(--piteado-lime-rgb));
+	--location-intro-heading-size: clamp(2.7rem, 11vw, 4rem);
+	--location-intro-heading-line-height: 1.15;
+	--location-program-ink: rgb(var(--piteado-ink-rgb));
+	--location-program-muted: rgb(var(--piteado-muted-rgb));
+	--location-program-lede-font: var(--font-body);
+	--location-program-lede-size: 1.25rem;
+	--location-program-lede-line-height: 1.4;
+	--location-program-max-width: 62rem;
+	--location-program-margin-top: 2.6rem;
+	--location-program-entry-align: center;
+	--location-program-entry-text-align: center;
+	--location-program-entry-border-top: 0;
+	--location-program-entry-padding: 0;
+	--location-program-entry-gap: 0;
+	--location-program-label-size: 0.92rem;
+	--location-program-label-caps: normal;
+	--location-program-label-transform: uppercase;
+	--location-program-label-color: rgb(var(--piteado-gold-ink-rgb));
+	--location-program-place-size: 1.85rem;
+	--location-program-place-weight: 600;
+	--location-program-time-size: 1.55rem;
+	--location-program-time-weight: 600;
+	--location-program-time-color: rgb(var(--piteado-wine-bright-rgb));
+	--location-program-time-margin: 0.35rem 0 0;
+	--location-program-address-margin: 0.5rem 0 0;
+	--location-program-address-size: 1.12rem;
+	--location-program-link: rgb(var(--piteado-wine-bright-rgb));
+	--location-program-link-size: 1.12rem;
+	--location-program-link-tracking: 0;
+	--location-program-link-primary-bg: rgb(92 18 36);
+	--location-program-link-primary-color: rgb(var(--piteado-lime-rgb));
+	--location-calendar-menu-bg: rgb(255 252 246);
+
+	// The open calendar menu reaches past the section, over the dress code.
+	position: relative;
+	z-index: 2;
+	padding-block-end: clamp(4.5rem, 12vw, 7rem);
+
+	&::before,
+	&::after,
+	.event-location__program-drawing {
+		content: none;
+		display: none;
+	}
+
+	.event-location__heading {
+		font-family: var(--font-calligraphy);
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.event-location__lede {
+		max-width: 31ch;
+		margin: 0.7rem auto 0;
+		font-weight: 500;
+		color: rgb(var(--piteado-ink-rgb));
+		text-wrap: balance;
+	}
+
+	.event-location__program {
+		gap: 3.6rem clamp(2rem, 5vw, 4rem);
+	}
+
+	.event-location__program-entry + .event-location__program-entry {
+		border-left: 0;
+	}
+
+	.event-location__program-entry:has(details[open]) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.event-location__program-entry::before {
+		content: '';
+		width: 100%;
+		aspect-ratio: 1056 / 726;
+		margin-bottom: 1.5rem;
+		background:
+			url('./assets/decor/frame-piteado.webp') center / 100% 100% no-repeat,
+			url('./assets/decor/venue-ceremony.webp') 50% 40% / 84% auto no-repeat;
+		filter: drop-shadow(0 14px 14px rgb(var(--piteado-wine-rgb) / 38%));
+	}
+
+	.event-location__program-entry[data-venue-type='reception']::before {
+		background-image:
+			url('./assets/decor/frame-piteado.webp'), url('./assets/decor/venue-reception.webp');
+	}
+
+	.event-location__program-label {
+		font-weight: 500;
+		letter-spacing: 0.1em;
+	}
+
+	.event-location__program-place {
+		order: 1;
+		font-family: var(--font-body);
+	}
+
+	.event-location__program-time {
+		order: 2;
+	}
+
+	.event-location__program-address {
+		order: 3;
+		font-weight: 500;
+		text-wrap: balance;
+	}
+
+	.event-location__program-actions {
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-items: center;
+		order: 4;
+		gap: 0.35rem 1.6rem;
+		margin-top: 1rem;
+
+		> .event-location__program-link:first-child {
+			grid-column: 1 / -1;
+			padding: 0.75rem 2.2rem;
+			border-radius: 0.5rem;
+			text-decoration: none;
+
+			// The stitches are an outline too, so they give way to the keyboard ring.
+			&:not(:focus-visible) {
+				outline: 1.5px dashed rgb(201 163 92);
+				outline-offset: -5px;
+			}
+		}
+	}
+
+	.event-location__program-link {
+		font-family: var(--font-body);
+		font-variant-caps: normal;
+		font-weight: 500;
+	}
+}
