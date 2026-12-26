@@ -18,6 +18,7 @@ const SKIP_KEYS = new Set([
 	'sortOrder',
 	'coordinates',
 	'focalPoint',
+	'durationMinutes',
 ]);
 
 export const VenueSection: FC<VenueSectionProps> = ({ title, venue }) => {

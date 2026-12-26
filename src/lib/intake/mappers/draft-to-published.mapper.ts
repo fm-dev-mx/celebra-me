@@ -188,6 +188,29 @@ function findPriorVenue(
 	return isRecord(byIndex) ? byIndex : undefined;
 }
 
+/**
+ * The published venue a draft venue was built from: same id or, when it had none, the only venue of
+ * its type on both sides. Unlike `findPriorVenue` it never guesses by type order or position:
+ * hidden venues are not published, so positions shift between publications.
+ */
+function findSameVenue(
+	priorLocation: Record<string, unknown> | undefined,
+	venue: { id?: string; type?: string },
+	draftVenues: ReadonlyArray<unknown>,
+): Record<string, unknown> | undefined {
+	const priorVenues = priorLocation?.venues;
+	if (!Array.isArray(priorVenues)) return undefined;
+	const published = priorVenues.filter(isRecord);
+	const byId = venue.id ? published.find((entry) => entry.id === venue.id) : undefined;
+	if (byId) return byId;
+	// Only a venue restored from publication may claim one that has no id.
+	if (!venue.id?.startsWith('venue_legacy_')) return undefined;
+	const sameType = (entry: unknown) => isRecord(entry) && entry.type === venue.type;
+	const candidates = published.filter(sameType);
+	if (candidates.length !== 1 || draftVenues.filter(sameType).length !== 1) return undefined;
+	return str(candidates[0].id) ? undefined : candidates[0];
+}
+
 function resolveIntroFields(
 	draftLocation: NonNullable<DraftContent['location']>,
 ): Record<string, unknown> {
@@ -250,6 +273,9 @@ function mapLocationFromDraft(
 			const coordinates = v.coordinates ?? priorVenue?.coordinates;
 			const venueEvent = str(priorVenue?.venueEvent) || venueLabel(v.type, label);
 			const venueId = str(v.id);
+			// Drafts saved without the duration take it from that same venue, never a borrowed one.
+			const durationMinutes =
+				v.durationMinutes ?? findSameVenue(priorLocation, v, sourceVenues)?.durationMinutes;
 			const persistVenueId =
 				venueId && (!venueId.startsWith('venue_legacy_') || Boolean(str(priorVenue?.id)));
 			return {
@@ -261,6 +287,7 @@ function mapLocationFromDraft(
 				city: v.city || '',
 				date: publishVenueDate(v.date) || '',
 				time: publishVenueTime(v.time) || '',
+				...(durationMinutes ? { durationMinutes } : {}),
 				...Object.fromEntries(
 					VENUE_URL_FIELDS.map((f) => [
 						f,
