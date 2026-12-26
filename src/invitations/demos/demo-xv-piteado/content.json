@@ -28,15 +28,6 @@
         "memories",
         "thankYou"
     ],
-    "interludes": [
-        {
-            "image": "interlude01",
-            "afterSection": "family",
-            "alt": "Un muro claro entre columnas de cantera con la luz de la tarde.",
-            "height": "medium",
-            "presentation": "framed"
-        }
-    ],
     "hero": {
         "variant": "standard",
         "name": "Constanza",

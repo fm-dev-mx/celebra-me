@@ -53,6 +53,7 @@
 	--color-border-premium: rgb(var(--piteado-gold-rgb) / 45%);
 	--color-border-emphasis: rgb(var(--piteado-gold-rgb));
 	--border-fine-gold: 1px solid rgb(var(--piteado-gold-rgb) / 55%);
+	--gallery-lightbox-close-color: rgb(var(--piteado-lime-rgb));
 	--demo-conversion-closing-accent: rgb(var(--piteado-gold-light-rgb));
 
 	// Type
@@ -82,4 +83,17 @@
 // The page ends on the farewell, where the sales pill already hides: no pale strip above it.
 .event--demo-xv-piteado #invitation-sections-container#invitation-sections-container {
 	--demo-floating-quote-clearance: 0;
+}
+
+// The sales pill steps aside where the guest reads the venues, the hours and the pass, answers,
+// shares photos and says goodbye.
+.event--demo-xv-piteado {
+	[data-section-kind='location'],
+	[data-section-kind='itinerary'],
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'],
+	[data-section-kind='memories'],
+	[data-section-kind='thankYou'] {
+		--demo-floating-quote-over: hidden;
+	}
 }

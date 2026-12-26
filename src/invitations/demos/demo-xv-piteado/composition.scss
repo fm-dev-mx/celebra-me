@@ -6,13 +6,28 @@
 $wine: rgb(34 6 11);
 $gold-light: rgb(236 217 168);
 
-.event--demo-xv-piteado.theme-preset--jewelry-box
-	#event-header.header-base--transparent
-	.header-base__mobile-toggle {
-	color: $gold-light;
+.event--demo-xv-piteado.theme-preset--jewelry-box #event-header {
+	--header-control-min-height: 2.75rem;
+	--header-action-size: 0.92rem;
 
-	.hamburger__line {
-		background: currentcolor;
+	// Over the photograph and over the open wine menu.
+	&.header-base--transparent,
+	&:has([aria-expanded='true']) {
+		--hamburger-color: #{$gold-light};
+		--header-nav-title-color: #{$gold-light};
+	}
+
+	// Over the lime page.
+	&.header-base--scrolled:not(:has([aria-expanded='true'])) {
+		--hamburger-color: var(--color-text-primary);
+		--header-nav-title-color: var(--color-action-primary);
+		--header-nav-color: var(--color-text-primary);
+		--header-nav-cta-color: var(--color-action-primary);
+		--header-nav-cta-border: rgb(var(--color-action-primary-rgb) / 45%);
+	}
+
+	.header-base__mobile-toggle {
+		color: var(--hamburger-color);
 	}
 }
 
@@ -574,7 +589,9 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 
 // She asks in person: the candle photograph above the question, the form below it.
 .event--demo-xv-piteado.theme-preset--jewelry-box .rsvp-section {
-	@include tooled-leather-sections.candlelit-reply($photo: url('./assets/interlude-night.webp'));
+	@include tooled-leather-sections.candlelit-reply(
+		$photo: url('./assets/decor/candle-portrait.webp')
+	);
 }
 
 // A guest's phone among the candles, with the dance on its screen.
