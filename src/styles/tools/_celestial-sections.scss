@@ -388,29 +388,6 @@ $route-stop-gap: 2.5rem;
 		content: none;
 	}
 
-	// Where subgrid exists each stop keeps a box over the whole route, which is what the entrance
-	// motion observes; elsewhere the stops simply stand in place. The boxes overlap, so only their
-	// contents take the pointer.
-	@supports (grid-template-rows: subgrid) {
-		.event-location__star-stop {
-			display: grid;
-			grid-area: 1 / 1 / -1 / -1;
-			grid-template: subgrid / subgrid;
-			grid-template-areas: none;
-			gap: inherit;
-			align-items: start;
-			pointer-events: none;
-
-			> * {
-				pointer-events: auto;
-			}
-		}
-
-		.event-location__star-row:first-child .event-location__star-stop {
-			z-index: 1;
-		}
-	}
-
 	.event-location__star-photo {
 		aspect-ratio: auto;
 	}
@@ -460,11 +437,11 @@ $route-stop-gap: 2.5rem;
 			height: clamp(15rem, 23vw, 21rem);
 		}
 
-		// Closes in on the tower, which is what tells the church from the hall at this size.
+		// Closes in on the bell tower and the pediment, which tell the church from the hall at this size.
 		img {
-			object-position: 64% 4%;
-			transform: scale(1.25);
-			transform-origin: 64% 10%;
+			object-position: 0 0;
+			transform: scale(1.35);
+			transform-origin: 0 0;
 		}
 	}
 

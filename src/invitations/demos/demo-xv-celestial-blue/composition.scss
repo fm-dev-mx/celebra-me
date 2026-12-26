@@ -19,6 +19,13 @@
 	}
 }
 
+// The turn is a landscape photograph: a wide screen gives it the height the open skirt needs.
+@media (width >= 992px) {
+	.event--demo-xv-celestial-blue .invitation-interlude {
+		--interlude-min-height-medium: min(48vw, 88svh);
+	}
+}
+
 .event--demo-xv-celestial-blue .countdown-section .countdown-texture {
 	mask-image: linear-gradient(180deg, transparent, rgb(0 0 0) 30%, rgb(0 0 0) 70%, transparent);
 }
@@ -95,12 +102,40 @@
 		}
 
 		.invitation-interlude {
-			--interlude-min-height-medium: 82svh;
+			--interlude-min-height-medium: 100svh;
 		}
 
 		.invitation-interlude .invitation-interlude__image {
 			object-position: 50% 4%;
 			transform-origin: 50% 4%;
+		}
+
+		// The look book turns on its side too: the picture takes the full height, the words beside it.
+		.event-location__reference-dialog--gallery[open] {
+			display: grid;
+			grid-template: auto auto 1fr / calc((100dvh - 3.5rem) * 0.8) minmax(0, 1fr);
+			column-gap: 1.25rem;
+			width: min(100vw - 1.5rem, 36rem);
+		}
+
+		.event-location__reference-header,
+		.event-location__reference-progress,
+		.event-location__reference-avoid {
+			grid-column: 2;
+		}
+
+		.event-location__reference-avoid {
+			align-self: end;
+		}
+
+		.event-location__reference-stage {
+			grid-area: 1 / 1 / -1 / 2;
+		}
+
+		.event-location__reference-dialog--gallery
+			.event-location__reference-slide
+			.event-location__reference-image {
+			max-height: none;
 		}
 	}
 }
