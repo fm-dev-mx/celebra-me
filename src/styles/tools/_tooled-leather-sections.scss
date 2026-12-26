@@ -836,3 +836,440 @@
 		}
 	}
 }
+
+// Two venues, each photograph set in a frame cut from embroidered belt leather.
+@mixin belt-framed-venues($frame, $ceremony, $reception) {
+	// The open calendar menu reaches past the section, over the dress code.
+	position: relative;
+	z-index: 2;
+	padding-block-end: clamp(4.5rem, 12vw, 7rem);
+
+	&::before,
+	&::after,
+	.event-location__program-drawing {
+		content: none;
+		display: none;
+	}
+
+	.event-location__heading {
+		font-family: var(--font-calligraphy);
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.event-location__lede {
+		max-width: 31ch;
+		margin: 0.7rem auto 0;
+		font-weight: 500;
+		color: rgb(var(--piteado-ink-rgb));
+		text-wrap: balance;
+	}
+
+	.event-location__program {
+		gap: 3.6rem clamp(2rem, 5vw, 4rem);
+	}
+
+	.event-location__program-entry + .event-location__program-entry {
+		border-left: 0;
+	}
+
+	.event-location__program-entry:has(details[open]) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.event-location__program-entry::before {
+		content: '';
+		width: 100%;
+		aspect-ratio: 1056 / 726;
+		margin-bottom: 1.5rem;
+		background:
+			$frame center / 100% 100% no-repeat,
+			$ceremony 50% 40% / 84% auto no-repeat;
+		filter: drop-shadow(0 14px 14px rgb(var(--piteado-wine-rgb) / 38%));
+	}
+
+	.event-location__program-entry[data-venue-type='reception']::before {
+		background-image: $frame, $reception;
+	}
+
+	.event-location__program-label {
+		font-weight: 500;
+		letter-spacing: 0.1em;
+	}
+
+	.event-location__program-place {
+		order: 1;
+		font-family: var(--font-body);
+	}
+
+	.event-location__program-time {
+		order: 2;
+	}
+
+	.event-location__program-address {
+		order: 3;
+		font-weight: 500;
+		text-wrap: balance;
+	}
+
+	.event-location__program-actions {
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-items: center;
+		order: 4;
+		gap: 0.35rem 1.6rem;
+		margin-top: 1rem;
+
+		> .event-location__program-link:first-child {
+			grid-column: 1 / -1;
+			padding: 0.75rem 2.2rem;
+			border-radius: var(--piteado-button-radius);
+			text-decoration: none;
+
+			// The stitches are an outline too, so they give way to the keyboard ring.
+			&:not(:focus-visible) {
+				outline: 1.5px dashed rgb(201 163 92);
+				outline-offset: -5px;
+			}
+		}
+	}
+
+	.event-location__program-link {
+		font-family: var(--font-body);
+		font-variant-caps: normal;
+		font-weight: 500;
+	}
+}
+
+// The words stand on the empty half of the table; the present fills the other half.
+@mixin wrapped-present($photo, $photo-wide) {
+	min-height: 38rem;
+	margin: 0;
+	padding: 4.5rem 1.5rem 0;
+	color: rgb(var(--piteado-ink-rgb));
+	background: rgb(var(--piteado-stone-rgb)) $photo 50% 100% / cover no-repeat;
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	.gifts-section__container,
+	.gifts-section__header {
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.gifts-section__title {
+		max-width: none;
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.gifts-section__subtitle {
+		max-width: 27ch;
+		margin: 1rem 0 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-variant-caps: normal;
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		text-wrap: pretty;
+		color: inherit;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	@include respond-to('md') {
+		min-height: clamp(24rem, 43vw, 40rem);
+		padding: clamp(4rem, 11vw, 9rem) 4rem 0 max(4rem, 9%);
+		background-image: $photo-wide;
+
+		.gifts-section__title {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
+
+// The pass as a leather luggage tag: clipped shoulders, one waxed thread around the edge and a
+// cord through the eyelet. Drawn on the comunión pass artboard (620 units, `--kp-u`).
+@mixin leather-tag-pass($grain) {
+	$dye: linear-gradient(168deg, rgb(var(--piteado-wine-bright-rgb)), rgb(78 14 30) 70%);
+	$leather: $grain, $dye;
+	$thread: repeating-linear-gradient(
+		180deg,
+		rgb(var(--piteado-gold-light-rgb) / 75%) 0 calc(9 * var(--kp-u)),
+		transparent 0 calc(16 * var(--kp-u))
+	);
+	$seam: calc(2.4 * var(--kp-u));
+	$shoulders: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 110'%3E%3Cpath d='M23 110V88L111 23H509L597 88V110' fill='none' stroke='rgb(236 217 168)' stroke-opacity='.75' stroke-width='2.4' stroke-dasharray='9 7'/%3E%3C/svg%3E";
+	$foot: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 40'%3E%3Cpath d='M23 0V17H597V0' fill='none' stroke='rgb(236 217 168)' stroke-opacity='.75' stroke-width='2.4' stroke-dasharray='9 7'/%3E%3C/svg%3E";
+
+	padding: 3.5rem 1.5rem 4.5rem;
+	background: radial-gradient(
+		120% 80% at 70% 10%,
+		rgb(var(--piteado-wine-rgb)),
+		rgb(var(--piteado-wine-deep-rgb))
+	);
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	.personalized-access__container {
+		width: min(100%, 27rem);
+	}
+
+	.kp {
+		--kp-paper: #{$leather};
+		--kp-ink: rgb(var(--piteado-lime-rgb));
+		--kp-soft: rgb(var(--piteado-gold-light-rgb));
+		--kp-accent: rgb(var(--piteado-gold-light-rgb));
+		--kp-gold: rgb(var(--piteado-gold-light-rgb));
+		--kp-script-color: rgb(var(--piteado-gold-light-rgb));
+		--kp-perf: rgb(var(--piteado-gold-light-rgb) / 55%);
+		--kp-perf-inset: calc(23 * var(--kp-u));
+		--kp-main-h: 0;
+		--kp-stub-h: 0;
+		--kp-main-pad: calc(128 * var(--kp-u)) calc(50 * var(--kp-u)) calc(44 * var(--kp-u));
+		--kp-stub-pad: calc(46 * var(--kp-u)) calc(50 * var(--kp-u)) calc(58 * var(--kp-u));
+		--kp-stub-gap: calc(26 * var(--kp-u));
+		--kp-qr-w: calc(290 * var(--kp-u));
+		--kp-qr-paper: rgb(var(--piteado-lime-rgb));
+		--kp-qr-ink: rgb(var(--piteado-wine-deep-rgb));
+		--kp-qr-border: 0;
+		--kp-contact: rgb(0 0 0 / 45%);
+	}
+
+	// The gilded rim of the shared pass is left out: this edge is cut leather.
+	.kp .kp__main,
+	.kp .kp__stub {
+		padding: 0;
+		background: none;
+	}
+
+	.kp .kp__main {
+		clip-path: polygon(
+			0 calc(72 * var(--kp-u)),
+			calc(98 * var(--kp-u)) 0,
+			calc(100% - 98 * var(--kp-u)) 0,
+			100% calc(72 * var(--kp-u)),
+			100% 100%,
+			0 100%
+		);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 calc(30 * var(--kp-u));
+			z-index: 2;
+			pointer-events: none;
+			background:
+				url($shoulders) top / 100% auto no-repeat,
+				$thread left calc(22 * var(--kp-u)) top calc(112 * var(--kp-u)) / $seam 100%
+					no-repeat,
+				$thread right calc(22 * var(--kp-u)) top calc(112 * var(--kp-u)) / $seam 100%
+					no-repeat;
+		}
+	}
+
+	.kp .kp__stub::after {
+		content: '';
+		position: absolute;
+		inset: calc(30 * var(--kp-u)) 0 0;
+		z-index: 2;
+		pointer-events: none;
+		background:
+			url($foot) bottom / 100% auto no-repeat,
+			$thread left calc(22 * var(--kp-u)) top / $seam calc(100% - 42 * var(--kp-u)) no-repeat,
+			$thread right calc(22 * var(--kp-u)) top / $seam calc(100% - 42 * var(--kp-u)) no-repeat;
+	}
+
+	.kp .kp__main > .kp__paper,
+	.kp .kp__stub > .kp__paper {
+		align-items: center;
+		text-align: center;
+		border-radius: 0;
+		background: var(--kp-paper);
+		mask: none;
+
+		&::after {
+			display: none;
+		}
+	}
+
+	.kp .kp__stub > .kp__paper {
+		flex-direction: column-reverse;
+		border-radius: 0;
+		border-end-start-radius: var(--kp-radius);
+		border-end-end-radius: var(--kp-radius);
+		background:
+			#{$grain},
+			rgb(78 14 30);
+	}
+
+	// Cord: short honey strokes over a dark one read as a twisted thread.
+	.kp .kp__ribbon > path {
+		stroke: rgb(var(--piteado-honey-rgb));
+		stroke-width: 9;
+		stroke-dasharray: 6 1.6;
+	}
+
+	.kp .kp__ribbon > .kp__ribbon-shadow {
+		stroke: rgb(var(--piteado-burn-rgb));
+		stroke-width: 10;
+		stroke-dasharray: none;
+	}
+
+	.kp .kp__ribbon > .kp__ribbon-shine {
+		display: none;
+	}
+
+	// The venues have their own section; the pass keeps who, when and how many.
+	.kp .kp__motif,
+	.kp .kp__where {
+		display: none;
+	}
+
+	.kp .kp__head {
+		align-items: center;
+		text-align: center;
+	}
+
+	.kp .kp__pase {
+		order: -1;
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--kp-script-size, calc(96 * var(--kp-u)));
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-gold-light-rgb));
+	}
+
+	.kp .kp__celeb {
+		max-width: none;
+		margin-top: calc(8 * var(--kp-u));
+		font-family: var(--font-body);
+		font-size: var(--kp-celeb-size, max(1.05rem, calc(34 * var(--kp-u))));
+		font-style: normal;
+		color: var(--kp-ink);
+
+		b {
+			display: inline;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+
+			&::before {
+				content: ' · ';
+				white-space: pre;
+			}
+		}
+	}
+
+	.kp .kp__for {
+		margin-top: calc(38 * var(--kp-u));
+	}
+
+	.kp .kp__lab {
+		font-family: var(--font-body);
+		font-size: var(--kp-label-size, max(1.05rem, calc(32 * var(--kp-u))));
+		font-style: italic;
+		font-weight: 500;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.kp .kp__guest {
+		margin-top: calc(6 * var(--kp-u));
+		font-family: var(--font-body);
+		font-size: var(--kp-guest-size, calc(62 * var(--kp-u)));
+		font-weight: 600;
+		line-height: 1.08;
+		color: var(--kp-ink);
+	}
+
+	.kp .kp__when {
+		margin-top: calc(28 * var(--kp-u));
+		padding: 0;
+		font-family: var(--font-body);
+		font-size: var(--kp-when-size, max(1.1rem, calc(36 * var(--kp-u))));
+		font-weight: 500;
+		color: var(--kp-ink);
+		background: none;
+	}
+
+	.kp .kp__acc {
+		align-items: baseline;
+		gap: calc(12 * var(--kp-u));
+		flex-wrap: wrap;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.kp .kp__n {
+		font-family: var(--font-body);
+		font-size: var(--kp-number-size, calc(62 * var(--kp-u)));
+		font-weight: 600;
+		line-height: 1;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+	}
+
+	.kp .kp__acc-text {
+		display: contents;
+	}
+
+	.kp .kp__w {
+		font-family: var(--font-body);
+		font-size: var(--kp-number-word-size, calc(44 * var(--kp-u)));
+		font-weight: 500;
+		letter-spacing: 0;
+		text-transform: lowercase;
+		color: rgb(var(--piteado-gold-light-rgb));
+	}
+
+	.kp .kp__scan {
+		flex-basis: 100%;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: var(--kp-scan-size, max(1.05rem, calc(32 * var(--kp-u))));
+		font-weight: 500;
+		letter-spacing: 0;
+		color: var(--kp-ink);
+	}
+}

@@ -278,10 +278,15 @@
         "accessMode": "personalized-only",
         "confirmationMode": "api",
         "personalizedAccess": {
-            "variant": "standard",
+            "variant": "keepsake-pass",
             "title": "Su pase",
             "subtitle": "Para la fiesta de Constanza.",
-            "footerText": "Confírmelo abajo."
+            "footerText": "Confírmelo abajo.",
+            "presentationOptions": {
+                "passStyle": "comunion",
+                "checkInQr": true,
+                "celebrantLeadWords": 1
+            }
         },
         "labels": {
             "name": "Su nombre",

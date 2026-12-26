@@ -523,109 +523,11 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 	--location-program-link-primary-color: rgb(var(--piteado-lime-rgb));
 	--location-calendar-menu-bg: rgb(255 252 246);
 
-	// The open calendar menu reaches past the section, over the dress code.
-	position: relative;
-	z-index: 2;
-	padding-block-end: clamp(4.5rem, 12vw, 7rem);
-
-	&::before,
-	&::after,
-	.event-location__program-drawing {
-		content: none;
-		display: none;
-	}
-
-	.event-location__heading {
-		font-family: var(--font-calligraphy);
-		letter-spacing: 0;
-		text-transform: none;
-		color: rgb(var(--piteado-wine-bright-rgb));
-	}
-
-	.event-location__lede {
-		max-width: 31ch;
-		margin: 0.7rem auto 0;
-		font-weight: 500;
-		color: rgb(var(--piteado-ink-rgb));
-		text-wrap: balance;
-	}
-
-	.event-location__program {
-		gap: 3.6rem clamp(2rem, 5vw, 4rem);
-	}
-
-	.event-location__program-entry + .event-location__program-entry {
-		border-left: 0;
-	}
-
-	.event-location__program-entry:has(details[open]) {
-		position: relative;
-		z-index: 1;
-	}
-
-	.event-location__program-entry::before {
-		content: '';
-		width: 100%;
-		aspect-ratio: 1056 / 726;
-		margin-bottom: 1.5rem;
-		background:
-			url('./assets/decor/frame-piteado.webp') center / 100% 100% no-repeat,
-			url('./assets/decor/venue-ceremony.webp') 50% 40% / 84% auto no-repeat;
-		filter: drop-shadow(0 14px 14px rgb(var(--piteado-wine-rgb) / 38%));
-	}
-
-	.event-location__program-entry[data-venue-type='reception']::before {
-		background-image:
-			url('./assets/decor/frame-piteado.webp'), url('./assets/decor/venue-reception.webp');
-	}
-
-	.event-location__program-label {
-		font-weight: 500;
-		letter-spacing: 0.1em;
-	}
-
-	.event-location__program-place {
-		order: 1;
-		font-family: var(--font-body);
-	}
-
-	.event-location__program-time {
-		order: 2;
-	}
-
-	.event-location__program-address {
-		order: 3;
-		font-weight: 500;
-		text-wrap: balance;
-	}
-
-	.event-location__program-actions {
-		display: grid;
-		grid-template-columns: auto auto;
-		justify-items: center;
-		order: 4;
-		gap: 0.35rem 1.6rem;
-		margin-top: 1rem;
-
-		> .event-location__program-link:first-child {
-			grid-column: 1 / -1;
-			padding: 0.75rem 2.2rem;
-			border-radius: 0.5rem;
-			text-decoration: none;
-
-			// The stitches are an outline too, so they give way to the keyboard ring.
-			&:not(:focus-visible) {
-				outline: 1.5px dashed rgb(201 163 92);
-				outline-offset: -5px;
-			}
-		}
-	}
-
-	.event-location__program-link {
-		font-family: var(--font-body);
-		font-variant-caps: normal;
-		font-weight: 500;
-	}
+	@include tooled-leather-sections.belt-framed-venues(
+		$frame: url('./assets/decor/frame-piteado.webp'),
+		$ceremony: url('./assets/decor/venue-ceremony.webp'),
+		$reception: url('./assets/decor/venue-reception.webp')
+	);
 }
 
 // The clothes themselves explain the dress code; her satin marks the colour kept for her.
@@ -655,4 +557,17 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 // The approved photographs, edge to edge.
 .event--demo-xv-piteado.theme-preset--jewelry-box #galeria.gallery-section {
 	@include tooled-leather-sections.magazine-gallery;
+}
+
+// One wrapped present on the hacienda stone, with the words on the empty half of the table.
+.event--demo-xv-piteado.theme-preset--jewelry-box #regalos.gifts-section {
+	@include tooled-leather-sections.wrapped-present(
+		$photo: url('./assets/decor/present.webp'),
+		$photo-wide: url('./assets/decor/present-wide.webp')
+	);
+}
+
+// Her guest's pass hangs from the same leather as the belt.
+.event--demo-xv-piteado.theme-preset--jewelry-box .personalized-access {
+	@include tooled-leather-sections.leather-tag-pass($grain: $grain);
 }
