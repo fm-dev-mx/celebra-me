@@ -251,7 +251,7 @@
         "focalPoint": "50% 30%"
     },
     "gallery": {
-        "variant": "pinned-track",
+        "variant": "mirrored-mosaic",
         "eyebrow": "Galería",
         "title": "Nuestra historia",
         "subtitle": "Retratos de los dos, entre el jardín y el mar.",
@@ -259,31 +259,31 @@
             {
                 "image": "gallery01",
                 "alt": "Ximena y Diego de frente, caminando por la playa.",
-                "aspectRatio": "3 / 4",
                 "focalPoint": "50% 30%"
             },
             {
                 "image": "gallery02",
                 "alt": "Ximena y Diego junto a un arco de piedra en el jardín.",
-                "aspectRatio": "2 / 3",
                 "focalPoint": "50% 30%"
+            },
+            {
+                "image": "ceremony",
+                "alt": "Arco de flores blancas frente al mar, listo para la ceremonia.",
+                "focalPoint": "57% 50%"
             },
             {
                 "image": "gallery03",
                 "alt": "Ximena y Diego sentados en una escalinata de piedra.",
-                "aspectRatio": "2 / 3",
                 "focalPoint": "50% 30%"
             },
             {
                 "image": "gallery04",
                 "alt": "Ximena y Diego entre palmeras frente al mar.",
-                "aspectRatio": "2 / 3",
                 "focalPoint": "50% 30%"
             },
             {
                 "image": "gallery05",
                 "alt": "Ximena y Diego juntos en un sendero junto a las dunas.",
-                "aspectRatio": "2 / 3",
                 "focalPoint": "50% 30%"
             }
         ]
