@@ -644,3 +644,10 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 		$grain: $grain
 	);
 }
+
+// Six moments, six gold buttons on a strip of wine wool.
+.event--demo-xv-piteado.theme-preset--jewelry-box #itinerary.itinerary {
+	@include tooled-leather-sections.charro-button-itinerary(
+		$button: url('./assets/decor/charro-button.webp')
+	);
+}
