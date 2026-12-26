@@ -1,20 +1,33 @@
 {
-    "referenceSha": "8bb0306a4db5c368784cb1bc8a01e2eb5bc3aba8",
-    "acceptedAt": "2026-12-25T02:09:45.784Z",
+    "referenceSha": "44163b8bfdb495b900f43d4068b2c531bf252ddc",
+    "acceptedAt": "2026-12-25T02:31:03.892Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "0a789053f424c71e0b35f343865dc77257b586b7eca84c7ec228ad0feb585bf8",
-    "acceptedManifestSha256": "1857fbdb56b2d4ebd965fdf5f6fcfd7b676f1f56d1211292ac0431edd652ea55",
-    "reviewedPaths": ["pages/demo-boda-demo-brisa-desktop.png"],
+    "candidateManifestSha256": "e17364fe785add52eb8847251cf447696d540618e74823f594f7207c3971a31a",
+    "acceptedManifestSha256": "7fa14df777751f4732b3ce2422aac6abd35a928833b14d1decedfdab4377029e",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png"
+    ],
     "items": [
         {
-            "file": "pages/demo-boda-demo-brisa-desktop.png",
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
             "status": "changed",
-            "sha256": "10bde1bf91c3c4e50445497028c0d4b7df0d90f12fac16bbcccbf1d3a3274225",
-            "previousSha256": "2a9bfac7fdfe6ff32952d6ed994836ec9b1e722dbd12c77971ae820e37669cca",
-            "differentPixels": 60198,
-            "pixelRatio": 0.002605432637374052
+            "sha256": "110770d6675a34cb3b15d870eb1b0711c5e3f146aaceb966addc833634a41dd9",
+            "previousSha256": "6cd35881b38d24e04d3c0fe04988bd3eee54619b9e73c6febb868833e2956734",
+            "differentPixels": 7008797,
+            "pixelRatio": 0.32891067298884236,
+            "heightDelta": -1015
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+            "status": "changed",
+            "sha256": "286a5b5110e712cd9ee76549e4c93474cdafd0e51e93084ee7eef7fc9e5b0e6a",
+            "previousSha256": "ea1c46930e3fdc637c35b0f0d0b0da5dbec50c3e19222a2b191707e41235cf7f",
+            "differentPixels": 1311378,
+            "pixelRatio": 0.26208165957191676,
+            "heightDelta": -443
         }
     ],
-    "renderNoise": 150,
+    "renderNoise": 151,
     "removed": []
 }
