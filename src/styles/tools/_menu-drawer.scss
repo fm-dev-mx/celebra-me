@@ -1,0 +1,71 @@
+// The open phone menu at readable, tappable sizes. Demos include the mixin inside their own scope;
+// every other invitation keeps the shared drawer.
+
+// $quiet-ink: color of the subtitle and the signature, for drawers whose own is too faint.
+@mixin comfortable-drawer($quiet-ink: null) {
+	.header-base {
+		--mobile-nav-subtitle-size: 0.75rem;
+		--mobile-nav-copy-size: 0.75rem;
+
+		@if $quiet-ink {
+			--mobile-drawer-footer-copy: #{$quiet-ink};
+		}
+	}
+
+	// Open menu: 44 px links with a smaller gap keep the drawer's rhythm.
+	.mobile-nav-links {
+		gap: 1.25rem;
+
+		&__link {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.75rem;
+		}
+	}
+
+	// A phone on its side shows the whole menu at once, with the links in two columns.
+	@media (orientation: landscape) and (height <= 500px) {
+		.header-base__mobile-menu {
+			padding-block: 0.75rem;
+
+			// Here the drawer covers the full width, so its header goes below the initials.
+			@media (width <= 600px) {
+				padding-top: 3.5rem;
+			}
+		}
+
+		.mobile-nav-header {
+			flex-shrink: 0;
+			min-height: 0;
+			margin-bottom: 0;
+			padding-bottom: 0.5rem;
+		}
+
+		.mobile-nav-links {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			justify-items: center;
+			gap: 0;
+			margin-block: 0.5rem;
+
+			&__link {
+				font-size: 1.25em;
+				letter-spacing: 0.1em;
+			}
+		}
+
+		.mobile-nav-footer {
+			padding-top: 0;
+		}
+
+		.mobile-nav-footer__divider,
+		.mobile-nav-actions,
+		.mobile-nav-return {
+			margin-bottom: 0.5rem;
+		}
+
+		.mobile-nav-signature {
+			margin-top: 0;
+		}
+	}
+}
