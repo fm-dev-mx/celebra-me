@@ -5,6 +5,8 @@
   A star on the route line, the venue photo, the time as the protagonist, event · venue, the
   address and one «Cómo llegar» button. Copy address and the calendar stay as quiet text links;
   the calendar keeps the native <details> so it works without JavaScript.
+  The star, the photo and the text each enter on their own, so a layout may overlap the stops. The
+  photo is lazy, so `sizes="auto"` picks the file for the box it really fills.
 */
 import CalendarOptions from './CalendarOptions.astro';
 import OptimizedImage from '@/components/common/OptimizedImage.astro';
@@ -27,14 +29,14 @@ const displayAddress = addressPending ? 'Dirección pendiente de confirmar' : ve
 const directionsUrl = resolveVenueMapPreviewUrl(venue);
 ---
 
-<article class="event-location__star-stop" data-venue-type={type} data-reveal-item>
-	<span class="event-location__star-mark" aria-hidden="true">
+<article class="event-location__star-stop" data-venue-type={type}>
+	<span class="event-location__star-mark" aria-hidden="true" data-reveal-item>
 		<svg viewBox="0 0 24 24" focusable="false">
 			<path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9-7.9-2.6 7.9-2.6z" />
 		</svg>
 	</span>
 	{venue.image && (
-		<figure class="event-location__star-photo">
+		<figure class="event-location__star-photo" data-reveal-item>
 			<OptimizedImage
 				imagePath={venue.image}
 				alt={venue.venueName}
@@ -42,11 +44,11 @@ const directionsUrl = resolveVenueMapPreviewUrl(venue);
 				width={720}
 				height={540}
 				widths={[432, 720, 1080]}
-				sizes="(min-width: 768px) 45rem, 100vw"
+				sizes="auto, (min-width: 768px) 50vw, 100vw"
 			/>
 		</figure>
 	)}
-	<div class="event-location__star-body">
+	<div class="event-location__star-body" data-reveal-item>
 		{venue.events && venue.events.length > 0 ? (
 			<ul class="event-location__star-schedule">
 				{venue.events.map((evt) => (

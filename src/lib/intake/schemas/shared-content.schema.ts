@@ -86,6 +86,8 @@ export const venueEntrySchema = venueSchema
 		type: z.enum(['ceremony', 'reception', 'custom']),
 		label: optionalText(200),
 		venueEvent: optionalText(200),
+		/** Same bounds as the published venue; the editor keeps it but does not edit it. */
+		durationMinutes: z.number().int().min(15).max(1440).optional(),
 		isVisible: z.boolean().optional().default(true),
 		sortOrder: z.number().int().min(0).optional(),
 	})

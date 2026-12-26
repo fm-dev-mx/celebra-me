@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/menu-drawer' as menu;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/hacienda-scenes' as scenes;
 @use '../../../styles/tools/hacienda-sections' as sections;
@@ -32,9 +33,9 @@ $quote-ranges: (
 		}
 	}
 
-	// Widens the tappable area to at least 44×44 without changing the drawn control; drawer links sit 64 px apart, so a 44 px band never reaches the next one; a transparent ring keeps the 0.75–0.85-scaled music button's target at 44 px or more.
+	// Widens the tappable area to at least 44×44 without changing the drawn control; a transparent ring keeps the 0.75–0.85-scaled music button's target at 44 px or more.
 	$anchored: '.copy-icon-button, .event-location__card-content-copy-button, .gift-card__button';
-	$tappable: '#{$anchored}, .event-header__action-btn, .mobile-nav-links__link';
+	$tappable: '#{$anchored}, .event-header__action-btn';
 
 	:is(#{$anchored}) {
 		position: relative;
@@ -105,10 +106,7 @@ $quote-ranges: (
 	--footer-replay-font-size: 0.75rem;
 	--rsvp-demo-footer-size: 0.75rem;
 
-	.mobile-nav-header__subtitle,
-	.mobile-nav-footer__copy {
-		font-size: 0.75rem;
-	}
+	@include menu.comfortable-drawer;
 
 	.section-nav-button .section-nav-button__text {
 		color: sections.$brass-ink;

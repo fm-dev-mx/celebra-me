@@ -1,4 +1,5 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/menu-drawer' as menu;
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/sacramental-readability' as readable;
 
@@ -251,13 +252,7 @@ $wall: rgb(214 198 160);
 		@include readable.solid-ink(var(--color-eternal-ink));
 	}
 
-	.mobile-nav-links {
-		gap: 1.25rem;
-
-		&__link {
-			min-height: 2.75rem;
-		}
-	}
+	@include menu.comfortable-drawer(rgb(var(--color-eternal-ink-rgb) / 82%));
 
 	// Four photos close every row: in pairs on phones, on one line from md.
 	.gallery-section[data-variant='uniform-grid'] .gallery-grid {
@@ -652,7 +647,7 @@ $wall: rgb(214 198 160);
 				--music-player-button-color: var(--color-pure-ivory);
 			}
 
-			.header-base {
+			.header-base:not(.header-base--menu-open) {
 				--hamburger-color: var(--color-pure-ivory);
 			}
 		}

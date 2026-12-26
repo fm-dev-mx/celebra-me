@@ -42,6 +42,26 @@ describe('location star-route contract', () => {
 		expect(parsed.data?.variant).toBe('star-route');
 	});
 
+	// The demo composes its route for exactly two stops, the church over the reception.
+	it('keeps the Celestial route at two illustrated venues, the church first', () => {
+		const stops = celestialDemo.location.venues.filter((stop) => stop.isVisible);
+		expect(stops.map((stop) => stop.type)).toEqual(['ceremony', 'reception']);
+		expect(stops.map((stop) => stop.image)).toEqual(['ceremony', 'reception']);
+	});
+
+	it('reveals each part of a stop on its own, never the stop as one block', () => {
+		const stop = readFileSync(
+			'src/components/invitation/components/VenueStarStop.astro',
+			'utf8',
+		);
+		expect(stop).toMatch(/class="event-location__star-stop"[^>]*data-venue-type=\{type\}>/);
+		for (const part of ['mark', 'photo', 'body']) {
+			expect(stop).toMatch(
+				new RegExp(`class="event-location__star-${part}"[^>]*data-reveal-item`),
+			);
+		}
+	});
+
 	it('loads its own stylesheet independently of the theme bundle', () => {
 		const bundleUrlMap = buildSectionBundleUrlMap({
 			'/src/styles/invitation-sections-by-preset/celestial-blue.scss': {
