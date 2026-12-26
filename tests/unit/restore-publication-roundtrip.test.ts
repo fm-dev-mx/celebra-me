@@ -188,4 +188,34 @@ describe('venue duration through a republication', () => {
 			undefined,
 		]);
 	});
+
+	// Hidden venues are not published and legacy ids are not saved, so positions shift.
+	it.each([
+		['a draft that carries the duration', true],
+		['a draft saved earlier', false],
+	])('survives hiding and showing a venue without ids (%s)', (_, carries) => {
+		const [ceremony, reception] = timed.location.venues;
+		const prior = {
+			...timed,
+			location: {
+				...timed.location,
+				venues: [{ ...ceremony, durationMinutes: undefined }, reception],
+			},
+		};
+		const draft = mapNestedToDraftContent(prior);
+		const venues = draft.location?.venues ?? [];
+		if (!carries) venues.forEach((venue) => delete venue.durationMinutes);
+		const withCeremony = (isVisible: boolean) => ({
+			...draft,
+			location: { ...draft.location, venues: [{ ...venues[0], isVisible }, venues[1]] },
+		});
+
+		const hidden = republish(withCeremony(false), prior);
+		const shown = republish(withCeremony(true), hidden as unknown as Record<string, unknown>);
+
+		expect(venuesOf(shown).map((venue) => venue.durationMinutes)).toEqual([
+			undefined,
+			durations[1],
+		]);
+	});
 });
