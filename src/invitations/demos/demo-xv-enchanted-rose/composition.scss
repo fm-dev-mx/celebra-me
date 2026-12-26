@@ -71,6 +71,19 @@
 		background: none;
 	}
 
+	// Three photographs share one row from tablets up, so the grid never leaves an empty cell.
+	.gallery-section[data-variant='feature-mosaic'] {
+		@media (width >= 768px) {
+			.gallery-grid {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+
+			.gallery-grid__item {
+				grid-column: auto;
+			}
+		}
+	}
+
 	// The keepsake follows the album without an empty screen in between, and meets the footer in the
 	// same paper.
 	.thank-you-section {
