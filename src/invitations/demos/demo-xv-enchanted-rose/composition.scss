@@ -318,6 +318,15 @@
 		mask: linear-gradient(transparent, black 12rem);
 	}
 
+	.invitation-section-wrapper[data-intersection-anchor='stack'] {
+		clip-path: inset(calc(-2px - var(--intersection-arch-height)) 0 -100vh);
+	}
+
+	// The album card has no ground of its own and would show the pinned gifts sheet behind it.
+	.invitation-section-wrapper[data-section-kind='memories'] {
+		background: var(--color-warm-ivory);
+	}
+
 	.gifts-section::before {
 		mask: linear-gradient(transparent 2rem, black 16rem calc(100% - 14rem), transparent);
 	}
