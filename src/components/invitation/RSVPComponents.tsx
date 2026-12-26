@@ -228,6 +228,7 @@ export const SubmittedState = forwardRef<
 		allowResponseEditing?: boolean;
 		onChangeResponse?: () => void;
 		eventStartsAt?: string;
+		eventEndsAt?: string;
 		eventTimeZone?: string;
 		eventSlug?: string;
 		calendarTitle?: string;
@@ -251,6 +252,7 @@ export const SubmittedState = forwardRef<
 		allowResponseEditing = ALLOW_RESPONSE_EDITING_BY_DEFAULT,
 		onChangeResponse,
 		eventStartsAt,
+		eventEndsAt,
 		eventTimeZone,
 		eventSlug,
 		calendarTitle,
@@ -309,6 +311,7 @@ export const SubmittedState = forwardRef<
 							title: calendarTitle || celebrantName || title,
 							description: calendarDescription,
 							startsAt: eventStartsAt,
+							endsAt: eventEndsAt,
 							timezone: eventTimeZone,
 							revealedLocation,
 							fileName: eventSlug,

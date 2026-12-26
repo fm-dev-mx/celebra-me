@@ -27,6 +27,7 @@ import {
 } from '@/lib/invitation/countdown-presentation';
 import { buildEventCalendarMonth, type EventCalendarMonth } from '@/lib/invitation/event-calendar';
 import { buildCalendarLinks, type VenueCalendarLinks } from '@/lib/calendar/venue-calendar-links';
+import { resolveEventEndsAt } from '@/lib/calendar/venue-span';
 import { resolveGiftsPresentation } from '@/lib/invitation/gifts-presentation';
 import {
 	resolvePersonalizedAccessCheckInQr,
@@ -669,6 +670,10 @@ function buildRsvpSectionData(context: AdaptationContext, entrySlug: string) {
 		variant: data.rsvp.variant,
 		labels: data.rsvp.labels,
 		eventStartsAt,
+		eventEndsAt: resolveEventEndsAt(data.location?.venues, {
+			startsAt: eventStartsAt,
+			timeZone: data.eventTiming?.timeZone,
+		}),
 		eventTimeZone: data.eventTiming?.timeZone,
 		locationVisibility: data.location?.accessPolicy?.visibility ?? data.location?.visibility,
 		calendarTitle: calendar?.title,
