@@ -58,7 +58,7 @@
         "backgroundImage": "gallery05",
         "backgroundImageMobile": "hero",
         "focalPoint": "100% 30%",
-        "focalPointMobile": "15% 0%",
+        "focalPointMobile": "90% 0%",
         "presentation": {
             "venueIndex": 0,
             "timeFormat": "12h"
@@ -243,7 +243,7 @@
             {
                 "image": "gallery05",
                 "alt": "Regina escucha su serenata a la luz de los faroles, junto al guitarrista.",
-                "focalPoint": "72% 35%"
+                "focalPoint": "100% 35%"
             }
         ]
     },
