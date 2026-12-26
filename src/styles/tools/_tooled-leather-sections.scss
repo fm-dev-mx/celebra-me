@@ -1844,3 +1844,208 @@
 		}
 	}
 }
+
+// Farewell written on the evening sky. The photograph fills the width under the words, and its own
+// sky and floor colours carry on above and below it, so it has no frame.
+@mixin dusk-farewell {
+	$sky: rgb(var(--piteado-dusk-rgb));
+	$horizon: rgb(var(--piteado-dusk-light-rgb));
+	$floor: rgb(var(--piteado-flagstone-rgb));
+
+	min-height: 0;
+	padding: 0;
+	color: rgb(var(--piteado-lime-rgb));
+	background: linear-gradient(180deg, $sky, $horizon 24rem);
+
+	&::before,
+	&::after,
+	.storybook-sky,
+	.thank-you-editorial__ambient {
+		display: none;
+	}
+
+	.thank-you-editorial {
+		display: flex;
+		flex-direction: column-reverse;
+		gap: 0;
+		width: 100%;
+		margin: 0;
+	}
+
+	.thank-you-editorial__media {
+		width: 100%;
+		aspect-ratio: 1080 / 1344;
+	}
+
+	.thank-you-editorial__image-shell {
+		background: none;
+		border-radius: 0;
+		box-shadow: none;
+
+		&::before {
+			display: none;
+		}
+
+		&::after {
+			inset: -1px;
+			background: linear-gradient(180deg, $horizon, transparent 7%, transparent 88%, $floor);
+			border: 0;
+			box-shadow: none;
+		}
+	}
+
+	.photo-image {
+		filter: none;
+	}
+
+	.thank-you-editorial__copy {
+		width: 100%;
+		max-width: 34rem;
+		margin: 0;
+		padding: 4rem 1.5rem 1.5rem;
+	}
+
+	.thank-you-message {
+		max-width: 22ch;
+		font-family: var(--font-body);
+		font-size: var(--piteado-moment-size);
+		font-weight: 500;
+		line-height: 1.32;
+		color: inherit;
+
+		.drop-cap {
+			float: none;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+			text-shadow: none;
+		}
+	}
+
+	.signature-block {
+		margin-top: 1rem;
+	}
+
+	.closing-name {
+		padding-block: 0;
+		font-size: var(--piteado-signature-size);
+		line-height: 1.2;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+		-webkit-text-fill-color: currentcolor;
+	}
+
+	@include respond-to('md') {
+		background: $sky;
+
+		.thank-you-editorial {
+			display: grid;
+			grid-template-columns: 46% 54%;
+			align-items: center;
+			min-height: 44rem;
+		}
+
+		.thank-you-editorial__media {
+			position: static;
+			order: 2;
+			align-self: stretch;
+			aspect-ratio: auto;
+		}
+
+		.thank-you-editorial__image-shell {
+			position: absolute;
+			inset: 0 0 0 46%;
+			width: auto;
+			height: auto;
+
+			&::after {
+				background:
+					linear-gradient(90deg, $sky, transparent 18%),
+					linear-gradient(0deg, $floor, transparent 14%);
+			}
+		}
+
+		.thank-you-editorial__copy {
+			justify-self: end;
+			width: auto;
+			padding: 4rem 2rem;
+		}
+	}
+
+	@include respond-to('xl') {
+		.thank-you-message {
+			font-size: var(--piteado-message-wide-size);
+		}
+
+		.closing-name {
+			font-size: var(--piteado-signature-wide-size);
+		}
+	}
+}
+
+@mixin courtyard-footer {
+	display: block;
+	padding-top: 1rem;
+	padding-inline: 1.5rem;
+	color: rgb(var(--piteado-lime-rgb));
+	background: rgb(var(--piteado-flagstone-rgb));
+	border: 0;
+
+	.footer__divider {
+		display: none;
+	}
+
+	.footer__closing-phrase {
+		max-width: 72rem;
+		margin: 0 auto 0.4rem;
+		padding-top: 1.4rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-style: normal;
+		font-weight: 600;
+		letter-spacing: 0;
+		color: inherit;
+		text-align: left;
+		border-top: 1px solid rgb(var(--piteado-gold-light-rgb) / 40%);
+	}
+
+	.footer__content {
+		align-items: flex-start;
+		gap: 0.25rem;
+		max-width: 72rem;
+		margin-inline: auto;
+	}
+
+	.footer__music-credit,
+	.footer__replay-link {
+		font-size: var(--piteado-button-size);
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0;
+		color: rgb(var(--piteado-stone-rgb));
+		text-align: left;
+		text-transform: none;
+		opacity: 100%;
+	}
+
+	.footer__replay-link {
+		padding-inline: 0;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	a,
+	button {
+		&:focus-visible {
+			@include focus-ring(rgb(var(--piteado-gold-light-rgb)));
+		}
+	}
+
+	@include respond-to('md') {
+		.footer__content {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+}

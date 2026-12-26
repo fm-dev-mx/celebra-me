@@ -583,3 +583,14 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 		$photo: url('./assets/decor/guest-phone.webp')
 	);
 }
+
+// Her thanks written on the evening sky of the photograph; its courtyard floor becomes the footer.
+.event--demo-xv-piteado.theme-preset--jewelry-box {
+	.thank-you-section[data-variant='portrait-letter'] {
+		@include tooled-leather-sections.dusk-farewell;
+	}
+
+	.invitation-footer {
+		@include tooled-leather-sections.courtyard-footer;
+	}
+}

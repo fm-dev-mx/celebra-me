@@ -6,6 +6,9 @@
 .event--demo-xv-piteado.theme-preset--jewelry-box {
 	--piteado-lime-rgb: 246 239 228; // Lime wash.
 	--piteado-linen-rgb: 217 210 198;
+	--piteado-dusk-rgb: 15 38 74; // Sky of the closing photograph, top and horizon.
+	--piteado-dusk-light-rgb: 25 67 131;
+	--piteado-flagstone-rgb: 47 38 37; // Its courtyard floor, carried into the footer.
 	--piteado-stone-rgb: 232 220 202; // Dressed stone.
 	--piteado-wine-rgb: 46 8 17; // Leather wine, night bands.
 	--piteado-wine-deep-rgb: 34 6 11;
@@ -69,6 +72,14 @@
 	--piteado-name-size: 1.4rem;
 	--piteado-hour-size: 1.5rem;
 	--piteado-moment-size: 1.65rem;
+	--piteado-signature-size: 4.4rem;
+	--piteado-signature-wide-size: 6.25rem;
+	--piteado-message-wide-size: 2rem;
 	--piteado-button-size: 1.12rem;
 	--piteado-button-radius: 0.5rem;
+}
+
+// The page ends on the farewell, where the sales pill already hides: no pale strip above it.
+.event--demo-xv-piteado #invitation-sections-container#invitation-sections-container {
+	--demo-floating-quote-clearance: 0;
 }
