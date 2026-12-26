@@ -1,11 +1,33 @@
 {
-    "referenceSha": "3ca9f4592cad665fbc4c9142b7e504e2273e22aa",
-    "acceptedAt": "2026-12-26T20:06:07.476Z",
+    "referenceSha": "0844c66702a8d7e9ab75cc4a7b674621bc73e9b4",
+    "acceptedAt": "2026-12-26T20:45:21.745Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "d183922a8d692a23030ee5d7c145db5895a988bee40cdb8fd75e8b0a360b82d5",
-    "acceptedManifestSha256": "ca4786686584cf3330147c5d922d9bb05aeebf0bbb1ee10a0ade58b16fb18cf2",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 147,
+    "candidateManifestSha256": "d9cf7e330b65bf7b2871016b468ae24267b72d6bc41827a3af413e44c36844ef",
+    "acceptedManifestSha256": "f39ebd5c1702b9ec2a449b10a3228a56280db9af8a969d50cc7eca32a60da264",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+        "pages/demo-xv-demo-xv-celestial-blue-mobile.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "status": "changed",
+            "sha256": "42af842b39236bd7b839bf4948e21486243182fce6ddeb673e185d0e94990ce7",
+            "previousSha256": "544d500044230de53c4e3a75c3d202171f333f5203031ee44356690b981df2ea",
+            "differentPixels": 2526728,
+            "pixelRatio": 0.11765269023885089,
+            "heightDelta": 170
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "status": "changed",
+            "sha256": "f745342d2cb631cc8453b4d90928851134aab293d2c9e87e70d9e657e62e8252",
+            "previousSha256": "98f00352858a566959b9444340cf689bde748784b264f5b1b9a3698e8d7ebf03",
+            "differentPixels": 271761,
+            "pixelRatio": 0.05007351803126451,
+            "heightDelta": -144
+        }
+    ],
+    "renderNoise": 144,
     "removed": []
 }

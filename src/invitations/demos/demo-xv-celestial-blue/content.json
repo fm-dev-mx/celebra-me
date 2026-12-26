@@ -148,7 +148,7 @@
                 },
                 {
                     "image": "dressCodeGallery04",
-                    "alt": "Corbata plateada, mancuernillas, aretes de perla y bolso champaña sobre terciopelo azul.",
+                    "alt": "Corbata plateada, dos mancuernillas, dos aretes de perla y un bolso de noche champaña sobre terciopelo azul.",
                     "eyebrow": "Los detalles",
                     "caption": "Perlas, plata y champaña completan cualquier look."
                 },
@@ -214,7 +214,7 @@
         "items": [
             {
                 "image": "gallery05",
-                "alt": "Camila en una terraza de piedra al anochecer, con vestido azul de tul.",
+                "alt": "Camila sonríe en una terraza de piedra al anochecer, con vestido azul bordado y tiara.",
                 "caption": "La noche en la terraza",
                 "aspectRatio": "4 / 5",
                 "layoutRole": "feature"
@@ -237,7 +237,7 @@
             },
             {
                 "image": "gallery08",
-                "alt": "La tiara de Camila sobre su peinado recogido.",
+                "alt": "La mamá de Camila le acomoda la tiara sobre el peinado recogido.",
                 "caption": "La tiara",
                 "aspectRatio": "3 / 4"
             },
@@ -370,17 +370,17 @@
                 "key": "gallery06",
                 "delivery": {
                     "mode": "original",
-                    "width": 1080,
-                    "height": 1350
+                    "width": 2400,
+                    "height": 1342
                 }
             },
             "afterSection": "family",
-            "alt": "Camila con vestido azul, sentada en una banca de piedra junto a la ventana.",
+            "alt": "Camila sonríe mientras gira en una terraza iluminada por faroles; la falda de su vestido azul se abre con el giro.",
             "height": "medium",
-            "focalPoint": "50% 30%",
-            "focalPointDesktop": "50% 8%",
-            "lightX": "54%",
-            "lightY": "34%"
+            "focalPoint": "54% 30%",
+            "focalPointDesktop": "50% 10%",
+            "lightX": "49%",
+            "lightY": "25%"
         }
     ],
     "envelope": {
