@@ -3,13 +3,13 @@ import { DEMO_INVITATIONS } from '@/invitations/demos';
 
 test.describe('Demo Routing Parity', () => {
 	for (const width of [390, 1440]) {
-		test(`Brisa keeps five gallery photos and two independent venue cards @ ${width}`, async ({
+		test(`Brisa keeps six gallery photos and two independent venue cards @ ${width}`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 			const response = await page.goto('/brisa?skipEnvelope=true');
 			expect(response?.status()).toBe(200);
-			await expect(page.locator('[data-gallery-track] [data-gallery-item]')).toHaveCount(5);
+			await expect(page.locator('.gallery-grid [data-gallery-item]')).toHaveCount(6);
 			await expect(page.locator('.demo-conversion')).toHaveCount(2);
 			await expect(page.locator('.event-location__card')).toHaveCount(2);
 			const mapLinks = await page
@@ -18,9 +18,9 @@ test.describe('Demo Routing Parity', () => {
 			expect(mapLinks).toHaveLength(2);
 			expect(new Set(mapLinks).size).toBe(2);
 			const photos = await page
-				.locator('[data-gallery-track] [data-gallery-item]')
+				.locator('.gallery-grid [data-gallery-item]')
 				.evaluateAll((items) => items.map((item) => item.getAttribute('data-gallery-src')));
-			expect(new Set(photos).size).toBe(5);
+			expect(new Set(photos).size).toBe(6);
 			const sections = await page
 				.locator('.invitation-section-wrapper[data-section-kind]')
 				.evaluateAll((items) =>
