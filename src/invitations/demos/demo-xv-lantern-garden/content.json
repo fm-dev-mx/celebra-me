@@ -137,8 +137,8 @@
             "scene": "lantern-route",
             "showNavigationButtons": false
         },
-        "introHeading": "Apunte la fecha",
-        "introLede": "Misa a las seis, fiesta a las siete y media. Celebración ficticia; los espacios son ilustrativos.",
+        "introHeading": "Dónde celebramos",
+        "introLede": "Misa a las seis, fiesta a las siete y media.",
         "indicationsHeading": "Código de vestimenta",
         "indications": [
             {
@@ -156,13 +156,13 @@
             {
                 "iconName": "Forbidden",
                 "styleVariant": "default",
-                "text": "Esta vez, solo adultos."
+                "text": "Lleve un abrigo ligero: la noche es en el jardín."
             }
         ],
         "venues": [
             {
                 "type": "ceremony",
-                "venueEvent": "Ceremonia de acción de gracias",
+                "venueEvent": "Misa",
                 "venueName": "Capilla de la Luz",
                 "address": "Espacio ilustrativo · Los Mochis, Sinaloa",
                 "date": "2027-10-16",
@@ -309,6 +309,7 @@
     "thankYou": {
         "variant": "portrait-keepsake",
         "image": "thankYouPortrait",
+        "imageAspect": "portrait",
         "focalPoint": "50% 40%",
         "message": "Esa noche cada linterna tendrá un nombre. Ojalá una lleve el suyo.",
         "closingName": "Luciana",
@@ -342,7 +343,7 @@
     ],
     "sharing": {
         "ogImage": "hero",
-        "ogDescription": "Sábado 16 de octubre de 2027 · Los Mochis, Sinaloa. Misa a las 18:00 y recepción a las 19:30. Celebración ficticia.",
+        "ogDescription": "Sábado 16 de octubre de 2027 · Los Mochis, Sinaloa. Misa a las 18:00 y recepción a las 19:30.",
         "shareMessages": {
             "invitation": "Hola, {{invitado}}: cumplo quince y usted está en mi lista. Aquí va su invitación, con su pase y la opción para confirmar:\n\n{{enlace}}",
             "reminder": "Hola, {{invitado}}: {{hora_evento}} Las linternas ya casi están listas.\n\nSi aún no confirma, tiene hasta el sábado 2 de octubre de 2027:\n{{enlace}}"
