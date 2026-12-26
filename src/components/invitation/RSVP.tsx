@@ -83,6 +83,7 @@ interface RSVPProps {
 	revealedLocation?: RevealedLocation;
 	allowResponseEditing?: boolean;
 	eventStartsAt?: string;
+	eventEndsAt?: string;
 	eventTimeZone?: string;
 	calendarTitle?: string;
 	calendarDescription?: string;
@@ -171,6 +172,7 @@ const RSVP: React.FC<RSVPProps> = ({
 	locationVisibility,
 	allowResponseEditing = ALLOW_RESPONSE_EDITING_BY_DEFAULT,
 	eventStartsAt,
+	eventEndsAt,
 	eventTimeZone,
 	calendarTitle,
 	calendarDescription,
@@ -443,6 +445,7 @@ const RSVP: React.FC<RSVPProps> = ({
 								title,
 							})}
 							eventStartsAt={eventStartsAt}
+							eventEndsAt={eventEndsAt}
 							eventTimeZone={eventTimeZone}
 							eventSlug={eventSlug}
 							calendarTitle={calendarTitle}

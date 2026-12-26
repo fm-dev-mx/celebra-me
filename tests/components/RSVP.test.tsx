@@ -1655,6 +1655,27 @@ describe('RSVP Component', () => {
 			expect(screen.getByRole('link', { name: 'Outlook' })).toBeInTheDocument();
 		});
 
+		it('carries eventEndsAt into the calendar links', async () => {
+			const user = userEvent.setup();
+			render(
+				<RSVP
+					{...defaultProps}
+					eventStartsAt="2026-08-01T20:00:00.000Z"
+					eventEndsAt="2026-08-02T01:00:00.000Z"
+				/>,
+			);
+
+			await user.type(screen.getByLabelText(/Tu nombre/i), 'María');
+			await user.click(screen.getByLabelText(/Sí, asistiré/i));
+			await user.click(screen.getByRole('button', { name: /Confirmar/i }));
+			await user.click(await screen.findByRole('button', { name: /Agregar al calendario/i }));
+
+			expect(screen.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute(
+				'href',
+				expect.stringContaining('20260801T200000Z%2F20260802T010000Z'),
+			);
+		});
+
 		it('does not render add-to-calendar button when eventStartsAt is missing', async () => {
 			const user = userEvent.setup();
 			render(<RSVP {...defaultProps} />);
