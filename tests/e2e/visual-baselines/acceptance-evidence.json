@@ -1,33 +1,33 @@
 {
-    "referenceSha": "26f4246949d1aa0620a45d103a7a21de93da57a2",
-    "acceptedAt": "2026-12-25T00:50:15.276Z",
+    "referenceSha": "31c7c64de35b46cdc24324069cb3fb05c6d866bc",
+    "acceptedAt": "2026-12-26T18:29:30.308Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "b9b4c3f9261195a00328614543958541e32322cbbe3ba57f471e28695e3a7cc8",
-    "acceptedManifestSha256": "3e86e8b2e506875a5743a5ae6023fa046d6b524365d5a6d9c20ec9edde3724fe",
+    "candidateManifestSha256": "b411da57f003867fe3dbccaa447e5c1fc04de2d47f64a17835264ceb484f8a62",
+    "acceptedManifestSha256": "24197d432ec1b7b3b986926f07f7333e68997fd7f36567ebcb802ce2d1afd2eb",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
-        "pages/demo-xv-demo-xv-lantern-garden-mobile.png"
+        "pages/demo-xv-demo-xv-editorial-desktop.png",
+        "pages/demo-xv-demo-xv-editorial-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-lantern-garden-desktop.png",
+            "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
             "status": "changed",
-            "sha256": "ac36a6ea7f0d296c217f5b8d0812879d6e7a098c7675f48a414c51bfa62cd0ca",
-            "previousSha256": "5f5ad96d8775dd23074508171193df69c84b4919aac5068511c76c70644e2b88",
-            "differentPixels": 542198,
-            "pixelRatio": 0.020529218084558577,
-            "heightDelta": 20
+            "sha256": "f1e282460ade32019b5598db554ece1fa79d63448f06d51744a47fb91f0f94ce",
+            "previousSha256": "2a47b87b217af3ecf7b4258052bb25881f5d2999a70245f6c136481178dd983d",
+            "differentPixels": 3016270,
+            "pixelRatio": 0.1274960097659288,
+            "heightDelta": -670
         },
         {
-            "file": "pages/demo-xv-demo-xv-lantern-garden-mobile.png",
+            "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
             "status": "changed",
-            "sha256": "5a0c50033650924dfc12f1061621af540dc2217762e49fe46d17ae87290e5dbf",
-            "previousSha256": "7e75454de8ed071030d51be46e3fcbdebd529b8e5ebf4fd014c674df671b944a",
-            "differentPixels": 239427,
-            "pixelRatio": 0.03687400952702172,
-            "heightDelta": 19
+            "sha256": "c91483356d2072ced11f19af99e27d4329a278c5266795a5aabc5c6e01319a84",
+            "previousSha256": "63c97cd91ddfa00eae6b71a12d92252ef7e3d9f8fa50b0f30501e154081001e7",
+            "differentPixels": 911777,
+            "pixelRatio": 0.15220636351495725,
+            "heightDelta": -548
         }
     ],
-    "renderNoise": 151,
+    "renderNoise": 147,
     "removed": []
 }
