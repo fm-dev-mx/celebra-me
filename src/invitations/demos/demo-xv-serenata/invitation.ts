@@ -26,7 +26,7 @@ export default defineDemoInvitation({
 		ctaMessage: 'Hola, quisiera conocer el estilo Serenata para una invitación de XV años.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Regina con vestido champaña y fajín verde salvia bajo una pérgola con enredadera',
+			alt: 'Regina ríe de noche en el jardín, con vestido champaña y fajín verde salvia, mientras un guitarrista toca',
 			objectPosition: '72% 55%',
 		},
 	},

@@ -12,7 +12,7 @@ $night: rgb(12 16 19);
 // her. A gold XV says what is celebrated and her name signs across its feet, over the plain tulle,
 // so the embroidery, the sash and her hands stay clear. The hour lives in the venue and programme.
 .event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover($night, 15% 0%, 100% 30%);
+	@include bleed.bleed-cover($night, 90% 0%, 100% 30%);
 	@include quiet.thread(rgb(233 199 126 / 85%), rgb(255 244 212), rgb(255 214 140 / 65%));
 
 	.invitation-hero__time,
@@ -98,13 +98,15 @@ $night: rgb(12 16 19);
 			height: 90%;
 
 			&::after {
-				background: linear-gradient(
-					0deg,
-					rgb(12 16 19) 0%,
-					rgb(12 16 19 / 84%) 14%,
-					rgb(12 16 19 / 40%) 30%,
-					transparent 46%
-				);
+				background:
+					linear-gradient(180deg, rgb(12 16 19 / 72%) 0%, transparent 16%),
+					linear-gradient(
+						0deg,
+						rgb(12 16 19) 0%,
+						rgb(12 16 19 / 84%) 14%,
+						rgb(12 16 19 / 40%) 30%,
+						transparent 46%
+					);
 			}
 		}
 
@@ -136,7 +138,7 @@ $night: rgb(12 16 19);
 	// Tablets are wider than the photograph: it slides up to keep the sash above the numerals.
 	@media (width >= 40rem) and (width < 62rem) {
 		.invitation-hero__background img {
-			object-position: 50% 58%;
+			object-position: 50% 40%;
 		}
 	}
 
@@ -147,12 +149,12 @@ $night: rgb(12 16 19);
 		}
 	}
 
-	// Wide screens: the words stand between the guitarist and her, in a pool of shadow that dims the
-	// bulbs behind the numerals.
+	// Wide screens: the words stand between the guitarist and her, in a pool of shadow over the hedge.
+	// The top shade keeps the menu readable where a bulb hangs behind it.
 	@media (width >= 62rem) {
 		// Under the numerals, clear of the lanterns and of her skirt.
 		.invitation-hero__scroll-indicator.invitation-hero__scroll-indicator {
-			left: calc(clamp(13rem, 42vw - 11rem, 31vw) + min(12.5vw, 25svh));
+			left: calc(clamp(13rem, 42vw - 10rem, 33vw) + min(12.5vw, 25svh));
 
 			--cover-thread: calc(14svh - 0.25rem);
 
@@ -168,11 +170,16 @@ $night: rgb(12 16 19);
 					transparent 100%
 				),
 				linear-gradient(0deg, rgb(12 16 19 / 70%) 0%, transparent 34%),
-				linear-gradient(180deg, rgb(12 16 19 / 45%) 0%, transparent 18%);
+				linear-gradient(
+					180deg,
+					rgb(12 16 19 / 86%) 0%,
+					rgb(12 16 19 / 66%) 7%,
+					transparent 22%
+				);
 		}
 
 		.invitation-hero__content {
-			margin-left: clamp(13rem, 42vw - 11rem, 31vw);
+			margin-left: clamp(13rem, 42vw - 10rem, 33vw);
 		}
 
 		.invitation-hero__title {
