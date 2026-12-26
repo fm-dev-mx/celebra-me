@@ -651,3 +651,8 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 		$button: url('./assets/decor/charro-button.webp')
 	);
 }
+
+// The approved photographs, edge to edge.
+.event--demo-xv-piteado.theme-preset--jewelry-box #galeria.gallery-section {
+	@include tooled-leather-sections.magazine-gallery;
+}

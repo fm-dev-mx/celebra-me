@@ -651,3 +651,188 @@
 		}
 	}
 }
+
+// Photographs laid out like magazine pages: edge to edge, in uneven sizes, with nothing on top.
+@mixin magazine-gallery {
+	padding: 4.5rem 0 0;
+	color: rgb(var(--piteado-ink-rgb));
+	background: rgb(var(--piteado-lime-rgb));
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	.gallery-section__container {
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.gallery-section__header {
+		display: flex;
+		flex-flow: row wrap;
+		gap: 0.7rem 2.5rem;
+		align-items: baseline;
+		max-width: none;
+		margin: 0;
+		padding: 0 1.5rem 2rem;
+		text-align: left;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.gallery-section__title {
+		max-width: none;
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.gallery-section__subtitle {
+		max-width: 34ch;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-copy-size);
+		font-variant-caps: normal;
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: inherit;
+	}
+
+	.gallery-grid {
+		display: grid;
+		grid-template-rows: none;
+		grid-template-columns: repeat(12, 1fr);
+		grid-auto-rows: auto;
+		gap: 0.6rem;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.gallery-grid__item {
+		position: relative;
+		grid-row: auto;
+		width: auto;
+		max-width: none;
+		height: auto;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: var(--gallery-item-focal-point, 50% 50%);
+			border-radius: 0;
+		}
+
+		// The photographs touch the screen edge and cover an outline, so the ring sits on top of them.
+		&:focus-visible {
+			outline: none;
+
+			&::after {
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				display: block;
+				pointer-events: none;
+				content: '';
+				background: none;
+				border: 4px solid rgb(var(--piteado-gold-light-rgb));
+				box-shadow: inset 0 0 0 3px rgb(var(--piteado-wine-rgb));
+				opacity: 100%;
+			}
+		}
+
+		&:nth-child(1) {
+			grid-column: 1 / 13;
+			aspect-ratio: 4 / 5;
+		}
+
+		&:nth-child(2) {
+			grid-column: 1 / 8;
+			aspect-ratio: 2 / 3;
+		}
+
+		&:nth-child(3) {
+			grid-column: 8 / 13;
+			margin-top: 5.5rem;
+			aspect-ratio: auto;
+		}
+
+		&:nth-child(4) {
+			grid-column: 3 / 13;
+			aspect-ratio: 1;
+		}
+
+		&:nth-child(5) {
+			grid-column: 1 / 13;
+			aspect-ratio: 3 / 2;
+		}
+	}
+
+	@include respond-to('md') {
+		.gallery-section__header {
+			padding: 0 4rem 2.5rem;
+		}
+
+		.gallery-section__title {
+			font-size: var(--piteado-script-wide-size);
+			white-space: nowrap;
+		}
+
+		.gallery-grid {
+			grid-template-rows: repeat(2, clamp(13rem, 24vw, 24rem)) clamp(15rem, 30vw, 30rem);
+			grid-template-columns: 1.25fr 1fr 0.8fr;
+		}
+
+		.gallery-grid__item {
+			&:nth-child(n) {
+				margin: 0;
+				aspect-ratio: auto;
+			}
+
+			&:nth-child(1) {
+				grid-area: 1 / 1 / 3 / 2;
+			}
+
+			&:nth-child(2) {
+				grid-area: 1 / 2 / 3 / 3;
+			}
+
+			&:nth-child(3) {
+				grid-area: 1 / 3 / 2 / 4;
+			}
+
+			&:nth-child(4) {
+				grid-area: 2 / 3 / 3 / 4;
+			}
+
+			&:nth-child(5) {
+				grid-area: 3 / 1 / 4 / 4;
+			}
+		}
+	}
+}
