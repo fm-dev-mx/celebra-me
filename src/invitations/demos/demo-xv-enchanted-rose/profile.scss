@@ -37,7 +37,6 @@
 		// the name sets in two lines.
 		--hero-portrait-radius: 0;
 		--hero-portrait-outline: none;
-		--hero-portrait-height-desktop: min(68svh, 40rem);
 		--hero-name-font-weight: 400;
 		--hero-name-letter-spacing: -0.02em;
 		--hero-details-font: 500 0.8125rem / 1.6 var(--font-body);
@@ -198,7 +197,6 @@
 	.envelope-wrapper[data-variant='storybook-butterflies'] {
 		--storybook-sky-display: block;
 		--storybook-send-off: butterflies;
-		--env-seal-size: 104px;
 		--storybook-sky-light: var(--color-warm-ivory);
 		--storybook-sky-glow: var(--color-candle-gold);
 		--storybook-sky-lantern: var(--color-candle-gold);
@@ -253,18 +251,41 @@
 		--color-text-secondary-rgb: var(--color-walnut-brown-rgb);
 	}
 
-	// The gifts folio stays pinned while the access pass rises over it; the sections after the pass
+	// The gifts sheet stays pinned while the access pass rises over it; the sections after the pass
 	// (RSVP and the clear thank-you blend) would show it again, so it fades out as it is covered.
-	// The pass brings no ground of its own: only its paper card slides over the folio, and the
-	// folio fades onto a floor of the same ivory, so nothing behind the card ever cuts.
+	// The pass brings no ground of its own: only its paper card slides over the sheet. The sheet
+	// ends in the colour of the floor below it, and its clip opens downwards so that floor paints.
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		--intersection-stack-recede-fade: 0%;
 		--intersection-stack-floor: var(--color-surface-secondary);
+		--intersection-surface-fill: linear-gradient(
+			var(--color-warm-ivory),
+			var(--color-surface-secondary)
+		);
+
+		clip-path: inset(calc(-2px - var(--intersection-arch-height)) 0 -100vh);
+	}
+
+	// The album card has no ground of its own and would show the pinned gifts sheet behind it.
+	.invitation-section-wrapper[data-section-kind='memories'] {
+		background: var(--color-warm-ivory);
+	}
+
+	.gifts-section {
+		--gifts-bg:
+			linear-gradient(var(--color-warm-ivory), transparent 6rem),
+			linear-gradient(transparent calc(100% - 14rem), var(--color-surface-secondary)),
+			var(--enchanted-section-ivory-bg, var(--color-warm-ivory));
 	}
 
 	.invitation-section-wrapper[data-intersection='stack'] {
 		--intersection-stack-surface: transparent;
 		--intersection-stack-shadow: none;
+
+		// Without scroll timelines nothing pins and no floor paints: the pass carries the colour.
+		@supports not (animation-timeline: view()) {
+			--intersection-stack-surface: var(--color-surface-secondary);
+		}
 	}
 
 	// The keepsake sits in a cut-corner window, and one soft gold hairline frames the closing like
