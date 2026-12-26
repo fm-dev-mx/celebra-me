@@ -1,8 +1,7 @@
 import { generateIcsString } from '@/lib/calendar/ics';
 import { buildGoogleCalendarUrl, buildOutlookCalendarUrl } from '@/lib/calendar/provider-urls';
 import type { CalendarEventInput } from '@/lib/calendar/types';
-import { toCanonicalVenueDate, toCanonicalVenueTime } from '@/lib/invitation/venue-datetime';
-import { deriveStartsAtUtc } from '@/lib/time/event-time';
+import { resolveVenueSpan } from '@/lib/calendar/venue-span';
 
 export interface VenueCalendarLinks {
 	googleUrl: string;
@@ -41,22 +40,12 @@ export function buildVenueCalendarLinks(
 	venue: VenueCalendarSource,
 	context: { eventTitle: string; timeZone?: string },
 ): VenueCalendarLinks | null {
-	const date = toCanonicalVenueDate(venue.date);
-	const time = toCanonicalVenueTime(venue.time);
-	if (!date || !time || !context.timeZone) return null;
-
-	const startsAt = deriveStartsAtUtc(`${date}T${time}`, context.timeZone);
-	if (!startsAt) return null;
-
-	// The end is an instant too, so a reception that runs past midnight ends on the next day.
-	const endsAt = venue.durationMinutes
-		? new Date(Date.parse(startsAt) + venue.durationMinutes * 60_000).toISOString()
-		: undefined;
+	const span = resolveVenueSpan(venue, context.timeZone);
+	if (!span) return null;
 
 	const input: CalendarEventInput = {
 		title: `${context.eventTitle} · ${venue.venueEvent}`,
-		startsAt,
-		...(endsAt ? { endsAt } : {}),
+		...span,
 		timezone: context.timeZone,
 		location: {
 			venueName: venue.venueName,

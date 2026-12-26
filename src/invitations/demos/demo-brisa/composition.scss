@@ -224,6 +224,7 @@ $wet-sand: rgb(24 40 42);
 		}
 
 		.rsvp__guest-hint,
+		.rsvp__attendance-summary-label,
 		.rsvp__demo-footer {
 			color: rgb(var(--brisa-ivory-rgb) / 88%);
 		}
@@ -281,6 +282,10 @@ $wet-sand: rgb(24 40 42);
 	}
 
 	.thank-you-section[data-variant='full-bleed-photo'] {
+		// A low screen would push the message up over the faces, above the veil: the photograph
+		// grows past the screen and the message waits under the couple.
+		min-height: max(46rem, 100svh);
+
 		// Tablets and phones on their side center the message by default, over the faces.
 		.thank-you-content {
 			align-self: end;
@@ -296,10 +301,16 @@ $wet-sand: rgb(24 40 42);
 			padding-inline: clamp(1rem, 3.5vw, 2.4rem);
 		}
 
-		// A phone on its side is too low for the faces and the words: the photograph grows past
-		// the screen and the message waits under the couple.
-		@media (orientation: landscape) and (height <= 500px) {
-			min-height: 46rem;
+		// The narrowest phones break the message and the signature into more lines.
+		@media (orientation: portrait) and (width < 360px) {
+			min-height: max(53rem, 100svh);
+		}
+
+		// On a wide screen the message keeps to the sea beside the bride, clear of her face.
+		@media (orientation: landscape) and (height > 500px) {
+			.thank-you-message {
+				max-width: clamp(13rem, 20.5vw, 22rem);
+			}
 		}
 	}
 

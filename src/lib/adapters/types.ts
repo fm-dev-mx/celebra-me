@@ -437,6 +437,7 @@ export interface InvitationViewModel {
 			 */
 			allowResponseEditing?: boolean;
 			eventStartsAt?: string;
+			eventEndsAt?: string;
 			eventTimeZone?: string;
 			labels?: {
 				name?: string;

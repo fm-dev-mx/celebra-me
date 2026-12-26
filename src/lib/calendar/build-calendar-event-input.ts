@@ -26,6 +26,7 @@ export function buildCalendarEventInput(input: {
 	title: string;
 	description?: string;
 	startsAt?: string;
+	endsAt?: string;
 	timezone?: string;
 	revealedLocation?: LocationSection;
 	fileName?: string;
@@ -36,6 +37,7 @@ export function buildCalendarEventInput(input: {
 
 	const result: CalendarEventInput = { title, startsAt };
 
+	if (input.endsAt) result.endsAt = input.endsAt;
 	if (description) result.description = description;
 	if (input.timezone) result.timezone = input.timezone;
 	if (input.fileName) result.fileName = input.fileName;

@@ -5,7 +5,7 @@
     "_assetSlug": "demo-xv-enchanted-rose",
     "visualProfileId": "demo-xv-enchanted-rose",
     "title": "XV Años — Isabella Rose",
-    "description": "Una invitación de jardín en rosa palo y vino, con rosales y luz de atardecer, para celebrar XV años en una hacienda.",
+    "description": "Una invitación de jardín en palo de rosa y vino, con rosales y luz de atardecer, para celebrar XV años en una hacienda.",
     "theme": {
         "fontFamily": "serif",
         "preset": "enchanted-rose",
@@ -86,7 +86,7 @@
             {
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
-                "text": "Código de vestimenta <strong>formal</strong>. Los tonos <strong>rosa palo y blush</strong> están reservados para la quinceañera."
+                "text": "Código de vestimenta <strong>formal</strong>. El color <strong>palo de rosa</strong> está reservado para la quinceañera."
             },
             {
                 "iconName": "Calendar",
@@ -169,11 +169,6 @@
                 "image": "gallery02",
                 "layoutRole": "wide",
                 "caption": "Los detalles del día"
-            },
-            {
-                "image": "gallery07",
-                "layoutRole": "wide",
-                "caption": "Con mis chambelanes"
             },
             {
                 "image": "gallery04",
@@ -295,7 +290,7 @@
         {
             "image": "family",
             "afterSection": "family",
-            "alt": "Isabella Rose abrazada por su papá y su mamá frente a la hacienda",
+            "alt": "Isabella Rose sonríe entre su mamá y su papá frente a la capilla",
             "height": "screen",
             "focalPoint": "46% 30%",
             "lightX": "54%",
@@ -304,7 +299,7 @@
         {
             "image": "interlude04",
             "afterSection": "gallery",
-            "alt": "Isabella Rose baila el vals con su papá bajo las luces del jardín",
+            "alt": "Isabella Rose y su papá sonríen mientras bailan el vals bajo las luces del jardín",
             "height": "screen",
             "focalPoint": "56% 12%",
             "lightX": "62%",
