@@ -59,6 +59,30 @@ const mockMarkReviewed = jest.mocked(markInvitationDataReviewed);
 const mockListSubmitted = jest.mocked(listSubmittedInvitationData);
 
 const NOW = new Date('2026-10-26T18:00:00.000Z');
+
+// The fixtures expire on a fixed date, so calls without `now` must not read the real clock.
+// Only `Date` is replaced; every other timer stays real.
+beforeAll(() => {
+	jest.useFakeTimers({
+		now: NOW,
+		doNotFake: [
+			'hrtime',
+			'nextTick',
+			'performance',
+			'queueMicrotask',
+			'setImmediate',
+			'clearImmediate',
+			'setInterval',
+			'clearInterval',
+			'setTimeout',
+			'clearTimeout',
+		],
+	});
+});
+
+afterAll(() => {
+	jest.useRealTimers();
+});
 const TOKEN = 'A'.repeat(43);
 
 const order: InvitationDataOrder = {
