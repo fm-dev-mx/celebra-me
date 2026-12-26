@@ -26,13 +26,19 @@
 	// A phone on its side shows the whole menu at once, with the links in two columns.
 	@media (orientation: landscape) and (height <= 500px) {
 		.header-base__mobile-menu {
-			padding-block: 1.25rem;
+			padding-block: 0.75rem;
+
+			// Here the drawer covers the full width, so its header goes below the initials.
+			@media (width <= 600px) {
+				padding-top: 3.5rem;
+			}
 		}
 
 		.mobile-nav-header {
+			flex-shrink: 0;
 			min-height: 0;
 			margin-bottom: 0;
-			padding-bottom: 0.75rem;
+			padding-bottom: 0.5rem;
 		}
 
 		.mobile-nav-links {
@@ -40,7 +46,7 @@
 			grid-template-columns: repeat(2, 1fr);
 			justify-items: center;
 			gap: 0;
-			margin-block: 0.75rem;
+			margin-block: 0.5rem;
 
 			&__link {
 				font-size: 1.25em;
@@ -55,7 +61,7 @@
 		.mobile-nav-footer__divider,
 		.mobile-nav-actions,
 		.mobile-nav-return {
-			margin-bottom: 0.75rem;
+			margin-bottom: 0.5rem;
 		}
 
 		.mobile-nav-signature {
