@@ -627,8 +627,8 @@
 		);
 		--thank-you-bleed-photo-veil-content: '';
 
-		// On a phone the first lines cross the white dress, below the faces.
-		@media (orientation: portrait) and (width <= 30rem) {
+		// On phones and small tablets the first lines cross the white dress, below the faces.
+		@media (orientation: portrait) and (width < 48rem) {
 			--thank-you-bleed-veil: linear-gradient(
 				to bottom,
 				rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,

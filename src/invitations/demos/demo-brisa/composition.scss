@@ -57,12 +57,24 @@ $wet-sand: rgb(24 40 42);
 		font-size: 1em;
 		font-style: italic;
 		line-height: inherit;
-		color: rgb(126 93 44);
+		color: rgb(90 62 23);
 	}
 
 	.invitation-hero__secondary-name {
 		font-size: 1em;
 		line-height: inherit;
+	}
+
+	// On a short phone the date sits higher over lighter sand, so the shade climbs with it.
+	@media (orientation: portrait) and (width < 40rem) and (height <= 44rem) {
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, $wet-sand 78%, transparent) 0%,
+				color-mix(in srgb, $wet-sand 50%, transparent) 16%,
+				transparent 32%
+			);
+		}
 	}
 
 	// Tablets crop the tall photograph: lower it so the sky still holds the names.
@@ -284,6 +296,20 @@ $wet-sand: rgb(24 40 42);
 		}
 	}
 
+	// On an upright tablet the closing title runs further over the photograph, so the shade that
+	// comes from the left holds a little longer behind it.
+	@media (orientation: portrait) and (width >= 48rem) {
+		.demo-conversion[data-placement='closing']::before {
+			background: linear-gradient(
+				to right,
+				var(--color-surface-dark) 32%,
+				rgb(var(--color-surface-dark-rgb) / 94%) 44%,
+				rgb(var(--color-surface-dark-rgb) / 55%) 66%,
+				rgb(var(--color-surface-dark-rgb) / 6%) 100%
+			);
+		}
+	}
+
 	.countdown-invitation-text {
 		opacity: 100%;
 	}
@@ -305,9 +331,34 @@ $wet-sand: rgb(24 40 42);
 		}
 	}
 
-	// The pass prints its place names and seat breakdown in a deeper sage.
+	// The pass prints its place names and seat breakdown in a deeper sage. Its height is 1.72 times
+	// its width, so on wide or landscape screens the height of the screen caps the unit and the name
+	// and the seats are seen together; the floor keeps the small lettering readable.
 	.kp[data-keepsake-style='brisa'] {
 		--kp-soft: rgb(82 102 93);
+
+		@media (width >= 48rem), (orientation: landscape) {
+			--kp-u: calc(min(100cqi, 640px, max(22rem, 48.5svh)) / var(--kp-w));
+		}
+	}
+
+	@media (width >= 48rem), (orientation: landscape) {
+		.personalized-access[data-variant='keepsake-pass'] {
+			padding-block: 3.5rem;
+		}
+
+		// The first portrait is upright. Wide frames show its upper part, so the faces and the sea
+		// fit in one screen; the ratio is 3:2, and the height of the screen caps the width.
+		.invitation-interlude[data-presentation='framed'] {
+			--interlude-framed-padding: 3.5rem 1.5rem;
+			--interlude-framed-max-width: min(64rem, 118svh);
+
+			.invitation-interlude__image.invitation-interlude__image {
+				aspect-ratio: 3 / 2;
+				object-fit: cover;
+				object-position: 50% 30%;
+			}
+		}
 	}
 
 	// The godparents hang from the same left edge as the parents.
