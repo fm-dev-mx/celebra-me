@@ -576,3 +576,10 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 .event--demo-xv-piteado.theme-preset--jewelry-box .rsvp-section {
 	@include tooled-leather-sections.candlelit-reply($photo: url('./assets/interlude-night.webp'));
 }
+
+// A guest's phone among the candles, with the dance on its screen.
+.event--demo-xv-piteado.theme-preset--jewelry-box .memories-section[data-variant='card'] {
+	@include tooled-leather-sections.guest-phone-memories(
+		$photo: url('./assets/decor/guest-phone.webp')
+	);
+}

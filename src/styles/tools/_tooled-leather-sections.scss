@@ -1699,3 +1699,148 @@
 		}
 	}
 }
+
+// Shared memories: a guest's phone on the dinner table, already showing a picture of the party.
+// The section takes the colour of the tablecloth, so the photograph has no visible edge.
+@mixin guest-phone-memories($photo) {
+	$cloth: rgb(var(--piteado-linen-rgb));
+
+	position: relative;
+	padding: 0;
+	overflow: hidden;
+	color: rgb(var(--piteado-ink-rgb));
+	background: $cloth;
+
+	&::before {
+		content: '';
+		display: block;
+		height: 29rem;
+		background:
+			linear-gradient(180deg, transparent 88%, $cloth),
+			$photo 62% 60% / max(116%, 27rem) auto no-repeat;
+	}
+
+	.memories-section__inner {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0 1.1rem;
+		justify-items: start;
+		max-width: 30rem;
+		margin: 0;
+		padding: 1.6rem 1.5rem 4rem;
+		color: inherit;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.memories-section__title,
+	.memories-section__description,
+	.memories-section__action {
+		grid-column: 1 / -1;
+	}
+
+	.memories-section__title {
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-question-size);
+		line-height: 1.08;
+		color: rgb(var(--piteado-wine-rgb));
+	}
+
+	.memories-section__description {
+		max-width: 30ch;
+		margin: 0.8rem 0 1.4rem;
+		font-size: var(--piteado-lede-size);
+		font-weight: 500;
+		line-height: 1.38;
+		color: inherit;
+	}
+
+	.memories-section__action {
+		width: 100%;
+		max-width: 24rem;
+		min-height: 3.5rem;
+		margin: 0 0 1.5rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 600;
+		font-variant: normal;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(var(--piteado-wine-rgb));
+		border-radius: var(--piteado-button-radius);
+	}
+
+	.memories-section__qr {
+		display: contents;
+	}
+
+	.memories-section__qr-frame {
+		grid-row: 4 / 6;
+		padding: 0.4rem;
+		box-shadow: none;
+	}
+
+	.memories-section__qr-image {
+		width: 7rem;
+	}
+
+	.memories-section__footer,
+	.memories-section__download {
+		font-size: var(--piteado-button-size);
+		font-style: normal;
+		font-weight: 500;
+		line-height: 1.3;
+		color: inherit;
+	}
+
+	.memories-section__footer {
+		align-self: end;
+	}
+
+	.memories-section__download {
+		align-self: start;
+		padding: 0;
+		font-weight: 600;
+		color: rgb(var(--piteado-wine-rgb));
+	}
+
+	.memories-section__action,
+	.memories-section__download {
+		&:focus-visible {
+			@include focus-ring(rgb(var(--piteado-wine-rgb)));
+		}
+	}
+
+	@include respond-to('md') {
+		display: grid;
+		grid-template-columns: 50% 50%;
+		align-items: center;
+		min-height: 40rem;
+
+		&::before {
+			order: 2;
+			height: 100%;
+			background:
+				linear-gradient(90deg, $cloth, transparent 14%),
+				$photo 50% 72% / cover no-repeat;
+		}
+
+		.memories-section__inner {
+			justify-self: end;
+			padding: 4rem 2rem;
+		}
+	}
+
+	@include respond-to('xl') {
+		grid-template-columns: 42% 58%;
+		min-height: 42rem;
+
+		.memories-section__title {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
