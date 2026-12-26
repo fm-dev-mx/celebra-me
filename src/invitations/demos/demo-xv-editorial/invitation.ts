@@ -4,6 +4,16 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-editorial',
 	eventType: 'xv',
 	routeSlug: 'editorial',
+	conversionPhotos: {
+		gallery: {
+			key: 'hero',
+			alt: 'Retrato de Valentina con vestido negro y collar de perlas.',
+		},
+		closing: {
+			key: 'gallery05',
+			alt: 'Valentina camina por el salón frente a las cortinas, en blanco y negro.',
+		},
+	},
 	showroom: {
 		title: 'Editorial',
 		description: 'Una noche de gala en negro y champán, compuesta como revista.',

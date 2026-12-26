@@ -102,8 +102,8 @@
 	--family-media-border: 1px solid rgb(var(--brisa-dusty-rgb) / 60%);
 
 	.demo-conversion[data-placement='gallery'] {
-		--demo-conversion-min-height: max(40.625rem, 48vw);
-		--demo-conversion-photo-position: 50% 18%;
+		--demo-conversion-min-height: 0;
+		--demo-conversion-photo-position: 50% 20%;
 	}
 
 	.family[data-variant='asymmetric-groups'] {
@@ -151,19 +151,15 @@
 		--family-godparent-role-separator-color: var(--brisa-sand);
 	}
 
-	.gallery-section[data-variant='pinned-track'] {
-		--gallery-track-image-width: 100%;
-		--gallery-track-image-drift: 0%;
-		--gallery-track-pace: 0.55;
+	.gallery-section[data-variant='mirrored-mosaic'] {
+		--gallery-mosaic-gap: 6px;
 		--gallery-section-padding-block: 4rem;
 		--gallery-section-bg: var(--brisa-ivory);
 		--gallery-title-size: var(--brisa-title-size);
 		--gallery-title-weight: 500;
 		--gallery-title-line-height: var(--brisa-title-line-height);
 		--gallery-title-color: var(--brisa-sea);
-		--gallery-grid-gap: 8px;
-		--gallery-track-accent: var(--brisa-sand-ink);
-		--gallery-track-rail: rgb(var(--brisa-slate-rgb) / 20%);
+		--gallery-subtitle-size: 1rem;
 	}
 
 	.gifts-section {
@@ -631,8 +627,8 @@
 		);
 		--thank-you-bleed-photo-veil-content: '';
 
-		// On a phone the first lines cross the white dress, below the faces.
-		@media (orientation: portrait) and (width <= 30rem) {
+		// On phones and small tablets the first lines cross the white dress, below the faces.
+		@media (orientation: portrait) and (width < 48rem) {
 			--thank-you-bleed-veil: linear-gradient(
 				to bottom,
 				rgb(var(--brisa-sea-deep-rgb) / 20%) 0%,
