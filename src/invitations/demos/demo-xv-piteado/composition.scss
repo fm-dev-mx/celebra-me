@@ -355,3 +355,132 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 		}
 	}
 }
+
+// Her words in the reading face; only the promise to the guest is handwritten.
+.event--demo-xv-piteado.theme-preset--jewelry-box .quote-section {
+	--quote-bg: rgb(var(--piteado-lime-rgb));
+	--quote-divider-display: none;
+	--quote-min-height: 0;
+	--quote-padding-block: clamp(5rem, 14vw, 8rem) clamp(2.5rem, 6vw, 4rem);
+	--quote-padding-inline: 1.75rem;
+	--quote-container-max-width: 40rem;
+	--quote-content-font: var(--font-display);
+	--quote-content-size: clamp(1.75rem, 6.6vw, 2.6rem);
+	--quote-content-weight: 500;
+	--quote-content-line-height: 1.28;
+	--quote-content-letter-spacing: 0;
+	--quote-content-shadow: none;
+	--quote-content-wrap: balance;
+	--quote-text-color: rgb(var(--piteado-ink-rgb));
+	--quote-closing-line-color: rgb(var(--piteado-wine-bright-rgb));
+
+	.quote-texture {
+		display: none;
+	}
+
+	.quote-closing-line {
+		margin-top: 1.6rem;
+		font-family: var(--font-calligraphy);
+		font-size: 1.08em;
+		font-weight: 400;
+		text-wrap: balance;
+	}
+}
+
+// The day count is engraved in the buckle, and the belt crosses the whole page behind it.
+.event--demo-xv-piteado.theme-preset--jewelry-box
+	#countdown.countdown-section[data-variant='written-days'] {
+	--countdown-written-bg: rgb(var(--piteado-lime-rgb));
+	--countdown-written-padding-block: clamp(2.5rem, 6vw, 4rem) clamp(5rem, 14vw, 8rem);
+	--countdown-written-title-size: 0.95rem;
+	--countdown-written-title-caps: normal;
+	--countdown-written-title-transform: uppercase;
+	--countdown-written-title-color: rgb(var(--piteado-gold-ink-rgb));
+	--countdown-written-numeral: 5rem;
+	--countdown-written-numeral-weight: 500;
+	--countdown-written-numeral-color: #{$gold-light};
+	--countdown-written-unit-gap: 0.45rem;
+
+	padding-inline: 0;
+	overflow: hidden;
+
+	&::before,
+	&::after,
+	.lantern-ambient,
+	.countdown-title::after,
+	.countdown-container::after {
+		content: none;
+		display: none;
+	}
+
+	.countdown-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.9rem;
+		width: 100%;
+		max-width: none;
+		padding-inline: 0;
+		text-align: center;
+
+		> * {
+			place-self: center;
+			margin: 0;
+		}
+	}
+
+	.countdown-timer-wrapper {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		padding-block: 0.4rem;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 50% 0 auto;
+			height: 6.2rem;
+			translate: 0 -50%;
+			background: url('./assets/decor/belt-honey.webp') center / auto 100% repeat-x;
+			filter: drop-shadow(0 8px 8px rgb(var(--piteado-wine-rgb) / 35%));
+		}
+	}
+
+	.countdown__timer {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: min(19rem, 78vw);
+		aspect-ratio: 184 / 132;
+		background: url('./assets/decor/buckle-plain.webp') center / 100% 100% no-repeat;
+		filter: drop-shadow(0 10px 10px rgb(20 2 6 / 45%));
+	}
+
+	.countdown__value {
+		line-height: 1;
+	}
+
+	.countdown__label {
+		font-size: 1.9rem;
+		color: $gold-light;
+	}
+
+	.countdown-footer {
+		order: 1;
+	}
+
+	.countdown-invitation-text {
+		margin: 0;
+		font-size: 1.45rem;
+		font-weight: 500;
+		color: rgb(var(--piteado-ink-rgb));
+	}
+
+	.countdown-written-date {
+		order: 2;
+		font-size: 1.2rem;
+		font-weight: 500;
+		color: rgb(var(--piteado-muted-rgb));
+	}
+}
