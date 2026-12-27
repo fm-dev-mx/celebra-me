@@ -278,14 +278,21 @@
 		.event-location__heading,
 		.event-location__lede {
 			margin-inline: 0;
+			text-shadow: none;
+		}
+
+		// Each act is announced over the centre of its own card.
+		.event-location__card-title {
+			width: 100%;
+			text-align: center;
 		}
 
 		.event-location__card-content-address {
 			padding-block-end: 1rem;
 		}
 
-		.event-location__nav-button {
-			@include a11y.touch-target;
+		.event-location__container {
+			padding-block-end: clamp(3rem, 6vw, 4rem);
 		}
 	}
 
@@ -299,8 +306,101 @@
 		font-size: 0.75rem;
 	}
 
+	.event-location__nav-button,
 	.gift-card__button {
 		@include a11y.touch-target;
+	}
+
+	.rsvp__attendance-summary-label {
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+	}
+
+	.gifts-section__subtitle,
+	.gift-card__description,
+	.gift-card__store-label {
+		color: var(--color-walnut-brown);
+		opacity: 100%;
+	}
+
+	// An unanswered form keeps no room for the fields and the error it does not show yet.
+	.rsvp__extra-fields:not(.rsvp__extra-fields--expanded),
+	.rsvp__error-region:empty {
+		margin-block-start: -1rem;
+	}
+
+	.itinerary__title.itinerary__title,
+	.itinerary__title .word {
+		text-shadow: none;
+	}
+
+	// The programme is written on the same torn paper as the cover.
+	.itinerary[data-variant] .itinerary__program-panel .itinerary__program-paper-surface {
+		background: var(--case-card-bg);
+		mask: var(--case-card-mask);
+
+		&::before,
+		&::after {
+			content: none;
+		}
+	}
+
+	// One hairline, not three, and no link: the next section starts right underneath.
+	.event-location--dress-code {
+		padding-block: 0 clamp(3.5rem, 7vw, 5rem);
+
+		.event-location__indications-container {
+			margin-block-start: 1.5rem;
+			padding-block: 0.5rem;
+
+			&::before {
+				content: none;
+			}
+		}
+
+		.event-location__indication-item:first-child {
+			border-top: 0;
+		}
+
+		.nav-button-container {
+			display: none;
+		}
+	}
+
+	// The velvet starts on the torn edge, so it needs neither the rose ramp nor the room it took.
+	.rsvp-section:has(.rsvp) {
+		--rsvp-shell-padding-block: clamp(4rem, 9vw, 5.5rem);
+
+		background: var(--confirmation-ground);
+
+		.rsvp-section {
+			padding-block: 0;
+			background: none;
+		}
+
+		// Its sheen fades in; it used to start on a visible line.
+		&::after {
+			mask: linear-gradient(transparent, black 70%);
+		}
+	}
+
+	// The answer goes under its label, so neither answer breaks in two on a phone.
+	.rsvp__attendance-summary {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.15rem 0.75rem;
+	}
+
+	.rsvp__attendance-change {
+		grid-area: 1 / 2 / span 2;
+		min-height: 2.75rem;
+	}
+
+	// The date never leaves the year or a separator alone on its line.
+	.countdown-invitation-text,
+	.event-location__lede,
+	.invitation-reveal-card * {
+		text-wrap: balance;
 	}
 
 	// The second card keeps the same inner hairline as the first, not the loose dash between gifts.
@@ -523,14 +623,38 @@
 	// same paper.
 	.thank-you-section {
 		padding-block-start: clamp(4.5rem, 7vw, 6rem);
+
+		// Stacked, the copy keeps clear of the hairline that frames the closing.
+		.thank-you-editorial__copy {
+			box-sizing: border-box;
+			padding-inline: 1.25rem;
+		}
+
+		// Side by side, photograph and message share the centre of the frame.
+		@media (width >= 992px) {
+			.thank-you-editorial {
+				grid-template-rows: auto;
+			}
+
+			.thank-you-editorial__media {
+				transform: none;
+			}
+
+			.thank-you-editorial__copy {
+				padding: 0;
+				transform: none;
+			}
+		}
 	}
 
 	#invitation-sections-container {
 		padding-block-end: 0;
 	}
 
-	// The closing phrase waits until the paper has fully turned to velvet.
+	// The closing's paper is torn over the footer's velvet too.
 	.invitation-footer {
-		padding-block-start: calc(clamp(4.5rem, 12vw, 6.5rem) + 1.25rem);
+		padding-block-start: clamp(5rem, 8vw, 6.5rem);
+		border-block-start: 0;
+		background: var(--closing-ground);
 	}
 }

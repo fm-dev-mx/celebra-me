@@ -47,6 +47,10 @@
                 "family": "arch",
                 "source": "gallery"
             },
+            "rsvp": {
+                "family": "arch",
+                "source": "personalized-access"
+            },
             "personalized-access": {
                 "family": "stack",
                 "source": "gifts"
@@ -65,7 +69,7 @@
         },
         "name": "Isabella Rose Valenzuela",
         "label": "Mis XV Años",
-        "date": "2027-11-20T19:00:00.000Z",
+        "date": "2027-11-20T17:30:00.000Z",
         "scrollLabel": "Deslice para descubrir",
         "backgroundImage": "hero",
         "portrait": "portrait",
@@ -81,7 +85,7 @@
         },
         "introEyebrow": "Querétaro",
         "introHeading": "Ubicación",
-        "introLede": "Isabella Rose celebrará sus XV años en una hacienda queretana, entre rosales, fuentes de cantera y la luz dorada del atardecer.",
+        "introLede": "La misa y la recepción serán en la misma hacienda, a unos pasos una de la otra.",
         "indications": [
             {
                 "iconName": "DressCode",
@@ -158,7 +162,7 @@
         "variant": "feature-mosaic",
         "eyebrow": "Galería",
         "title": "Instantes de Isabella",
-        "subtitle": "Una selección breve entre rosales, cantera y la luz tibia del atardecer.",
+        "subtitle": "Una tarde de fotos en la hacienda, antes del gran día.",
         "items": [
             {
                 "image": "gallery01",
@@ -179,18 +183,18 @@
     },
     "gifts": {
         "title": "Un detalle especial",
-        "subtitle": "Su presencia será el regalo más valioso. Para quienes deseen compartir un detalle adicional, habrá un espacio reservado durante la recepción.",
+        "subtitle": "Su presencia será mi mejor regalo. Si además desea tener un detalle conmigo, aquí le dejo dos opciones.",
         "items": [
             {
                 "type": "store",
                 "title": "Mesa de regalos",
-                "description": "Isabella eligió algunos detalles para su nueva etapa.",
+                "description": "Elegí algunos detalles para esta nueva etapa.",
                 "url": "https://mesaderegalos.liverpool.com.mx/"
             },
             {
                 "type": "cash",
                 "title": "Sobre de felicitación",
-                "text": "Habrá un espacio discreto para sobres durante la recepción."
+                "text": "Encontrará un cofre para sobres a la entrada de la recepción."
             }
         ],
         "variant": "standard"
@@ -332,9 +336,9 @@
         }
     },
     "eventTiming": {
-        "localDateTime": "2027-11-20T19:00",
+        "localDateTime": "2027-11-20T17:30",
         "timeZone": "America/Mexico_City",
-        "startsAtUtc": "2027-11-21T01:00:00.000Z"
+        "startsAtUtc": "2027-11-20T23:30:00.000Z"
     },
     "music": {
         "url": "https://media.celebra-me.com/shared/music/vals-rosa-6bfd2e90c3c4d9371b7fa3c41786757fa141025451231cead633ae8c5277593c.mp3",

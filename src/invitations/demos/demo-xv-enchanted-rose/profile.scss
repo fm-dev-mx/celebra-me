@@ -20,7 +20,22 @@
 	--mobile-nav-copy-size: 0.75rem;
 	--family-eyebrow-size: 0.75rem;
 	--family-meta-size: 0.75rem;
+	--family-text-muted-fallback: rgb(var(--color-walnut-brown-rgb) / 88%);
 	--footer-replay-font-size: 0.75rem;
+	--confirmation-ground:
+		linear-gradient(var(--color-velvet-burgundy), transparent 60%), var(--rose-velvet-wash);
+	--closing-paper: color-mix(
+		in srgb,
+		var(--color-warm-ivory) 90%,
+		rgb(var(--color-antique-gold-rgb))
+	);
+	--closing-ground:
+		url('./art/tear-closing.svg') top / max(100%, 48rem) 2.25rem no-repeat,
+		linear-gradient(
+			var(--closing-paper) 2.15rem,
+			var(--color-velvet-burgundy) 2.15rem,
+			var(--color-rose-shadow)
+		);
 
 	// The closing photograph is a full-length portrait: the crop lifts her face clear of the veil.
 	--demo-conversion-photo-position: 50% 36%;
@@ -75,8 +90,9 @@
 			);
 	}
 
-	// Three seams are torn paper, like the letter on the cover: the family sheet over the countdown,
-	// the itinerary's paper over the gallery's wine, and the gifts sheet over the dance photograph.
+	// Four seams are torn paper, like the letter on the cover: the family sheet over the countdown,
+	// the itinerary's paper over the gallery's wine, the gifts sheet over the dance photograph, and
+	// the pass's paper over the confirmation's velvet.
 	// A pale line of fibres follows each tear.
 	.invitation-section-wrapper[data-intersection='arch'] {
 		--intersection-arch-height: clamp(1.75rem, 3vw, 2.75rem);
@@ -93,7 +109,8 @@
 			--intersection-arch-ink: rgb(var(--color-walnut-brown-rgb) / 22%);
 		}
 
-		&[data-intersection-source='itinerary'] {
+		&[data-intersection-source='itinerary'],
+		&[data-intersection-source='personalized-access'] {
 			--intersection-surface: var(--color-velvet-burgundy);
 			--intersection-arch-ink: rgb(255 252 246);
 		}
@@ -145,6 +162,21 @@
 		--itinerary-paper-num-size: 0.9375rem;
 		--itinerary-paper-num-size-sm: 0.9375rem;
 		--itinerary-paper-num-color: var(--color-velvet-burgundy);
+
+		// The sheet is torn, so its shadow follows the tear instead of the box around it.
+		--itinerary-paper-curl-display: none;
+		--itinerary-paper-radius: 0;
+		--itinerary-paper-edge-filter: none;
+		--itinerary-paper-shadow: none;
+		--itinerary-paper-panel-filter: drop-shadow(
+			0 0.9rem 1.4rem rgb(var(--color-rose-shadow-rgb) / 22%)
+		);
+	}
+
+	// The answered form sits on ivory: these two were written for the velvet and could not be read.
+	.rsvp {
+		--rsvp-attendance-summary-label-color: var(--color-walnut-brown);
+		--rsvp-guest-hint-color: var(--color-walnut-brown);
 	}
 
 	.gallery-section[data-variant='feature-mosaic'] {
@@ -265,6 +297,7 @@
 	}
 
 	.gifts-section {
+		--gifts-subtitle-color: var(--color-walnut-brown);
 		--gifts-bg:
 			linear-gradient(var(--color-warm-ivory), transparent 6rem),
 			linear-gradient(transparent calc(100% - 14rem), var(--color-surface-secondary)),
@@ -313,6 +346,13 @@
 			linear-gradient(#{$gold}, #{$gold}) left / 1px 100% no-repeat,
 			linear-gradient(#{$gold}, #{$gold}) right / 1px 100% no-repeat, #{$glow};
 		--thank-you-keepsake-ambient-inset: clamp(-3.5rem, -4vw, -2rem);
-		--thank-you-keepsake-ambient-inset-stacked: -1.75rem -0.25rem;
+		--thank-you-keepsake-ambient-inset-stacked: -1.75rem 0;
+
+		// The opening letter stays in the word: set apart it read as «G racias».
+		--thank-you-drop-cap-float: none;
+		--thank-you-drop-cap-margin: 0;
+		--thank-you-drop-cap-size: 1em;
+		--thank-you-drop-cap-size-desktop: 1em;
+		--thank-you-drop-cap-weight: 400;
 	}
 }
