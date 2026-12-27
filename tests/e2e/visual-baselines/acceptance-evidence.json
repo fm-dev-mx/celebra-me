@@ -1,31 +1,33 @@
 {
-    "referenceSha": "16773dce348a0abd8b9188abed9c1408be88bc6b",
-    "acceptedAt": "2026-12-26T18:51:01.841Z",
+    "referenceSha": "35bf6ac131a63d1b6cc1c42dd166bbb53e501755",
+    "acceptedAt": "2026-12-26T23:18:02.325Z",
     "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "c0f7ead47b0a41011f492d15357b39f0908275c90a3e415ec2bbab16ecbdc4ee",
-    "acceptedManifestSha256": "1eb370ca1e5a449e31d82c69fad808e9329e7b23ecc4d8e7813b351497986f87",
+    "candidateManifestSha256": "0f16394c024c2ad39bdcba5acf52e691c2f381b460aa773102567985bb0c939e",
+    "acceptedManifestSha256": "32dde317cd1b9807b50e94d66abcb83add9cb38f81196ed984aeccd9828dd124",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-serenata-desktop.png",
-        "pages/demo-xv-demo-xv-serenata-mobile.png"
+        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
             "status": "changed",
-            "sha256": "df2838c59e03b25ffb9d212e48681e309236414ce454086d9178ccdd455c07fe",
-            "previousSha256": "07e363e0cc3c3a96ee7a801003c669a65315efb8403250716857d18a98f6d866",
-            "differentPixels": 511365,
-            "pixelRatio": 0.02272297052299292
+            "sha256": "736dbb21c21afb79cace8acfe15de8ecf4b893a5afe50715f4eefa934c5ed343",
+            "previousSha256": "286a5b5110e712cd9ee76549e4c93474cdafd0e51e93084ee7eef7fc9e5b0e6a",
+            "differentPixels": 1265151,
+            "pixelRatio": 0.2618855996671448,
+            "heightDelta": 278
         },
         {
-            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
             "status": "changed",
-            "sha256": "c1ecf1ecef3a8416b0b64d58b58d900744a2c553c86419b3650a1982092e4394",
-            "previousSha256": "a5c40ea043a50fc646cf18d3f325cb8273e7335b1ae6c6c8116771f8259d87f3",
-            "differentPixels": 120478,
-            "pixelRatio": 0.022619751681771157
+            "sha256": "b0fd2dac2112dee56e0dd0cce1a9077212a8da4ae4475a804022a628172f7d98",
+            "previousSha256": "110770d6675a34cb3b15d870eb1b0711c5e3f146aaceb966addc833634a41dd9",
+            "differentPixels": 3606374,
+            "pixelRatio": 0.18170401138278233,
+            "heightDelta": 209
         }
     ],
-    "renderNoise": 146,
+    "renderNoise": 142,
     "removed": []
 }

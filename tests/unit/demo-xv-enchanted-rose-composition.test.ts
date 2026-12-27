@@ -66,4 +66,19 @@ describe('demo XV Rosa encantada', () => {
 			expect(assets).toContain(`./assets/${file}`);
 		}
 	});
+
+	it('draws with every piece of art it ships', () => {
+		const styles = ['profile.scss', 'composition.scss']
+			.map((file) => readFileSync(join(DEMO_DIR, file), 'utf8'))
+			.join('\n');
+		for (const file of readdirSync(join(DEMO_DIR, 'art'))) {
+			// The petals are picked by name inside one mixin.
+			const petal = /^petal-(\w+)\.svg$/.exec(file)?.[1];
+			expect(styles).toContain(petal ? `'${petal}'` : `./art/${file}`);
+		}
+	});
+
+	it('joins its sheets with torn paper, never with a white diagonal', () => {
+		expect(raw).not.toContain('"folio"');
+	});
 });
