@@ -25,8 +25,12 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
+            # The schedule runs on develop, but the page list comes from the checked-out catalog.
+            # `main` is what Production serves; develop also has pages not released yet (404).
             - name: Checkout
               uses: actions/checkout@v7
+              with:
+                  ref: main
 
             - name: Setup Node.js
               uses: actions/setup-node@v7
