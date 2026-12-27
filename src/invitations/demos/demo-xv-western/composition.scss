@@ -17,6 +17,11 @@ $gold-light: rgb(236 217 168);
 		--header-nav-title-color: #{$gold-light};
 	}
 
+	&.header-base--transparent {
+		--header-nav-cta-color: #{$gold-light};
+		--header-nav-cta-border: #{$gold-light};
+	}
+
 	// Over the lime page.
 	&.header-base--scrolled:not(:has([aria-expanded='true'])) {
 		--hamburger-color: var(--color-text-primary);
