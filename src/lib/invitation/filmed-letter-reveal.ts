@@ -19,6 +19,8 @@ const TRAVEL_MS = 1250;
 /** The film clears over the cover's own paper before that paper starts to move. */
 const TRAVEL_DELAY_MS = 340;
 const TRAVEL_EASE = 'cubic-bezier(0.6, 0, 0.2, 1)';
+/** The cover's torn edge sits inside its box: this much more paper hides the filmed edge. */
+const PAPER_BLEED = 1.02;
 
 interface Box {
 	left: number;
@@ -133,7 +135,8 @@ function travelToCover(host: HTMLElement): void {
 		],
 		timing,
 	);
-	paper.animate([{ transform: `scaleY(${travel.stretch})` }, { transform: 'none' }], {
+	const start = `scale(${PAPER_BLEED}, ${travel.stretch * PAPER_BLEED})`;
+	paper.animate([{ transform: start }, { transform: 'none' }], {
 		...timing,
 		pseudoElement: '::before',
 	});
