@@ -126,6 +126,14 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		focal: '50% 18%',
 		cover: 'gallery02',
 	},
+	'demo-xv-western': {
+		name: 'Western',
+		ref: 'WESTERN',
+		person: 'Constanza',
+		date: '2027-10-23',
+		focal: '50% 14%',
+		cover: 'gallery04',
+	},
 	'demo-brisa': {
 		name: 'Brisa',
 		ref: 'BRISA',
@@ -220,7 +228,7 @@ const DEMO_GROUPS = [
 	{
 		id: 'xv',
 		label: 'XV años',
-		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero'],
+		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero', 'demo-xv-western'],
 	},
 	{ id: 'boda', label: 'Boda', slugs: ['demo-brisa', 'demo-boda-anil'] },
 	{

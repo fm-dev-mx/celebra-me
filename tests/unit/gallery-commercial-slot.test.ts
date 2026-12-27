@@ -166,6 +166,7 @@ it('links every demo to the next one of its event, wrapping to the first, and ba
 		'demo-xv-enchanted-rose',
 		'demo-xv-editorial',
 		'demo-xv-joyero',
+		'demo-xv-western',
 	].map((slug) => getDemoConversion(slug)!);
 	const hrefs = xv.map((demo) => demo.nextDemo?.href);
 	expect(new Set(hrefs).size).toBe(xv.length);
@@ -175,6 +176,10 @@ it('links every demo to the next one of its event, wrapping to the first, and ba
 		name: 'Joyero',
 	});
 	expect(getDemoConversion('demo-xv-joyero')?.nextDemo).toEqual({
+		href: '/western',
+		name: 'Western',
+	});
+	expect(getDemoConversion('demo-xv-western')?.nextDemo).toEqual({
 		href: '/serenata',
 		name: 'Serenata',
 	});
