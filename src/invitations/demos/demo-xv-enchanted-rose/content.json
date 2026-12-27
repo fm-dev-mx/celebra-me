@@ -39,6 +39,10 @@
                 "family": "overlap",
                 "source": "family"
             },
+            "location": {
+                "family": "arch",
+                "source": "family"
+            },
             "gallery": {
                 "family": "arch",
                 "source": "itinerary"
@@ -54,6 +58,10 @@
             "personalized-access": {
                 "family": "stack",
                 "source": "gifts"
+            },
+            "memories": {
+                "family": "arch",
+                "source": "rsvp"
             },
             "thankYou": {
                 "family": "atmospheric-blend",
@@ -106,7 +114,7 @@
             {
                 "venueEvent": "Ceremonia religiosa",
                 "venueName": "Capilla de San José",
-                "address": "Hacienda Jardín de las Rosas, Camino Real a la Cañada km 4, 76246 El Marqués, Qro.",
+                "address": "Hacienda Jardín de las Rosas, Camino Real a la Cañada km 4, 76246 El Marqués, Qro.",
                 "city": "El Marqués",
                 "date": "20 de noviembre de 2027",
                 "time": "5:30 p. m.",
@@ -118,7 +126,7 @@
             {
                 "venueEvent": "Recepción",
                 "venueName": "Hacienda Jardín de las Rosas",
-                "address": "Camino Real a la Cañada km 4, 76246 El Marqués, Qro.",
+                "address": "Camino Real a la Cañada km 4, 76246 El Marqués, Qro.",
                 "city": "El Marqués",
                 "date": "20 de noviembre de 2027",
                 "time": "7:00 p. m.",

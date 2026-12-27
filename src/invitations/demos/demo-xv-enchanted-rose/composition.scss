@@ -269,26 +269,15 @@
 		}
 	}
 
-	// Eyebrow, title and lede start on one edge, and the address breathes above its button.
 	.event-location {
-		.event-location__eyebrow {
-			font-size: 0.75rem;
-		}
-
-		.event-location__heading,
-		.event-location__lede {
-			margin-inline: 0;
-			text-shadow: none;
-		}
+		--location-address-align-items: center;
+		--location-copy-button-border: 0;
+		--location-copy-button-opacity: 100%;
 
 		// Each act is announced over the centre of its own card.
 		.event-location__card-title {
 			width: 100%;
 			text-align: center;
-		}
-
-		.event-location__card-content-address {
-			padding-block-end: 1rem;
 		}
 
 		.event-location__container {
@@ -300,10 +289,10 @@
 	.countdown-invitation-text,
 	.gift-card__button,
 	.framed-portrait-hero .framed-portrait-hero__invitation,
-	.rsvp__eyebrow,
 	.rsvp__legend,
 	.rsvp__demo-footer {
 		font-size: 0.75rem;
+		text-wrap: balance;
 	}
 
 	.event-location__nav-button,
@@ -316,7 +305,6 @@
 		letter-spacing: 0.08em;
 	}
 
-	.gifts-section__subtitle,
 	.gift-card__description,
 	.gift-card__store-label {
 		color: var(--color-walnut-brown);
@@ -327,11 +315,6 @@
 	.rsvp__extra-fields:not(.rsvp__extra-fields--expanded),
 	.rsvp__error-region:empty {
 		margin-block-start: -1rem;
-	}
-
-	.itinerary__title.itinerary__title,
-	.itinerary__title .word {
-		text-shadow: none;
 	}
 
 	// The programme is written on the same torn paper as the cover.
@@ -348,6 +331,8 @@
 	// One hairline, not three, and no link: the next section starts right underneath.
 	.event-location--dress-code {
 		padding-block: 0 clamp(3.5rem, 7vw, 5rem);
+		background: var(--color-surface-soft);
+		text-wrap: pretty;
 
 		.event-location__indications-container {
 			margin-block-start: 1.5rem;
@@ -398,7 +383,6 @@
 
 	// The date never leaves the year or a separator alone on its line.
 	.countdown-invitation-text,
-	.event-location__lede,
 	.invitation-reveal-card * {
 		text-wrap: balance;
 	}
@@ -443,19 +427,6 @@
 		&::before,
 		&::after {
 			content: none;
-		}
-
-		.gallery-section__eyebrow {
-			color: var(--color-candle-gold);
-		}
-
-		.gallery-section__title {
-			font-weight: 500;
-			text-shadow: none;
-		}
-
-		.gallery-section__subtitle {
-			font-size: 1rem;
 		}
 
 		.gallery-grid {
