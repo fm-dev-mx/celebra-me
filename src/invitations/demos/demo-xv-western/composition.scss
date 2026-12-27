@@ -6,7 +6,7 @@
 $wine: rgb(34 6 11);
 $gold-light: rgb(236 217 168);
 
-.event--demo-xv-piteado.theme-preset--jewelry-box #event-header {
+.event--demo-xv-western.theme-preset--jewelry-box #event-header {
 	--header-control-min-height: 2.75rem;
 	--header-action-size: 0.92rem;
 
@@ -31,7 +31,7 @@ $gold-light: rgb(236 217 168);
 	}
 }
 
-.event--demo-xv-piteado.theme-preset--jewelry-box .invitation-hero {
+.event--demo-xv-western.theme-preset--jewelry-box .invitation-hero {
 	--hero-heading-paint: none;
 	--hero-heading-fill: #{$gold-light};
 	--hero-label-color: #{$gold-light};
@@ -91,7 +91,7 @@ $gold-light: rgb(236 217 168);
 }
 
 // The cover: the engraved buckle, and her name signed across the foot of her skirt.
-.event--demo-xv-piteado.theme-preset--jewelry-box .invitation-hero.invitation-hero {
+.event--demo-xv-western.theme-preset--jewelry-box .invitation-hero.invitation-hero {
 	text-align: right;
 
 	// The photograph rises behind the menu so the bodice and the gold hem stay clear of the text.
@@ -245,7 +245,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 	@return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='#{$path}' fill='none' stroke='%23c9a35c' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='7 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-.event--demo-xv-piteado .envelope-wrapper.envelope-wrapper[data-variant='night-envelope'] {
+.event--demo-xv-western .envelope-wrapper.envelope-wrapper[data-variant='night-envelope'] {
 	--night-envelope-field: rgb(46 8 17);
 	--night-envelope-field-deep: rgb(22 3 7);
 	--night-envelope-ink: #{$gold-light};
@@ -373,7 +373,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // Her words in the reading face; only the promise to the guest is handwritten.
-.event--demo-xv-piteado.theme-preset--jewelry-box .quote-section {
+.event--demo-xv-western.theme-preset--jewelry-box .quote-section {
 	--quote-bg: rgb(var(--piteado-lime-rgb));
 	--quote-divider-display: none;
 	--quote-min-height: 0;
@@ -404,7 +404,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // The day count is engraved in the buckle, and the belt crosses the whole page behind it.
-.event--demo-xv-piteado.theme-preset--jewelry-box
+.event--demo-xv-western.theme-preset--jewelry-box
 	#countdown.countdown-section[data-variant='written-days'] {
 	--countdown-written-bg: rgb(var(--piteado-lime-rgb));
 	--countdown-written-padding-block: clamp(2.5rem, 6vw, 4rem) clamp(5rem, 14vw, 8rem);
@@ -502,7 +502,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // Each venue photograph sits in a frame cut from the same embroidered belt leather.
-.event--demo-xv-piteado.theme-preset--jewelry-box
+.event--demo-xv-western.theme-preset--jewelry-box
 	#event-location.event-location[data-variant='program-sheet'] {
 	--location-bg: rgb(var(--piteado-lime-rgb));
 	--location-intro-heading-size: clamp(2.7rem, 11vw, 4rem);
@@ -546,7 +546,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // The clothes themselves explain the dress code; her satin marks the colour kept for her.
-.event--demo-xv-piteado.theme-preset--jewelry-box
+.event--demo-xv-western.theme-preset--jewelry-box
 	#codigo-vestimenta.event-location.event-location--dress-code {
 	@include tooled-leather-sections.laid-out-clothes-dress-code(
 		$photo: url('./assets/decor/laid-out-clothes.webp'),
@@ -555,7 +555,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // The Arriaga iron: an A on a rocker, burned into the same honey leather as the belt.
-.event--demo-xv-piteado.theme-preset--jewelry-box #family-section.family {
+.event--demo-xv-western.theme-preset--jewelry-box #family-section.family {
 	@include tooled-leather-sections.branded-leather-family(
 		$brand: url('./assets/decor/family-brand.webp'),
 		$grain: $grain
@@ -563,19 +563,19 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // Six moments, six gold buttons on a strip of wine wool.
-.event--demo-xv-piteado.theme-preset--jewelry-box #itinerary.itinerary {
+.event--demo-xv-western.theme-preset--jewelry-box #itinerary.itinerary {
 	@include tooled-leather-sections.charro-button-itinerary(
 		$button: url('./assets/decor/charro-button.webp')
 	);
 }
 
 // The approved photographs, edge to edge.
-.event--demo-xv-piteado.theme-preset--jewelry-box #galeria.gallery-section {
+.event--demo-xv-western.theme-preset--jewelry-box #galeria.gallery-section {
 	@include tooled-leather-sections.magazine-gallery;
 }
 
 // One wrapped present on the hacienda stone, with the words on the empty half of the table.
-.event--demo-xv-piteado.theme-preset--jewelry-box #regalos.gifts-section {
+.event--demo-xv-western.theme-preset--jewelry-box #regalos.gifts-section {
 	@include tooled-leather-sections.wrapped-present(
 		$photo: url('./assets/decor/present.webp'),
 		$photo-wide: url('./assets/decor/present-wide.webp')
@@ -583,26 +583,26 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 }
 
 // Her guest's pass hangs from the same leather as the belt.
-.event--demo-xv-piteado.theme-preset--jewelry-box .personalized-access {
+.event--demo-xv-western.theme-preset--jewelry-box .personalized-access {
 	@include tooled-leather-sections.leather-tag-pass($grain: $grain);
 }
 
 // She asks in person: the candle photograph above the question, the form below it.
-.event--demo-xv-piteado.theme-preset--jewelry-box .rsvp-section {
+.event--demo-xv-western.theme-preset--jewelry-box .rsvp-section {
 	@include tooled-leather-sections.candlelit-reply(
 		$photo: url('./assets/decor/candle-portrait.webp')
 	);
 }
 
 // A guest's phone among the candles, with the dance on its screen.
-.event--demo-xv-piteado.theme-preset--jewelry-box .memories-section[data-variant='card'] {
+.event--demo-xv-western.theme-preset--jewelry-box .memories-section[data-variant='card'] {
 	@include tooled-leather-sections.guest-phone-memories(
 		$photo: url('./assets/decor/guest-phone.webp')
 	);
 }
 
 // Her thanks written on the evening sky of the photograph; its courtyard floor becomes the footer.
-.event--demo-xv-piteado.theme-preset--jewelry-box {
+.event--demo-xv-western.theme-preset--jewelry-box {
 	.thank-you-section[data-variant='portrait-letter'] {
 		@include tooled-leather-sections.dusk-farewell;
 	}

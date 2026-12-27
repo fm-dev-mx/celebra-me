@@ -299,7 +299,7 @@
     },
     "memories": {
         "variant": "card",
-        "publicSlug": "demo-xv-piteado",
+        "publicSlug": "demo-xv-western",
         "title": "Comparta sus fotos de la fiesta",
         "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos: usted verá los suyos; mi familia y yo, los de todos.",
         "actionLabel": "Subir fotos y videos",
@@ -351,8 +351,8 @@
         "fadeInSeconds": 2,
         "creditsUrl": "/music/journeys-credits.html"
     },
-    "visualProfileId": "demo-xv-piteado",
-    "_assetSlug": "demo-xv-piteado",
+    "visualProfileId": "demo-xv-western",
+    "_assetSlug": "demo-xv-western",
     "composition": {
         "intersections": {}
     }

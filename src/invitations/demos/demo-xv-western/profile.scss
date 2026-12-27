@@ -1,9 +1,9 @@
 @use './composition';
 
-// Piteado demo: the jewelry-box preset as a stone hacienda. Lime-wash ivory carries the reading
+// Western demo: the jewelry-box preset as a stone hacienda. Lime-wash ivory carries the reading
 // surfaces, deep wine the night bands and old gold the thread; tokens only, the belt, the buckle
 // and the cover live in the composition.
-.event--demo-xv-piteado.theme-preset--jewelry-box {
+.event--demo-xv-western.theme-preset--jewelry-box {
 	--piteado-lime-rgb: 246 239 228; // Lime wash.
 	--piteado-linen-rgb: 217 210 198;
 	--piteado-dusk-rgb: 15 38 74; // Sky of the closing photograph, top and horizon.
@@ -81,13 +81,13 @@
 }
 
 // The page ends on the farewell, where the sales pill already hides: no pale strip above it.
-.event--demo-xv-piteado #invitation-sections-container#invitation-sections-container {
+.event--demo-xv-western #invitation-sections-container#invitation-sections-container {
 	--demo-floating-quote-clearance: 0;
 }
 
 // The sales pill steps aside where the guest reads the venues, the hours and the pass, answers,
 // shares photos and says goodbye.
-.event--demo-xv-piteado {
+.event--demo-xv-western {
 	[data-section-kind='location'],
 	[data-section-kind='itinerary'],
 	[data-section-kind='personalized-access'],
