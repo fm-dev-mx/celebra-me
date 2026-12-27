@@ -39,10 +39,10 @@ $rose: rgb(92 44 46);
 	}
 }
 
-// Cover: Ivanna on the balcony, edge to edge on phones, her name on the ivory that rises from the
-// foot. Wide screens split the screen: the name on an ivory field, the photograph on the right.
+// Cover: Ivanna in the courtyard, edge to edge on phones, her name on the ivory that rises from the
+// foot. Wide screens and phones on their side split it: name on ivory left, photograph right.
 .event--demo-xv-joyero.theme-preset--jewelry-box .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover($ivory, 50% 30%, 60% 0%);
+	@include bleed.bleed-cover($ivory, 50% 4%);
 	@include quiet.thread(rgb(92 44 46 / 55%), rgb(156 98 62), rgb(156 98 62 / 40%));
 	@include quiet.name-layout($rose);
 
@@ -66,7 +66,8 @@ $rose: rgb(92 44 46);
 		);
 	}
 
-	.invitation-hero__nickname-badge {
+	.invitation-hero__nickname-badge,
+	.invitation-hero__title br {
 		display: none;
 	}
 
@@ -106,11 +107,7 @@ $rose: rgb(92 44 46);
 		color: rgb(120 72 58);
 	}
 
-	.invitation-hero__title br {
-		display: none;
-	}
-
-	@media (width >= 62rem) {
+	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
 		--cover-name-size: min(11vw, 24svh);
 
 		.invitation-hero__background {
@@ -135,6 +132,16 @@ $rose: rgb(92 44 46);
 		.invitation-hero__title-line--surname {
 			margin: 1.2rem 0 0 0.8vw;
 			font-size: 0.95rem;
+		}
+	}
+
+	// A phone on its side: date over venue on the ivory field, clear of the bouquet.
+	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
+		.invitation-hero__details {
+			inset: auto auto 1rem var(--cover-edge);
+			flex-direction: column;
+			align-items: flex-start;
+			white-space: nowrap;
 		}
 	}
 }
@@ -422,13 +429,6 @@ $rose: rgb(92 44 46);
 	--gallery-lightbox-image-border: 1px solid rgb(var(--vellum-foil-mid-rgb) / 60%);
 	--gallery-lightbox-image-radius: 2px;
 	--gallery-lightbox-footer-color: var(--color-text-primary);
-
-	// A print alone in its row before the feature band sits centred, one column wide.
-	.gallery-grid__item:nth-child(odd):has(+ .gallery-grid__item[data-layout-role='feature']) {
-		grid-column: 1 / -1;
-		justify-self: center;
-		width: calc((100% - var(--gallery-grid-gap, clamp(1rem, 2.5vw, 1.5rem))) / 2);
-	}
 
 	.gallery-section__eyebrow {
 		margin-bottom: 0.75rem;

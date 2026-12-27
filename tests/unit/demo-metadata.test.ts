@@ -54,7 +54,7 @@ describe('demo search and sharing metadata', () => {
 	it('describes the sharing photo with its own alt text and falls back to the thumbnail', () => {
 		const joyero = getDemoMetadata('demo-xv-joyero')!;
 		expect(joyero.imageAlt).toBe(
-			'Ivanna con vestido rosa pálido, corona y ramo, en una galería de arcos',
+			'Ivanna con vestido champaña, corona dorada y ramo, en un patio de arcos',
 		);
 		const plain = DEMO_INVITATIONS.find((demo) => !demo.ogImageAlt)!;
 		expect(getDemoMetadata(plain.slug)!.imageAlt).toBe(plain.showroom.thumbnail.alt);
