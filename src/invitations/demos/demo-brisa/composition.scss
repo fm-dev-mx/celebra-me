@@ -437,6 +437,11 @@ $wet-sand: rgb(24 40 42);
 			.thank-you-message {
 				max-width: clamp(13rem, 20.5vw, 22rem);
 			}
+
+			// The sheet is cropped to a band here: keep both heads whole under the top edge.
+			.photo-frame {
+				--thank-you-focal-point: 88% 33%;
+			}
 		}
 	}
 

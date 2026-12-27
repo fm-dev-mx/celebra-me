@@ -556,10 +556,11 @@ These are present in `.env.example` and the lane bootstrap allowlist
 Production domain, its subdomains and `*.workers.dev`. Example for a Cloudflare Worker:
 `pnpm ops:post-deploy -- check --base-url=https://celebra-me.example.workers.dev`.
 
-`.github/workflows/production-uptime.yml` runs that check against Production every 15 minutes (from
-`main`, as GitHub runs schedules only on the default branch). After two consecutive failed runs it
-opens one issue titled "Monitor de Producción: el smoke falló dos veces seguidas" (later failures
-comment on it) and closes it on the next passing run. It needs no secrets.
+`.github/workflows/production-uptime.yml` runs that check against Production every 15 minutes.
+GitHub takes the schedule from the default branch (`develop`), but the job checks out `main`, so it
+expects only released invitations and demos. After two consecutive failed runs it opens one issue
+titled "Monitor de Producción: el smoke falló dos veces seguidas" (later failures comment on it) and
+closes it on the next passing run. It needs no secrets.
 
 ### Cloudflare Preview deploy (`.github/workflows/deploy.yml`)
 

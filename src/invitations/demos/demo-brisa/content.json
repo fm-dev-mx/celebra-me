@@ -254,7 +254,7 @@
         "variant": "mirrored-mosaic",
         "eyebrow": "Galería",
         "title": "Nuestra historia",
-        "subtitle": "Retratos de los dos, entre el jardín y el mar.",
+        "subtitle": "Nuestros momentos junto al mar.",
         "items": [
             {
                 "image": "gallery01",
@@ -263,7 +263,7 @@
             },
             {
                 "image": "gallery02",
-                "alt": "Ximena y Diego junto a un arco de piedra en el jardín.",
+                "alt": "Ximena de perfil, junto al mar, mientras detiene su velo.",
                 "focalPoint": "50% 30%"
             },
             {
@@ -278,7 +278,7 @@
             },
             {
                 "image": "gallery04",
-                "alt": "Ximena y Diego entre palmeras frente al mar.",
+                "alt": "Las manos de Ximena y Diego con sus anillos de boda.",
                 "focalPoint": "50% 30%"
             },
             {
@@ -322,7 +322,7 @@
         "closingName": "Ximena & Diego",
         "date": "13 de noviembre de 2027",
         "image": "thankYouPortrait",
-        "focalPoint": "50% 20%",
+        "focalPoint": "88% 45%",
         "variant": "full-bleed-photo"
     },
     "countdown": {
@@ -365,9 +365,9 @@
         {
             "image": "interlude02",
             "afterSection": "family",
-            "alt": "Ximena y Diego sentados juntos en las dunas.",
+            "alt": "Ximena y Diego de espaldas, tomados de la mano frente al mar.",
             "height": "tall",
-            "focalPoint": "50% 30%"
+            "focalPoint": "62% 40%"
         }
     ],
     "eventTiming": {
