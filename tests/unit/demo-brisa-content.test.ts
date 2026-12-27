@@ -16,6 +16,7 @@ interface Venue {
 interface BrisaContent {
 	eventTiming: { timeZone: string; startsAtUtc: string };
 	location: { venues: Venue[] };
+	thankYou: { focalPoint: string };
 	gallery: { variant: string; items: { image: string; aspectRatio?: string }[] };
 	rsvp: { calendar: { title: string; startsAt: string } };
 }
@@ -71,6 +72,11 @@ describe('Brisa demo thank-you photograph', () => {
 		expect(composition).toMatch(
 			/\.thank-you-section\[data-variant='full-bleed-photo'\] \{[^{}]*min-height: max\(46rem, 100svh\);/,
 		);
+	});
+
+	it('keeps the couple to the right of the message and both heads whole on a wide screen', () => {
+		expect(content.thankYou.focalPoint).toBe('88% 45%');
+		expect(composition).toMatch(/\.photo-frame \{[^{}]*--thank-you-focal-point: 88% 33%;/);
 	});
 });
 
