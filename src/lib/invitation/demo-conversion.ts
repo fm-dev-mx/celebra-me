@@ -32,11 +32,10 @@ const CLOSING_IMAGE_KEYS: readonly EventAssetKey[] = [
 	'hero',
 ];
 
-/** Where a demo quotes: the floating button (extra, discreet) and the two sales panels. */
-type DemoQuotePlacement = 'floating' | 'gallery' | 'closing';
+/** Where a demo quotes: its two sales panels, after the gallery and after the farewell. */
+type DemoQuotePlacement = 'gallery' | 'closing';
 
 const QUOTE_ENTRIES: Record<DemoQuotePlacement, VitrinaEntry> = {
-	floating: 'FLOTANTE',
 	gallery: 'GALERIA',
 	closing: 'CIERRE',
 };
@@ -55,8 +54,6 @@ export interface DemoConversionContext {
 	closingImage?: ImageMetadata;
 	closingImageAlt?: string;
 	galleryImage?: { image: ImageMetadata; alt: string };
-	/** `false` when the demo keeps its commercial card out of the gallery. */
-	showGalleryConversion: boolean;
 }
 
 function findDemoItem(slug: string): DemoShowroomItem | undefined {
@@ -77,7 +74,6 @@ function buildQuoteLinks(item: DemoShowroomItem): Record<DemoQuotePlacement, str
 			? buildVitrinaMessage(event, demo, QUOTE_ENTRIES[placement])
 			: item.ctaMessage;
 	return {
-		floating: getWhatsAppLink(message('floating')),
 		gallery: getWhatsAppLink(message('gallery')),
 		closing: getWhatsAppLink(message('closing')),
 	};
@@ -113,6 +109,5 @@ export function getDemoConversion(slug: string): DemoConversionContext | undefin
 		closingImageAlt: photos?.closing.alt,
 		galleryImage:
 			galleryImage && photos ? { image: galleryImage, alt: photos.gallery.alt } : undefined,
-		showGalleryConversion: document?.galleryConversion !== false,
 	};
 }

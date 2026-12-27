@@ -197,13 +197,6 @@
 		--demo-conversion-photo-position: 76% 12%;
 	}
 
-	// Phones: a smaller quote pill (its position lives in the preset shell).
-	@media (width <= 600px) {
-		.demo-floating-quote {
-			--demo-floating-quote-size: 0.75rem;
-		}
-	}
-
 	// The envelope is filmed in wine paper with gold foil lines, on a dark table among roses: the
 	// words on it are the same foil, and the letter's are velvet inks on ivory.
 	.envelope-wrapper[data-variant='filmed-letter'] {

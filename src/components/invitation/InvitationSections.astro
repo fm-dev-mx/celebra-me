@@ -88,7 +88,11 @@ const expectedSectionIds = [
 			const stackAnchor = getStackAnchor(component, index);
 			const SimpleSection = simpleSectionComponents[component];
 
+			// This gallery holds exactly one screen while it is read, so its panel follows the section.
+			const panelFollows = component === 'gallery' && props.variant === 'rising-stack' && standaloneGalleryConversion;
+
 			return (
+				<Fragment>
 				<div
 					data-section-id={`section-${index}-${component}`}
 					data-screenshot-section={getScreenshotSection(component, index)}
@@ -102,11 +106,11 @@ const expectedSectionIds = [
 				>
 					{component === 'interlude' && <Interlude {...props} interludeIndex={interludeIndex} />}
 					{SimpleSection && <SimpleSection {...props} />}
-					{component === 'gallery' && (standaloneGalleryConversion ? (
+					{component === 'gallery' && (standaloneGalleryConversion && !panelFollows ? (
 						<Gallery {...props}>
 							<DemoConversion slot="after-gallery" placement="gallery" demo={standaloneGalleryConversion.demo} galleryItem={standaloneGalleryConversion.image} />
 						</Gallery>
-					) : demoConversion?.showGalleryConversion && props.items?.length ? (
+					) : demoConversion && !panelFollows && props.items?.length ? (
 						<Gallery {...props}>
 							<DemoConversion slot="last-item" placement="gallery" demo={demoConversion} galleryItem={props.items[props.items.length - 1]} />
 						</Gallery>
@@ -117,6 +121,10 @@ const expectedSectionIds = [
 						<RSVP client:visible {...props} />
 					))}
 				</div>
+				{panelFollows && (
+					<DemoConversion placement="gallery" demo={panelFollows.demo} galleryItem={panelFollows.image} />
+				)}
+				</Fragment>
 			);
 		})
 	}

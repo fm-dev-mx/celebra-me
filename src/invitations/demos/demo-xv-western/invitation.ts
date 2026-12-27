@@ -4,7 +4,16 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-western',
 	eventType: 'xv',
 	routeSlug: 'western',
-	galleryConversion: false,
+	conversionPhotos: {
+		gallery: {
+			key: 'interlude01',
+			alt: 'Constanza sonríe y extiende la falda de su vestido vino en el corredor de la hacienda.',
+		},
+		closing: {
+			key: 'hero',
+			alt: 'Constanza con vestido vino bordado en oro y corona, junto a un muro claro.',
+		},
+	},
 	ogImageAlt:
 		'Constanza con vestido vino bordado en oro y corona, en un corredor de arcos de cantera',
 	showroom: {

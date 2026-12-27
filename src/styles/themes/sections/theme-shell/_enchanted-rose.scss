@@ -785,16 +785,6 @@ $velvet-rest:
 	}
 }
 
-// Phones: the quote pill shares the bottom row with the music button instead of floating over
-// the copy a row higher; it is compact enough to clear the short "Reproducir música" hint.
-@media (width <= 600px) {
-	.theme-preset--enchanted-rose .demo-floating-quote {
-		bottom: calc(1rem + env(safe-area-inset-bottom));
-		gap: 8px;
-		padding: 0 12px;
-	}
-}
-
 // One voice for every section: the same small caps, the same title and the same ornament under it,
 // all on the centre axis. The velvet sections only change the ink.
 .theme-preset--enchanted-rose .invitation-section-wrapper[data-section-kind] {

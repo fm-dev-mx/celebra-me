@@ -579,6 +579,18 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 	@include tooled-leather-sections.magazine-gallery;
 }
 
+// The small lines of the sales panel, in the serif of the page, need the size of its labels.
+.event--demo-xv-western .demo-conversion[data-placement='gallery'] {
+	.demo-conversion__eyebrow,
+	.demo-conversion__channel {
+		font-size: var(--piteado-label-size);
+	}
+
+	.demo-conversion__primary {
+		font-size: var(--piteado-button-size);
+	}
+}
+
 // One wrapped present on the hacienda stone, with the words on the empty half of the table.
 .event--demo-xv-western.theme-preset--jewelry-box #regalos.gifts-section {
 	@include tooled-leather-sections.wrapped-present(

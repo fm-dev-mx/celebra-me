@@ -19,9 +19,9 @@ export const VITRINA_LEAD_DEMO_SLUG = 'demo-xv-serenata';
 
 /**
  * Where a quote starts: the showroom detail, the mobile sticky bar or the header button on the
- * landing; inside a demo, its floating button, gallery panel or closing panel.
+ * landing; inside a demo, its gallery panel or closing panel.
  */
-export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'FLOTANTE' | 'GALERIA' | 'CIERRE';
+export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'GALERIA' | 'CIERRE';
 
 export interface VitrinaEventConfig {
 	publicSlug: DemoShowroomPublicSlug;

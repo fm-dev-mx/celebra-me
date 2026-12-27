@@ -4,6 +4,7 @@ import gallery01 from './assets/gallery-01.webp';
 import gallery02 from './assets/gallery-02.webp';
 import gallery03 from './assets/gallery-03.webp';
 import gallery04 from './assets/gallery-04.webp';
+import interlude01 from './assets/interlude-01.webp';
 import reception from './assets/reception.webp';
 import dressCodeReference from './assets/look-him.webp';
 import dressCodeGallery01 from './assets/look-her.webp';
@@ -17,6 +18,7 @@ export const assets = {
 	gallery02,
 	gallery03,
 	gallery04,
+	interlude01,
 	reception,
 	dressCodeReference,
 	dressCodeGallery01,
