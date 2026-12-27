@@ -97,8 +97,7 @@ above apply to any reuse.
 - Voice: grateful and steady; Spanish guest-facing copy uses “usted.”
 - Source: owner-approved synthetic session «XV western» (twelve shots, review log in the owner's
   media library).
-- Active candidate: `src/invitations/demos/demo-xv-western/content.json` (route `/western`, hidden
-  in the showroom until the owner approves it).
+- Active candidate: `src/invitations/demos/demo-xv-western/content.json` (route `/western`).
 
 The 2027 XV edition is Saturday 23 October 2027 in Durango: 18:00 mass, 19:30 reception, 20:30
 waltz, 21:00 dinner, 22:00 dance and 01:00 farewell on Sunday. The same event-edition rules as the
