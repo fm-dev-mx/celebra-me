@@ -1,0 +1,2051 @@
+// Tooled leather sections: the pieces of the embroidered-belt design that outgrow an invitation's
+// composition file. Included inside the invitation scope rule; reads the `--piteado-*` palette.
+
+@use '../global/mixins' as *;
+
+// Dress code on the `enclosure` layout: the clothes laid out on a table carry the heading, the
+// two dress notes sit side by side, and the reserved colour is a band of the same satin.
+@mixin laid-out-clothes-dress-code($photo, $satin) {
+	--location-bg: rgb(var(--piteado-lime-rgb));
+
+	padding: 0;
+
+	&::before,
+	&::after {
+		content: none;
+	}
+
+	.event-location__indications-container {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+	}
+
+	.event-location__enclosure {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+		padding: 0;
+		background: none;
+		box-shadow: none;
+		outline: 0;
+		color: rgb(var(--piteado-ink-rgb));
+		text-align: left;
+	}
+
+	.event-location__indications-heading {
+		grid-column: 1 / -1;
+		margin: 0;
+		padding: 21.5rem 1.5rem 1.5rem;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		line-height: 1.02;
+		text-align: left;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background:
+			linear-gradient(
+				rgb(var(--piteado-wine-deep-rgb) / 0%) 45%,
+				rgb(var(--piteado-wine-deep-rgb) / 86%) 82%
+			),
+			$photo 68% 50% / cover no-repeat;
+	}
+
+	.event-location__enclosure-note.event-location__enclosure-note {
+		display: block;
+		order: 2;
+		width: auto;
+		padding: 2.1rem 1.5rem 0 0.9rem;
+		border: 0;
+	}
+
+	// The first note also holds the button, which belongs after the last note.
+	.event-location__enclosure-note.event-location__enclosure-note:first-of-type {
+		display: contents;
+
+		.event-location__enclosure-copy {
+			order: 1;
+			padding: 2.1rem 0.9rem 0 1.5rem;
+		}
+	}
+
+	.event-location__enclosure-note.event-location__enclosure-note--reserved {
+		grid-column: 1 / -1;
+		order: 3;
+		align-self: stretch;
+		margin-top: 2.6rem;
+		padding: 2.2rem 1.5rem 2.3rem;
+		color: rgb(var(--piteado-lime-rgb));
+		background:
+			linear-gradient(
+				90deg,
+				rgb(var(--piteado-satin-rgb) / 88%) 30%,
+				rgb(var(--piteado-satin-rgb) / 35%)
+			),
+			$satin center / cover;
+	}
+
+	.event-location__enclosure-note.event-location__enclosure-note:last-of-type {
+		grid-column: 1 / -1;
+		order: 4;
+		padding: 2.2rem 1.5rem 0;
+		text-align: center;
+	}
+
+	.event-location__enclosure-swatch {
+		display: none;
+	}
+
+	.event-location__enclosure-copy {
+		display: block;
+	}
+
+	.event-location__enclosure-note .event-location__enclosure-title {
+		font-family: var(--font-label);
+		font-size: var(--piteado-label-size);
+		font-variant-caps: normal;
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: rgb(var(--piteado-gold-ink-rgb));
+	}
+
+	.event-location__enclosure-note .event-location__enclosure-text {
+		margin-top: 0.45rem;
+		font-size: var(--piteado-copy-size);
+		font-style: normal;
+		font-weight: 500;
+		line-height: 1.32;
+		text-wrap: pretty;
+	}
+
+	.event-location__enclosure-note--reserved .event-location__enclosure-title {
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-gold-light-rgb));
+	}
+
+	.event-location__enclosure-note--reserved .event-location__enclosure-text {
+		max-width: 17rem;
+	}
+
+	.event-location__reference-trigger {
+		grid-column: 1 / -1;
+		order: 5;
+		justify-self: center;
+		min-height: 3rem;
+		margin: 1.9rem 0 4.6rem;
+		padding: 0.75rem 2rem;
+		border: 0;
+		border-radius: var(--piteado-button-radius);
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-variant-caps: normal;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(92 18 36);
+
+		// The stitches are an outline too, so they give way to the keyboard ring.
+		&:not(:focus-visible) {
+			outline: 1.5px dashed rgb(var(--piteado-gold-rgb));
+			outline-offset: -5px;
+		}
+
+		&:focus-visible {
+			outline-color: rgb(var(--piteado-ink-rgb));
+		}
+	}
+
+	// A phone on its side shows the whole garment instead of a strip of it.
+	@include short-viewport {
+		.event-location__reference-slide
+			.event-location__reference-image.event-location__reference-image {
+			max-height: calc(100dvh - 7rem);
+			object-fit: contain;
+		}
+
+		.event-location__reference-caption {
+			inset: auto auto 0 0;
+			background: none;
+		}
+
+		.event-location__reference-eyebrow {
+			color: rgb(var(--piteado-gold-ink-rgb));
+			opacity: 100%;
+		}
+	}
+
+	// From a tablet on, the table fills the left side and the notes stack on the right.
+	@include respond-to('md') {
+		.event-location__enclosure {
+			grid-template-columns: 1.25fr 0.8fr 0.8fr;
+			grid-template-rows: auto auto auto 1fr;
+		}
+
+		.event-location__indications-heading {
+			display: flex;
+			grid-area: 1 / 1 / 5 / 2;
+			align-items: flex-end;
+			align-self: stretch;
+			padding: 4rem 2.5rem 2.5rem;
+			font-size: var(--piteado-script-wide-size);
+		}
+
+		.event-location__enclosure-note.event-location__enclosure-note {
+			padding: 4.5rem 2rem 0 1rem;
+		}
+
+		.event-location__enclosure-note.event-location__enclosure-note:first-of-type
+			.event-location__enclosure-copy {
+			padding: 4.5rem 1rem 0 clamp(1.75rem, 4vw, 3rem);
+		}
+
+		.event-location__enclosure-note.event-location__enclosure-note--reserved,
+		.event-location__enclosure-note.event-location__enclosure-note:last-of-type,
+		.event-location__reference-trigger {
+			grid-column: 2 / -1;
+		}
+
+		.event-location__enclosure-note.event-location__enclosure-note--reserved {
+			padding: 2.6rem clamp(1.75rem, 4vw, 3rem);
+		}
+
+		.event-location__enclosure-note.event-location__enclosure-note:last-of-type {
+			padding: 2.2rem clamp(1.75rem, 4vw, 3rem) 0;
+			text-align: left;
+		}
+
+		.event-location__reference-trigger {
+			justify-self: start;
+			margin-left: clamp(1.75rem, 4vw, 3rem);
+		}
+	}
+}
+
+// Family on honey leather: the mark of the house is burned in like a ranch iron, and the names
+// read as if they were tooled around it.
+@mixin branded-leather-family($brand, $grain) {
+	min-height: 0;
+	padding: 4.5rem 1.5rem 5rem;
+	color: rgb(var(--piteado-burn-rgb));
+	background:
+		$grain,
+		radial-gradient(
+			120% 90% at 30% 20%,
+			rgb(var(--piteado-honey-light-rgb)),
+			rgb(var(--piteado-honey-rgb))
+		);
+
+	&::before,
+	&::after,
+	.family__bg-texture,
+	.family__content-overlay,
+	.family__eyebrow,
+	.family__header-divider {
+		display: none;
+	}
+
+	.family__container {
+		display: block;
+		max-width: none;
+		padding: 0;
+
+		&::before {
+			content: '';
+			display: block;
+			width: 13.5rem;
+			aspect-ratio: 1;
+			margin: 0 0 1.6rem -0.6rem;
+			background: $brand center / contain no-repeat;
+			rotate: -3deg;
+		}
+	}
+
+	.family__header,
+	.family__header-inner {
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+	}
+
+	.family__title {
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: inherit;
+	}
+
+	.family__message {
+		max-width: 30ch;
+		margin: 0.9rem 0 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-style: normal;
+		font-weight: 600;
+		line-height: 1.36;
+		text-align: left;
+		text-wrap: pretty;
+		color: inherit;
+	}
+
+	.family__panel {
+		display: block;
+		width: auto;
+		max-width: none;
+		min-height: 0;
+		margin: 2.6rem 0 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.family__groups {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0 1.1rem;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.family__group {
+		display: block;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		text-align: left;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.family__group-title {
+		margin: 0 0 1rem;
+		padding: 0;
+		font-family: var(--font-label);
+		font-size: var(--piteado-label-size);
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: 0.14em;
+		text-align: left;
+		text-transform: uppercase;
+		color: inherit;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.family__list {
+		display: grid;
+		gap: 1.15rem;
+		justify-items: start;
+		margin: 0;
+		padding: 0;
+	}
+
+	.family__member {
+		display: block;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		text-align: left;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.family__name,
+	.family__meta {
+		display: block;
+		margin: 0;
+		font-family: var(--font-body);
+		font-weight: 600;
+		letter-spacing: 0;
+		text-transform: none;
+		color: inherit;
+	}
+
+	.family__name {
+		font-size: var(--piteado-name-size);
+		line-height: 1.12;
+		text-wrap: balance;
+	}
+
+	.family__meta {
+		margin-top: 0.2rem;
+		font-size: var(--piteado-button-size);
+		font-variant-caps: normal;
+		line-height: 1.3;
+		opacity: 100%;
+	}
+
+	// From a tablet on, the iron mark stands beside the names.
+	@include respond-to('md') {
+		padding-block: 5rem;
+
+		.family__container {
+			display: grid;
+			grid-template-columns: minmax(14rem, 20rem) 1fr;
+			gap: 0 clamp(2rem, 6vw, 4.5rem);
+			max-width: 60rem;
+			margin-inline: auto;
+
+			&::before {
+				grid-row: 1 / 3;
+				align-self: center;
+				width: 100%;
+				margin: 0;
+			}
+		}
+
+		.family__title {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
+
+// The evening as the button row of a charro suit: a strip of wool with gold braid runs down the
+// side and each button holds one moment.
+@mixin charro-button-itinerary($button) {
+	padding: 0;
+	overflow: clip;
+	color: rgb(var(--piteado-ink-rgb));
+	background: rgb(var(--piteado-lime-rgb));
+
+	&::before,
+	&::after,
+	.itinerary__header-flourish,
+	.itinerary__line-start,
+	.itinerary__line-end,
+	.itinerary__animated-line-container,
+	.itinerary__item-icon-wrapper,
+	.itinerary__item-dot {
+		display: none;
+	}
+
+	.itinerary__container {
+		position: relative;
+		max-width: none;
+		margin: 0;
+		padding: 4.5rem 1.5rem 3rem 7.6rem;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: 5.6rem;
+			background:
+				linear-gradient(
+					90deg,
+					transparent calc(100% - 9px),
+					rgb(var(--piteado-gold-rgb)) calc(100% - 9px) calc(100% - 7px),
+					transparent calc(100% - 7px) calc(100% - 5px),
+					rgb(var(--piteado-gold-rgb)) calc(100% - 5px) calc(100% - 3px),
+					transparent calc(100% - 3px)
+				),
+				repeating-linear-gradient(45deg, rgb(0 0 0 / 16%) 0 1px, transparent 1px 3px),
+				linear-gradient(
+					90deg,
+					rgb(var(--piteado-wine-rgb)),
+					rgb(var(--piteado-cloth-rgb)) 45%,
+					rgb(var(--piteado-wine-rgb))
+				);
+			box-shadow: 3px 0 9px rgb(var(--piteado-ink-rgb) / 35%);
+		}
+	}
+
+	.itinerary__header,
+	.itinerary__timeline,
+	.itinerary__items-wrapper {
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.itinerary__title {
+		margin: 0 0 2.6rem;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.itinerary__items {
+		display: grid;
+		gap: 0;
+		max-width: 38rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.itinerary__item {
+		position: relative;
+		display: block;
+		width: auto;
+		max-width: none;
+		min-height: 8.1rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+
+		&::after {
+			display: none;
+		}
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: -0.35rem;
+			left: -7rem;
+			width: 4rem;
+			height: 4rem;
+			background: $button center / contain no-repeat;
+			filter: drop-shadow(0 4px 4px rgb(0 0 0 / 55%));
+		}
+	}
+
+	.itinerary__item-content {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		text-align: left;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.itinerary__item-time,
+	.itinerary__item-label,
+	.itinerary__item-description {
+		grid-area: auto;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font-family: var(--font-body);
+		font-variant-numeric: lining-nums;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+	}
+
+	.itinerary__item-time {
+		font-size: var(--piteado-hour-size);
+		font-weight: 600;
+		line-height: 1.1;
+		white-space: nowrap;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.itinerary__item-label {
+		font-size: var(--piteado-moment-size);
+		font-weight: 600;
+		line-height: 1.1;
+		text-shadow: none;
+		color: inherit;
+		background: none;
+		-webkit-text-fill-color: currentcolor;
+	}
+
+	.itinerary__item-description {
+		max-width: 28ch;
+		margin-top: 0.25rem;
+		font-size: var(--piteado-copy-size);
+		font-weight: 500;
+		line-height: 1.3;
+		text-wrap: pretty;
+		color: rgb(var(--piteado-muted-rgb));
+	}
+
+	@include respond-to('md') {
+		.itinerary__container {
+			max-width: 72rem;
+			margin-inline: auto;
+			padding: 5rem 3rem 4rem 15rem;
+
+			&::before {
+				left: 4rem;
+				width: 7rem;
+			}
+		}
+
+		.itinerary__title {
+			font-size: var(--piteado-script-wide-size);
+		}
+
+		.itinerary__item {
+			min-height: 5.6rem;
+
+			&::before {
+				top: -0.7rem;
+				left: -9.6rem;
+			}
+		}
+
+		.itinerary__item-content {
+			grid-template-columns: 9rem 1fr;
+			align-items: baseline;
+		}
+
+		.itinerary__item-time {
+			grid-row: 1 / 3;
+		}
+
+		.itinerary__item-description {
+			grid-column: 2;
+			max-width: 40ch;
+		}
+	}
+}
+
+// Photographs laid out like magazine pages: edge to edge, in uneven sizes, with nothing on top.
+@mixin magazine-gallery {
+	padding: 4.5rem 0 0;
+	color: rgb(var(--piteado-ink-rgb));
+	background: rgb(var(--piteado-lime-rgb));
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	.gallery-section__container {
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.gallery-section__header {
+		display: flex;
+		flex-flow: row wrap;
+		gap: 0.7rem 2.5rem;
+		align-items: baseline;
+		max-width: none;
+		margin: 0;
+		padding: 0 1.5rem 2rem;
+		text-align: left;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.gallery-section__title {
+		max-width: none;
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.gallery-section__subtitle {
+		max-width: 34ch;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-copy-size);
+		font-variant-caps: normal;
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: inherit;
+	}
+
+	.gallery-grid {
+		display: grid;
+		grid-template-rows: none;
+		grid-template-columns: repeat(12, 1fr);
+		grid-auto-rows: auto;
+		gap: 0.6rem;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.gallery-grid__item {
+		position: relative;
+		grid-row: auto;
+		width: auto;
+		max-width: none;
+		height: auto;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: var(--gallery-item-focal-point, 50% 50%);
+			border-radius: 0;
+		}
+
+		// The photographs touch the screen edge and cover an outline, so the ring sits on top of them.
+		&:focus-visible {
+			outline: none;
+
+			&::after {
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				display: block;
+				pointer-events: none;
+				content: '';
+				background: none;
+				border: 4px solid rgb(var(--piteado-gold-light-rgb));
+				box-shadow: inset 0 0 0 3px rgb(var(--piteado-wine-rgb));
+				opacity: 100%;
+			}
+		}
+
+		&:nth-child(1) {
+			grid-column: 1 / 13;
+			aspect-ratio: 4 / 5;
+		}
+
+		&:nth-child(2) {
+			grid-column: 1 / 8;
+			aspect-ratio: 2 / 3;
+		}
+
+		&:nth-child(3) {
+			grid-column: 8 / 13;
+			margin-top: 5.5rem;
+			aspect-ratio: auto;
+		}
+
+		&:nth-child(4) {
+			grid-column: 3 / 13;
+			aspect-ratio: 1;
+		}
+
+		&:nth-child(5) {
+			grid-column: 1 / 13;
+			aspect-ratio: 3 / 2;
+		}
+	}
+
+	@include respond-to('md') {
+		.gallery-section__header {
+			padding: 0 4rem 2.5rem;
+		}
+
+		.gallery-section__title {
+			font-size: var(--piteado-script-wide-size);
+			white-space: nowrap;
+		}
+
+		.gallery-grid {
+			grid-template-rows: repeat(2, clamp(13rem, 24vw, 24rem)) clamp(15rem, 30vw, 30rem);
+			grid-template-columns: 1.25fr 1fr 0.8fr;
+		}
+
+		.gallery-grid__item {
+			&:nth-child(n) {
+				margin: 0;
+				aspect-ratio: auto;
+			}
+
+			&:nth-child(1) {
+				grid-area: 1 / 1 / 3 / 2;
+			}
+
+			&:nth-child(2) {
+				grid-area: 1 / 2 / 3 / 3;
+			}
+
+			&:nth-child(3) {
+				grid-area: 1 / 3 / 2 / 4;
+			}
+
+			&:nth-child(4) {
+				grid-area: 2 / 3 / 3 / 4;
+			}
+
+			&:nth-child(5) {
+				grid-area: 3 / 1 / 4 / 4;
+			}
+		}
+	}
+}
+
+// Two venues, each photograph set in a frame cut from embroidered belt leather.
+@mixin belt-framed-venues($frame, $ceremony, $reception) {
+	// The open calendar menu reaches past the section, over the dress code.
+	position: relative;
+	z-index: 2;
+	padding-block-end: clamp(4.5rem, 12vw, 7rem);
+
+	&::before,
+	&::after,
+	.event-location__program-drawing {
+		content: none;
+		display: none;
+	}
+
+	.event-location__heading {
+		font-family: var(--font-calligraphy);
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+	}
+
+	.event-location__lede {
+		max-width: 31ch;
+		margin: 0.7rem auto 0;
+		font-weight: 500;
+		color: rgb(var(--piteado-ink-rgb));
+		text-wrap: balance;
+	}
+
+	.event-location__program {
+		gap: 3.6rem clamp(2rem, 5vw, 4rem);
+	}
+
+	.event-location__program-entry + .event-location__program-entry {
+		border-left: 0;
+	}
+
+	.event-location__program-entry:has(details[open]) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.event-location__program-entry::before {
+		content: '';
+		width: 100%;
+		aspect-ratio: 1056 / 726;
+		margin-bottom: 1.5rem;
+		background:
+			$frame center / 100% 100% no-repeat,
+			$ceremony 50% 40% / 84% auto no-repeat;
+		filter: drop-shadow(0 14px 14px rgb(var(--piteado-wine-rgb) / 38%));
+	}
+
+	.event-location__program-entry[data-venue-type='reception']::before {
+		background-image: $frame, $reception;
+	}
+
+	.event-location__program-label {
+		font-weight: 500;
+		letter-spacing: 0.1em;
+	}
+
+	.event-location__program-place {
+		order: 1;
+		font-family: var(--font-body);
+	}
+
+	.event-location__program-time {
+		order: 2;
+	}
+
+	.event-location__program-address {
+		order: 3;
+		font-weight: 500;
+		text-wrap: balance;
+	}
+
+	.event-location__program-actions {
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-items: center;
+		order: 4;
+		gap: 0.35rem 1.6rem;
+		margin-top: 1rem;
+
+		> .event-location__program-link:first-child {
+			grid-column: 1 / -1;
+			padding: 0.75rem 2.2rem;
+			border-radius: var(--piteado-button-radius);
+			text-decoration: none;
+
+			// The stitches are an outline too, so they give way to the keyboard ring.
+			&:not(:focus-visible) {
+				outline: 1.5px dashed rgb(201 163 92);
+				outline-offset: -5px;
+			}
+		}
+	}
+
+	.event-location__program-link {
+		font-family: var(--font-body);
+		font-variant-caps: normal;
+		font-weight: 500;
+	}
+}
+
+// The words stand on the empty half of the table; the present fills the other half.
+@mixin wrapped-present($photo, $photo-wide) {
+	min-height: 38rem;
+	margin: 0;
+	padding: 4.5rem 1.5rem 0;
+	color: rgb(var(--piteado-ink-rgb));
+	background: rgb(var(--piteado-stone-rgb)) $photo 50% 100% / cover no-repeat;
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	.gifts-section__container,
+	.gifts-section__header {
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.gifts-section__title {
+		max-width: none;
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-script-size);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-bright-rgb));
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.gifts-section__subtitle {
+		max-width: 27ch;
+		margin: 1rem 0 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-variant-caps: normal;
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		text-wrap: pretty;
+		color: inherit;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	@include respond-to('md') {
+		min-height: clamp(24rem, 43vw, 40rem);
+		padding: clamp(4rem, 11vw, 9rem) 4rem 0 max(4rem, 9%);
+		background-image: $photo-wide;
+
+		.gifts-section__title {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
+
+// The pass as a leather luggage tag: clipped shoulders, one waxed thread around the edge and a
+// cord through the eyelet. Drawn on the comunión pass artboard (620 units, `--kp-u`).
+@mixin leather-tag-pass($grain) {
+	$dye: linear-gradient(168deg, rgb(var(--piteado-wine-bright-rgb)), rgb(78 14 30) 70%);
+	$leather: $grain, $dye;
+	$thread: repeating-linear-gradient(
+		180deg,
+		rgb(var(--piteado-gold-light-rgb) / 75%) 0 calc(9 * var(--kp-u)),
+		transparent 0 calc(16 * var(--kp-u))
+	);
+	$seam: calc(2.4 * var(--kp-u));
+	$shoulders: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 110'%3E%3Cpath d='M23 110V88L111 23H509L597 88V110' fill='none' stroke='rgb(236 217 168)' stroke-opacity='.75' stroke-width='2.4' stroke-dasharray='9 7'/%3E%3C/svg%3E";
+	$foot: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 40'%3E%3Cpath d='M23 0V17H597V0' fill='none' stroke='rgb(236 217 168)' stroke-opacity='.75' stroke-width='2.4' stroke-dasharray='9 7'/%3E%3C/svg%3E";
+
+	padding: 3.5rem 1.5rem 4.5rem;
+	background: radial-gradient(
+		120% 80% at 70% 10%,
+		rgb(var(--piteado-wine-rgb)),
+		rgb(var(--piteado-wine-deep-rgb))
+	);
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	.personalized-access__container {
+		width: min(100%, 27rem);
+	}
+
+	.kp {
+		--kp-paper: #{$leather};
+		--kp-ink: rgb(var(--piteado-lime-rgb));
+		--kp-soft: rgb(var(--piteado-gold-light-rgb));
+		--kp-accent: rgb(var(--piteado-gold-light-rgb));
+		--kp-gold: rgb(var(--piteado-gold-light-rgb));
+		--kp-script-color: rgb(var(--piteado-gold-light-rgb));
+		--kp-perf: rgb(var(--piteado-gold-light-rgb) / 55%);
+		--kp-perf-inset: calc(23 * var(--kp-u));
+		--kp-main-h: 0;
+		--kp-stub-h: 0;
+		--kp-main-pad: calc(128 * var(--kp-u)) calc(50 * var(--kp-u)) calc(44 * var(--kp-u));
+		--kp-stub-pad: calc(46 * var(--kp-u)) calc(50 * var(--kp-u)) calc(58 * var(--kp-u));
+		--kp-stub-gap: calc(26 * var(--kp-u));
+		--kp-qr-w: calc(290 * var(--kp-u));
+		--kp-qr-paper: rgb(var(--piteado-lime-rgb));
+		--kp-qr-ink: rgb(var(--piteado-wine-deep-rgb));
+		--kp-qr-border: 0;
+		--kp-contact: rgb(0 0 0 / 45%);
+	}
+
+	// The gilded rim of the shared pass is left out: this edge is cut leather.
+	.kp .kp__main,
+	.kp .kp__stub {
+		padding: 0;
+		background: none;
+	}
+
+	.kp .kp__main {
+		clip-path: polygon(
+			0 calc(72 * var(--kp-u)),
+			calc(98 * var(--kp-u)) 0,
+			calc(100% - 98 * var(--kp-u)) 0,
+			100% calc(72 * var(--kp-u)),
+			100% 100%,
+			0 100%
+		);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 calc(30 * var(--kp-u));
+			z-index: 2;
+			pointer-events: none;
+			background:
+				url($shoulders) top / 100% auto no-repeat,
+				$thread left calc(22 * var(--kp-u)) top calc(112 * var(--kp-u)) / $seam 100%
+					no-repeat,
+				$thread right calc(22 * var(--kp-u)) top calc(112 * var(--kp-u)) / $seam 100%
+					no-repeat;
+		}
+	}
+
+	.kp .kp__stub::after {
+		content: '';
+		position: absolute;
+		inset: calc(30 * var(--kp-u)) 0 0;
+		z-index: 2;
+		pointer-events: none;
+		background:
+			url($foot) bottom / 100% auto no-repeat,
+			$thread left calc(22 * var(--kp-u)) top / $seam calc(100% - 42 * var(--kp-u)) no-repeat,
+			$thread right calc(22 * var(--kp-u)) top / $seam calc(100% - 42 * var(--kp-u)) no-repeat;
+	}
+
+	.kp .kp__main > .kp__paper,
+	.kp .kp__stub > .kp__paper {
+		align-items: center;
+		text-align: center;
+		border-radius: 0;
+		background: var(--kp-paper);
+		mask: none;
+
+		&::after {
+			display: none;
+		}
+	}
+
+	.kp .kp__stub > .kp__paper {
+		flex-direction: column-reverse;
+		border-radius: 0;
+		border-end-start-radius: var(--kp-radius);
+		border-end-end-radius: var(--kp-radius);
+		background:
+			#{$grain},
+			rgb(78 14 30);
+	}
+
+	// Cord: short honey strokes over a dark one read as a twisted thread.
+	.kp .kp__ribbon > path {
+		stroke: rgb(var(--piteado-honey-rgb));
+		stroke-width: 9;
+		stroke-dasharray: 6 1.6;
+	}
+
+	.kp .kp__ribbon > .kp__ribbon-shadow {
+		stroke: rgb(var(--piteado-burn-rgb));
+		stroke-width: 10;
+		stroke-dasharray: none;
+	}
+
+	.kp .kp__ribbon > .kp__ribbon-shine {
+		display: none;
+	}
+
+	// The venues have their own section; the pass keeps who, when and how many.
+	.kp .kp__motif,
+	.kp .kp__where {
+		display: none;
+	}
+
+	.kp .kp__head {
+		align-items: center;
+		text-align: center;
+	}
+
+	.kp .kp__pase {
+		order: -1;
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--kp-script-size, calc(96 * var(--kp-u)));
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-gold-light-rgb));
+	}
+
+	.kp .kp__celeb {
+		max-width: none;
+		margin-top: calc(8 * var(--kp-u));
+		font-family: var(--font-body);
+		font-size: var(--kp-celeb-size, max(1.05rem, calc(34 * var(--kp-u))));
+		font-style: normal;
+		color: var(--kp-ink);
+
+		b {
+			display: inline;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+
+			&::before {
+				content: ' · ';
+				white-space: pre;
+			}
+		}
+	}
+
+	.kp .kp__for {
+		margin-top: calc(38 * var(--kp-u));
+	}
+
+	.kp .kp__lab {
+		font-family: var(--font-body);
+		font-size: var(--kp-label-size, max(1.05rem, calc(32 * var(--kp-u))));
+		font-style: italic;
+		font-weight: 500;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.kp .kp__guest {
+		margin-top: calc(6 * var(--kp-u));
+		font-family: var(--font-body);
+		font-size: var(--kp-guest-size, calc(62 * var(--kp-u)));
+		font-weight: 600;
+		line-height: 1.08;
+		color: var(--kp-ink);
+	}
+
+	.kp .kp__when {
+		margin-top: calc(28 * var(--kp-u));
+		padding: 0;
+		font-family: var(--font-body);
+		font-size: var(--kp-when-size, max(1.1rem, calc(36 * var(--kp-u))));
+		font-weight: 500;
+		color: var(--kp-ink);
+		background: none;
+	}
+
+	.kp .kp__acc {
+		align-items: baseline;
+		gap: calc(12 * var(--kp-u));
+		flex-wrap: wrap;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.kp .kp__n {
+		font-family: var(--font-body);
+		font-size: var(--kp-number-size, calc(62 * var(--kp-u)));
+		font-weight: 600;
+		line-height: 1;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+	}
+
+	.kp .kp__acc-text {
+		display: contents;
+	}
+
+	.kp .kp__w {
+		font-family: var(--font-body);
+		font-size: var(--kp-number-word-size, calc(44 * var(--kp-u)));
+		font-weight: 500;
+		letter-spacing: 0;
+		text-transform: lowercase;
+		color: rgb(var(--piteado-gold-light-rgb));
+	}
+
+	.kp .kp__scan {
+		flex-basis: 100%;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: var(--kp-scan-size, max(1.05rem, calc(32 * var(--kp-u))));
+		font-weight: 500;
+		letter-spacing: 0;
+		color: var(--kp-ink);
+	}
+}
+
+// The reply form at night: the photograph holds the first screen and the question sits under it, or
+// beside it once there is room. The form island nests two `.rsvp-section`; only `#rsvp` is drawn.
+@mixin candlelit-reply($photo) {
+	$line: rgb(var(--piteado-gold-light-rgb) / 55%);
+	$soft: rgb(var(--piteado-stone-rgb));
+
+	&:not(#rsvp) {
+		display: block;
+		width: 100%;
+		max-width: none;
+		min-height: 0;
+		padding: 0;
+		background: none;
+	}
+
+	.rsvp-state {
+		width: 100%;
+		max-width: none;
+	}
+
+	&#rsvp,
+	#rsvp {
+		--color-text-primary: rgb(var(--piteado-lime-rgb));
+		--color-text-primary-rgb: var(--piteado-lime-rgb);
+		--color-text-secondary: #{$soft};
+		--color-text-muted: #{$soft};
+		--color-action-accent: rgb(var(--piteado-gold-light-rgb));
+		--color-action-accent-rgb: var(--piteado-gold-light-rgb);
+		--rsvp-title-color: rgb(var(--piteado-gold-light-rgb));
+		--rsvp-label-color: rgb(var(--piteado-lime-rgb));
+		--rsvp-radius-field: var(--piteado-button-radius);
+		--rsvp-field-bg: rgb(var(--piteado-lime-rgb) / 8%);
+		--rsvp-field-bg-focus: rgb(var(--piteado-lime-rgb) / 12%);
+		--rsvp-field-border: #{$line};
+		--rsvp-placeholder-color: #{$soft};
+		--rsvp-guest-hint-color: #{$soft};
+		--rsvp-demo-footer-color: #{$soft};
+
+		position: relative;
+		box-sizing: border-box;
+		display: block;
+		width: 100%;
+		max-width: none;
+		min-height: 0;
+		padding: 22.5rem 1.5rem 4.5rem;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(var(--piteado-wine-deep-rgb));
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			display: block;
+			width: auto;
+			height: 26rem;
+			background:
+				linear-gradient(180deg, transparent 58%, rgb(var(--piteado-wine-deep-rgb)) 96%),
+				$photo 31% 0 / cover no-repeat;
+			opacity: 100%;
+		}
+
+		&::after {
+			display: none;
+		}
+	}
+
+	.rsvp {
+		position: relative;
+		display: block;
+		width: auto;
+		max-width: 27rem;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+		backdrop-filter: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.rsvp__eyebrow,
+	.rsvp__separator,
+	.rsvp__legend,
+	.rsvp__radio-indicator,
+	.rsvp__field-line,
+	.rsvp__attendance-summary-label,
+	.rsvp__greeting-icon,
+	.rsvp__title::after {
+		display: none;
+	}
+
+	.rsvp__header,
+	.rsvp__form,
+	.rsvp__locked-card {
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.rsvp__title,
+	.rsvp__greeting-message {
+		margin: 0;
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-question-size);
+		font-weight: 400;
+		line-height: 1.1;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(var(--piteado-gold-light-rgb));
+		text-shadow: 0 1px 1rem rgb(var(--piteado-wine-deep-rgb));
+	}
+
+	.rsvp__title {
+		white-space: nowrap;
+	}
+
+	.rsvp__subcopy,
+	.rsvp__closed,
+	.rsvp__locked-message,
+	.rsvp__locked-detail,
+	.rsvp__greeting-message-body,
+	.rsvp__greeting-submessage {
+		max-width: 26ch;
+		margin: 0.7rem 0 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0;
+		text-align: left;
+		color: rgb(var(--piteado-lime-rgb));
+	}
+
+	.rsvp__fieldset {
+		margin: 1.75rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.rsvp__radio-group {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.8rem;
+	}
+
+	.rsvp__radio-card {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		min-height: 3.75rem;
+		padding: 0.9rem 1.3rem;
+		color: rgb(var(--piteado-lime-rgb));
+		background: none;
+		border: 1px solid $line;
+		border-radius: var(--piteado-button-radius);
+		box-shadow: none;
+
+		&:first-child {
+			color: rgb(var(--piteado-wine-deep-rgb));
+			background: rgb(var(--piteado-gold-light-rgb));
+			border-color: transparent;
+		}
+
+		&:hover {
+			border-color: rgb(var(--piteado-lime-rgb));
+		}
+
+		&:has(input:focus-visible) {
+			@include focus-ring(rgb(var(--piteado-lime-rgb)));
+		}
+	}
+
+	.rsvp__radio-card .rsvp__radio-label {
+		font-family: var(--font-body);
+		font-size: var(--piteado-name-size);
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: 0;
+		text-transform: none;
+		color: inherit;
+	}
+
+	.rsvp__attendance-summary {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		margin: 1.75rem 0 1.4rem;
+		padding: 0 0 0.5rem;
+		background: none;
+		border: 0;
+		border-bottom: 1px solid $line;
+		border-radius: 0;
+	}
+
+	.rsvp__attendance-summary-value {
+		font-family: var(--font-body);
+		font-size: var(--piteado-name-size);
+		font-weight: 600;
+		color: inherit;
+	}
+
+	.rsvp__attendance-change,
+	.rsvp__cancel-link,
+	.rsvp__secondary-button {
+		width: auto;
+		min-height: 2.75rem;
+		padding: 0.4rem 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-weight: 600;
+		letter-spacing: 0;
+		text-align: left;
+		text-decoration: underline;
+		text-transform: none;
+		text-underline-offset: 0.25em;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.rsvp__label,
+	.rsvp__notes-label {
+		position: static;
+		display: block;
+		margin: 0 0 0.4rem;
+		padding: 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-copy-size);
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-lime-rgb));
+		transform: none;
+	}
+
+	.rsvp__field input:not([type='radio']),
+	.rsvp__field textarea {
+		width: 100%;
+		padding: 0.7rem 0.9rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 600;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(var(--piteado-lime-rgb) / 8%);
+		border: 1px solid $line;
+		border-radius: var(--piteado-button-radius);
+		color-scheme: dark;
+
+		&::placeholder {
+			color: $soft;
+			opacity: 100%;
+		}
+	}
+
+	.rsvp__field textarea {
+		min-height: 5.5rem;
+		font-weight: 500;
+		resize: none;
+	}
+
+	.rsvp__guest-hint,
+	.rsvp__field-error,
+	.rsvp__error,
+	.rsvp__demo-footer {
+		margin: 0.4rem 0 1.4rem;
+		padding: 0;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: $soft;
+	}
+
+	.rsvp__field-error,
+	.rsvp__error {
+		font-weight: 700;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+		border: 0;
+	}
+
+	// The error takes the hint's place: if the button moved when it clears, the tap would be lost.
+	.rsvp__field:has(.rsvp__field-error) + .rsvp__guest-hint {
+		display: none;
+	}
+
+	.rsvp__demo-footer {
+		margin: 1.4rem 0 0;
+	}
+
+	.rsvp__actions {
+		margin: 1.5rem 0 0;
+		padding: 0;
+	}
+
+	.rsvp__button {
+		width: 100%;
+		min-height: 3.5rem;
+		padding: 0.9rem 1.3rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-wine-deep-rgb));
+		background: rgb(var(--piteado-gold-light-rgb));
+		border: 0;
+		border-radius: var(--piteado-button-radius);
+		box-shadow: none;
+
+		&:hover:not(:disabled) {
+			color: rgb(var(--piteado-wine-deep-rgb));
+			background: rgb(var(--piteado-lime-rgb));
+			box-shadow: none;
+			transform: none;
+		}
+
+		&::before {
+			display: none;
+		}
+	}
+
+	.rsvp__greeting {
+		display: block;
+		padding: 0;
+		text-align: left;
+	}
+
+	.rsvp__calendar {
+		margin: 1.75rem 0 0.5rem;
+	}
+
+	.rsvp__button--calendar {
+		gap: 0.6rem;
+	}
+
+	.rsvp__calendar-popover {
+		background: rgb(var(--piteado-wine-rgb));
+		border: 1px solid $line;
+		border-radius: var(--piteado-button-radius);
+	}
+
+	.rsvp__calendar-option {
+		min-height: 2.75rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-lime-rgb));
+	}
+
+	.rsvp__button,
+	.rsvp__calendar-option,
+	.rsvp__attendance-change,
+	.rsvp__cancel-link,
+	.rsvp__secondary-button,
+	.rsvp__field input:not([type='radio']),
+	.rsvp__field textarea {
+		&:focus-visible {
+			@include focus-ring(rgb(var(--piteado-lime-rgb)));
+
+			box-shadow: none;
+		}
+	}
+
+	// Inside the field: the collapsible wrapper would clip an outer ring.
+	.rsvp__field input:not([type='radio']):focus-visible,
+	.rsvp__field textarea:focus-visible {
+		outline-offset: -2px;
+	}
+
+	// The photograph keeps one scale while the form grows, so it does not zoom on each answer.
+	@include respond-to('md') {
+		&#rsvp,
+		#rsvp {
+			display: grid;
+			align-items: center;
+			min-height: 48rem;
+			padding: 4rem 2rem 4rem calc(50% + 2rem);
+
+			&::before {
+				inset: 0 50% 0 0;
+				height: auto;
+				background:
+					linear-gradient(90deg, transparent 70%, rgb(var(--piteado-wine-deep-rgb))),
+					$photo 28% 0 / max(100%, 84rem) auto no-repeat;
+			}
+		}
+	}
+
+	@include respond-to('xl') {
+		&#rsvp,
+		#rsvp {
+			min-height: 50rem;
+			padding: 4.5rem 4rem 4.5rem 62%;
+
+			&::before {
+				inset-inline-end: 38%;
+			}
+		}
+
+		.rsvp__title,
+		.rsvp__greeting-message {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
+
+// Shared memories: a guest's phone on the dinner table, already showing a picture of the party.
+// The section takes the colour of the tablecloth, so the photograph has no visible edge.
+@mixin guest-phone-memories($photo) {
+	$cloth: rgb(var(--piteado-linen-rgb));
+
+	position: relative;
+	padding: 0;
+	overflow: hidden;
+	color: rgb(var(--piteado-ink-rgb));
+	background: $cloth;
+
+	&::before {
+		content: '';
+		display: block;
+		height: 29rem;
+		background:
+			linear-gradient(180deg, transparent 88%, $cloth),
+			$photo 62% 60% / max(116%, 27rem) auto no-repeat;
+	}
+
+	.memories-section__inner {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0 1.1rem;
+		justify-items: start;
+		max-width: 30rem;
+		margin: 0;
+		padding: 1.6rem 1.5rem 4rem;
+		color: inherit;
+		text-align: left;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.memories-section__title,
+	.memories-section__description,
+	.memories-section__action {
+		grid-column: 1 / -1;
+	}
+
+	.memories-section__title {
+		font-family: var(--font-calligraphy);
+		font-size: var(--piteado-question-size);
+		line-height: 1.08;
+		color: rgb(var(--piteado-wine-rgb));
+	}
+
+	.memories-section__description {
+		max-width: 30ch;
+		margin: 0.8rem 0 1.4rem;
+		font-size: var(--piteado-lede-size);
+		font-weight: 500;
+		line-height: 1.38;
+		color: inherit;
+	}
+
+	.memories-section__action {
+		width: 100%;
+		max-width: 24rem;
+		min-height: 3.5rem;
+		margin: 0 0 1.5rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-lede-size);
+		font-weight: 600;
+		font-variant: normal;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--piteado-lime-rgb));
+		background: rgb(var(--piteado-wine-rgb));
+		border-radius: var(--piteado-button-radius);
+	}
+
+	.memories-section__qr {
+		display: contents;
+	}
+
+	.memories-section__qr-frame {
+		grid-row: 4 / 6;
+		padding: 0.4rem;
+		box-shadow: none;
+	}
+
+	.memories-section__qr-image {
+		width: 7rem;
+	}
+
+	.memories-section__footer,
+	.memories-section__download {
+		font-size: var(--piteado-button-size);
+		font-style: normal;
+		font-weight: 500;
+		line-height: 1.3;
+		color: inherit;
+	}
+
+	.memories-section__footer {
+		align-self: end;
+	}
+
+	.memories-section__download {
+		align-self: start;
+		padding: 0;
+		font-weight: 600;
+		color: rgb(var(--piteado-wine-rgb));
+	}
+
+	.memories-section__action,
+	.memories-section__download {
+		&:focus-visible {
+			@include focus-ring(rgb(var(--piteado-wine-rgb)));
+		}
+	}
+
+	@include respond-to('md') {
+		display: grid;
+		grid-template-columns: 50% 50%;
+		align-items: center;
+		min-height: 40rem;
+
+		&::before {
+			order: 2;
+			height: 100%;
+			background:
+				linear-gradient(90deg, $cloth, transparent 14%),
+				$photo 50% 72% / cover no-repeat;
+		}
+
+		.memories-section__inner {
+			justify-self: end;
+			padding: 4rem 2rem;
+		}
+	}
+
+	@include respond-to('xl') {
+		grid-template-columns: 42% 58%;
+		min-height: 42rem;
+
+		.memories-section__title {
+			font-size: var(--piteado-script-wide-size);
+		}
+	}
+}
+
+// Farewell written on the evening sky. The photograph fills the width under the words, and its own
+// sky and floor colours carry on above and below it, so it has no frame.
+@mixin dusk-farewell {
+	$sky: rgb(var(--piteado-dusk-rgb));
+	$horizon: rgb(var(--piteado-dusk-light-rgb));
+	$floor: rgb(var(--piteado-flagstone-rgb));
+
+	min-height: 0;
+	padding: 0;
+	color: rgb(var(--piteado-lime-rgb));
+	background: linear-gradient(180deg, $sky, $horizon 24rem);
+
+	&::before,
+	&::after,
+	.storybook-sky,
+	.thank-you-editorial__ambient {
+		display: none;
+	}
+
+	.thank-you-editorial {
+		display: flex;
+		flex-direction: column-reverse;
+		gap: 0;
+		width: 100%;
+		margin: 0;
+	}
+
+	.thank-you-editorial__media {
+		width: 100%;
+		aspect-ratio: 1080 / 1344;
+	}
+
+	.thank-you-editorial__image-shell {
+		background: none;
+		border-radius: 0;
+		box-shadow: none;
+
+		&::before {
+			display: none;
+		}
+
+		&::after {
+			inset: -1px;
+			background: linear-gradient(180deg, $horizon, transparent 7%, transparent 88%, $floor);
+			border: 0;
+			box-shadow: none;
+		}
+	}
+
+	.photo-image {
+		filter: none;
+	}
+
+	.thank-you-editorial__copy {
+		width: 100%;
+		max-width: 34rem;
+		margin: 0;
+		padding: 4rem 1.5rem 1.5rem;
+	}
+
+	.thank-you-message {
+		max-width: 22ch;
+		font-family: var(--font-body);
+		font-size: var(--piteado-moment-size);
+		font-weight: 500;
+		line-height: 1.32;
+		color: inherit;
+
+		.drop-cap {
+			float: none;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+			text-shadow: none;
+		}
+	}
+
+	.signature-block {
+		margin-top: 1rem;
+	}
+
+	.closing-name {
+		padding-block: 0;
+		font-size: var(--piteado-signature-size);
+		line-height: 1.2;
+		color: rgb(var(--piteado-gold-light-rgb));
+		background: none;
+		-webkit-text-fill-color: currentcolor;
+	}
+
+	@include respond-to('md') {
+		background: $sky;
+
+		.thank-you-editorial {
+			display: grid;
+			grid-template-columns: 46% 54%;
+			align-items: center;
+			min-height: 44rem;
+		}
+
+		.thank-you-editorial__media {
+			position: static;
+			order: 2;
+			align-self: stretch;
+			aspect-ratio: auto;
+		}
+
+		.thank-you-editorial__image-shell {
+			position: absolute;
+			inset: 0 0 0 46%;
+			width: auto;
+			height: auto;
+
+			&::after {
+				background:
+					linear-gradient(90deg, $sky, transparent 18%),
+					linear-gradient(0deg, $floor, transparent 14%);
+			}
+		}
+
+		.thank-you-editorial__copy {
+			justify-self: end;
+			width: auto;
+			padding: 4rem 2rem;
+		}
+	}
+
+	@include respond-to('xl') {
+		.thank-you-message {
+			font-size: var(--piteado-message-wide-size);
+		}
+
+		.closing-name {
+			font-size: var(--piteado-signature-wide-size);
+		}
+	}
+}
+
+@mixin courtyard-footer {
+	display: block;
+	padding-top: 1rem;
+	padding-inline: 1.5rem;
+	color: rgb(var(--piteado-lime-rgb));
+	background: rgb(var(--piteado-flagstone-rgb));
+	border: 0;
+
+	.footer__divider {
+		display: none;
+	}
+
+	.footer__closing-phrase {
+		max-width: 72rem;
+		margin: 0 auto 0.4rem;
+		padding-top: 1.4rem;
+		font-family: var(--font-body);
+		font-size: var(--piteado-button-size);
+		font-style: normal;
+		font-weight: 600;
+		letter-spacing: 0;
+		color: inherit;
+		text-align: left;
+		border-top: 1px solid rgb(var(--piteado-gold-light-rgb) / 40%);
+	}
+
+	.footer__content {
+		align-items: flex-start;
+		gap: 0.25rem;
+		max-width: 72rem;
+		margin-inline: auto;
+	}
+
+	.footer__music-credit,
+	.footer__replay-link {
+		font-size: var(--piteado-button-size);
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0;
+		color: rgb(var(--piteado-stone-rgb));
+		text-align: left;
+		text-transform: none;
+		opacity: 100%;
+	}
+
+	.footer__replay-link {
+		padding-inline: 0;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	a,
+	button {
+		&:focus-visible {
+			@include focus-ring(rgb(var(--piteado-gold-light-rgb)));
+		}
+	}
+
+	@include respond-to('md') {
+		.footer__content {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+}

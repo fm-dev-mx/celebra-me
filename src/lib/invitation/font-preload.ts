@@ -38,6 +38,7 @@ const FONT_PRELOAD_REGISTRY: Readonly<Record<string, readonly string[]>> = {
 	'local:cormorant-garamond': [cormorantGaramond],
 	'local:instrument-sans': [instrumentSans],
 	'local:pinyon-ampersand': [pinyonScript],
+	'local:pinyon-script': [pinyonScript],
 };
 
 /** Italic sheets and unknown keys resolve to nothing; duplicates collapse. */

@@ -1,0 +1,100 @@
+@use './composition';
+
+// Western demo: the jewelry-box preset as a stone hacienda. Lime-wash ivory carries the reading
+// surfaces, deep wine the night bands and old gold the thread; tokens only, the belt, the buckle
+// and the cover live in the composition.
+.event--demo-xv-western.theme-preset--jewelry-box {
+	--piteado-lime-rgb: 246 239 228; // Lime wash.
+	--piteado-linen-rgb: 217 210 198;
+	--piteado-dusk-rgb: 15 38 74; // Sky of the closing photograph, top and horizon.
+	--piteado-dusk-light-rgb: 25 67 131;
+	--piteado-flagstone-rgb: 47 38 37; // Its courtyard floor, carried into the footer.
+	--piteado-stone-rgb: 232 220 202; // Dressed stone.
+	--piteado-wine-rgb: 46 8 17; // Leather wine, night bands.
+	--piteado-wine-deep-rgb: 34 6 11;
+	--piteado-wine-bright-rgb: 110 20 40; // Her dress; titles on lime.
+	--piteado-cloth-rgb: 84 16 34; // Lit fold of the wine wool strip.
+	--piteado-satin-rgb: 60 6 22; // Shade over the photographed satin.
+	--piteado-honey-light-rgb: 222 156 94; // Belt leather, lit side.
+	--piteado-honey-rgb: 206 134 76;
+	--piteado-burn-rgb: 36 14 8; // Iron mark and text on honey.
+	--piteado-gold-rgb: 201 163 92; // Thread; ornament only on lime.
+	--piteado-gold-light-rgb: 236 217 168; // Text on wine.
+	--piteado-gold-ink-rgb: 116 82 32; // Small text on lime.
+	--piteado-ink-rgb: 52 24 24;
+	--piteado-muted-rgb: 104 76 66;
+
+	// Surfaces
+	--color-surface-primary: rgb(var(--piteado-lime-rgb));
+	--color-surface-primary-rgb: var(--piteado-lime-rgb);
+	--color-surface-secondary: rgb(var(--piteado-stone-rgb));
+	--color-surface-soft: rgb(var(--piteado-stone-rgb));
+	--color-surface-elevated: rgb(253 249 241);
+	--color-surface-elevated-rgb: 253 249 241;
+	--color-surface-dark: rgb(var(--piteado-wine-rgb));
+	--color-surface-dark-rgb: var(--piteado-wine-rgb);
+	--color-surface-canvas: rgb(var(--piteado-lime-rgb));
+	--color-frame-bg: rgb(var(--piteado-stone-rgb));
+
+	// Text
+	--color-text-primary: rgb(var(--piteado-ink-rgb));
+	--color-text-primary-rgb: var(--piteado-ink-rgb);
+	--color-text-secondary: rgb(var(--piteado-muted-rgb));
+	--color-text-emphasis: rgb(var(--piteado-gold-ink-rgb));
+	--color-text-on-light: rgb(var(--piteado-ink-rgb));
+	--color-text-on-dark: rgb(var(--piteado-lime-rgb));
+
+	// Accents
+	--color-action-primary: rgb(var(--piteado-wine-bright-rgb));
+	--color-action-primary-rgb: var(--piteado-wine-bright-rgb);
+	--color-action-accent: rgb(var(--piteado-gold-ink-rgb));
+	--color-action-accent-rgb: var(--piteado-gold-ink-rgb);
+	--color-border-subtle: rgb(var(--piteado-gold-rgb) / 35%);
+	--color-border-premium: rgb(var(--piteado-gold-rgb) / 45%);
+	--color-border-emphasis: rgb(var(--piteado-gold-rgb));
+	--border-fine-gold: 1px solid rgb(var(--piteado-gold-rgb) / 55%);
+	--gallery-lightbox-close-color: rgb(var(--piteado-lime-rgb));
+	--demo-conversion-photo-position: 50% 24%;
+	--demo-conversion-closing-accent: rgb(var(--piteado-gold-light-rgb));
+
+	// Type
+	--font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', georgia, serif;
+	--font-display-elegant: var(--font-display);
+	--font-calligraphy: 'Pinyon Script', cursive;
+	--font-body: var(--font-display);
+	--font-label: 'Cinzel Variable', 'Cinzel', georgia, serif;
+
+	// Sizes read by the shared tooled leather sections
+	--piteado-script-size: 3.3rem;
+	--piteado-script-wide-size: clamp(3.2rem, 5vw, 4.4rem);
+	--piteado-question-size: clamp(2.55rem, 13vw, 3.05rem);
+	--piteado-label-size: 0.95rem;
+	--piteado-copy-size: 1.2rem;
+	--piteado-lede-size: 1.3rem;
+	--piteado-name-size: 1.4rem;
+	--piteado-hour-size: 1.5rem;
+	--piteado-moment-size: 1.65rem;
+	--piteado-signature-size: 4.4rem;
+	--piteado-signature-wide-size: 6.25rem;
+	--piteado-message-wide-size: 2rem;
+	--piteado-button-size: 1.12rem;
+	--piteado-button-radius: 0.5rem;
+}
+
+// The page ends on the farewell, where the sales pill already hides: no pale strip above it.
+.event--demo-xv-western #invitation-sections-container#invitation-sections-container {
+	--demo-floating-quote-clearance: 0;
+}
+
+// The sales pill steps aside where the guest reads the venues, the hours and the pass, answers,
+// shares photos and says goodbye.
+.event--demo-xv-western {
+	[data-section-kind='location'],
+	[data-section-kind='itinerary'],
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'],
+	[data-section-kind='memories'],
+	[data-section-kind='thankYou'] {
+		--demo-floating-quote-over: hidden;
+	}
+}
