@@ -32,7 +32,7 @@
                 "source": "hero"
             },
             "family": {
-                "family": "folio",
+                "family": "arch",
                 "source": "countdown"
             },
             "interlude-after-family": {
@@ -40,11 +40,11 @@
                 "source": "family"
             },
             "gallery": {
-                "family": "atmospheric-blend",
+                "family": "arch",
                 "source": "itinerary"
             },
             "gifts": {
-                "family": "folio",
+                "family": "arch",
                 "source": "gallery"
             },
             "personalized-access": {
