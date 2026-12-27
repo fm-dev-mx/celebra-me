@@ -25,6 +25,10 @@
 	// The closing photograph is a full-length portrait: the crop lifts her face clear of the veil.
 	--demo-conversion-photo-position: 50% 36%;
 
+	@media (width >= 62rem) {
+		--demo-conversion-photo-position: 50% 18%;
+	}
+
 	// The family photo is a landscape of three: a shorter window on phones keeps the parents in frame.
 	--interlude-min-height-1-sm: 27rem;
 
@@ -33,7 +37,6 @@
 		// the name sets in two lines.
 		--hero-portrait-radius: 0;
 		--hero-portrait-outline: none;
-		--hero-portrait-height-desktop: min(68svh, 40rem);
 		--hero-name-font-weight: 400;
 		--hero-name-letter-spacing: -0.02em;
 		--hero-details-font: 500 0.8125rem / 1.6 var(--font-body);
@@ -72,48 +75,41 @@
 			);
 	}
 
-	// Where the paper turns to velvet (itinerary into the gallery) or back (RSVP into the thanks),
-	// the incoming edge ramps through a blush dusk lit off-centre instead of cutting. The ramp sits
-	// over the incoming section's top padding.
+	// Three seams are torn paper, like the letter on the cover: the family sheet over the countdown,
+	// the itinerary's paper over the gallery's wine, and the gifts sheet over the dance photograph.
+	// A pale line of fibres follows each tear.
+	.invitation-section-wrapper[data-intersection='arch'] {
+		--intersection-arch-height: clamp(1.75rem, 3vw, 2.75rem);
+		--intersection-arch-mask: url('./art/tear-phone.svg');
+		--intersection-arch-ink-mask: url('./art/tear-phone-fibre.svg');
+
+		@media (width >= 768px) {
+			--intersection-arch-mask: url('./art/tear-wide.svg');
+			--intersection-arch-ink-mask: url('./art/tear-wide-fibre.svg');
+		}
+
+		&[data-intersection-source='countdown'] {
+			--intersection-surface: var(--color-warm-ivory);
+			--intersection-arch-ink: rgb(var(--color-walnut-brown-rgb) / 22%);
+		}
+
+		&[data-intersection-source='itinerary'] {
+			--intersection-surface: var(--color-velvet-burgundy);
+			--intersection-arch-ink: rgb(255 252 246);
+		}
+
+		&[data-intersection-source='gallery'] {
+			--intersection-surface: var(--color-warm-ivory);
+			--intersection-arch-ink: rgb(255 252 246);
+		}
+	}
+
+	// Where the RSVP's velvet turns back to paper, the incoming edge ramps through a blush dusk lit
+	// off-centre instead of cutting. The ramp sits over the incoming section's top padding.
 	.invitation-section-wrapper[data-intersection='atmospheric-blend'] {
-		&[data-intersection-source='itinerary'],
 		&[data-intersection-source='rsvp'] {
 			--intersection-depth: clamp(3.5rem, 9vw, 5.5rem);
 			--intersection-blend-layer: 2;
-		}
-
-		// Into the gallery the paper darkens through walnut into the gallery's own dark brown over a
-		// longer ramp, so it no longer ends on a pink band.
-		&[data-intersection-source='itinerary'] {
-			--intersection-depth: clamp(7rem, 16vw, 9rem);
-			--intersection-blend:
-				radial-gradient(
-					ellipse 120% 100% at 28% 0%,
-					rgb(var(--color-blush-pink-rgb) / 12%) 0%,
-					transparent 70%
-				),
-				linear-gradient(
-					180deg,
-					var(--color-surface-secondary) 0%,
-					color-mix(
-							in srgb,
-							var(--color-surface-secondary) 78%,
-							var(--color-walnut-brown)
-						)
-						16%,
-					color-mix(
-							in srgb,
-							var(--color-walnut-brown) 62%,
-							var(--color-surface-secondary)
-						)
-						34%,
-					color-mix(in srgb, var(--color-walnut-brown) 55%, black) 58%,
-					rgb(var(--color-walnut-brown-rgb) / 20%) 82%,
-					transparent 100%
-				);
-		}
-
-		&[data-intersection-source='rsvp'] {
 			--intersection-blend:
 				radial-gradient(
 					ellipse 120% 100% at 72% 0%,
@@ -151,11 +147,38 @@
 		--itinerary-paper-num-color: var(--color-velvet-burgundy);
 	}
 
-	// The veil under each caption stays whole, so the words read over any photograph.
 	.gallery-section[data-variant='feature-mosaic'] {
+		// The album lies on the cover's wine, in the page's own lettering, with the photographs as shot.
+		--gallery-section-bg:
+			radial-gradient(
+				ellipse 80% 22% at 50% 24%,
+				rgb(var(--color-deep-rose-red-rgb) / 34%),
+				transparent
+			),
+			linear-gradient(180deg, var(--color-velvet-burgundy) 0%, var(--color-rose-shadow) 100%);
+		--gallery-title-color: var(--color-warm-ivory);
+		--gallery-title-transform: none;
+		--gallery-title-letter-spacing: 0;
+		--gallery-subtitle-color: rgb(var(--color-warm-ivory-rgb) / 84%);
+		--gallery-subtitle-transform: none;
+		--gallery-subtitle-letter-spacing: 0;
+		--gallery-item-bg: none;
+		--gallery-item-border: 0;
+		--gallery-item-padding: 0;
+		--gallery-item-radius: 0;
+		--gallery-item-frame-border: 0;
+		--gallery-item-image-filter-rest: none;
+		--gallery-item-image-filter-in-view: none;
+		--gallery-item-image-filter-hover: none;
 		--gallery-overlay-emphasis-opacity: 1;
 		--gallery-overlay-hover-opacity: 1;
-		--gallery-caption-size: clamp(0.8125rem, 1.2vw, 0.95rem);
+		--gallery-overlay-opacity: 1;
+		--gallery-overlay-bg: none;
+		--gallery-caption-bg: none;
+		--gallery-caption-padding: 0;
+		--gallery-caption-font: var(--font-display);
+		--gallery-caption-letter-spacing: 0;
+		--gallery-caption-size: clamp(1.15rem, 1.6vw, 1.35rem);
 
 		// She stands right of centre in the wide panel photograph; phones crop it to her.
 		--demo-conversion-photo-position: 76% 12%;
@@ -169,7 +192,7 @@
 	}
 
 	// The envelope is velvet night under candlelight: burgundy paper with a candle-gold hairline,
-	// rose wax with a gold monogram, distant lights and butterflies rising as it opens. The card
+	// a rose pressed in wine wax, distant lights and rose petals falling as it opens. The card
 	// inside stays warm ivory with velvet inks.
 	.envelope-wrapper[data-variant='storybook-butterflies'] {
 		--storybook-sky-display: block;
@@ -228,18 +251,34 @@
 		--color-text-secondary-rgb: var(--color-walnut-brown-rgb);
 	}
 
-	// The gifts folio stays pinned while the access pass rises over it; the sections after the pass
+	// The gifts sheet stays pinned while the access pass rises over it; the sections after the pass
 	// (RSVP and the clear thank-you blend) would show it again, so it fades out as it is covered.
-	// The pass brings no ground of its own: only its paper card slides over the folio, and the
-	// folio fades onto a floor of the same ivory, so nothing behind the card ever cuts.
+	// The pass brings no ground of its own: only its paper card slides over the sheet. The sheet
+	// ends in the colour of the floor below it; the composition opens its clip so that floor paints.
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
 		--intersection-stack-recede-fade: 0%;
 		--intersection-stack-floor: var(--color-surface-secondary);
+		--intersection-surface-fill: linear-gradient(
+			var(--color-warm-ivory),
+			var(--color-surface-secondary)
+		);
+	}
+
+	.gifts-section {
+		--gifts-bg:
+			linear-gradient(var(--color-warm-ivory), transparent 6rem),
+			linear-gradient(transparent calc(100% - 14rem), var(--color-surface-secondary)),
+			var(--enchanted-section-ivory-bg, var(--color-warm-ivory));
 	}
 
 	.invitation-section-wrapper[data-intersection='stack'] {
 		--intersection-stack-surface: transparent;
 		--intersection-stack-shadow: none;
+
+		// Without scroll timelines nothing pins and no floor paints: the pass carries the colour.
+		@supports not (animation-timeline: view()) {
+			--intersection-stack-surface: var(--color-surface-secondary);
+		}
 	}
 
 	// The keepsake sits in a cut-corner window, and one soft gold hairline frames the closing like
