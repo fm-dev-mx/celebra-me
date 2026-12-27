@@ -43,7 +43,10 @@ import type {
 } from '@/lib/invitation/location-presentation';
 import type { HeroTimeFormat } from '@/lib/invitation/hero-presentation';
 import type { z } from 'zod';
-import type { EnvelopeRevealVariant } from '@/lib/schemas/content/envelope.schema';
+import type {
+	EnvelopeOpeningVideo,
+	EnvelopeRevealVariant,
+} from '@/lib/schemas/content/envelope.schema';
 import type { giftItemSchema } from '@/lib/schemas/content/gifts.schema';
 import type {
 	FamilyVariant,
@@ -208,7 +211,7 @@ export interface EnvelopeViewModel {
 		sealColor?: string;
 		sealImage?: ImageAsset;
 		backdropImage?: ImageAsset;
-		openingVideo?: { webm: string; mp4?: string; poster: string };
+		openingVideo?: EnvelopeOpeningVideo;
 		microcopy: string;
 		documentLabel?: string;
 		stampText?: string;

@@ -321,15 +321,28 @@
     ],
     "envelope": {
         "disabled": false,
-        "revealVariant": "storybook-butterflies",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-xv-enchanted-rose/opening.webm",
+            "mp4": "/videos/demo-xv-enchanted-rose/opening.mp4",
+            "poster": "/videos/demo-xv-enchanted-rose/opening-closed.webp",
+            "lastFrame": "/videos/demo-xv-enchanted-rose/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-xv-enchanted-rose/opening-wide.webm",
+                "mp4": "/videos/demo-xv-enchanted-rose/opening-wide.mp4",
+                "poster": "/videos/demo-xv-enchanted-rose/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-xv-enchanted-rose/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
         "sealIcon": "wax-organic",
         "sealInitials": "I·R",
         "envelopeName": "Isabella Rose",
         "teaserDetails": "20 de noviembre · Querétaro",
-        "stampText": "XV",
-        "stampYear": "2027",
-        "microcopy": "Abra su invitación",
+        "cardTagline": "Hacienda Jardín de las Rosas",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
         "closedPalette": {
             "primary": "surfacePrimary",
             "accent": "actionAccent",

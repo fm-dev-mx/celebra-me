@@ -204,64 +204,21 @@
 		}
 	}
 
-	// The envelope is velvet night under candlelight: burgundy paper with a candle-gold hairline,
-	// a rose pressed in wine wax, distant lights and rose petals falling as it opens. The card
-	// inside stays warm ivory with velvet inks.
-	.envelope-wrapper[data-variant='storybook-butterflies'] {
-		--storybook-sky-display: block;
+	// The envelope is filmed in wine paper with gold foil lines, on a dark table among roses: the
+	// words on it are the same foil, and the letter's are velvet inks on ivory.
+	.envelope-wrapper[data-variant='filmed-letter'] {
 		--storybook-send-off: butterflies;
-		--storybook-sky-light: var(--color-warm-ivory);
-		--storybook-sky-glow: var(--color-candle-gold);
-		--storybook-sky-lantern: var(--color-candle-gold);
-		--storybook-field: radial-gradient(
-			ellipse 120% 70% at 50% 100%,
-			var(--color-deep-rose-red) 0%,
-			var(--color-velvet-burgundy) 52%,
-			var(--color-rose-shadow) 100%
+		--filmed-letter-ground: rgb(47 27 25);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			var(--color-candle-gold) 10%,
+			rgb(255 231 190) 45%,
+			var(--color-candle-gold) 80%
 		);
-		--storybook-envelope-paper: linear-gradient(
-			180deg,
-			color-mix(in srgb, var(--color-deep-rose-red) 38%, var(--color-velvet-burgundy)),
-			var(--color-velvet-burgundy)
-		);
-		--storybook-ink: var(--color-candle-gold);
-		--storybook-liner-paper: radial-gradient(
-			ellipse 90% 80% at 50% 0%,
-			var(--color-warm-ivory) 0%,
-			rgb(var(--color-blush-pink-rgb)) 40%,
-			var(--color-deep-rose-red) 100%
-		);
-		--storybook-instruction-ink: var(--color-candle-gold);
-		--storybook-wax-light: color-mix(
-			in srgb,
-			var(--color-deep-rose-red) 55%,
-			rgb(var(--color-blush-pink-rgb))
-		);
-		--storybook-wax: color-mix(
-			in srgb,
-			var(--color-deep-rose-red) 82%,
-			var(--color-velvet-burgundy)
-		);
-		--storybook-wax-deep: color-mix(in srgb, var(--color-velvet-burgundy) 70%, black);
-		--storybook-card-bg: var(--color-warm-ivory);
-		--storybook-card-ornament-display: none;
-		--wax-seal-letter: var(--color-candle-gold);
-		--color-text-primary: var(--color-warm-ivory);
-		--color-text-primary-rgb: var(--color-warm-ivory-rgb);
-		--color-text-secondary: var(--color-candle-gold);
-		--color-text-secondary-rgb: var(--color-candle-gold-rgb);
-		--env-shadow-container:
-			0 0 0 1px rgb(var(--color-candle-gold-rgb) / 28%),
-			0 34px 64px -26px rgb(var(--color-rose-shadow-rgb) / 90%);
-		--reveal-card-text-primary: var(--color-velvet-burgundy);
-		--reveal-card-text-secondary: var(--color-walnut-brown);
-	}
-
-	.envelope-wrapper[data-variant='storybook-butterflies'] .invitation-reveal-card {
-		--color-text-primary: var(--color-velvet-burgundy);
-		--color-text-primary-rgb: var(--color-velvet-burgundy-rgb);
-		--color-text-secondary: var(--color-walnut-brown);
-		--color-text-secondary-rgb: var(--color-walnut-brown-rgb);
+		--filmed-letter-ink: var(--color-velvet-burgundy);
+		--filmed-letter-ink-soft: var(--color-walnut-brown);
+		--filmed-letter-accent: var(--color-deep-rose-red);
+		--filmed-letter-rule: var(--color-candle-gold);
 	}
 
 	// The gifts sheet stays pinned while the access pass rises over it; the sections after the pass

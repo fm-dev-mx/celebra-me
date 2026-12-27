@@ -9,6 +9,8 @@ import SeasideLineArt from './SeasideLineArt.astro';
 import StorybookLanternsArt from './StorybookLanternsArt.astro';
 import StorybookLanternSky from './StorybookLanternSky.astro';
 import SilverThreadGate from './SilverThreadGate.astro';
+import FilmedLetterGate from './FilmedLetterGate.astro';
+import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
 import {
 	resolveEnvelopeDataVariant,
@@ -26,7 +28,7 @@ interface Props {
 	sealColor?: string;
 	sealImage?: ImageAsset;
 	backdropImage?: ImageAsset;
-	openingVideo?: { webm: string; mp4?: string; poster: string };
+	openingVideo?: EnvelopeOpeningVideo;
 	revealVariant?: string;
 	microcopy: string;
 	documentLabel?: string;
@@ -89,6 +91,8 @@ const isNight =
 const isCelestialLetter = revealVariant === 'celestial-letter';
 // The silver thread has no envelope: a monogram drawn in one stroke opens straight onto the cover.
 const isSilverThread = revealVariant === 'silver-thread';
+// The filmed letter plays a pre-rendered envelope and sets the words live over it.
+const isFilmedLetter = revealVariant === 'filmed-letter';
 // Storybook, night, celestial and Enchanted Rose letters rise out of the envelope's pocket.
 // Resolve from the effective variant, so an explicit `revealVariant` override wins over the preset.
 const dataVariant = resolveEnvelopeDataVariant(revealVariant, variant);
@@ -116,13 +120,13 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	data-seal-skin={sealPresentation.skin || ''}
 	data-dev-skip={String(import.meta.env.DEV)}
 	data-preview-state={previewState}
-	data-open-chime={isStorybook ? 'true' : undefined}
+	data-open-chime={isStorybook || isFilmedLetter ? 'true' : undefined}
 	data-arch-handoff={isNight ? 'true' : undefined}
 	data-reduced-motion-letter={reducedMotionLetter ? 'true' : undefined}
 >
 	{backdropImage && <img class="envelope-ambient" src={plainImgSrc(backdropImage.src)} alt="" width="960" height="1440" decoding="async" />}
 	{
-		openingVideo && (
+		openingVideo && !isFilmedLetter && (
 			<video
 				class="envelope-opening-video"
 				poster={openingVideo.poster}
@@ -140,8 +144,9 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	{isStorybook && <StorybookLanternSky motif={skyMotif} />}
 	{isStorybook && <StorybookLanternSky scene="send-off" motif={skyMotif} />}
 	{isSilverThread && <SilverThreadGate details={teaserDetails} initials={sealInitials} />}
+	{isFilmedLetter && openingVideo && <FilmedLetterGate film={openingVideo} name={name} card={card} microcopy={microcopy} />}
 	{
-		!isSilverThread && (
+		!isSilverThread && !isFilmedLetter && (
 	<div class="envelope-container">
 		<div class="envelope-base"></div>
 		{
@@ -247,7 +252,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	}
 
 	{
-		!letterInPocket && !isSilverThread && (
+		!letterInPocket && !isSilverThread && !isFilmedLetter && (
 			<div class="envelope-reveal-stage" data-envelope-card aria-hidden="true">
 				<InvitationRevealCard
 					card={card}
@@ -269,7 +274,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	}
 
 	{
-		microcopy && (
+		microcopy && !isFilmedLetter && (
 			<div class="envelope-external-instruction">
 				<button
 					type="button"
@@ -297,7 +302,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	} from '@/lib/invitation/reveal-manager';
 	import { playEnvelopeOpenChime } from '@/lib/invitation/envelope-chime';
 	import { holdStillLetter } from '@/lib/invitation/still-letter-hold';
-	import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
+	import { mountGateOpening, playOpeningClip } from '@/lib/invitation/gate-opening';
 	import {
 		CARD_RISE_FALLBACK_FLOOR_MS,
 		resolveCardRiseFallbackMs,
@@ -466,13 +471,10 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				}
 			};
 
-			// Silver thread: the monogram is drawn on the gate itself (static in captures).
-			const silverThread =
-				this.dataset.variant === 'silver-thread'
-					? mountSilverThread(this, {
-							reducedMotion: getMotionPreference() || isScreenshotCaptureMode(),
-						})
-					: null;
+			const gateOpening = mountGateOpening(this, {
+				reducedMotion: getMotionPreference() || isScreenshotCaptureMode(),
+				skipped: manager.shouldSkipEnvelope(),
+			});
 
 			// Screenshot contract: ?reveal=letter — measurable envelope + card, no teardown.
 			if (this.dataset.previewState === 'letter') {
@@ -578,7 +580,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 					if (!isScreenshotCaptureMode()) {
 						this.hidden = true;
 					}
-				}, this.classList.contains('is-opening') && silverThread ? SILVER_THREAD_EXIT_MS : EXIT_ANIMATION_MS);
+				}, (this.classList.contains('is-opening') && gateOpening?.exitMs) || EXIT_ANIMATION_MS);
 			};
 
 			if (manager.shouldSkipEnvelope()) {
@@ -768,20 +770,9 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				// show mid-invitation through the opening and then jump to the hero at the end.
 				window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 				this.classList.add('is-opening');
-				const openingVideo = this.querySelector<HTMLVideoElement>(
-					'[data-envelope-opening-video]',
-				);
-				// Reduced motion keeps the poster frame only.
-				if (
-					openingVideo &&
-					!window.matchMedia('(prefers-reduced-motion: reduce)').matches
-				) {
-					openingVideo.currentTime = 0;
-					// The poster frame stays if playback is refused; the CSS opening still runs on top.
-					openingVideo.play().catch(() => {});
-				}
-				// The stroke hands over to the cover's own entrance while it is still drawing.
-				if (silverThread) return silverThread.open(completeReveal);
+				playOpeningClip(this);
+				// A gate of its own hands over to the cover when it is ready.
+				if (gateOpening) return gateOpening.open(completeReveal);
 				if (this.dataset.variant === 'satin-filigree') {
 					// One short flap gesture; no intermediate date card.
 					window.setTimeout(completeReveal, 900);

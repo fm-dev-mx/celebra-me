@@ -185,6 +185,15 @@ invitation profiles.
   invitation paints with the `$underline` of `quiet.name-layout` (first consumer: the Añil demo).
   Reduced motion keeps a static monogram and a plain fade. Profiles tune it only through
   `--silver-thread-*` tokens; `adriana-e-israel` is its first consumer.
+- envelope.revealVariant filmed-letter: a pre-rendered film of a photographic envelope
+  (`envelope.openingVideo`, with a `wide` cut) under live words. The envelope carries the sender,
+  the occasion and the guest; the film opens it and brings the letter to the camera, the words are
+  written on the sheet by the film's own clock, and on a framed-portrait cover the sheet then
+  becomes the title card while the portrait slides out from behind it. The envelope and the finished
+  letter must be centred in the film, with their width as a fixed share of the frame
+  (`--filmed-letter-*-share`). A film that is refused, late or stalled shows the `lastFrame` letter;
+  reduced motion opens on it (`reducedMotionLetter`). Profiles tune it only through
+  `--filmed-letter-*` tokens and `--env-letter-hold`; the Rosa encantada demo is its first consumer.
 - envelope.revealVariant seaside-lineart: a shoreline letter. Flat sky field with a fine grain, a
   clean envelope front (name, recipient, pearl wax `shell` seal), one instruction, a wave liner
   shown while the flap opens, and a deckle-edged card with a single shell over a hand-drawn
