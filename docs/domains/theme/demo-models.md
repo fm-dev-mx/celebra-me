@@ -83,6 +83,27 @@ The 2027 XV edition is Saturday 20 November 2027 in Querétaro: 18:00 mass, 19:3
 waltz, 21:00 dinner, 22:00 serenade and 01:00 farewell on Sunday. The same event-edition rules as
 above apply to any reuse.
 
+## Constanza Arriaga Olmedo
+
+- Model identifier: `constanza-arriaga-v1`.
+- Full name: Constanza Arriaga Olmedo. Cover and signature: Constanza.
+- Persona monogram: C, with an engraved XV buckle as the emblem.
+- Hometown: Durango, Durango, México.
+- Father: Rodolfo Arriaga Pineda. Mother: Leticia Olmedo Cárdenas.
+- Godparents: Beatriz Olmedo Cárdenas and Gerardo Leyva Santos (text only).
+- Visual anchors: full wine satin ball gown with gold embroidery at the waist and hem, a side braid,
+  a tall crystal crown, a stone hacienda with arches and wine roses. Western cues stay formal: belt
+  buckle, stitched leather and _piteado_ thread. Never cacti, lassos or rodeo scenes.
+- Voice: grateful and steady; Spanish guest-facing copy uses “usted.”
+- Source: owner-approved synthetic session «XV western» (twelve shots, review log in the owner's
+  media library).
+- Active candidate: `src/invitations/demos/demo-xv-western/content.json` (route `/western`, hidden
+  in the showroom until the owner approves it).
+
+The 2027 XV edition is Saturday 23 October 2027 in Durango: 18:00 mass, 19:30 reception, 20:30
+waltz, 21:00 dinner, 22:00 dance and 01:00 farewell on Sunday. The same event-edition rules as the
+other demos apply.
+
 ## Ivanna Arizmendi Solórzano
 
 - Model identifier: `ivanna-arizmendi-v1`.

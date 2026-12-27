@@ -1,33 +1,25 @@
 {
-    "referenceSha": "35bf6ac131a63d1b6cc1c42dd166bbb53e501755",
-    "acceptedAt": "2026-12-26T23:18:02.325Z",
-    "matrixHash": "4ed04a7461af415e00d6c4b1929e6218cc9d21435b5075767e3cab44c7712919",
-    "candidateManifestSha256": "0f16394c024c2ad39bdcba5acf52e691c2f381b460aa773102567985bb0c939e",
-    "acceptedManifestSha256": "32dde317cd1b9807b50e94d66abcb83add9cb38f81196ed984aeccd9828dd124",
+    "referenceSha": "33866ba4e7929ed878278904e136ec3d7e5fd48c",
+    "acceptedAt": "2026-12-27T00:49:47.878Z",
+    "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
+    "candidateManifestSha256": "684c4230e107f8ccd1b4186067c01777a8a804ae3b561af9bd389c48bd899f6d",
+    "acceptedManifestSha256": "ec89c9ce4bf35a50d036ff1173ebd995bef3d099a4965487144a1930d2db1caa",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png"
+        "pages/demo-xv-demo-xv-western-mobile.png",
+        "pages/demo-xv-demo-xv-western-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
-            "status": "changed",
-            "sha256": "736dbb21c21afb79cace8acfe15de8ecf4b893a5afe50715f4eefa934c5ed343",
-            "previousSha256": "286a5b5110e712cd9ee76549e4c93474cdafd0e51e93084ee7eef7fc9e5b0e6a",
-            "differentPixels": 1265151,
-            "pixelRatio": 0.2618855996671448,
-            "heightDelta": 278
+            "file": "pages/demo-xv-demo-xv-western-mobile.png",
+            "status": "new",
+            "sha256": "4025600c6c270c3b28ebb4cfea68375bf2b426a0e036eb1449a3e9b56d16306c"
         },
         {
-            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
-            "status": "changed",
-            "sha256": "b0fd2dac2112dee56e0dd0cce1a9077212a8da4ae4475a804022a628172f7d98",
-            "previousSha256": "110770d6675a34cb3b15d870eb1b0711c5e3f146aaceb966addc833634a41dd9",
-            "differentPixels": 3606374,
-            "pixelRatio": 0.18170401138278233,
-            "heightDelta": 209
+            "file": "pages/demo-xv-demo-xv-western-desktop.png",
+            "status": "new",
+            "sha256": "14df10593a53540629eae5db92b903e902f96b21ff0dbda6245087d1ececcdbe"
         }
     ],
-    "renderNoise": 142,
+    "renderNoise": 147,
     "removed": []
 }
