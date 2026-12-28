@@ -8,6 +8,7 @@ import CeremonialFiligree from './CeremonialFiligree.astro';
 import SeasideLineArt from './SeasideLineArt.astro';
 import StorybookLanternsArt from './StorybookLanternsArt.astro';
 import StorybookLanternSky from './StorybookLanternSky.astro';
+import JewelCaseGate from './JewelCaseGate.astro';
 import SilverThreadGate from './SilverThreadGate.astro';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
 import {
@@ -26,6 +27,7 @@ interface Props {
 	sealColor?: string;
 	sealImage?: ImageAsset;
 	backdropImage?: ImageAsset;
+	jewelCase?: ComponentProps<typeof JewelCaseGate>['images'];
 	openingVideo?: { webm: string; mp4?: string; poster: string };
 	revealVariant?: string;
 	microcopy: string;
@@ -53,6 +55,7 @@ const {
 	sealColor,
 	sealImage,
 	backdropImage,
+	jewelCase,
 	openingVideo,
 	revealVariant,
 	microcopy,
@@ -89,6 +92,9 @@ const isNight =
 const isCelestialLetter = revealVariant === 'celestial-letter';
 // The silver thread has no envelope: a monogram drawn in one stroke opens straight onto the cover.
 const isSilverThread = revealVariant === 'silver-thread';
+// The jewel case has no envelope either: its lid opens and the view enters the crown's stone.
+const isJewelCase = revealVariant === 'jewel-case';
+const hasOwnGate = isSilverThread || isJewelCase;
 // Storybook, night, celestial and Enchanted Rose letters rise out of the envelope's pocket.
 // Resolve from the effective variant, so an explicit `revealVariant` override wins over the preset.
 const dataVariant = resolveEnvelopeDataVariant(revealVariant, variant);
@@ -141,7 +147,19 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	{isStorybook && <StorybookLanternSky scene="send-off" motif={skyMotif} />}
 	{isSilverThread && <SilverThreadGate details={teaserDetails} initials={sealInitials} />}
 	{
-		!isSilverThread && (
+		isJewelCase && jewelCase && (
+			<JewelCaseGate
+				images={jewelCase}
+				name={name}
+				details={teaserDetails}
+				initials={sealInitials}
+				guestLabel={card.guestLabel}
+				guestName={guestPlacement === 'outside-envelope' ? undefined : card.guestName}
+			/>
+		)
+	}
+	{
+		!hasOwnGate && (
 	<div class="envelope-container">
 		<div class="envelope-base"></div>
 		{
@@ -247,7 +265,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	}
 
 	{
-		!letterInPocket && !isSilverThread && (
+		!letterInPocket && !hasOwnGate && (
 			<div class="envelope-reveal-stage" data-envelope-card aria-hidden="true">
 				<InvitationRevealCard
 					card={card}
@@ -297,15 +315,17 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	} from '@/lib/invitation/reveal-manager';
 	import { playEnvelopeOpenChime } from '@/lib/invitation/envelope-chime';
 	import { holdStillLetter } from '@/lib/invitation/still-letter-hold';
+	import { mountSkyTilt } from '@/lib/invitation/sky-tilt';
 	import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
 	import {
 		CARD_RISE_FALLBACK_FLOOR_MS,
+		JEWEL_CASE_HANDOVER_MS,
+		JEWEL_CASE_STILL_MS,
 		resolveCardRiseFallbackMs,
 		resolveLetterHoldMs,
 	} from '@/lib/invitation/reveal-timing';
 
 	const EXIT_ANIMATION_MS = 2200;
-	const SKY_TILT_MAX_DEG = 3;
 	const ARCH_HANDOFF_HOLD_MS = 400;
 	const ARCH_HANDOFF_MS = 1300;
 	const ARCH_HANDOFF_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -593,26 +613,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 			document.documentElement.classList.add('envelope-open');
 			releaseScrollHold = holdPageAtTopWhileGated();
 
-			// The lantern sky leans a few degrees toward a fine pointer; touch keeps its own drift.
-			const sky = this.querySelector<HTMLElement>('.storybook-sky');
-			if (sky && window.matchMedia('(pointer: fine)').matches && !getMotionPreference()) {
-				let tiltFrame = 0;
-				const onPointerMove = (event: PointerEvent) => {
-					if (tiltFrame) return;
-					tiltFrame = window.requestAnimationFrame(() => {
-						tiltFrame = 0;
-						const x = event.clientX / window.innerWidth - 0.5;
-						const y = event.clientY / window.innerHeight - 0.5;
-						sky.style.setProperty('--sky-tilt-x', `${(x * 2 * SKY_TILT_MAX_DEG).toFixed(2)}deg`);
-						sky.style.setProperty('--sky-tilt-y', `${(-y * 2 * SKY_TILT_MAX_DEG).toFixed(2)}deg`);
-					});
-				};
-				this.addEventListener('pointermove', onPointerMove);
-				stopSkyTilt = () => {
-					this.removeEventListener('pointermove', onPointerMove);
-					window.cancelAnimationFrame(tiltFrame);
-				};
-			}
+			stopSkyTilt = mountSkyTilt(this);
 
 			// On framed and disco covers the letter becomes the cover: its arch, occasion and name start
 			// where the letter shows them and grow into place as the letter and night fade; the rest
@@ -747,7 +748,14 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 					return;
 				}
 
+				const isJewelCase = this.dataset.variant === 'jewel-case';
 				if (getMotionPreference()) {
+					if (isJewelCase) {
+						// The lid clears without turning; the open case rests before the cover.
+						this.classList.add('is-letter-held');
+						holdStillLetter(this, completeReveal, JEWEL_CASE_STILL_MS);
+						return;
+					}
 					if (this.dataset.reducedMotionLetter !== 'true') {
 						completeReveal();
 						return;
@@ -782,9 +790,9 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				}
 				// The stroke hands over to the cover's own entrance while it is still drawing.
 				if (silverThread) return silverThread.open(completeReveal);
-				if (this.dataset.variant === 'satin-filigree') {
-					// One short flap gesture; no intermediate date card.
-					window.setTimeout(completeReveal, 900);
+				// One gesture, no intermediate card.
+				if (isJewelCase || this.dataset.variant === 'satin-filigree') {
+					window.setTimeout(completeReveal, isJewelCase ? JEWEL_CASE_HANDOVER_MS : 900);
 					return;
 				}
 
@@ -805,16 +813,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 					}
 
 					// The letter rests for a reading beat; any tap or key hands over sooner.
-					let holdTimer = 0;
-					const handOver = () => {
-						window.clearTimeout(holdTimer);
-						this.removeEventListener('pointerdown', handOver);
-						document.removeEventListener('keydown', handOver);
-						completeReveal();
-					};
-					holdTimer = window.setTimeout(handOver, holdMs);
-					this.addEventListener('pointerdown', handOver);
-					document.addEventListener('keydown', handOver);
+					holdStillLetter(this, completeReveal, holdMs);
 				};
 
 				if (revealCard instanceof HTMLElement) {

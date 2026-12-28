@@ -9,6 +9,7 @@ export const envelopeRevealVariantSchema = z.enum([
 	'disco-night',
 	'editorial-cover',
 	'ivory-medallion',
+	'jewel-case',
 	'night-envelope',
 	'pocket-fold',
 	'satin-filigree',
@@ -56,6 +57,11 @@ export const envelopeSchema = z
 		sealVariant: z.enum(['wax-organic', 'wax-medallion', 'premium-rose']).optional(),
 		sealImage: AssetSchema.optional(),
 		backdropImage: AssetSchema.optional(),
+		// The three pictures of the `jewel-case` opening: the open case, the lid and its inside.
+		jewelCase: z
+			.object({ scene: AssetSchema, lid: AssetSchema, lidInside: AssetSchema })
+			.strict()
+			.optional(),
 		// A pre-rendered opening clip played behind the live envelope; the poster is its first frame.
 		openingVideo: envelopeOpeningVideoSchema.optional(),
 		cardLabel: z.string().trim().max(60).optional(),

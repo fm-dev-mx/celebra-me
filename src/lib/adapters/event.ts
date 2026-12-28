@@ -211,6 +211,18 @@ function buildHero(context: AdaptationContext): HeroViewModel {
 	};
 }
 
+/** The three pictures of the `jewel-case` opening; without all three the theme's own opening stays. */
+function resolveJewelCase(context: AdaptationContext) {
+	const { data, eventSlug } = context;
+	const source = data.envelope?.jewelCase;
+	if (!source) return undefined;
+
+	const scene = resolveAsset(eventSlug, source.scene, data.title);
+	const lid = resolveAsset(eventSlug, source.lid, data.title);
+	const lidInside = resolveAsset(eventSlug, source.lidInside, data.title);
+	return scene && lid && lidInside ? { scene, lid, lidInside } : undefined;
+}
+
 function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 	const { data, eventSlug, normalizedPreset } = context;
 
@@ -223,6 +235,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 		dateStyle,
 	});
 
+	const jewelCase = resolveJewelCase(context);
 	const venueName = pickVenueValue(data.location, 'venueName');
 	const venueCity = pickVenueValue(data.location, 'city');
 	// Teaser uses lowercase `es-MX` date ("25 abr 2026 • Venue") intentionally
@@ -254,6 +267,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			teaserDetails,
 			sealStyle: data.envelope.sealStyle,
 			backdropImage: resolveAsset(eventSlug, data.envelope.backdropImage, ''),
+			jewelCase,
 			openingVideo: data.envelope.openingVideo,
 			sealIcon: data.envelope.sealIcon,
 			sealInitials: data.envelope.sealInitials,
@@ -296,7 +310,10 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			spreadOrnaments: data.envelope.spreadOrnaments
 				?.map((asset) => resolveAsset(eventSlug, asset, data.title))
 				.filter((asset): asset is ImageAsset => Boolean(asset)),
-			revealVariant: data.envelope.revealVariant,
+			revealVariant:
+				data.envelope.revealVariant === 'jewel-case' && !jewelCase
+					? undefined
+					: data.envelope.revealVariant,
 		},
 	};
 }

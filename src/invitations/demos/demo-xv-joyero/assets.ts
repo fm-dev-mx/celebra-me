@@ -9,6 +9,9 @@ import interlude02 from './assets/interlude-jewelry-box.webp';
 import interlude03 from './assets/commercial-gallery.webp';
 import interlude04 from './assets/commercial-closing.webp';
 import thankYouPortrait from './assets/thank-you.webp';
+import jewelCaseScene from './assets/joyero-caja.webp';
+import jewelCaseLid from './assets/joyero-tapa.webp';
+import jewelCaseLidInside from './assets/joyero-tapa-interior.webp';
 import ogShare from './assets/og-share.webp';
 import ceremony from './assets/ceremonia.webp';
 import reception from './assets/recepcion.webp';
@@ -34,6 +37,9 @@ export const assets = {
 	interlude03,
 	interlude04,
 	thankYouPortrait,
+	jewelCaseScene,
+	jewelCaseLid,
+	jewelCaseLidInside,
 	ogShare,
 	ceremony,
 	reception,

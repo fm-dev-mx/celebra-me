@@ -56,15 +56,19 @@
     "envelope": {
         "disabled": false,
         "variant": "jewelry-box",
-        "revealVariant": "ivory-medallion",
+        "revealVariant": "jewel-case",
+        "jewelCase": {
+            "scene": "jewelCaseScene",
+            "lid": "jewelCaseLid",
+            "lidInside": "jewelCaseLidInside"
+        },
         "sealStyle": "wax",
         "sealIcon": "wax-medallion",
         "sealInitials": "IA",
         "cardName": "Ivanna",
         "cardTagline": "Sábado 16 de octubre de 2027",
         "microcopy": "Toque para abrir la invitación",
-        "teaserDetails": "16 de octubre de 2027 · Morelia",
-        "reducedMotionLetter": true
+        "teaserDetails": "16 de octubre de 2027 · Morelia"
     },
     "family": {
         "variant": "ceremonial-family",

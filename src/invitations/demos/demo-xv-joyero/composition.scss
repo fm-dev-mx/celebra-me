@@ -8,7 +8,7 @@
 $ivory: rgb(250 238 228);
 $rose: rgb(92 44 46);
 
-// Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, wax-medallion envelope.
+// Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, jewel-case opening.
 
 // The header floats over plain paper on phones; desktop gets a soft ivory scrim over the cover
 // photograph so the ink links remain legible. When the mobile drawer opens over its dark bar,
@@ -503,73 +503,6 @@ $rose: rgb(92 44 46);
 				animation-range: entry 20% cover 45%;
 			}
 		}
-	}
-}
-
-// Letter: longer beat, larger given name. Envelope: foil ribbon, name/date high, guest in the V.
-.event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper {
-	--env-letter-hold: 2.4s;
-	--env-open-label-size: 0.75rem;
-	--env-open-label-spacing: 0.24em;
-
-	.invitation-reveal-card__name {
-		font-size: clamp(3.6rem, 19vw, 5.4rem);
-		line-height: 1;
-	}
-
-	.envelope-pocket::before {
-		--env-fold-stops:
-			transparent calc(50% - 1.5px), rgb(255 255 255 / 55%) calc(50% - 0.6px),
-			rgb(var(--vellum-berry-rgb) / 13%) 50%,
-			rgb(var(--vellum-berry-rgb) / 4%) calc(50% + 1px), transparent calc(50% + 16px);
-
-		background:
-			linear-gradient(
-					to bottom,
-					transparent 50%,
-					rgb(var(--vellum-foil-hi-rgb) / 90%) 50%,
-					rgb(var(--vellum-foil-mid-rgb) / 85%) calc(50% + 2px),
-					rgb(var(--vellum-foil-deep-rgb) / 35%) calc(50% + 3px),
-					rgb(var(--vellum-foil-mid-rgb) / 0%) calc(50% + 9px)
-				)
-				0 0 / 100% 100% no-repeat,
-			linear-gradient(to bottom right, var(--env-fold-stops)) left bottom / 50% 46% no-repeat,
-			linear-gradient(to bottom left, var(--env-fold-stops)) right bottom / 50% 46% no-repeat;
-	}
-
-	// Name and date ride the top flap; the guest sits low where the V is widest; no text on a fold.
-	.envelope-name,
-	.tease-details-group,
-	.guest-personalized {
-		position: absolute;
-		left: 50%;
-		width: 70%;
-		margin: 0;
-		transform: translateX(-50%);
-	}
-
-	.envelope-name {
-		top: 9%;
-		width: 80%;
-	}
-
-	.tease-details-group {
-		top: 17%;
-	}
-
-	.guest-personalized {
-		bottom: 4%;
-	}
-
-	.envelope-details {
-		font-size: 0.75rem;
-		letter-spacing: 0.012em;
-	}
-
-	.invitation-reveal-card__label,
-	.invitation-reveal-card__guest-label,
-	.envelope-tease .guest-personalized .personalized-label {
-		font-size: 0.75rem;
 	}
 }
 

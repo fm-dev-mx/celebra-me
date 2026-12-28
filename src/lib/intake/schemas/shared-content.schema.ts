@@ -303,6 +303,14 @@ export const envelopeSchema = z
 		sealVariant: z.enum(['wax-organic', 'wax-medallion', 'premium-rose']).optional(),
 		sealImage: editableAssetSchema.optional(),
 		backdropImage: editableAssetSchema.optional(),
+		jewelCase: z
+			.object({
+				scene: editableAssetSchema,
+				lid: editableAssetSchema,
+				lidInside: editableAssetSchema,
+			})
+			.strict()
+			.optional(),
 		microcopy: z.string().max(100).optional(),
 		documentLabel: z.string().max(60).optional(),
 		stampText: z.string().max(60).optional(),
