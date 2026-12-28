@@ -151,6 +151,10 @@ Exact prompts, seeds and the chosen version per shot live in creative-ops,
 The two commercial panels use empty sets from the same session (`commercial-gallery`,
 `commercial-closing`), so no portrait appears twice on the page.
 
+The `jewel-case` opening uses three pictures without people from the same session: the open case
+with the crown (`joyero-caja`), its lid (`joyero-tapa`) and the inside of the lid
+(`joyero-tapa-interior`). The owner chose the opening on 2026-12-27.
+
 ## Synthetic session «Hacienda» (dress-code inspiration)
 
 Six wardrobe references for the «Ver inspiración» gallery of the dress-code section in

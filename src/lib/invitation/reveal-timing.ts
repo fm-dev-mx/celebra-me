@@ -1,6 +1,11 @@
 const CARD_RISE_FALLBACK_MARGIN_MS = 1200;
 export const CARD_RISE_FALLBACK_FLOOR_MS = 4000;
 
+/** Time from the tap at which the light of the stone fills the screen and the cover takes over. */
+export const JEWEL_CASE_HANDOVER_MS = 2450;
+/** The same hand-over with reduced motion: the open case rests still, then the cover fades in. */
+export const JEWEL_CASE_STILL_MS = 1800;
+
 /** Longest time in a comma-separated CSS time list (`1.2s, 300ms`), in milliseconds. */
 const readLongestMs = (value: string) =>
 	value.split(',').reduce((longest, part) => {

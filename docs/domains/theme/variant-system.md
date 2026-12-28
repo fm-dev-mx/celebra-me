@@ -185,6 +185,12 @@ invitation profiles.
   invitation paints with the `$underline` of `quiet.name-layout` (first consumer: the Añil demo).
   Reduced motion keeps a static monogram and a plain fade. Profiles tune it only through
   `--silver-thread-*` tokens; `adriana-e-israel` is its first consumer.
+- envelope.revealVariant jewel-case: no envelope and no letter. A closed case seen from above
+  carries the names, the date and the guest on its lid; on open the lid turns back, the view travels
+  into the stone of the crown and its light clears onto the cover (3.2 s). Reduced motion clears the
+  lid without turning and rests on the open case (2.6 s). The three pictures come from
+  `envelope.jewelCase`; new artwork must keep the case geometry noted in `_jewel-case.scss`.
+  Profiles tune it only through `--jewel-case-*` tokens; the Joyero demo is its first consumer.
 - envelope.revealVariant seaside-lineart: a shoreline letter. Flat sky field with a fine grain, a
   clean envelope front (name, recipient, pearl wax `shell` seal), one instruction, a wave liner
   shown while the flap opens, and a deckle-edged card with a single shell over a hand-drawn
