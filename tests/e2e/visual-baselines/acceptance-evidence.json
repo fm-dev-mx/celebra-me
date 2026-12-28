@@ -1,31 +1,11 @@
 {
-    "referenceSha": "b762fd15f6b8b0673f16d58a7df8439f11fac10c",
-    "acceptedAt": "2026-12-27T23:39:42.518Z",
+    "referenceSha": "40263eea6247298a6d96275113b56289dfc1eb8c",
+    "acceptedAt": "2026-12-28T01:12:58.358Z",
     "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
-    "candidateManifestSha256": "6b89a899c1af3233847d20f5833b4c83e0d420149a99199b9e7c171ec18737a4",
-    "acceptedManifestSha256": "104c6a9a65c5a8cd5d92c2c330e609e9e905091c96c05c59f3a604245deb9d51",
-    "reviewedPaths": [
-        "pages/demo-xv-demo-xv-joyero-desktop.png",
-        "pages/demo-xv-demo-xv-joyero-mobile.png"
-    ],
-    "items": [
-        {
-            "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
-            "status": "changed",
-            "sha256": "ed273f803a501166e891c7275da148d356c828d7bda849d82fe3b1473b17c196",
-            "previousSha256": "7737960892fe64fdfa97d49029473c80d0918da78355c75a7dd30f57852b7538",
-            "differentPixels": 2500615,
-            "pixelRatio": 0.1241981257648723
-        },
-        {
-            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "status": "changed",
-            "sha256": "40ada00eb295cd7f4777f54c450900132bc389295c06b0c13aa0a4579d24c10a",
-            "previousSha256": "9df9cc1b1a10885200a5e2a51f007cc25f1b3d9b5ce4a35bd02d4640d246349a",
-            "differentPixels": 617753,
-            "pixelRatio": 0.10289606673262643
-        }
-    ],
-    "renderNoise": 143,
+    "candidateManifestSha256": "ed075290b32b241eac5b42992ed4d5fbd3997e2c13d63654ff90004b498c4d23",
+    "acceptedManifestSha256": "834e7b9f12fc185012bf0c191f93e220f7a82a357c861667e6d36aa4edc8489b",
+    "reviewedPaths": [],
+    "items": [],
+    "renderNoise": 146,
     "removed": []
 }
