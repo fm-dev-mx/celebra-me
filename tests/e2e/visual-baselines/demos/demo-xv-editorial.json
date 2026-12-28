@@ -10,7 +10,7 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "sha256": "38e400ee05de9d094a1f3eceb903e8f2ab0f2bebcea378c7260a73a4ff6b42dc",
+            "sha256": "e6a72ed0c87de36bc6526ffa028891114ea009822dd5cd741c6faa2e590795cc",
             "contentHash": "d0424ff643eb31a91e5bbb78ceab39c9a8e0467fc90cc7588230c9c6e70ddff8",
             "assetHash": "01328a3f93b573b14be9b4d401cfeca74360b363c9f2397e96670ed386385990",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "sha256": "38e400ee05de9d094a1f3eceb903e8f2ab0f2bebcea378c7260a73a4ff6b42dc",
+            "sha256": "e6a72ed0c87de36bc6526ffa028891114ea009822dd5cd741c6faa2e590795cc",
             "contentHash": "d0424ff643eb31a91e5bbb78ceab39c9a8e0467fc90cc7588230c9c6e70ddff8",
             "assetHash": "01328a3f93b573b14be9b4d401cfeca74360b363c9f2397e96670ed386385990",
             "comparisonResult": "CANDIDATE"
