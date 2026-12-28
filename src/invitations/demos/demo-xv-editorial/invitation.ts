@@ -7,11 +7,11 @@ export default defineDemoInvitation({
 	conversionPhotos: {
 		gallery: {
 			key: 'hero',
-			alt: 'Retrato de Valentina con vestido negro y collar de perlas.',
+			alt: 'Valentina con tiara y vestido negro bordado en oro.',
 		},
 		closing: {
 			key: 'gallery05',
-			alt: 'Valentina camina por el salón frente a las cortinas, en blanco y negro.',
+			alt: 'Valentina gira en el salón y la falda se abre.',
 		},
 	},
 	showroom: {
