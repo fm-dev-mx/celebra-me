@@ -110,10 +110,14 @@
 
 		label {
 			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			justify-items: center;
 			gap: 8px;
 			flex: 0 1 clamp(72px, 23vw, 100px);
 			min-width: 0;
+
+			// With enlarged text a long name breaks instead of pushing the page sideways.
+			overflow-wrap: anywhere;
 			color: var(--landing-title);
 			font-size: var(--landing-text-chip);
 			font-weight: 600;
@@ -140,8 +144,33 @@
 		}
 	}
 
+	// Five demos in one tab: smaller photos fit a phone's width and stay clear of the demo on tablets.
+	&__picks:has(label:nth-child(5)) {
+		@media (width >= 860px) {
+			gap: clamp(6px, 2.4vw - 15px, 14px);
+		}
+
+		label {
+			@media (width >= 860px) {
+				flex-basis: clamp(72px, 8.6vw, 112px);
+			}
+
+			@media (860px <= width < 1200px) {
+				font-size: var(--landing-text-chip);
+			}
+		}
+
+		.landing-demos__thumb {
+			width: clamp(48px, 14.4vw, 72px);
+
+			@media (width >= 860px) {
+				width: clamp(56px, 6.8vw, 88px);
+			}
+		}
+	}
+
 	// The chosen thumbnail, its focus ring and its demo go by position inside the panel.
-	@for $index from 1 through 4 {
+	@for $index from 1 through 5 {
 		&__radio:nth-of-type(#{$index}):checked ~ &__picks label:nth-child(#{$index}) &__thumb {
 			outline: 3px solid var(--landing-coral);
 			outline-offset: 3px;
@@ -281,6 +310,7 @@
 				'demo-xv-celestial-blue': rgb(209 215 233),
 				'demo-xv-joyero': rgb(240 226 203),
 				'demo-xv-western': rgb(236 214 214),
+				'demo-xv-enchanted-rose': rgb(239 220 227),
 				'demo-brisa': rgb(211 225 231),
 				'demo-boda-anil': rgb(206 212 238),
 				'demo-bautizo-angelic-presence': rgb(221 229 238),

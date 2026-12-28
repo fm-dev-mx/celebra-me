@@ -96,7 +96,7 @@
 	--rsvp-radio-label-color: rgb(var(--color-walnut-brown-rgb) / 78%);
 	--rsvp-radio-label-color-selected: var(--color-velvet-burgundy);
 	--rsvp-radius-card: 14px;
-	--rsvp-radius-panel: 12px;
+	--rsvp-radius-panel: var(--rose-card-radius);
 	--rsvp-radius-field: 8px;
 	--rsvp-radius-radio-card: 999px;
 	--rsvp-button-color: var(--color-warm-ivory);
@@ -131,66 +131,14 @@
 		z-index: 1;
 	}
 
-	// A functional section reads from the leading edge (invitation-rhythm): eyebrow, hairline,
-	// title and subcopy start on the form's edge.
 	.rsvp__header {
-		text-align: start;
+		margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
 		color: var(--color-warm-ivory);
-		text-shadow: 0 8px 24px rgb(var(--color-rose-shadow-rgb) / 44%);
 	}
 
-	.rsvp__eyebrow {
-		color: var(--color-candle-gold);
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.34em;
-		text-shadow: 0 0 18px rgb(var(--color-candle-gold-rgb) / 30%);
-	}
-
+	// The section title draws the ornament.
 	.rsvp__separator {
-		inline-size: min(13rem, 58%);
-		block-size: 1px;
-		margin: 0.75rem 0 1.1rem;
-		background: var(--rose-gold-divider);
-		color: transparent;
-		opacity: 90%;
-		position: relative;
-	}
-
-	.rsvp__separator::before {
-		content: '';
-		position: absolute;
-		top: 50%;
-		left: 0;
-		inline-size: 0.42rem;
-		block-size: 0.42rem;
-		border: 1px solid rgb(var(--color-candle-gold-rgb) / 72%);
-		background: rgb(var(--color-velvet-burgundy-rgb) / 92%);
-		transform: translateY(-50%) rotate(45deg);
-	}
-
-	.rsvp__title {
-		font-family: var(--font-display);
-		font-style: italic;
-		font-weight: 400;
-		line-height: 0.96;
-		letter-spacing: 0;
-		color: rgb(var(--color-warm-ivory-rgb) / 96%);
-		text-align: start;
-		text-shadow:
-			0 2px 0 rgb(var(--color-antique-gold-rgb) / 18%),
-			0 18px 42px rgb(var(--color-rose-shadow-rgb) / 58%);
-
-		@media (width > 480px) {
-			font-size: clamp(2.65rem, 6.4vw, 4.25rem);
-		}
-	}
-
-	.rsvp__subcopy {
-		margin-inline: 0;
-		color: rgb(var(--color-warm-ivory-rgb) / 76%);
-		font-size: 0.92rem;
-		line-height: 1.65;
+		display: none;
 	}
 
 	.rsvp__form,

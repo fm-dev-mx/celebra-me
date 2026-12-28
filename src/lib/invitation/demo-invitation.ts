@@ -28,12 +28,14 @@ export interface DemoInvitationDocument {
 	eventType: EventType;
 	/** Optional short public route, distinct from the internal demo asset identity. */
 	routeSlug?: string;
+	/**
+	 * Photographs of the two sales panels. With them the gallery panel stands after the gallery and
+	 * every gallery photo stays; without them it takes the place of the last gallery photo.
+	 */
 	conversionPhotos?: {
 		gallery: DemoInvitationThumbnail;
 		closing: DemoInvitationThumbnail;
 	};
-	/** `false` keeps the gallery photos intact; the commercial card then lives only at the close. */
-	galleryConversion?: false;
 	/** Optional alt text for the generated social preview when it differs from the showroom card. */
 	ogImageAlt?: string;
 	showroom: DemoShowroomCard;

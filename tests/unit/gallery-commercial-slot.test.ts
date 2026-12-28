@@ -28,14 +28,22 @@ it('preserves all Brisa gallery photos and supplies independent commercial image
 	expect(metadata?.conversionPhotos?.gallery.key).not.toBe(
 		metadata?.conversionPhotos?.closing.key,
 	);
-	expect(getDemoConversion('demo-xv-celestial-blue')?.galleryImage).toBeUndefined();
-	// Celestial keeps all its photos; its commercial card lives only at the close.
-	expect(getDemoConversion('demo-xv-celestial-blue')?.showGalleryConversion).toBe(false);
-	expect(getDemoConversion('demo-xv-enchanted-rose')?.showGalleryConversion).toBe(true);
 	expect(read('src/components/invitation/Gallery.astro')).toContain(
 		'<slot name="after-gallery" />',
 	);
 });
+
+it.each(['demo-xv-celestial-blue', 'demo-boda-anil', 'demo-xv-western'])(
+	'sells after the gallery of %s with a photograph that is not one of the album',
+	(slug) => {
+		expect(getDemoConversion(slug)?.galleryImage?.image).toBeDefined();
+		const cardKey = DEMO_INVITATIONS.find((item) => item.slug === slug)?.conversionPhotos
+			?.gallery.key;
+		expect(cardKey).toBeDefined();
+		const content = JSON.parse(read(`src/invitations/demos/${slug}/content.json`));
+		expect(JSON.stringify(content)).not.toContain(`"${cardKey}"`);
+	},
+);
 
 it('draws the Serenata commercial card after the pinned album and keeps its five photos', () => {
 	const gallery = read('src/components/invitation/Gallery.astro');
@@ -160,17 +168,11 @@ it('isolates native enlargement and commercial navigation while preserving legac
 it('quotes each demo position with its own reference and a distinct tracked cta', () => {
 	const demo = getDemoConversion('demo-xv-celestial-blue')!;
 	const text = (link: string) => new URL(link).searchParams.get('text');
-	expect(text(demo.quoteLinks.floating)).toMatch(/Ref\. XV-CELESTIAL-FLOTANTE$/);
 	expect(text(demo.quoteLinks.gallery)).toMatch(/Ref\. XV-CELESTIAL-GALERIA$/);
 	expect(text(demo.quoteLinks.closing)).toMatch(/Ref\. XV-CELESTIAL-CIERRE$/);
-	const floating = read('src/components/invitation/DemoFloatingQuote.astro');
-	expect(floating).toContain('href={demo.quoteLinks.floating}');
-	expect(floating).toContain('data-track-cta="demo_quote_floating"');
-	expect(floating).not.toContain('data-preserve-message');
-	expect(floating).not.toContain('data-lead-capture');
-	expect(read('src/pages/[eventType]/[slug].astro')).toContain(
-		'<DemoFloatingQuote demo={demoConversion} />',
-	);
+	expect(Object.keys(demo.quoteLinks)).toEqual(['gallery', 'closing']);
+	// Nothing floats over the invitation: a demo sells only from its two panels.
+	expect(read('src/pages/[eventType]/[slug].astro')).not.toMatch(/FloatingQuote/);
 });
 
 it('links every demo to the next one of its event, wrapping to the first, and back home', () => {

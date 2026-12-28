@@ -40,11 +40,11 @@ test.describe('Demo Routing Parity', () => {
 		{ width: 375, height: 812 },
 		{ width: 1024, height: 768 },
 	]) {
-		test(`quotes from a floating button and moves to the next demo @ ${viewport.width}`, async ({
+		test(`quotes after the gallery and at the close, and moves to the next demo @ ${viewport.width}`, async ({
 			page,
 		}) => {
 			await page.addInitScript(() => {
-				// Keep the cookie banner closed: the floating quote yields to it.
+				// Keep the cookie banner closed: it would cover the panels.
 				window.localStorage.setItem(
 					'cm_consent',
 					JSON.stringify({
@@ -57,18 +57,17 @@ test.describe('Demo Routing Parity', () => {
 			});
 			await page.setViewportSize(viewport);
 			await page.goto('/celestial?skipEnvelope=true');
-			const floating = page.locator('[data-demo-floating-quote]');
-			await expect(floating).not.toHaveClass(/demo-floating-quote--visible/);
-			await page.locator('[data-section-kind="location"]').scrollIntoViewIfNeeded();
-			await expect(floating).toHaveClass(/demo-floating-quote--visible/);
-			await expect(floating).toHaveAttribute('data-track-cta', 'demo_quote_floating');
 			const text = async (link: ReturnType<typeof page.locator>) =>
 				new URL((await link.getAttribute('href')) ?? '').searchParams.get('text');
-			expect(await text(floating)).toMatch(/Ref\. XV-CELESTIAL-FLOTANTE$/);
+			const gallery = page.locator('.demo-conversion[data-placement="gallery"]');
+			await gallery.scrollIntoViewIfNeeded();
+			const quote = gallery.locator('.demo-conversion__primary');
+			await expect(quote).toBeVisible();
+			await expect(quote).toHaveAttribute('data-track-cta', 'demo_quote_gallery');
+			expect(await text(quote)).toMatch(/Ref\. XV-CELESTIAL-GALERIA$/);
 
 			const closing = page.locator('.demo-conversion[data-placement="closing"]');
 			await closing.scrollIntoViewIfNeeded();
-			await expect(floating).not.toHaveClass(/demo-floating-quote--visible/);
 			expect(await text(closing.locator('.demo-conversion__primary'))).toMatch(
 				/Ref\. XV-CELESTIAL-CIERRE$/,
 			);

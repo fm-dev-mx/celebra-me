@@ -764,17 +764,6 @@
 		--color-text-on-light: var(--brisa-sea-deep);
 	}
 
-	// The closing already reserves its own room for the floating button, so the page adds none.
-	#invitation-sections-container {
-		--demo-floating-quote-clearance: 0;
-	}
-
-	// The sales pill steps aside where the guest reads the pass and fills in the form.
-	[data-section-kind='personalized-access'],
-	[data-section-kind='rsvp'] {
-		--demo-floating-quote-over: hidden;
-	}
-
 	// The arch over the venue rises in the tone of its own sky.
 	.invitation-section-wrapper[data-section-kind='location'] {
 		--intersection-surface: var(--brisa-sea);

@@ -19,9 +19,9 @@ export const VITRINA_LEAD_DEMO_SLUG = 'demo-xv-serenata';
 
 /**
  * Where a quote starts: the showroom detail, the mobile sticky bar or the header button on the
- * landing; inside a demo, its floating button, gallery panel or closing panel.
+ * landing; inside a demo, its gallery panel or closing panel.
  */
-export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'FLOTANTE' | 'GALERIA' | 'CIERRE';
+export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'GALERIA' | 'CIERRE';
 
 export interface VitrinaEventConfig {
 	publicSlug: DemoShowroomPublicSlug;
@@ -228,7 +228,13 @@ const DEMO_GROUPS = [
 	{
 		id: 'xv',
 		label: 'XV años',
-		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero', 'demo-xv-western'],
+		slugs: [
+			'demo-xv-serenata',
+			'demo-xv-celestial-blue',
+			'demo-xv-joyero',
+			'demo-xv-western',
+			'demo-xv-enchanted-rose',
+		],
 	},
 	{ id: 'boda', label: 'Boda', slugs: ['demo-brisa', 'demo-boda-anil'] },
 	{

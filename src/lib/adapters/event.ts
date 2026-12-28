@@ -223,6 +223,19 @@ function resolveJewelCase(context: AdaptationContext) {
 	return scene && lid && lidInside ? { scene, lid, lidInside } : undefined;
 }
 
+/** These openings are nothing without their media: the gate would have no button to open it. */
+function resolveRevealVariant(
+	{
+		revealVariant,
+		openingVideo,
+	}: Pick<NonNullable<AdaptationContext['data']['envelope']>, 'revealVariant' | 'openingVideo'>,
+	hasJewelCase: boolean,
+) {
+	if (revealVariant === 'jewel-case' && !hasJewelCase) return undefined;
+	if (revealVariant === 'filmed-letter' && !openingVideo) return undefined;
+	return revealVariant;
+}
+
 function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 	const { data, eventSlug, normalizedPreset } = context;
 
@@ -310,10 +323,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			spreadOrnaments: data.envelope.spreadOrnaments
 				?.map((asset) => resolveAsset(eventSlug, asset, data.title))
 				.filter((asset): asset is ImageAsset => Boolean(asset)),
-			revealVariant:
-				data.envelope.revealVariant === 'jewel-case' && !jewelCase
-					? undefined
-					: data.envelope.revealVariant,
+			revealVariant: resolveRevealVariant(data.envelope, Boolean(jewelCase)),
 		},
 	};
 }

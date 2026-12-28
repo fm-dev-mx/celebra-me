@@ -1,7 +1,9 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 import { DEMO_SHOWROOM_EVENTS, getFeaturedDemoShowroomItems } from '@/data/demo-showroom.data';
 import {
+	LANDING_DEMO_GROUPS,
 	VITRINA_EVENTS,
 	VITRINA_LEAD_DEMO_SLUG,
 	buildVitrinaMessage,
@@ -41,6 +43,25 @@ describe('landing showroom data', () => {
 				expect(demo.href).toMatch(/^\/[a-z0-9-]+$/);
 				expect(demo.href.startsWith(`/${event.eventType}/`)).toBe(false);
 				expect(demo.ref).toMatch(/^[A-Z]+$/);
+			}
+		}
+	});
+
+	it('has a card, a tone and selection styles for every demo of a landing tab', () => {
+		const root = process.cwd();
+		const styles = fs.readFileSync(
+			path.join(root, 'src/styles/home/_landing-demos.scss'),
+			'utf8',
+		);
+		const styledPositions = Number(/@for \$index from 1 through (\d+)/u.exec(styles)?.[1]);
+
+		for (const { items } of LANDING_DEMO_GROUPS) {
+			expect(items.length).toBeLessThanOrEqual(styledPositions);
+			for (const { demo } of items) {
+				const card = `src/assets/images/demo-covers/card/${demo.slug}.webp`;
+				expect(fs.existsSync(path.join(root, card))).toBe(true);
+				// The lead demo keeps the default tone.
+				if (!demo.isLead) expect(styles).toContain(`'${demo.slug}': rgb(`);
 			}
 		}
 	});

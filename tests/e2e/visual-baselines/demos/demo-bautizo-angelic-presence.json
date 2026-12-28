@@ -10,7 +10,7 @@
             "preset": "angelic-presence",
             "viewport": "mobile",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "sha256": "0a86c97ec7b1bd2f02d20581042dc13e2771f644c70e72a77526ce87420d2d50",
+            "sha256": "f0060e091a20b2ff7ebaf68a39016a06b6523782316299bad5368ebe5b94b0d1",
             "contentHash": "f2d81af71a51b6e03ad541f875a353d5f57525760ea3d0797e42efe68f22a5c0",
             "assetHash": "46a342a9deb5ef92736046f7ed677919305ea2e0f738fb1ccaa8e527c5f17c61",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "angelic-presence",
             "viewport": "mobile",
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-            "sha256": "0a86c97ec7b1bd2f02d20581042dc13e2771f644c70e72a77526ce87420d2d50",
+            "sha256": "f0060e091a20b2ff7ebaf68a39016a06b6523782316299bad5368ebe5b94b0d1",
             "contentHash": "f2d81af71a51b6e03ad541f875a353d5f57525760ea3d0797e42efe68f22a5c0",
             "assetHash": "46a342a9deb5ef92736046f7ed677919305ea2e0f738fb1ccaa8e527c5f17c61",
             "comparisonResult": "CANDIDATE"

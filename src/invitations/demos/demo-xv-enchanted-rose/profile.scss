@@ -20,7 +20,22 @@
 	--mobile-nav-copy-size: 0.75rem;
 	--family-eyebrow-size: 0.75rem;
 	--family-meta-size: 0.75rem;
+	--family-text-muted-fallback: rgb(var(--color-walnut-brown-rgb) / 88%);
 	--footer-replay-font-size: 0.75rem;
+	--confirmation-ground:
+		linear-gradient(var(--color-velvet-burgundy), transparent 60%), var(--rose-velvet-wash);
+	--closing-paper: color-mix(
+		in srgb,
+		var(--color-warm-ivory) 90%,
+		rgb(var(--color-antique-gold-rgb))
+	);
+	--closing-ground:
+		url('./art/tear-closing.svg') top / max(100%, 48rem) 2.25rem no-repeat,
+		linear-gradient(
+			var(--closing-paper) 2.15rem,
+			var(--color-velvet-burgundy) 2.15rem,
+			var(--color-rose-shadow)
+		);
 
 	// The closing photograph is a full-length portrait: the crop lifts her face clear of the veil.
 	--demo-conversion-photo-position: 50% 36%;
@@ -55,18 +70,15 @@
 		--hero-occasion-text-transform: none;
 	}
 
-	// The photo after the family rises out of the family's paper and dissolves into the location's
-	// ivory, so the page runs from paper to picture to paper without a dark band at either edge.
+	// The photo after the family rises out of the family's paper and ends under the location's torn
+	// sheet.
 	.invitation-interlude[data-interlude-index='1'] {
 		--interlude-bg: var(--color-surface-secondary);
 		--interlude-overlay:
 			linear-gradient(
 				180deg,
 				var(--color-surface-secondary) 0%,
-				rgb(var(--color-warm-ivory-rgb) / 0%) 16%,
-				transparent 46%,
-				rgb(var(--color-warm-ivory-rgb) / 70%) 86%,
-				var(--color-warm-ivory) 100%
+				rgb(var(--color-warm-ivory-rgb) / 0%) 16%
 			),
 			radial-gradient(
 				circle at var(--interlude-light-x, 50%) var(--interlude-light-y, 34%),
@@ -75,8 +87,9 @@
 			);
 	}
 
-	// Three seams are torn paper, like the letter on the cover: the family sheet over the countdown,
-	// the itinerary's paper over the gallery's wine, and the gifts sheet over the dance photograph.
+	// Every change of ground is torn paper, like the letter on the cover: the family sheet over the countdown,
+	// the itinerary's paper over the gallery's wine, the location's and the gifts' sheets over
+	// the photographs, the confirmation's velvet over the pass, and the album's paper over it.
 	// A pale line of fibres follows each tear.
 	.invitation-section-wrapper[data-intersection='arch'] {
 		--intersection-arch-height: clamp(1.75rem, 3vw, 2.75rem);
@@ -93,36 +106,25 @@
 			--intersection-arch-ink: rgb(var(--color-walnut-brown-rgb) / 22%);
 		}
 
-		&[data-intersection-source='itinerary'] {
+		&[data-intersection-source='itinerary'],
+		&[data-intersection-source='personalized-access'] {
 			--intersection-surface: var(--color-velvet-burgundy);
 			--intersection-arch-ink: rgb(255 252 246);
 		}
 
-		&[data-intersection-source='gallery'] {
+		// The photo after the family and the pass are raised over their neighbours; the next sheet
+		// tears over them, and the album's over the confirmation.
+		&[data-intersection-source='family'],
+		&[data-intersection-source='personalized-access'],
+		&[data-intersection-source='rsvp'] {
+			--intersection-z: 3;
+		}
+
+		&[data-intersection-source='gallery'],
+		&[data-intersection-source='family'],
+		&[data-intersection-source='rsvp'] {
 			--intersection-surface: var(--color-warm-ivory);
 			--intersection-arch-ink: rgb(255 252 246);
-		}
-	}
-
-	// Where the RSVP's velvet turns back to paper, the incoming edge ramps through a blush dusk lit
-	// off-centre instead of cutting. The ramp sits over the incoming section's top padding.
-	.invitation-section-wrapper[data-intersection='atmospheric-blend'] {
-		&[data-intersection-source='rsvp'] {
-			--intersection-depth: clamp(3.5rem, 9vw, 5.5rem);
-			--intersection-blend-layer: 2;
-			--intersection-blend:
-				radial-gradient(
-					ellipse 120% 100% at 72% 0%,
-					rgb(var(--color-candle-gold-rgb) / 14%) 0%,
-					transparent 70%
-				),
-				linear-gradient(
-					180deg,
-					var(--color-rose-shadow) 0%,
-					rgb(var(--color-deep-rose-red-rgb) / 42%) 34%,
-					rgb(var(--color-blush-pink-rgb) / 34%) 66%,
-					transparent 100%
-				);
 		}
 	}
 
@@ -142,9 +144,20 @@
 	}
 
 	.itinerary {
-		--itinerary-paper-num-size: 0.9375rem;
-		--itinerary-paper-num-size-sm: 0.9375rem;
-		--itinerary-paper-num-color: var(--color-velvet-burgundy);
+		// The sheet is torn, so its shadow follows the tear instead of the box around it.
+		--itinerary-paper-curl-display: none;
+		--itinerary-paper-radius: 0;
+		--itinerary-paper-edge-filter: none;
+		--itinerary-paper-shadow: none;
+		--itinerary-paper-panel-filter: drop-shadow(
+			0 0.9rem 1.4rem rgb(var(--color-rose-shadow-rgb) / 22%)
+		);
+	}
+
+	// The answered form sits on ivory: these two were written for the velvet and could not be read.
+	.rsvp {
+		--rsvp-attendance-summary-label-color: var(--color-walnut-brown);
+		--rsvp-guest-hint-color: var(--color-walnut-brown);
 	}
 
 	.gallery-section[data-variant='feature-mosaic'] {
@@ -184,71 +197,21 @@
 		--demo-conversion-photo-position: 76% 12%;
 	}
 
-	// Phones: a smaller quote pill (its position lives in the preset shell).
-	@media (width <= 600px) {
-		.demo-floating-quote {
-			--demo-floating-quote-size: 0.75rem;
-		}
-	}
-
-	// The envelope is velvet night under candlelight: burgundy paper with a candle-gold hairline,
-	// a rose pressed in wine wax, distant lights and rose petals falling as it opens. The card
-	// inside stays warm ivory with velvet inks.
-	.envelope-wrapper[data-variant='storybook-butterflies'] {
-		--storybook-sky-display: block;
+	// The envelope is filmed in wine paper with gold foil lines, on a dark table among roses: the
+	// words on it are the same foil, and the letter's are velvet inks on ivory.
+	.envelope-wrapper[data-variant='filmed-letter'] {
 		--storybook-send-off: butterflies;
-		--storybook-sky-light: var(--color-warm-ivory);
-		--storybook-sky-glow: var(--color-candle-gold);
-		--storybook-sky-lantern: var(--color-candle-gold);
-		--storybook-field: radial-gradient(
-			ellipse 120% 70% at 50% 100%,
-			var(--color-deep-rose-red) 0%,
-			var(--color-velvet-burgundy) 52%,
-			var(--color-rose-shadow) 100%
+		--filmed-letter-ground: rgb(47 27 25);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			var(--color-candle-gold) 10%,
+			rgb(255 231 190) 45%,
+			var(--color-candle-gold) 80%
 		);
-		--storybook-envelope-paper: linear-gradient(
-			180deg,
-			color-mix(in srgb, var(--color-deep-rose-red) 38%, var(--color-velvet-burgundy)),
-			var(--color-velvet-burgundy)
-		);
-		--storybook-ink: var(--color-candle-gold);
-		--storybook-liner-paper: radial-gradient(
-			ellipse 90% 80% at 50% 0%,
-			var(--color-warm-ivory) 0%,
-			rgb(var(--color-blush-pink-rgb)) 40%,
-			var(--color-deep-rose-red) 100%
-		);
-		--storybook-instruction-ink: var(--color-candle-gold);
-		--storybook-wax-light: color-mix(
-			in srgb,
-			var(--color-deep-rose-red) 55%,
-			rgb(var(--color-blush-pink-rgb))
-		);
-		--storybook-wax: color-mix(
-			in srgb,
-			var(--color-deep-rose-red) 82%,
-			var(--color-velvet-burgundy)
-		);
-		--storybook-wax-deep: color-mix(in srgb, var(--color-velvet-burgundy) 70%, black);
-		--storybook-card-bg: var(--color-warm-ivory);
-		--storybook-card-ornament-display: none;
-		--wax-seal-letter: var(--color-candle-gold);
-		--color-text-primary: var(--color-warm-ivory);
-		--color-text-primary-rgb: var(--color-warm-ivory-rgb);
-		--color-text-secondary: var(--color-candle-gold);
-		--color-text-secondary-rgb: var(--color-candle-gold-rgb);
-		--env-shadow-container:
-			0 0 0 1px rgb(var(--color-candle-gold-rgb) / 28%),
-			0 34px 64px -26px rgb(var(--color-rose-shadow-rgb) / 90%);
-		--reveal-card-text-primary: var(--color-velvet-burgundy);
-		--reveal-card-text-secondary: var(--color-walnut-brown);
-	}
-
-	.envelope-wrapper[data-variant='storybook-butterflies'] .invitation-reveal-card {
-		--color-text-primary: var(--color-velvet-burgundy);
-		--color-text-primary-rgb: var(--color-velvet-burgundy-rgb);
-		--color-text-secondary: var(--color-walnut-brown);
-		--color-text-secondary-rgb: var(--color-walnut-brown-rgb);
+		--filmed-letter-ink: var(--color-velvet-burgundy);
+		--filmed-letter-ink-soft: var(--color-walnut-brown);
+		--filmed-letter-accent: var(--color-deep-rose-red);
+		--filmed-letter-rule: var(--color-candle-gold);
 	}
 
 	// The gifts sheet stays pinned while the access pass rises over it; the sections after the pass
@@ -265,6 +228,7 @@
 	}
 
 	.gifts-section {
+		--gifts-subtitle-color: var(--color-walnut-brown);
 		--gifts-bg:
 			linear-gradient(var(--color-warm-ivory), transparent 6rem),
 			linear-gradient(transparent calc(100% - 14rem), var(--color-surface-secondary)),
@@ -272,7 +236,11 @@
 	}
 
 	.invitation-section-wrapper[data-intersection='stack'] {
-		--intersection-stack-surface: transparent;
+		// The pass brings the paper the gifts end on, so one ground runs from its top to the tear.
+		--intersection-stack-surface: linear-gradient(
+			transparent,
+			var(--color-surface-secondary) 5rem
+		);
 		--intersection-stack-shadow: none;
 
 		// Without scroll timelines nothing pins and no floor paints: the pass carries the colour.
@@ -299,7 +267,7 @@
 		);
 
 		--thank-you-keepsake-image-radius: 0;
-		--rose-closing-name-size: clamp(2rem, 7.5vw, 3.25rem);
+		--rose-closing-name-size: clamp(1.9rem, 6.5vw, 2.75rem);
 
 		// Concave corner cut, as on the hero window.
 		--thank-you-keepsake-image-mask:
@@ -313,6 +281,13 @@
 			linear-gradient(#{$gold}, #{$gold}) left / 1px 100% no-repeat,
 			linear-gradient(#{$gold}, #{$gold}) right / 1px 100% no-repeat, #{$glow};
 		--thank-you-keepsake-ambient-inset: clamp(-3.5rem, -4vw, -2rem);
-		--thank-you-keepsake-ambient-inset-stacked: -1.75rem -0.25rem;
+		--thank-you-keepsake-ambient-inset-stacked: -1.75rem 0;
+
+		// The opening letter stays in the word: set apart it read as «G racias».
+		--thank-you-drop-cap-float: none;
+		--thank-you-drop-cap-margin: 0;
+		--thank-you-drop-cap-size: 1em;
+		--thank-you-drop-cap-size-desktop: 1em;
+		--thank-you-drop-cap-weight: 400;
 	}
 }

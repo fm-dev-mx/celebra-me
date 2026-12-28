@@ -12,9 +12,6 @@
 	--hacienda-gold: rgb(226 190 122);
 	--hacienda-cream: rgb(248 235 205);
 
-	// Room under the last block so the floating «Quiero una invitación así» pill never rests on text.
-	--demo-floating-quote-clearance: calc(4.5rem + env(safe-area-inset-bottom));
-
 	// Vertical grounds, so each portal arch meets a flat top edge of its own color.
 	--countdown-section-background:
 		radial-gradient(
