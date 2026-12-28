@@ -8,7 +8,9 @@ import {
 	resolveLineTravel,
 	resolveSheetTravel,
 } from '../../src/lib/invitation/filmed-letter-reveal';
+import { adaptEvent } from '../../src/lib/adapters/event';
 import { envelopeOpeningVideoSchema } from '../../src/lib/schemas/content/envelope.schema';
+import { loadFixture } from '../helpers/json-fixture';
 
 const filmed = { left: 26, top: 190, width: 338, height: 465 };
 const paper = { left: 44, top: 509, width: 288, height: 214 };
@@ -93,6 +95,14 @@ describe('filmed-letter playback', () => {
 		expect(sources()).toEqual(['/a.webm', '/a.mp4']);
 	});
 
+	it('names the AV1 codec, so a phone without a decoder takes the MP4', () => {
+		mountFilmedLetter(host, { reducedMotion: false });
+		expect([...film.querySelectorAll('source')].map((source) => source.type)).toEqual([
+			'video/webm; codecs="av01.0.08M.08"',
+			'video/mp4',
+		]);
+	});
+
 	it('writes the letter when the film has laid it down, then rests and completes once', () => {
 		const complete = jest.fn();
 		mountFilmedLetter(host, { reducedMotion: false }).open(complete);
@@ -157,5 +167,16 @@ describe('envelope.openingVideo', () => {
 		expect(
 			envelopeOpeningVideoSchema.safeParse({ ...cut, wide: { mp4: '/a.mp4' } }).success,
 		).toBe(false);
+	});
+
+	it('keeps the opening of the theme when the film is not declared', () => {
+		const content = loadFixture('src/invitations/demos/demo-xv-enchanted-rose/content.json');
+		const open = (openingVideo?: object) =>
+			adaptEvent({
+				slug: 'demo-xv-enchanted-rose',
+				content: { ...content, envelope: { ...content.envelope, openingVideo } },
+			}).envelope.data?.revealVariant;
+		expect(open(cut)).toBe('filmed-letter');
+		expect(open()).toBeUndefined();
 	});
 });

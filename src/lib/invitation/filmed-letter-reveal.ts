@@ -165,6 +165,12 @@ function travelToCover(host: HTMLElement): void {
 	);
 }
 
+/**
+ * The WebM cuts are AV1 (Main, level 4.0, 8 bit). Naming the codec lets a phone without an AV1
+ * decoder go straight to the MP4 instead of starting a film it cannot play.
+ */
+const FILMED_LETTER_WEBM_TYPE = 'video/webm; codecs="av01.0.08M.08"';
+
 export function mountFilmedLetter(
 	host: HTMLElement,
 	{ reducedMotion }: { reducedMotion: boolean },
@@ -178,7 +184,7 @@ export function mountFilmedLetter(
 		const { webm, mp4, wideWebm, wideMp4 } = film.dataset;
 		const isWide = wide.matches && Boolean(wideWebm);
 		const sources = [
-			{ src: isWide ? wideWebm : webm, type: 'video/webm' },
+			{ src: isWide ? wideWebm : webm, type: FILMED_LETTER_WEBM_TYPE },
 			{ src: isWide ? wideMp4 : mp4, type: 'video/mp4' },
 		];
 		film.replaceChildren(

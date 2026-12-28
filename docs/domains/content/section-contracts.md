@@ -69,7 +69,9 @@ Footer remains a visual theme surface and has no independent section variant.
   [`invitation-creation-contract.md`](../../core/invitation-creation-contract.md).
 - **`openingVideo`**: `webm`, `mp4`, `poster` (the closed envelope) and, for `filmed-letter`,
   `lastFrame` (the blank finished letter) plus a `wide` cut with the same fields for screens from
-  4:5 up. Films live in `public/videos/<slug>/` and never carry words.
+  4:5 up. Films live in `public/videos/<slug>/` and never carry words. A `filmed-letter` WebM is AV1
+  Main at level 4.0 or lower, and always ships with its H.264 `mp4`; without `openingVideo` the
+  theme's own opening stays.
 - **Seal Renderer Model**:
   - `wax-organic` (default for new invitations): Organic melted-wax geometry with shape-conforming
     die relief.
