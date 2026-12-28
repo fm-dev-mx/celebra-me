@@ -1,21 +1,33 @@
 {
-    "referenceSha": "dfe9e0b3e032f6c5b81f0626ffc1586c4416a7e8",
-    "acceptedAt": "2026-12-28T01:47:55.578Z",
+    "referenceSha": "f5be87cfa67745ff155112d9ac437a16df590fca",
+    "acceptedAt": "2026-12-28T02:45:41.393Z",
     "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
-    "candidateManifestSha256": "7198c792afda4f601db6cee06f727c7c55efae42735fb7d744364d83b320875c",
-    "acceptedManifestSha256": "e2601aaad7a9363e87f0d81f134ebc46d52f9f70a8243115489febc7961c0119",
-    "reviewedPaths": ["pages/demo-xv-demo-xv-joyero-mobile.png"],
+    "candidateManifestSha256": "cf8073e7c0c3c90923920c240b7ca017de3d795cf65c3d21ef9d9eea9539e85e",
+    "acceptedManifestSha256": "0d312347bbb835ee1a417daf0000337ce56525057af9ca50f188e8921a30b0ff",
+    "reviewedPaths": [
+        "pages/demo-xv-demo-xv-serenata-mobile.png",
+        "pages/demo-xv-demo-xv-serenata-desktop.png"
+    ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
+            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "status": "changed",
-            "sha256": "dff3c55938d58e2a0e3ee505cbb04fb8ed9436a0b2ac0add2a66302e6f0c23bb",
-            "previousSha256": "40ada00eb295cd7f4777f54c450900132bc389295c06b0c13aa0a4579d24c10a",
-            "differentPixels": 177242,
-            "pixelRatio": 0.029522324715257026,
-            "heightDelta": -144
+            "sha256": "7921604919d2141ff8528dc9d84769650231e1c203e955cbff946933b6d60c24",
+            "previousSha256": "c1ecf1ecef3a8416b0b64d58b58d900744a2c553c86419b3650a1982092e4394",
+            "differentPixels": 57835,
+            "pixelRatio": 0.010858524697581591,
+            "heightDelta": -33
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
+            "status": "changed",
+            "sha256": "92f0dcde896ba628255abec2deffdf02f8f651272998e540510f790fe5ec600c",
+            "previousSha256": "df2838c59e03b25ffb9d212e48681e309236414ce454086d9178ccdd455c07fe",
+            "differentPixels": 85558,
+            "pixelRatio": 0.0038018478229957624,
+            "heightDelta": -33
         }
     ],
-    "renderNoise": 140,
+    "renderNoise": 144,
     "removed": []
 }

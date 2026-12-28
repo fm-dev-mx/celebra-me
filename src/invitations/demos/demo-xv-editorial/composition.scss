@@ -39,6 +39,31 @@ $resting-ink: 45%;
 		}
 	}
 
+	// The photograph hangs from its top edge, so the tiara starts under the printed name, and the
+	// studio wall and the hem fall into shadow behind the ivory type.
+	.editorial-cover-wrapper[data-cover-experience='collector'] {
+		.ec-face__image {
+			object-position: 50% 0%;
+		}
+
+		.ec-face__gloss::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background:
+				linear-gradient(
+					to bottom,
+					rgb(var(--color-surface-dark-rgb) / 38%) 20%,
+					transparent 40%
+				),
+				linear-gradient(
+					to top,
+					rgb(var(--color-surface-dark-rgb) / 62%) 6%,
+					transparent 20%
+				);
+		}
+	}
+
 	// The countdown's closing phrase prints in the display italic, not in the hairline body one.
 	.countdown-section .countdown-invitation-text {
 		font-family: var(--font-display);
@@ -50,12 +75,23 @@ $resting-ink: 45%;
 		padding: 0;
 	}
 
+	// The travel starts when the portfolio pins. Without this it starts a header earlier, because the
+	// timeline follows the page's scroll padding, and the first credit is already leaving.
+	.gallery-section[data-variant='pinned-track'] .scroll-scene {
+		view-timeline-inset: 0;
+	}
+
 	// The captions are set as magazine credits: on the page, under each photograph.
 	.gallery-grid > .gallery-grid__item:nth-child(n) {
 		box-sizing: border-box;
 		padding-bottom: var(--editorial-credit-height);
 		border: 0;
 		background: transparent;
+
+		// A photograph never outgrows a phone's page, so its credit reads whole at both ends of the
+		// travel; the wide one gives up height with the width.
+		--gallery-track-item-max-width: calc(100cqi - 2.5rem);
+		--gallery-track-landscape-max-height: calc((100cqi - 2.5rem) * 0.8);
 	}
 
 	// The reply mounts a second section of the same class inside the first one; only the outer one
@@ -83,24 +119,27 @@ $resting-ink: 45%;
 		grid-template-columns: max(5.25rem, 136 * var(--kp-u)) 1fr;
 	}
 
-	// On a wide page the commercial portrait takes the right side at its own size instead of
-	// stretching across the panel; the shade moves to the words on the left.
-	@media (width >= 992px) {
+	// Above the narrow layout, and on a phone on its side, the commercial portrait takes the right
+	// side at its own size instead of stretching under the words; the shade moves to the left and is
+	// measured from the photograph's own edge, so that edge stays hidden however wide the page is.
+	@media (width > 600px), (orientation: landscape) and (height <= 500px) {
 		.demo-conversion[data-placement='gallery'] {
-			--demo-conversion-min-height: 640px;
-			--demo-conversion-photo-position: 50% 12%;
+			--demo-conversion-min-height: clamp(500px, 64vw, 640px);
+			--demo-conversion-photo-position: 50% 30%;
+			--editorial-commercial-photo: min(64%, 56rem);
 
 			.demo-conversion__photo {
 				left: auto;
-				width: min(64%, 56rem);
+				width: var(--editorial-commercial-photo);
 			}
 
 			&::before {
 				background: linear-gradient(
 					to right,
-					var(--color-surface-dark) 36%,
-					rgb(var(--color-surface-dark-rgb) / 70%) 48%,
-					transparent 68%
+					var(--color-surface-dark) calc(100% - var(--editorial-commercial-photo)),
+					rgb(var(--color-surface-dark-rgb) / 70%)
+						calc(100% - var(--editorial-commercial-photo) * 0.8),
+					transparent calc(100% - var(--editorial-commercial-photo) * 0.5)
 				);
 			}
 		}
