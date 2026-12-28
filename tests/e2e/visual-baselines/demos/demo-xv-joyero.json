@@ -10,7 +10,7 @@
             "preset": "jewelry-box",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "sha256": "40ada00eb295cd7f4777f54c450900132bc389295c06b0c13aa0a4579d24c10a",
+            "sha256": "dff3c55938d58e2a0e3ee505cbb04fb8ed9436a0b2ac0add2a66302e6f0c23bb",
             "contentHash": "726e4097c661fd2df891f6f13353df7dc500955d07a36d9aca7e50a952b00351",
             "assetHash": "8f291f2704ac263cbfe21531826189f4993d678de94883c83fda6a52c64289a9",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "jewelry-box",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
-            "sha256": "40ada00eb295cd7f4777f54c450900132bc389295c06b0c13aa0a4579d24c10a",
+            "sha256": "dff3c55938d58e2a0e3ee505cbb04fb8ed9436a0b2ac0add2a66302e6f0c23bb",
             "contentHash": "726e4097c661fd2df891f6f13353df7dc500955d07a36d9aca7e50a952b00351",
             "assetHash": "8f291f2704ac263cbfe21531826189f4993d678de94883c83fda6a52c64289a9",
             "comparisonResult": "CANDIDATE"
