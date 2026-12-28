@@ -118,7 +118,7 @@
         "variant": "standard",
         "presentation": "with-photo",
         "featuredImage": "family",
-        "featuredImageAlt": "Valentina abrazada por sus padres frente a las cortinas del salón.",
+        "featuredImageAlt": "Valentina sentada, con sus padres de pie detrás de ella.",
         "parentsOrder": "father-first",
         "parents": {
             "father": "Alejandro Noir",
@@ -146,38 +146,38 @@
         "items": [
             {
                 "image": "gallery01",
-                "alt": "Valentina sentada junto al ventanal, en blanco y negro.",
+                "alt": "Valentina se acomoda la tiara frente al tocador iluminado.",
                 "layoutRole": "feature",
                 "focalPoint": "50% 0%",
-                "caption": "Junto al ventanal, antes de la noche."
+                "caption": "La tiara, frente al tocador."
             },
             {
                 "image": "gallery02",
-                "alt": "Valentina gira en el salón y la falda se abre.",
+                "alt": "Valentina en la escalera del salón, con vestido negro bordado en oro.",
                 "layoutRole": "feature",
+                "focalPoint": "50% 0%",
+                "caption": "La escalera del salón."
+            },
+            {
+                "image": "gallery05",
+                "alt": "Valentina gira en el salón y la falda se abre.",
+                "layoutRole": "wide",
                 "focalPoint": "50% 0%",
                 "caption": "Primer ensayo del vals."
             },
             {
-                "image": "gallery05",
-                "alt": "Valentina camina por el salón frente a las cortinas, en blanco y negro.",
-                "layoutRole": "wide",
-                "focalPoint": "50% 0%",
-                "caption": "La caminata por el salón."
-            },
-            {
                 "image": "gallery07",
-                "alt": "Perfil de Valentina a contraluz, en blanco y negro.",
+                "alt": "Perfil de Valentina con tiara y guantes, en blanco y negro.",
                 "layoutRole": "feature",
                 "focalPoint": "50% 0%",
-                "caption": "Contraluz en el estudio."
+                "caption": "Perfil en el estudio."
             },
             {
                 "image": "gallery04",
-                "alt": "Valentina ríe junto a una lámpara cálida.",
+                "alt": "Manos con guantes de terciopelo sobre el bordado dorado del vestido.",
                 "layoutRole": "feature",
                 "focalPoint": "50% 0%",
-                "caption": "La risa que no estaba en el guion."
+                "caption": "El bordado, hilo por hilo."
             }
         ]
     },
