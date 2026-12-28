@@ -18,7 +18,7 @@ export default defineDemoInvitation({
 		title: 'Joyero',
 		styleName: 'Joyero',
 		description:
-			'Papelería marfil con oro champaña: un sobre sellado con medallón de cera, un pase grabado y retratos enmarcados.',
+			'Papelería marfil con oro champaña: un joyero de terciopelo que se abre hasta la corona, un pase grabado y retratos enmarcados.',
 		styleTags: ['Elegante', 'Clásica'],
 		views: 10,
 		visibility: 'featured',

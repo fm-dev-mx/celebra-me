@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { adaptEvent } from '@/lib/adapters/event';
 import { JEWEL_CASE_HANDOVER_MS, JEWEL_CASE_STILL_MS } from '@/lib/invitation/reveal-timing';
 import { envelopeSchema } from '@/lib/schemas/content/envelope.schema';
 import { resolveEnvelopeDataVariant } from '@/lib/invitation/reveal-card';
 import { buildSectionUrlMap } from '@/lib/invitation/section-css-resolver-map';
 import { resolveInvitationCssUrls } from '../helpers/invitation-css-urls';
+import { loadFixture } from '../helpers/json-fixture';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const stylesheet = 'src/styles/themes/sections/reveal/_jewel-case.scss';
@@ -16,6 +18,25 @@ describe('jewel-case reveal contract', () => {
 		expect(parse(pictures)).toBe(true);
 		expect(parse({ scene: pictures.scene, lid: pictures.lid })).toBe(false);
 		expect(envelopeSchema.safeParse({ revealVariant: 'jewel' }).success).toBe(false);
+	});
+
+	it('keeps the opening of the theme when a picture is not declared or not found', () => {
+		const content = loadFixture('src/invitations/demos/demo-xv-joyero/content.json');
+		const open = (jewelCase?: object) =>
+			adaptEvent({
+				slug: 'demo-xv-joyero',
+				content: { ...content, envelope: { ...content.envelope, jewelCase } },
+			}).envelope.data;
+
+		expect(open(pictures)?.revealVariant).toBe('jewel-case');
+		expect(open(pictures)?.jewelCase).toBeDefined();
+		// An uploaded picture without a resolved `src` is one the adapter cannot find.
+		const unresolvedLid = { ...pictures, lid: { type: 'uploaded' } };
+		for (const fallback of [open(), open(unresolvedLid)]) {
+			expect(fallback).toBeDefined();
+			expect(fallback?.revealVariant).toBeUndefined();
+			expect(fallback?.jewelCase).toBeUndefined();
+		}
 	});
 
 	it('owns the envelope data-variant and loads its own stylesheet', () => {
