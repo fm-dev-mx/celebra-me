@@ -64,6 +64,19 @@ it('draws the Serenata commercial card after the pinned album and keeps its five
 	expect(JSON.stringify(content)).not.toContain(`"${cardKey}"`);
 });
 
+it('gives the Joyero commercial cards two photographs of their own', () => {
+	const demo = getDemoConversion('demo-xv-joyero');
+	expect(demo?.galleryImage?.image).toBeDefined();
+	expect(demo?.closingImage).toBeDefined();
+	const content = read('src/invitations/demos/demo-xv-joyero/content.json');
+	const photos = DEMO_INVITATIONS.find(
+		(item) => item.slug === 'demo-xv-joyero',
+	)?.conversionPhotos;
+	const keys = [photos?.gallery.key, photos?.closing.key];
+	expect(new Set(keys).size).toBe(2);
+	for (const key of keys) expect(content).not.toContain(`"${key}"`);
+});
+
 it('sends both Serenata venues to one map point without merging their cards', () => {
 	const { location } = JSON.parse(read('src/invitations/demos/demo-xv-serenata/content.json'));
 	const points = location.venues.map((venue: { googleMapsUrl: string }) =>

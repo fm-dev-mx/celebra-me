@@ -80,6 +80,7 @@ const STANDALONE_REVEAL_VARIANTS = [
 	'disco-night',
 	'filmed-letter',
 	'ivory-medallion',
+	'jewel-case',
 	'night-envelope',
 	'pocket-fold',
 	'satin-filigree',

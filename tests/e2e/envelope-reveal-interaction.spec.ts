@@ -160,6 +160,26 @@ test.describe('shared envelope reveal interaction', () => {
 		await expect(focusRing).toHaveCSS('outline-width', '3px');
 	});
 
+	for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+		test(`opens the jewel case from the keyboard (${reducedMotion})`, async ({ page }) => {
+			await page.emulateMedia({ reducedMotion });
+			await page.goto('/xv/demo-xv-joyero?forceEnvelope=true', {
+				waitUntil: 'domcontentloaded',
+			});
+			await trackEnvelopeOpened(page);
+			const lid = page.locator('.jewel-case__trigger');
+			await expect(lid).toBeEnabled();
+			await expect(page.locator('.jewel-case__name')).toBeVisible();
+			await lid.focus();
+			await page.keyboard.press('Enter');
+			await expect(page.locator('.envelope-wrapper')).toHaveClass(
+				reducedMotion === 'reduce' ? /is-letter-held/ : /is-opening/,
+			);
+			await expectRevealed(page);
+			await expectOpenedOnce(page);
+		});
+	}
+
 	test('transfers focus and preserves reduced-motion behavior', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/xv/demo-xv-celestial-blue', { waitUntil: 'domcontentloaded' });

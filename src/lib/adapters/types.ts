@@ -211,6 +211,8 @@ export interface EnvelopeViewModel {
 		sealColor?: string;
 		sealImage?: ImageAsset;
 		backdropImage?: ImageAsset;
+		/** Pictures of the `jewel-case` opening; all three or none. */
+		jewelCase?: { scene: ImageAsset; lid: ImageAsset; lidInside: ImageAsset };
 		openingVideo?: EnvelopeOpeningVideo;
 		microcopy: string;
 		documentLabel?: string;
