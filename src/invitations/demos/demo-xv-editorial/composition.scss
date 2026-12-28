@@ -75,6 +75,12 @@ $resting-ink: 45%;
 		padding: 0;
 	}
 
+	// The travel starts when the portfolio pins. Without this it starts a header earlier, because the
+	// timeline follows the page's scroll padding, and the first credit is already leaving.
+	.gallery-section[data-variant='pinned-track'] .scroll-scene {
+		view-timeline-inset: 0;
+	}
+
 	// The captions are set as magazine credits: on the page, under each photograph.
 	.gallery-grid > .gallery-grid__item:nth-child(n) {
 		box-sizing: border-box;
@@ -113,10 +119,10 @@ $resting-ink: 45%;
 		grid-template-columns: max(5.25rem, 136 * var(--kp-u)) 1fr;
 	}
 
-	// From a tablet up, and on a phone on its side, the commercial portrait takes the right side at its
+	// From a small tablet up, and on a phone on its side, the commercial portrait takes the right side at its
 	// own size instead of stretching under the words; the shade moves to the left and is measured
 	// from the photograph's own edge, so that edge stays hidden however wide the page is.
-	@media (width >= 768px), (orientation: landscape) and (height <= 500px) {
+	@media (width >= 640px), (orientation: landscape) and (height <= 500px) {
 		.demo-conversion[data-placement='gallery'] {
 			--demo-conversion-min-height: clamp(500px, 64vw, 640px);
 			--demo-conversion-photo-position: 50% 30%;
