@@ -228,7 +228,13 @@ const DEMO_GROUPS = [
 	{
 		id: 'xv',
 		label: 'XV años',
-		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero', 'demo-xv-western'],
+		slugs: [
+			'demo-xv-serenata',
+			'demo-xv-celestial-blue',
+			'demo-xv-joyero',
+			'demo-xv-western',
+			'demo-xv-enchanted-rose',
+		],
 	},
 	{ id: 'boda', label: 'Boda', slugs: ['demo-brisa', 'demo-boda-anil'] },
 	{
