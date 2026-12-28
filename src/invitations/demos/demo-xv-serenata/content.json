@@ -338,12 +338,11 @@
         }
     },
     "music": {
-        "url": "https://media.celebra-me.com/shared/music/journeys-2f77ffe1dedbc5a450cfc1867f33803fd9e687126f34021c3daef8ed53d6ca98.mp3",
+        "url": "https://media.celebra-me.com/shared/music/starlit-anticipation-c9b9af9765378097534ef4d8754241fabda66f5354b7143e474265bffa7567df.mp3",
         "autoPlay": true,
-        "title": "«Journeys», Scott Buckley",
+        "title": "Música de fondo",
         "control": "equalizer",
-        "fadeInSeconds": 2,
-        "creditsUrl": "/music/journeys-credits.html"
+        "fadeInSeconds": 2
     },
     "visualProfileId": "demo-xv-serenata",
     "_assetSlug": "demo-xv-serenata"

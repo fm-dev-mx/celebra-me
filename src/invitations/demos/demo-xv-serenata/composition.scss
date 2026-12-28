@@ -9,8 +9,9 @@
 $night: rgb(12 16 19);
 
 // Serenata composition: her night photograph runs edge to edge, with the guitarist who plays for
-// her. A gold XV says what is celebrated and her name signs across its feet, over the plain tulle,
-// so the embroidery, the sash and her hands stay clear. The hour lives in the venue and programme.
+// her. A gold XV says what is celebrated and her name signs across its feet: low over the shaded
+// skirt on phones, beside her on wide screens, so her face and hands stay clear. The hour lives in
+// the venue and programme.
 .event--demo-xv-serenata.theme-preset--sage-champagne .invitation-hero[data-variant='night-arch'] {
 	@include bleed.bleed-cover($night, 90% 0%, 100% 30%);
 	@include quiet.thread(rgb(233 199 126 / 85%), rgb(255 244 212), rgb(255 214 140 / 65%));
