@@ -51,7 +51,7 @@
 		--ec-inside-ink-soft: rgb(26 23 20 / 62%);
 		--ec-inside-rule: rgb(26 23 20 / 24%);
 
-		// Her face fills the upper third, so the contents sticker sits on the dress instead.
+		// Her face fills the middle of the cover, so the contents sticker sits on the dress instead.
 		--ec-face-teasers-top: 64%;
 
 		// The table under the magazine: a brighter pool of light and a softer vignette, so the
@@ -78,9 +78,19 @@
 		--gallery-caption-padding: 0.5rem 0 0;
 	}
 
+	// The sales pill steps aside where the photographs carry their credits at the foot of the screen.
+	[data-section-kind='gallery'] {
+		--demo-floating-quote-over: hidden;
+	}
+
 	// Commercial card after the portfolio: her cover portrait, with the face above the words.
 	.demo-conversion {
 		--demo-conversion-photo-position: 50% 18%;
+
+		// The turn in the ballroom has the tiara at its top edge, so a wide panel keeps that edge.
+		&[data-placement='closing'] {
+			--demo-conversion-photo-position: 50% 0%;
+		}
 	}
 
 	// The family reads as one page: the arched portrait and the names on the black, without
