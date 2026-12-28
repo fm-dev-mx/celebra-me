@@ -5,6 +5,9 @@ import gallery03 from './assets/gallery-03.webp';
 import gallery04 from './assets/gallery-04.webp';
 import gallery05 from './assets/gallery-05.webp';
 import interlude01 from './assets/interlude-spotlight.webp';
+import interlude02 from './assets/interlude-jewelry-box.webp';
+import interlude03 from './assets/commercial-gallery.webp';
+import interlude04 from './assets/commercial-closing.webp';
 import thankYouPortrait from './assets/thank-you.webp';
 import ogShare from './assets/og-share.webp';
 import ceremony from './assets/ceremonia.webp';
@@ -27,6 +30,9 @@ export const assets = {
 	gallery04,
 	gallery05,
 	interlude01,
+	interlude02,
+	interlude03,
+	interlude04,
 	thankYouPortrait,
 	ogShare,
 	ceremony,
