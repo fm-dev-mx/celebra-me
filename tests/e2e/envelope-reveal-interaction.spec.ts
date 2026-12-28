@@ -284,12 +284,16 @@ test.describe('shared envelope reveal interaction', () => {
 			);
 			const calls = { play: 0, pause: 0 };
 			(window as Window & { musicCalls?: typeof calls }).musicCalls = calls;
+			// Only the song is replaced: a filmed envelope plays its own silent video.
+			const { play: playMedia, pause: pauseMedia } = HTMLMediaElement.prototype;
 			HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) {
+				if (this instanceof HTMLVideoElement) return playMedia.call(this);
 				calls.play += 1;
 				this.dispatchEvent(new Event('playing'));
 				return Promise.resolve();
 			};
 			HTMLMediaElement.prototype.pause = function pause(this: HTMLMediaElement) {
+				if (this instanceof HTMLVideoElement) return pauseMedia.call(this);
 				calls.pause += 1;
 				this.dispatchEvent(new Event('pause'));
 			};
