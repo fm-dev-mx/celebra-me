@@ -503,6 +503,12 @@ export async function prepareCompletePage(
 			if (!item.hasAttribute('data-reveal-pending') || !item.checkVisibility()) continue;
 			item.scrollIntoView({ block: 'center', behavior: 'instant' });
 			await new Promise((resolve) => setTimeout(resolve, 40));
+			// The entrance observer reports once per rendered frame. On a loaded runner a frame can
+			// outlast the dwell, and moving on then leaves the item at its pending opacity, so wait
+			// for the reveal itself, bounded in frames.
+			for (let frame = 0; frame < 30 && item.hasAttribute('data-reveal-pending'); frame++) {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+			}
 		}
 	});
 	await waitForVisualHydration(page, { completePage: true });
