@@ -78,6 +78,11 @@
 		--gallery-caption-padding: 0.5rem 0 0;
 	}
 
+	// The sales pill steps aside where the photographs carry their credits at the foot of the screen.
+	[data-section-kind='gallery'] {
+		--demo-floating-quote-over: hidden;
+	}
+
 	// Commercial card after the portfolio: her cover portrait, with the face above the words.
 	.demo-conversion {
 		--demo-conversion-photo-position: 50% 18%;

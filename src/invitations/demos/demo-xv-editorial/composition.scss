@@ -119,10 +119,10 @@ $resting-ink: 45%;
 		grid-template-columns: max(5.25rem, 136 * var(--kp-u)) 1fr;
 	}
 
-	// From a small tablet up, and on a phone on its side, the commercial portrait takes the right side at its
-	// own size instead of stretching under the words; the shade moves to the left and is measured
-	// from the photograph's own edge, so that edge stays hidden however wide the page is.
-	@media (width >= 640px), (orientation: landscape) and (height <= 500px) {
+	// Above the narrow layout, and on a phone on its side, the commercial portrait takes the right
+	// side at its own size instead of stretching under the words; the shade moves to the left and is
+	// measured from the photograph's own edge, so that edge stays hidden however wide the page is.
+	@media (width > 600px), (orientation: landscape) and (height <= 500px) {
 		.demo-conversion[data-placement='gallery'] {
 			--demo-conversion-min-height: clamp(500px, 64vw, 640px);
 			--demo-conversion-photo-position: 50% 30%;
