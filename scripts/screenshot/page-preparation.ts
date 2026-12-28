@@ -29,11 +29,26 @@ async function waitForCustomElements(page: Page): Promise<void> {
 	try {
 		await page.evaluate(async () => {
 			if (typeof window.customElements === 'undefined') return;
-			const customNames = ['ds-envelope-reveal', 'ds-editorial-cover'];
+			const customNames = ['ds-envelope-reveal', 'ds-editorial-cover', 'ds-veil-reveal'];
 			for (const name of customNames) {
 				if (document.querySelector(name)) {
 					await window.customElements.whenDefined(name).catch(() => {});
 				}
+			}
+			// The veil is drawn after its photograph and cloth arrive.
+			const veil = document.querySelector('ds-veil-reveal:not([hidden])');
+			if (veil && !veil.matches('[data-veil-ready], [data-veil-state="fallback"]')) {
+				await new Promise<void>((resolve) => {
+					const observer = new MutationObserver(() => {
+						if (veil.matches('[data-veil-ready], [data-veil-state="fallback"]')) done();
+					});
+					const done = () => {
+						observer.disconnect();
+						resolve();
+					};
+					observer.observe(veil, { attributes: true });
+					window.setTimeout(done, 10_000);
+				});
 			}
 		});
 	} catch {

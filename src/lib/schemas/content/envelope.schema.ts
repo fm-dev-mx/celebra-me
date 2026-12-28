@@ -17,6 +17,7 @@ export const envelopeRevealVariantSchema = z.enum([
 	'silver-thread',
 	'storybook-lanterns',
 	'storybook-butterflies',
+	'veil',
 ]);
 export type EnvelopeRevealVariant = z.infer<typeof envelopeRevealVariantSchema>;
 
@@ -32,6 +33,32 @@ export const envelopeOpeningVideoSchema = z
 		poster: z.string().startsWith('/'),
 	})
 	.strict();
+
+/** A point of the cover photograph, as fractions of its width and height. */
+const photoPointSchema = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
+
+/** The part of the bride's veil that keeps waving after the opening: still at `head`, free at `tail`. */
+const veilRippleSchema = z
+	.object({
+		head: photoPointSchema,
+		tail: photoPointSchema,
+		outline: z.array(photoPointSchema).min(3).max(16),
+	})
+	.strict();
+
+/**
+ * Geometry of the `veil` opening over the hero photographs (phone and, with `Wide`, desktop):
+ * where the sun stands and which part of the photograph waves. The opening works without it.
+ */
+export const envelopeVeilSchema = z
+	.object({
+		sun: photoPointSchema.optional(),
+		sunWide: photoPointSchema.optional(),
+		ripple: veilRippleSchema.optional(),
+		rippleWide: veilRippleSchema.optional(),
+	})
+	.strict();
+export type EnvelopeVeil = z.infer<typeof envelopeVeilSchema>;
 
 export const envelopeSchema = z
 	.object({
@@ -62,6 +89,7 @@ export const envelopeSchema = z
 			.object({ scene: AssetSchema, lid: AssetSchema, lidInside: AssetSchema })
 			.strict()
 			.optional(),
+		veil: envelopeVeilSchema.optional(),
 		// A pre-rendered opening clip played behind the live envelope; the poster is its first frame.
 		openingVideo: envelopeOpeningVideoSchema.optional(),
 		cardLabel: z.string().trim().max(60).optional(),

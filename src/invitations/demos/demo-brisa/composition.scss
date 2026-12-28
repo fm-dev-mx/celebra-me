@@ -160,35 +160,6 @@ $wet-sand: rgb(24 40 42);
 	}
 }
 
-// The card in the envelope frames the same photograph. Phones narrow the frame so both names fit
-// under it, without the date that the cover already gives; wide screens give the landscape the full
-// card and shorten the card to it.
-.event--demo-brisa.theme-preset--jewelry-box-wedding .envelope-reveal-stage {
-	--night-envelope-window-width: 41%;
-
-	.invitation-reveal-card__date {
-		display: none;
-	}
-
-	// The guest's name steps out before the photograph lands over it.
-	&.is-handing-off .envelope-guest-external {
-		opacity: 0%;
-		transition: opacity 200ms ease-out;
-	}
-
-	@media (width >= 62rem) {
-		--night-envelope-window-width: 100%;
-
-		.invitation-reveal-card {
-			aspect-ratio: 0.88;
-		}
-
-		.night-envelope-window {
-			border-radius: 0.3rem;
-		}
-	}
-}
-
 .event--demo-brisa.theme-preset--jewelry-box-wedding {
 	// Six photographs in one sheet: phones keep the two mirrored blocks, wider screens set them side
 	// by side, so the two principal photographs close the row and the four small ones meet inside.
@@ -377,33 +348,6 @@ $wet-sand: rgb(24 40 42);
 
 		.family__name {
 			justify-content: flex-start;
-		}
-	}
-
-	.envelope-wrapper[data-variant='night-envelope'] {
-		.personalized-label {
-			opacity: 100%;
-		}
-
-		// The words hang under the seal without lifting it from the fold.
-		.envelope-seal-hint {
-			position: absolute;
-			top: 100%;
-			left: 50%;
-			max-width: none;
-			white-space: nowrap;
-			translate: -50% 0;
-			opacity: 100%;
-		}
-
-		@media (orientation: landscape) and (height <= 500px) {
-			.envelope-seal-button {
-				translate: 0 -0.75rem;
-			}
-
-			.envelope-seal-hint {
-				margin-top: 0.25rem;
-			}
 		}
 	}
 
