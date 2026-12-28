@@ -12,7 +12,7 @@
             "file": "pages/demo-xv-demo-xv-western-mobile.png",
             "sha256": "4025600c6c270c3b28ebb4cfea68375bf2b426a0e036eb1449a3e9b56d16306c",
             "contentHash": "88e8cec7992f0c7d243451c88017bcbf60e4db96516cfcdad60d8e5f37d8a7c0",
-            "assetHash": "45c00049a0d5f8a8c0b4d5fb64a58e578b324fdba8d820a1ace02bc6d91b67bf",
+            "assetHash": "bd7d96fb97fc4dd35f1e74bd7cc00244663f89b7e6c95853d20ee07de77c3fde",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -24,7 +24,7 @@
             "file": "pages/demo-xv-demo-xv-western-desktop.png",
             "sha256": "14df10593a53540629eae5db92b903e902f96b21ff0dbda6245087d1ececcdbe",
             "contentHash": "88e8cec7992f0c7d243451c88017bcbf60e4db96516cfcdad60d8e5f37d8a7c0",
-            "assetHash": "45c00049a0d5f8a8c0b4d5fb64a58e578b324fdba8d820a1ace02bc6d91b67bf",
+            "assetHash": "bd7d96fb97fc4dd35f1e74bd7cc00244663f89b7e6c95853d20ee07de77c3fde",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -38,7 +38,7 @@
             "file": "pages/demo-xv-demo-xv-western-mobile.png",
             "sha256": "4025600c6c270c3b28ebb4cfea68375bf2b426a0e036eb1449a3e9b56d16306c",
             "contentHash": "88e8cec7992f0c7d243451c88017bcbf60e4db96516cfcdad60d8e5f37d8a7c0",
-            "assetHash": "45c00049a0d5f8a8c0b4d5fb64a58e578b324fdba8d820a1ace02bc6d91b67bf",
+            "assetHash": "bd7d96fb97fc4dd35f1e74bd7cc00244663f89b7e6c95853d20ee07de77c3fde",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -50,7 +50,7 @@
             "file": "pages/demo-xv-demo-xv-western-desktop.png",
             "sha256": "14df10593a53540629eae5db92b903e902f96b21ff0dbda6245087d1ececcdbe",
             "contentHash": "88e8cec7992f0c7d243451c88017bcbf60e4db96516cfcdad60d8e5f37d8a7c0",
-            "assetHash": "45c00049a0d5f8a8c0b4d5fb64a58e578b324fdba8d820a1ace02bc6d91b67bf",
+            "assetHash": "bd7d96fb97fc4dd35f1e74bd7cc00244663f89b7e6c95853d20ee07de77c3fde",
             "comparisonResult": "CANDIDATE"
         }
     ]

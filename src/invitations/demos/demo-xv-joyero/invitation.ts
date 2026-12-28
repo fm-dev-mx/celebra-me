@@ -1,12 +1,19 @@
 import { defineDemoInvitation } from '@/lib/invitation/demo-invitation';
 
-const THUMBNAIL_ALT = 'Ivanna de espaldas con vestido rosa pálido, abriendo unas puertas de hierro';
+const THUMBNAIL_ALT = 'Ivanna de espaldas con vestido champaña, abriendo unas puertas de hierro';
 
 export default defineDemoInvitation({
 	slug: 'demo-xv-joyero',
 	eventType: 'xv',
 	routeSlug: 'joyero',
-	ogImageAlt: 'Ivanna con vestido rosa pálido, corona y ramo, en una galería de arcos',
+	conversionPhotos: {
+		gallery: {
+			key: 'interlude03',
+			alt: 'Tocador antiguo con espejo dorado, junto a una ventana al atardecer',
+		},
+		closing: { key: 'interlude04', alt: 'Patio de arcos de cantera al atardecer' },
+	},
+	ogImageAlt: 'Ivanna con vestido champaña, corona dorada y ramo, en un patio de arcos',
 	showroom: {
 		title: 'Joyero',
 		styleName: 'Joyero',
@@ -18,7 +25,7 @@ export default defineDemoInvitation({
 		reviewStatus: 'approved',
 		sortOrder: 45,
 		ctaMessage: 'Hola, quisiera conocer el estilo Joyero para una invitación de XV años.',
-		thumbnail: { key: 'hero', alt: THUMBNAIL_ALT, objectPosition: '50% 35%' },
-		selectorThumbnail: { key: 'hero', alt: THUMBNAIL_ALT, objectPosition: '50% 35%' },
+		thumbnail: { key: 'hero', alt: THUMBNAIL_ALT, objectPosition: '50% 25%' },
+		selectorThumbnail: { key: 'hero', alt: THUMBNAIL_ALT, objectPosition: '50% 25%' },
 	},
 });
