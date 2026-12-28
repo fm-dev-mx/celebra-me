@@ -10,9 +10,9 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "sha256": "38e400ee05de9d094a1f3eceb903e8f2ab0f2bebcea378c7260a73a4ff6b42dc",
-            "contentHash": "d0424ff643eb31a91e5bbb78ceab39c9a8e0467fc90cc7588230c9c6e70ddff8",
-            "assetHash": "01328a3f93b573b14be9b4d401cfeca74360b363c9f2397e96670ed386385990",
+            "sha256": "4cec72b7a5ab7b9c6df03544282ba628c5eec049e5b89931ccdff77bfb47b900",
+            "contentHash": "695e651f554f577dba3622f56101c5163a86a1475c6beebde34bfb77c7fe2666",
+            "assetHash": "35ed10483d0f94af2828ac41501616eac402178b97b5b4e219fd348efc0a1573",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -22,9 +22,9 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
-            "sha256": "1d17253779ed268eed5eafc9fbc9e2f6f28223011ae4e7ac7dc03b114e3729d7",
-            "contentHash": "d0424ff643eb31a91e5bbb78ceab39c9a8e0467fc90cc7588230c9c6e70ddff8",
-            "assetHash": "01328a3f93b573b14be9b4d401cfeca74360b363c9f2397e96670ed386385990",
+            "sha256": "0ec294f2aff6996b4d2859520f08532c04510c03c4aec87d5310da8bba5ae5a7",
+            "contentHash": "695e651f554f577dba3622f56101c5163a86a1475c6beebde34bfb77c7fe2666",
+            "assetHash": "35ed10483d0f94af2828ac41501616eac402178b97b5b4e219fd348efc0a1573",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -36,9 +36,9 @@
             "preset": "editorial",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-editorial-mobile.png",
-            "sha256": "38e400ee05de9d094a1f3eceb903e8f2ab0f2bebcea378c7260a73a4ff6b42dc",
-            "contentHash": "d0424ff643eb31a91e5bbb78ceab39c9a8e0467fc90cc7588230c9c6e70ddff8",
-            "assetHash": "01328a3f93b573b14be9b4d401cfeca74360b363c9f2397e96670ed386385990",
+            "sha256": "4cec72b7a5ab7b9c6df03544282ba628c5eec049e5b89931ccdff77bfb47b900",
+            "contentHash": "695e651f554f577dba3622f56101c5163a86a1475c6beebde34bfb77c7fe2666",
+            "assetHash": "35ed10483d0f94af2828ac41501616eac402178b97b5b4e219fd348efc0a1573",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -48,9 +48,9 @@
             "preset": "editorial",
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-editorial-desktop.png",
-            "sha256": "1d17253779ed268eed5eafc9fbc9e2f6f28223011ae4e7ac7dc03b114e3729d7",
-            "contentHash": "d0424ff643eb31a91e5bbb78ceab39c9a8e0467fc90cc7588230c9c6e70ddff8",
-            "assetHash": "01328a3f93b573b14be9b4d401cfeca74360b363c9f2397e96670ed386385990",
+            "sha256": "0ec294f2aff6996b4d2859520f08532c04510c03c4aec87d5310da8bba5ae5a7",
+            "contentHash": "695e651f554f577dba3622f56101c5163a86a1475c6beebde34bfb77c7fe2666",
+            "assetHash": "35ed10483d0f94af2828ac41501616eac402178b97b5b4e219fd348efc0a1573",
             "comparisonResult": "CANDIDATE"
         }
     ]
