@@ -1,14 +1,13 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/a11y' as a11y;
-@use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/vellum-sections' as vellum;
+@use '../../../styles/tools/velvet-case-cover' as velvet;
+@use '../../../styles/tools/velvet-case-sections' as jewels;
 
-// Lettering on the velvet, and the shade that seats it.
+// Lettering on the velvet.
 $cream: rgb(251 240 224);
-$champagne: rgb(240 216 170);
-$engraved: 0 1px 2px rgb(30 16 12 / 55%);
 
 // Joyero demo: ivory, sand, champagne gold and espresso. The jewel case runs through the whole
 // invitation: its velvet, bronze edges, clasp and pearls carry the sections.
@@ -62,6 +61,7 @@ $engraved: 0 1px 2px rgb(30 16 12 / 55%);
 	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
 		&:not(.header-base--scrolled, .is-scrolled) {
 			--header-nav-title-color: #{$cream};
+			--header-nav-color-transparent: #{$cream};
 		}
 	}
 
@@ -76,116 +76,7 @@ $engraved: 0 1px 2px rgb(30 16 12 / 55%);
 // foot. Wide screens and phones on their side split it: name on velvet left, photograph right, and
 // the bronze edge of the case between them.
 .event--demo-xv-joyero.theme-preset--jewelry-box .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover(rgb(52 30 25), 50% 4%);
-	@include quiet.thread(rgb(224 196 140), $champagne, rgb(240 216 170 / 40%));
-	@include quiet.name-layout($cream);
-
-	--cover-velvet:
-		radial-gradient(ellipse 90% 80% at 28% 22%, rgb(255 226 210 / 16%), transparent 65%),
-		radial-gradient(ellipse 120% 110% at 45% 45%, transparent 45%, rgb(30 16 12 / 46%) 100%),
-		linear-gradient(rgb(52 30 25 / 34%) 0 0), var(--joyero-velvet);
-	--cover-edge: 6.4vw;
-	--cover-name-size: min(28vw, 14svh);
-	--hero-heading-paint: none;
-	--hero-heading-fill: currentcolor;
-
-	background: var(--cover-velvet);
-
-	.invitation-hero__background img {
-		filter: none;
-	}
-
-	.invitation-hero__background::after {
-		background: var(--cover-velvet);
-		mask-image: linear-gradient(0deg, rgb(0 0 0) 34%, rgb(0 0 0 / 88%) 40%, transparent 57%);
-	}
-
-	.invitation-hero__nickname-badge,
-	.invitation-hero__title br {
-		display: none;
-	}
-
-	// «Mis XV años» stays on screen over the name; the shared layout would hide it.
-	.invitation-hero__label {
-		inset: auto auto calc(10.6rem + var(--cover-name-size) * 1.1) 1.5rem;
-		width: auto;
-		height: auto;
-		clip-path: none;
-		font: 600 0.8rem/1 var(--font-display);
-		letter-spacing: 0.32em;
-		text-transform: uppercase;
-		color: $champagne;
-		text-shadow: $engraved;
-	}
-
-	.invitation-hero__title-wrapper {
-		bottom: 9.6rem;
-		left: 1.1rem;
-	}
-
-	.invitation-hero__title {
-		margin: 0;
-		font:
-			400 var(--cover-name-size) / 0.9 'Pinyon Script',
-			cursive;
-		color: $cream;
-		text-shadow: $engraved;
-	}
-
-	.invitation-hero__title-line--surname {
-		display: block;
-		margin: 0.5rem 0 0 0.4rem;
-		font: 500 0.78rem/1 var(--font-display);
-		letter-spacing: 0.24em;
-		text-transform: uppercase;
-		color: $champagne;
-	}
-
-	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
-		--cover-name-size: min(11vw, 24svh);
-
-		.invitation-hero__background {
-			left: 44%;
-			overflow: visible;
-			width: 56%;
-
-			&::after {
-				inset: 0 auto 0 -8px;
-				width: 16px;
-				height: 100%;
-				background: url('./assets/canto.webp') 0 0 / 16px auto;
-				box-shadow:
-					-10px 0 22px rgb(20 10 8 / 40%),
-					8px 0 18px rgb(20 10 8 / 30%);
-				mask-image: none;
-			}
-		}
-
-		.invitation-hero__label {
-			inset: 32svh auto auto var(--cover-edge);
-		}
-
-		.invitation-hero__title-wrapper {
-			top: 36svh;
-			bottom: auto;
-			left: calc(var(--cover-edge) - 0.8vw);
-		}
-
-		.invitation-hero__title-line--surname {
-			margin: 1.2rem 0 0 0.8vw;
-			font-size: 0.95rem;
-		}
-	}
-
-	// A phone on its side: date over venue on the velvet, clear of the bouquet.
-	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
-		.invitation-hero__details {
-			inset: auto auto 1rem var(--cover-edge);
-			flex-direction: column;
-			align-items: flex-start;
-			white-space: nowrap;
-		}
-	}
+	@include velvet.split-cover;
 }
 
 // Inherited text starts from the ink; small labels take the deep rose.
@@ -242,17 +133,6 @@ $engraved: 0 1px 2px rgb(30 16 12 / 55%);
 		}
 	}
 
-	.gifts-section[data-variant='sealed-envelope'] {
-		--gifts-title-size: clamp(2.5rem, 5vw, 3.5rem);
-		--gifts-title-weight: 500;
-		--gifts-title-letter-spacing: 0;
-
-		.gifts-section__title {
-			line-height: 1.1;
-			text-transform: none;
-		}
-	}
-
 	// Joyero follows a light memories section, so omit inked-letter's dark espresso top band.
 	.thank-you-section[data-variant='inked-letter'] {
 		--thank-you-letter-background: var(--joyero-thank-you-bg);
@@ -262,11 +142,6 @@ $engraved: 0 1px 2px rgb(30 16 12 / 55%);
 	.gallery-section__title {
 		color: var(--color-text-primary);
 		font-family: var(--font-display);
-		font-size: clamp(2.5rem, 5vw, 3.5rem);
-		font-weight: 500;
-		letter-spacing: 0;
-		line-height: 1.1;
-		text-transform: none;
 	}
 
 	.invitation-footer {
@@ -300,257 +175,53 @@ $engraved: 0 1px 2px rgb(30 16 12 / 55%);
 // Reversible scroll-tied motion; plays once without view timelines, at rest under reduced motion.
 .event--demo-xv-joyero.theme-preset--jewelry-box #invitation-sections-container {
 	@include vellum.scroll-reveal;
+
+	// Every section title stands alone, at one size and without ornament.
+	.family__title,
+	.gallery-section__title,
+	.countdown-title,
+	.event-location__heading,
+	.event-location__indications-heading,
+	.itinerary__title,
+	.rsvp__title,
+	.gifts-section__title,
+	.memories-section__title {
+		font-size: clamp(2.25rem, 5vw, 3.5rem);
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1.1;
+		text-transform: none;
+		text-wrap: balance;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.family__title,
+	.gifts-section__title {
+		margin-bottom: 1rem;
+	}
+
+	.family__header-divider,
+	.itinerary__header-flourish,
+	.gifts-section__flourish {
+		display: none;
+	}
 }
 
 // Guest pass: the card lies in the tray of the jewel case and its code rests on the velvet. The
 // tray is a stretched frame with its hinges on top and the clasp at the foot.
 .event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
 	@include vellum.keepsake-pass;
-
-	--kp-tray-shade: rgb(30 16 12 / 60%);
-	--kp-brass: rgb(190 168 132);
-
-	.kp__stage {
-		rotate: 0deg;
-		filter: drop-shadow(0 1px 1px rgb(48 34 25 / 45%))
-			drop-shadow(0 9px 9px rgb(48 34 25 / 30%));
-	}
-
-	.kp__ticket {
-		border: calc(58 * var(--kp-u)) solid transparent;
-		border-image: url('./assets/marco.webp') 96 fill / 1 / 0 stretch;
-		filter: none;
-
-		&::before {
-			content: '';
-			position: absolute;
-			z-index: -1;
-			inset: calc(-71 * var(--kp-u)) calc(40 * var(--kp-u)) auto;
-			height: calc(18 * var(--kp-u));
-			background:
-				url('./assets/bisagra.webp') left / auto 100% no-repeat,
-				url('./assets/bisagra.webp') right / auto 100% no-repeat;
-		}
-
-		&::after {
-			content: '';
-			position: absolute;
-			bottom: calc(-90 * var(--kp-u));
-			left: 50%;
-			width: calc(74 * var(--kp-u));
-			aspect-ratio: 80 / 62;
-			background: url('./assets/broche.webp') center / contain no-repeat;
-			filter: drop-shadow(0 3px 3px rgb(30 16 12 / 45%));
-			translate: -50% 0;
-		}
-	}
-
-	.kp__main,
-	.kp__stub {
-		padding: 0;
-		background: none;
-		border-radius: 0;
-		mask: none;
-	}
-
-	.kp__motif,
-	.kp__stub::before,
-	.kp__stub > .kp__paper::after {
-		display: none;
-	}
-
-	.kp__main {
-		margin: calc(20 * var(--kp-u)) calc(20 * var(--kp-u)) 0;
-		border-radius: calc(26 * var(--kp-u));
-		box-shadow:
-			0 0 0 1px rgb(146 124 84 / 75%),
-			0 2px 0 1px var(--kp-brass),
-			0 3px 3px 1px var(--kp-tray-shade),
-			0 9px 14px rgb(30 16 12 / 45%),
-			0 0 calc(18 * var(--kp-u)) calc(5 * var(--kp-u)) rgb(38 20 16 / 40%);
-	}
-
-	.kp__main > .kp__paper {
-		min-height: 0;
-		padding: calc(250 * var(--kp-u)) calc(14 * var(--kp-u)) calc(44 * var(--kp-u));
-		border-radius: inherit;
-		text-align: center;
-		mask: none;
-	}
-
-	.kp__head {
-		align-items: center;
-
-		// The crown, laid at the head of the card.
-		&::after {
-			content: '';
-			position: absolute;
-			top: 0;
-			left: 50%;
-			width: calc(270 * var(--kp-u));
-			aspect-ratio: 1;
-			background: url('./assets/corona.webp') center / contain no-repeat;
-			translate: -50% 0;
-		}
-	}
-
-	.kp__pase,
-	.kp__lab,
-	.kp__celeb,
-	.kp__when,
-	.kp__scan,
-	.kp__w,
-	.kp__guest,
-	.kp__n {
-		font-family: var(--vellum-font-serif);
-	}
-
-	.kp__pase {
-		position: static;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		font-size: max(0.75rem, calc(24 * var(--kp-u)));
-		letter-spacing: 0.28em;
-		writing-mode: horizontal-tb;
-		transform: none;
-	}
-
-	.kp__celeb {
-		margin-top: calc(18 * var(--kp-u));
-	}
-
-	.kp__for {
-		margin-top: calc(24 * var(--kp-u));
-	}
-
-	.kp__guest {
-		font-weight: 500;
-	}
-
-	.kp__when {
-		font-size: max(0.9375rem, calc(28 * var(--kp-u)));
-	}
-
-	.kp__stub > .kp__paper {
-		gap: calc(16 * var(--kp-u));
-		min-height: calc(216 * var(--kp-u));
-		padding: calc(38 * var(--kp-u)) calc(26 * var(--kp-u)) calc(24 * var(--kp-u));
-		background: none;
-		box-shadow: none;
-		mask: none;
-	}
-
-	.kp__n {
-		background: none;
-		color: rgb(246 226 184);
-		filter: none;
-		text-shadow: 0 1px 2px var(--kp-tray-shade);
-	}
-
-	.kp__w,
-	.kp__scan {
-		color: rgb(255 247 236);
-		text-shadow: 0 1px 2px var(--kp-tray-shade);
-	}
-
-	.kp__scan {
-		font-size: max(0.875rem, calc(22 * var(--kp-u)));
-	}
-
-	.kp__qr {
-		border-color: rgb(146 124 84);
-		border-radius: calc(18 * var(--kp-u));
-		box-shadow:
-			0 2px 0 var(--kp-brass),
-			0 3px 3px var(--kp-tray-shade),
-			0 8px 12px rgb(30 16 12 / 42%);
-	}
+	@include velvet.tray-pass;
 }
 
-// Family: a plain letterhead on the page's paper, so it does not seam against its neighbours.
+// Family: a plain letterhead on the page's paper, so it does not seam against its neighbours. The
+// pair of earrings keeps the parents and the godparents company, one each.
 .event--demo-xv-joyero.theme-preset--jewelry-box .family {
-	--family-filigree-display: none;
-	--family-bg: var(--color-surface-primary);
-	--family-vignette-bg: none;
-	--family-texture-opacity: 0;
-	--family-padding-block: 4rem;
-	--family-panel-spacing: 1.5rem 0;
-	--family-name-size: clamp(1.55rem, 3vw, 2rem);
-	--family-name-max-width: 27ch;
-	--family-name-line-height: 1.3;
-	--family-group-padding: 1.5rem 0;
-	--family-list-gap: 1.25rem;
-	--family-divider: var(--vellum-foil-rule);
-	--family-divider-opacity: 100%;
-
-	.family__name {
-		text-wrap: balance;
-	}
-
-	// Asymmetric pair under a centred letterhead: parents left, godparents right.
-	.family__group--parents,
-	.family__group--godparents {
-		--family-parents-margin-inline: 0;
-
-		width: 100%;
-	}
-
-	.family__group--parents {
-		--family-group-text-align: left;
-		--family-item-align: flex-start;
-		--family-list-align-items: flex-start;
-
-		.family__name {
-			justify-content: flex-start;
-			text-align: left;
-		}
-	}
-
-	.family__group--godparents {
-		--family-group-text-align: right;
-		--family-item-align: flex-end;
-		--family-list-align-items: flex-end;
-
-		.family__name {
-			justify-content: flex-end;
-			text-align: right;
-		}
-	}
-
-	// Side by side from tablet up; the horizontal pivot rule becomes redundant there.
-	@media (width >= 768px) {
-		.family__content {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: clamp(2.5rem, 6vw, 4.5rem);
-			align-items: start;
-		}
-
-		.family__group + .family__group::before {
-			display: none;
-		}
-	}
-
-	.family__title {
-		font-size: clamp(2.5rem, 5vw, 3.5rem);
-		font-weight: 500;
-		letter-spacing: 0;
-		line-height: 1.1;
-	}
-
-	// Each godparent's role reads as the same label as «Mis padres».
-	.family__group-title,
-	.family__group--godparents .family__member-role {
-		font-size: var(--vellum-eyebrow-size);
-		font-weight: 500;
-		letter-spacing: var(--vellum-eyebrow-spacing);
-		color: rgb(var(--vellum-rose-deep-rgb));
-	}
-
-	.family__group--godparents .family__member-role {
-		opacity: 90%;
-	}
+	@include jewels.earring-pair;
 }
 
 // Reserve the breath after an interlude so the title does not sit on the photograph.
@@ -580,11 +251,6 @@ $engraved: 0 1px 2px rgb(30 16 12 / 55%);
 
 	.itinerary__header {
 		text-align: center;
-	}
-
-	.itinerary__header-flourish .flourish-diamond {
-		background: var(--vellum-foil);
-		box-shadow: none;
 	}
 
 	.itinerary__item-time {

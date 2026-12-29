@@ -265,8 +265,16 @@
 	--footer-pull-label-size: 0.875rem;
 	--footer-pull-breathe: footer-pull-breathe;
 
-	// The velvet of the jewel case, tiled at one scale wherever it appears.
-	--joyero-velvet: url('./assets/terciopelo.webp') 0 0 / 402px;
+	// Materials of the jewel case, read by the `velvet-case-*` mixins. The velvet tiles at one scale
+	// wherever it appears.
+	--velvet-case-velvet: url('./assets/decor/velvet.webp') 0 0 / 402px;
+	--velvet-case-edge: url('./assets/decor/edge.webp');
+	--velvet-case-tray: url('./assets/decor/tray.webp');
+	--velvet-case-hinge: url('./assets/decor/hinge.webp');
+	--velvet-case-clasp: url('./assets/decor/clasp.webp');
+	--velvet-case-crown: url('./assets/decor/crown.webp');
+	--velvet-case-earring-parents: url('./assets/decor/earring-parents.webp');
+	--velvet-case-earring-godparents: url('./assets/decor/earring-godparents.webp');
 
 	// The song's wave over the cover: ivory on the velvet at the foot, ink where the split cover
 	// puts the photograph in that corner.

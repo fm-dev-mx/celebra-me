@@ -25,6 +25,7 @@ import dressCodeGallery05 from './assets/inspiracion-joven-ella.webp';
 import dressCodeGallery06 from './assets/inspiracion-joven-el.webp';
 import dressCodeGallery07 from './assets/inspiracion-senora.webp';
 
+// Stylesheet-only art (the materials of the jewel case) lives in assets/decor/.
 export const assets = {
 	hero,
 	gallery01,
