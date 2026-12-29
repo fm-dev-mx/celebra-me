@@ -5,6 +5,9 @@ export default defineDemoInvitation({
 	eventType: 'xv',
 	routeSlug: 'editorial',
 	entries: ['revista', 'estuche', 'rosas', 'pista'],
+	entryContent: {
+		estuche: { teaserDetails: '18 de septiembre de 2027' },
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'hero',

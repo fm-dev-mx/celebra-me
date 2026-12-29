@@ -39,6 +39,9 @@
 	// The hero photo as a cover: a bright one steps back behind the words.
 	--demo-entry-cover-light: 1;
 	--demo-entry-cover-strip: 50% 18%;
+
+	// Where a phone's cover sets its words, so they leave the face free: start, center or end.
+	--demo-entry-cover-words: center;
 }
 
 .demo-entry-gate {
@@ -179,13 +182,6 @@ html:has(.demo-entry-panel[open]) {
 		}
 	}
 
-	// The line above the name already says the edition, and here it would land on the photo's edge.
-	@media (width >= 48rem) {
-		.editorial-cover__metadata {
-			display: none;
-		}
-	}
-
 	.editorial-cover__background::after {
 		background:
 			linear-gradient(
@@ -201,6 +197,61 @@ html:has(.demo-entry-panel[open]) {
 				color-mix(in srgb, var(--demo-entry-ground) 14%, transparent) 60%,
 				color-mix(in srgb, var(--demo-entry-ground) 88%, transparent) 100%
 			);
+	}
+
+	.editorial-cover__venue {
+		color: var(--ec-accent-strong);
+	}
+
+	// Wide screens open the magazine: the words on one page and the portrait on the other, where no
+	// line can cross the face.
+	@media (width >= 48rem) {
+		--demo-entry-photo-page: 44%;
+		--ec-masthead-size: min(8vw, 17svh);
+		--ec-headline-size: min(8.4vw, 17svh);
+
+		.editorial-cover__background {
+			left: auto;
+			width: var(--demo-entry-photo-page);
+			mask-image: linear-gradient(to right, transparent, black 26%);
+
+			img {
+				filter: none;
+			}
+
+			&::after {
+				background: linear-gradient(
+					to top,
+					var(--demo-entry-ground) 0%,
+					color-mix(in srgb, var(--demo-entry-ground) 82%, transparent) 22%,
+					transparent 44%
+				);
+			}
+		}
+
+		// The frame runs through the first line of words now that they start at the margin.
+		.editorial-cover-container::before {
+			content: none;
+		}
+
+		.editorial-masthead,
+		.editorial-cover__content {
+			margin-right: calc(var(--demo-entry-photo-page) - 2rem);
+		}
+
+		.editorial-cover__content {
+			grid-column: 1 / -1;
+			padding-inline-end: 0;
+		}
+
+		// The line above the name already says the edition.
+		.editorial-cover__metadata {
+			display: none;
+		}
+	}
+
+	.editorial-cover__cover-line {
+		text-wrap: balance;
 	}
 
 	// A theme may set every heading in dark capitals, too wide for a cover and lost on the photo.
@@ -228,6 +279,9 @@ html:has(.demo-entry-panel[open]) {
 	--celestial-letter-card: var(--demo-entry-paper);
 	--celestial-letter-card-ink: var(--demo-entry-paper-ink);
 	--celestial-letter-card-accent: var(--demo-entry-paper-accent);
+	--env-text-secondary: var(--demo-entry-ink);
+	--env-seal-icon-override: color-mix(in srgb, var(--demo-entry-paper-ink) 45%, black);
+	--env-instruction-color: var(--demo-entry-ink);
 
 	// Phones: a full name stays on one line, or it pushes the guest onto the cue.
 	@media (width < 48rem) {
@@ -254,8 +308,19 @@ html:has(.demo-entry-panel[open]) {
 		text-align: left;
 	}
 
-	.envelope-seal-monogram {
-		color: var(--demo-entry-ground);
+	.envelope-details__accent {
+		opacity: 100%;
+	}
+
+	.envelope-seal-button__visual svg text {
+		opacity: 100%;
+	}
+
+	// The larger line for the guest needs its own air above the cue.
+	@media (width >= 48rem) and (height >= 40rem) {
+		.envelope-external-instruction {
+			margin-top: 1.25rem;
+		}
 	}
 }
 
@@ -265,12 +330,57 @@ html:has(.demo-entry-panel[open]) {
 	--night-envelope-star: var(--demo-entry-ink);
 	--night-envelope-card-bg: var(--demo-entry-paper);
 	--night-envelope-card-ink: var(--demo-entry-paper-ink);
-	--night-envelope-card-label-ink: var(--demo-entry-paper-accent);
+	--night-envelope-card-label-ink: color-mix(
+		in srgb,
+		var(--demo-entry-paper-accent) 25%,
+		var(--demo-entry-paper-ink)
+	);
+	--night-envelope-wax-press: color-mix(in srgb, var(--demo-entry-paper-ink) 70%, black);
+
+	.invitation-reveal-card__ampersand {
+		color: var(--night-envelope-card-label-ink);
+	}
+}
+
+// What the letter inside says under the names: the demo's ink, never thinned past reading.
+[data-demo-entry-tried]
+	.envelope-wrapper:is([data-variant='celestial-letter'], [data-variant='storybook-butterflies'])
+	:is(
+		.invitation-reveal-card__ampersand,
+		.invitation-reveal-card__label,
+		.invitation-reveal-card__date,
+		.invitation-reveal-card__tagline,
+		.invitation-reveal-card__guest-label,
+		.invitation-reveal-card__guest-name
+	) {
+	color: color-mix(in srgb, var(--demo-entry-paper-ink) 82%, black);
+	opacity: 100%;
 }
 
 [data-demo-entry-tried]
 	.envelope-wrapper:is([data-variant='night-envelope'], [data-variant='disco-night']) {
-	--env-instruction-color: color-mix(in srgb, var(--demo-entry-metal) 55%, var(--demo-entry-ink));
+	--env-instruction-color: color-mix(in srgb, var(--demo-entry-metal) 25%, var(--demo-entry-ink));
+}
+
+// Wide screens shrink the line for the guest to a caption; here it keeps the size of a name.
+@media (width >= 48rem) and (height >= 40rem) {
+	[data-demo-entry-tried]
+		.envelope-wrapper:is(
+			[data-variant='celestial-letter'],
+			[data-variant='night-envelope'],
+			[data-variant='disco-night'],
+			[data-variant='storybook-butterflies']
+		)
+		.envelope-tease
+		.guest-personalized {
+		.personalized-name {
+			font-size: 1.25rem;
+		}
+
+		.personalized-label {
+			font-size: 0.75rem;
+		}
+	}
 }
 
 // The letter holds a photo of any proportion, a name of any length and the date: the photo keeps to
@@ -279,6 +389,10 @@ html:has(.demo-entry-panel[open]) {
 	.envelope-wrapper:is([data-variant='night-envelope'], [data-variant='disco-night']) {
 	.night-envelope-window {
 		width: min(64%, calc(var(--reveal-card-width) * 0.62 * var(--arch-photo-ratio, 0.75)));
+	}
+
+	.invitation-reveal-card__inner {
+		justify-content: center;
 	}
 
 	.invitation-reveal-card__name {
@@ -326,6 +440,11 @@ html:has(.demo-entry-panel[open]) {
 	);
 	--disco-night-letter-bottom: var(--demo-entry-ground);
 	--disco-night-name-ink: var(--demo-entry-ink);
+
+	// The stars repeat across the whole screen: the cue keeps its own patch of night.
+	.envelope-external-instruction__button {
+		background: radial-gradient(closest-side, var(--demo-entry-ground) 72%, transparent);
+	}
 
 	// The mirror ball is silver in every demo: dark initials, in a face that reads that small.
 	.envelope-seal-monogram {
@@ -378,6 +497,15 @@ html:has(.demo-entry-panel[open]) {
 			white-space: nowrap;
 		}
 
+		.editorial-cover__content {
+			align-content: var(--demo-entry-cover-words);
+		}
+
+		// The strip under the masthead already says the edition.
+		.editorial-cover__label {
+			display: none;
+		}
+
 		.editorial-cover__metadata,
 		.editorial-cover__cover-lines,
 		.editorial-cover__footer {
@@ -392,8 +520,18 @@ html:has(.demo-entry-panel[open]) {
 			.editorial-cover__footer {
 				display: none;
 			}
+
+			.editorial-cover__label {
+				display: block;
+			}
 		}
 	}
+}
+
+// Old-style faces draw these lines too thin for the velvet and the brass.
+[data-demo-entry-tried='estuche'] .envelope-wrapper[data-variant='jewel-case'] {
+	--jewel-case-lettering: rgb(252 242 224);
+	--jewel-case-engraving: rgb(52 33 10);
 }
 
 // The film is always wine paper and gold foil, whatever the colours of the demo.
@@ -407,7 +545,7 @@ html:has(.demo-entry-panel[open]) {
 		rgb(230 184 92) 80%
 	);
 	--filmed-letter-ink: rgb(75 21 34);
-	--filmed-letter-ink-soft: rgb(90 53 33);
+	--filmed-letter-ink-soft: rgb(74 42 25);
 	--filmed-letter-accent: rgb(142 31 47);
 	--filmed-letter-rule: rgb(230 184 92);
 
@@ -464,13 +602,17 @@ html:has(.demo-entry-panel[open]) {
 		font-family: var(--font-body);
 	}
 
+	.invitation-reveal-card__date {
+		text-wrap: balance;
+	}
+
 	// The wax takes a drawn icon or a monogram: with both the initial is pressed twice.
 	.envelope-seal-button__visual .seal-icon {
 		display: none;
 	}
 
 	.envelope-seal-monogram {
-		color: color-mix(in srgb, var(--demo-entry-paper-ink) 88%, var(--demo-entry-metal));
+		color: color-mix(in srgb, var(--demo-entry-paper-ink) 88%, black);
 	}
 
 	&:not(.is-opening) {
@@ -480,6 +622,87 @@ html:has(.demo-entry-panel[open]) {
 		.envelope-external-instruction,
 		.envelope-external-instruction__button {
 			opacity: 100%;
+		}
+	}
+}
+
+// A phone on its side has no strip to spare: the button waits in the corner and the envelope takes
+// the height back. The magazine keeps its button in the middle, under its own words.
+@media (orientation: landscape) and (height < 30rem) {
+	[data-demo-entry]:has(.envelope-wrapper) {
+		--demo-entry-reserve: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+
+		.demo-entry-gate {
+			right: calc(1rem + env(safe-area-inset-right, 0px));
+			left: auto;
+			transform: none;
+		}
+	}
+
+	// The name keeps to its own line under a smaller seal.
+	[data-demo-entry-tried]
+		.envelope-wrapper:is(
+			[data-variant='night-envelope'],
+			[data-variant='disco-night'],
+			[data-variant='storybook-butterflies']
+		) {
+		--env-seal-size-min: 3.25rem;
+		--env-seal-size-max: 3.25rem;
+		--env-title-size: 1.75rem;
+
+		.envelope-tease {
+			padding-bottom: 1rem;
+		}
+
+		.envelope-zone--identity {
+			align-self: end;
+			padding-top: 0;
+		}
+
+		.envelope-zone--seal {
+			translate: 0 -1.75rem;
+		}
+
+		.envelope-manifest-label {
+			display: none;
+		}
+	}
+
+	[data-demo-entry-tried='carta'] .envelope-wrapper[data-variant='celestial-letter'] {
+		--env-title-size: 1.375rem;
+
+		gap: 0.25rem;
+
+		.envelope-container {
+			width: 13rem;
+		}
+
+		.envelope-zone--stamp {
+			display: none;
+		}
+
+		.envelope-zone--identity {
+			top: calc(100% + 0.75rem);
+			right: auto;
+			width: max-content;
+		}
+
+		:is(.personalized-label, .envelope-external-instruction__button) {
+			white-space: nowrap;
+		}
+	}
+
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper {
+		--ec-masthead-size: 2.5rem;
+		--ec-headline-size: 2.25rem;
+
+		.editorial-cover__label,
+		.editorial-cover__footer {
+			display: none;
+		}
+
+		.editorial-cover__cta {
+			color: var(--ec-text-primary);
 		}
 	}
 }

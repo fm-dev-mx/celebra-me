@@ -8,6 +8,11 @@ export default defineDemoInvitation({
 	routeSlug: 'joyero',
 	entries: ['estuche', 'rosas', 'carta', 'revista', 'pista'],
 	entryContent: {
+		rosas: { cardTagline: 'Una noche en marfil y oro' },
+		carta: {
+			cardTagline: 'Una noche en marfil y oro',
+			sealIcon: 'monogram',
+		},
 		revista: {
 			coverEdition: 'XV',
 			coverLines: ['Una noche en marfil y oro', 'Retrato de sus quince años'],
