@@ -328,6 +328,15 @@ so Meta sends the webhook again; storage slower than 3 seconds also answers 5xx 
 under way finishes in the background. Logs carry counts and error codes, never texts, phones or
 `wamid`s.
 
+`src/lib/whatsapp/reply.service.ts` stores a reply before it calls Meta, with a `local:` placeholder
+instead of a `wamid`. The row takes the real `wamid` when Meta accepts it, gets a `failed` status
+when Meta refuses it, and keeps the placeholder without a status when the outcome is unknown: Meta
+may have delivered it, so it is never sent again.
+
+Photos and audios are copied to the private R2 bucket bound as `WHATSAPP_MEDIA`, under
+`whatsapp-media/<conversation id>/`. The daily cron deletes them after 12 months. Privacy deletions
+must go through `deleteWhatsAppChats()`, never the RPC alone, because it also deletes those files.
+
 Privacy requests use `export_whatsapp_chats()` and `delete_whatsapp_chats()`, by `user_id` or by
 phone. The daily `engagement_maintenance` cron calls `purge_whatsapp_chats()`, which deletes in
 batches every chat without messages for 12 months. Customers, leads and orders are never written.
