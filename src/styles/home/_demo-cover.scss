@@ -23,3 +23,28 @@
 		height: auto;
 	}
 }
+
+// The ground behind a demo is a light tint of its palette, so wine text reads on all.
+[data-demo-tone] {
+	--demo-tone: rgb(228 232 216);
+}
+
+@each $slug,
+	$tone
+		in (
+			'demo-xv-celestial-blue': rgb(209 215 233),
+			'demo-xv-joyero': rgb(240 226 203),
+			'demo-xv-western': rgb(236 214 214),
+			'demo-xv-enchanted-rose': rgb(239 220 227),
+			'demo-brisa': rgb(211 225 231),
+			'demo-boda-anil': rgb(206 212 238),
+			'demo-bautizo-angelic-presence': rgb(221 229 238),
+			'demo-primera-comunion-angelic-presence': rgb(243 224 218),
+			'demo-cumple-luxury-hacienda': rgb(236 214 192),
+			'demo-graduacion-siguiente-capitulo': rgb(222 215 206)
+		)
+{
+	[data-demo-tone='#{$slug}'] {
+		--demo-tone: #{$tone};
+	}
+}

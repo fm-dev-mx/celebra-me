@@ -2,7 +2,7 @@
 /**
  * src/components/home/LandingFaq.astro
  *
- * Questions: five native disclosures in one paper panel, so every answer opens without JavaScript.
+ * Questions: native disclosures in one paper panel, so every answer opens without JavaScript.
  * The section keeps the `#faq-section` anchor the header links to; the same questions feed the
  * FAQPage schema in `landing-schema.ts`.
  */
@@ -12,16 +12,17 @@ import '@/styles/home/_landing-faq.scss';
 
 interface Props {
 	data: FAQData;
+	trackSection?: string;
 }
 
-const { data } = Astro.props;
+const { data, trackSection = 'faq' } = Astro.props;
 ---
 
 <section
 	id="faq-section"
 	class="landing-faq"
 	aria-labelledby="faq-title"
-	data-track-section="faq"
+	data-track-section={trackSection}
 	data-screenshot="landing-faq"
 >
 	<div class="landing-wrap">

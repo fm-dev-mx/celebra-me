@@ -137,6 +137,13 @@ the opening's id as the destination (`estuche`, `rosas`…). The event anchors `
 open that event's tab. Old ids (`product-proof`, `promo-band`, `guest-experience`) stop arriving
 from this landing on; compare section figures across the change only by the ids above.
 
+Below its demos, the XV and boda tabs link to the sales page of the event (`event_page_xv`,
+`event_page_boda`). `/demos` shows that same section alone, with the same ids. On `/demos/xv` and
+`/demos/boda` (`EventPage.astro`) every section id starts with the event: `xv-hero`, `xv-demos`,
+`xv-testimonials`, `xv-pricing`, `xv-faq`, `xv-contact`, and `boda-…`. Their cover and closing carry
+`Ref. XV-PAGINA` or `Ref. BODA-PAGINA`, and each demo card `Ref. XV-<DEMO>-PAGINA`; the
+`data-track-cta` values are those of the landing, plus `event_page_demos` for the cover link.
+
 The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
 phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)
 continues, and the campaign optimizes conversations, not that `Lead`. The retired «Aparta su fecha»

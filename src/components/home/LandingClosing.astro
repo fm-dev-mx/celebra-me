@@ -13,16 +13,21 @@ import '@/styles/home/_landing-closing.scss';
 
 interface Props {
 	data: ContactData;
+	trackSection?: string;
+	/** Message with its own `Ref.`; by default the general quote. */
+	message?: string;
+	eventType?: string;
+	eventLabel?: string;
 }
 
-const { data } = Astro.props;
+const { data, trackSection = 'contact', message, eventType, eventLabel } = Astro.props;
 ---
 
 <section
 	id="contacto"
 	class="landing-closing"
 	aria-labelledby="closing-title"
-	data-track-section="contact"
+	data-track-section={trackSection}
 	data-screenshot="landing-contact"
 >
 	<div class="landing-wrap">
@@ -31,9 +36,12 @@ const { data } = Astro.props;
 			<WhatsAppButton
 				className="landing-button landing-closing__cta"
 				label={PRIMARY_CTA_LABEL}
-				trackSection="contact"
+				message={message}
+				trackSection={trackSection}
 				trackCta="contact_whatsapp"
 				campaignSection="FINAL"
+				eventType={eventType}
+				eventLabel={eventLabel}
 			/>
 			{
 				data.about && (
