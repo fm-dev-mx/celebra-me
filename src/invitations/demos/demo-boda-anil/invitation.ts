@@ -12,6 +12,7 @@ export default defineDemoInvitation({
 	slug: 'demo-boda-anil',
 	eventType: 'boda',
 	routeSlug: 'anil',
+	galleryConversion: false,
 	showroom: {
 		title: 'Añil',
 		styleName: 'Añil',

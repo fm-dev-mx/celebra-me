@@ -30,6 +30,9 @@
 	--color-surface-dark-rgb: var(--indigo-indigo-rgb);
 	--color-action-accent: var(--indigo-silver);
 	--color-action-accent-rgb: var(--indigo-silver-rgb);
+	--demo-conversion-closing-accent: var(--indigo-ivory);
+	--indigo-gift-seal-initials: 'N·E';
+	--header-action-size: 0.8125rem;
 
 	// The shared variants fall back to gold; the accent here is pearl silver, so every variant
 	// accent token resolves to the silver set.
@@ -131,6 +134,10 @@
 
 	#event-header.header-base--transparent {
 		--header-nav-color: var(--color-text-on-dark);
+	}
+
+	.demo-conversion[data-placement='closing'] {
+		--color-action-accent: var(--demo-conversion-closing-accent);
 	}
 
 	.invitation-hero[data-variant='night-arch'] {

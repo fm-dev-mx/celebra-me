@@ -40,6 +40,26 @@ $wall-shade: rgb(14 22 58);
 		row-gap: clamp(1.5rem, 4svh, 2.5rem);
 		padding-inline-start: clamp(0.75rem, 3vw, 2rem);
 	}
+
+	// Phones held sideways: let the section grow so title, parents and godparents never clip.
+	@media (height <= 34rem) {
+		height: auto;
+		min-height: 100svh;
+		padding-block: 2rem;
+
+		.family__container {
+			gap: 1.1rem;
+			padding-block-end: 0;
+		}
+
+		.family__header .family__title {
+			font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+		}
+
+		.family__groups {
+			row-gap: 0.9rem;
+		}
+	}
 }
 
 // Quote: shared indigo stationery scene.
@@ -124,6 +144,10 @@ $wall-shade: rgb(14 22 58);
 
 	height: 100svh;
 
+	.gallery-section__eyebrow {
+		font-size: max(0.75rem, 12px);
+	}
+
 	.gallery-grid {
 		grid-template:
 			'a b' minmax(0, 1fr)
@@ -158,6 +182,23 @@ $wall-shade: rgb(14 22 58);
 			grid-template-rows: repeat(2, minmax(0, 1fr));
 			grid-template-columns: repeat(6, minmax(0, 1fr));
 			gap: 0.9rem;
+		}
+	}
+
+	// Phones held sideways: release the fixed 100svh height so the five portraits are not squeezed into strips.
+	@media (width >= 40rem) and (height <= 34rem) {
+		height: auto;
+		min-height: 100svh;
+		padding-block: 2rem;
+
+		.gallery-grid {
+			/* stylelint-disable-next-line declaration-block-no-redundant-longhand-properties */
+			grid-template-areas:
+				'a a b b d d'
+				'c c c e e e';
+			grid-template-rows: repeat(2, minmax(11rem, 1fr));
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 0.75rem;
 		}
 	}
 
@@ -307,6 +348,25 @@ $wall-shade: rgb(14 22 58);
 	@include indigo-stationery-register.framed-pass-access;
 	@include indigo-stationery-scenes.pinned-program-location; // Readable lines, more air per event.
 
+	// Bump small pass labels («Vista previa», «Invitado») to at least 12px.
+	.personalized-access[data-variant='framed-pass'] {
+		.access-card__eyebrow,
+		.access-card__label {
+			font-size: max(0.75rem, 12px);
+		}
+	}
+
+	// Location: raise «Ver mapa» and «Agendar» to 12px, and replace the shared champagne flutes
+	// with a formal attire icon for Añil's dress code.
+	.event-location[data-variant='pinned-program'] {
+		--pinned-program-program-link-size: 0.75rem;
+
+		.event-location__indications-container .event-location__enclosure::before {
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 100' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M45 14a5 5 0 0 1 5 5c0 3-5 4-5 8'/%3E%3Cpath d='M45 27L16 45h58L45 27Z'/%3E%3Cpath d='M26 45l-4 39h46l-4-39'/%3E%3Cpath d='M38 45l7 10 7-10'/%3E%3Cline x1='45' y1='55' x2='45' y2='84'/%3E%3C/svg%3E")
+				center / contain no-repeat;
+		}
+	}
+
 	@keyframes anil-pinned-ceremony {
 		0%,
 		42.5% {
@@ -430,6 +490,38 @@ $wall-shade: rgb(14 22 58);
 	}
 }
 
+// Thank-you: on landscape phones, place the portrait on the left and the words on the right so
+// the text never falls over the lights or faces.
+@media (width >= 40rem) and (width < 62rem) and (height <= 34rem) {
+	.event--demo-boda-anil.theme-preset--jewelry-box-wedding
+		.thank-you-section[data-variant='veiled-photo'] {
+		--thank-you-bleed-photo-veil-content: none;
+		--thank-you-bleed-veil: radial-gradient(
+			ellipse 55% 70% at 72% 50%,
+			rgb(var(--indigo-indigo-rgb) / 45%),
+			transparent 75%
+		);
+
+		min-height: 100svh;
+		padding: 2rem;
+
+		.photo-frame {
+			--thank-you-focal-point: 50% 60%;
+
+			inset: 1.5rem auto 1.5rem 2rem;
+			width: auto;
+			height: calc(100% - 3rem);
+			aspect-ratio: 3 / 4;
+		}
+
+		.thank-you-content {
+			align-self: center;
+			width: 54%;
+			margin: 0 0 0 auto;
+		}
+	}
+}
+
 // Thank-you: the couple's portrait under the indigo veil, with their words at the foot. A portrait
 // spread across a wide screen would put the message on the bride's face, so from 62rem the photo
 // stands unframed on the left, and the words take the right half of the indigo ground.
@@ -495,6 +587,23 @@ $wall-shade: rgb(14 22 58);
 /* stylelint-disable-next-line no-duplicate-selectors */
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-register.framed-register-rsvp;
+
+	// Step 2: separate the seat hint from the children field; Step 3: remove programmatic focus box
+	// on the heading and align the button corners with the rest of the demo.
+	.rsvp-section:has(> .rsvp[data-variant='framed-register']) {
+		.rsvp__guest-hint {
+			margin-bottom: 1rem;
+		}
+
+		.rsvp-steps__heading:focus:not(:focus-visible) {
+			outline: none;
+		}
+
+		.rsvp .rsvp__button,
+		.rsvp .rsvp__button--idle {
+			border-radius: 4px;
+		}
+	}
 }
 
 // Cover: the demo's name is the photograph. The couple laughs in daylight against an indigo wall that
@@ -570,10 +679,26 @@ $wall-shade: rgb(14 22 58);
 		line-height: inherit;
 	}
 
-	// Tablets keep the top of the tall photograph, where the bare wall is.
-	@media (40rem <= width < 62rem) {
+	// Portrait tablets keep the top of the tall photograph, where the bare wall is.
+	@media (40rem <= width < 62rem) and (height > 34rem) {
 		.invitation-hero__background img {
 			object-position: 50% 0%;
+		}
+	}
+
+	// Phones held sideways: show the couple and push the title clear of the header monogram.
+	@media (width < 62rem) and (height <= 34rem) {
+		.invitation-hero__background img {
+			object-position: 50% 72%;
+		}
+
+		.invitation-hero__title-wrapper {
+			top: calc(var(--header-height-scrolled, 56px) + 0.75rem);
+			left: 1.5rem;
+		}
+
+		.invitation-hero__title {
+			font-size: clamp(2.25rem, 11svh, 3.1rem);
 		}
 	}
 
@@ -585,6 +710,23 @@ $wall-shade: rgb(14 22 58);
 	}
 
 	@media (width >= 62rem) {
+		// Darken the upper edge on desktop so the header links read clearly over the wall highlights.
+		.invitation-hero__background::after {
+			background:
+				linear-gradient(
+					180deg,
+					color-mix(in srgb, $wall-shade 72%, transparent) 0%,
+					color-mix(in srgb, $wall-shade 36%, transparent) 12%,
+					transparent 22%
+				),
+				linear-gradient(
+					0deg,
+					color-mix(in srgb, $wall-shade 88%, transparent) 0%,
+					color-mix(in srgb, $wall-shade 60%, transparent) 14%,
+					transparent 30%
+				);
+		}
+
 		.invitation-hero__title-wrapper {
 			top: 23svh;
 			left: 6vw;
@@ -598,6 +740,18 @@ $wall-shade: rgb(14 22 58);
 
 .event--demo-boda-anil {
 	@include quiet.sound-wave(rgb(224 200 150));
+
+	// Mobile menu: show both names («Natalia y Emilio») without altering the shared header markup.
+	.mobile-nav-header__name::after {
+		content: ' y Emilio';
+	}
+
+	// Desktop menu: crisp legibility over the cover highlights.
+	#event-header .event-header__action-btn:not(.event-header__action-btn--cta) {
+		font-weight: 500;
+		opacity: 100%;
+		text-shadow: 0 1px 8px rgb(var(--indigo-indigo-deep-rgb) / 55%);
+	}
 }
 
 // Quote: both portraits start at the section top (the header hides on scroll); the second crossfades
@@ -606,6 +760,32 @@ $wall-shade: rgb(14 22 58);
 	.quote-section[data-variant='veiled-photo'] {
 	&::before {
 		top: 0;
+	}
+
+	// Phones held sideways: split photo left / quote right so the message is never cropped or over faces.
+	@media (width < 62rem) and (height <= 34rem) {
+		height: auto;
+		min-height: 100svh;
+		padding: 2rem 2rem 2rem calc(48% + 1.5rem);
+
+		&::before {
+			inset: 0 52% 0 0;
+			aspect-ratio: auto;
+			background-position: 50% 15%;
+			background-size: cover;
+		}
+
+		&::after {
+			background:
+				linear-gradient(
+					90deg,
+					transparent 0%,
+					transparent 34%,
+					rgb(var(--indigo-indigo-deep-rgb) / 60%) 44%,
+					var(--indigo-indigo-deep) 50%
+				),
+				var(--indigo-quote-tint);
+		}
 	}
 
 	.quote-texture {
@@ -621,6 +801,13 @@ $wall-shade: rgb(14 22 58);
 		transform-origin: 50% 30%;
 		pointer-events: none;
 		animation: anil-crossfade 14s ease-in-out infinite;
+
+		@media (width < 62rem) and (height <= 34rem) {
+			inset: 0 52% 0 0;
+			aspect-ratio: auto;
+			background-position: 50% 15%;
+			background-size: cover;
+		}
 
 		@media (width >= 62rem) {
 			inset: 0 50% 0 0;
