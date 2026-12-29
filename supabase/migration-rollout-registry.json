@@ -406,6 +406,11 @@
             "phase": "neutral",
             "provides": ["cancel_sale_retires_referral_credit"],
             "notes": "Replaces cancel_commercial_sales_order so cancelling takes back, down to a zero balance, the referral credit the order gave. Same signature, security definer and service_role-only grants; changes no existing row and is compatible with the deployed application."
+        },
+        "20261229170000": {
+            "phase": "expand",
+            "provides": ["whatsapp_inbox"],
+            "notes": "Adds whatsapp_conversations, whatsapp_messages and whatsapp_message_statuses (RLS forced, service_role only) with the RPCs that store, mark as read, export, delete and purge chats after 12 months without messages. Additive: no existing object changes. Must be applied before the application whose daily engagement maintenance cron calls purge_whatsapp_chats is deployed, or that step logs failed once a day."
         }
     },
     "appCapabilities": {
@@ -480,6 +485,9 @@
         },
         "visitor_session_client_signals_client": {
             "requiresDbCapabilities": ["visitor_sessions_client_signals"]
+        },
+        "whatsapp_inbox_client": {
+            "requiresDbCapabilities": ["whatsapp_inbox"]
         }
     }
 }

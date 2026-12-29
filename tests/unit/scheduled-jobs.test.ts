@@ -7,6 +7,9 @@ jest.mock('@/lib/rsvp/engagement/engagement-maintenance.service', () => ({
 jest.mock('@/lib/commercial/commercial-retention.service', () => ({
 	runCommercialRetention: jest.fn(),
 }));
+jest.mock('@/lib/whatsapp/retention.service', () => ({
+	runWhatsAppRetention: jest.fn(),
+}));
 jest.mock('@/lib/platform/server/collector/run-collector', () => ({
 	runPlatformUsageCollector: jest.fn(),
 }));
@@ -45,12 +48,14 @@ import { runEngagementMaintenance } from '@/lib/rsvp/engagement/engagement-maint
 import { runMetaEstimatedLeadValueRecalculation } from '@/lib/commercial/meta-capi/estimated-lead-value';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
 import { SCHEDULED_JOB_CRONS, runScheduledJob } from '@/lib/server/scheduled-jobs';
+import { runWhatsAppRetention } from '@/lib/whatsapp/retention.service';
 
 const cleanup = runMemoriesCleanup as jest.MockedFunction<typeof runMemoriesCleanup>;
 const maintenance = runEngagementMaintenance as jest.MockedFunction<
 	typeof runEngagementMaintenance
 >;
 const retention = runCommercialRetention as jest.MockedFunction<typeof runCommercialRetention>;
+const whatsAppRetention = runWhatsAppRetention as jest.MockedFunction<typeof runWhatsAppRetention>;
 const metaRetention = runMetaConversionRetention as jest.MockedFunction<
 	typeof runMetaConversionRetention
 >;
@@ -95,6 +100,13 @@ const retentionResult = {
 	complete: true,
 };
 
+const whatsAppRetentionResult = {
+	conversationsDeleted: 3,
+	orphanStatusesDeleted: 0,
+	batches: 1,
+	complete: true,
+};
+
 const metaRetentionResult = {
 	conversionEventsDeleted: 4,
 	consentWithdrawalsDeleted: 1,
@@ -119,6 +131,7 @@ describe('runScheduledJob', () => {
 		jest.clearAllMocks();
 		deployEnvironment.mockReturnValue('preview');
 		retention.mockResolvedValue(retentionResult);
+		whatsAppRetention.mockResolvedValue(whatsAppRetentionResult);
 		metaRetention.mockResolvedValue(metaRetentionResult);
 		metaLeadValue.mockResolvedValue('completed');
 		deliveryEnabled.mockReturnValue(false);
@@ -220,7 +233,7 @@ describe('runScheduledJob', () => {
 		);
 	});
 
-	it('never purges commercial analytics without a declared deploy identity', async () => {
+	it('never purges commercial analytics or chats without a declared deploy identity', async () => {
 		deployEnvironment.mockReturnValue(null);
 		maintenance.mockResolvedValue(maintenanceResult);
 		await expect(runScheduledJob(SCHEDULED_JOB_CRONS.engagement_maintenance)).resolves.toEqual({
@@ -229,6 +242,34 @@ describe('runScheduledJob', () => {
 		});
 		expect(maintenance).toHaveBeenCalledTimes(1);
 		expect(retention).not.toHaveBeenCalled();
+		expect(whatsAppRetention).not.toHaveBeenCalled();
+	});
+
+	it('purges expired WhatsApp chats every day, even when the commercial purge fails', async () => {
+		maintenance.mockResolvedValue(maintenanceResult);
+		retention.mockRejectedValueOnce(new Error('rpc down'));
+		await runScheduledJob(SCHEDULED_JOB_CRONS.engagement_maintenance);
+		expect(whatsAppRetention).toHaveBeenCalledTimes(1);
+		expect(info).toHaveBeenCalledWith(
+			'[whatsapp][retention] completed',
+			whatsAppRetentionResult,
+		);
+	});
+
+	it('fails the daily job when the WhatsApp purge fails, without logging the error body', async () => {
+		maintenance.mockResolvedValue(maintenanceResult);
+		whatsAppRetention.mockRejectedValueOnce(
+			new SupabaseHttpError(500, '{"row":"echo"}', 'XX000'),
+		);
+		await expect(runScheduledJob(SCHEDULED_JOB_CRONS.engagement_maintenance)).resolves.toEqual({
+			job: 'engagement_maintenance',
+			status: 'failed',
+		});
+		expect(error).toHaveBeenCalledWith('[whatsapp][retention] failed', {
+			status: 500,
+			code: 'XX000',
+		});
+		expect(metaLeadValue).toHaveBeenCalledTimes(1);
 	});
 
 	it('fails the job when either daily analytics step fails, after running both', async () => {

@@ -310,6 +310,22 @@ Behavior: [`payment-access-and-preview.md`](../invitations/payment-access-and-pr
   `meta_conversion_recoveries`) are documented in
   [`commercial-attribution.md`](../tracking/commercial-attribution.md).
 
+### WhatsApp Inbox
+
+`20261229170000_whatsapp_inbox.sql` adds the storage of the WhatsApp Cloud API inbox, used only
+through `src/lib/whatsapp/inbox.repository.ts`:
+
+- `whatsapp_conversations`: one row per Meta `user_id`. `phone_e164` is optional and not unique
+  (Meta omits it for people with a username, and the `user_id` changes with the number). The phone
+  links the chat to `customers` and `leads` while those links are empty.
+- `whatsapp_messages`: one row per `wamid`, so a webhook Meta delivers twice is stored once.
+- `whatsapp_message_statuses`: one row per (`wamid`, `status`), without a foreign key because a
+  status may arrive before its message.
+
+Privacy requests use `export_whatsapp_chats()` and `delete_whatsapp_chats()`, by `user_id` or by
+phone. The daily `engagement_maintenance` cron calls `purge_whatsapp_chats()`, which deletes in
+batches every chat without messages for 12 months. Customers, leads and orders are never written.
+
 ### Archive / Restore
 
 Admin clicks "Archivar" → `archive_invitation()` RPC:
@@ -363,8 +379,8 @@ Admin clicks "Restaurar" → `restore_invitation()` RPC:
   `20261012200000_retire_claim_codes_and_intake_capture.sql`).
 - **Service-role only**: `audit_logs`, `deleted_*` views, archive/restore RPCs,
   `invitation_access_controls` (read), `set_invitation_access_control()` (the only write path),
-  `platform_usage_snapshots`, `meta_ads_insights_daily`, `meta_organic_insights_daily`, and
-  `trusted_devices` (RLS forced, no browser policies).
+  `platform_usage_snapshots`, `meta_ads_insights_daily`, `meta_organic_insights_daily`,
+  `trusted_devices` and `whatsapp_*` (RLS forced, no browser policies).
 - **Asset metadata**: `invitation_assets` is managed by service-role API routes; binaries live in
   Supabase Storage locally and on R2 in Preview/Production (see Asset Library above).
 

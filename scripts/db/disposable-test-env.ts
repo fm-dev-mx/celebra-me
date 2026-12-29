@@ -589,6 +589,7 @@ const PGTAP_FILES = [
 	'order_invitation_drafts.test.sql',
 	'meta_conversion_event_compatibility.test.sql',
 	'visitor_session_consent_withdrawal.test.sql',
+	'whatsapp_inbox.test.sql',
 ];
 
 function cmdRunTests(): void {

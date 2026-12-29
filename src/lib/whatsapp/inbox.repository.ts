@@ -1,0 +1,233 @@
+import { supabaseRestRequest } from '@/lib/server/supabase';
+import type {
+	StoredWhatsAppMessage,
+	StoreWhatsAppMessageInput,
+	StoreWhatsAppStatusInput,
+	WhatsAppChatsDeletion,
+	WhatsAppChatsExport,
+	WhatsAppConversation,
+	WhatsAppDeliveryStatus,
+	WhatsAppMessage,
+	WhatsAppMessageDirection,
+	WhatsAppPerson,
+} from '@/lib/whatsapp/inbox.types';
+
+/**
+ * Server-only storage of the WhatsApp inbox. The tables accept only the service role, so every
+ * caller must authorize first: the webhook by its Meta signature, the dashboard by its session.
+ */
+
+/** Also bounds the statuses request: 50 wamids stay well under the 8 KB URL limit. */
+const WHATSAPP_PAGE_SIZE = 50;
+
+interface ConversationRow {
+	id: string;
+	user_id: string;
+	phone_e164: string | null;
+	profile_name: string | null;
+	customer_id: string | null;
+	lead_id: string | null;
+	last_message_at: string;
+	last_inbound_at: string | null;
+	unread_count: number;
+}
+
+interface MessageRow {
+	id: string;
+	wamid: string;
+	direction: WhatsAppMessageDirection;
+	message_type: string;
+	body: string | null;
+	content: Record<string, unknown>;
+	sent_at: string;
+	created_at: string;
+}
+
+interface StatusRow {
+	wamid: string;
+	status: WhatsAppDeliveryStatus;
+	occurred_at: string;
+	error_code: number | null;
+	error_title: string | null;
+}
+
+const CONVERSATION_SELECT =
+	'id,user_id,phone_e164,profile_name,customer_id,lead_id,last_message_at,last_inbound_at,unread_count';
+const MESSAGE_SELECT = 'id,wamid,direction,message_type,body,content,sent_at,created_at';
+const STATUS_SELECT = 'wamid,status,occurred_at,error_code,error_title';
+
+const quoted = (value: string): string => `"${value.replace(/["\\]/g, '\\$&')}"`;
+
+/** Rows after `cursor` in a list ordered by both columns, newest first. */
+const olderThan = (
+	[column, tieBreaker]: [string, string],
+	[value, tieValue]: [string, string],
+): string =>
+	`&or=${encodeURIComponent(
+		`(${column}.lt.${quoted(value)},and(${column}.eq.${quoted(value)},${tieBreaker}.lt.${quoted(tieValue)}))`,
+	)}`;
+
+const callRpc = <T>(name: string, body: Record<string, unknown>): Promise<T> =>
+	supabaseRestRequest<T>({
+		pathWithQuery: `rpc/${name}`,
+		method: 'POST',
+		useServiceRole: true,
+		body,
+	});
+
+/**
+ * E.164 form of a phone or `wa_id`. WhatsApp still reports Mexican mobiles with the retired
+ * «1» after the country code (5215512345678), while customers and leads store +525512345678.
+ */
+export function whatsAppPhoneToE164(phone: string | undefined): string | undefined {
+	const digits = phone?.replace(/\D/g, '').replace(/^521(?=\d{10}$)/, '52');
+	return digits && /^[1-9]\d{6,14}$/.test(digits) ? `+${digits}` : undefined;
+}
+
+/** Stores a message once per wamid and creates or refreshes the conversation it belongs to. */
+export async function storeWhatsAppMessage(
+	input: StoreWhatsAppMessageInput,
+): Promise<StoredWhatsAppMessage> {
+	const stored = await callRpc<{
+		conversation_id: string;
+		message_id: string;
+		inserted: boolean;
+	}>('store_whatsapp_message', {
+		p_user_id: input.userId,
+		p_wamid: input.wamid,
+		p_direction: input.direction,
+		p_message_type: input.messageType,
+		p_sent_at: input.sentAt,
+		p_body: input.body ?? null,
+		p_content: input.content ?? {},
+		p_phone_e164: whatsAppPhoneToE164(input.phone) ?? null,
+		p_profile_name: input.profileName ?? null,
+	});
+	return {
+		conversationId: stored.conversation_id,
+		messageId: stored.message_id,
+		inserted: stored.inserted,
+	};
+}
+
+/** Stores a delivery status once per (wamid, status); it may arrive before its message. */
+export async function storeWhatsAppStatus(
+	input: StoreWhatsAppStatusInput,
+): Promise<{ inserted: boolean }> {
+	const rows = await supabaseRestRequest<Array<{ wamid: string }>>({
+		pathWithQuery: 'whatsapp_message_statuses?on_conflict=wamid,status&select=wamid',
+		method: 'POST',
+		useServiceRole: true,
+		prefer: 'resolution=ignore-duplicates,return=representation',
+		body: {
+			wamid: input.wamid,
+			status: input.status,
+			user_id: input.userId,
+			occurred_at: input.occurredAt,
+			error_code: input.errorCode ?? null,
+			error_title: input.errorTitle ?? null,
+		},
+	});
+	return { inserted: rows.length > 0 };
+}
+
+/** One page of chats, the most recent first. Pass the last chat of a page to read the next one. */
+export async function listWhatsAppConversations(
+	after?: Pick<WhatsAppConversation, 'lastMessageAt' | 'id'>,
+): Promise<WhatsAppConversation[]> {
+	const page = after ? olderThan(['last_message_at', 'id'], [after.lastMessageAt, after.id]) : '';
+	const rows = await supabaseRestRequest<ConversationRow[]>({
+		pathWithQuery: `whatsapp_conversations?select=${CONVERSATION_SELECT}&order=last_message_at.desc,id.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
+		useServiceRole: true,
+	});
+	return rows.map((row) => ({
+		id: row.id,
+		userId: row.user_id,
+		phoneE164: row.phone_e164,
+		profileName: row.profile_name,
+		customerId: row.customer_id,
+		leadId: row.lead_id,
+		lastMessageAt: row.last_message_at,
+		lastInboundAt: row.last_inbound_at,
+		unreadCount: row.unread_count,
+	}));
+}
+
+async function readStatuses(wamids: string[]): Promise<StatusRow[]> {
+	if (!wamids.length) return [];
+	return await supabaseRestRequest<StatusRow[]>({
+		pathWithQuery: `whatsapp_message_statuses?wamid=${encodeURIComponent(
+			`in.(${wamids.map(quoted).join(',')})`,
+		)}&select=${STATUS_SELECT}&order=occurred_at.asc`,
+		useServiceRole: true,
+	});
+}
+
+/**
+ * One page of a thread with its delivery statuses, the newest message first by Meta time. Pass the
+ * last message of a page to read the older ones.
+ */
+export async function readWhatsAppThread(
+	conversationId: string,
+	after?: Pick<WhatsAppMessage, 'sentAt' | 'createdAt'>,
+): Promise<WhatsAppMessage[]> {
+	const page = after ? olderThan(['sent_at', 'created_at'], [after.sentAt, after.createdAt]) : '';
+	const rows = await supabaseRestRequest<MessageRow[]>({
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&select=${MESSAGE_SELECT}&order=sent_at.desc,created_at.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
+		useServiceRole: true,
+	});
+	const statuses = await readStatuses(
+		rows.filter((row) => row.direction === 'outbound').map((row) => row.wamid),
+	);
+	return rows.map((row) => ({
+		id: row.id,
+		wamid: row.wamid,
+		direction: row.direction,
+		messageType: row.message_type,
+		body: row.body,
+		content: row.content,
+		sentAt: row.sent_at,
+		createdAt: row.created_at,
+		statuses: statuses
+			.filter((status) => status.wamid === row.wamid)
+			.map((status) => ({
+				status: status.status,
+				occurredAt: status.occurred_at,
+				errorCode: status.error_code,
+				errorTitle: status.error_title,
+			})),
+	}));
+}
+
+/**
+ * Marks as read the messages stored up to `through`, the greatest `createdAt` on screen, so one
+ * that arrives meanwhile stays unread. Returns the messages still unread, or null when the
+ * conversation does not exist.
+ */
+export async function markWhatsAppConversationRead(
+	conversationId: string,
+	through: string,
+): Promise<number | null> {
+	return await callRpc<number | null>('mark_whatsapp_conversation_read', {
+		p_conversation_id: conversationId,
+		p_through: through,
+	});
+}
+
+function personSelector(person: WhatsAppPerson): Record<string, string> {
+	if ('userId' in person) return { p_user_id: person.userId };
+	const phone = whatsAppPhoneToE164(person.phone);
+	// Deleting or exporting nothing must not look like a completed privacy request.
+	if (!phone) throw new Error('The phone is not a valid international number.');
+	return { p_phone_e164: phone };
+}
+
+/** Everything stored about one person, for an access request. */
+export async function exportWhatsAppChats(person: WhatsAppPerson): Promise<WhatsAppChatsExport> {
+	return await callRpc<WhatsAppChatsExport>('export_whatsapp_chats', personSelector(person));
+}
+
+/** Deletes everything stored about one person. Customers, leads and orders are not touched. */
+export async function deleteWhatsAppChats(person: WhatsAppPerson): Promise<WhatsAppChatsDeletion> {
+	return await callRpc<WhatsAppChatsDeletion>('delete_whatsapp_chats', personSelector(person));
+}
