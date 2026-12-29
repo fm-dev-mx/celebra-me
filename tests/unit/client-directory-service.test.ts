@@ -94,6 +94,15 @@ it('answers 404 for an unknown client and fails when a table cannot be read', as
 	await expect(loadClientList(input, NOW)).rejects.toThrow('down');
 });
 
+it('reads what a client has in favor for recommending someone', async () => {
+	answer({ customers: [{ ...customerRow('ana'), referral_credit_mxn: '200.00' }] });
+	expect((await loadClientDetail('ana', NOW)).referralCredit).toBe(200);
+	expect(readAllPages).toHaveBeenCalledWith(expect.stringContaining('referral_credit_mxn'));
+
+	answer({ leads: [leadRow('prospect')] });
+	expect((await loadClientDetail('prospect', NOW)).referralCredit).toBe(0);
+});
+
 it('reads the referral credit each order gave', async () => {
 	answer({
 		customers: [customerRow('ana')],

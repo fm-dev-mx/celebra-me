@@ -1,0 +1,104 @@
+// Event sales pages (EventPage.astro): one large phone on the cover and one card per demo, all of
+// them with the same proportions. The rest of the page uses the landing sections.
+
+// A whole screen inside a phone frame; nothing is cut off.
+.event-phone {
+	display: block;
+	width: min(64%, 210px);
+	margin-inline: auto;
+	padding: 5px;
+	border-radius: var(--landing-radius-phone);
+	background: var(--landing-phone-frame);
+	box-shadow: 0 18px 40px rgb(43 11 23 / 26%);
+
+	// As tall as its capture: every `card` cover has the same proportions.
+	.demo-cover {
+		height: auto;
+		border-radius: calc(var(--landing-radius-phone) - 5px);
+	}
+
+	&--cover {
+		width: min(78%, 230px);
+
+		@media (width >= 860px) {
+			width: 300px;
+			border-radius: var(--landing-radius-phone-lg);
+
+			.demo-cover {
+				border-radius: calc(var(--landing-radius-phone-lg) - 5px);
+			}
+		}
+	}
+}
+
+.event-demos {
+	// «Ver demos» lands below the fixed header.
+	scroll-margin-top: var(--landing-header-height);
+	background: var(--landing-ground);
+	color: var(--landing-text);
+	font: 400 1rem/1.55 var(--landing-sans);
+
+	&__head {
+		@media (width >= 860px) {
+			text-align: center;
+		}
+	}
+
+	&__lead {
+		margin: 12px 0 0;
+		font-size: var(--landing-text-lead);
+	}
+
+	// Wrapping row, so a last row with fewer demos stays centred at the same card size.
+	&__list {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 44px 26px;
+		margin: 28px 0 0;
+		padding: 0;
+		list-style: none;
+
+		@media (width >= 860px) {
+			gap: 64px 26px;
+			margin-top: 48px;
+		}
+	}
+}
+
+.event-demo {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	flex: 0 1 356px;
+	min-width: min(100%, 260px);
+	text-align: center;
+
+	&__stage {
+		display: block;
+		width: 100%;
+		padding-block: 28px;
+		border-radius: var(--landing-radius-panel);
+		background: var(--demo-tone);
+	}
+
+	&__name {
+		margin: 20px 0 0;
+		color: var(--landing-title);
+		font: 500 2.1rem/1.1 var(--landing-serif);
+		letter-spacing: -0.01em;
+	}
+
+	&__cta {
+		margin-top: 14px;
+		width: min(100%, 230px);
+	}
+
+	&__quote {
+		margin-top: 4px;
+
+		svg {
+			color: inherit;
+		}
+	}
+}

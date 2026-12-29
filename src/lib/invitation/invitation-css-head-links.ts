@@ -27,6 +27,21 @@ function isLockedRsvpPage(page: InvitationPageContext, viewModel: InvitationView
 	);
 }
 
+/** Stylesheets the opening brings; the veil replaces the envelope, so no envelope skin loads. */
+function openingCssInput(
+	envelope: InvitationPageContext['envelope'],
+): Pick<InvitationCssResolverInput, 'envelopeVariant' | 'editorialCover' | 'veilReveal'> {
+	const revealVariant = envelope?.revealVariant;
+	if (revealVariant === 'veil') return { veilReveal: true };
+	return {
+		envelopeVariant: resolveEnvelopeDataVariant(revealVariant, envelope?.variant),
+		editorialCover:
+			revealVariant === 'editorial-cover'
+				? (envelope?.coverExperience ?? 'standard')
+				: undefined,
+	};
+}
+
 /** Build the single CSS resolver input shared by Public and Preview routes. */
 export function buildInvitationCssResolverInput(input: {
 	page: InvitationPageContext;
@@ -49,15 +64,8 @@ export function buildInvitationCssResolverInput(input: {
 			quote: viewModel.sections.quote?.variant,
 			memories: viewModel.sections.memories?.variant,
 		},
-		envelopeVariant: resolveEnvelopeDataVariant(
-			page.envelope?.revealVariant,
-			page.envelope?.variant,
-		),
+		...openingCssInput(page.envelope),
 		visualProfileId: viewModel.visualProfileId,
-		editorialCover:
-			page.envelope?.revealVariant === 'editorial-cover'
-				? (page.envelope.coverExperience ?? 'standard')
-				: undefined,
 		ornamentSet: viewModel.composition?.ornaments,
 		footerVariant: viewModel.composition?.footerVariant,
 		isLockedRsvp: isLockedRsvpPage(page, viewModel),

@@ -11,7 +11,11 @@ jest.mock('@/lib/tracking/repository', () => ({
 
 import { createLeadCode } from '@/lib/tracking/lead-code';
 import { createLeadFromTrackingEvent } from '@/lib/tracking/lead.service';
-import { upsertLead, findLeadByCode } from '@/lib/tracking/lead.repository';
+import {
+	findLeadByCode,
+	resolveLeadReferralAttribution,
+	upsertLead,
+} from '@/lib/tracking/lead.repository';
 import { findVisitorSessionMetaAttribution, insertTrackingEvent } from '@/lib/tracking/repository';
 
 const mockUpsertLead = upsertLead as jest.MockedFunction<typeof upsertLead>;
@@ -86,6 +90,30 @@ describe('createLeadFromTrackingEvent', () => {
 					lead_channel: 'whatsapp',
 				}),
 			}),
+		);
+	});
+
+	it('saves who recommended a new lead', async () => {
+		const attribution = {
+			referredByCustomerId: 'customer-ana',
+			referralCodeUsed: 'ANA24',
+			referrerExternalId: 'external-ana',
+		};
+		jest.mocked(resolveLeadReferralAttribution).mockResolvedValueOnce(attribution);
+		await createLeadFromTrackingEvent({
+			leadCode: 'CM-AB12CD',
+			sessionId: '22222222-2222-4222-8222-222222222222',
+			sourceEventId: '33333333-3333-4333-8333-333333333333',
+			channel: 'whatsapp',
+			visitorId: 'visitor_44444444-4444-4444-8444-444444444444',
+			referralCode: 'ANA24',
+		});
+
+		expect(resolveLeadReferralAttribution).toHaveBeenCalledWith(
+			expect.objectContaining({ referralCode: 'ANA24' }),
+		);
+		expect(mockUpsertLead).toHaveBeenCalledWith(
+			expect.objectContaining({ leadCode: 'CM-AB12CD', ...attribution }),
 		);
 	});
 

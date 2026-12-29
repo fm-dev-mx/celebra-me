@@ -1,0 +1,317 @@
+// ==========================================================================
+// VELVET CASE, KEEPSAKES — the gallery, the countdown and the shared album of the Joyero demo, set
+// as things kept in its jewel case. Mixins only, included under `#invitation-sections-container`.
+// The art arrives as `--velvet-case-*` tokens, so the photographs stay with the invitation that
+// owns them.
+// ==========================================================================
+
+$engraving: rgb(28 18 10);
+$score: rgb(38 25 14 / 45%);
+
+// Gallery: a velvet drawer under a bronze lip, with the photographs laid in it as framed prints. The
+// commercial panel closes the drawer edge to edge on phones. Include on `.gallery-section`.
+@mixin velvet-drawer {
+	--gallery-title-color: rgb(251 240 224);
+	--gallery-item-padding: 0;
+	--gallery-item-border: 0;
+	--gallery-item-bg: none;
+	--gallery-item-radius: 3px;
+	--gallery-item-shadow:
+		0 0 0 5px rgb(246 238 226), 0 6px 4px 3px rgb(30 16 12 / 45%),
+		0 18px 26px 2px rgb(30 16 12 / 45%);
+
+	position: relative;
+	padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+	background: linear-gradient(rgb(52 30 25 / 34%) 0 0), var(--velvet-case-velvet);
+	box-shadow: inset 0 26px 30px -16px rgb(30 16 12 / 55%);
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 1;
+		height: 12px;
+		background: linear-gradient(
+			rgb(174 152 106),
+			rgb(88 72 44) 45%,
+			rgb(130 108 70) 70%,
+			rgb(60 46 28)
+		);
+	}
+
+	.gallery-section__title {
+		color: rgb(251 240 224);
+	}
+
+	.gallery-section__eyebrow {
+		color: rgb(240 216 170);
+	}
+
+	.gallery-grid {
+		gap: 22px;
+	}
+
+	.gallery-grid__item {
+		overflow: visible;
+
+		&::after {
+			display: none;
+		}
+	}
+
+	.demo-conversion {
+		width: 100%;
+		max-width: none;
+		height: 400px;
+		min-height: 0;
+		margin: clamp(3.5rem, 6vw, 5rem) 0 0;
+	}
+
+	.demo-conversion__content {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-end;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: clamp(1.5rem, 3vw, 2.5rem);
+		background: linear-gradient(
+			80deg,
+			rgb(38 26 20 / 88%),
+			rgb(38 26 20 / 62%) 45%,
+			transparent 78%
+		);
+	}
+
+	@media (width >= 768px) {
+		@include drawer-in-one-view;
+	}
+}
+
+// Wide screens: the wide print leads and the four portraits fill two columns beside it, so the whole
+// drawer fits one view.
+@mixin drawer-in-one-view {
+	.gallery-section__container,
+	.gallery-grid {
+		width: 100%;
+		max-width: 72rem;
+	}
+
+	.gallery-grid {
+		display: grid;
+		grid-template: repeat(2, minmax(0, 1fr)) / 730fr 292fr 292fr;
+		align-items: stretch;
+		gap: 30px;
+		height: auto;
+		margin-bottom: clamp(2rem, 4vw, 3.5rem);
+		aspect-ratio: 1374 / 600;
+	}
+
+	.gallery-grid .gallery-grid__item.gallery-grid__item {
+		position: relative;
+		inset: auto;
+		grid-area: auto;
+		align-self: stretch;
+		width: auto;
+		height: 100%;
+		min-height: 0;
+		max-height: none;
+		margin: 0;
+		aspect-ratio: auto;
+		transform: none;
+		translate: none;
+
+		img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: 50% 20%;
+			aspect-ratio: auto;
+		}
+	}
+
+	.gallery-grid .gallery-grid__item.gallery-grid__item--feature {
+		order: -1;
+		grid-row: 1 / 3;
+
+		img {
+			object-position: 45% 50%;
+		}
+	}
+
+	.demo-conversion {
+		width: min(100%, 72rem);
+		height: 300px;
+		margin-inline: auto;
+	}
+}
+
+// Countdown: the numbers are engraved on a brushed bronze plate. The plate is one photograph per
+// layout, so its screws keep their shape. Include on the `foil-calendar` countdown.
+@mixin engraved-plate {
+	.countdown-container {
+		max-width: none;
+	}
+
+	.countdown__timer {
+		align-content: center;
+		box-sizing: border-box;
+		width: min(100% + 40px, 398px);
+		max-width: none;
+		height: 340px;
+		margin-inline: max(-20px, (100% - 398px) / 2);
+		padding: 58px 56px 60px;
+		border: 0;
+		border-radius: 0;
+		background: var(--velvet-case-plate) center / 100% 100% no-repeat;
+		box-shadow: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.countdown__value {
+		background: none;
+		color: $engraving;
+		-webkit-text-fill-color: currentcolor;
+		font-weight: 500;
+		text-shadow:
+			0 1.2px 0 rgb(255 240 208 / 62%),
+			0 -0.6px 0 rgb(20 10 4 / 55%);
+	}
+
+	.countdown__label {
+		color: $engraving;
+		font-weight: 600;
+		text-shadow: 0 1px 0 rgb(255 240 208 / 45%);
+	}
+
+	.countdown__segment[data-unit]::before,
+	.countdown__segment[data-unit]::after {
+		box-shadow: none;
+	}
+
+	// The days keep the foil rule and the wide label of the variant.
+	.countdown__segment[data-unit]:not([data-unit='days']) {
+		border-color: $score;
+
+		&::before,
+		&::after {
+			background-color: $score;
+		}
+
+		.countdown__label {
+			letter-spacing: 0.04em;
+		}
+	}
+
+	@media (width >= 768px) {
+		.countdown__timer {
+			width: 700px;
+			height: 436px;
+			margin-inline: auto;
+			padding: 78px 104px;
+			background-image: var(--velvet-case-plate-wide);
+		}
+	}
+}
+
+// Album: the code is one more print, over two printed photographs of the session. Include on the
+// `card` memories section.
+@mixin album-prints {
+	padding-block: clamp(3.25rem, 6vw, 5rem);
+	background: var(--color-surface-primary);
+
+	.memories-section__inner {
+		padding: 0 0.5rem;
+		border: 0;
+		background: none;
+	}
+
+	.memories-section__qr {
+		position: relative;
+		isolation: isolate;
+		row-gap: 2.5rem;
+		width: 100%;
+		margin-block: 2.25rem 0.25rem;
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			top: -0.9rem;
+			z-index: -1;
+			width: 9.5rem;
+			height: 12.5rem;
+			border: 0.5rem solid rgb(255 253 248);
+			box-shadow:
+				0 2px 4px rgb(48 34 26 / 28%),
+				0 10px 18px rgb(48 34 26 / 24%);
+		}
+
+		&::before {
+			left: calc(50% - 10.6rem);
+			background: var(--velvet-case-print-left) center / cover;
+			rotate: -8deg;
+		}
+
+		&::after {
+			right: calc(50% - 10.6rem);
+			background: var(--velvet-case-print-right) center / cover;
+			rotate: 7deg;
+		}
+	}
+
+	.memories-section__qr-frame {
+		padding: 0.75rem;
+		box-shadow:
+			0 2px 4px rgb(48 34 26 / 30%),
+			0 12px 22px rgb(48 34 26 / 30%);
+	}
+
+	@media (width >= 860px) {
+		.memories-section__inner {
+			grid-template: 1fr auto auto auto 1fr / 1fr 1fr;
+			column-gap: 5rem;
+			align-items: center;
+			max-width: 64rem;
+		}
+
+		.memories-section__title,
+		.memories-section__description,
+		.memories-section__action,
+		.memories-section__download {
+			grid-column: 1;
+		}
+
+		.memories-section__title {
+			align-self: end;
+		}
+
+		.memories-section__qr {
+			grid-area: 1 / 2 / -1 / 3;
+
+			&::before,
+			&::after {
+				top: -1.6rem;
+				width: 12rem;
+				height: 16rem;
+			}
+
+			&::before {
+				left: calc(50% - 14rem);
+			}
+
+			&::after {
+				right: calc(50% - 14rem);
+			}
+		}
+	}
+}

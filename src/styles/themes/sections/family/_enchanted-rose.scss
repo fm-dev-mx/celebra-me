@@ -1,10 +1,13 @@
+@use '../theme-shell/enchanted-rose-paper' as paper;
+
 // A page of the jewelry box, not a card: no rounded panel or doubled border, the group titles
 // set in upright deep rose Cormorant (the script stays for signatures), names in burgundy Cormorant, and the quote's diamond hairline
 // between parents and godparents (upright on desktop, where the groups open as two pages).
 .theme-preset--enchanted-rose .family {
-	$hairline: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 10'%3E%3Cpath d='M0 5h72M88 5h72' stroke='black' stroke-width='1'/%3E%3Cpath d='M80 1l4 4-4 4-4-4z'/%3E%3C/svg%3E";
 	$hairline-upright: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 160'%3E%3Cpath d='M5 0v72M5 88v72' stroke='black' stroke-width='1'/%3E%3Cpath d='M5 76l4 4-4 4-4-4z'/%3E%3C/svg%3E";
 
+	--family-content-gap: 0;
+	--family-panel-spacing: 0;
 	--family-panel-bg: transparent;
 	--family-panel-border: none;
 	--family-panel-shadow: none;
@@ -12,7 +15,7 @@
 	--family-eyebrow-color: var(--color-deep-rose-red);
 	--family-eyebrow-opacity: 100%;
 	--family-group-title-font: var(--font-display);
-	--family-group-title-size: clamp(1.5rem, 4.4vw, 1.875rem);
+	--family-group-title-size: clamp(1.5rem, 4.4vw, 1.75rem);
 	--family-group-title-weight: 500;
 	--family-group-title-letter-spacing: 0;
 	--family-group-title-text-transform: none;
@@ -40,9 +43,9 @@
 		);
 	}
 
+	// The section title draws the ornament.
 	.family__header-divider {
-		background: var(--rose-gold-divider);
-		opacity: 74%;
+		display: none;
 	}
 
 	.family__media-frame {
@@ -56,7 +59,7 @@
 		aspect-ratio: 16;
 		background: rgb(var(--color-action-accent-rgb) / 70%);
 		opacity: 100%;
-		mask: url($hairline) center / 100% 100% no-repeat;
+		mask: #{paper.$hairline} center / 100% 100% no-repeat;
 	}
 
 	// Desktop: the text-only page opens in two columns that start on the same line, split by the

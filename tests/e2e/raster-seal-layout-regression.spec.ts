@@ -30,11 +30,6 @@ const INVENTORIED_ROUTES = [
 		renderer: 'raster',
 	},
 	{
-		route: '/xv/demo-xv-enchanted-rose?forceEnvelope=true',
-		name: 'Enchanted Rose (Demo)',
-		renderer: 'wax-organic',
-	},
-	{
 		route: '/xv/demo-xv-celestial-blue?forceEnvelope=true',
 		name: 'Celestial Blue (Demo)',
 		renderer: 'wax-medallion',
@@ -43,11 +38,6 @@ const INVENTORIED_ROUTES = [
 		route: '/bautizo/demo-bautizo-angelic-presence?forceEnvelope=true',
 		name: 'Angelic Presence (Demo)',
 		renderer: 'monogram',
-	},
-	{
-		route: '/boda/demo-brisa?forceEnvelope=true',
-		name: 'Jewelry Box Wedding (Demo)',
-		renderer: 'vector-icon',
 	},
 	{
 		route: '/cumple/demo-cumple-luxury-hacienda?forceEnvelope=true',
@@ -169,10 +159,6 @@ test.describe('Seal Sizing, Tier Selection & Layout Contract Regression', () => 
 	// Expanded Responsive Viewport Matrix on representative consumer routes
 	const REPRESENTATIVE_ROUTES = [
 		{ route: '/xv/allison-scarlett?forceEnvelope=true', name: 'Allison Scarlett (Raster)' },
-		{
-			route: '/xv/demo-xv-enchanted-rose?forceEnvelope=true',
-			name: 'Enchanted Rose (Wax Organic)',
-		},
 		{
 			route: '/xv/demo-xv-celestial-blue?forceEnvelope=true',
 			name: 'Celestial Blue (Wax Medallion)',

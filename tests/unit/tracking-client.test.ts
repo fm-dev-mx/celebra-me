@@ -21,6 +21,8 @@ jest.mock('@/lib/tracking/consent-client', () => ({
 
 import { MockIntersectionObserver } from '../helpers/intersection-observer';
 import { initCommercialTracking } from '@/lib/tracking/client';
+import { initGA4 } from '@/lib/tracking/ga4-forwarder';
+import { initMetaPixel } from '@/lib/tracking/meta-pixel';
 import { readConsent, subscribeConsentChange } from '@/lib/tracking/consent-client';
 import {
 	buildGeneralMessage,
@@ -646,5 +648,65 @@ describe('first-event _fbp cookie', () => {
 		} finally {
 			jest.mocked(readConsent).mockImplementation(original);
 		}
+	});
+});
+
+describe('customer referral code (`?ref=`)', () => {
+	const fetchMock = jest.fn(() => Promise.resolve({ ok: true }));
+
+	/** Opens the page and returns the code its view carries. */
+	async function arrive(address: string): Promise<unknown> {
+		fetchMock.mockClear();
+		document.body.replaceWith(document.createElement('body'));
+		document.body.dataset.trackingRouteClass = 'commercial';
+		window.history.replaceState({ kept: true }, '', address);
+		initCommercialTracking();
+		await flushPromises();
+		return getTrackedPayloads(fetchMock).find((payload) => payload.eventName === 'page_viewed')
+			?.referralCode;
+	}
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+		Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
+		Reflect.set(window, 'IntersectionObserver', MockIntersectionObserver);
+		Reflect.set(globalThis, 'IntersectionObserver', MockIntersectionObserver);
+		Reflect.set(globalThis, 'fetch', fetchMock);
+		window.sessionStorage.clear();
+	});
+
+	afterEach(() => jest.restoreAllMocks());
+
+	it('leaves the address before GA4 and the Pixel start, and only that parameter', async () => {
+		const seen: string[] = [];
+		const look = () => void seen.push(window.location.href);
+		jest.mocked(initGA4).mockImplementationOnce(look);
+		jest.mocked(initMetaPixel).mockImplementationOnce(look);
+
+		expect(await arrive('/?utm_source=ig&ref=ana24&fbclid=Click-123#paquetes')).toBe('ANA24');
+		const clean = `${window.location.origin}/?utm_source=ig&fbclid=Click-123#paquetes`;
+		expect(seen).toEqual([clean, clean]);
+		expect(window.history.state).toEqual({ kept: true });
+	});
+
+	it('keeps the first code for the session', async () => {
+		await arrive('/?ref=ana24');
+		expect(await arrive('/demos')).toBe('ANA24');
+		expect(await arrive('/?ref=LUIS25')).toBe('ANA24');
+		expect(window.location.search).toBe('');
+	});
+
+	it('also takes out a value that is not a code', async () => {
+		expect(await arrive('/?ref=wa')).toBeUndefined();
+		expect(window.location.search).toBe('');
+	});
+
+	it('still reports the code when the session cannot store it', async () => {
+		jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
+			if (key === 'cm_referral_code') throw new Error('blocked');
+			return null;
+		});
+		expect(await arrive('/?ref=ana24')).toBe('ANA24');
+		expect(window.location.search).toBe('');
 	});
 });

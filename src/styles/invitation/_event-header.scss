@@ -83,6 +83,13 @@
 		text-transform: uppercase;
 		white-space: nowrap;
 
+		// The demo's «Ver otra entrada» is a button among links.
+		&:is(button) {
+			gap: 0.5rem;
+			background: none;
+			cursor: pointer;
+		}
+
 		&::after {
 			content: '';
 			position: absolute;

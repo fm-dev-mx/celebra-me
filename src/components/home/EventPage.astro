@@ -1,0 +1,191 @@
+---
+/**
+ * Sales page of one event (`/demos/xv`, `/demos/boda`): cover, every demo of the event at once,
+ * testimonials, price, three questions and the closing. Works without JavaScript. A page with its
+ * own opening (`EventNameScreens.astro`) passes it in the `opening` slot. Every
+ * `data-track-section` starts with the event, so its figures never mix with those of the landing.
+ */
+import Layout from '@/layouts/Layout.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import DemoCover from '@/components/home/DemoCover.astro';
+import LandingTestimonials from '@/components/home/LandingTestimonials.astro';
+import LandingPricing from '@/components/home/LandingPricing.astro';
+import LandingFaq from '@/components/home/LandingFaq.astro';
+import LandingClosing from '@/components/home/LandingClosing.astro';
+import Footer from '@/components/home/Footer.astro';
+import PromoStatus from '@/components/home/PromoStatus.astro';
+import PromoThemeBoot from '@/components/home/PromoThemeBoot.astro';
+import PromoThemeSprite from '@/components/home/PromoThemeSprite.astro';
+import type { EventPageData } from '@/data/event-pages.data';
+import { footerData } from '@/data/footer.data';
+import { landingData } from '@/data/landing-page.data';
+import { buildVitrinaMessage } from '@/data/landing-vitrina.data';
+import '@/styles/landing.scss';
+import '@/styles/home/_landing-hero.scss';
+import '@/styles/home/_event-page.scss';
+
+interface Props {
+	page: EventPageData;
+}
+
+const { page } = Astro.props;
+const { event, opening } = page;
+const quote = { message: page.message, eventType: event.eventType, eventLabel: event.label };
+---
+
+<Layout
+	title={page.seo.title}
+	description={page.seo.description}
+	canonicalPath={page.path}
+	image="/images/og/og-vitrina.jpg"
+	imageAlt="Demostraciones de invitaciones digitales de Celebra-me en celulares"
+	className="theme-preset--jewelry-box-landing"
+	transparentHeader={false}
+	hideHeader={opening.kind === 'name'}
+>
+	<PromoThemeBoot slot="head" />
+	<PromoThemeSprite />
+	<div class="landing-sections-wrapper">
+		<slot name="opening" />
+		{
+			opening.kind === 'phone' && (
+				<>
+					<section
+						class="landing-hero"
+						id="inicio"
+						aria-labelledby="event-title"
+						data-track-section={`${page.id}-hero`}
+					>
+						<div class="landing-wrap landing-hero__grid">
+							<div class="landing-hero__copy">
+								<p class="landing-hero__eyebrow">{event.label}</p>
+								<h1 class="landing-hero__title" id="event-title">{page.title}</h1>
+								<p class="landing-hero__lead">{opening.lead}</p>
+								<div class="landing-hero__actions">
+									<WhatsAppButton
+										className="landing-button"
+										trackSection={`${page.id}-hero`}
+										trackCta="whatsapp-hero"
+										campaignSection="HERO"
+										{...quote}
+									/>
+									<a
+										class="landing-link"
+										href="#demos"
+										data-track-event="cta_clicked"
+										data-track-section={`${page.id}-hero`}
+										data-track-cta="event_page_demos"
+										data-track-label="Ver demos"
+										data-track-intent="demo_showroom"
+										data-track-destination="demo"
+									>
+										Ver demos
+									</a>
+								</div>
+							</div>
+							<div class="landing-hero__scene">
+								<div
+									class="event-phone event-phone--cover"
+									role="img"
+									aria-label={`Invitación digital ${opening.cover.name} abierta en un celular`}
+								>
+									<DemoCover
+										demo={opening.cover}
+										view="phone"
+										widths={[280, 420, 640]}
+										sizes="(min-width: 860px) 300px, 230px"
+										eager
+									/>
+								</div>
+							</div>
+						</div>
+					</section>
+
+					<section
+						class="event-demos"
+						id="demos"
+						aria-labelledby="demos-title"
+						data-track-section={`${page.id}-demos`}
+					>
+						<div class="landing-wrap">
+							<div class="event-demos__head">
+								<h2 class="landing-title" id="demos-title">Elige tu estilo</h2>
+								<p class="event-demos__lead">{opening.demosLead}</p>
+							</div>
+							<ul class="event-demos__list" role="list">
+								{
+									page.demos.map((demo) => {
+										const openDemo = {
+											href: demo.href,
+											'data-track-event': 'cta_clicked',
+											'data-track-section': `${page.id}-demos`,
+											'data-track-cta': `demo_open_${demo.slug}`,
+											'data-track-label': 'Ver demo',
+											'data-track-intent': 'demo_showroom',
+											'data-track-destination': 'demo',
+											'data-demo-slug': demo.slug,
+											'data-event-type': event.eventType,
+										};
+										return (
+											<li class="event-demo">
+												{/* The phone repeats the link of the button, so only pointers get it. */}
+												<a
+													class="event-demo__stage"
+													data-demo-tone={demo.slug}
+													{...openDemo}
+													tabindex="-1"
+													aria-hidden="true"
+												>
+													<span class="event-phone">
+														<DemoCover
+															demo={demo}
+															view="card"
+															widths={[280, 420, 640]}
+															sizes="210px"
+														/>
+													</span>
+												</a>
+												<h3 class="event-demo__name">{demo.name}</h3>
+												<a
+													class="landing-button landing-button--outline event-demo__cta"
+													aria-label={`Ver demo ${demo.name}`}
+													{...openDemo}
+												>
+													Ver demo
+												</a>
+												<WhatsAppButton
+													className="landing-link event-demo__quote"
+													label="Quiero una así"
+													ariaLabel={`Quiero una así: ${demo.name}, por WhatsApp`}
+													message={buildVitrinaMessage(event, demo, 'PAGINA')}
+													trackSection={`${page.id}-demos`}
+													trackCta="whatsapp-vitrina"
+													campaignSection="DEMO"
+													eventType={event.eventType}
+													eventLabel={event.label}
+												/>
+											</li>
+										);
+									})
+								}
+							</ul>
+						</div>
+					</section>
+				</>
+			)
+		}
+
+		<LandingTestimonials data={page.testimonials} trackSection={`${page.id}-testimonials`} />
+		<LandingPricing
+			data={landingData.pricing}
+			trackSection={`${page.id}-pricing`}
+			eventType={event.eventType}
+			eventLabel={event.label}
+		/>
+		<LandingFaq data={page.faq} trackSection={`${page.id}-faq`} />
+		<LandingClosing data={landingData.contact} trackSection={`${page.id}-contact`} {...quote} />
+		{/* The closing section above already carries WhatsApp and email. */}
+		<Footer data={{ ...footerData, contact: undefined }} />
+	</div>
+	<PromoStatus />
+</Layout>

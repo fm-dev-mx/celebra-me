@@ -2,6 +2,7 @@ import type {
 	DemoShowroomItem,
 	DemoShowroomThumbnail,
 } from '@/interfaces/ui/sections/demo-showroom.interface';
+import type { DemoEntryId } from '@/lib/invitation/demo-entry-catalog';
 import type { EventType } from '@/lib/theme/theme-contract';
 
 /** A showroom image of the demo itself; the asset slug is always the demo slug. */
@@ -28,12 +29,18 @@ export interface DemoInvitationDocument {
 	eventType: EventType;
 	/** Optional short public route, distinct from the internal demo asset identity. */
 	routeSlug?: string;
+	/**
+	 * Photographs of the two sales panels. With them the gallery panel stands after the gallery and
+	 * every gallery photo stays; without them it takes the place of the last gallery photo.
+	 */
 	conversionPhotos?: {
 		gallery: DemoInvitationThumbnail;
 		closing: DemoInvitationThumbnail;
 	};
-	/** `false` keeps the gallery photos intact; the commercial card then lives only at the close. */
-	galleryConversion?: false;
+	/** Openings the visitor can try in this demo, its own first; absent, the demo offers none. */
+	entries?: readonly DemoEntryId[];
+	/** Envelope fields an opening says differently in this demo, such as the cover lines. */
+	entryContent?: Partial<Record<DemoEntryId, Record<string, unknown>>>;
 	/** Optional alt text for the generated social preview when it differs from the showroom card. */
 	ogImageAlt?: string;
 	showroom: DemoShowroomCard;

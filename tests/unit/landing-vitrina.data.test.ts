@@ -1,7 +1,9 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 import { DEMO_SHOWROOM_EVENTS, getFeaturedDemoShowroomItems } from '@/data/demo-showroom.data';
 import {
+	LANDING_DEMO_GROUPS,
 	VITRINA_EVENTS,
 	VITRINA_LEAD_DEMO_SLUG,
 	buildVitrinaMessage,
@@ -45,6 +47,26 @@ describe('landing showroom data', () => {
 		}
 	});
 
+	it('has a card, a tone and selection styles for every demo of a landing tab', () => {
+		const root = process.cwd();
+		const styles = fs.readFileSync(
+			path.join(root, 'src/styles/home/_landing-demos.scss'),
+			'utf8',
+		);
+		const tones = fs.readFileSync(path.join(root, 'src/styles/home/_demo-cover.scss'), 'utf8');
+		const styledPositions = Number(/@for \$index from 1 through (\d+)/u.exec(styles)?.[1]);
+
+		for (const { items } of LANDING_DEMO_GROUPS) {
+			expect(items.length).toBeLessThanOrEqual(styledPositions);
+			for (const { demo } of items) {
+				const card = `src/assets/images/demo-covers/card/${demo.slug}.webp`;
+				expect(fs.existsSync(path.join(root, card))).toBe(true);
+				// The lead demo keeps the default tone.
+				if (!demo.isLead) expect(tones).toContain(`'${demo.slug}': rgb(`);
+			}
+		}
+	});
+
 	it('builds the quote reference and message for each entry point', () => {
 		const boda = getVitrinaEvent('boda')!;
 		const brisa = boda.demos[0]!;
@@ -52,6 +74,8 @@ describe('landing showroom data', () => {
 		expect(buildVitrinaMessage(boda, brisa, 'BARRA')).toBe(
 			'Hola, vi la demo Brisa de boda en la página y quiero una invitación así. Ref. BODA-BRISA-BARRA',
 		);
+		const xv = getVitrinaEvent('xv')!;
+		expect(buildVitrinaRef(xv, xv.demos[0]!, 'PAGINA')).toBe('XV-SERENATA-PAGINA');
 	});
 });
 

@@ -246,6 +246,25 @@ describe('new order', () => {
 		expect(desk.rows.customers).toHaveLength(2);
 	});
 
+	it('shows what the client has in favor for recommending, and only then', async () => {
+		open('?cliente=mariana');
+		await (await clientPanel()).findByText('Permiso para anuncios');
+		expect(panel().queryByText(/a favor por recomendar/)).toBeNull();
+		cleanup();
+
+		desk.rows.customers[0].referralCredit = 200;
+		open('?cliente=mariana');
+		await (await clientPanel()).findByText(/^Tiene \$200 a favor por recomendar\./);
+		cleanup();
+
+		open('?pedido=nuevo');
+		type('Folio o teléfono', '668 765 4321');
+		expect(await screen.findByText(/^Tiene \$200 a favor por recomendar\./)).toBeVisible();
+		type('Folio o teléfono', '55 1234 5678');
+		await screen.findByText(/es un cliente nuevo/);
+		expect(orderPanel().queryByText(/a favor por recomendar/)).toBeNull();
+	});
+
 	it('refuses a folio that already has an order, next to the folio', async () => {
 		desk.rows.orders[0].leadId = 'gaby';
 		open('?pedido=nuevo');
@@ -870,7 +889,7 @@ describe('records and tools', () => {
 		await (await clientPanel()).findByRole('button', { name: 'Generar enlace' });
 	});
 
-	it('offers no tools, referral balance, quote or past sale', async () => {
+	it('offers no tools, referral code, quote or past sale', async () => {
 		open('?cliente=mariana');
 		await (await clientPanel()).findByText('Permiso para anuncios');
 		expect(screen.queryByRole('region', { name: 'Herramientas' })).toBeNull();

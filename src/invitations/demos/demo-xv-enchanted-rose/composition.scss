@@ -69,104 +69,6 @@
 		}
 	}
 
-	@keyframes enchanted-rose-petal-fall {
-		0% {
-			opacity: 0%;
-			transform: translate3d(0, 0, 0);
-		}
-
-		8% {
-			opacity: 100%;
-		}
-
-		50% {
-			transform: translate3d(12px, 80cqh, 0);
-		}
-
-		92% {
-			opacity: 100%;
-		}
-
-		100% {
-			opacity: 0%;
-			transform: translate3d(-10px, 160cqh, 0);
-		}
-	}
-
-	.envelope-wrapper[data-variant='storybook-butterflies'] {
-		// The seal is one piece of wax with a rose pressed into it: the relief is the whole seal, so
-		// the drawn disc, its rim and the initials step aside.
-		.envelope-seal-button__visual {
-			background: none;
-			box-shadow: none;
-
-			&::before,
-			.seal-icon,
-			.envelope-seal-monogram {
-				display: none;
-			}
-
-			&::after {
-				inset: -7%;
-				display: block;
-				background: url('./art/rose-seal.webp') center / contain no-repeat;
-				mask: none;
-				filter: drop-shadow(0 2px 2px rgb(18 0 6 / 50%))
-					drop-shadow(0 9px 12px rgb(18 0 6 / 45%));
-			}
-		}
-
-		// Petals falling beside the envelope, in the lanes where the butterflies climbed.
-		.storybook-sky__lantern {
-			$falls: (8% 24px 15s 62%) (86% 26px 18s 12%) (15% 22px 15s 88%) (81% 18px 18s 82%)
-				(11% 20px 15s 8%);
-
-			top: -12%;
-			animation-name: enchanted-rose-petal-fall;
-
-			svg {
-				display: none;
-			}
-
-			&::before {
-				@include petal;
-
-				inset: 0;
-				animation-duration: 4.5s;
-			}
-
-			&::after {
-				@include petal('curled');
-
-				content: '';
-				position: absolute;
-				inset: -18rem auto auto -40%;
-				width: 85%;
-				aspect-ratio: 3 / 4;
-			}
-
-			@each $x, $size, $time, $rest in $falls {
-				&:nth-child(#{list.index($falls, $x $size $time $rest)}) {
-					--x: #{$x};
-					--size: #{$size};
-
-					animation-duration: $time;
-
-					// Without motion the petals rest beside the envelope.
-					@include a11y.reduced-motion {
-						top: $rest;
-					}
-				}
-			}
-
-			&:nth-child(even)::before {
-				@include petal('curled');
-
-				animation-duration: 4.5s;
-			}
-		}
-	}
-
 	.mobile-nav-links__link {
 		@include a11y.touch-target;
 
@@ -269,23 +171,19 @@
 		}
 	}
 
-	// Eyebrow, title and lede start on one edge, and the address breathes above its button.
 	.event-location {
-		.event-location__eyebrow {
-			font-size: 0.75rem;
+		--location-address-align-items: center;
+		--location-copy-button-border: 0;
+		--location-copy-button-opacity: 100%;
+
+		// Each act is announced over the centre of its own card.
+		.event-location__card-title {
+			width: 100%;
+			text-align: center;
 		}
 
-		.event-location__heading,
-		.event-location__lede {
-			margin-inline: 0;
-		}
-
-		.event-location__card-content-address {
-			padding-block-end: 1rem;
-		}
-
-		.event-location__nav-button {
-			@include a11y.touch-target;
+		.event-location__container {
+			padding-block-end: clamp(3rem, 6vw, 4rem);
 		}
 	}
 
@@ -293,14 +191,102 @@
 	.countdown-invitation-text,
 	.gift-card__button,
 	.framed-portrait-hero .framed-portrait-hero__invitation,
-	.rsvp__eyebrow,
 	.rsvp__legend,
 	.rsvp__demo-footer {
 		font-size: 0.75rem;
+		text-wrap: balance;
 	}
 
+	.event-location__nav-button,
 	.gift-card__button {
 		@include a11y.touch-target;
+	}
+
+	.rsvp__attendance-summary-label {
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+	}
+
+	.gift-card__description,
+	.gift-card__store-label {
+		color: var(--color-walnut-brown);
+		opacity: 100%;
+	}
+
+	// An unanswered form keeps no room for the fields and the error it does not show yet.
+	.rsvp__extra-fields:not(.rsvp__extra-fields--expanded),
+	.rsvp__error-region:empty {
+		margin-block-start: -1rem;
+	}
+
+	// The programme is written on the same torn paper as the cover.
+	.itinerary[data-variant] .itinerary__program-panel .itinerary__program-paper-surface {
+		background: var(--case-card-bg);
+		mask: var(--case-card-mask);
+
+		&::before,
+		&::after {
+			content: none;
+		}
+	}
+
+	// One hairline, not three, and no link: the next section starts right underneath.
+	.event-location--dress-code {
+		padding-block: 0 clamp(3.5rem, 7vw, 5rem);
+		background: var(--color-surface-soft);
+		text-wrap: pretty;
+
+		.event-location__indications-container {
+			margin-block-start: 1.5rem;
+			padding-block: 0.5rem;
+
+			&::before {
+				content: none;
+			}
+		}
+
+		.event-location__indication-item:first-child {
+			border-top: 0;
+		}
+
+		.nav-button-container {
+			display: none;
+		}
+	}
+
+	// The velvet starts on the torn edge, so it needs neither the rose ramp nor the room it took.
+	.rsvp-section:has(.rsvp) {
+		--rsvp-shell-padding-block: clamp(4rem, 9vw, 5.5rem);
+
+		background: var(--confirmation-ground);
+
+		.rsvp-section {
+			padding-block: 0;
+			background: none;
+		}
+
+		// Its sheen fades in; it used to start on a visible line.
+		&::after {
+			mask: linear-gradient(transparent, black 70%);
+		}
+	}
+
+	// The answer goes under its label, so neither answer breaks in two on a phone.
+	.rsvp__attendance-summary {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.15rem 0.75rem;
+	}
+
+	.rsvp__attendance-change {
+		grid-area: 1 / 2 / span 2;
+		min-height: 2.75rem;
+	}
+
+	// The date never leaves the year or a separator alone on its line.
+	.countdown-invitation-text,
+	.invitation-reveal-card * {
+		text-wrap: balance;
 	}
 
 	// The second card keeps the same inner hairline as the first, not the loose dash between gifts.
@@ -343,19 +329,6 @@
 		&::before,
 		&::after {
 			content: none;
-		}
-
-		.gallery-section__eyebrow {
-			color: var(--color-candle-gold);
-		}
-
-		.gallery-section__title {
-			font-weight: 500;
-			text-shadow: none;
-		}
-
-		.gallery-section__subtitle {
-			font-size: 1rem;
 		}
 
 		.gallery-grid {
@@ -523,14 +496,38 @@
 	// same paper.
 	.thank-you-section {
 		padding-block-start: clamp(4.5rem, 7vw, 6rem);
+
+		// Stacked, the copy keeps clear of the hairline that frames the closing.
+		.thank-you-editorial__copy {
+			box-sizing: border-box;
+			padding-inline: 1.25rem;
+		}
+
+		// Side by side, photograph and message share the centre of the frame.
+		@media (width >= 992px) {
+			.thank-you-editorial {
+				grid-template-rows: auto;
+			}
+
+			.thank-you-editorial__media {
+				transform: none;
+			}
+
+			.thank-you-editorial__copy {
+				padding: 0;
+				transform: none;
+			}
+		}
 	}
 
 	#invitation-sections-container {
 		padding-block-end: 0;
 	}
 
-	// The closing phrase waits until the paper has fully turned to velvet.
+	// The closing's paper is torn over the footer's velvet too.
 	.invitation-footer {
-		padding-block-start: calc(clamp(4.5rem, 12vw, 6.5rem) + 1.25rem);
+		padding-block-start: clamp(5rem, 8vw, 6.5rem);
+		border-block-start: 0;
+		background: var(--closing-ground);
 	}
 }

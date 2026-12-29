@@ -186,7 +186,7 @@ export async function deriveSectionInventory(page: Page): Promise<SectionInvento
 
 export interface RevealCapabilities {
 	hasReveal: boolean;
-	revealType: 'envelope' | 'editorial-cover' | 'none';
+	revealType: 'envelope' | 'editorial-cover' | 'veil' | 'none';
 	hasLetter: boolean;
 	hasFlapTransition: boolean;
 }
@@ -201,6 +201,15 @@ export async function detectRevealCapabilities(page: Page): Promise<RevealCapabi
 				return {
 					hasReveal: true,
 					revealType: 'editorial-cover' as const,
+					hasLetter: false,
+					hasFlapTransition: false,
+				};
+			}
+
+			if (document.querySelector('ds-veil-reveal')) {
+				return {
+					hasReveal: true,
+					revealType: 'veil' as const,
 					hasLetter: false,
 					hasFlapTransition: false,
 				};

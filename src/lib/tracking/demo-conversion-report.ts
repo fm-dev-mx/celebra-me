@@ -12,7 +12,7 @@ export interface DemoMetricEvent {
 	occurred_at: string;
 	event_properties: Record<string, unknown>;
 }
-export interface DemoInventoryItem {
+interface DemoInventoryItem {
 	slug: string;
 	title: string;
 	eventType: string;

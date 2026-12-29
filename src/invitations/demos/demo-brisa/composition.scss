@@ -1,4 +1,5 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
+@use '../../../styles/tools/pocket-letter' as pocket;
 @use '../../../styles/tools/quiet-cover' as quiet;
 
 // Deep sea ink of the names on the sky, and the wet sand where the cover ends.
@@ -159,6 +160,8 @@ $wet-sand: rgb(24 40 42);
 		--header-nav-filter-transparent: none;
 	}
 }
+
+@include pocket.keyframes;
 
 // The card in the envelope frames the same photograph. Phones narrow the frame so both names fit
 // under it, without the date that the cover already gives; wide screens give the landscape the full
@@ -381,6 +384,21 @@ $wet-sand: rgb(24 40 42);
 	}
 
 	.envelope-wrapper[data-variant='night-envelope'] {
+		@include pocket.letter;
+
+		@media (width >= 62rem) {
+			--pocket-letter-ratio: 1.137;
+		}
+
+		// Low screens: the letter rests lower, so its top stays on screen.
+		@media (height <= 700px) {
+			--night-envelope-card-rest-y: -10%;
+		}
+
+		@media (height <= 30rem) {
+			--night-envelope-card-rest-y: 20%;
+		}
+
 		.personalized-label {
 			opacity: 100%;
 		}

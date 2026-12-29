@@ -5,6 +5,18 @@
 // hairline, never a fill. Tokens only; the window, the path of light, the album and the dawn
 // envelope live in the composition.
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-cover-light: 0.8;
+	--demo-entry-cover-words: start;
+	--demo-entry-cover-strip: 50% 60%;
+	--demo-entry-ground: var(--color-eternal-ink);
+	--demo-entry-ink: var(--color-pure-ivory);
+	--demo-entry-metal: rgb(203 183 136);
+	--demo-entry-paper: var(--color-pure-ivory);
+	--demo-entry-paper-ink: var(--color-eternal-ink);
+	--demo-entry-paper-accent: var(--color-sacred-gold-readable);
+	--demo-entry-story-field: var(--bautizo-linen-deep);
+	--demo-entry-story-ink: var(--color-eternal-ink);
 	--demo-conversion-closing-accent: rgb(203 183 136);
 
 	// Linen paper under the arch and the family.
@@ -13,21 +25,6 @@
 
 	// Menu links and header buttons keep a full touch area.
 	--header-control-min-height: 2.75rem;
-
-	// The page ends on the farewell, where the sales pill already hides: no spare strip above it.
-	#invitation-sections-container {
-		--demo-floating-quote-clearance: 0;
-	}
-
-	// The sales pill steps aside where the guest reads the venues, the hours and the pass, answers,
-	// and says goodbye.
-	[data-section-kind='location'],
-	[data-section-kind='itinerary'],
-	[data-section-kind='personalized-access'],
-	[data-section-kind='rsvp'],
-	[data-section-kind='thankYou'] {
-		--demo-floating-quote-over: hidden;
-	}
 
 	// Location, «Camino de luz»: venues without cards; the composition draws the path.
 	.event-location {

@@ -9,6 +9,8 @@ describe('tracking route policy', () => {
 		['/puerta', 'unknown'],
 		['/privacidad', 'commercial'],
 		['/terminos', 'commercial'],
+		['/demos', 'commercial'],
+		['/demos/', 'commercial'],
 		['/demos/xv', 'commercial'],
 		['/demos/boda', 'commercial'],
 		['/demos/bautizo', 'commercial'],
