@@ -165,7 +165,7 @@ html:has(.demo-entry-panel[open]) {
 		),
 		var(--demo-entry-ground);
 	--ec-text-primary: var(--demo-entry-ink);
-	--ec-text-secondary: color-mix(in srgb, var(--demo-entry-ink) 80%, transparent);
+	--ec-text-secondary: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
 	--ec-text-muted: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
 	--ec-accent: var(--demo-entry-metal);
 	--ec-accent-strong: color-mix(in srgb, var(--demo-entry-metal) 70%, var(--demo-entry-ink));
@@ -187,7 +187,7 @@ html:has(.demo-entry-panel[open]) {
 			linear-gradient(
 				to right,
 				color-mix(in srgb, var(--demo-entry-ground) 70%, transparent) 0%,
-				color-mix(in srgb, var(--demo-entry-ground) 40%, transparent) 55%,
+				color-mix(in srgb, var(--demo-entry-ground) 46%, transparent) 78%,
 				transparent 100%
 			),
 			linear-gradient(
@@ -229,7 +229,8 @@ html:has(.demo-entry-panel[open]) {
 			}
 		}
 
-		// The frame runs through the first line of words now that they start at the margin.
+		// The frame and its corner run through the first line of words now that they start at the margin.
+		&::before,
 		.editorial-cover-container::before {
 			content: none;
 		}
@@ -717,6 +718,33 @@ html:has(.demo-entry-panel[open]) {
 		.editorial-cover__cta {
 			color: var(--ec-text-primary);
 		}
+	}
+}
+
+// The smallest phones on their side: the seal clears the name, and the cue clears the button in the
+// corner or, on the magazine, the edge of the screen.
+@media (orientation: landscape) and (height < 30rem) and (width < 48rem) {
+	[data-demo-entry-tried]
+		.envelope-wrapper:is(
+			[data-variant='night-envelope'],
+			[data-variant='disco-night'],
+			[data-variant='storybook-butterflies']
+		) {
+		.envelope-zone--stamp {
+			visibility: hidden;
+		}
+
+		.envelope-zone--seal {
+			translate: 0 -3.75rem;
+		}
+	}
+
+	[data-demo-entry-tried] .envelope-wrapper .envelope-external-instruction {
+		translate: 0 -2.25rem;
+	}
+
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper .editorial-cover-container {
+		grid-template-columns: minmax(2rem, 0.4fr) minmax(0, 1.55fr) minmax(12.5rem, 0.58fr);
 	}
 }
 
