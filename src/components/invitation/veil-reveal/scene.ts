@@ -9,6 +9,10 @@ import { blurredPhoto, embroidery, rippleMask } from './textures';
 /** Same breakpoint as the desktop photograph of the hero. */
 const WIDE_COVER = '(min-width: 992px)';
 const DEFAULT_SUN: [number, number] = [0.5, 0.4];
+/** A photograph that ends inside the screen fades over the last part of its box. */
+const FADE_START = 0.72;
+/** Beyond the photograph: a full-bleed cover never fades. */
+const NO_FADE: [number, number] = [2, 3];
 
 async function loadPhotograph(source: string): Promise<HTMLImageElement> {
 	const photo = new Image();
@@ -26,7 +30,15 @@ function coverOffset(value: string | undefined, free: number): number {
 	return value.endsWith('%') ? (free * amount) / 100 : amount;
 }
 
+function groundColor(hero: HTMLElement): [number, number, number] {
+	const [red = 0, green = 0, blue = 0] = (
+		getComputedStyle(hero).backgroundColor.match(/[\d.]+/gu) ?? []
+	).map((channel) => Number(channel) / 255);
+	return [red, green, blue];
+}
+
 function frame(
+	hero: HTMLElement,
 	image: HTMLImageElement,
 	photo: HTMLImageElement,
 	sunInPhoto: [number, number],
@@ -42,11 +54,25 @@ function frame(
 	const top = box.top + coverOffset(y, box.height - drawnHeight);
 	const scale: [number, number] = [width / drawnWidth, height / drawnHeight];
 	const offset: [number, number] = [-left / drawnWidth, -top / drawnHeight];
+	const picture = (
+		image.closest('.invitation-hero__background') ?? image
+	).getBoundingClientRect();
+	const toPhotoX = (screenX: number): number => (screenX - left) / drawnWidth;
+	const toPhotoY = (screenY: number): number => (screenY - top) / drawnHeight;
 	return {
 		width,
 		height,
 		scale,
 		offset,
+		fadeX:
+			picture.right < width - 1
+				? [toPhotoX(picture.left + picture.width * FADE_START), toPhotoX(picture.right)]
+				: NO_FADE,
+		fadeY:
+			picture.bottom < height - 1
+				? [toPhotoY(picture.top + picture.height * FADE_START), toPhotoY(picture.bottom)]
+				: NO_FADE,
+		ground: groundColor(hero),
 		sun: [(sunInPhoto[0] - offset[0]) / scale[0], (sunInPhoto[1] - offset[1]) / scale[1]],
 	};
 }
@@ -67,7 +93,7 @@ export async function buildScene(
 		document.fonts.ready,
 	]);
 
-	const framing = frame(image, photo, (wide ? config.sunWide : config.sun) ?? DEFAULT_SUN);
+	const framing = frame(hero, image, photo, (wide ? config.sunWide : config.sun) ?? DEFAULT_SUN);
 	renderer.setFraming(framing);
 	renderer.setPhotograph(
 		photo,

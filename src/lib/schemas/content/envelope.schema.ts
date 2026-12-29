@@ -11,6 +11,7 @@ export const envelopeRevealVariantSchema = z.enum([
 	'filmed-letter',
 	'ivory-medallion',
 	'jewel-case',
+	'mirror-ball',
 	'night-envelope',
 	'pocket-fold',
 	'satin-filigree',
@@ -36,7 +37,7 @@ const openingCutFields = {
 
 /**
  * A pre-rendered opening clip served from `public/`; the poster is its first frame. The
- * `filmed-letter` reveal also takes a second cut for wide screens.
+ * `filmed-letter` and `mirror-ball` reveals also take a second cut for wide screens.
  */
 export const envelopeOpeningVideoSchema = z
 	.object({ ...openingCutFields, wide: z.object(openingCutFields).strict().optional() })

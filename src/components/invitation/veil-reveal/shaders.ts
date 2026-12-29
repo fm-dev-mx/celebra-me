@@ -46,12 +46,13 @@ export const QUAD_VERTEX = `attribute vec2 a;varying vec2 g;void main(){g=vec2(a
 /** The living photograph: sun, camera push and ripple; it ends identical to the photograph. */
 export const PHOTO_FRAGMENT = `
 precision highp float;
-varying vec2 g; uniform vec2 S, sol, O, K; uniform float zoom, bl, sun, fl, T, ex; uniform sampler2D fo, bu, ma;
+varying vec2 g; uniform vec2 S, sol, O, K; uniform float zoom, bl, sun, fl, T, ex; uniform vec2 FX, FY; uniform vec3 P; uniform sampler2D fo, bu, ma;
 void main(){
  vec2 p=(g-sol)/zoom+sol; vec2 q=p*K+O;
  float m=texture2D(ma,q).r*fl;
  vec2 d=vec2(sin(q.y*34.-T*9.+q.x*21.)*.0045,(sin(q.x*38.+T*10.)*.6+sin(q.x*17.+T*6.5+q.y*9.)*.8)*.011)*m;
  vec3 c=mix(texture2D(fo,q+d).rgb,texture2D(bu,q).rgb,bl);
+ c=mix(c,P,max(clamp((q.x-FX.x)/(FX.y-FX.x),0.,1.),clamp((q.y-FY.x)/(FY.y-FY.x),0.,1.)));
  vec2 r=(g-sol)*vec2(S.x/S.y,1.); float r2=dot(r,r),an=atan(r.y,r.x);
  float ray=.5+.5*sin(an*9.+1.3)*sin(an*5.-T*.5);
  vec3 w=vec3(1.,.83,.58);

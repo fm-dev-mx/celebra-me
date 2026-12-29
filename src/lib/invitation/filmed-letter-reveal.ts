@@ -3,16 +3,15 @@
  * is the clock (the letter is written when the film has laid it down, not after a fixed delay), and
  * every step has a way out: a refused, missing or stalled film goes to its still last frame.
  */
+import {
+	FILM_STALL_SLACK_MS,
+	FILM_START_DEADLINE_MS,
+	prepareFilm,
+} from '@/lib/invitation/gate-film';
 import { resolveLetterHoldMs } from '@/lib/invitation/reveal-timing';
 
-/** Screens from this ratio up play the wide cut; keep in step with `_filmed-letter.scss`. */
-export const FILMED_LETTER_WIDE_QUERY = '(min-aspect-ratio: 4/5)';
 /** Film time at which the sheet rests in front of the camera and the words begin. */
 export const FILMED_LETTER_WRITE_AT_S = 3.25;
-/** Longest wait for the first moving frame before the still letter takes over. */
-export const FILMED_LETTER_START_DEADLINE_MS = 1800;
-/** Slack over the film's own length before a stalled film is given up. */
-const STALL_SLACK_MS = 2500;
 /** The still letter needs its words written before the reading pause starts. */
 const STILL_WRITE_MS = 2200;
 const TRAVEL_MS = 1250;
@@ -165,49 +164,16 @@ function travelToCover(host: HTMLElement): void {
 	);
 }
 
-/**
- * The WebM cuts are AV1 (Main, level 4.0, 8 bit). Naming the codec lets a phone without an AV1
- * decoder go straight to the MP4 instead of starting a film it cannot play.
- */
-const FILMED_LETTER_WEBM_TYPE = 'video/webm; codecs="av01.0.08M.08"';
-
 export function mountFilmedLetter(
 	host: HTMLElement,
 	{ reducedMotion }: { reducedMotion: boolean },
 ) {
-	const film = host.querySelector<HTMLVideoElement>('[data-filmed-letter-film]');
-	const wide = window.matchMedia(FILMED_LETTER_WIDE_QUERY);
-	let opened = false;
-
-	const loadCut = () => {
-		if (!film || opened) return;
-		const { webm, mp4, wideWebm, wideMp4 } = film.dataset;
-		const isWide = wide.matches && Boolean(wideWebm);
-		const sources = [
-			{ src: isWide ? wideWebm : webm, type: FILMED_LETTER_WEBM_TYPE },
-			{ src: isWide ? wideMp4 : mp4, type: 'video/mp4' },
-		];
-		film.replaceChildren(
-			...sources.flatMap(({ src, type }) => {
-				if (!src) return [];
-				const source = document.createElement('source');
-				source.src = src;
-				source.type = type;
-				return [source];
-			}),
-		);
-		film.preload = 'auto';
-		film.load();
-	};
+	const film = host.querySelector<HTMLVideoElement>('[data-gate-film]');
 	// Still openings never download the film.
-	if (!reducedMotion) {
-		loadCut();
-		wide.addEventListener('change', loadCut);
-	}
+	const holdCut = prepareFilm(film, !reducedMotion);
 
 	const open = (completeReveal: () => void) => {
-		opened = true;
-		wide.removeEventListener('change', loadCut);
+		holdCut();
 		host.querySelector('[data-filmed-letter-sheet]')?.removeAttribute('aria-hidden');
 
 		let finished = false;
@@ -254,7 +220,7 @@ export function mountFilmedLetter(
 		};
 
 		if (!film) return showStill();
-		deadline = window.setTimeout(showStill, FILMED_LETTER_START_DEADLINE_MS);
+		deadline = window.setTimeout(showStill, FILM_START_DEADLINE_MS);
 		film.addEventListener(
 			'playing',
 			() => {
@@ -262,7 +228,7 @@ export function mountFilmedLetter(
 				host.classList.add('is-film-playing');
 				window.clearTimeout(deadline);
 				const length = Number.isFinite(film.duration) ? film.duration * 1000 : 5000;
-				deadline = window.setTimeout(showStill, length + STALL_SLACK_MS);
+				deadline = window.setTimeout(showStill, length + FILM_STALL_SLACK_MS);
 				frame = window.requestAnimationFrame(follow);
 			},
 			{ once: true },

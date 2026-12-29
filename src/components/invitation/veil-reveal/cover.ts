@@ -6,8 +6,9 @@
 import type { EmbroideredWord } from './textures';
 import { smooth } from './timeline';
 
+// Word by word: a cover may break the first name, or set its surname in another size.
 const NAME_SELECTOR =
-	'.invitation-hero__title-line, .invitation-hero__ampersand, .invitation-hero__secondary-name';
+	'.invitation-hero__title-word, .invitation-hero__title-line--surname, .invitation-hero__ampersand, .invitation-hero__secondary-name';
 
 export interface CoverCopy {
 	element: HTMLElement;
@@ -21,7 +22,14 @@ function readWord(name: HTMLElement): EmbroideredWord | null {
 	if (!raw) return null;
 	const style = getComputedStyle(name);
 	const range = document.createRange();
-	range.selectNodeContents(name);
+	const source = name.firstChild;
+	const start = source instanceof Text ? source.data.indexOf(raw) : -1;
+	if (source && start >= 0) {
+		range.setStart(source, start);
+		range.setEnd(source, start + raw.length);
+	} else {
+		range.selectNodeContents(name);
+	}
 	const box = range.getBoundingClientRect();
 	const text = style.textTransform === 'uppercase' ? raw.toLocaleUpperCase('es-MX') : raw;
 	return {

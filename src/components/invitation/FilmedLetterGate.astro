@@ -4,6 +4,7 @@
 // The film is started and followed by `src/lib/invitation/filmed-letter-reveal.ts`.
 import StorybookLanternSky from './StorybookLanternSky.astro';
 import type { RevealCardData } from '@/lib/invitation/reveal-card';
+import { GATE_FILM_WIDE_QUERY as wideMedia } from '@/lib/invitation/gate-film';
 import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
 
 interface Props {
@@ -16,8 +17,6 @@ interface Props {
 
 const { film, name, card, microcopy } = Astro.props;
 const { wide } = film;
-// Keep in step with `FILMED_LETTER_WIDE_QUERY` and the media query of `_filmed-letter.scss`.
-const wideMedia = '(min-aspect-ratio: 4/5)';
 ---
 
 {/* Opt-in: it flies only when the profile sets `--storybook-send-off`. */}
@@ -35,7 +34,7 @@ const wideMedia = '(min-aspect-ratio: 4/5)';
 			preload="none"
 			tabindex="-1"
 			aria-hidden="true"
-			data-filmed-letter-film
+			data-gate-film
 			data-webm={film.webm}
 			data-mp4={film.mp4}
 			data-wide-webm={wide?.webm}

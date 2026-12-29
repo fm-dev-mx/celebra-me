@@ -53,6 +53,7 @@ const ENVELOPE_VARIANT_TO_ENTRYPOINT: Record<string, string> = {
 	'filmed-letter': 'filmed-letter',
 	'ivory-medallion': 'ivory-medallion',
 	'jewel-case': 'jewel-case',
+	'mirror-ball': 'mirror-ball',
 	'night-envelope': 'night-envelope',
 	'pocket-fold': 'pocket-fold',
 	'satin-filigree': 'satin-filigree',
