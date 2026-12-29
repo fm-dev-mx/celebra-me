@@ -16,6 +16,8 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
   balances and orders stay as they are.
 - Commercial: orders with more collected than their price are listed under «Por atender» in Ventas,
   Números adds the running month and Técnico is no longer a tab.
+- Demos: the Joyero celebrant is Ivanna Mondragón, so her initials read IM across the invitation and
+  its five openings.
 
 ### Removed
 
