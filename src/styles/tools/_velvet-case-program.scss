@@ -1,0 +1,568 @@
+// ==========================================================================
+// VELVET CASE, PROGRAM — the venues, the dress code and the itinerary of the Joyero demo, set with
+// the bronze, the fabrics and the pearls of its jewel case. Mixins only, included under
+// `#invitation-sections-container`. The art arrives as `--velvet-case-*` tokens, so the photographs
+// stay with the invitation that owns them.
+// ==========================================================================
+
+@use './a11y';
+
+// Lettering on the velvet.
+$ivory: rgb(251 247 241);
+$sand: rgb(243 234 223);
+$champagne: rgb(240 217 172);
+
+// Type sizes: the venue rows, the one-line venue and the itinerary.
+$hour-size: 2.125rem;
+$place-size: 1.375rem;
+$address-size: 0.8125rem;
+$line-label-size: 0.75rem;
+$line-place-size: 1.25rem;
+$time-size: 1.6rem;
+$time-size-wide: clamp(1.35rem, 2vw, 1.75rem);
+$moment-size: 1.75rem;
+$moment-size-wide: clamp(1.4rem, 2.1vw, 1.85rem);
+
+// Venues: each photograph stands in a bronze arch. Phones read the ceremony and the reception as
+// two rows, picture beside its data, instead of the variant's pinned scene; wide screens set the two
+// arches side by side. A third venue is a supporting fact, so it closes as one line with its map.
+// Include on the `arched-scenes` venues section.
+@mixin bronze-arches {
+	// Plain ink on one line, like every other title: no foil, also on the words that motion splits.
+	.event-location__heading,
+	.event-location__heading .word {
+		max-width: none;
+		background: none;
+		color: var(--color-text-primary);
+		-webkit-text-fill-color: currentcolor;
+	}
+
+	.event-location__card-map-preview-pin,
+	.event-location__card-map-preview-grid,
+	.event-location__card-content-copy-button {
+		display: none;
+	}
+
+	.event-location__card-wrapper,
+	.event-location__card.event-location__card,
+	.event-location__card-title,
+	.event-location__card-map-preview-art {
+		&::before,
+		&::after {
+			content: none;
+		}
+	}
+
+	.event-location__card-map-preview-art {
+		flex: none;
+		overflow: visible;
+		width: min(100%, 316px);
+		aspect-ratio: 3 / 4;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+
+		// The frame is wider than the picture it holds.
+		&::after {
+			content: '';
+			display: block;
+			inset: -6.818% -9.09%;
+			z-index: 2;
+			width: auto;
+			aspect-ratio: auto;
+			border-radius: 0;
+			background: var(--velvet-case-arch) center / 100% 100% no-repeat;
+			translate: none;
+			animation: none;
+		}
+	}
+
+	.event-location__card-map-preview-photo {
+		position: absolute;
+		inset: 2.5%;
+		width: 95%;
+		height: 95%;
+		border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+		filter: none;
+		object-fit: cover;
+	}
+
+	.event-location__card-content-address-text {
+		margin: 0;
+		padding: 0;
+	}
+
+	// Each venue enters whole, with its card: the variant also ties every piece inside it to a
+	// view timeline, and those could stay hidden in a complete-page render.
+	.event-location__card-wrapper:is(#invitation-sections-container *) {
+		view-timeline: none;
+
+		* {
+			animation: none;
+		}
+	}
+
+	@media (width < 768px) {
+		@include venue-rows;
+	}
+
+	@media (width >= 768px) {
+		.event-location__container {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 340px));
+			justify-content: center;
+			gap: 0 clamp(1rem, 7.5vw, 108px);
+			max-width: 1180px;
+		}
+
+		.event-location__card-wrapper {
+			padding-inline: 0;
+		}
+
+		.event-location__card-map-preview.event-location__card-map-preview {
+			margin-block: 16px 28px;
+		}
+	}
+
+	.event-location__card-wrapper:nth-child(3):is(#invitation-sections-container *) {
+		@include venue-line;
+	}
+}
+
+// Phones: the arch on the left; label, hour, place and map button on the right.
+@mixin venue-rows {
+	.event-location__container {
+		display: flex;
+		gap: 2.25rem;
+		height: auto;
+		margin-top: 2.5rem;
+		padding: 0 6px 1rem;
+
+		&::before,
+		&::after {
+			content: none;
+		}
+	}
+
+	.event-location__card-wrapper:is(#invitation-sections-container *) {
+		position: relative;
+		display: grid;
+		grid-template: auto 1fr / 158px minmax(0, 1fr);
+		column-gap: 20px;
+		align-content: center;
+		align-items: start;
+		height: auto;
+		min-height: 250px;
+		padding: 0;
+		background: none;
+		opacity: 100%;
+		animation: none;
+	}
+
+	.event-location__card.event-location__card {
+		display: contents;
+	}
+
+	.event-location__card-map-preview.event-location__card-map-preview {
+		grid-area: 1 / 1 / 3 / 2;
+		align-self: center;
+	}
+
+	.event-location__card-map-preview-art {
+		width: 158px;
+	}
+
+	.event-location__card-title {
+		grid-area: 1 / 2;
+		justify-self: start;
+		width: auto;
+		min-height: 0;
+		margin: 0;
+		line-height: 1.3;
+		letter-spacing: 0.03em;
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	.event-location__card-content {
+		grid-area: 2 / 2;
+		align-items: flex-start;
+		width: auto;
+		padding: 4px 0 58px;
+		text-align: left;
+	}
+
+	.event-location__card-content-list {
+		align-items: flex-start;
+		gap: 5px;
+		width: 100%;
+		padding: 0;
+	}
+
+	.event-location__card-content-hour {
+		font-size: $hour-size;
+		line-height: 1.1;
+	}
+
+	.event-location__card-content-place {
+		margin: 0;
+		font-size: $place-size;
+		line-height: 1.12;
+		text-align: left;
+	}
+
+	.event-location__card-content-date {
+		margin: 0;
+		letter-spacing: 0.04em;
+		text-align: left;
+	}
+
+	.event-location__card-content-address.event-location__card-content-address {
+		justify-content: flex-start;
+		width: 100%;
+		font-size: $address-size;
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+	}
+
+	.event-location__card-map-preview-foot {
+		left: 178px;
+		width: 148px;
+		padding: 0 1rem;
+		translate: none;
+	}
+}
+
+// The third venue in one line: a hairline, its label, its name and the link to the map.
+@mixin venue-line {
+	display: flex;
+	flex: none;
+	flex-flow: row wrap;
+	grid-column: 1 / -1;
+	align-items: baseline;
+	justify-content: center;
+	gap: 0 14px;
+	width: 100%;
+	max-width: none;
+	min-height: 0;
+	margin-top: 18px;
+	padding: 22px 0 0;
+	text-align: center;
+
+	&::before {
+		content: '';
+		position: static;
+		display: block;
+		flex: 0 0 100%;
+		height: 1px;
+		margin-bottom: 14px;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgb(var(--vellum-rose-rgb) / 55%) 30% 70%,
+			transparent
+		);
+		animation: none;
+	}
+
+	* {
+		animation: none;
+	}
+
+	.event-location__card-map-preview-art,
+	.event-location__card-content-hour,
+	.event-location__card-content-date,
+	.event-location__card-content-address.event-location__card-content-address {
+		display: none;
+	}
+
+	.event-location__card.event-location__card {
+		display: contents;
+	}
+
+	.event-location__card-title {
+		justify-content: center;
+		width: auto;
+		min-height: 0;
+		margin: 0;
+		font-size: $line-label-size;
+		line-height: 1.4;
+		letter-spacing: 0.06em;
+		text-align: center;
+
+		@media (width < 768px) {
+			flex: 0 0 100%;
+		}
+	}
+
+	.event-location__card-content {
+		display: block;
+		order: 1;
+		width: auto;
+		padding: 0;
+	}
+
+	.event-location__card-content-list {
+		width: auto;
+		padding: 0;
+	}
+
+	.event-location__card-content-place {
+		margin: 0;
+		font-size: $line-place-size;
+		line-height: 1.3;
+	}
+
+	.event-location__card-map-preview.event-location__card-map-preview {
+		@include a11y.touch-target;
+
+		display: inline-flex;
+		order: 2;
+		align-self: auto;
+		justify-content: center;
+		width: auto;
+		height: auto;
+		margin: 0;
+	}
+
+	.event-location__card-map-preview-foot {
+		position: static;
+		width: auto;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		color: rgb(var(--vellum-rose-deep-rgb));
+		text-decoration: underline 1px;
+		text-underline-offset: 4px;
+		translate: none;
+	}
+}
+
+// Dress code: the photographed fabrics fill one side, or the top on phones, and the words rest on
+// the paper beside them. Include on the section whose notes use the `enclosure` layout.
+@mixin fabrics-beside-notes {
+	max-width: none;
+	min-height: 0;
+	padding: 0;
+	overflow: clip;
+
+	.event-location__indications-container,
+	.event-location__enclosure {
+		width: 100%;
+		max-width: none;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+	}
+
+	.event-location__enclosure {
+		&::before {
+			position: static;
+			display: block;
+			width: 100%;
+			margin-bottom: 34px;
+			background: var(--velvet-case-fabrics) 42% 100% / cover no-repeat;
+			aspect-ratio: 390 / 330;
+		}
+
+		&::after {
+			display: none;
+		}
+	}
+
+	.event-location__indications-heading {
+		margin-bottom: 18px;
+		padding-inline: 28px;
+	}
+
+	.event-location__enclosure-note {
+		padding: 0 28px;
+	}
+
+	.event-location__enclosure-note:last-of-type {
+		margin: 26px 0 44px;
+		border: 0;
+	}
+
+	@media (width >= 768px) {
+		.event-location__enclosure {
+			display: grid;
+			grid-template: 1fr auto auto 1fr / 1fr 1fr;
+			min-height: 720px;
+
+			&::before {
+				grid-area: 1 / 1 / 5 / 2;
+				height: 100%;
+				margin: 0;
+				background-position: 45% 100%;
+				aspect-ratio: auto;
+			}
+		}
+
+		.event-location__indications-heading {
+			grid-column: 2;
+			align-self: end;
+		}
+
+		.event-location__enclosure-note {
+			grid-column: 2;
+		}
+
+		.event-location__enclosure-note:last-of-type {
+			align-self: start;
+			margin-bottom: 0;
+		}
+	}
+}
+
+// Itinerary: the hours of the night are pearls on a string over the velvet, downwards on phones and
+// across on wide screens. Include on the `editorial-ledger` itinerary.
+@mixin pearl-string {
+	--editorial-ledger-rule: transparent;
+	--editorial-ledger-spine: transparent;
+
+	padding-top: clamp(3.5rem, 6vw, 5rem);
+	background: linear-gradient(rgb(60 40 34 / 38%) 0 0), var(--velvet-case-velvet);
+
+	.itinerary__container {
+		max-width: 76rem;
+	}
+
+	.itinerary__header {
+		margin: 0 auto 2.5rem;
+		text-align: center;
+	}
+
+	.itinerary__title {
+		color: $ivory;
+		font-family: var(--font-display);
+	}
+
+	.itinerary__items {
+		position: relative;
+		width: fit-content;
+		max-width: min(100%, 34rem);
+		margin-inline: auto;
+	}
+
+	.itinerary__item {
+		position: relative;
+		padding: 0 0 0 4.25rem;
+		border: 0;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 1rem auto -1rem 1rem;
+			width: 9px;
+			background: var(--velvet-case-pearl) 50% 0 / 9px 9px repeat-y;
+		}
+
+		&:last-child::before {
+			display: none;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			top: -0.15rem;
+			left: 4.5px;
+			width: 2rem;
+			height: 2rem;
+			border-radius: 50%;
+			background: var(--velvet-case-pearl) center / contain no-repeat;
+			box-shadow: 0 5px 8px -3px rgb(var(--vellum-ink-rgb) / 45%);
+		}
+	}
+
+	.itinerary__item .itinerary__item-content {
+		display: block;
+		padding: 0 0 2.6rem;
+		border: 0;
+	}
+
+	.itinerary__item-time {
+		padding: 0;
+		border: 0;
+		color: $champagne;
+		font-family: var(--font-display);
+		font-size: $time-size;
+		font-variant-numeric: lining-nums;
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: 0.01em;
+		text-align: left;
+		text-transform: none;
+	}
+
+	.itinerary__item-label {
+		margin: 0.3rem 0 0.35rem;
+		background: none;
+		color: $ivory;
+		-webkit-text-fill-color: currentcolor;
+		font-size: $moment-size;
+		font-weight: 500;
+		line-height: 1.1;
+		text-shadow: none;
+	}
+
+	.itinerary__item-description {
+		margin: 0;
+		color: $sand;
+		line-height: 1.5;
+	}
+
+	@media (width >= 768px) {
+		.itinerary__header {
+			margin-bottom: 3rem;
+		}
+
+		.itinerary__items {
+			display: grid;
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			width: 100%;
+			max-width: none;
+		}
+
+		.itinerary__item {
+			padding: 3.5rem 0.75rem 0;
+
+			&::before {
+				inset: 0.75rem auto auto 50%;
+				width: 100%;
+				height: 9px;
+				background: var(--velvet-case-pearl) 0 50% / 9px 9px repeat-x;
+			}
+
+			&::after {
+				top: -0.1rem;
+				left: calc(50% - 1.1rem);
+				width: 2.2rem;
+				height: 2.2rem;
+			}
+		}
+
+		.itinerary__item .itinerary__item-content {
+			padding: 0;
+			text-align: center;
+		}
+
+		.itinerary__item-time {
+			font-size: $time-size-wide;
+			text-align: center;
+		}
+
+		.itinerary__item-label {
+			font-size: $moment-size-wide;
+		}
+
+		.itinerary__item-description {
+			max-width: 13rem;
+			margin-inline: auto;
+		}
+	}
+}
