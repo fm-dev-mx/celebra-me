@@ -4,6 +4,7 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-editorial',
 	eventType: 'xv',
 	routeSlug: 'editorial',
+	entries: ['revista', 'estuche', 'rosas', 'pista'],
 	conversionPhotos: {
 		gallery: {
 			key: 'hero',

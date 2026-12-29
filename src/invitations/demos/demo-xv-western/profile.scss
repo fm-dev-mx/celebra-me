@@ -4,6 +4,13 @@
 // surfaces, deep wine the night bands and old gold the thread; tokens only, the belt, the buckle
 // and the cover live in the composition.
 .event--demo-xv-western.theme-preset--jewelry-box {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--color-surface-dark);
+	--demo-entry-ink: var(--color-text-on-dark);
+	--demo-entry-metal: rgb(var(--piteado-gold-light-rgb));
+	--demo-entry-paper: var(--color-surface-elevated);
+	--demo-entry-paper-ink: var(--color-text-primary);
+	--demo-entry-paper-accent: rgb(var(--piteado-gold-ink-rgb));
 	--piteado-lime-rgb: 246 239 228; // Lime wash.
 	--piteado-linen-rgb: 217 210 198;
 	--piteado-dusk-rgb: 15 38 74; // Sky of the closing photograph, top and horizon.

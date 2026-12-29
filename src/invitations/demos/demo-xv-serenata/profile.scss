@@ -5,6 +5,14 @@
 // window flies onto the cover, the only scroll-linked accents are the cover leaving and the album, and the reply progress is a
 // plain champagne mark.
 .event--demo-xv-serenata.theme-preset--sage-champagne {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--color-forest-night);
+	--demo-entry-ink: var(--color-cream);
+	--demo-entry-metal: var(--color-champagne-light);
+	--demo-entry-paper: var(--color-cream);
+	--demo-entry-paper-ink: var(--color-forest-ink);
+	--demo-entry-paper-accent: var(--color-champagne-ink);
+
 	// The pass and its reply half share one width.
 	--reply-card-max-width: 30rem;
 

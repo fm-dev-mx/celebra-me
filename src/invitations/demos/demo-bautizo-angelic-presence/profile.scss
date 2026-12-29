@@ -5,6 +5,17 @@
 // hairline, never a fill. Tokens only; the window, the path of light, the album and the dawn
 // envelope live in the composition.
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-cover-light: 0.8;
+	--demo-entry-cover-strip: 50% 60%;
+	--demo-entry-ground: var(--color-eternal-ink);
+	--demo-entry-ink: var(--color-pure-ivory);
+	--demo-entry-metal: rgb(203 183 136);
+	--demo-entry-paper: var(--color-pure-ivory);
+	--demo-entry-paper-ink: var(--color-eternal-ink);
+	--demo-entry-paper-accent: var(--color-sacred-gold-readable);
+	--demo-entry-story-field: var(--bautizo-linen-deep);
+	--demo-entry-story-ink: var(--color-eternal-ink);
 	--demo-conversion-closing-accent: rgb(203 183 136);
 
 	// Linen paper under the arch and the family.

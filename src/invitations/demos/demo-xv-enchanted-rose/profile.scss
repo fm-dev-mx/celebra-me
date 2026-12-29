@@ -6,6 +6,11 @@
 // Structure that no token reaches lives in composition.scss.
 
 .event--demo-xv-enchanted-rose.theme-preset--enchanted-rose {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-cover-light: 0.86;
+	--demo-entry-cover-strip: 50% 30%;
+	--demo-entry-metal: rgb(var(--color-candle-gold-rgb));
+
 	// Velvet and gold for the quiet equalizer control.
 	--music-player-button-bg: rgb(var(--color-velvet-burgundy-rgb) / 94%);
 	--music-player-button-color: rgb(var(--color-candle-gold-rgb));

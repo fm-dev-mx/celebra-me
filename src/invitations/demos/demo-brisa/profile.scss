@@ -4,6 +4,13 @@
 @use '../../../styles/fonts/cinzel' as cinzel;
 
 .event--demo-brisa.theme-preset--jewelry-box-wedding {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--brisa-sea);
+	--demo-entry-ink: var(--brisa-ivory);
+	--demo-entry-metal: var(--brisa-sand-light);
+	--demo-entry-paper: var(--brisa-ivory);
+	--demo-entry-paper-ink: var(--brisa-sea-deep);
+	--demo-entry-paper-accent: var(--brisa-sand-ink);
 	--demo-conversion-photo-position: 50% 25%;
 	--brisa-sea: rgb(49 95 90);
 	--brisa-sea-rgb: 49 95 90;
