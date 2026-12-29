@@ -280,6 +280,7 @@ html:has(.demo-entry-panel[open]) {
 	--celestial-letter-card: var(--demo-entry-paper);
 	--celestial-letter-card-ink: var(--demo-entry-paper-ink);
 	--celestial-letter-card-accent: var(--demo-entry-paper-accent);
+	--env-seal-accent: var(--demo-entry-metal);
 	--env-text-secondary: var(--demo-entry-ink);
 	--env-instruction-color: var(--demo-entry-ink);
 
@@ -505,7 +506,6 @@ html:has(.demo-entry-panel[open]) {
 @media (width < 48rem) {
 	[data-demo-entry-tried='revista'] .editorial-cover-wrapper {
 		--ec-masthead-size: clamp(2.25rem, 12.4vw, 4rem);
-		--ec-text-muted: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
 
 		.editorial-masthead__brand {
 			white-space: nowrap;
@@ -742,9 +742,23 @@ html:has(.demo-entry-panel[open]) {
 	[data-demo-entry-tried] .envelope-wrapper .envelope-external-instruction {
 		translate: 0 -2.25rem;
 	}
+}
 
+// From 40rem the magazine has a column for its button; below, its base stacks every line in one.
+@media (orientation: landscape) and (height < 30rem) and (40rem <= width < 48rem) {
 	[data-demo-entry-tried='revista'] .editorial-cover-wrapper .editorial-cover-container {
 		grid-template-columns: minmax(2rem, 0.4fr) minmax(0, 1.55fr) minmax(12.5rem, 0.58fr);
+	}
+}
+
+// On the shortest screens the magazine keeps the name and the date, and the letter lifts its cue.
+@media (orientation: landscape) and (height < 23rem) and (width < 40rem) {
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper .editorial-cover__cover-lines {
+		display: none;
+	}
+
+	[data-demo-entry-tried='carta'] .envelope-wrapper .envelope-external-instruction {
+		translate: 0 -4.25rem;
 	}
 }
 
