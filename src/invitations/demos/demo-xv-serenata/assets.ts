@@ -23,6 +23,9 @@ import serenadePath from './assets/serenade-path.webp';
 import serenadePathWide from './assets/serenade-path-wide.webp';
 import venueChapel from './assets/venue-chapel.webp';
 import venuePergola from './assets/venue-pergola.webp';
+import jewelCaseScene from './assets/estuche-caja.webp';
+import jewelCaseLid from './assets/estuche-tapa.webp';
+import jewelCaseLidInside from './assets/estuche-tapa-interior.webp';
 
 export const assets = {
 	hero,
@@ -50,4 +53,7 @@ export const assets = {
 	serenadePathWide,
 	venueChapel,
 	venuePergola,
+	jewelCaseScene,
+	jewelCaseLid,
+	jewelCaseLidInside,
 };

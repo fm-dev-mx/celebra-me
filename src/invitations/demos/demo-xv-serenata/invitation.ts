@@ -4,8 +4,9 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-serenata',
 	eventType: 'xv',
 	routeSlug: 'serenata',
-	entries: ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
+	entries: ['carta', 'estuche', 'revista'],
 	entryContent: {
+		estuche: { teaserDetails: '20 de noviembre de 2027' },
 		revista: {
 			coverEdition: 'XV',
 			coverLines: ['Una serenata entre olivos', 'Retrato de una noche de quince'],
@@ -25,7 +26,7 @@ export default defineDemoInvitation({
 		title: 'Serenata',
 		styleName: 'Serenata',
 		description:
-			'Un sobre nocturno que se abre a un olivar, en tonos salvia y champaña, con música de fondo.',
+			'Un jardín de olivos de noche, en tonos salvia y champaña, con música de fondo.',
 		styleTags: ['Jardín', 'Elegante'],
 		visibility: 'featured',
 		reviewStatus: 'approved',

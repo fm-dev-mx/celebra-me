@@ -6,10 +6,13 @@
 // champagne spread, and the back cover rises into the reply under an asymmetric arch. Champagne is a hairline, never a fill. Tokens
 // only; layout stays with the variants and `composition.scss`.
 .event--demo-xv-editorial.theme-preset--editorial {
+	--demo-entry-cover-focus: 50% 0%;
+	--demo-entry-case-ground: linear-gradient(90deg, rgb(13 13 13), rgb(13 13 13));
+	--demo-entry-case-ink: rgb(236 222 196);
+
 	// The openings this demo borrows, in its own colours.
 	--demo-entry-paper: var(--editorial-paper);
 	--demo-entry-paper-ink: var(--editorial-paper-ink);
-	--demo-entry-paper-accent: var(--editorial-paper-gold);
 
 	// Depth of the print join, reserved as the print's own top padding.
 	--editorial-print-overlap: clamp(5rem, 22vw, 9rem);

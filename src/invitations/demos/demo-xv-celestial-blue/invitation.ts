@@ -4,7 +4,7 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-celestial-blue',
 	eventType: 'xv',
 	routeSlug: 'celestial',
-	entries: ['carta', 'estuche', 'rosas', 'revista', 'cuento'],
+	entries: ['carta', 'estuche', 'revista'],
 	entryContent: {
 		estuche: { teaserDetails: '12 de septiembre de 2027' },
 		revista: {
