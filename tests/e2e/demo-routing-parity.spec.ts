@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
 
 test.describe('Demo Routing Parity', () => {
@@ -273,14 +273,21 @@ test.describe('Demo Routing Parity', () => {
 			expect(top).toBeGreaterThanOrEqual(Math.max(70, header));
 		});
 
-		for (const { id, label, demos, quotes } of [
+		for (const { id, label, title, demos, quotes } of [
 			{
 				id: 'xv',
 				label: 'XV años',
-				demos: ['Serenata', 'Celestial', 'Joyero', 'Western', 'Rosa encantada'],
+				title: 'Mira cómo se ve su invitación de XV años',
+				demos: ['Serenata', 'Celestial', 'Western', 'Rosa encantada', 'Joyero'],
 				quotes: 3,
 			},
-			{ id: 'boda', label: 'boda', demos: ['Brisa', 'Añil'], quotes: 1 },
+			{
+				id: 'boda',
+				label: 'boda',
+				title: 'Invitaciones digitales para boda',
+				demos: ['Brisa', 'Añil'],
+				quotes: 1,
+			},
 		]) {
 			const path = `/demos/${id}`;
 			const refOf = (href: string | null) =>
@@ -289,9 +296,7 @@ test.describe('Demo Routing Parity', () => {
 			test(`${path} sells its event with every demo and its own Ref`, async ({ page }) => {
 				const response = await page.goto(path);
 				expect(response?.status()).toBe(200);
-				await expect(page.locator('h1')).toHaveText([
-					`Invitaciones digitales para ${label}`,
-				]);
+				await expect(page.locator('h1')).toHaveText([title]);
 				await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 					'href',
 					new RegExp(`${path}/?$`),
@@ -335,26 +340,6 @@ test.describe('Demo Routing Parity', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
-			test(`${path} brings the demos title below the header`, async ({ page }) => {
-				await page.goto(path);
-				await page.getByRole('link', { name: 'Ver demos', exact: true }).click();
-				// The scroll is smooth: measure once it has moved and come to rest.
-				let last = 0;
-				await expect
-					.poll(async () => {
-						const before = last;
-						last = await page.evaluate(() => window.scrollY);
-						return last > 0 && last === before;
-					})
-					.toBe(true);
-				const { title, header } = await page.evaluate(() => ({
-					title: document.querySelector('#demos-title')!.getBoundingClientRect().top,
-					header: document.querySelector('header')!.getBoundingClientRect().bottom,
-				}));
-				expect(title).toBeGreaterThanOrEqual(header);
-				expect(title).toBeLessThan(header + 120);
-			});
-
 			test(`the landing tab links to ${path}`, async ({ page }) => {
 				await page.goto(`/#${id}`);
 				const link = page.getByRole('link', { name: `Ver todo para ${label}` });
@@ -363,16 +348,241 @@ test.describe('Demo Routing Parity', () => {
 			});
 		}
 
+		test('/demos/boda brings the demos title below the header', async ({ page }) => {
+			await page.goto('/demos/boda');
+			await page.getByRole('link', { name: 'Ver demos', exact: true }).click();
+			// The scroll is smooth: measure once it has moved and come to rest.
+			let last = 0;
+			await expect
+				.poll(async () => {
+					const before = last;
+					last = await page.evaluate(() => window.scrollY);
+					return last > 0 && last === before;
+				})
+				.toBe(true);
+			const { title, header } = await page.evaluate(() => ({
+				title: document.querySelector('#demos-title')!.getBoundingClientRect().top,
+				header: document.querySelector('header')!.getBoundingClientRect().bottom,
+			}));
+			expect(title).toBeGreaterThanOrEqual(header);
+			expect(title).toBeLessThan(header + 120);
+		});
+
 		test('the event pages work without JavaScript', async ({ browser, baseURL }) => {
 			const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
 			const page = await context.newPage();
 			await page.goto('/demos/xv');
-			await expect(page.locator('#demos .event-demo__cta')).toHaveCount(5);
+			await expect(page.getByLabel('Escribe el nombre de la quinceañera')).toBeHidden();
+			await expect(page.locator('#inicio a.whatsapp-button')).toBeVisible();
+			const quotes = page.locator('#demos a.whatsapp-button');
+			await expect(quotes).toHaveCount(5);
+			for (const quote of await quotes.all()) await expect(quote).toBeVisible();
+			await page.goto('/demos/boda');
+			await expect(page.locator('#demos .event-demo__cta')).toHaveCount(2);
 			await expect(page.locator('#demos .event-demo__cta').last()).toBeVisible();
 			const question = page.locator('#faq-section details').first();
 			await question.locator('summary').click();
 			await expect(question).toHaveAttribute('open', '');
 			await context.close();
+		});
+	});
+
+	test.describe('Name screens of the XV page', () => {
+		const PHONE = '5216680000000';
+
+		/** Opens the page with the chat tab replaced by a list of the addresses it would open. */
+		async function openPage(page: Page, consent = false) {
+			await page.addInitScript((accepted) => {
+				window.localStorage.setItem(
+					'cm_consent',
+					JSON.stringify({
+						necessary: true,
+						analytics: accepted,
+						marketing: false,
+						updatedAt: new Date().toISOString(),
+					}),
+				);
+				const chats: string[] = [];
+				Object.assign(window, { chats });
+				window.open = (url) => {
+					chats.push(String(url));
+					return null;
+				};
+			}, consent);
+			await page.route('**/api/whatsapp?as=json', (route) =>
+				route.fulfill({ json: { phone: PHONE } }),
+			);
+			await page.goto('/demos/xv');
+		}
+		const lastChat = (page: Page) =>
+			page.evaluate(() => {
+				const url = new URL((window as unknown as { chats: string[] }).chats.at(-1) ?? '');
+				return { host: url.host, text: url.searchParams.get('text') ?? '' };
+			});
+		const field = (page: Page) => page.getByLabel('Escribe el nombre de la quinceañera');
+		const envelope = (page: Page) => page.locator('[data-envelope]');
+
+		for (const width of [375, 1440]) {
+			test(`a typed name reaches the letter, every style and only the chat @ ${width}`, async ({
+				page,
+			}) => {
+				const name = 'María Fernanda';
+				const leaks: string[] = [];
+				page.on('request', (request) => {
+					const sent = `${request.url()} ${request.postData() ?? ''}`;
+					if (
+						/fernanda/iu.test(
+							decodeURIComponent(sent.replace(/%(?![\da-f]{2})/giu, '')),
+						)
+					)
+						leaks.push(request.url());
+				});
+				await page.setViewportSize({ width, height: 850 });
+				await openPage(page, true);
+
+				await field(page).fill(name);
+				await field(page).press('Enter');
+				await expect(envelope(page)).toHaveAttribute('data-state', 'open', {
+					timeout: 15_000,
+				});
+				const written = page.locator('[data-letter-name]');
+				await expect(written).toHaveText(name);
+				const fits = await written.evaluate((element) => {
+					const range = document.createRange();
+					range.selectNodeContents(element);
+					const text = range.getBoundingClientRect();
+					const sheet = element.parentElement!.getBoundingClientRect();
+					return text.left >= sheet.left && text.right <= sheet.right;
+				});
+				expect(fits).toBe(true);
+
+				await page.locator('#inicio a.whatsapp-button').click();
+				const cover = await lastChat(page);
+				expect(cover.host).toBe('wa.me');
+				expect(cover.text).toMatch(/ a nombre de María Fernanda\. Ref\. XV-PAGINA/u);
+
+				await page.getByRole('link', { name: 'Verlo en cinco estilos' }).click();
+				const styles = page.locator('[data-style]');
+				await expect(
+					page.getByLabel('Nombre de la quinceañera', { exact: true }),
+				).toHaveValue(name);
+				for (const [index, demo] of [
+					'Serenata',
+					'Celestial',
+					'Western',
+					'Rosa encantada',
+					'Joyero',
+				].entries()) {
+					await page.getByRole('button', { name: demo, exact: true }).click();
+					await expect(styles.nth(index)).toHaveClass(/is-current/u);
+					await expect(
+						page.getByRole('link', { name: `Ver la demo ${demo}` }),
+					).toHaveAttribute('href', /^\/[a-z-]+/u);
+				}
+				await expect(page.locator('[data-style].is-leaving')).toHaveCount(0);
+				await styles.nth(4).locator('a.whatsapp-button').click();
+				const style = await lastChat(page);
+				expect(style.text).toContain('Joyero');
+				expect(style.text).toMatch(/ a nombre de María Fernanda\. Ref\. XV-[A-Z]+-PAGINA/u);
+
+				expect(leaks).toEqual([]);
+				expect(page.url()).not.toMatch(/fernanda/iu);
+				const links = await page
+					.locator('a[href]')
+					.evaluateAll((all) => all.map((link) => link.getAttribute('href')).join(' '));
+				expect(decodeURIComponent(links)).not.toMatch(/fernanda/iu);
+				const overflow = await page.evaluate(
+					() =>
+						document.documentElement.scrollWidth - document.documentElement.clientWidth,
+				);
+				expect(overflow).toBeLessThanOrEqual(0);
+
+				// With the film on, "Otro nombre" still leaves the visitor typing in the field.
+				await page.getByRole('button', { name: 'Otro nombre' }).press('Enter');
+				await expect(field(page)).toBeFocused();
+				await page.keyboard.type('Zoe');
+				await expect(field(page)).toHaveValue('Zoe');
+			});
+		}
+
+		test('the five thumbnails fit on a 320 px phone', async ({ page }) => {
+			await page.setViewportSize({ width: 320, height: 640 });
+			await openPage(page);
+			const edges = await page.locator('[data-style-pick]').evaluateAll((picks) =>
+				picks.map((pick) => {
+					const { left, right, width } = pick.getBoundingClientRect();
+					return { inside: left >= 0 && right <= window.innerWidth, width };
+				}),
+			);
+			expect(edges).toHaveLength(5);
+			for (const { inside, width } of edges) {
+				expect(inside).toBe(true);
+				expect(width).toBeGreaterThanOrEqual(44);
+			}
+		});
+
+		test('without motion the previous style never takes the focus', async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await openPage(page);
+			await page.getByRole('button', { name: 'Celestial', exact: true }).click();
+			await expect(page.locator('[data-style].is-current')).toHaveAttribute(
+				'data-style-name',
+				'Celestial',
+			);
+			await expect(page.locator('[data-style]').first()).toBeHidden();
+		});
+
+		test('an empty field shows the sample, and markup stays text', async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			const films: string[] = [];
+			page.on('request', (request) => {
+				if (/\.(?:webm|mp4)$/u.test(request.url())) films.push(request.url());
+			});
+			await openPage(page);
+
+			await field(page).focus();
+			await page.keyboard.press('Tab');
+			await page.keyboard.press('Enter');
+			await expect(envelope(page)).toHaveAttribute('data-state', 'open');
+			await expect(page.locator('[data-letter]')).toBeFocused();
+			await expect(page.locator('[data-letter-name]')).toHaveText('Sofía');
+			// Without a name the plain link opens, untouched.
+			await expect(page.locator('#inicio a.whatsapp-button')).toHaveAttribute(
+				'href',
+				/XV-PAGINA$/u,
+			);
+
+			await page.getByRole('button', { name: 'Otro nombre' }).click();
+			await expect(field(page)).toBeFocused();
+			await field(page).fill('<b>Ana</b>');
+			await field(page).press('Enter');
+			await expect(page.locator('[data-letter-name]')).toHaveText('<b>Ana</b>');
+			await expect(page.locator('[data-letter-name] b')).toHaveCount(0);
+			expect(films).toEqual([]);
+		});
+
+		test('arrow keys and the name of the second screen drive the styles', async ({ page }) => {
+			await openPage(page);
+			await page.locator('#demos').scrollIntoViewIfNeeded();
+			await page.evaluate(() =>
+				document.querySelector('#demos')!.scrollIntoView({ behavior: 'instant' }),
+			);
+			const current = page.locator('[data-style].is-current');
+			await page.keyboard.press('ArrowRight');
+			await expect(current).toHaveAttribute('data-style-name', 'Celestial');
+			await expect(page.locator('[data-style-status]')).toHaveText('Estilo Celestial');
+			await page.keyboard.press('ArrowLeft');
+			await page.keyboard.press('ArrowLeft');
+			await expect(current).toHaveAttribute('data-style-name', 'Joyero');
+
+			const name = page.getByLabel('Nombre de la quinceañera', { exact: true });
+			await name.fill('Regina');
+			await name.press('ArrowLeft');
+			await expect(current).toHaveAttribute('data-style-name', 'Joyero');
+			await name.press('Enter');
+			await current.locator('a.whatsapp-button').click();
+			expect((await lastChat(page)).text).toContain(' a nombre de Regina. Ref. ');
+			await expect(page.locator('[data-letter-name]')).toHaveText('Regina');
 		});
 	});
 

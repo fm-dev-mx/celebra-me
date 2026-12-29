@@ -144,6 +144,12 @@ Below its demos, the XV and boda tabs link to the sales page of the event (`even
 `Ref. XV-PAGINA` or `Ref. BODA-PAGINA`, and each demo card `Ref. XV-<DEMO>-PAGINA`; the
 `data-track-cta` values are those of the landing, plus `event_page_demos` for the cover link.
 
+`/demos/xv` opens with two name screens (`EventNameScreens.astro`): the button of the envelope sends
+`name_envelope_open`. The typed name is personal data: it stays in the memory of the page and goes
+only into the WhatsApp message (` a nombre de <name>` before the reference). It never enters a link
+of the page, an event or our own requests, so the page asks `/api/whatsapp?as=json` for the number
+and opens `wa.me` directly instead of using the redirect.
+
 The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
 phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)
 continues, and the campaign optimizes conversations, not that `Lead`. The retired «Aparta su fecha»

@@ -1,7 +1,10 @@
 ---
 export const prerender = true;
+import EventNameScreens from '@/components/home/EventNameScreens.astro';
 import EventPage from '@/components/home/EventPage.astro';
 import { XV_PAGE } from '@/data/event-pages.data';
 ---
 
-<EventPage page={XV_PAGE} />
+<EventPage page={XV_PAGE}>
+	<EventNameScreens slot="opening" page={XV_PAGE} />
+</EventPage>
