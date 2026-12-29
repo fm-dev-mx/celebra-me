@@ -308,6 +308,11 @@ html:has(.demo-entry-panel[open]) {
 		text-align: left;
 	}
 
+	// Two names, a date and the guest: past the card's height it would scroll, and take the focus.
+	.invitation-reveal-card__inner {
+		padding-block: 0.75rem;
+	}
+
 	.envelope-details__accent {
 		opacity: 100%;
 	}
@@ -393,6 +398,7 @@ html:has(.demo-entry-panel[open]) {
 
 	.invitation-reveal-card__inner {
 		justify-content: center;
+		padding-block: 9% 7%;
 	}
 
 	.invitation-reveal-card__name {
