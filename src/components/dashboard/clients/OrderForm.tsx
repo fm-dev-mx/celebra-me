@@ -21,6 +21,7 @@ import {
 } from '@/components/dashboard/clients/OrderFields';
 import OrderOptions, { OPTION_FIELDS } from '@/components/dashboard/clients/OrderOptions';
 import OrderSummary from '@/components/dashboard/clients/OrderSummary';
+import ReferralCredit from '@/components/dashboard/clients/ReferralCredit';
 import { useContactLookup } from '@/components/dashboard/clients/use-contact-lookup';
 import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import {
@@ -173,6 +174,8 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 	// The folio, typed or found, is of the phone's owner: it is not sent for the email's.
 	const isForAnother = chosen?.matchedBy === 'email';
 	const foundFolio = lookup.status === 'found' ? (lookup.lead?.leadCode ?? null) : null;
+	const credit =
+		lookup.status === 'found' && !isForAnother ? (lookup.detail?.referralCredit ?? 0) : 0;
 	const payload = {
 		...buildQuickSalePayload(toSaleForm(form, foundFolio, isForAnother), idempotencyKey),
 		...toOrderExtras(form),
@@ -300,6 +303,7 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 					/>
 				)}
 			</Field>
+			<ReferralCredit amount={credit} />
 			<PriceFields
 				form={form}
 				errors={errors}

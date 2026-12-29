@@ -64,4 +64,18 @@ describe('WhatsApp contact number', () => {
 			expect(response.headers.has('location')).toBe(false);
 		}
 	});
+
+	it('tells a page the number, so a typed name never travels through this route', async () => {
+		process.env.CONTACT_WHATSAPP = REAL_PHONE;
+		const response = await callRedirect('?as=json');
+		expect(response.status).toBe(200);
+		expect(response.headers.get('cache-control')).toBe('no-store');
+		await expect(response.json()).resolves.toEqual({ phone: REAL_PHONE });
+	});
+
+	it('answers 503 to a page while the number is missing', async () => {
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		delete process.env.CONTACT_WHATSAPP;
+		expect((await callRedirect('?as=json')).status).toBe(503);
+	});
 });

@@ -4,6 +4,13 @@ export default defineDemoInvitation({
 	slug: 'demo-bautizo-angelic-presence',
 	eventType: 'bautizo',
 	routeSlug: 'angelical',
+	entries: ['carta', 'cuento', 'revista'],
+	entryContent: {
+		revista: {
+			coverEdition: 'especial',
+			coverLines: ['Una mañana de luz', 'Retrato de su bautizo'],
+		},
+	},
 	showroom: {
 		title: 'Bautizo estilo Angelical',
 		description:

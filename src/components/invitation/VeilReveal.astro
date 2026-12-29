@@ -1,0 +1,63 @@
+---
+// Veil reveal — a tulle veil hangs over the cover and the wind takes it (revealVariant 'veil').
+// Styles load from the `veil-reveal` feature sheet.
+import type { EnvelopeVeil } from '@/lib/schemas/content/envelope.schema';
+
+interface Props {
+	eventSlug: string;
+	microcopy: string;
+	guestName?: string;
+	heroName: string;
+	heroSecondaryName?: string;
+	veil?: EnvelopeVeil;
+	previewState?: 'closed' | 'opened' | 'letter';
+}
+
+const { eventSlug, microcopy, guestName, heroName, heroSecondaryName, veil, previewState } =
+	Astro.props;
+
+const couple = [heroName, heroSecondaryName].filter(Boolean).join(' y ');
+const skipParams = new URLSearchParams(Astro.url.search);
+skipParams.set('skipEnvelope', 'true');
+const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
+const shouldRenderHidden =
+	Astro.url.searchParams.get('skipEnvelope') === 'true' || previewState === 'opened';
+---
+
+<ds-veil-reveal
+	class="veil"
+	data-screenshot="reveal-section"
+	data-event-slug={eventSlug}
+	data-preview-state={previewState}
+	data-veil={JSON.stringify(veil ?? {})}
+	hidden={shouldRenderHidden ? true : undefined}
+>
+	<div class="veil__mist" aria-hidden="true"></div>
+	<canvas class="veil__canvas" aria-hidden="true"></canvas>
+	<div class="veil__cover" aria-hidden="true"></div>
+	<p class="veil__names" aria-hidden="true">{couple}</p>
+
+	<div class="veil__ui">
+		<p class="veil__guest">
+			<small>{microcopy}</small>
+			{guestName && <em>{guestName}</em>}
+		</p>
+		<span class="veil__hint" aria-hidden="true">
+			<span class="veil__hint-idle">Toque para abrir</span>
+			<span class="veil__hint-loading">Un momento…</span>
+		</span>
+		<noscript>
+			<a class="veil__hint veil__hint--link" href={skipUrl}>Abrir la invitación</a>
+		</noscript>
+	</div>
+
+	<button
+		type="button"
+		class="veil__open"
+		data-veil-open
+		aria-label={`Abrir la invitación de ${couple}`}></button>
+</ds-veil-reveal>
+
+<script>
+	import './veil-reveal/controller';
+</script>

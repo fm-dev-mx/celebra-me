@@ -8,14 +8,14 @@ const representativeRoutes = [
 	'/xv/allison-scarlett',
 ] as const;
 
-// Classic envelopes only: the night envelope (demo-brisa) draws its own larger wax seal.
+// Classic envelopes only.
 const sealSizingRoutes = [
 	'/boda/victoria-y-roberto',
 	'/boda/daniela-y-martin',
 	'/cumple/alba-rosa-quinonez',
 ] as const;
 
-// The night envelope's arch hand-over (card rise, hold, photo flight) takes about 5.4s.
+// The longest openings take several seconds, plus the load of their scene.
 const REVEAL_TIMEOUT_MS = 10_000;
 
 async function expectRevealed(page: Page) {
@@ -74,8 +74,6 @@ test.describe('shared envelope reveal interaction', () => {
 		});
 	}
 
-	// Each night-envelope reveal takes about 7.6s (arch hand-over plus host exit), so every
-	// scenario gets its own test budget instead of chaining three reveals in one.
 	async function trackEnvelopeOpened(page: Page) {
 		await page.evaluate(() => {
 			(window as Window & { envelopeOpenedCount?: number }).envelopeOpenedCount = 0;
@@ -98,44 +96,38 @@ test.describe('shared envelope reveal interaction', () => {
 			.toBe(1);
 	}
 
-	test('opens from Space on the external call to action', async ({ page }) => {
-		await page.goto('/boda/demo-brisa', { waitUntil: 'domcontentloaded' });
-		await trackEnvelopeOpened(page);
+	for (const [key, reducedMotion] of [
+		['Space', 'no-preference'],
+		['Enter', 'reduce'],
+	] as const) {
+		test(`opens the veil with ${key} (${reducedMotion})`, async ({ page }) => {
+			await page.emulateMedia({ reducedMotion });
+			await page.goto('/boda/demo-brisa', { waitUntil: 'domcontentloaded' });
+			await trackEnvelopeOpened(page);
 
-		const cta = page.getByRole('button', { name: 'Abrir la invitación' });
-		await expect(cta).toBeEnabled();
-		await cta.focus();
-		await page.keyboard.press('Space');
-		await expectRevealed(page);
-		await expect(page.locator('.envelope-wrapper')).toHaveCount(1);
-		await expectOpenedOnce(page);
-	});
+			const trigger = page.locator('[data-veil-open]');
+			await expect(trigger).toBeEnabled();
+			await trigger.focus();
+			await page.keyboard.press(key);
+			await expectRevealed(page);
+			await expectOpenedOnce(page);
+			await expect(page.locator('ds-veil-reveal')).toBeHidden();
+			await expect(page.locator('#inicio')).toBeFocused();
+		});
+	}
 
-	test('never finalizes twice on a double activation', async ({ page }) => {
+	test('never finalizes the veil twice on a double activation', async ({ page }) => {
 		await page.goto('/boda/demo-brisa?forceEnvelope=true', {
 			waitUntil: 'domcontentloaded',
 		});
 		await trackEnvelopeOpened(page);
 		await page.evaluate(() => {
-			const button = document.querySelector<HTMLButtonElement>(
-				'.envelope-external-instruction__button',
-			);
+			const button = document.querySelector<HTMLButtonElement>('[data-veil-open]');
 			button?.click();
 			button?.click();
 		});
 		await expectRevealed(page);
 		await expectOpenedOnce(page);
-	});
-
-	test('opens from Enter on the seal', async ({ page }) => {
-		await page.goto('/boda/demo-brisa?forceEnvelope=true', {
-			waitUntil: 'domcontentloaded',
-		});
-		const seal = page.getByRole('button', { name: 'Abrir sobre de la invitación' });
-		await expect(seal).toBeEnabled();
-		await seal.focus();
-		await page.keyboard.press('Enter');
-		await expectRevealed(page);
 	});
 
 	test('@extended keeps presentation-only letter card in preview and uses an accessible focus ring', async ({
@@ -159,6 +151,26 @@ test.describe('shared envelope reveal interaction', () => {
 		await expect(focusRing).toHaveCSS('outline-style', 'solid');
 		await expect(focusRing).toHaveCSS('outline-width', '3px');
 	});
+
+	for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+		test(`opens the jewel case from the keyboard (${reducedMotion})`, async ({ page }) => {
+			await page.emulateMedia({ reducedMotion });
+			await page.goto('/xv/demo-xv-joyero?forceEnvelope=true', {
+				waitUntil: 'domcontentloaded',
+			});
+			await trackEnvelopeOpened(page);
+			const lid = page.locator('.jewel-case__trigger');
+			await expect(lid).toBeEnabled();
+			await expect(page.locator('.jewel-case__name')).toBeVisible();
+			await lid.focus();
+			await page.keyboard.press('Enter');
+			await expect(page.locator('.envelope-wrapper')).toHaveClass(
+				reducedMotion === 'reduce' ? /is-letter-held/ : /is-opening/,
+			);
+			await expectRevealed(page);
+			await expectOpenedOnce(page);
+		});
+	}
 
 	test('transfers focus and preserves reduced-motion behavior', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -284,12 +296,16 @@ test.describe('shared envelope reveal interaction', () => {
 			);
 			const calls = { play: 0, pause: 0 };
 			(window as Window & { musicCalls?: typeof calls }).musicCalls = calls;
+			// Only the song is replaced: a filmed envelope plays its own silent video.
+			const { play: playMedia, pause: pauseMedia } = HTMLMediaElement.prototype;
 			HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) {
+				if (this instanceof HTMLVideoElement) return playMedia.call(this);
 				calls.play += 1;
 				this.dispatchEvent(new Event('playing'));
 				return Promise.resolve();
 			};
 			HTMLMediaElement.prototype.pause = function pause(this: HTMLMediaElement) {
+				if (this instanceof HTMLVideoElement) return pauseMedia.call(this);
 				calls.pause += 1;
 				this.dispatchEvent(new Event('pause'));
 			};

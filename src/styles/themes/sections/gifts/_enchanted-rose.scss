@@ -19,7 +19,7 @@
 		--enchanted-border-soft,
 		1px solid rgb(var(--color-antique-gold-rgb) / 34%)
 	);
-	--gifts-card-radius: 8px;
+	--gifts-card-radius: var(--rose-card-radius);
 	--gifts-card-shadow:
 		0 22px 54px rgb(var(--color-rose-shadow-rgb) / 12%),
 		inset 0 1px 0 rgb(var(--color-warm-ivory-rgb) / 84%);
@@ -82,92 +82,15 @@
 		max-width: 940px;
 	}
 
-	// A functional section reads from the leading edge (invitation-rhythm): header, flourish,
-	// separator and card copy start on the same edge.
 	.gifts-section__header {
-		margin-bottom: clamp(1.6rem, 3.5vw, 2.4rem);
-		text-align: start;
+		margin-bottom: clamp(2rem, 4vw, 3rem);
+		padding-top: clamp(3.5rem, 6vw, 5rem);
 	}
 
-	.gifts-section__eyebrow {
-		display: block;
-		margin-bottom: 0.85rem;
-		font-family: var(--font-body);
-		font-size: clamp(0.68rem, 1.2vw, 0.78rem);
-		font-weight: 600;
-		letter-spacing: 0.34em;
-		text-transform: uppercase;
-		color: rgb(var(--color-candle-gold-rgb) / 82%);
-	}
-
-	.gifts-section__title {
-		margin-bottom: clamp(0.4rem, 1vw, 0.6rem);
-		font-size: clamp(2.35rem, 8vw, 4.7rem);
-		font-weight: 400;
-		line-height: 0.98;
-		text-transform: none;
-		color: var(--gifts-title-color, var(--gifts-title-color-fallback));
-	}
-
-	.gifts-section__flourish {
-		display: flex;
-		align-items: center;
-		justify-content: flex-start;
-		gap: 0.8rem;
-		margin: clamp(1rem, 2.4vw, 1.6rem) 0 clamp(1.2rem, 2.8vw, 1.8rem);
-
-		.flourish-line {
-			width: clamp(1.8rem, 5vw, 2.8rem);
-			height: 1px;
-			background: var(--rose-gold-divider);
-			opacity: 78%;
-
-			&:last-child {
-				background: linear-gradient(
-					-90deg,
-					transparent,
-					rgb(var(--color-antique-gold-rgb) / 38%)
-				);
-				opacity: 78%;
-			}
-		}
-
-		.flourish-diamond {
-			width: 5px;
-			height: 5px;
-			background: var(--color-candle-gold);
-			transform: rotate(45deg);
-			box-shadow: 0 0 14px rgb(var(--color-candle-gold-rgb) / 34%);
-		}
-	}
-
-	.gifts-section__subtitle {
-		max-width: 35rem;
-		margin-inline: 0;
-		font-size: clamp(0.92rem, 1.6vw, 1.04rem);
-		line-height: 1.7;
-		color: var(--gifts-subtitle-color, var(--gifts-subtitle-color-fallback));
-	}
-
+	// The section title draws the ornament.
+	.gifts-section__flourish,
 	.gifts-section__separator {
-		position: relative;
-		inline-size: min(13rem, 58%);
-		block-size: 1px;
-		margin: 0 0 clamp(2rem, 4vw, 2.8rem);
-		background: var(--rose-gold-divider);
-		opacity: 90%;
-
-		&::before {
-			content: '';
-			position: absolute;
-			top: 50%;
-			left: 0;
-			inline-size: 0.42rem;
-			block-size: 0.42rem;
-			border: 1px solid rgb(var(--color-candle-gold-rgb) / 72%);
-			background: rgb(var(--color-velvet-burgundy-rgb) / 92%);
-			transform: translateY(-50%) rotate(45deg);
-		}
+		display: none;
 	}
 
 	.gifts-grid {
@@ -190,12 +113,7 @@
 		backdrop-filter: blur(8px) saturate(118%);
 
 		&::before {
-			content: '';
-			position: absolute;
-			inset: 7px;
-			border: 1px solid rgb(var(--color-antique-gold-rgb) / 14%);
-			border-radius: 5px;
-			pointer-events: none;
+			content: none;
 		}
 
 		&:hover {
@@ -283,53 +201,38 @@
 	.gift-card__inner {
 		position: relative;
 		z-index: 1;
-		align-items: flex-start;
-		text-align: start;
+		align-items: center;
+		text-align: center;
 		gap: clamp(1rem, 2.5vw, 1.35rem);
 		min-height: 100%;
 	}
 
 	.gift-card__content-head {
-		align-items: flex-start;
-		text-align: start;
+		align-items: center;
+		text-align: center;
 	}
 
+	// The same gold outline as the notes icons, without a disc behind it.
 	.gift-card__icon-medallion {
-		width: 52px;
-		height: 52px;
-		margin: 0 0 0.6rem;
-		background:
-			linear-gradient(
-				180deg,
-				rgb(var(--color-warm-ivory-rgb) / 0%),
-				rgb(var(--color-velvet-burgundy-rgb) / 60%)
-			),
-			rgb(var(--color-rose-shadow-rgb) / 62%);
-		border: 1px solid rgb(var(--color-antique-gold-rgb) / 42%);
-		border-radius: 50%;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin: 0;
+		background: none;
+		border: 0;
+		box-shadow: none;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		position: relative;
-		box-shadow:
-			0 18px 38px rgb(var(--color-rose-shadow-rgb) / 36%),
-			inset 0 1px 0 rgb(var(--color-warm-ivory-rgb) / 12%);
-		backdrop-filter: blur(10px) saturate(125%);
 
 		&::before {
-			content: '';
-			position: absolute;
-			inset: -4px;
-			border: 1px solid rgb(var(--color-antique-gold-rgb) / 20%);
-			border-radius: 50%;
-			pointer-events: none;
+			content: none;
 		}
 	}
 
 	.gift-card__icon-inner {
-		width: 24px;
-		height: 24px;
-		color: rgb(var(--color-candle-gold-rgb) / 88%);
+		width: 2rem;
+		height: 2rem;
+		color: rgb(var(--color-action-accent-rgb));
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -341,10 +244,11 @@
 	}
 
 	.gift-card__title {
-		margin-bottom: 0.15rem;
+		margin-bottom: 0.5rem;
 		font-family: var(--font-display);
-		font-size: clamp(1.45rem, 3.2vw, 1.9rem);
-		font-weight: 400;
+		font-size: clamp(1.45rem, 3.2vw, 1.75rem);
+		font-weight: 500;
+		letter-spacing: 0;
 		line-height: 1.05;
 		color: var(--gifts-card-title-color);
 	}
@@ -353,6 +257,7 @@
 		max-width: 20rem;
 		margin: 0;
 		font-size: clamp(0.95rem, 1.5vw, 1.02rem);
+		text-wrap: balance;
 		line-height: 1.65;
 		color: var(--gifts-subtitle-color, var(--gifts-subtitle-color-fallback));
 	}
@@ -422,9 +327,9 @@
 	.gift-card__button {
 		border-radius: var(--gifts-button-border-radius);
 		font-family: var(--font-body);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
 		text-transform: uppercase;
 	}
 

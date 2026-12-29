@@ -20,7 +20,7 @@ import {
 import type { MediaReferencesStatus } from '../../src/lib/status/media-reference-types.ts';
 import type { CanonicalStatusView } from '../../src/lib/status/types.ts';
 
-export interface DbsViewOptions {
+interface DbsViewOptions {
 	json?: boolean;
 	verbose?: boolean;
 	includeInSync?: boolean;

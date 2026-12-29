@@ -785,32 +785,162 @@ $velvet-rest:
 	}
 }
 
-// Phones: the quote pill shares the bottom row with the music button instead of floating over
-// the copy a row higher; it is compact enough to clear the short "Reproducir música" hint.
-@media (width <= 600px) {
-	.theme-preset--enchanted-rose .demo-floating-quote {
-		bottom: calc(1rem + env(safe-area-inset-bottom));
-		gap: 8px;
-		padding: 0 12px;
+// One voice for every section: the same small caps, the same title and the same ornament under it,
+// all on the centre axis. The velvet sections only change the ink.
+.theme-preset--enchanted-rose .invitation-section-wrapper[data-section-kind] {
+	--rose-title-ink: var(--color-velvet-burgundy);
+	--rose-eyebrow-ink: var(--color-deep-rose-red);
+	--rose-lede-ink: var(--color-walnut-brown);
+
+	&:is([data-section-kind='gallery'], [data-section-kind='rsvp']) {
+		--rose-title-ink: var(--color-warm-ivory);
+		--rose-eyebrow-ink: var(--color-candle-gold);
+		--rose-lede-ink: rgb(var(--color-warm-ivory-rgb) / 86%);
+	}
+
+	:is(.family__header, .event-location__intro, .gifts-section__header, .rsvp__header) {
+		text-align: center;
+	}
+
+	:is(
+		.family__eyebrow,
+		.event-location__eyebrow,
+		.gallery-section__eyebrow,
+		.gifts-section__eyebrow,
+		.rsvp__eyebrow
+	) {
+		display: block;
+		margin: 0 0 0.75rem;
+		font: 600 0.75rem / 1.5 var(--font-body);
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		text-shadow: none;
+		color: var(--rose-eyebrow-ink);
+		opacity: 100%;
+	}
+
+	:is(
+		.family__title,
+		.event-location__heading,
+		.itinerary__title,
+		.gallery-section__title,
+		.gifts-section__title,
+		.rsvp__title,
+		.memories-section__title
+	) {
+		max-width: none;
+		margin: 0;
+		font: 500 clamp(2.125rem, 1.65rem + 2vw, 3.25rem) / 1.08 var(--font-display);
+		letter-spacing: 0;
+		text-align: center;
+		text-shadow: none;
+		text-transform: none;
+		text-wrap: balance;
+		color: var(--rose-title-ink);
+		-webkit-text-fill-color: currentcolor;
+
+		&::after {
+			content: '';
+			display: block;
+			width: 9rem;
+			height: 0.5625rem;
+			margin: 1rem auto 0;
+			background: rgb(var(--color-action-accent-rgb));
+			mask: #{paper.$hairline} center / 100% 100% no-repeat;
+		}
+	}
+
+	:is(
+		.family__message,
+		.event-location__lede,
+		.gallery-section__subtitle,
+		.gifts-section__subtitle,
+		.rsvp__subcopy,
+		.memories-section__description
+	) {
+		max-width: 34rem;
+		margin: 1rem auto 0;
+		font: 400 1rem / 1.65 var(--font-body);
+		letter-spacing: 0;
+		text-align: center;
+		text-transform: none;
+		text-wrap: balance;
+		color: var(--rose-lede-ink);
 	}
 }
 
 .theme-preset--enchanted-rose {
-	// Small caps speak in the label voice everywhere, so no stray sans slips in.
-	.gallery-section__eyebrow {
-		font-family: var(--font-label);
+	--rose-card-radius: 0.5rem;
+
+	// The album card is one more card of the invitation, with the same pill as the other actions.
+	.memories-section {
+		--memories-card-bg: rgb(255 255 255 / 45%);
+		--memories-card-rule: rgb(var(--color-antique-gold-rgb) / 42%);
+		--memories-action-bg: var(--color-velvet-burgundy);
+		--memories-action-radius: 999px;
+		--memories-action-size: 0.75rem;
+
+		.memories-section__inner {
+			border-radius: var(--rose-card-radius);
+		}
+
+		.memories-section__title + .memories-section__description {
+			margin-block-start: -0.25rem;
+		}
+
+		.memories-section__footer {
+			text-wrap: balance;
+		}
+
+		.memories-section__action {
+			font-weight: 600;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+		}
+	}
+
+	// The pass is set in the invitation's own serif.
+	.kp[data-keepsake-style='rose'] {
+		:is(.kp__pase, .kp__celeb, .kp__guest, .kp__lab, .kp__d, .kp__when, .kp__num) {
+			font-family: var(--font-display);
+		}
+
+		// This serif runs smaller than the pass's own, so its notes take a larger size.
+		$note-size: min(29 * var(--kp-u), 1.375rem);
+
+		:is(.kp__celeb, .kp__lab, .kp__when) {
+			font-size: $note-size;
+		}
 	}
 
 	// The thanks keep an opaque ivory to their last pixel: the shared ground fades to a 10% gold
 	// tint, which let the page's dark body show through as a line above the footer. It ends on the
-	// gilded ivory the footer ramp starts from.
+	// gilded ivory the footer ramp starts from. The copy closes on the same axis as the other
+	// sections, and its first letter is only a letter.
 	.thank-you-section {
+		--thank-you-keepsake-copy-align: center;
+		--thank-you-keepsake-text-align: center;
+
 		background: linear-gradient(
 			180deg,
 			var(--color-surface-primary) 0%,
 			color-mix(in srgb, var(--color-warm-ivory) 90%, rgb(var(--color-action-accent-rgb)))
 				100%
 		);
+
+		$message-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+
+		&[data-variant='portrait-keepsake'] .thank-you-message {
+			font-size: $message-size;
+			text-wrap: balance;
+		}
+
+		&[data-variant='portrait-keepsake'] .drop-cap {
+			background: none;
+			color: inherit;
+			text-shadow: none;
+			-webkit-text-fill-color: currentcolor;
+		}
 	}
 
 	// The closing signature signs in burgundy script, clear of the music control; the gold stays on

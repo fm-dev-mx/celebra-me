@@ -1,6 +1,7 @@
 @use '../../../styles/fonts/cinzel';
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/fonts/pinyon-script';
+@use '../../../styles/tools/pocket-letter' as pocket;
 @use '../../../styles/tools/tooled-leather-sections';
 
 $wine: rgb(34 6 11);
@@ -250,7 +251,16 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 	@return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='#{$path}' fill='none' stroke='%23c9a35c' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='7 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
+@include pocket.keyframes;
+
 .event--demo-xv-western .envelope-wrapper.envelope-wrapper[data-variant='night-envelope'] {
+	@include pocket.letter;
+
+	// Low screens: the letter rests lower, so its top stays on screen.
+	@media (height <= 700px) {
+		--night-envelope-card-rest-y: -10%;
+	}
+
 	--night-envelope-field: rgb(46 8 17);
 	--night-envelope-field-deep: rgb(22 3 7);
 	--night-envelope-ink: #{$gold-light};
@@ -369,6 +379,7 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 	// A phone on its side leaves about 230px of envelope.
 	@media (height <= 30rem) {
 		--buckle-width: 6.6rem;
+		--night-envelope-card-rest-y: 20%;
 		--env-title-size: 2.2rem;
 
 		.envelope-zone--seal::before {
@@ -577,6 +588,18 @@ $grain: url('./assets/decor/grain.webp') center / 130px;
 // The approved photographs, edge to edge.
 .event--demo-xv-western.theme-preset--jewelry-box #galeria.gallery-section {
 	@include tooled-leather-sections.magazine-gallery;
+}
+
+// The small lines of the sales panel, in the serif of the page, need the size of its labels.
+.event--demo-xv-western .demo-conversion[data-placement='gallery'] {
+	.demo-conversion__eyebrow,
+	.demo-conversion__channel {
+		font-size: var(--piteado-label-size);
+	}
+
+	.demo-conversion__primary {
+		font-size: var(--piteado-button-size);
+	}
 }
 
 // One wrapped present on the hacienda stone, with the words on the empty half of the table.

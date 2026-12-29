@@ -1787,11 +1787,10 @@ $pass-sheen: linear-gradient(
 	}
 }
 
-// The floating controls as night plates: the demo quote and the music button share the bottom row
-// as straight leather plates with a double gold hairline (as the pass stub and the gift plates).
-// Both step aside while the guest types in the reply form, and as the farewell rises with its own
-// call to action; without scroll timelines, or under reduced motion (the motion system stops every
-// animation), the music simply stays. Include it on the event root.
+// The music button as a night plate: a straight leather plate with a double gold hairline (as the
+// pass stub and the gift plates). It steps aside while the guest types in the reply form, and as
+// the farewell rises with its own call to action; without scroll timelines, or under reduced motion
+// (the motion system stops every animation), it simply stays. Include it on the event root.
 @mixin night-plate-floating-controls {
 	$plate-bg: color-mix(in srgb, var(--hacienda-night-deep) 92%, transparent);
 	$plate-edge: color-mix(in srgb, var(--hacienda-gold) 60%, transparent);
@@ -1799,7 +1798,6 @@ $pass-sheen: linear-gradient(
 		inset 0 0 0 3px var(--hacienda-night-deep),
 		inset 0 0 0 4px color-mix(in srgb, var(--hacienda-gold) 22%, transparent),
 		0 8px 22px rgb(0 0 0 / 35%);
-	$enter: 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 
 	@keyframes hacienda-float-leave {
 		to {
@@ -1849,68 +1847,8 @@ $pass-sheen: linear-gradient(
 		animation: none;
 	}
 
-	.demo-floating-quote {
-		bottom: calc(1.5rem + 6px + env(safe-area-inset-bottom));
-		gap: 10px;
-		block-size: 44px;
-		padding: 0 14px;
-		border-color: $plate-edge;
-		border-radius: 2px;
-		background: $plate-bg;
-		box-shadow: $plate-shadow;
-		color: var(--hacienda-cream);
-		font-family: var(--font-label);
-		font-size: 0.75rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		transform: translateY(8px);
-		transition:
-			opacity $enter,
-			transform $enter,
-			visibility 0s linear 0.32s;
-
-		> [aria-hidden='true'] {
-			color: var(--hacienda-gold);
-		}
-
-		&:hover {
-			border-color: var(--hacienda-gold);
-			color: var(--hacienda-gold);
-		}
-
-		// Gold ring (about 10:1 on the night plate) with a gap, so it reads on the dark ground too.
-		&:focus-visible {
-			outline: 2px solid var(--hacienda-gold);
-			outline-offset: 3px;
-		}
-
-		&.demo-floating-quote--visible {
-			transform: none;
-			transition:
-				opacity $enter,
-				transform $enter,
-				visibility 0s;
-		}
-
-		// On phones it shares the music button's row and still clears at once on a downward scroll.
-		@media (width <= 600px) {
-			bottom: calc(1rem + env(safe-area-inset-bottom));
-
-			&:not(.demo-floating-quote--visible) {
-				transition: none;
-			}
-		}
-
-		@include a11y.reduced-motion {
-			&,
-			&.demo-floating-quote--visible {
-				transform: none;
-			}
-		}
-	}
-
 	&:has(.rsvp__form :is(input:not([type='radio'], [type='checkbox']), textarea, select):focus) {
-		:is(.music-player, .demo-floating-quote) {
+		.music-player {
 			opacity: 0%;
 			visibility: hidden;
 			transition:

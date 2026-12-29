@@ -16,13 +16,7 @@ export interface FollowUpOrder {
 
 export type PendingKind = 'data' | 'design' | 'balance';
 
-export const PENDING_LABELS: Record<PendingKind, string> = {
-	data: 'Faltan datos',
-	design: 'Diseño pendiente',
-	balance: 'Saldo',
-};
-
-export const balanceOf = (order: Pick<FollowUpOrder, 'totalAmount' | 'amountPaid'>) =>
+const balanceOf = (order: Pick<FollowUpOrder, 'totalAmount' | 'amountPaid'>) =>
 	Math.max(0, order.totalAmount - order.amountPaid);
 
 /** What is still open on an order: its invitation data, its design and its balance. */

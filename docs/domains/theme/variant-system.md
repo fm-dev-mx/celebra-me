@@ -185,6 +185,21 @@ invitation profiles.
   invitation paints with the `$underline` of `quiet.name-layout` (first consumer: the Añil demo).
   Reduced motion keeps a static monogram and a plain fade. Profiles tune it only through
   `--silver-thread-*` tokens; `adriana-e-israel` is its first consumer.
+- envelope.revealVariant filmed-letter: a pre-rendered film of a photographic envelope
+  (`envelope.openingVideo`, with a `wide` cut) under live words. The envelope carries the sender,
+  the occasion and the guest; the film opens it and brings the letter to the camera, the words are
+  written on the sheet by the film's own clock, and on a framed-portrait cover the sheet then
+  becomes the title card while the portrait slides out from behind it. The envelope and the finished
+  letter must be centred in the film, with their width as a fixed share of the frame
+  (`--filmed-letter-*-share`). A film that is refused, late or stalled shows the `lastFrame` letter;
+  reduced motion opens on it (`reducedMotionLetter`). Profiles tune it only through
+  `--filmed-letter-*` tokens and `--env-letter-hold`; the Rosa encantada demo is its first consumer.
+- envelope.revealVariant jewel-case: no envelope and no letter. A closed case seen from above
+  carries the names, the date and the guest on its lid; on open the lid turns back, the view travels
+  into the stone of the crown and its light clears onto the cover (3.2 s). Reduced motion clears the
+  lid without turning and rests on the open case (1.8 s). The three pictures come from
+  `envelope.jewelCase`; new artwork must keep the case geometry noted in `_jewel-case.scss`.
+  Profiles tune it only through `--jewel-case-*` tokens; the Joyero demo is its first consumer.
 - envelope.revealVariant seaside-lineart: a shoreline letter. Flat sky field with a fine grain, a
   clean envelope front (name, recipient, pearl wax `shell` seal), one instruction, a wave liner
   shown while the flap opens, and a deckle-edged card with a single shell over a hand-drawn
@@ -213,6 +228,12 @@ invitation profiles.
   holds the cover photograph; when the hero is `night-arch`, that window flies onto the cover arch
   before the page opens. Profiles tune it only through optional `--night-envelope-*` tokens. Proven
   on the Olivia y Antonio invitation (`/boda/olivia-y-antonio`).
+- envelope.revealVariant veil: no envelope. A sea veil in the wind covers the real cover; a tap
+  sends it off in 3 s while the hero words are written, and the page opens on that same cover. The
+  cloth motion is baked by `scripts/veil/bake-veil-cloth.mjs` (phone, landscape and wide), so the
+  phone only draws it. `envelope.veil` places it on each cover photo. Under reduced motion or
+  without WebGL it fades in 0.6 s. Profiles tune it only through optional `--veil-*` tokens. Proven
+  on the Brisa XV demo (`/brisa`).
 - envelope.revealVariant disco-night: the night-envelope letter under a disco ceiling. It loads the
   night-envelope sheet and adds a faceted mirror-ball seal, sequin sparks and a lit frame on the
   card window; the colors still come from `--night-envelope-*`, and `--disco-night-*` (deep,

@@ -1,7 +1,7 @@
 @use '../../../global/mixins' as mixins;
 
 .theme-preset--enchanted-rose .event-location {
-	--location-card-text-align: start;
+	--location-card-text-align: center;
 	--location-er-frame-bg: linear-gradient(
 		145deg,
 		rgb(var(--color-midnight-navy-rgb) / 74%),
@@ -9,7 +9,6 @@
 		rgb(var(--color-rose-shadow-rgb) / 82%)
 	);
 	--location-er-frame-border: rgb(var(--color-antique-gold-rgb) / 42%);
-	--location-er-inner-border: rgb(var(--color-candle-gold-rgb) / 34%);
 	--location-er-candle-glow: radial-gradient(
 		ellipse at 50% 12%,
 		rgb(var(--color-candle-gold-rgb) / 12%),
@@ -27,7 +26,7 @@
 	--location-container-gap-sm: clamp(2rem, 8vw, 3rem);
 	--location-card-bg-fallback: var(--location-er-frame-bg);
 	--location-card-border-fallback: 1px solid var(--location-er-frame-border);
-	--location-card-radius: 8px;
+	--location-card-radius: var(--rose-card-radius);
 	--location-card-shadow-fallback:
 		0 20px 56px rgb(var(--color-rose-shadow-rgb) / 34%),
 		inset 0 1px 0 rgb(var(--color-warm-ivory-rgb) / 8%);
@@ -45,24 +44,6 @@
 		transparent 36%,
 		rgb(var(--color-candle-gold-rgb) / 8%) 100%
 	);
-	--location-card-after-inset: 0.55rem;
-	--location-card-after-bg:
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 0 0 / 36%
-			1px no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 100% 0 /
-			36% 1px no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 0 100% /
-			36% 1px no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 100%
-			100% / 36% 1px no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 0 0 / 1px
-			36% no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 100% 0 /
-			1px 36% no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 0 100% /
-			1px 36% no-repeat,
-		linear-gradient(var(--location-er-inner-border), var(--location-er-inner-border)) 100%
-			100% / 1px 36% no-repeat;
 	--location-outer-frame-padding: 0;
 	--location-outer-frame-bg: transparent;
 	--location-outer-frame-border-bottom: 1px solid rgb(var(--color-antique-gold-rgb) / 34%);
@@ -89,11 +70,11 @@
 	--location-address-color-fallback: rgb(var(--color-warm-ivory-rgb) / 88%);
 	--location-address-border-top: 1px solid rgb(var(--color-antique-gold-rgb) / 28%);
 	--location-address-text-max-width: 100%;
-	--location-address-align-items: flex-start;
-	--location-address-gap: 0.75rem;
+	--location-address-text-align: center;
+	--location-address-gap: 0.25rem;
 	--location-copy-button-bg: transparent;
 	--location-copy-button-color: var(--color-deep-rose-red);
-	--location-copy-button-border: 1px solid rgb(var(--color-deep-rose-red-rgb) / 34%);
+	--location-copy-label-display: inline;
 	--location-copy-button-hover-bg: var(--color-velvet-burgundy);
 	--location-copy-button-hover-color: var(--color-warm-ivory);
 	--location-copy-button-width-fallback: 2.5rem;
@@ -138,19 +119,12 @@
 	--location-indication-strong-color: var(--color-warm-ivory);
 
 	padding-inline: clamp(1rem, 4vw, 2rem);
-	box-shadow:
-		inset 0 1px 0 rgb(var(--color-antique-gold-rgb) / 10%),
-		inset 0 -1px 0 rgb(var(--color-antique-gold-rgb) / 10%);
-
-	&::before,
-	&::after {
-		content: '';
-		position: absolute;
-		pointer-events: none;
-	}
 
 	&::before {
+		content: '';
+		position: absolute;
 		inset: 0;
+		pointer-events: none;
 		background: radial-gradient(
 			circle at 50% 40%,
 			rgb(var(--color-candle-gold-rgb) / 5%),
@@ -158,12 +132,9 @@
 		);
 	}
 
-	&::after {
-		inset-inline: clamp(2rem, 8vw, 6rem);
-		top: clamp(0.5rem, 1.5vw, 1rem);
-		height: 1px;
-		background: var(--location-er-route-line);
-		opacity: 50%;
+	// One ornament per section: the title already draws it.
+	.event-location__card-flourish {
+		display: none;
 	}
 
 	.event-location__anchor {
@@ -180,40 +151,9 @@
 		z-index: 1;
 	}
 
-	// A functional section reads from the leading edge (invitation-rhythm).
 	.event-location__intro {
 		max-width: 44rem;
-		margin: 0 0 clamp(2rem, 4vw, 3.5rem);
-		text-align: start;
-	}
-
-	.event-location__eyebrow {
-		margin: 0 0 0.85rem;
-		font-family: var(--font-body);
-		font-size: clamp(0.68rem, 1.2vw, 0.78rem);
-		font-weight: 600;
-		letter-spacing: 0.34em;
-		text-transform: uppercase;
-		color: var(--color-deep-rose-red);
-	}
-
-	.event-location__heading {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: clamp(3.1rem, 10vw, 6rem);
-		font-weight: 400;
-		line-height: 0.9;
-		color: rgb(var(--color-warm-ivory-rgb) / 96%);
-		text-shadow: 0 16px 42px rgb(var(--color-rose-shadow-rgb) / 54%);
-	}
-
-	.event-location__lede {
-		max-width: 34rem;
-		margin: clamp(1rem, 2vw, 1.35rem) auto 0;
-		font-family: var(--font-body);
-		font-size: clamp(0.92rem, 1.6vw, 1.02rem);
-		line-height: 1.7;
-		color: rgb(var(--color-warm-ivory-rgb) / 76%);
+		margin: 0 auto clamp(2rem, 4vw, 3rem);
 	}
 
 	.event-location__container {
@@ -226,30 +166,7 @@
 
 	.event-location__card-title {
 		min-height: 2.1rem;
-	}
-
-	.event-location__card-flourish {
-		margin: 1rem auto;
-
-		.flourish-line {
-			background: linear-gradient(
-				90deg,
-				transparent,
-				rgb(var(--color-candle-gold-rgb) / 84%)
-			);
-
-			&:last-child {
-				background: linear-gradient(
-					-90deg,
-					transparent,
-					rgb(var(--color-candle-gold-rgb) / 84%)
-				);
-			}
-		}
-
-		.flourish-diamond {
-			box-shadow: 0 0 14px rgb(var(--color-candle-gold-rgb) / 34%);
-		}
+		padding-block-end: 1rem;
 	}
 
 	.event-location__card > * {
@@ -257,23 +174,28 @@
 		z-index: 1;
 	}
 
-	.event-location__card-content {
-		background:
-			var(--rose-satin-sheen),
-			linear-gradient(180deg, rgb(var(--color-warm-ivory-rgb) / 5%), transparent 30%);
-	}
-
 	.event-location__card-content-date,
 	.event-location__card-content-hour {
 		text-wrap: balance;
 	}
 
+	// The address reads under the place and the date, with its copy action below it.
 	.event-location__card-content-address {
-		text-align: left;
+		display: flex;
+		flex-direction: column;
+		text-align: center;
+		text-wrap: balance;
 	}
 
-	.event-location__card-content-address-text {
-		flex: 1;
+	.event-location__card-content-copy-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: auto;
+		margin-block: 0.25rem 0.5rem;
+		padding-inline: 1rem;
+		font-family: var(--font-body);
 	}
 
 	.event-location__card-content-copy-button,
@@ -319,19 +241,14 @@
 	@include mixins.respond-below(xs) {
 		--location-content-padding-xs: 1rem;
 		--location-place-font-size-sm: clamp(1.5rem, 8vw, 1.85rem);
-		--location-address-align-items-xs: flex-start;
-		--location-address-gap-xs: 0.7rem;
+		--location-address-align-items-xs: center;
+		--location-address-gap-xs: 0.25rem;
 		--location-address-text-max-width-xs: 100%;
 		--location-nav-padding-inline-xs: 1rem;
 		--location-nav-min-height-xs: 2.25rem;
 		--location-flourish-margin-bottom-xs: 0.85rem;
 		--location-content-list-margin-bottom-xs: 0.5rem;
 		--location-nav-buttons-gap: 0.4rem;
-
-		.event-location__card-content-address {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-		}
 	}
 
 	&.has-motion .event-location__intro {
