@@ -64,7 +64,7 @@ export interface SemanticInvitationSnapshot {
 	matchingIds?: string[];
 }
 
-export interface ContentParityDrift {
+interface ContentParityDrift {
 	entity: string;
 	field: string;
 	environments: [ContentParityEnvironment, ContentParityEnvironment];
