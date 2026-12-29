@@ -10,7 +10,7 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "959699b981e064e73d4ec7acff2a2068f9313a5b648cfef2e35da6acd0b5f51a",
+            "sha256": "91947ed5dd5af28c8c751b178b643bfe4534819facff10a650763e662260445d",
             "contentHash": "22e978938c6370b13e295018fc6c5675ea945cd75abf2ee591b03bbda3016557",
             "assetHash": "6873b49c6d4ad43bda6f231d21357f357c6d7f7e3e30d2f21cb9f951833124af",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "celestial-blue",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
-            "sha256": "959699b981e064e73d4ec7acff2a2068f9313a5b648cfef2e35da6acd0b5f51a",
+            "sha256": "91947ed5dd5af28c8c751b178b643bfe4534819facff10a650763e662260445d",
             "contentHash": "22e978938c6370b13e295018fc6c5675ea945cd75abf2ee591b03bbda3016557",
             "assetHash": "6873b49c6d4ad43bda6f231d21357f357c6d7f7e3e30d2f21cb9f951833124af",
             "comparisonResult": "CANDIDATE"

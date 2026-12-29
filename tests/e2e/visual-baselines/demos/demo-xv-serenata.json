@@ -10,7 +10,7 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "sha256": "e5f280a4f50dca68cd4b8da2146b1027470a12ee2140a5e42f3811528b96b5b2",
+            "sha256": "815ec521b4ed82b130d7c38124955dd4418fd19c6f852e362d2afd159bfe588e",
             "contentHash": "f15951b7d10703e9eba18d32bb31034883d71b2b5cada58bbf490c1e1712e2db",
             "assetHash": "888b3b66b6b1c8e1a63106a555e5329e1796ee1c28ecfcd49e41429cdbe4a52f",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "sage-champagne",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
-            "sha256": "e5f280a4f50dca68cd4b8da2146b1027470a12ee2140a5e42f3811528b96b5b2",
+            "sha256": "815ec521b4ed82b130d7c38124955dd4418fd19c6f852e362d2afd159bfe588e",
             "contentHash": "f15951b7d10703e9eba18d32bb31034883d71b2b5cada58bbf490c1e1712e2db",
             "assetHash": "888b3b66b6b1c8e1a63106a555e5329e1796ee1c28ecfcd49e41429cdbe4a52f",
             "comparisonResult": "CANDIDATE"

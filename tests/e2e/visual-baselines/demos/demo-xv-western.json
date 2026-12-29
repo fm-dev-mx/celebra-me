@@ -10,7 +10,7 @@
             "preset": "jewelry-box",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-western-mobile.png",
-            "sha256": "03389045b602f394107f7405f13a846b5a622e842c0515ba0df21b1cc79fe98d",
+            "sha256": "5688cb2574611c2c6472e81d121f9e7894cc64a383dbec974078ebb9bb9ede0f",
             "contentHash": "88e8cec7992f0c7d243451c88017bcbf60e4db96516cfcdad60d8e5f37d8a7c0",
             "assetHash": "db7d980a35c714fa27ff089532b7b9418372c1f9eaacf918ac0482d0aadd652f",
             "comparisonResult": "ACCEPTED"
@@ -36,7 +36,7 @@
             "preset": "jewelry-box",
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-western-mobile.png",
-            "sha256": "03389045b602f394107f7405f13a846b5a622e842c0515ba0df21b1cc79fe98d",
+            "sha256": "5688cb2574611c2c6472e81d121f9e7894cc64a383dbec974078ebb9bb9ede0f",
             "contentHash": "88e8cec7992f0c7d243451c88017bcbf60e4db96516cfcdad60d8e5f37d8a7c0",
             "assetHash": "db7d980a35c714fa27ff089532b7b9418372c1f9eaacf918ac0482d0aadd652f",
             "comparisonResult": "CANDIDATE"
