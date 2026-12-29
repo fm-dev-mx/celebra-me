@@ -68,7 +68,7 @@ export interface ExportPackageOptions {
 	dryRun?: boolean;
 	outPath?: string;
 }
-export interface ExportPackageResult {
+interface ExportPackageResult {
 	packageData: InvitationPackageData;
 	packagePath: string | null;
 	stats: {

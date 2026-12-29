@@ -1,4 +1,4 @@
-export interface LeadCandidate {
+interface LeadCandidate {
 	id: string;
 	leadCode: string;
 	channel: string;
@@ -36,11 +36,3 @@ export interface CommercialCustomer {
 	isPastClient: boolean;
 	referralCreditMxn: number;
 }
-
-export type Customer = Pick<
-	CommercialCustomer,
-	'id' | 'displayName' | 'email' | 'phoneE164' | 'city'
-> &
-	Partial<
-		Pick<CommercialCustomer, 'referralCode' | 'country' | 'isPastClient' | 'referralCreditMxn'>
-	>;
