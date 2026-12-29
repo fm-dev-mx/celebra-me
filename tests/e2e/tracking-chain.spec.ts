@@ -137,7 +137,7 @@ test('a real invitation sends nothing, even on a device that accepted every cook
 	expect(thirdParty).toEqual([]);
 });
 
-test('a referral link gives us the code and Meta and Google an address without it', async ({
+test('a referral link gives us the code, and Meta, Google and WhatsApp nothing of it', async ({
 	page,
 }) => {
 	const { thirdParty, named } = await interceptTracking(page);
@@ -162,5 +162,16 @@ test('a referral link gives us the code and Meta and Google an address without i
 	const [address, previous] = await seenByPixel();
 	expect(address).toMatch(/\/demos$/u);
 	expect(previous).toMatch(/\/\?utm_source=ig$/u);
+
+	await page.goto('/');
+	await tapWhatsApp(page);
+	await expect
+		.poll(() => named('whatsapp_contact_clicked')[0])
+		.toMatchObject({ referralCode: 'ANA24' });
+	const message = await page
+		.locator('a[href*="wa.me"][href*="Folio"]')
+		.first()
+		.evaluate((link: HTMLAnchorElement) => new URL(link.href).searchParams.get('text'));
+	expect(message).toMatch(/\nFolio CM-[A-Z0-9]{6}$/u);
 	expect(thirdParty.join('\n')).not.toMatch(/ana24/iu);
 });
