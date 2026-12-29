@@ -280,7 +280,6 @@ html:has(.demo-entry-panel[open]) {
 	--celestial-letter-card-ink: var(--demo-entry-paper-ink);
 	--celestial-letter-card-accent: var(--demo-entry-paper-accent);
 	--env-text-secondary: var(--demo-entry-ink);
-	--env-seal-icon-override: color-mix(in srgb, var(--demo-entry-paper-ink) 45%, black);
 	--env-instruction-color: var(--demo-entry-ink);
 
 	// Phones: a full name stays on one line, or it pushes the guest onto the cue.
@@ -317,8 +316,12 @@ html:has(.demo-entry-panel[open]) {
 		opacity: 100%;
 	}
 
-	.envelope-seal-button__visual svg text {
-		opacity: 100%;
+	.envelope-seal-button__visual svg {
+		color: color-mix(in srgb, var(--demo-entry-paper-ink) 45%, black);
+
+		text {
+			opacity: 100%;
+		}
 	}
 
 	// The larger line for the guest needs its own air above the cue.
@@ -379,11 +382,15 @@ html:has(.demo-entry-panel[open]) {
 		.envelope-tease
 		.guest-personalized {
 		.personalized-name {
-			font-size: 1.25rem;
+			--demo-entry-guest-size: 1.25rem;
+
+			font-size: var(--demo-entry-guest-size);
 		}
 
 		.personalized-label {
-			font-size: 0.75rem;
+			--demo-entry-label-size: 0.75rem;
+
+			font-size: var(--demo-entry-label-size);
 		}
 	}
 }
