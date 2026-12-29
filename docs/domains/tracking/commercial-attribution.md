@@ -106,10 +106,11 @@ message text. The visitor can quote it in the chat so the operator finds the lea
 Every WhatsApp button of the landing and of the demos opens the chat at once; there is no form
 before it. The click handler appends one `Folio CM-XXXXXX` line to the button's message (which
 already carries its `Ref.`) only when the visitor accepted analytics or marketing cookies. A second
-tap in the same tab reuses the folio, so the server stores one lead. Without consent the message
-keeps its `Ref.` and nothing is stored or sent. A demo's own message is kept; `DemoConversion` (the
-sales panels after the gallery and after the farewell, the only two of a demo) carries no
-`data-preserve-message`, which would skip the folio.
+tap in the same tab reuses the folio, so the server stores one lead. The message never carries the
+referral code, because WhatsApp belongs to Meta; the click stores it with the folio. Without consent
+the message keeps its `Ref.` and nothing is stored or sent. A demo's own message is kept;
+`DemoConversion` (the sales panels after the gallery and after the farewell, the only two of a demo)
+carries no `data-preserve-message`, which would skip the folio.
 
 ### Landing sections and buttons
 
