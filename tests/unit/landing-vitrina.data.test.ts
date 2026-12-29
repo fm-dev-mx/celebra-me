@@ -53,6 +53,7 @@ describe('landing showroom data', () => {
 			path.join(root, 'src/styles/home/_landing-demos.scss'),
 			'utf8',
 		);
+		const tones = fs.readFileSync(path.join(root, 'src/styles/home/_demo-cover.scss'), 'utf8');
 		const styledPositions = Number(/@for \$index from 1 through (\d+)/u.exec(styles)?.[1]);
 
 		for (const { items } of LANDING_DEMO_GROUPS) {
@@ -61,7 +62,7 @@ describe('landing showroom data', () => {
 				const card = `src/assets/images/demo-covers/card/${demo.slug}.webp`;
 				expect(fs.existsSync(path.join(root, card))).toBe(true);
 				// The lead demo keeps the default tone.
-				if (!demo.isLead) expect(styles).toContain(`'${demo.slug}': rgb(`);
+				if (!demo.isLead) expect(tones).toContain(`'${demo.slug}': rgb(`);
 			}
 		}
 	});
@@ -73,6 +74,8 @@ describe('landing showroom data', () => {
 		expect(buildVitrinaMessage(boda, brisa, 'BARRA')).toBe(
 			'Hola, vi la demo Brisa de boda en la página y quiero una invitación así. Ref. BODA-BRISA-BARRA',
 		);
+		const xv = getVitrinaEvent('xv')!;
+		expect(buildVitrinaRef(xv, xv.demos[0]!, 'PAGINA')).toBe('XV-SERENATA-PAGINA');
 	});
 });
 

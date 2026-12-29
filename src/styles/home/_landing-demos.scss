@@ -11,6 +11,12 @@
 	color: var(--landing-text);
 	font: 400 1rem/1.55 var(--landing-sans);
 
+	// First section of `/demos`: the title starts below the fixed header.
+	.landing-sections-wrapper &#{&}--page {
+		padding-top: max(var(--section-padding-y), var(--landing-header-height) + 30px);
+		padding-bottom: calc(var(--section-padding-y) + 40px);
+	}
+
 	&__anchor {
 		position: absolute;
 		top: 0;
@@ -90,6 +96,14 @@
 		@media (width >= 860px) {
 			margin: 36px 0 0;
 		}
+	}
+
+	// Quiet way out to the page of the event. It sits inside the bottom padding of the section, so
+	// the landing does not grow.
+	&__all {
+		grid-row: 2;
+		justify-self: center;
+		margin-block: 4px -52px;
 	}
 
 	&__picks {
@@ -189,8 +203,6 @@
 }
 
 .landing-demo {
-	--demo-tone: rgb(228 232 216);
-
 	grid-area: 1 / 1;
 	display: grid;
 	padding: var(--demo-picks-height) 14px 14px;
@@ -301,27 +313,6 @@
 
 	&__context {
 		@include a11y.visually-hidden;
-	}
-
-	// The ground of each panel is a light tint of its demo palette, so wine text reads on all.
-	@each $slug,
-		$tone
-			in (
-				'demo-xv-celestial-blue': rgb(209 215 233),
-				'demo-xv-joyero': rgb(240 226 203),
-				'demo-xv-western': rgb(236 214 214),
-				'demo-xv-enchanted-rose': rgb(239 220 227),
-				'demo-brisa': rgb(211 225 231),
-				'demo-boda-anil': rgb(206 212 238),
-				'demo-bautizo-angelic-presence': rgb(221 229 238),
-				'demo-primera-comunion-angelic-presence': rgb(243 224 218),
-				'demo-cumple-luxury-hacienda': rgb(236 214 192),
-				'demo-graduacion-siguiente-capitulo': rgb(222 215 206)
-			)
-	{
-		&[data-demo-tone='#{$slug}'] {
-			--demo-tone: #{$tone};
-		}
 	}
 }
 
