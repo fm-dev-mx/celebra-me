@@ -341,7 +341,7 @@ describe('WhatsApp webhook answer', () => {
 		let finish: () => void = () => undefined;
 		request.mockImplementationOnce(
 			(options) =>
-				new Promise((resolve) => {
+				new Promise<unknown>((resolve) => {
 					finish = () => resolve(fakeDatabase(options));
 				}) as Promise<never>,
 		);
