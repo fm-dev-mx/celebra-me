@@ -144,3 +144,390 @@
 		opacity: 90%;
 	}
 }
+
+// Type sizes of the envelope and of the farewell; `-wide` ones apply beside a larger photograph.
+$gift-title-size: clamp(1.5rem, 2vw, 1.75rem);
+$gift-title-size-wide: 2rem;
+$seal-size-wide: 2.4rem;
+$signature-size: clamp(4rem, 7vw, 5.5rem);
+$plate-size-wide: 1.75rem;
+
+// The bronze edge of the case as a rail along the top of a sheet. Include on a `::before`.
+@mixin rail {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 3;
+	width: auto;
+	height: 12px;
+	background: var(--velvet-case-rail) 0 50% / auto 12px repeat-x;
+	box-shadow: 0 5px 9px -3px rgb(48 34 26 / 45%);
+	opacity: 100%;
+	transform: none;
+	animation: none;
+	pointer-events: none;
+}
+
+// Confirmation: a sheet of the invitation's paper held by the clasp of the case. The engraved
+// register is drawn for a dark band, so its light inks become ink and deep gold. Include on the
+// RSVP section wrapper.
+@mixin clasped-register {
+	--formal-register-shell-width: 40rem;
+	--formal-chapter-band: var(--color-surface-primary);
+	--formal-chapter-band-rgb: var(--color-surface-primary-rgb);
+	--formal-chapter-cream: rgb(var(--vellum-ink-rgb));
+	--formal-chapter-cream-rgb: var(--vellum-ink-rgb);
+	--formal-chapter-metal: rgb(var(--vellum-rose-deep-rgb));
+	--formal-chapter-metal-rgb: var(--vellum-rose-deep-rgb);
+	--vellum-foil-hi-rgb: var(--vellum-rose-deep-rgb);
+	--vellum-foil-mid-rgb: var(--vellum-rose-deep-rgb);
+	--vellum-pearl-rgb: var(--vellum-ink-rgb);
+
+	position: relative;
+
+	&::before {
+		@include rail;
+	}
+
+	&::after {
+		content: '';
+		position: absolute;
+		top: 5px;
+		left: 50%;
+		z-index: 4;
+		width: 54px;
+		height: 42px;
+		background: var(--velvet-case-clasp) center / contain no-repeat;
+		filter: drop-shadow(-3px 5px 4px rgb(48 34 26 / 45%));
+		translate: -50% 0;
+		pointer-events: none;
+	}
+
+	> .rsvp-section,
+	> astro-island > .rsvp-section {
+		padding-block: clamp(4rem, 7vw, 6rem) clamp(0.75rem, 3.5vw, 3.25rem);
+	}
+
+	.rsvp.rsvp::before,
+	.rsvp.rsvp::after,
+	.rsvp__eyebrow {
+		display: none;
+	}
+
+	.rsvp__header,
+	.rsvp__title,
+	.rsvp__subcopy,
+	.rsvp__demo-footer {
+		text-align: center;
+	}
+
+	.rsvp__title,
+	.rsvp__title .word {
+		background: none;
+		color: var(--formal-chapter-cream);
+	}
+
+	.rsvp__subcopy {
+		max-width: 30rem;
+		margin-inline: auto;
+	}
+
+	.rsvp__demo-footer,
+	.rsvp__guest-hint,
+	.rsvp__form ::placeholder {
+		color: rgb(var(--formal-chapter-cream-rgb) / 76%);
+	}
+
+	.rsvp__form label {
+		letter-spacing: 0.04em;
+	}
+
+	// The chosen answer is marked with one of the pearls.
+	.rsvp__radio-indicator {
+		flex: none;
+		width: 1.75rem;
+		height: 1.75rem;
+		border: 2px solid rgb(138 106 60);
+		border-radius: 50%;
+		background: rgb(255 253 248);
+		box-shadow: inset 0 2px 3px rgb(48 34 26 / 22%);
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.rsvp__radio-card:has(input:checked) .rsvp__radio-indicator {
+		background: var(--velvet-case-pearl) center / 104% no-repeat;
+	}
+}
+
+// Gifts: the photographed envelope lies on the velvet, full-bleed, and carries the suggestion on
+// its paper and the initials on its seal. Wide screens keep the words on velvet beside it. Include
+// on the `sealed-envelope` section.
+@mixin envelope-on-velvet {
+	min-height: 0;
+	padding: 3.25rem 1.5rem 0;
+	background:
+		linear-gradient(rgb(78 54 46), rgb(78 54 46 / 94%) 36%, transparent 54%),
+		rgb(107 77 68) var(--velvet-case-envelope) center bottom / 100% auto no-repeat;
+
+	&::before,
+	&::after,
+	.gift-card::before,
+	.gift-card::after,
+	.gift-card__inner::before,
+	.gift-card__inner::after,
+	.gift-card__icon-medallion::before,
+	.gift-card__icon-inner {
+		display: none;
+	}
+
+	.gifts-section__container {
+		position: relative;
+		z-index: 1;
+		padding: 0;
+	}
+
+	.gifts-section__title,
+	.gifts-section__title .word {
+		background: none;
+		color: rgb(var(--vellum-pearl-rgb));
+	}
+
+	.gifts-section__subtitle {
+		color: rgb(var(--vellum-pearl-rgb));
+	}
+
+	.gifts-grid {
+		display: block;
+		margin: 0 -1.5rem;
+	}
+
+	// The photograph stays put: only the page moves over it.
+	.gift-card {
+		width: 100%;
+		max-width: none;
+		min-height: 0;
+		aspect-ratio: 1 / 0.88;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		animation: none;
+	}
+
+	.gift-card__inner,
+	.gift-card__content-head {
+		position: absolute;
+		inset: 0;
+		display: block;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	.gift-card__icon-medallion {
+		position: absolute;
+		top: 46.4%;
+		left: 51.5%;
+		display: grid;
+		place-items: center;
+		width: 4rem;
+		height: 4rem;
+		margin: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		translate: -50% -50%;
+		animation: none;
+
+		&::after {
+			content: 'IA';
+			position: static;
+			width: auto;
+			height: auto;
+			border: 0;
+			background: none;
+			font: 500 1.6rem/1 var(--font-display);
+			letter-spacing: 0.04em;
+			color: rgb(150 124 78);
+			text-shadow:
+				0 1px 0 rgb(214 190 140 / 45%),
+				0 -1px 1px rgb(20 14 6 / 90%);
+		}
+	}
+
+	.gift-card__title {
+		position: absolute;
+		inset: auto 0 28%;
+		margin: 0;
+		font-size: $gift-title-size;
+		text-align: center;
+		color: rgb(74 56 38);
+	}
+
+	@media (width >= 768px) {
+		display: grid;
+		align-items: center;
+		min-height: 34rem;
+		padding: 0;
+		background: linear-gradient(rgb(60 40 34 / 38%) 0 0), var(--velvet-case-velvet);
+
+		.gifts-section__container {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
+			width: 100%;
+			max-width: none;
+		}
+
+		.gifts-section__header {
+			padding: 3rem;
+		}
+
+		.gifts-grid {
+			height: 34rem;
+			margin: 0;
+		}
+
+		.gift-card {
+			container-type: inline-size;
+			height: 100%;
+			aspect-ratio: auto;
+			background: var(--velvet-case-envelope) center / cover;
+		}
+
+		.gift-card__icon-medallion {
+			top: calc(50% + 3.1cqw);
+			width: 6rem;
+			height: 6rem;
+
+			&::after {
+				font-size: $seal-size-wide;
+			}
+		}
+
+		.gift-card__title {
+			inset: calc(50% + 17.5cqw) 0 auto;
+			font-size: $gift-title-size-wide;
+		}
+	}
+}
+
+// Farewell: past the last bronze rail, the case of the opening rests closed again, with the
+// initials on its plate. Include on the `inked-letter` section.
+@mixin closed-case-farewell {
+	--thank-you-letter-background: linear-gradient(
+		rgb(var(--vellum-pearl-rgb)),
+		rgb(var(--vellum-blush-rgb))
+	);
+	--thank-you-letter-min-height: 0;
+	--thank-you-letter-message-size: clamp(1.3rem, 2vw, 1.6rem);
+	--thank-you-letter-image-filter: none;
+
+	position: relative;
+	padding-block: clamp(5rem, 7vw, 6rem) clamp(3.25rem, 6vw, 5rem);
+
+	&::before {
+		@include rail;
+	}
+
+	&::after,
+	.thank-you-editorial__ambient,
+	.thank-you-editorial__media::before,
+	.thank-you-editorial__image-shell::before,
+	.thank-you-editorial__image-shell::after {
+		display: none;
+	}
+
+	.thank-you-editorial {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2.25rem;
+	}
+
+	.thank-you-editorial__media {
+		order: 2;
+		width: min(72%, 16.5rem);
+		aspect-ratio: 668 / 1003;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		filter: drop-shadow(-10px 14px 12px rgb(48 34 26 / 38%));
+
+		// The initials engraved on the lid's plate.
+		&::after {
+			content: 'IA';
+			inset: 50% 0 auto;
+			z-index: 3;
+			background: none;
+			font: 500 1.35rem/1 var(--font-display);
+			letter-spacing: 0.02em;
+			text-align: center;
+			color: rgb(107 76 32);
+			text-shadow: 0 1px 0 rgb(255 240 200 / 70%);
+			translate: 0 -50%;
+			animation: none;
+		}
+	}
+
+	.thank-you-editorial__image-shell {
+		overflow: visible;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	// The case is a cut-out: no light behind it.
+	.photo-image {
+		background: none;
+		transform: none;
+		animation: none;
+	}
+
+	.thank-you-editorial__copy {
+		align-items: center;
+		width: 100%;
+		max-width: 30rem;
+		margin: 0;
+		padding: 0;
+		text-align: center;
+	}
+
+	.message-container,
+	.signature-block,
+	.closing-name {
+		width: 100%;
+		margin-inline: auto;
+		text-align: center;
+		justify-items: center;
+	}
+
+	.thank-you-message {
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	.closing-name__lead {
+		font-size: $signature-size;
+	}
+
+	@media (width >= 62rem) {
+		.thank-you-editorial {
+			flex-direction: row-reverse;
+			justify-content: center;
+			gap: 4rem;
+		}
+
+		.thank-you-editorial__media {
+			width: 19rem;
+
+			&::after {
+				font-size: $plate-size-wide;
+			}
+		}
+	}
+}

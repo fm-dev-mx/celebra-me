@@ -100,19 +100,6 @@ $cream: rgb(251 240 224);
 		display: none;
 	}
 
-	// Confirmation register on the espresso band; shell tokens live on the wrapper (above `.rsvp`).
-	.invitation-section-wrapper[data-section-kind='rsvp'] {
-		--formal-register-shell-padding: clamp(2.25rem, 5vw, 3.25rem) clamp(0.75rem, 2vw, 1.25rem);
-		--formal-register-shell-width: 40rem;
-	}
-
-	// The band rises into the previous section through the shared arch, in its own espresso.
-	.invitation-section-wrapper[data-section-kind='rsvp'][data-intersection='arch'] {
-		--intersection-surface: var(--formal-chapter-band);
-		--intersection-arch-height: clamp(2.85rem, 5.5vw, 5.25rem);
-		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V17C18 16 36 11.5 52 8.6C58 7.6 64 7.5 70 8.2C82 9.6 92 12.4 100 14.8V24Z'/%3E%3C/svg%3E");
-	}
-
 	// Hours, minutes and seconds; `--foil-calendar-label-size` only reaches the days label.
 	.countdown-section[data-variant='foil-calendar'] {
 		--countdown-label-size: 0.75rem;
@@ -131,11 +118,6 @@ $cream: rgb(251 240 224);
 		.rsvp__demo-footer {
 			font-size: 0.75rem;
 		}
-	}
-
-	// Joyero follows a light memories section, so omit inked-letter's dark espresso top band.
-	.thank-you-section[data-variant='inked-letter'] {
-		--thank-you-letter-background: var(--joyero-thank-you-bg);
 	}
 
 	.itinerary__title,
@@ -208,6 +190,18 @@ $cream: rgb(251 240 224);
 	.itinerary__header-flourish,
 	.gifts-section__flourish {
 		display: none;
+	}
+
+	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		@include jewels.clasped-register;
+	}
+
+	.gifts-section[data-variant='sealed-envelope'] {
+		@include jewels.envelope-on-velvet;
+	}
+
+	.thank-you-section[data-variant='inked-letter'] {
+		@include jewels.closed-case-farewell;
 	}
 }
 

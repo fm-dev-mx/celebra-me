@@ -29,17 +29,7 @@
         "thankYou"
     ],
     "composition": {
-        "footerVariant": "foil-colophon",
-        "intersections": {
-            "rsvp": {
-                "family": "arch",
-                "source": "itinerary"
-            },
-            "thankYou": {
-                "family": "atmospheric-blend",
-                "source": "memories"
-            }
-        }
+        "footerVariant": "foil-colophon"
     },
     "hero": {
         "variant": "night-arch",
@@ -372,7 +362,7 @@
     "thankYou": {
         "variant": "inked-letter",
         "image": "thankYouPortrait",
-        "focalPoint": "50% 30%",
+        "imageAspect": "portrait",
         "message": "Gracias por ser parte de esta noche tan especial. Su compañía hará de mis XV años un recuerdo inolvidable.",
         "closingName": "Ivanna Arizmendi Solórzano",
         "closingNameLeadWords": 1

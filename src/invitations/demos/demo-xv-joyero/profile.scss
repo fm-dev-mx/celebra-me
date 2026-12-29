@@ -272,6 +272,9 @@
 	--velvet-case-tray: url('./assets/decor/tray.webp');
 	--velvet-case-hinge: url('./assets/decor/hinge.webp');
 	--velvet-case-clasp: url('./assets/decor/clasp.webp');
+	--velvet-case-rail: url('./assets/decor/rail.webp');
+	--velvet-case-pearl: url('./assets/decor/pearl.webp');
+	--velvet-case-envelope: url('./assets/decor/envelope.webp');
 	--velvet-case-crown: url('./assets/decor/crown.webp');
 	--velvet-case-earring-parents: url('./assets/decor/earring-parents.webp');
 	--velvet-case-earring-godparents: url('./assets/decor/earring-godparents.webp');
@@ -296,17 +299,4 @@
 		var(--color-surface-secondary) 72%,
 		var(--color-surface-primary) 100%
 	);
-	--joyero-thank-you-bg:
-		radial-gradient(
-				ellipse 90% 100% at 38% 0%,
-				rgb(var(--vellum-foil-hi-rgb) / 45%) 0%,
-				transparent 100%
-			)
-			top / 100% clamp(9rem, 22vw, 14rem) no-repeat,
-		linear-gradient(
-			170deg,
-			rgb(var(--vellum-pearl-rgb)) 0%,
-			rgb(var(--vellum-blush-rgb)) 55%,
-			rgb(var(--vellum-pearl-rgb)) 100%
-		);
 }
