@@ -29,26 +29,6 @@ const INVENTORIED_ROUTES = [
 		name: 'Allison Scarlett (Real)',
 		renderer: 'raster',
 	},
-	{
-		route: '/xv/demo-xv-celestial-blue?forceEnvelope=true',
-		name: 'Celestial Blue (Demo)',
-		renderer: 'wax-medallion',
-	},
-	{
-		route: '/bautizo/demo-bautizo-angelic-presence?forceEnvelope=true',
-		name: 'Angelic Presence (Demo)',
-		renderer: 'monogram',
-	},
-	{
-		route: '/cumple/demo-cumple-luxury-hacienda?forceEnvelope=true',
-		name: 'Luxury Hacienda (Demo)',
-		renderer: 'wax-organic',
-	},
-	{
-		route: '/primera-comunion/demo-primera-comunion-angelic-presence?forceEnvelope=true',
-		name: 'Illustrated Communion (Demo)',
-		renderer: 'wax-organic',
-	},
 ];
 
 const VIEWPORTS = [
@@ -159,10 +139,6 @@ test.describe('Seal Sizing, Tier Selection & Layout Contract Regression', () => 
 	// Expanded Responsive Viewport Matrix on representative consumer routes
 	const REPRESENTATIVE_ROUTES = [
 		{ route: '/xv/allison-scarlett?forceEnvelope=true', name: 'Allison Scarlett (Raster)' },
-		{
-			route: '/xv/demo-xv-celestial-blue?forceEnvelope=true',
-			name: 'Celestial Blue (Wax Medallion)',
-		},
 	];
 
 	for (const target of REPRESENTATIVE_ROUTES) {

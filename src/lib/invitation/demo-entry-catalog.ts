@@ -1,39 +1,37 @@
 import type { InvitationContentDocument } from '@/lib/content/events';
-import type { EnvelopeRevealVariant } from '@/lib/schemas/content/envelope.schema';
+import type {
+	EnvelopeOpeningVideo,
+	EnvelopeRevealVariant,
+} from '@/lib/schemas/content/envelope.schema';
 
 /** The ways an invitation can open that a visitor may try inside a demo (`?entrada=<id>`). */
-export const DEMO_ENTRY_IDS = [
-	'carta',
-	'cuento',
-	'directo',
-	'estuche',
-	'foto',
-	'hilo',
-	'pista',
-	'revista',
-	'rosas',
-	'velo',
-] as const;
+export const DEMO_ENTRY_IDS = ['carta', 'estuche', 'hilo', 'pista', 'revista', 'velo'] as const;
 export type DemoEntryId = (typeof DEMO_ENTRY_IDS)[number];
 
 interface DemoEntryRecipe {
 	name: string;
-	/** Absent, the invitation shows at once, with nothing to open. */
-	revealVariant?: EnvelopeRevealVariant;
+	/** What the visitor will see happen, in one line. */
+	description: string;
+	revealVariant: EnvelopeRevealVariant;
+	/** Name of the film this opening plays; every demo that offers it has its own cut. */
+	film?: 'opening' | 'ball';
 	/** Envelope fields this opening needs and the demo's own opening may not carry. */
 	envelope?: Record<string, unknown>;
-	/** Demo whose images `envelope` names, when the opening is a set of pictures of another demo. */
-	assetSlug?: string;
 }
 
 const TAP_TO_OPEN = 'Toque para abrir la invitación';
 
 export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
-	carta: { name: 'Carta celestial', revealVariant: 'celestial-letter' },
-	cuento: { name: 'Cuento', revealVariant: 'storybook-butterflies' },
-	directo: { name: 'Directo a la invitación' },
+	carta: {
+		name: 'Carta lacrada',
+		description: 'Se rompe el sello y la carta sale entre pétalos',
+		revealVariant: 'filmed-letter',
+		film: 'opening',
+		envelope: { microcopy: 'Toque el sello', guestLabel: 'Para', reducedMotionLetter: true },
+	},
 	estuche: {
 		name: 'Estuche de joyas',
+		description: 'Se levanta la tapa y aparece la corona',
 		revealVariant: 'jewel-case',
 		envelope: {
 			jewelCase: {
@@ -42,35 +40,41 @@ export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 				lidInside: { type: 'internal', key: 'jewelCaseLidInside' },
 			},
 		},
-		assetSlug: 'demo-xv-joyero',
 	},
-	foto: { name: 'Sobre con foto', revealVariant: 'night-envelope' },
-	hilo: { name: 'Hilo de plata', revealVariant: 'silver-thread' },
-	pista: { name: 'Pista de baile', revealVariant: 'disco-night' },
-	revista: { name: 'Portada de revista', revealVariant: 'editorial-cover' },
-	rosas: {
-		name: 'Sobre con rosas',
-		revealVariant: 'filmed-letter',
-		envelope: {
-			microcopy: 'Toque el sello',
-			guestLabel: 'Para',
-			reducedMotionLetter: true,
-			openingVideo: {
-				webm: '/videos/demo-xv-enchanted-rose/opening.webm',
-				mp4: '/videos/demo-xv-enchanted-rose/opening.mp4',
-				poster: '/videos/demo-xv-enchanted-rose/opening-closed.webp',
-				lastFrame: '/videos/demo-xv-enchanted-rose/opening-letter.webp',
-				wide: {
-					webm: '/videos/demo-xv-enchanted-rose/opening-wide.webm',
-					mp4: '/videos/demo-xv-enchanted-rose/opening-wide.mp4',
-					poster: '/videos/demo-xv-enchanted-rose/opening-wide-closed.webp',
-					lastFrame: '/videos/demo-xv-enchanted-rose/opening-wide-letter.webp',
-				},
-			},
-		},
+	hilo: {
+		name: 'Hilo de plata',
+		description: 'Un hilo escribe sus iniciales y corre hasta la portada',
+		revealVariant: 'silver-thread',
 	},
-	velo: { name: 'Velo al viento', revealVariant: 'veil' },
+	pista: {
+		name: 'Bola de espejos',
+		description: 'Gira y llena de luz el salón',
+		revealVariant: 'mirror-ball',
+		film: 'ball',
+	},
+	revista: {
+		name: 'Portada de revista',
+		description: 'Su foto es la portada y la hoja se dobla',
+		revealVariant: 'editorial-cover',
+		envelope: { coverExperience: 'collector' },
+	},
+	velo: {
+		name: 'Velo al viento',
+		description: 'El velo se levanta y descubre la invitación',
+		revealVariant: 'veil',
+	},
 };
+
+/** The two cuts of a demo's film and their stills, as `public/videos/<slug>/` names them. */
+export function buildDemoFilm(slug: string, film: 'opening' | 'ball'): EnvelopeOpeningVideo {
+	const cut = (name: string) => ({
+		webm: `/videos/${slug}/${name}.webm`,
+		mp4: `/videos/${slug}/${name}.mp4`,
+		poster: `/videos/${slug}/${name}-closed.webp`,
+		lastFrame: `/videos/${slug}/${name}-letter.webp`,
+	});
+	return { ...cut(film), wide: cut(`${film}-wide`) };
+}
 
 /** What belongs to the demo's own opening: left in place it would cover or contradict another. */
 const OWN_OPENING_FIELDS = [
@@ -105,15 +109,15 @@ export function applyDemoEntry(
 
 	return {
 		...document,
-		openingAssetSlug: recipe.assetSlug,
 		content: {
 			...document.content,
 			envelope: {
 				...envelope,
 				microcopy: TAP_TO_OPEN,
+				...(recipe.film ? { openingVideo: buildDemoFilm(document.slug, recipe.film) } : {}),
 				...recipe.envelope,
 				...entry.envelope,
-				disabled: !recipe.revealVariant,
+				disabled: false,
 				revealVariant: recipe.revealVariant,
 			},
 		},

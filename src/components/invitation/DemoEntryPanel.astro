@@ -4,19 +4,27 @@ import OptimizedImage from '@/components/common/OptimizedImage.astro';
 import type { DemoEntrySelection } from '@/lib/invitation/demo-entries';
 import '@/styles/invitation/_demo-entries.scss';
 
-/** The openings a visitor can try in a demo: a sheet that rises from the bottom. */
+/**
+ * The openings a visitor can try in a demo, one per screen and each one playing by itself: a swipe
+ * brings the next (see `src/lib/invitation/demo-entry-showcase.ts`).
+ */
 interface Props {
 	selection: DemoEntrySelection;
 }
 const { selection } = Astro.props;
 
-// Stills of this demo behind each opening, `demos/<slug>/entries/<entry>.webp`.
+// Stills of this demo behind each opening, `demos/<slug>/entries/<entry>.webp`; the same opening
+// moves in `public/videos/<slug>/preview-<entry>.mp4`.
 const stills = import.meta.glob<ImageMetadata>('../../invitations/demos/*/entries/*.webp', {
 	import: 'default',
 	eager: true,
 });
 const stillOf = (entry: string) =>
 	stills[`../../invitations/demos/${selection.demoSlug}/entries/${entry}.webp`];
+const steps = [
+	{ by: -1, label: 'Entrada anterior', path: 'M15 5l-7 7 7 7' },
+	{ by: 1, label: 'Entrada siguiente', path: 'M9 5l7 7-7 7' },
+];
 ---
 
 <dialog
@@ -25,66 +33,106 @@ const stillOf = (entry: string) =>
 	aria-labelledby="demo-entry-panel-title"
 	aria-describedby="demo-entry-panel-note"
 >
-	<div class="demo-entry-panel__sheet">
+	<div class="demo-entry-panel__screen">
+		<ul class="demo-entry-panel__track" data-showcase-track>
+			{
+				selection.options.map((option) => {
+					const still = stillOf(option.id);
+					return (
+						<li class="demo-entry-slide" data-showcase-slide>
+							<div class="demo-entry-slide__scene">
+								{still && (
+									<OptimizedImage
+										imagePath={still}
+										alt=""
+										width={still.width}
+										height={still.height}
+										class="demo-entry-slide__still"
+										loading="lazy"
+										decoding="async"
+									/>
+								)}
+								<video
+									class="demo-entry-slide__clip"
+									data-src={`/videos/${selection.demoSlug}/preview-${option.id}.mp4`}
+									muted
+									playsinline
+									preload="none"
+									tabindex="-1"
+									aria-hidden="true"
+								/>
+							</div>
+							<div class="demo-entry-slide__words">
+								{option.isCurrent && <p class="demo-entry-slide__mark">La está viendo</p>}
+								{option.isOriginal && !option.isCurrent && (
+									<p class="demo-entry-slide__mark">Original de esta demo</p>
+								)}
+								<h3 class="demo-entry-slide__name">{option.name}</h3>
+								<p class="demo-entry-slide__description">{option.description}</p>
+							</div>
+						</li>
+					);
+				})
+			}
+		</ul>
 		<header class="demo-entry-panel__header">
-			<div>
-				<h2 class="demo-entry-panel__title" id="demo-entry-panel-title" tabindex="-1" autofocus>
-					Elija cómo se abre su invitación
-				</h2>
-				<p class="demo-entry-panel__note" id="demo-entry-panel-note">Todas están incluidas</p>
-			</div>
+			<h2 class="demo-entry-panel__title" id="demo-entry-panel-title" tabindex="-1" autofocus>
+				¿Cómo se abre su invitación?
+			</h2>
 			<button type="button" class="demo-entry-panel__close" aria-label="Cerrar" data-demo-entry-close>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
 					<path d="M6 6l12 12M18 6L6 18" />
 				</svg>
 			</button>
 		</header>
-		<ul class="demo-entry-panel__options">
+		<div class="demo-entry-panel__foot">
+			<div class="demo-entry-panel__bars">
+				{
+					selection.options.map((option) => (
+						<button type="button" class="demo-entry-panel__bar" aria-label={option.name} data-showcase-to>
+							<span />
+						</button>
+					))
+				}
+			</div>
 			{
-				selection.options.map((option) => {
-					const still = stillOf(option.id);
-					return (
-						<li>
-							<a
-								href={option.href}
-								class="demo-entry-option"
-								aria-current={option.isCurrent ? 'true' : undefined}
-								data-demo-entry-option
-								data-track-event="cta_clicked"
-								data-track-cta="demo_entry_choose"
-								data-track-section="demo_entry_panel"
-								data-track-intent="showroom"
-								data-track-destination={option.id}
-								data-track-label={option.name}
-								data-event-type={selection.eventType}
-								data-demo-slug={selection.demoSlug}
-							>
-								<span class="demo-entry-option__frame">
-									{still && (
-										<OptimizedImage
-											imagePath={still}
-											alt=""
-											width={still.width}
-											height={still.height}
-											class="demo-entry-option__still"
-											loading="lazy"
-											decoding="async"
-										/>
-									)}
-								</span>
-								<span class="demo-entry-option__name">{option.name}</span>
-								{option.isCurrent && <span class="demo-entry-option__mark">La está viendo</span>}
-								{option.isOriginal && <span class="demo-entry-option__mark">Original de esta demo</span>}
-							</a>
-						</li>
-					);
-				})
+				selection.options.map((option) => (
+					<a
+						href={option.href}
+						class="demo-entry-option"
+						aria-current={option.isCurrent ? 'true' : undefined}
+						data-showcase-choice
+						data-demo-entry-option
+						data-track-event="cta_clicked"
+						data-track-cta="demo_entry_choose"
+						data-track-section="demo_entry_panel"
+						data-track-intent="showroom"
+						data-track-destination={option.id}
+						data-track-label={option.name}
+						data-event-type={selection.eventType}
+						data-demo-slug={selection.demoSlug}
+					>
+						{option.isCurrent ? 'Seguir con esta entrada' : 'Abrir así la invitación'}
+					</a>
+				))
 			}
-		</ul>
+			<p class="demo-entry-panel__note" id="demo-entry-panel-note">Todas están incluidas</p>
+		</div>
 	</div>
+		{
+			steps.map(({ by, label, path }) => (
+				<button type="button" class="demo-entry-panel__step" aria-label={label} data-showcase-step={by}>
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d={path} />
+					</svg>
+				</button>
+			))
+		}
 </dialog>
 
 <script>
+	import { mountShowcase } from '@/lib/invitation/demo-entry-showcase';
+
 	/** Marks the history entry the open panel adds, so the phone's Back closes it. */
 	const HISTORY_KEY = 'demoEntryPanel';
 	const isPanelEntry = () => Boolean(window.history.state?.[HISTORY_KEY]);
@@ -93,6 +141,7 @@ const stillOf = (entry: string) =>
 	if (panel instanceof HTMLDialogElement) {
 		const root = panel.closest<HTMLElement>('[data-demo-entry]');
 		const gateTrigger = document.querySelector<HTMLElement>('.demo-entry-gate');
+		const showcase = mountShowcase(panel);
 
 		document.addEventListener('click', (event) => {
 			const trigger =
@@ -103,12 +152,13 @@ const stillOf = (entry: string) =>
 			// Safari does not focus a tapped button, and the dialog returns focus to what had it.
 			trigger.focus({ preventScroll: true });
 			panel.showModal();
+			showcase.open();
 			window.history.pushState({ ...window.history.state, [HISTORY_KEY]: true }, '');
 		});
 
 		panel.addEventListener('click', (event) => {
 			const target = event.target instanceof Element ? event.target : null;
-			// The sheet covers the dialog, so a click on the dialog itself fell on the backdrop.
+			// The screen covers the dialog, so a click on the dialog itself fell on the backdrop.
 			if (target === panel || target?.closest('[data-demo-entry-close]')) {
 				panel.close();
 				return;
@@ -127,6 +177,7 @@ const stillOf = (entry: string) =>
 		});
 
 		panel.addEventListener('close', () => {
+			showcase.close();
 			if (isPanelEntry()) window.history.back();
 		});
 		window.addEventListener('popstate', () => {
