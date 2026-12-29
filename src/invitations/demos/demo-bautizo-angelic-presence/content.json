@@ -285,9 +285,28 @@
     ],
     "envelope": {
         "disabled": false,
-        "revealVariant": "celestial-letter",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-bautizo-angelic-presence/opening.webm",
+            "mp4": "/videos/demo-bautizo-angelic-presence/opening.mp4",
+            "poster": "/videos/demo-bautizo-angelic-presence/opening-closed.webp",
+            "lastFrame": "/videos/demo-bautizo-angelic-presence/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-bautizo-angelic-presence/opening-wide.webm",
+                "mp4": "/videos/demo-bautizo-angelic-presence/opening-wide.mp4",
+                "poster": "/videos/demo-bautizo-angelic-presence/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-bautizo-angelic-presence/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealInitials": "M·S",
-        "microcopy": "Bautismo de María"
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "Mi bautizo",
+        "envelopeName": "María Santos",
+        "teaserDetails": "22 de octubre · Ciudad de México",
+        "cardTagline": "Parroquia de San José",
+        "sealInitials": "M·S"
     }
 }

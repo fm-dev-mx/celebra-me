@@ -7,16 +7,11 @@
 
 .event--demo-primera-comunion-angelic-presence.theme-preset--eucharistic-grace {
 	// The openings this demo borrows, in its own colours.
-	--demo-entry-cover-light: 0.58;
-	--demo-entry-cover-words: end;
 	--demo-entry-ground: var(--color-grace-ink);
 	--demo-entry-ink: var(--color-grace-pearl);
 	--demo-entry-metal: rgb(208 186 132);
 	--demo-entry-paper: var(--color-grace-pearl);
 	--demo-entry-paper-ink: var(--color-grace-ink);
-	--demo-entry-paper-accent: var(--color-grace-gold-readable);
-	--demo-entry-story-field: var(--color-grace-wheat);
-	--demo-entry-story-ink: var(--color-grace-ink);
 	--demo-conversion-closing-accent: rgb(204 185 140);
 
 	// ---- Intersection tokens ----
@@ -47,29 +42,18 @@
 		--rsvp-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
 	}
 
-	// ---- Envelope ----
-	// A letter of grace: a dusk sky where the preset's ink meets a whisper of sage, ink-and-gold
-	// paper with a grace-gold hairline and stars, and the card inside on pearl with grace ink.
-	.envelope-wrapper[data-variant='celestial-letter'] {
-		--celestial-letter-field: color-mix(
-			in srgb,
-			rgb(var(--color-grace-sage-rgb)) 16%,
-			var(--color-grace-ink)
+	// Ivory paper among wheat ears, written in brown gold.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(132 104 61);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(92 68 22) 10%,
+			rgb(134 102 40) 45%,
+			rgb(92 68 22) 80%
 		);
-		--celestial-letter-paper: color-mix(
-			in srgb,
-			var(--color-grace-ink) 78%,
-			var(--color-grace-gold)
-		);
-		--celestial-letter-liner: color-mix(
-			in srgb,
-			var(--color-grace-ink) 90%,
-			var(--color-grace-gold)
-		);
-		--celestial-letter-ink: var(--color-grace-gold);
-		--celestial-letter-star: var(--color-grace-pearl);
-		--celestial-letter-card: var(--color-grace-pearl);
-		--celestial-letter-card-ink: var(--color-grace-ink);
-		--celestial-letter-card-accent: var(--color-grace-gold-readable);
+		--filmed-letter-ink: rgb(50 52 42);
+		--filmed-letter-ink-soft: rgb(88 80 60);
+		--filmed-letter-accent: rgb(122 90 32);
+		--filmed-letter-rule: rgb(207 162 78);
 	}
 }

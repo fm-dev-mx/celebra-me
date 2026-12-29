@@ -4,7 +4,7 @@ export default defineDemoInvitation({
 	slug: 'demo-cumple-luxury-hacienda',
 	eventType: 'cumple',
 	routeSlug: 'hacienda',
-	entries: ['foto', 'pista', 'revista'],
+	entries: ['carta', 'pista', 'revista'],
 	entryContent: {
 		revista: {
 			coverEdition: '60 años',

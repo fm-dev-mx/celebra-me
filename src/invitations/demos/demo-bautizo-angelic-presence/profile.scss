@@ -2,21 +2,16 @@
 
 // Angelic Presence bautismo: a sacred linen-and-ivory page. María at the church wall opens the story,
 // the verse reads as quiet prose, and the family sits on the page without a boxed panel. Gold is a
-// hairline, never a fill. Tokens only; the window, the path of light, the album and the dawn
-// envelope live in the composition.
+// hairline, never a fill. Tokens only; the window, the path of light and the album
+// live in the composition.
 .event--demo-bautizo-angelic-presence.theme-preset--angelic-presence {
 	// The openings this demo borrows, in its own colours.
-	--demo-entry-cover-light: 0.8;
-	--demo-entry-cover-words: start;
-	--demo-entry-cover-strip: 50% 60%;
+	--demo-entry-cover-focus: 50% 100%;
 	--demo-entry-ground: var(--color-eternal-ink);
 	--demo-entry-ink: var(--color-pure-ivory);
 	--demo-entry-metal: rgb(203 183 136);
 	--demo-entry-paper: var(--color-pure-ivory);
 	--demo-entry-paper-ink: var(--color-eternal-ink);
-	--demo-entry-paper-accent: var(--color-sacred-gold-readable);
-	--demo-entry-story-field: var(--bautizo-linen-deep);
-	--demo-entry-story-ink: var(--color-eternal-ink);
 	--demo-conversion-closing-accent: rgb(203 183 136);
 
 	// Linen paper under the arch and the family.
@@ -123,56 +118,18 @@
 		--footer-replay-font-size: 0.75rem;
 	}
 
-	// The envelope is a letter at first light: a dawn sky of pure ivory and angelic blue under a
-	// soft sacred-gold halo, ivory paper with a gold hairline, a pale-blue liner, and eternal ink
-	// for every word so the caption reads on the light field.
-	.envelope-wrapper[data-variant='celestial-letter'] {
-		--celestial-letter-field: color-mix(
-			in srgb,
-			rgb(var(--color-angelic-blue-rgb)) 16%,
-			var(--color-pure-ivory)
+	// Ivory paper on linen, with ink words that the light paper can carry.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(150 138 113);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(92 70 26) 10%,
+			rgb(134 104 44) 45%,
+			rgb(92 70 26) 80%
 		);
-		--celestial-letter-paper: color-mix(
-			in srgb,
-			var(--color-pure-ivory) 94%,
-			var(--color-sacred-gold)
-		);
-		--celestial-letter-liner: color-mix(
-			in srgb,
-			rgb(var(--color-angelic-blue-rgb)) 38%,
-			var(--color-pure-ivory)
-		);
-		--celestial-letter-ink: var(--color-sacred-gold);
-		--celestial-letter-star: var(--color-eternal-ink);
-		--celestial-letter-card: var(--color-pure-ivory);
-		--celestial-letter-card-ink: var(--color-eternal-ink);
-		--celestial-letter-card-accent: var(--color-sacred-gold-readable);
-		--env-shadow-container-fallback:
-			0 1px 2px rgb(var(--color-eternal-ink-rgb) / 10%),
-			0 2rem 3.5rem -1.5rem rgb(var(--color-eternal-ink-rgb) / 28%);
-
-		// Gold wax instead of the default rose, pressed in eternal ink like the hero's gilding.
-		--wax-seal-highlight: color-mix(
-			in srgb,
-			var(--color-sacred-gold) 30%,
-			var(--color-pure-ivory)
-		);
-		--wax-seal-mid: color-mix(in srgb, var(--color-sacred-gold) 78%, var(--color-pure-ivory));
-		--wax-seal-deep: var(--color-sacred-gold);
-		--wax-seal-shadow: color-mix(
-			in srgb,
-			var(--color-sacred-gold) 40%,
-			var(--color-eternal-ink)
-		);
-		--wax-seal-emboss-shadow: color-mix(
-			in srgb,
-			var(--color-sacred-gold) 35%,
-			var(--color-eternal-ink)
-		);
-		--wax-seal-letter: color-mix(
-			in srgb,
-			var(--color-sacred-gold) 30%,
-			var(--color-eternal-ink)
-		);
+		--filmed-letter-ink: rgb(56 58 70);
+		--filmed-letter-ink-soft: rgb(88 84 78);
+		--filmed-letter-accent: rgb(120 90 36);
+		--filmed-letter-rule: rgb(203 170 98);
 	}
 }

@@ -438,36 +438,6 @@ $quote-ranges: (
 	}
 }
 
-.event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda
-	.envelope-wrapper[data-variant='night-envelope'] {
-	@include scenes.night-envelope-letter;
-
-	// The window follows the cover's shape: on a tall phone it would push the date off the letter.
-	@media (aspect-ratio <= 0.55) {
-		--hx-window-width: 40%;
-	}
-
-	// The envelope already names the guest; on a phone the letter has no room to say it again.
-	@media (width < 48rem) {
-		.invitation-reveal-card__guest {
-			display: none;
-		}
-	}
-
-	// Wide screens give the landscape photograph the full card and shorten the card to it.
-	@media (width >= 62rem) {
-		--night-envelope-window-width: 100%;
-
-		.invitation-reveal-card {
-			aspect-ratio: 0.88;
-		}
-
-		.night-envelope-window {
-			border-radius: 0.3rem;
-		}
-	}
-}
-
 .event--demo-cumple-luxury-hacienda.event-theme-wrapper.theme-preset--luxury-hacienda {
 	@include scenes.arch-cover-arrival;
 

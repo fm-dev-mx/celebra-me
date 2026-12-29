@@ -7,7 +7,6 @@
 	--demo-entry-ink: var(--color-text-primary);
 	--demo-entry-paper: rgb(243 237 226);
 	--demo-entry-paper-ink: var(--color-surface-dark);
-	--demo-entry-paper-accent: rgb(122 92 40);
 	--color-surface-primary: rgb(20 30 47);
 	--color-surface-primary-rgb: 20 30 47;
 	--color-surface-dark: rgb(15 24 39);
@@ -35,4 +34,19 @@
 	--music-player-button-border: 1px solid rgb(var(--color-action-accent-rgb) / 45%);
 	--music-player-ring-color: rgb(var(--color-action-accent-rgb) / 35%);
 	--music-player-prompt-accent: var(--color-action-accent);
+
+	// Midnight-blue paper, gold foil and laurel.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(37 38 43);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(227 189 112) 10%,
+			rgb(255 236 198) 45%,
+			rgb(227 189 112) 80%
+		);
+		--filmed-letter-ink: rgb(20 38 74);
+		--filmed-letter-ink-soft: rgb(62 70 90);
+		--filmed-letter-accent: rgb(122 92 40);
+		--filmed-letter-rule: rgb(196 158 92);
+	}
 }

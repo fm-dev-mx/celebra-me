@@ -4,12 +4,13 @@ export default defineDemoInvitation({
 	slug: 'demo-primera-comunion-angelic-presence',
 	eventType: 'primera-comunion',
 	routeSlug: 'comunion-angelical',
-	entries: ['carta', 'cuento', 'revista'],
+	entries: ['carta', 'velo', 'revista'],
 	entryContent: {
 		revista: {
 			coverEdition: 'especial',
 			coverLines: ['Un día de fe y alegría', 'Retrato de su Primera Comunión'],
 		},
+		velo: { microcopy: 'Con alegría le invitamos' },
 	},
 	showroom: {
 		title: 'Comunión Angelical',

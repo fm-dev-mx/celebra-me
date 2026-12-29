@@ -208,7 +208,30 @@
         "closingPhrase": "Con gratitud, hacia lo que sigue"
     },
     "envelope": {
-        "disabled": true
+        "disabled": false,
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-graduacion-siguiente-capitulo/opening.webm",
+            "mp4": "/videos/demo-graduacion-siguiente-capitulo/opening.mp4",
+            "poster": "/videos/demo-graduacion-siguiente-capitulo/opening-closed.webp",
+            "lastFrame": "/videos/demo-graduacion-siguiente-capitulo/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-graduacion-siguiente-capitulo/opening-wide.webm",
+                "mp4": "/videos/demo-graduacion-siguiente-capitulo/opening-wide.mp4",
+                "poster": "/videos/demo-graduacion-siguiente-capitulo/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-graduacion-siguiente-capitulo/opening-wide-letter.webp"
+            }
+        },
+        "sealStyle": "wax",
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "Mi graduación",
+        "envelopeName": "Lucía",
+        "teaserDetails": "19 de junio · Chihuahua",
+        "cardTagline": "Patio del Capítulo",
+        "sealInitials": "L"
     },
     "eventTiming": {
         "localDateTime": "2027-06-19T19:00",
