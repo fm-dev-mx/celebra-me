@@ -9,7 +9,7 @@ $engraving: rgb(28 18 10);
 $score: rgb(38 25 14 / 45%);
 
 // Gallery: a velvet drawer under a bronze lip, with the photographs laid in it as framed prints. The
-// commercial panel closes the drawer edge to edge on phones. Include on `.gallery-section`.
+// commercial panel closes the drawer, as wide as the photographs. Include on `.gallery-section`.
 @mixin velvet-drawer {
 	--gallery-title-color: rgb(251 240 224);
 	--gallery-item-padding: 0;

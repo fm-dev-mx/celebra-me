@@ -250,6 +250,10 @@ $plate-size-wide: 1.75rem;
 		color: rgb(var(--formal-chapter-cream-rgb) / 76%);
 	}
 
+	.rsvp__form {
+		margin-inline: auto;
+	}
+
 	.rsvp__form label {
 		letter-spacing: 0.04em;
 	}
@@ -356,7 +360,7 @@ $plate-size-wide: 1.75rem;
 		animation: none;
 
 		&::after {
-			content: 'IA';
+			content: var(--velvet-case-initials);
 			position: static;
 			width: auto;
 			height: auto;
@@ -472,7 +476,7 @@ $plate-size-wide: 1.75rem;
 
 		// The initials engraved on the lid's plate.
 		&::after {
-			content: 'IA';
+			content: var(--velvet-case-initials);
 			inset: 50% 0 auto;
 			z-index: 3;
 			background: none;

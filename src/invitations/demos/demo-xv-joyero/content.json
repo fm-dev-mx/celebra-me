@@ -33,7 +33,7 @@
     },
     "hero": {
         "variant": "night-arch",
-        "name": "Ivanna Arizmendi Solórzano",
+        "name": "Ivanna Mondragón Solórzano",
         "label": "Mis XV años",
         "date": "2027-10-16T12:00:00.000Z",
         "backgroundImage": "gallery02",
@@ -54,7 +54,7 @@
         },
         "sealStyle": "wax",
         "sealIcon": "wax-medallion",
-        "sealInitials": "IA",
+        "sealInitials": "IM",
         "cardName": "Ivanna",
         "cardTagline": "Sábado 16 de octubre de 2027",
         "microcopy": "Toque para abrir la invitación",
@@ -65,7 +65,7 @@
         "presentation": "text-only",
         "parentsOrder": "father-first",
         "parents": {
-            "father": "Gustavo Arizmendi Lara",
+            "father": "Gustavo Mondragón Lara",
             "mother": "Fabiola Solórzano Ibarra"
         },
         "godparents": [
@@ -363,7 +363,7 @@
         "image": "thankYouPortrait",
         "imageAspect": "portrait",
         "message": "Gracias por ser parte de esta noche tan especial. Su compañía hará de mis XV años un recuerdo inolvidable.",
-        "closingName": "Ivanna Arizmendi Solórzano",
+        "closingName": "Ivanna Mondragón Solórzano",
         "closingNameLeadWords": 1
     },
     "sharing": {

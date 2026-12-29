@@ -109,14 +109,14 @@ The 2027 XV edition is Saturday 23 October 2027 in Durango: 18:00 mass, 19:30 re
 waltz, 21:00 dinner, 22:00 dance and 01:00 farewell on Sunday. The same event-edition rules as the
 other demos apply.
 
-## Ivanna Arizmendi Solórzano
+## Ivanna Mondragón Solórzano
 
-- Model identifier: `ivanna-arizmendi-v1`.
-- Full name: Ivanna Arizmendi Solórzano. Cover, envelope and signature: Ivanna; closing line: Ivanna
-  Arizmendi Solórzano.
-- Persona monogram: I·A. Fictional birth date: 12 March 2012 (internal consistency only).
+- Model identifier: `ivanna-mondragon-v1`.
+- Full name: Ivanna Mondragón Solórzano. Cover, envelope and signature: Ivanna; closing line: Ivanna
+  Mondragón Solórzano.
+- Persona monogram: I·M. Fictional birth date: 12 March 2012 (internal consistency only).
 - Hometown: Morelia, Michoacán, México.
-- Father: Gustavo Arizmendi Lara. Mother: Fabiola Solórzano Ibarra.
+- Father: Gustavo Mondragón Lara. Mother: Fabiola Solórzano Ibarra.
 - Godparents: Claudia Solórzano Ibarra and Hernán Becerril Ochoa (text only).
 - Visual anchors (approved session, 2026-12-27): one face in every shot; a rosy champagne ball gown
   with a gold-embroidered corset, sheer off-the-shoulder tulle sleeves, gold sprays down the skirt
