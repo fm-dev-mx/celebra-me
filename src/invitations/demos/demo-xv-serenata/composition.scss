@@ -1,12 +1,30 @@
-@use 'sass:list';
 @use '../../../styles/tools/a11y' as motion;
 @use '../../../styles/tools/garland-letter' as garland;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
-@use '../../../styles/tools/ledger-columns' as ledger;
+@use '../../../styles/tools/night-programme' as programme;
+@use '../../../styles/tools/night-table-scenes' as table;
+@use '../../../styles/tools/photo-album' as album;
+@use '../../../styles/tools/photo-places' as places;
 @use '../../../styles/tools/quiet-cover' as quiet;
+@use '../../../styles/tools/sunset-scenes' as sunset;
 
 // Ink of the night behind the photograph; the foot of the cover fades into it.
 $night: rgb(12 16 19);
+
+// The light only falls once: paper by day, the pale sky the sun sets in, the dusk the album opens
+// in, and the night it brings, which holds to the last word.
+$day: rgb(246 244 238);
+$late-sky: rgb(240 226 204);
+$dusk: rgb(40 53 57);
+$album-night: rgb(27 38 38);
+$serenade-path: url('./assets/serenade-path.webp');
+$serenade-path-wide: url('./assets/serenade-path-wide.webp');
+
+// How long the second place stays while the dress code rises over it.
+$venue-hold: 14rem;
+
+// The least height a place needs. On shorter screens it scrolls to its links before it holds.
+$venue-floor: 48rem;
 
 // Serenata composition: her night photograph runs edge to edge, with the guitarist who plays for
 // her. A gold XV says what is celebrated and her name signs across its feet: low over the shaded
@@ -170,7 +188,7 @@ $night: rgb(12 16 19);
 					rgb(12 16 19 / 55%) 55%,
 					transparent 100%
 				),
-				linear-gradient(0deg, rgb(12 16 19 / 70%) 0%, transparent 34%),
+				linear-gradient(0deg, $night 0%, rgb(12 16 19 / 70%) 7%, transparent 34%),
 				linear-gradient(
 					180deg,
 					rgb(12 16 19 / 86%) 0%,
@@ -207,17 +225,25 @@ $night: rgb(12 16 19);
 	--color-action-accent: var(--color-champagne-light);
 	--demo-conversion-photo-position: 50% 26%;
 
+	// The photographs dissolve into the night on every side.
+	--demo-conversion-photo-mask:
+		linear-gradient(180deg, transparent 0%, rgb(0 0 0) 26%, rgb(0 0 0) 58%, transparent 92%),
+		linear-gradient(90deg, transparent 0%, rgb(0 0 0) 16%, rgb(0 0 0) 84%, transparent 100%);
+
+	.demo-conversion__photo {
+		mask-composite: intersect;
+	}
+
 	&[data-placement='gallery'] {
 		--demo-conversion-photo-position: 50% 40%;
 	}
 }
 
 .event--demo-xv-serenata #invitation-sections-container {
-	// One voice for the section titles: the italic of «Mi familia», in one fluid size. The album
-	// keeps its own ink, which turns at dusk, and the gifts keep theirs over the night.
+	// One voice for the section titles: one italic in one fluid size. The album
+	// and the gifts keep their own ink over the night.
 	.event-location__heading,
 	.event-location__indications-heading,
-	.family__title,
 	.itinerary__title,
 	.gallery-section__title,
 	.gifts-section__title,
@@ -236,374 +262,169 @@ $night: rgb(12 16 19);
 	}
 }
 
-// A phone on its side is too short for a scattered page: while the album is pinned, its five
-// prints line up in a row. Reduced motion keeps the resting grid.
-@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
-	@include motion.motion-safe {
-		.event--demo-xv-serenata .gallery-section[data-variant='album-assemble'] .scroll-scene {
-			.gallery-album__hint {
-				display: none;
-			}
+// The page itself. Sections of the same light share one ground, so no edge shows between them.
+.event--demo-xv-serenata.theme-preset--sage-champagne #invitation-sections-container {
+	// The night lies under every section, so one that fades in never uncovers a paler ground.
+	background: $album-night;
 
-			.gallery-grid__item:nth-child(n) {
-				--row-print: calc((100cqh - 1.75rem) * 0.8);
+	:is([data-section-kind='quote'], [data-section-kind='countdown']) {
+		background: var(--sage-paper-grain), $day;
+	}
 
-				top: 0;
-				left: calc((100cqw - var(--row-print)) * var(--album-index) / 4);
-				width: var(--row-print);
-				padding: 4px 4px 12px;
-			}
+	// Sections end on fractions of a pixel: the paper reaches under the next one, so the night
+	// never shows through as a hairline.
+	:is(
+		[data-section-kind='quote'],
+		[data-section-kind='countdown'],
+		[data-section-kind='dress-code']
+	) {
+		box-shadow: 0 1px 0 $day;
+	}
+
+	[data-section-kind='family'] {
+		box-shadow: 0 1px 0 $dusk;
+	}
+
+	// Night to day, once: the cover ends in a hill over the paper.
+	[data-section-kind='quote'] {
+		--intersection-blend-layer: 2;
+		--intersection-depth: 110px;
+		--intersection-blend: url('./assets/decor/cover-hill.svg') 50% 0 / 1600px 110px repeat-x;
+
+		&::before {
+			top: -1px;
 		}
 	}
-}
 
-// The album ends at night. One tall sky climbs behind the prints, from late sun through the blue
-// hour to dark, so the page never fades through grey; then a garland crosses the top, its bulbs
-// switch on one by one, and the lit pergola follows on the same dark ground. Reduced motion, or a
-// browser that pins nothing, keeps the paper page.
-$album-night: rgb(27 38 38);
-$album-sky:
-	radial-gradient(90vmax 30svh at 50% 100svh, rgb(255 196 104 / 15%), transparent 70%),
-	linear-gradient(
-		180deg,
-		rgb(246 244 238 / 0%) 0,
-		rgb(248 230 198) 22svh,
-		rgb(236 188 142) 37svh,
-		rgb(168 126 116) 50svh,
-		rgb(78 82 94) 63svh,
-		rgb(30 42 54) 80svh,
-		rgb(15 23 32) 100svh,
-		rgb(20 31 36) 150svh,
-		$album-night 200svh
+	.quote-section {
+		padding-block: calc(110px + 3.5rem) 3rem;
+	}
+
+	@include sunset.window-countdown(url('./assets/countdown-grove.webp'));
+	@include places.two-places(
+		$venue-hold,
+		$venue-floor,
+		url('./assets/venue-chapel.webp'),
+		url('./assets/venue-pergola.webp'),
+		url('./assets/sash-satin.webp'),
+		$day
+	);
+	@include sunset.family(
+		$day,
+		$late-sky,
+		$dusk,
+		url('./assets/family-dusk.webp'),
+		url('./assets/family-dusk-wide.webp')
 	);
 
-// Shares of the pinned scroll: when the sky climbs, when the dark passes behind the hint and then
-// the heading (their ink turns light), and when the cable and its bulbs appear.
-$sky: 0.46, 0.84;
-$hint-turn: 0.54, 0.545;
-$heading-turn: 0.7, 0.705;
-$heading-turn-sideways: 0.645, 0.65; // A phone on its side: the heading sits lower on the sky.
-$cable: 0.73, 0.8;
-$bulbs: 0.8, 0.96;
-
-// The same stretch of scroll for each engine of the scene: a timeline range, or a 0–1 share.
-@function album-range($stretch) {
-	$from: list.nth($stretch, 1) * 100%;
-	$to: list.nth($stretch, 2) * 100%;
-
-	@return contain $from contain $to;
-}
-
-@function album-share($stretch) {
-	$from: list.nth($stretch, 1);
-	$length: list.nth($stretch, 2) - $from;
-
-	@return clamp(0, (var(--scene-progress, 0) - $from) / $length, 1);
-}
-
-.event--demo-xv-serenata[data-motion='editorial'] .gallery-section[data-variant='album-assemble'] {
-	@mixin night-page {
-		.scroll-scene__stage {
-			// The section still clips the sky; the stage lets it reach the side edges.
-			overflow: visible;
-
-			&::before {
-				inset: 0 calc(50% - 50vw) auto;
-				height: 250svh;
-				background: $album-sky;
-				opacity: 100%;
-			}
-		}
-
-		.scroll-scene__stage::after,
-		.gallery-section__container::before {
-			content: '';
-			position: absolute;
-			z-index: -1;
-			top: 4px;
-			inset-inline: calc(50% - 50vw);
-			height: 100px;
-			background: 0 0 / 390px 100px round;
-			pointer-events: none;
-		}
-
-		.scroll-scene__stage::after {
-			background-image: url('./assets/decor/garland-cable.svg');
-		}
-
-		.gallery-section__container::before {
-			background-image: url('./assets/decor/garland-light.svg');
-			mask: linear-gradient(90deg, rgb(0 0 0) 47%, transparent 53%) 0 0 / 220% 100% no-repeat;
-		}
-
-		.gallery-section__subtitle {
-			color: inherit;
-		}
-
-		.gallery-album__progress {
-			background: rgb(120 120 100 / 28%);
-		}
-
-		.gallery-album__progress-bar {
-			background: rgb(196 164 104);
-		}
-
-		.demo-conversion {
-			box-shadow: 0 0 0 100vmax $album-night;
-			clip-path: inset(-1.6rem -100vmax -12rem);
-		}
+	// From the album on, the same night without a seam.
+	[data-section-kind='itinerary'],
+	[data-section-kind='personalized-access'],
+	[data-section-kind='rsvp'],
+	[data-section-kind='memories'],
+	[data-section-kind='gifts'],
+	[data-section-kind='thankYou'] {
+		background: $album-night;
 	}
 
-	// Day and night ink. The header carries the subtitle's, which plays its own entrance.
-	.gallery-section__header {
-		--album-day-ink: rgb(var(--color-forest-ink-rgb) / 75%);
-		--album-night-ink: rgb(218 226 210);
+	.itinerary,
+	.gifts-section,
+	.thank-you-section {
+		background: transparent;
+	}
+
+	.thank-you-section::before {
+		content: none;
+	}
+
+	@include table.lantern-gifts(
+		$album-night,
+		url('./assets/gift-lanterns.webp'),
+		url('./assets/gift-lanterns-wide.webp')
+	);
+	@include table.pass-on-paper(
+		$album-night,
+		url('./assets/pass-paper.webp'),
+		url('./assets/pass-paper-wide.webp')
+	);
+	@include table.printed-memories(
+		$album-night,
+		url('./assets/memories-table.webp'),
+		url('./assets/memories-table-wide.webp')
+	);
+	@include table.arch-farewell;
+	@include table.empty-chair-reply(
+		$album-night,
+		url('./assets/reply-chair.webp'),
+		url('./assets/reply-chair-wide.webp')
+	);
+
+	:is(p, li, figcaption) {
+		text-wrap: pretty;
+	}
+
+	:is(.event-location, .gifts-section) p {
+		text-wrap: balance;
+	}
+}
+
+// The hidden menu does not leave its shadow over the open sky.
+.event--demo-xv-serenata .header-base--hidden {
+	box-shadow: none;
+}
+
+.event--demo-xv-serenata .invitation-footer {
+	background: $album-night;
+	border-top: 0;
+}
+
+// The album is a film of her afternoon: each photograph fills the screen and the next one, darker,
+// rises over it, until the bulbs of the last one light up and the lit pergola follows on that night.
+.event--demo-xv-serenata[data-motion='editorial']
+	#invitation-sections-container
+	.gallery-section[data-variant='album-assemble'] {
+	@include album.night-film($dusk, $album-night, (1, 2, 4));
+
+	.gallery-section__header,
+	.gallery-section__subtitle {
+		color: rgb(228 233 221);
 	}
 
 	.gallery-section__title {
-		--album-day-ink: var(--color-sage-deep);
-		--album-night-ink: rgb(248 244 234);
+		color: rgb(248 244 234);
 	}
 
-	.gallery-album__count {
-		--album-day-ink: var(--gallery-album-accent);
-		--album-night-ink: rgb(228 205 152);
+	.gallery-album__count,
+	.gallery-album__hint {
+		color: rgb(228 205 152);
+	}
+
+	.gallery-album__progress-bar {
+		background: rgb(196 164 104);
 	}
 
 	.gallery-album__hint {
-		--album-day-ink: var(--gallery-album-ink);
-		--album-night-ink: rgb(228 205 152);
-	}
-
-	@include motion.motion-safe {
-		@supports (animation-timeline: view()) {
-			@include night-page;
-
-			.scroll-scene__stage::before {
-				animation: serenata-sky linear both;
-				animation-timeline: --scroll-scene;
-				animation-range: album-range($sky);
-			}
-
-			.scroll-scene__stage::after {
-				animation: serenata-cable linear both;
-				animation-timeline: --scroll-scene;
-				animation-range: album-range($cable);
-			}
-
-			.gallery-section__container::before {
-				animation: serenata-bulbs linear both;
-				animation-timeline: --scroll-scene;
-				animation-range: album-range($bulbs);
-			}
-
-			.gallery-section__header,
-			.gallery-section__title,
-			.gallery-album__count,
-			.gallery-album__hint {
-				animation: serenata-ink linear both;
-				animation-timeline: --scroll-scene;
-				animation-range: album-range($heading-turn);
-			}
-
-			.gallery-album__hint {
-				animation-range: album-range($hint-turn);
-			}
-
-			@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
-				.gallery-section__header,
-				.gallery-section__title,
-				.gallery-album__count {
-					animation-range: album-range($heading-turn-sideways);
-				}
-			}
-		}
-
-		&:has(.scroll-scene[data-scene-engine='script']) {
-			@include night-page;
-
-			.scroll-scene__stage::before {
-				transform: translateY(calc(100svh - 200svh * #{album-share($sky)}));
-			}
-
-			.scroll-scene__stage::after {
-				opacity: album-share($cable);
-			}
-
-			.gallery-section__container::before {
-				mask-position: calc(100% * (1 - #{album-share($bulbs)})) 0;
-			}
-
-			.gallery-section__header,
-			.gallery-section__title,
-			.gallery-album__count,
-			.gallery-album__hint {
-				--album-turn: #{album-share($heading-turn)};
-
-				color: color-mix(
-					in srgb,
-					var(--album-night-ink) calc(var(--album-turn) * 100%),
-					var(--album-day-ink)
-				);
-			}
-
-			.gallery-album__hint {
-				--album-turn: #{album-share($hint-turn)};
-			}
-
-			@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
-				.gallery-section__header,
-				.gallery-section__title,
-				.gallery-album__count {
-					--album-turn: #{album-share($heading-turn-sideways)};
-				}
-			}
-		}
-	}
-
-	@keyframes serenata-sky {
-		from {
-			transform: translateY(100svh);
-		}
-
-		to {
-			transform: translateY(-100svh);
-		}
-	}
-
-	@keyframes serenata-cable {
-		from {
-			opacity: 0%;
-		}
-	}
-
-	@keyframes serenata-bulbs {
-		from {
-			mask-position: 100% 0;
-		}
-	}
-
-	@keyframes serenata-ink {
-		from {
-			color: var(--album-day-ink);
-		}
-
-		to {
-			color: var(--album-night-ink);
-		}
+		max-width: calc(100% - 6.5rem);
+		margin-inline: auto;
+		text-wrap: balance;
 	}
 }
 
-// The programme reads as two columns, hour and moment. At ten the page turns to night from edge to
-// edge: the paper hangs from the garland's cable, comes back in a hill, and a guitar leans over it.
-.event--demo-xv-serenata .itinerary[data-variant='editorial-ledger'] {
-	@include ledger.columns;
-
-	.itinerary__item .itinerary__item-time {
-		font-size: clamp(1.05rem, 0.94rem + 0.45vw, 1.15rem);
-	}
-
-	// Dinner loses its rule: the garland closes that row.
-	.itinerary__item:nth-child(4) .itinerary__item-content {
-		border-bottom-color: transparent;
-	}
-
-	// The serenade, fifth in the programme. On narrow phones the title and its line clear the ribbon.
-	.itinerary__item:nth-child(5) {
-		position: relative;
-		isolation: isolate;
-
-		.itinerary__item-content {
-			position: relative;
-			display: block;
-			width: auto;
-			margin: -0.6rem calc(50% - 50vw) 0;
-			padding: 9.4rem 2.75rem 14rem calc(50vw - 50%);
-			border: 0;
-
-			// Mask: the cable's curve, the solid night, the hill.
-			&::before {
-				content: '';
-				position: absolute;
-				inset: 0;
-				background:
-					url('./assets/decor/garland-light.svg') 0 0 / 390px 100px round no-repeat,
-					url('./assets/decor/garland-cable-gold.svg') 0 0 / 390px 100px round no-repeat,
-					url('./assets/decor/night-garden.svg') 50% 100% / 1600px 260px repeat-x,
-					url('./assets/decor/night-sky.svg') 50% 0 / 1600px 480px repeat-x,
-					radial-gradient(60% 42% at 72% 62%, rgb(255 186 96 / 26%), transparent 78%),
-					linear-gradient(180deg, rgb(12 20 34), rgb(24 40 56) 62%, rgb(44 62 72));
-				mask:
-					url('./assets/decor/programme-head.svg') 0 0 / 390px 100px round no-repeat,
-					linear-gradient(rgb(0 0 0) 0 0) 0 99px / 100% calc(100% - 268px) no-repeat,
-					url('./assets/decor/programme-foot.svg') 50% 100% / 1600px 170px repeat-x;
-
-				// Drops the hairline the tiled mask leaves on top.
-				clip-path: inset(3px 0 0);
-			}
-
-			&::after {
-				content: '';
-				position: absolute;
-				top: 11.2rem;
-				right: -12.6rem;
-				width: 30rem;
-				aspect-ratio: 1050 / 410;
-				background: url('./assets/decor/serenade-guitar.svg') center / contain no-repeat;
-				filter: drop-shadow(0 6px 10px rgb(8 12 16 / 45%));
-				transform: rotate(72deg);
-			}
-		}
-
-		.itinerary__item-content > * {
-			position: relative;
-			z-index: 1;
-		}
-
-		.itinerary__item-content .itinerary__item-time {
-			font-size: 1.2rem;
-			font-weight: 600;
-			color: rgb(232 209 156);
-		}
-
-		.itinerary__item-label {
-			margin-top: 0.2rem;
-			font-size: min(max(2.85rem, 32vw - 4.35rem), 2.6rem + 3.6vw, 5.4rem);
-			font-style: italic;
-			font-weight: 500;
-			line-height: 0.95;
-			color: rgb(250 246 236);
-		}
-
-		.itinerary__item-description {
-			max-width: min(11rem, 75vw - 7.3rem);
-			margin-top: 0.8rem;
-			font-size: 1.14rem;
-			color: rgb(222 229 215);
-		}
-
-		@media (width >= 48rem) {
-			.itinerary__item-content::after {
-				right: -9rem;
-			}
-
-			.itinerary__item-description {
-				max-width: none;
-				font-size: 1.3rem;
-			}
-		}
-
-		// Wide screens: the guitar lies across the night, its body towards the edge.
-		@media (width >= 1100px) {
-			.itinerary__item-content::after {
-				top: 8.4rem;
-				right: auto;
-				left: calc(50% + 2.6rem);
-				width: 43rem;
-				transform: rotate(-16deg);
-			}
-		}
-	}
+// The programme is one sheet from edge to edge, its moments large and to alternate sides. At ten
+// the paper ends on the garland's cable and the night takes over for good: the serenade plays on the
+// lantern path and the last song already belongs to the dark.
+.event--demo-xv-serenata.theme-preset--sage-champagne
+	#invitation-sections-container
+	.itinerary[data-variant='editorial-ledger'] {
+	@include programme.sheet-to-night(
+		$album-night,
+		$serenade-path,
+		$serenade-path-wide,
+		url('./assets/decor/garland-light.svg'),
+		url('./assets/decor/garland-cable-gold.svg'),
+		url('./assets/decor/programme-head.svg'),
+		url('./assets/decor/serenade-guitar.svg')
+	);
 }
 
 // What the wax does, written under it. Out of the flow, so the seal keeps its place.

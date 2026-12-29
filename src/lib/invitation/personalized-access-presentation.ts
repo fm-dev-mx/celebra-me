@@ -8,7 +8,7 @@
  *   `celestial` (night blue, silver tiara), `brisa` (green band, gold rings), `editorial` (black on
  *   ivory, Bodoni), `rose` (gilded edge, wax seal), `hacienda` (guilloché, branding iron, stamp),
  *   `angelical` (lace edge, embossed shell, ivory seal), `comunion` (hanging gilded card, chalice,
- *   satin ribbon) and `serenata` (deckled card on an olive-lined envelope).
+ *   satin ribbon) and `serenata` (the words of a letter, laid over a photographed sheet).
  */
 export const KEEPSAKE_PASS_STYLES = [
 	'celestial',

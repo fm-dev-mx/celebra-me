@@ -1,0 +1,300 @@
+@use 'sass:color';
+@use 'sass:list';
+@use './a11y' as motion;
+
+// ==========================================================================
+// PHOTO ALBUM — the pinned album page shown as a film: one photograph fills the screen at a time and
+// the next rises over it with a soft edge, from dusk to night, until the lights of the last come on.
+// Works on both engines of the scroll scene. Reduced motion lays the same photographs out as one
+// unframed mosaic, the first one large.
+// Include it on the album section inside the sections container (its words must outweigh the
+// container's own reveal) of an editorial invitation; upright photographs stand to one side
+// of a wide window, alternating, so they are never cropped to a strip.
+//   $dusk, $night    Ground the album opens in, and the one it leaves
+//   $upright         Positions of the upright photographs, first one on the right
+// ==========================================================================
+
+// Share of the pinned scroll each photograph takes, and how much of it the change lasts.
+$share: 0.17;
+$change: 0.6;
+
+// When the lights of the last photograph come on: start and length.
+$lights-on: 0.76, 0.18;
+$lights-off: 55%;
+
+// The page while the scene is pinned: photographs behind, words at the foot over the night.
+@mixin film-screen($dusk, $night, $upright) {
+	.scroll-scene__stage {
+		overflow: visible;
+
+		&::before {
+			content: none;
+		}
+	}
+
+	.scroll-scene .gallery-section__container {
+		position: relative;
+		justify-content: flex-end;
+		max-width: 90rem;
+	}
+
+	.scroll-scene :is(.gallery-section__header, .gallery-album__footer) {
+		position: relative;
+		z-index: 2;
+		order: 1;
+		text-shadow: 0 1px 1rem rgb(from $night r g b / 80%);
+	}
+
+	// The words are part of the picture from the start: they do not wait for a reveal.
+	.scroll-scene
+		.gallery-section__header
+		:is([data-reveal-role], [data-reveal-pending], .word):nth-child(n) {
+		animation: none;
+		opacity: 100%;
+		translate: none;
+		transform: none;
+		clip-path: none;
+		mask: none;
+		filter: none;
+	}
+
+	.scroll-scene .gallery-grid {
+		position: absolute;
+		inset: 0 calc(50% - 50vw);
+		background: $dusk;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(
+				rgb(from $night r g b / 45%),
+				transparent 18%,
+				transparent 50%,
+				rgb(from $night r g b / 72%) 78%,
+				$night 97%
+			);
+			pointer-events: none;
+		}
+	}
+
+	.scroll-scene .gallery-grid__item:nth-child(n) {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		overflow: hidden;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		opacity: 100%;
+		translate: none;
+		scale: none;
+		rotate: none;
+
+		&:not(:first-child) {
+			mask: linear-gradient(transparent 44%, rgb(0 0 0) 56%) 0 0 / 100% 230% no-repeat;
+		}
+
+		&:focus-visible {
+			z-index: 1;
+			clip-path: none;
+			mask: none;
+		}
+
+		img {
+			height: 100%;
+			border-radius: 0;
+			aspect-ratio: auto;
+		}
+	}
+
+	// The first photograph scrolls in with the page, out of the dusk above it.
+	.scroll-scene .gallery-grid__item:first-child {
+		animation: none;
+		mask: linear-gradient(transparent, rgb(0 0 0) 26%);
+	}
+
+	@media (orientation: landscape) {
+		$side: 44%;
+
+		@each $position in $upright {
+			.scroll-scene .gallery-grid__item:nth-child(#{$position}) {
+				background: color.mix($night, $dusk, ($position - 1) * 25%);
+
+				img {
+					position: absolute;
+					left: $side;
+					width: 52%;
+					mask: linear-gradient(
+						90deg,
+						transparent,
+						rgb(0 0 0) 26%,
+						rgb(0 0 0) 74%,
+						transparent
+					);
+				}
+			}
+
+			$side: 48% - $side;
+		}
+	}
+
+	.gallery-album__progress {
+		background: rgb(from $dusk calc(r + 80) calc(g + 70) calc(b + 45) / 45%);
+	}
+
+	.demo-conversion {
+		background: $night;
+		box-shadow: 0 0 0 100vmax $night;
+		clip-path: inset(-1.6rem -100vmax -12rem);
+	}
+
+	&::after {
+		content: none;
+	}
+}
+
+// The photographs at rest: no frames and no tilt, the first one large.
+@mixin still-mosaic {
+	.gallery-section__container {
+		max-width: 72rem;
+	}
+
+	.gallery-grid {
+		gap: 0.375rem;
+		margin-inline: calc(50% - 50vw);
+
+		@media (width >= 62rem) {
+			grid-template-columns: 2fr 1fr 1fr;
+			margin-inline: 0;
+		}
+	}
+
+	.gallery-grid__item:nth-child(n) {
+		align-self: stretch;
+		padding: 0;
+		overflow: hidden;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		rotate: none;
+
+		img {
+			height: 100%;
+			border-radius: 0;
+		}
+	}
+
+	.gallery-grid__item:first-child {
+		grid-column: 1 / -1;
+
+		@media (width >= 62rem) {
+			grid-area: 1 / 1 / 3 / 2;
+		}
+	}
+}
+
+@mixin night-film($dusk, $night, $upright: ()) {
+	--gallery-album-paper: #{$dusk};
+
+	position: relative;
+	isolation: isolate;
+
+	// The still page: night by the time the panel after the photographs arrives.
+	&::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: auto 0 0;
+		height: calc(var(--demo-conversion-min-height, 500px) + 26rem);
+		background: linear-gradient(180deg, transparent, $night 22rem);
+	}
+
+	.demo-conversion {
+		margin-inline: calc(50% - 50vw);
+		background: none;
+	}
+
+	@include motion.reduced-motion {
+		@include still-mosaic;
+	}
+
+	@include motion.motion-safe {
+		@supports (animation-timeline: view()) {
+			@include film-screen($dusk, $night, $upright);
+
+			.scroll-scene .gallery-grid__item:nth-child(n):not(:first-child) {
+				--from: calc((var(--album-index) - #{$change * 0.5}) * #{$share * 100%});
+
+				animation: film-rise linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: contain var(--from) contain
+					calc(var(--from) + #{$share * $change * 100%});
+			}
+
+			.scroll-scene .gallery-grid__item:last-child img {
+				animation: film-lights linear both;
+				animation-timeline: --scroll-scene;
+				animation-range: contain list.nth($lights-on, 1) * 100% contain
+					(list.nth($lights-on, 1) + list.nth($lights-on, 2)) * 100%;
+			}
+		}
+
+		&:has(.scroll-scene[data-scene-engine='script']) {
+			@include film-screen($dusk, $night, $upright);
+
+			.scroll-scene .gallery-grid__item:nth-child(n):not(:first-child) {
+				--rise: clamp(
+					0,
+					(
+							var(--scene-progress, 0) - (var(--album-index) - #{$change * 0.5}) *
+								#{$share}
+						) /
+						#{$share * $change},
+					1
+				);
+
+				clip-path: inset(calc(101% - 130% * var(--rise)) 0 0);
+				mask-position: 0 calc(100% * var(--rise));
+			}
+
+			.scroll-scene .gallery-grid__item:last-child img {
+				filter: brightness(
+					calc(
+						#{$lights-off} + (100% - #{$lights-off}) *
+							clamp(
+								0,
+								(var(--scene-progress, 0) - #{list.nth($lights-on, 1)}) /
+									#{list.nth($lights-on, 2)},
+								1
+							)
+					)
+				);
+			}
+		}
+	}
+
+	// The clip follows the soft edge so that a hidden photograph never takes the tap of the one below.
+	@keyframes film-rise {
+		from {
+			clip-path: inset(101% 0 0);
+			mask-position: 0 0;
+		}
+
+		to {
+			clip-path: inset(-29% 0 0);
+			mask-position: 0 100%;
+		}
+	}
+
+	@keyframes film-lights {
+		from {
+			filter: brightness($lights-off);
+		}
+
+		to {
+			filter: brightness(100%);
+		}
+	}
+}
