@@ -46,6 +46,7 @@ import type { z } from 'zod';
 import type {
 	EnvelopeOpeningVideo,
 	EnvelopeRevealVariant,
+	EnvelopeVeil,
 } from '@/lib/schemas/content/envelope.schema';
 import type { giftItemSchema } from '@/lib/schemas/content/gifts.schema';
 import type {
@@ -214,6 +215,8 @@ export interface EnvelopeViewModel {
 		/** Pictures of the `jewel-case` opening; all three or none. */
 		jewelCase?: { scene: ImageAsset; lid: ImageAsset; lidInside: ImageAsset };
 		openingVideo?: EnvelopeOpeningVideo;
+		/** Sun and waving region of the `veil` opening. */
+		veil?: EnvelopeVeil;
 		microcopy: string;
 		documentLabel?: string;
 		stampText?: string;

@@ -12,6 +12,7 @@ import { ENVELOPE_SEAL_COLORS } from '@/lib/invitation/reveal-card';
 import {
 	envelopeOpeningVideoSchema,
 	envelopeRevealVariantSchema,
+	envelopeVeilSchema,
 } from '@/lib/schemas/content/envelope.schema';
 import {
 	COUNTDOWN_CALENDAR_MARKS,
@@ -311,6 +312,7 @@ export const envelopeSchema = z
 			})
 			.strict()
 			.optional(),
+		veil: envelopeVeilSchema.optional(),
 		microcopy: z.string().max(100).optional(),
 		documentLabel: z.string().max(60).optional(),
 		stampText: z.string().max(60).optional(),

@@ -14,6 +14,7 @@
         "scripts/db/memories-concurrency-test.ts",
         "scripts/db/system-concurrency-test.ts",
         "scripts/db/order-draft-concurrency-test.ts",
+        "scripts/veil/bake-veil-cloth.mjs",
         "src/assets/images/events/*/index.ts",
         ".cursor/hooks/*.{ts,mjs}",
         "playwright*.config.ts",

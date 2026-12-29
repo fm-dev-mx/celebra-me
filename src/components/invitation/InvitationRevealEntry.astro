@@ -1,8 +1,9 @@
 ---
-// Opening experience of an invitation page (editorial cover or envelope), shared by the public
-// and the dashboard preview routes so both render it from the same page context.
+// Opening experience of an invitation page (editorial cover, veil or envelope), shared by the
+// public and the dashboard preview routes so both render it from the same page context.
 import EditorialCoverReveal from '@/components/invitation/EditorialCoverReveal.astro';
 import EnvelopeReveal from '@/components/invitation/EnvelopeReveal.astro';
+import VeilReveal from '@/components/invitation/VeilReveal.astro';
 import { buildCoverContents } from '@/lib/invitation/cover-contents';
 import type { InvitationPageContext } from '@/lib/invitation/page-data';
 import { DEMO_GUEST_NAME } from '@/components/invitation/rsvp-logic';
@@ -50,6 +51,16 @@ const letterPass =
 			portrait={viewModel.hero.portrait}
 			focalPoint={viewModel.hero.focalPoint}
 			focalPointMobile={viewModel.hero.focalPointMobile}
+			previewState={previewState}
+		/>
+	) : envelope?.revealVariant === 'veil' ? (
+		<VeilReveal
+			eventSlug={envelope.eventSlug}
+			microcopy={envelope.microcopy}
+			guestName={page.guestName ?? (envelope.isDemo ? DEMO_GUEST_NAME : undefined)}
+			heroName={viewModel.hero.name}
+			heroSecondaryName={viewModel.hero.secondaryName}
+			veil={envelope.veil}
 			previewState={previewState}
 		/>
 	) : envelope ? (

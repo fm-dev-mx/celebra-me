@@ -4,7 +4,7 @@ export default defineDemoInvitation({
 	slug: 'demo-brisa',
 	eventType: 'boda',
 	routeSlug: 'brisa',
-	entries: ['foto', 'carta', 'rosas'],
+	entries: ['velo', 'foto', 'carta', 'rosas'],
 	conversionPhotos: {
 		gallery: { key: 'interlude03', alt: 'Ximena y Diego juntos en una terraza costera.' },
 		closing: {

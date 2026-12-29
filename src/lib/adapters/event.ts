@@ -283,6 +283,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			sealStyle: data.envelope.sealStyle,
 			backdropImage: resolveAsset(eventSlug, data.envelope.backdropImage, ''),
 			jewelCase,
+			veil: data.envelope.veil,
 			openingVideo: data.envelope.openingVideo,
 			sealIcon: data.envelope.sealIcon,
 			sealInitials: data.envelope.sealInitials,

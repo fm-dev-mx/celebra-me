@@ -523,6 +523,12 @@
 		}
 	}
 
+	ds-veil-reveal {
+		--veil-ink: rgb(11 41 40);
+		--veil-button: var(--brisa-sea-deep);
+		--veil-button-text: var(--brisa-ivory);
+	}
+
 	.rsvp[data-variant='formal-register'],
 	.personalized-access[data-variant='formal-pass'] {
 		--formal-chapter-display: var(--font-display);

@@ -12,6 +12,7 @@ export const DEMO_ENTRY_IDS = [
 	'pista',
 	'revista',
 	'rosas',
+	'velo',
 ] as const;
 export type DemoEntryId = (typeof DEMO_ENTRY_IDS)[number];
 
@@ -68,6 +69,7 @@ export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 			},
 		},
 	},
+	velo: { name: 'Velo al viento', revealVariant: 'veil' },
 };
 
 /** What belongs to the demo's own opening: left in place it would cover or contradict another. */
@@ -83,6 +85,7 @@ const OWN_OPENING_FIELDS = [
 	'reducedMotionLetter',
 	'spreadOrnaments',
 	'tooltipText',
+	'veil',
 ] as const;
 
 /** Another opening, with what it says differently in this demo. */
