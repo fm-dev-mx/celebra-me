@@ -161,23 +161,28 @@ function getTtclidSnapshot(): string | undefined {
 	}
 }
 
+/** Customer referral code of this visit; kept here too in case the session cannot store it. */
+let referralCode: string | undefined;
+
 /**
- * Customer referral code (`?ref=ANA24`) captured on arrival. First-touch within the session
- * (first referrer wins), so an existing stored code is kept if the visitor opens another link.
+ * Reads the customer referral code (`?ref=ANA24`) on arrival and takes it out of the address.
+ * First-touch within the session (first referrer wins), so an existing stored code is kept if the
+ * visitor opens another link. Call it before GA4 and the Pixel start: both report the page address,
+ * and `/privacidad` promises that the code never reaches an advertising platform.
  */
-function getReferralCodeSnapshot(): string | undefined {
-	const fromUrl = readReferralCodeFromUrl(window.location.href);
+function takeReferralCodeFromUrl(): void {
+	const url = new URL(window.location.href);
+	const fromUrl = readReferralCodeFromUrl(url.href);
 	try {
 		const existing = normalizeReferralCode(sessionStorage.getItem(REFERRAL_CODE_KEY));
-		if (existing) return existing;
-		if (fromUrl) {
-			sessionStorage.setItem(REFERRAL_CODE_KEY, fromUrl);
-			return fromUrl;
-		}
-		return undefined;
+		referralCode = existing ?? fromUrl;
+		if (!existing && fromUrl) sessionStorage.setItem(REFERRAL_CODE_KEY, fromUrl);
 	} catch {
-		return fromUrl;
+		referralCode = fromUrl;
 	}
+	if (!url.searchParams.has('ref')) return;
+	url.searchParams.delete('ref');
+	window.history.replaceState(window.history.state, '', url);
 }
 
 function shouldIgnoreTracking(): boolean {
@@ -288,7 +293,7 @@ function trackEvent(
 		referrer: firstTouchReferrer,
 		metaAttribution,
 		ttclid: consent.marketing ? getTtclidSnapshot() : undefined,
-		referralCode: getReferralCodeSnapshot(),
+		referralCode,
 		eventProperties,
 		consentSnapshot: consent,
 	};
@@ -407,8 +412,10 @@ function bindScrollDepth(): void {
  *
  * The CTA message (which already carries its `Ref. <promo code>`) is kept verbatim and exactly
  * one line `Folio CM-XXXXXX` is appended, so customers can quote it and operators can search it
- * in the CRM. This is the only click-time rewriter of WhatsApp messages: the legacy price-suffix
- * folio (CM-<price>-XXXX) could not be resolved back to the lead stored under the canonical code.
+ * in the CRM. The referral code stays out: WhatsApp belongs to Meta, `/privacidad` promises that
+ * Meta never gets it, and the click already stores it with the folio. This is the only click-time
+ * rewriter of WhatsApp messages: the legacy price-suffix folio (CM-<price>-XXXX) could not be
+ * resolved back to the lead stored under the canonical code.
  */
 function updateWhatsAppUrl(anchor: HTMLAnchorElement, leadCode: string): void {
 	const url = new URL(anchor.href);
@@ -416,10 +423,7 @@ function updateWhatsAppUrl(anchor: HTMLAnchorElement, leadCode: string): void {
 	// Pattern: CM-XXXXXX (6 alphanumeric chars, no price suffix).
 	const CANONICAL_LEAD_CODE_PATTERN = /CM-[A-Z0-9]{6}(?!\d)/i;
 	if (CANONICAL_LEAD_CODE_PATTERN.test(baseMessage)) return;
-	const referralCode = getReferralCodeSnapshot();
-	const folioLine = referralCode
-		? `Folio ${leadCode} · Recomendación ${referralCode}`
-		: `Folio ${leadCode}`;
+	const folioLine = `Folio ${leadCode}`;
 	url.searchParams.set('text', baseMessage ? `${baseMessage}\n${folioLine}` : folioLine);
 	anchor.href = url.toString();
 }
@@ -474,7 +478,7 @@ function getTrackedClickProperties(
 		currency: target.dataset.trackCurrency ?? '',
 		demo_slug: target.dataset.demoSlug ?? '',
 		lead_code: leadCode,
-		...(getReferralCodeSnapshot() ? { referral_code: getReferralCodeSnapshot()! } : {}),
+		...(referralCode ? { referral_code: referralCode } : {}),
 	};
 }
 
@@ -579,7 +583,6 @@ function bindClicks(): void {
 function trackOpenPage(routeClass: string): boolean {
 	// Attribution only: never adopt a return-link code as the session's lead identity.
 	const returnCode = new URLSearchParams(window.location.search).get('lead_code');
-	const referralCode = getReferralCodeSnapshot();
 	const sent = trackEvent('page_viewed', {
 		page_type: routeClass,
 		...(returnCode && /^CM-[A-Z0-9]{6}$/.test(returnCode) ? { lead_code: returnCode } : {}),
@@ -610,6 +613,7 @@ export function initCommercialTracking(): void {
 	document.body.dataset.commercialTrackingBound = 'true';
 	const routeClass = document.body.dataset.trackingRouteClass;
 
+	takeReferralCodeFromUrl();
 	// Initialize third-party integrations gated by consent.
 	initGA4();
 	initMetaPixel();

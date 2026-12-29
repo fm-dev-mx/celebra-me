@@ -54,6 +54,7 @@ interface CustomerRow {
 	email: string | null;
 	phone_e164: string | null;
 	created_from_lead_id: string | null;
+	referral_credit_mxn: number | string | null;
 	created_at: string;
 }
 
@@ -97,7 +98,7 @@ interface DataRequestRow {
 const LEADS =
 	'leads?select=id,lead_code,customer_id,name,email,phone,phone_e164,event_type,event_date,channel,utm_source,stage,lost_reason,is_past_sale,created_at,stage_changed_at,qualified_at,lost_at&order=id.asc';
 const CUSTOMERS =
-	'customers?select=id,display_name,email,phone_e164,created_from_lead_id,created_at&order=id.asc';
+	'customers?select=id,display_name,email,phone_e164,created_from_lead_id,referral_credit_mxn,created_at&order=id.asc';
 const ORDERS =
 	'sales_orders?select=id,order_number,customer_id,lead_id,status,event_type,event_date,package_name,total_amount,amount_paid,is_courtesy,is_past_sale,created_at,sold_at,cancelled_at,invitation_id,package_id,sale_source,cancel_reason,refunded_amount,referrer_credit_awarded,updated_at,invitations(status,access:invitation_access_controls(payment_status,public_access))&order=id.asc';
 const DATA_REQUESTS =
@@ -133,6 +134,7 @@ function toCustomer(row: CustomerRow): DirectoryCustomer {
 		email: row.email,
 		phoneE164: row.phone_e164,
 		createdFromLeadId: row.created_from_lead_id,
+		referralCredit: Number(row.referral_credit_mxn ?? 0),
 		createdAt: row.created_at,
 	};
 }

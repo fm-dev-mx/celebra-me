@@ -13,6 +13,7 @@ import ClientTags, { clientTitle, eventLine } from '@/components/dashboard/clien
 import { ClientsApiError, fetchClient } from '@/components/dashboard/clients/clients-api';
 import LeadDecision from '@/components/dashboard/clients/LeadDecision';
 import ClientRecords from '@/components/dashboard/clients/ClientRecords';
+import ReferralCredit from '@/components/dashboard/clients/ReferralCredit';
 import OrderWork, { allowsWork } from '@/components/dashboard/clients/OrderWork';
 import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import type { ClientStep } from '@/lib/commercial/client-journey';
@@ -325,6 +326,7 @@ function ClientBody({
 			{openLead && <LeadDecision key={openLead.id} lead={openLead} onSaved={onSaved} />}
 			<section aria-labelledby="client-charges">
 				<h4 id="client-charges">Cobro</h4>
+				<ReferralCredit amount={detail.referralCredit} />
 				{detail.orders.length === 0 && <NoOrders currentPrice={currentPrice} />}
 				{detail.orders.map((order) => (
 					<OrderCharge

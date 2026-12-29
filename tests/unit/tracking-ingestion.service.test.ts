@@ -115,6 +115,32 @@ describe('ingestTrackingEvent', () => {
 		);
 	});
 
+	it('stores the referral code with the folio of a WhatsApp click, the only copy there is', async () => {
+		await ingestTrackingEvent({
+			request: makeRequest(),
+			deployEnvironment: 'production',
+			payload: {
+				sessionId: '11111111-1111-4111-8111-111111111111',
+				visitorId: 'visitor_123456',
+				eventName: 'whatsapp_contact_clicked',
+				routePath: '/',
+				routeClass: 'commercial',
+				referralCode: 'ANA24',
+				eventProperties: { lead_code: 'CM-AB12CD', referral_code: 'ANA24' },
+				consentSnapshot: { necessary: true, analytics: true, marketing: false },
+			},
+		});
+
+		expect(mockInsertTrackingEvent).toHaveBeenCalledWith(
+			expect.objectContaining({
+				eventProperties: { lead_code: 'CM-AB12CD', referral_code: 'ANA24' },
+			}),
+		);
+		expect(mockCreateLeadFromTrackingEvent).toHaveBeenCalledWith(
+			expect.objectContaining({ leadCode: 'CM-AB12CD', referralCode: 'ANA24' }),
+		);
+	});
+
 	it('keeps a valid consent decision time on the session snapshot and drops other formats', async () => {
 		const send = (decidedAt: string) =>
 			ingestTrackingEvent({
