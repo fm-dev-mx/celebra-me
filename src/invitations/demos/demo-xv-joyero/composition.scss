@@ -92,8 +92,11 @@ $cream: rgb(251 240 224);
 		--music-player-idle-opacity: 100%;
 	}
 
-	.event-location__shared-date {
-		color: rgb(var(--vellum-rose-deep-rgb));
+	// The cover and the pass already carry the date.
+	.countdown-date,
+	.event-location__shared-date,
+	.event-location__card-content-date {
+		display: none;
 	}
 
 	// Hours, minutes and seconds; `--foil-calendar-label-size` only reaches the days label.
@@ -160,8 +163,7 @@ $cream: rgb(251 240 224);
 	.event-location__indications-heading,
 	.itinerary__title,
 	.rsvp__title,
-	.gifts-section__title,
-	.memories-section__title {
+	.gifts-section__title {
 		font-size: clamp(2.25rem, 5vw, 3.5rem);
 		font-weight: 500;
 		letter-spacing: 0;
@@ -206,16 +208,19 @@ $cream: rgb(251 240 224);
 		@include keepsakes.engraved-plate;
 	}
 
-	.memories-section[data-variant='card'] {
-		@include keepsakes.album-prints;
-	}
-
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		@include jewels.clasped-register;
 	}
 
 	.gifts-section[data-variant='sealed-envelope'] {
 		@include jewels.envelope-on-velvet;
+	}
+
+	// The page drops the padding of a section that follows a photo band; keep the title off the photo.
+	[data-after-interlude] > .gifts-section .gifts-section__container {
+		@media (width < 768px) {
+			padding-top: 3.25rem;
+		}
 	}
 
 	.thank-you-section[data-variant='inked-letter'] {
@@ -234,14 +239,6 @@ $cream: rgb(251 240 224);
 // pair of earrings keeps the parents and the godparents company, one each.
 .event--demo-xv-joyero.theme-preset--jewelry-box .family {
 	@include jewels.earring-pair;
-}
-
-// Reserve the breath after an interlude so the title does not sit on the photograph.
-.event--demo-xv-joyero.theme-preset--jewelry-box
-	.invitation-section-wrapper[data-after-interlude]
-	> .family
-	.family__container {
-	padding-top: clamp(3.5rem, 7vw, 5rem);
 }
 
 // Gallery: tokens the drawer leaves to the invitation. The session was shot 4:5 and 5:4; the prints

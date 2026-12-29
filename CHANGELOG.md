@@ -18,6 +18,8 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
   Números adds the running month and Técnico is no longer a tab.
 - Demos: the Joyero celebrant is Ivanna Mondragón, so her initials read IM across the invitation and
   its five openings.
+- Demos: Joyero is about two phone screens shorter, the reply comes earlier and the shared album is
+  a button under the signature.
 
 ### Removed
 

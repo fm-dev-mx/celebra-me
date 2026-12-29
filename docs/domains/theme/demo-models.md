@@ -141,18 +141,18 @@ other demos apply.
 Exact prompts, seeds and the chosen version per shot live in creative-ops,
 `brands/celebrame/sessions/demo/xv-joyero/`. The original images stay out of Git.
 
-| Chosen shot           | Asset in the demo       | Where it shows                       |
-| --------------------- | ----------------------- | ------------------------------------ |
-| `01-portada`          | `gallery-02`            | cover, share card and landing card   |
-| `02-corona-espejo`    | `gallery-01`            | gallery                              |
-| `03-corpino`          | `gallery-03`            | gallery                              |
-| `04-falda-movimiento` | `gallery-04`            | gallery feature, 5:4                 |
-| `05-mirada`           | `gallery-05`            | gallery                              |
-| `06-manos-joyero`     | `interlude-jewelry-box` | first photo band                     |
-| `07-cenital`          | `interlude-spotlight`   | second photo band                    |
-| `08-puertas-espalda`  | `hero`                  | gallery close and showroom thumbnail |
-| `09-agradecimiento`   | none                    | not on the page since 2026-12-29     |
-| `10-aretes`           | `inspiracion-detalle`   | dress code, details                  |
+| Chosen shot           | Asset in the demo     | Where it shows                       |
+| --------------------- | --------------------- | ------------------------------------ |
+| `01-portada`          | `gallery-02`          | cover, share card and landing card   |
+| `02-corona-espejo`    | `gallery-01`          | gallery                              |
+| `03-corpino`          | `gallery-03`          | gallery                              |
+| `04-falda-movimiento` | `gallery-04`          | gallery feature, 5:4                 |
+| `05-mirada`           | `gallery-05`          | gallery                              |
+| `06-manos-joyero`     | none                  | not on the page since 2026-12-29     |
+| `07-cenital`          | `interlude-spotlight` | photo band after the reply           |
+| `08-puertas-espalda`  | `hero`                | gallery close and showroom thumbnail |
+| `09-agradecimiento`   | none                  | not on the page since 2026-12-29     |
+| `10-aretes`           | `inspiracion-detalle` | dress code, details                  |
 
 The two commercial panels use empty sets from the same session (`commercial-gallery`,
 `commercial-closing`), so no portrait appears twice on the page.
@@ -170,6 +170,15 @@ pearls. The styles are the `velvet-case-*` mixins in `src/styles/tools/`; their 
 - The thank-you letter closes with the case shut (`joyero-cerrado`) instead of a portrait.
 - `ceremonia` and `recepcion` show invented places, made locally for this demo. The hotel has no
   photo: it is one line with its map.
+
+### Shorter page (2026-12-29)
+
+The owner chose the length: about 12 phone screens instead of 15, with the reply near screen 8.
+
+- One photo band, after the reply. The date shows on the cover and the pass only, and the itinerary
+  starts at the waltz because the venues already give the first two times.
+- The shared album is a quiet button under the signature (`thankYou.memoriesLink`), not a section of
+  its own. The printed code still belongs on the tables.
 
 ## Synthetic session «Hacienda» (dress-code inspiration)
 

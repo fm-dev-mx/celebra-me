@@ -756,6 +756,10 @@ function buildThankYouSectionData(context: AdaptationContext) {
 		ornament: data.thankYou.ornament
 			? resolveAsset(eventSlug, data.thankYou.ornament, data.title)
 			: undefined,
+		memoriesLink:
+			data.thankYou.memoriesLink && data.memories
+				? { ...data.thankYou.memoriesLink, publicSlug: data.memories.publicSlug }
+				: undefined,
 		variant: data.thankYou.variant,
 	};
 }

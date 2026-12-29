@@ -91,6 +91,44 @@ describe('memories content schema', () => {
 	});
 });
 
+describe('album button in the farewell', () => {
+	const memoriesLink = { prompt: '¿Tomó fotos?', actionLabel: 'Compartir fotos' };
+	const thankYou = {
+		variant: 'inked-letter',
+		message: 'Gracias.',
+		closingName: 'Ivanna',
+		image: 'hero',
+		memoriesLink,
+	};
+	const hidden = { sectionOrder: ['quote', 'thankYou'], thankYou };
+
+	it('opens the memory space of the hidden memories data', () => {
+		const sections = adapt(memoriesEvent(hidden).data).sections;
+
+		expect(sections.memories).toBeUndefined();
+		expect(sections.thankYou?.memoriesLink).toEqual({
+			...memoriesLink,
+			publicSlug: CANONICAL_MEMORIES_SLUG,
+		});
+	});
+
+	it('requires the memories data and the inked letter', () => {
+		const { memories: _, ...withoutMemories } = memoriesEvent(hidden).data;
+		const otherVariant = memoriesEvent({
+			...hidden,
+			thankYou: { ...thankYou, variant: 'standard' },
+		}).data;
+
+		for (const [data, path] of [
+			[withoutMemories, ['memories']],
+			[otherVariant, ['thankYou', 'memoriesLink']],
+		] as const) {
+			const result = eventContentSchema.safeParse(data);
+			expect(result.error?.issues).toEqual([expect.objectContaining({ path })]);
+		}
+	});
+});
+
 describe('memories render data', () => {
 	it('fills neutral defaults and keeps overrides', () => {
 		const defaults = adapt(memoriesEvent().data).sections.memories;

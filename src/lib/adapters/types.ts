@@ -502,6 +502,13 @@ export interface InvitationViewModel {
 				width: number;
 				height: number;
 			};
+			/** Quiet button to the memory space, below the signature. */
+			memoriesLink?: {
+				publicSlug: string;
+				prompt: string;
+				actionLabel: string;
+				note?: string;
+			};
 			variant: ThankYouVariant;
 		};
 		/** Guest entry point to the event memory space; copy is fully resolved. */

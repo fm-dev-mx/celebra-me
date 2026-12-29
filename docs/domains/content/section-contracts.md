@@ -269,9 +269,12 @@ Footer remains a visual theme surface and has no independent section variant.
 - **Required Inputs**: `variant`, `message`, `closingName`.
 - **Optional Inputs**: `closingNameLeadWords` (1–4), `closingPhrase`, `date` (editorial closing-date
   display string; not derived from `eventTiming`), `image`, `ornament`, `focalPoint`,
-  `overlayAnchor`, `overlaySafeArea`.
-- **Validation Rules**: `full-bleed-photo`, `portrait-letter`, `portrait-keepsake`, `last-song`, and
-  `veiled-photo` require `image`.
+  `overlayAnchor`, `overlaySafeArea`, `memoriesLink` (`prompt`, `actionLabel` and optional `note`: a
+  quiet button to `/r/<memories.publicSlug>` below the signature, for invitations that hide the
+  `memories` section).
+- **Validation Rules**: `memoriesLink` requires `variant` `inked-letter` and the `memories` data.
+  `full-bleed-photo`, `portrait-letter`, `portrait-keepsake`, `last-song`, and `veiled-photo`
+  require `image`.
 - **Rendering & Omission**: Optional closing fold. `closingPhrase` is consumed by the invitation
   footer; `date` renders as the Thank You closing-date line when present.
 - **Editing**: Managed invitations own `date` / `closingPhrase` / section variant via the provision

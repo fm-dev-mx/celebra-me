@@ -470,7 +470,7 @@ function mapThankYouSection(
 			message,
 			closingName: str(draftThankYou.closingName),
 			image: draftThankYou.image,
-			...priorFields(priorThankYou, ['date', 'closingPhrase']),
+			...priorFields(priorThankYou, ['date', 'closingPhrase', 'memoriesLink']),
 			...overlayFields,
 		};
 	}

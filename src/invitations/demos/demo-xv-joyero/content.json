@@ -25,7 +25,6 @@
         "itinerary",
         "rsvp",
         "gifts",
-        "memories",
         "thankYou"
     ],
     "composition": {
@@ -90,16 +89,8 @@
     },
     "interludes": [
         {
-            "image": "interlude02",
-            "afterSection": "personalizedAccess",
-            "alt": "Ivanna abre un joyero de terciopelo con su corona dorada adentro.",
-            "height": "tall",
-            "focalPoint": "50% 62%",
-            "focalPointDesktop": "50% 62%"
-        },
-        {
             "image": "interlude01",
-            "afterSection": "countdown",
+            "afterSection": "rsvp",
             "alt": "Ivanna sonríe recostada sobre la falda de su vestido champaña, vista desde arriba.",
             "height": "tall",
             "focalPoint": "50% 8%",
@@ -269,18 +260,6 @@
         "title": "Itinerario",
         "items": [
             {
-                "iconName": "Church",
-                "label": "Ceremonia religiosa",
-                "time": "19:00",
-                "description": "Capilla de las Arquerías"
-            },
-            {
-                "iconName": "Reception",
-                "label": "Recepción",
-                "time": "21:00",
-                "description": "Salón La Vitrina"
-            },
-            {
                 "iconName": "Waltz",
                 "label": "Vals",
                 "time": "22:00",
@@ -364,7 +343,12 @@
         "imageAspect": "portrait",
         "message": "Gracias por ser parte de esta noche tan especial. Su compañía hará de mis XV años un recuerdo inolvidable.",
         "closingName": "Ivanna Mondragón Solórzano",
-        "closingNameLeadWords": 1
+        "closingNameLeadWords": 1,
+        "memoriesLink": {
+            "prompt": "¿Tomó fotos de mi noche?",
+            "actionLabel": "Compartir fotos",
+            "note": "Álbum QR · servicio adicional opcional"
+        }
     },
     "sharing": {
         "ogImage": "ogShare",
