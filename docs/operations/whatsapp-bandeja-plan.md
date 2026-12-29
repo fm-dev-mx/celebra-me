@@ -1,7 +1,8 @@
 # Plan: bandeja propia de WhatsApp para Celebra-me (directo con Meta)
 
 **Estado:** propuesta para decisión del dueño (sin código, sin compra de chip ni cambios en Meta).
-**Fecha de consulta de fuentes y código:** 28 de diciembre de 2026.
+**Fecha de consulta de fuentes y código:** 28 de diciembre de 2026; precios, asistente e
+identificadores de Meta, 29 de diciembre de 2026.
 
 Este plan evalúa construir una bandeja dentro del panel de Celebra-me para leer y contestar mensajes
 de WhatsApp directo con la Cloud API de Meta, usando un **número aparte** y sin proveedor
@@ -16,6 +17,11 @@ intermediario.
   publicar la app en Meta sin verificar el negocio (solo pidió política de privacidad, ningún pago),
   verificar el receptor (`webhook`) y suscribir `messages`. El **28 de diciembre de 2026** quedó
   comprobado **leer y contestar** usando el número de prueba de Meta.
+- **Contestar no salió a la primera:** los envíos fallaron con el error 131031 mientras Meta
+  reportaba tres faltas: método de pago, negocio sin verificar y perfil del negocio incompleto. La
+  respuesta llegó después de completar el perfil, verificar el negocio y abrir un caso de soporte,
+  sin registrar un método de pago. No se sabe cuál de los pasos lo resolvió; con un chip propio
+  conviene contar con verificar el negocio.
 - **Descartado:** usar el mismo número al mismo tiempo en la app del celular y en la API
   (coexistencia). Meta solo habilita esa modalidad mediante un Solution Partner o Tech Provider.
 - **Sin comprobar todavía:** si Meta exige agregar método de pago desde el alta al registrar un
@@ -26,9 +32,13 @@ intermediario.
   documentado en [`whatsapp-agent.md`](whatsapp-agent.md) (responde 24/7 con demos por evento,
   precio de _Invitación Completa_ en $999 MXN, qué incluye, extras, traspaso a asesor y seguimiento
   a las 3 horas). **Al usar un número aparte para la API, el número actual se queda intacto en la
-  app y conserva ese asistente.** En el número nuevo de la API **no existe** el Meta Business Agent:
-  en una primera versión las respuestas son humanas desde la bandeja (automatizarlo después sería un
-  proyecto aparte).
+  app y conserva ese asistente.** En el número nuevo la v1 contesta con personas desde la bandeja.
+- **El asistente de Meta también existe para números de la API, con condiciones:** Meta lo ofrece en
+  cuentas de WhatsApp Business Platform si el giro, el país y la verificación del negocio cumplen, y
+  si no hay otro asistente activo en el número. Cobra por uso, sin mensajes gratis: $2.00 USD por
+  millón de tokens, que Meta estima en 4 a 5 centavos de dólar por mensaje (~$0.74 a $0.92 MXN).
+  **Sin comprobar:** si México está habilitado y si Celebra-me califica; se confirma con la consulta
+  de elegibilidad de Meta. No está incluido en la v1 ni en su costo.
 
 ---
 
@@ -74,14 +84,14 @@ app y en la API).
 
 ### Comparativa rápida
 
-| Criterio                                    | Opción recomendada (bandeja propia)                 | Alternativa 1 (seguir con la app) | Alternativa 2 (intermediario / BSP)      |
-| ------------------------------------------- | --------------------------------------------------- | --------------------------------- | ---------------------------------------- |
-| Esfuerzo de construcción                    | 6 a 9 días-persona (v1)                             | 0 días                            | 1 a 2 días de configuración              |
-| Costo mensual estimado (volumen bajo/medio) | ~$100 a $260 MXN (chip + Meta)                      | $0 adicional                      | ~$500 a $2,000+ MXN (renta + Meta)       |
-| Asistente Meta Business Agent               | Se conserva en número actual; no existe en el nuevo | Se conserva íntegro               | Depende del proveedor (reemplazo propio) |
-| Integración nativa con `Ventas`             | Sí (mismo panel y base de datos)                    | Manual                            | Requiere conector aparte                 |
-| Notificaciones y llamadas en celular        | No nativas (aviso ligero en v1; sin llamadas)       | Sí, nativas                       | Según app móvil del proveedor            |
-| Límite de ventana de 24 h                   | Aplica (plantillas pagadas fuera de 24 h)           | No aplica                         | Aplica en la API                         |
+| Criterio                                    | Opción recomendada (bandeja propia)                                | Alternativa 1 (seguir con la app) | Alternativa 2 (intermediario / BSP)      |
+| ------------------------------------------- | ------------------------------------------------------------------ | --------------------------------- | ---------------------------------------- |
+| Esfuerzo de construcción                    | 6 a 9 días-persona (v1)                                            | 0 días                            | 1 a 2 días de configuración              |
+| Costo mensual estimado (volumen bajo/medio) | ~$100 a $260 MXN (chip + Meta)                                     | $0 adicional                      | ~$500 a $2,000+ MXN (renta + Meta)       |
+| Asistente Meta Business Agent               | Se conserva en número actual; en el nuevo, de pago y sin comprobar | Se conserva íntegro               | Depende del proveedor (reemplazo propio) |
+| Integración nativa con `Ventas`             | Sí (mismo panel y base de datos)                                   | Manual                            | Requiere conector aparte                 |
+| Notificaciones y llamadas en celular        | No nativas (aviso ligero en v1; sin llamadas)                      | Sí, nativas                       | Según app móvil del proveedor            |
+| Límite de ventana de 24 h                   | Aplica (plantillas pagadas fuera de 24 h)                          | No aplica                         | Aplica en la API                         |
 
 ---
 
@@ -95,14 +105,14 @@ Celebra-me ya tiene casi toda la base de permisos, base de datos, despliegue y C
 | Vista maestro-detalle       | `src/components/dashboard/clients/ClientsWorkspace.tsx:1-79`                                                               | Patrón de lista + panel lateral responsivo y estado en URL para mostrar hilos junto al cliente.                                                                |
 | Ficha de cliente            | `src/components/dashboard/clients/ClientPanel.tsx:1-31`                                                                    | Ya usa `getUsableWhatsAppE164`; permite enlazar o mostrar la conversación dentro de la ficha.                                                                  |
 | Directorio comercial        | `src/lib/commercial/client-directory.service.ts:31-67`                                                                     | Consultas existentes de `leads`, `customers` y `sales_orders` con `phone_e164`.                                                                                |
-| Repositorio de clientes     | `src/lib/commercial/customer.repository.ts:86-100`                                                                         | Búsqueda de leads/clientes por `phone_e164` para empatar chats entrantes automáticamente.                                                                      |
+| Repositorio de clientes     | `src/lib/commercial/customer.repository.ts:86-100`                                                                         | Búsqueda de leads/clientes por `phone_e164` para empatar chats entrantes cuando Meta envía el teléfono (ver sección 7, punto 6).                               |
 | Normalización de teléfonos  | `src/lib/commercial/phone.ts:16-41`, `src/lib/commercial/phone.ts:57-73`                                                   | Normaliza teléfonos de México (`+52`) y EE. UU. (`+1`) a E.164.                                                                                                |
 | Redirección de contacto     | `src/pages/api/whatsapp.ts:1-28`, `src/utils/whatsapp.ts:1-30`                                                             | Lee `CONTACT_WHATSAPP` en ejecución; permite cambiar el número del sitio sin recompilar.                                                                       |
 | Middleware y rutas públicas | `src/middleware.ts:33-65`, `src/lib/server/middleware/route-guards.ts:51-57`                                               | Solo exige sesión en `/login`, `/dashboard*` y `/api/dashboard*`; un webhook en `/api/webhooks/whatsapp` queda libre para autenticarse por firma HMAC de Meta. |
 | Menú lateral admin          | `src/layouts/DashboardLayout.astro:45-55`, `src/components/dashboard/shell/DashboardSidebar.astro:14-35`                   | Lista de secciones con `adminOnly: true` para añadir la bandeja o integrarla en `Ventas`.                                                                      |
 | Permisos fuertes y CSRF     | `src/lib/server/authorization.ts:43-112`                                                                                   | `requireAdminStrongSession` (super admin + MFA o dispositivo confiable) y `requireAdminMutationAccess` (agrega rate limit + CSRF) para leer y enviar mensajes. |
 | Límite de peticiones        | `src/lib/rsvp/security/admin-rate-limit.ts:15-70`, `wrangler.jsonc:50-150`                                                 | Catálogo tipado de rate limits sobre bindings de Cloudflare Workers ya configurados.                                                                           |
-| Base de datos (servidor)    | `src/lib/server/supabase.ts:1-80`                                                                                          | `supabaseRestRequest` con `useServiceRole: true` para escribir desde el webhook sin sesión de usuario.                                                         |
+| Base de datos (servidor)    | `src/lib/server/supabase.ts:137`                                                                                           | `supabaseRestRequest` con `useServiceRole: true` para escribir desde el webhook sin sesión de usuario.                                                         |
 | Retención y cron diario     | `src/lib/commercial/commercial-retention.service.ts:1-53`, `src/lib/server/scheduled-jobs.ts:32-89`, `src/worker.ts:62-76` | Patrón ya en producción de purga por lotes mediante cron de Cloudflare Workers (`wrangler.jsonc:44`, `wrangler.jsonc:195`).                                    |
 | Retiro de consentimiento    | `src/lib/commercial/consent-withdrawal.service.ts:34-68`                                                                   | Patrón de localización por `phone_e164` reutilizable para solicitudes ARCO de borrado o exportación.                                                           |
 | Transporte a Meta Graph     | `src/lib/meta/graph-client.ts:4-29`                                                                                        | Base HTTP hacia `graph.facebook.com` (`v26.0`) con timeouts y errores sin fuga de secretos (referencia para crear el cliente de escritura de WhatsApp).        |
@@ -124,7 +134,7 @@ dentro de la ventana de 24 horas**.
 
 | Parte                                     | Qué se construye                                                                                                                                                                                                                                                                                                                                                                                                        | Esfuerzo estimado      |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 1. Base de datos y retención              | Migración SQL en Supabase con tablas `whatsapp_conversations`, `whatsapp_messages` y registro de deduplicación (`wamid` único + estados), vínculo opcional a `customers`/`leads` por `phone_e164`, políticas RLS cerradas (solo `service_role`/super-admin) y rutina de purga automática conectada a `scheduled-jobs.ts`.                                                                                               | 1 a 1.5 días           |
+| 1. Base de datos y retención              | Migración SQL en Supabase con tablas `whatsapp_conversations`, `whatsapp_messages` y registro de deduplicación (`wamid` único + estados), chat identificado por el `user_id` de Meta, vínculo opcional a `customers`/`leads` por `phone_e164`, políticas RLS cerradas (solo `service_role`/super-admin) y rutina de purga automática conectada a `scheduled-jobs.ts`.                                                   | 1 a 1.5 días           |
 | 2. Receptor de avisos (webhook)           | Ruta `src/pages/api/webhooks/whatsapp.ts`: `GET` para handshake (`hub.verify_token` y `hub.challenge`) y `POST` que valida firma `X-Hub-Signature-256` sobre el cuerpo crudo, responde `200 OK` rápido, descarta duplicados por `wamid`, procesa estados (`sent`, `delivered`, `read`, `failed`) y tolera entregas en desorden.                                                                                         | 1 a 1.5 días           |
 | 3. Cliente de envío y adjuntos            | Módulo server-only para enviar respuestas por Cloud API (verificando que la ventana de 24 h siga abierta), guardar el mensaje saliente, registrar fallos de entrega y descargar adjuntos entrantes (imágenes/audios que Meta borra a los 7 días) a almacenamiento privado cuando haga falta.                                                                                                                            | 1 a 1.5 días           |
 | 4. Bandeja en el panel                    | Interfaz admin-only en el panel (junto a `Ventas` o como sección en el menú lateral): lista de chats por último mensaje, contador de no leídos, aviso de tiempo restante de la ventana de 24 h, hilo de mensajes, caja de respuesta y enlace directo a la ficha de cliente o creación rápida de lead/pedido. Endpoints bajo `/api/dashboard/whatsapp/*` con `requireAdminStrongSession` y `requireAdminMutationAccess`. | 2 a 3 días             |
@@ -134,7 +144,8 @@ dentro de la ventana de 24 horas**.
 **Fuera de v1 (opcional si después hace falta):**
 
 - Envío de plantillas aprobadas para reactivar conversaciones fuera de la ventana de 24 horas.
-- Asistente automático propio para reemplazar al Meta Business Agent en el número nuevo.
+- Asistente automático en el número nuevo: el Meta Business Agent para la API (de pago, si
+  Celebra-me califica) o uno propio.
 - Grabación/envío de notas de voz o envío masivo de archivos desde la bandeja.
 - Múltiples asesores con asignación de conversaciones.
 
@@ -149,14 +160,14 @@ Consultadas el **28 de diciembre de 2026**. Desde julio de 2025 Meta cobra **por
 mensajes de servicio y las plantillas de utilidad dentro de la ventana de 24 horas, manteniendo una
 cuota mensual gratuita por número:
 
-| Concepto                                                                   | Tarifa oficial (USD)         | Referencia en MXN | Regla vigente                                                                          |
-| -------------------------------------------------------------------------- | ---------------------------- | ----------------- | -------------------------------------------------------------------------------------- |
-| Mensajes entrantes del cliente                                             | $0.0000                      | $0.00 MXN         | Siempre gratis.                                                                        |
-| Mensajes de servicio (respuestas libres en ventana de 24 h)                | $0.0085 después de 1,000/mes | ~$0.1565 MXN      | Primeros **1,000 mensajes de servicio al mes gratis por número** (no acumulables).     |
-| Plantillas de utilidad (avisos de pedido/entrega)                          | $0.0085                      | ~$0.1565 MXN      | Se cobran por mensaje entregado (incluso dentro de la ventana de 24 h desde oct 2026). |
-| Plantillas de autenticación (OTP)                                          | $0.0085                      | ~$0.1565 MXN      | No aplica a la operación comercial de Celebra-me.                                      |
-| Plantillas de marketing (promociones o reactivación fuera de 24 h)         | $0.0397                      | ~$0.7298 MXN      | Requieren aprobación previa de Meta y permiso del cliente.                             |
-| Puntos de entrada gratuitos (anuncios Click-to-WhatsApp / botón de Página) | $0.0000 por 72 h             | $0.00 MXN         | Mensajes intercambiados en esa ventana gratuita de 72 h no generan cobro.              |
+| Concepto                                                                   | Tarifa oficial (USD)         | Referencia en MXN | Regla vigente                                                                                               |
+| -------------------------------------------------------------------------- | ---------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Mensajes entrantes del cliente                                             | $0.0000                      | $0.00 MXN         | Siempre gratis.                                                                                             |
+| Mensajes de servicio (respuestas libres en ventana de 24 h)                | $0.0085 después de 1,000/mes | ~$0.1565 MXN      | Primeros **1,000 mensajes de servicio al mes gratis por número** (no acumulables).                          |
+| Plantillas de utilidad (avisos de pedido/entrega)                          | $0.0085                      | ~$0.1565 MXN      | Se cobran por mensaje entregado (incluso dentro de la ventana de 24 h desde oct 2026).                      |
+| Plantillas de autenticación (OTP)                                          | $0.0085                      | ~$0.1565 MXN      | No aplica a la operación comercial de Celebra-me.                                                           |
+| Plantillas de marketing (promociones o reactivación fuera de 24 h)         | $0.0397                      | ~$0.7298 MXN      | Requieren aprobación previa de Meta y permiso del cliente.                                                  |
+| Puntos de entrada gratuitos (anuncios Click-to-WhatsApp / botón de Página) | $0.0000, hasta 7 días        | $0.00 MXN         | Si se contesta dentro de 24 h, se abre una ventana gratuita de hasta 7 días. No cubre al asistente de Meta. |
 
 > **Nota sobre facturación y método de pago:** Meta permite facturar en USD o MXN (se fija al crear
 > la cuenta de WhatsApp Business) mediante tarjeta de crédito Visa o Mastercard (no acepta PayPal ni
@@ -185,9 +196,10 @@ Business del celular** (tampoco en WhatsApp Web). Al operarlo solo desde la band
 pierde:
 
 1. **El Meta Business Agent en ese número:** el asistente configurado en
-   `docs/operations/whatsapp-agent.md` solo vive dentro de la app WhatsApp Business. En el número
-   actual se conserva si no se migra; en el número nuevo de la API no habrá respuestas automáticas
-   24/7 ni seguimiento a las 3 horas hasta construir un reemplazo propio.
+   `docs/operations/whatsapp-agent.md` no se traslada solo. En el número actual se conserva si no se
+   migra; en el número nuevo no habrá respuestas automáticas 24/7 ni seguimiento a las 3 horas hasta
+   activar el asistente de Meta para la API (de pago, elegibilidad sin comprobar) o construir uno
+   propio.
 2. **Notificaciones push nativas y respuesta inmediata desde el bolsillo:** para leer o contestar
    hay que entrar al panel web de Celebra-me (que exige sesión de administrador con MFA o
    dispositivo confiable) y depender del aviso ligero que se implemente.
@@ -246,8 +258,12 @@ Celebra-me):
      8 de `src/pages/privacidad.astro`, manteniendo siempre el registro de pedidos separado).
    - **Adjuntos:** Meta borra los archivos entrantes a los 7 días; si se descargan a R2 privado,
      aplicarles la misma purga automática.
-   - **Derechos ARCO:** habilitar el borrado o exportación de chats por `phone_e164` siguiendo el
-     patrón de `src/lib/commercial/consent-withdrawal.service.ts`.
+   - **Derechos ARCO:** habilitar el borrado o exportación de chats por `user_id` de Meta y por
+     `phone_e164`, siguiendo el patrón de `src/lib/commercial/consent-withdrawal.service.ts`.
+   - **Clientes con nombre de usuario:** Meta puede omitir el teléfono (`wa_id` y `from`) si el
+     cliente usa nombre de usuario y su número no está disponible. Cada chat se guarda por el
+     `user_id` que llega en todos los avisos, y el teléfono queda como dato opcional; sin teléfono,
+     el cliente se enlaza a mano. El `user_id` cambia si la persona cambia de número.
 7. **Cambio obligatorio en el aviso de privacidad (`src/pages/privacidad.astro`):**
    - Actualizarlo **antes** de recibir mensajes reales para informar: qué datos de WhatsApp se
      reciben y almacenan (número, nombre de perfil, mensajes y archivos enviados), para qué se usan
@@ -264,6 +280,8 @@ Celebra-me):
 
 - [Precios de WhatsApp Business Platform (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing)
 - [Precios de la plataforma (WhatsApp Business)](https://business.whatsapp.com/products/platform-pricing)
+- [Meta Business Agent para la API: requisitos (Meta)](https://developers.facebook.com/documentation/meta-business-agent/overview)
+- [Identificador `user_id` y nombres de usuario (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids)
 - [Números de teléfono y estados (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers)
 - [Registro de un número propio (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/registration)
 - [Webhooks: reglas generales (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview)
@@ -281,8 +299,8 @@ Celebra-me):
 ## 9. Decisión que le toca a Paco
 
 Con estos costos (~$100 a $260 MXN/mes entre chip y Meta), el esfuerzo de 6 a 9 días-persona y el
-hecho de que el número nuevo no tendría el Meta Business Agent ni llamadas/notificaciones nativas en
-la app, **¿cómo quieres proceder con el WhatsApp de Celebra-me?**
+hecho de que la v1 no trae asistente automático ni llamadas/notificaciones nativas en la app,
+**¿cómo quieres proceder con el WhatsApp de Celebra-me?**
 
 1. **Construir la bandeja mínima en `Ventas` con un número aparte (Recomendada si ya quieres separar
    el número y centralizar chats en el panel):** se aprueba el alcance v1, compras un chip dedicado
