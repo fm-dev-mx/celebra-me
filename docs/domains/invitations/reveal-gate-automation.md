@@ -8,9 +8,10 @@ last_reviewed: 2026-08-01
 # Invitation reveal gate — automation contract
 
 Every public invitation route renders a **reveal gate** in front of the invitation body: the sealed
-envelope (`src/components/invitation/EnvelopeReveal.astro`) or the editorial cover
-(`src/components/invitation/EditorialCoverReveal.astro`). Until the gate completes, the invitation
-sections are present in the DOM but visually gated, and scroll-driven motion has not started.
+envelope (`src/components/invitation/EnvelopeReveal.astro`), the editorial cover
+(`src/components/invitation/EditorialCoverReveal.astro`) or the veil
+(`src/components/invitation/VeilReveal.astro`). Until the gate completes, the invitation sections
+are present in the DOM but visually gated, and scroll-driven motion has not started.
 
 This document is the source of truth for **driving or bypassing that gate from automation**
 (Playwright probes, screenshot runs, QA scripts, agent-driven browser verification). It does not
@@ -162,6 +163,15 @@ followed by a duration of the same order (`src/styles/invitation/_reveal-card.sc
 `--duration-reveal` defaults to `1.6s` and presets may raise it, so the total is theme-dependent.
 Under `prefers-reduced-motion: reduce` the same click completes in ~2 ms, which is a useful
 cross-check that a suspected hang is really an animation-timing problem.
+
+### The veil gate
+
+The veil uses the same states and URLs, with its own selectors: the element is `ds-veil-reveal` and
+the button is `[data-veil-open]`. The element sets `data-veil-ready="true"` once the veil is drawn,
+or `data-veil-state="fallback"` where it cannot be drawn; wait for either before capturing the
+closed gate. A real click reaches `revealed` in about 2.75 s and hides the element at 3 s. A click
+before the scene is ready waits up to 4 s and then fades. Reduced motion and the fallback fade in
+0.6 s.
 
 ## Stored-open flag and the demo exception
 

@@ -12,7 +12,7 @@ export const ORDER_STAGE_KEYS = [
 
 export type OrderStageKey = (typeof ORDER_STAGE_KEYS)[number];
 
-export const ORDER_STAGE_LABELS: Record<OrderStageKey, string> = {
+const ORDER_STAGE_LABELS: Record<OrderStageKey, string> = {
 	quoted: 'Cotizado',
 	confirmed: 'Confirmado',
 	deposit: 'Anticipo',

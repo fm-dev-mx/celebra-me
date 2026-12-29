@@ -89,7 +89,7 @@
 	}
 }
 
-:is(ds-envelope-reveal, ds-editorial-cover)[hidden] ~ .demo-entry-gate {
+:is(ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal)[hidden] ~ .demo-entry-gate {
 	display: none;
 }
 
@@ -113,6 +113,11 @@ html:has(.demo-entry-panel[open]) {
 				gap 300ms ease;
 		}
 	}
+}
+
+// The veil fills the screen, so only its greeting and its cue make room for the button.
+[data-demo-entry] ds-veil-reveal .veil__ui {
+	padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift) + 0.75rem);
 }
 
 // Once opened the button is gone: the envelope returns to its place, or the letter leaves the screen.
@@ -643,7 +648,7 @@ html:has(.demo-entry-panel[open]) {
 // A phone on its side has no strip to spare: the button waits in the corner and the envelope takes
 // the height back. The magazine keeps its button in the middle, under its own words.
 @media (orientation: landscape) and (height < 30rem) {
-	[data-demo-entry]:has(.envelope-wrapper) {
+	[data-demo-entry]:has(.envelope-wrapper, ds-veil-reveal) {
 		--demo-entry-reserve: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 
 		.demo-entry-gate {

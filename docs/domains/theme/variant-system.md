@@ -228,6 +228,12 @@ invitation profiles.
   holds the cover photograph; when the hero is `night-arch`, that window flies onto the cover arch
   before the page opens. Profiles tune it only through optional `--night-envelope-*` tokens. Proven
   on the Olivia y Antonio invitation (`/boda/olivia-y-antonio`).
+- envelope.revealVariant veil: no envelope. A sea veil in the wind covers the real cover; a tap
+  sends it off in 3 s while the hero words are written, and the page opens on that same cover. The
+  cloth motion is baked by `scripts/veil/bake-veil-cloth.mjs` (phone, landscape and wide), so the
+  phone only draws it. `envelope.veil` places it on each cover photo. Under reduced motion or
+  without WebGL it fades in 0.6 s. Profiles tune it only through optional `--veil-*` tokens. Proven
+  on the Brisa XV demo (`/brisa`).
 - envelope.revealVariant disco-night: the night-envelope letter under a disco ceiling. It loads the
   night-envelope sheet and adds a faceted mirror-ball seal, sequin sparks and a lit frame on the
   card window; the colors still come from `--night-envelope-*`, and `--disco-night-*` (deep,

@@ -29,17 +29,7 @@
         "thankYou"
     ],
     "composition": {
-        "footerVariant": "foil-colophon",
-        "intersections": {
-            "rsvp": {
-                "family": "arch",
-                "source": "itinerary"
-            },
-            "thankYou": {
-                "family": "atmospheric-blend",
-                "source": "memories"
-            }
-        }
+        "footerVariant": "foil-colophon"
     },
     "hero": {
         "variant": "night-arch",
@@ -113,7 +103,7 @@
             "alt": "Ivanna sonríe recostada sobre la falda de su vestido champaña, vista desde arriba.",
             "height": "tall",
             "focalPoint": "50% 8%",
-            "focalPointDesktop": "50% 8%"
+            "focalPointDesktop": "50% 4%"
         }
     ],
     "gallery": {
@@ -230,7 +220,7 @@
                 "iconName": "DressCode",
                 "styleVariant": "default",
                 "title": "Código de vestimenta",
-                "text": "<strong>Formal</strong>Le pido evitar el rosa champaña."
+                "text": "<strong>Formal</strong>Le pido evitar el rosa champaña: es el color de mi vestido."
             },
             {
                 "iconName": "Forbidden",
@@ -266,7 +256,6 @@
                 "venueEvent": "Hospedaje sugerido",
                 "venueName": "Hotel Casa del Relicario",
                 "address": "Centro Histórico, Morelia",
-                "image": "venueHotel",
                 "date": "16 de octubre de 2027",
                 "time": "",
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Hotel+Casa+del+Relicario%2C+Morelia%2C+Michoac%C3%A1n",
@@ -372,7 +361,7 @@
     "thankYou": {
         "variant": "inked-letter",
         "image": "thankYouPortrait",
-        "focalPoint": "50% 30%",
+        "imageAspect": "portrait",
         "message": "Gracias por ser parte de esta noche tan especial. Su compañía hará de mis XV años un recuerdo inolvidable.",
         "closingName": "Ivanna Arizmendi Solórzano",
         "closingNameLeadWords": 1

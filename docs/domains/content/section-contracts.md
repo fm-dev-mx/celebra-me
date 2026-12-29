@@ -59,7 +59,9 @@ Footer remains a visual theme surface and has no independent section variant.
   `coverOrnament`, `spreadOrnaments` 1–2).
 - **Variant precedence**: `envelope.variant` falls back to `theme.preset` when omitted
   (`buildEnvelope` in `src/lib/adapters/event.ts`). `envelope.revealVariant` then decides the
-  experience: `editorial-cover` replaces the envelope with the editorial cover reveal;
+  experience: `editorial-cover` replaces the envelope with the editorial cover reveal; `veil`
+  replaces it with a wind-blown veil over the real cover photo, which needs `envelope.veil` to place
+  it on that photo (`sun`, `sunWide`, `ripple`, `rippleWide`, as fractions of the picture);
   `celestial-letter`, `filmed-letter` (needs `envelope.openingVideo`), `jewel-case` (needs the three
   pictures of `envelope.jewelCase`: `scene`, `lid`, `lidInside`), `satin-filigree`,
   `seaside-lineart`, `silver-thread`, `storybook-lanterns` and `storybook-butterflies` are

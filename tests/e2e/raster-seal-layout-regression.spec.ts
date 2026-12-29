@@ -40,11 +40,6 @@ const INVENTORIED_ROUTES = [
 		renderer: 'monogram',
 	},
 	{
-		route: '/boda/demo-brisa?forceEnvelope=true',
-		name: 'Jewelry Box Wedding (Demo)',
-		renderer: 'vector-icon',
-	},
-	{
 		route: '/cumple/demo-cumple-luxury-hacienda?forceEnvelope=true',
 		name: 'Luxury Hacienda (Demo)',
 		renderer: 'wax-organic',

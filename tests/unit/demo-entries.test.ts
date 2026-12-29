@@ -39,7 +39,7 @@ const EXPECTED: Record<string, DemoEntryId[]> = {
 	'demo-xv-serenata': ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
 	'demo-xv-western': ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
 	'demo-boda-anil': ['hilo', 'foto', 'carta', 'rosas'],
-	'demo-brisa': ['foto', 'carta', 'rosas'],
+	'demo-brisa': ['velo', 'foto', 'carta', 'rosas'],
 	'demo-cumple-luxury-hacienda': ['foto', 'pista', 'revista'],
 	'demo-bautizo-angelic-presence': ['carta', 'cuento', 'revista'],
 	'demo-primera-comunion-angelic-presence': ['carta', 'cuento', 'revista'],
@@ -128,6 +128,7 @@ describe('demo openings', () => {
 			expect(envelope?.backdropImage).toBeFalsy();
 			expect(Boolean(envelope?.openingVideo)).toBe(entry === 'rosas');
 			expect(Boolean(envelope?.jewelCase)).toBe(entry === 'estuche');
+			expect(envelope?.veil).toBeUndefined();
 		}
 	});
 

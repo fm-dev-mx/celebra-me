@@ -636,7 +636,9 @@ sale never reaches Meta:
 - past sales get no friend discount, spend no credit and award no referrer credit.
 
 **Referral link.** Each customer has a `referral_code` (4–16 `A-Z0-9`). The link is
-`https://www.celebra-me.com/?ref=CODE`. The browser keeps the `ref` value with the session, and lead
+`https://www.celebra-me.com/?ref=CODE`. The browser keeps the `ref` value with the session and takes
+it out of the address before GA4 and the Pixel start, because both report the page address and
+`/privacidad` promises that the code never reaches Meta or another advertising platform. Lead
 capture stores it on the lead as `referral_code_used` together with the referrer's `external_id`.
 When a lead was already attributed, the first referrer wins. A code that resolves to the same
 customer (self-referral) is ignored.
@@ -645,6 +647,10 @@ customer (self-referral) is ignored.
 spends no balance, also for a prospect who came from a link; the API takes no referral code. Stored
 codes, balances and orders stay as they are. Cancelling an older order that awarded credit still
 takes it back (see «Cancel or refund»).
+
+**Stored credit in «Ventas».** The client's record and «Nuevo pedido» show a balance above zero
+(`customers.referral_credit_mxn`), so whoever sells can lower the price by hand. Nothing lowers the
+balance afterwards: the notice stays and asks to check that it was not used in another order.
 
 `total_amount` is always the **net** amount. The CAPI `Purchase` value reads `total_amount`, so Meta
 receives the net amount. The manual lead-record CRM `Purchase` uses the `packageValue` the operator
@@ -764,7 +770,8 @@ order, lead or customer is classified `test_qa` is skipped with `TEST_QA` and ne
    precio de un pedido con saldo pendiente, use «Editar». «Corregir precio o dar cortesía» solo baja
    el precio y pide el motivo. Para subir el de un pedido liquidado, cancélelo y regístrelo de
    nuevo. Para una cancelación, «Cancelar pedido».
-4. El panel no registra cotizaciones, ventas pasadas, códigos de recomendación ni saldo a favor.
+4. El panel no registra cotizaciones, ventas pasadas ni códigos de recomendación. Si el cliente
+   tiene saldo a favor por recomendar, lo muestra; réstelo usted del precio.
 5. Para un pedido de prueba use «Marcar como prueba». Deja de contar y no se envía a Meta.
 6. Para ver solo a quienes deben, use el filtro «Por cobrar»; al abrir un cliente se ven sus pagos.
    Un pedido cotizado que el cliente aceptó sin pagar se confirma con «Confirmar pedido».
@@ -843,7 +850,7 @@ Everything is saved through the endpoints the older screens already use:
   price in force stays in sight and «¿Ya pagó?» starts with no answer. A summary shows the price and
   what will change before anything is saved. The day the client wrote, the source, the invitation
   and the event date are under «Más opciones». The form creates no quote or past sale and takes no
-  referral code or credit.
+  referral code, and shows the client's referral credit without spending it.
 - **«Registrar pago»**, through `POST /api/dashboard/commercial/quick-sales/{orderId}`, starting
   from the balance. An amount above the balance is refused before it is sent, and the server checks
   again.

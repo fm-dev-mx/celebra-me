@@ -256,30 +256,10 @@ Ranking rules applied by the application:
   those replies never reach the database, so both rates are understated.
 - Without any measured open the conversion upper bound is trivially 100 % and is not shown.
 
-### Demo engagement (phase 2.1)
+### Demos
 
-Demos have no guests and never produce snapshots. Their design retention comes from anonymous
-`tracking_events` (`route_class = 'demo'`, `is_internal = false`) over the last 30 or 60 days (the
-Comercial period helper). Sessions are the `demo_viewed` sessions of each `demo_slug`. Scroll depth
-carries no slug, so it is attributed by session and `route_path`: only the page where that demo was
-viewed counts. A contact needs the demo's own `demo_slug`. Per demo:
-
-- **Rebote**: share of sessions that never reached the 25 % depth bucket;
-- **Llega al 50 / 75 / 100 %**: share of sessions whose deepest bucket reached each level (buckets
-  25, 50, 75, 90, 100);
-- **Mayor abandono**: the bucket transition after 25 % that loses the largest share of sessions
-  (bounce is reported apart because it would hide every later drop);
-- **Contactos / 100**: sessions with a `whatsapp_contact_clicked` that names the demo, per 100
-  sessions. `cta_clicked` («siguiente demo» included) is not a contact.
-
-**Cut-off 2026-12-22 (v0.95.0):** before that date, depth and contacts were credited to every demo
-seen in the session and any CTA counted as a contact. Do not compare rankings noted before it with
-later ones.
-
-A demo ranks within its event type with at least 100 sessions in the period. Demos that left the
-repository but still have sessions are listed as retired. Short pages reach the end more easily, so
-demos are compared against demos of similar length. Demo and client figures are never shown in the
-same table; the sales funnel stays in the Comercial demo report.
+Demos have no guests and never produce snapshots, so they are outside this ranking. Their views,
+openings and WhatsApp contacts are in the Comercial demo report.
 
 ## Privacy notice requirements
 

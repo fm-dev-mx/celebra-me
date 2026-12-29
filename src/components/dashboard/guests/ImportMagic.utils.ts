@@ -143,7 +143,7 @@ function normalizeCountryName(raw: string): string {
 }
 
 /** Key for a country written as a name («México», «USA»); the text itself when unknown. */
-export function resolveCountryCode(raw: string): string {
+function resolveCountryCode(raw: string): string {
 	const text = raw.trim();
 	return COUNTRY_KEYS_BY_NAME[normalizeCountryName(text)] ?? text;
 }

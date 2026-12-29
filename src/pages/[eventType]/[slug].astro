@@ -274,7 +274,7 @@ const storedRevealInlineScript = `(function() {
 									const force = new URLSearchParams(window.location.search).get('forceEnvelope') === 'true';
 									if (!isDemo && !force && ${storedRevealFresh}) {
 										wrapper.setAttribute('data-reveal-state', 'revealed');
-										const envelope = wrapper.querySelector('ds-envelope-reveal');
+										const envelope = wrapper.querySelector('ds-envelope-reveal, ds-veil-reveal');
 										if (envelope) {
 											envelope.hidden = true;
 										}

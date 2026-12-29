@@ -1,17 +1,38 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/a11y' as a11y;
-@use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/vellum-sections' as vellum;
+@use '../../../styles/tools/velvet-case-cover' as velvet;
+@use '../../../styles/tools/velvet-case-keepsakes' as keepsakes;
+@use '../../../styles/tools/velvet-case-program' as program;
+@use '../../../styles/tools/velvet-case-sections' as jewels;
 
-$ivory: rgb(250 238 228);
-$rose: rgb(92 44 46);
+// Lettering on the velvet.
+$cream: rgb(251 240 224);
 
-// Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, jewel-case opening.
+// Joyero demo: ivory, sand, champagne gold and espresso. The jewel case runs through the whole
+// invitation: its velvet, bronze edges, clasp and pearls carry the sections.
 
-// The header floats over plain paper on phones; desktop gets a soft ivory scrim over the cover
-// photograph so the ink links remain legible. When the mobile drawer opens over its dark bar,
+// Opening: the photographed case melts into plaster of its own tone and mottling.
+.event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper[data-variant='jewel-case'] {
+	--jewel-case-ground:
+		radial-gradient(ellipse 62% 58% at 44% 40%, rgb(236 230 221 / 70%), transparent 70%),
+		radial-gradient(ellipse 120% 105% at 48% 46%, transparent 55%, rgb(120 104 92 / 22%) 100%),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0 0.33 0.55 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)' opacity='.32'/%3E%3C/svg%3E")
+			0 0 / 600px,
+		linear-gradient(100deg, rgb(208 201 193), rgb(221 215 208));
+
+	.jewel-case__scene {
+		mask-image:
+			linear-gradient(90deg, transparent 3%, rgb(0 0 0) 19%, rgb(0 0 0) 81%, transparent 97%),
+			linear-gradient(transparent 2%, rgb(0 0 0) 12%, rgb(0 0 0) 86%, transparent 98%);
+		mask-composite: intersect;
+	}
+}
+
+// The header floats over the photograph on phones; desktop gets a dark scrim over the velvet with
+// ivory links until the bar takes its own ground. When the mobile drawer opens over its dark bar,
 // both the close cross and the initials switch to light ink.
 .event--demo-xv-joyero.theme-preset--jewelry-box #event-header {
 	--nav-transparent-scrim: none;
@@ -30,6 +51,20 @@ $rose: rgb(92 44 46);
 			position: relative;
 			z-index: 1; // Above the scrim, which is a positioned layer.
 		}
+
+		&:not(.header-base--scrolled, .is-scrolled) {
+			--header-nav-title-color: #{$cream};
+			--header-nav-color-transparent: #{$cream};
+			--header-nav-cta-color: #{$cream};
+		}
+	}
+
+	// A phone on its side also has the initials over the velvet.
+	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
+		&:not(.header-base--scrolled, .is-scrolled) {
+			--header-nav-title-color: #{$cream};
+			--header-nav-color-transparent: #{$cream};
+		}
 	}
 
 	&.header-base--menu-open {
@@ -39,140 +74,26 @@ $rose: rgb(92 44 46);
 	}
 }
 
-// Cover: Ivanna in the courtyard, edge to edge on phones, her name on the ivory that rises from the
-// foot. Wide screens and phones on their side split it: name on ivory left, photograph right.
+// Cover: Ivanna in the courtyard, edge to edge on phones, her name on the velvet that rises from the
+// foot. Wide screens and phones on their side split it: name on velvet left, photograph right, and
+// the bronze edge of the case between them.
 .event--demo-xv-joyero.theme-preset--jewelry-box .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover($ivory, 50% 4%);
-	@include quiet.thread(rgb(92 44 46 / 55%), rgb(156 98 62), rgb(156 98 62 / 40%));
-	@include quiet.name-layout($rose);
-
-	--cover-edge: 6.4vw;
-	--cover-name-size: min(28vw, 14svh);
-	--hero-heading-paint: none;
-	--hero-heading-fill: currentcolor;
-
-	background: $ivory;
-
-	.invitation-hero__background img {
-		filter: none;
-	}
-
-	.invitation-hero__background::after {
-		background: linear-gradient(
-			0deg,
-			rgb(250 238 228 / 96%),
-			rgb(250 238 228 / 90%) 36%,
-			transparent 56%
-		);
-	}
-
-	.invitation-hero__nickname-badge,
-	.invitation-hero__title br {
-		display: none;
-	}
-
-	// «Mis XV años» stays on screen over the name; the shared layout would hide it.
-	.invitation-hero__label {
-		inset: auto auto calc(10.6rem + var(--cover-name-size) * 1.1) 1.5rem;
-		width: auto;
-		height: auto;
-		clip-path: none;
-		font: 600 0.8rem/1 var(--font-display);
-		letter-spacing: 0.32em;
-		text-transform: uppercase;
-		color: rgb(156 98 62);
-		text-shadow: none;
-	}
-
-	.invitation-hero__title-wrapper {
-		bottom: 9.6rem;
-		left: 1.1rem;
-	}
-
-	.invitation-hero__title {
-		margin: 0;
-		font:
-			400 var(--cover-name-size) / 0.9 'Pinyon Script',
-			cursive;
-		color: $rose;
-		text-shadow: none;
-	}
-
-	.invitation-hero__title-line--surname {
-		display: block;
-		margin: 0.5rem 0 0 0.4rem;
-		font: 500 0.78rem/1 var(--font-display);
-		letter-spacing: 0.24em;
-		text-transform: uppercase;
-		color: rgb(120 72 58);
-	}
-
-	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
-		--cover-name-size: min(11vw, 24svh);
-
-		.invitation-hero__background {
-			left: 44%;
-			width: 56%;
-
-			&::after {
-				background: none;
-			}
-		}
-
-		.invitation-hero__label {
-			inset: 32svh auto auto var(--cover-edge);
-		}
-
-		.invitation-hero__title-wrapper {
-			top: 36svh;
-			bottom: auto;
-			left: calc(var(--cover-edge) - 0.8vw);
-		}
-
-		.invitation-hero__title-line--surname {
-			margin: 1.2rem 0 0 0.8vw;
-			font-size: 0.95rem;
-		}
-	}
-
-	// A phone on its side: date over venue on the ivory field, clear of the bouquet.
-	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
-		.invitation-hero__details {
-			inset: auto auto 1rem var(--cover-edge);
-			flex-direction: column;
-			align-items: flex-start;
-			white-space: nowrap;
-		}
-	}
+	@include velvet.split-cover;
 }
 
 // Inherited text starts from the ink; small labels take the deep rose.
 .event--demo-xv-joyero.theme-preset--jewelry-box {
-	@include quiet.sound-wave($rose);
+	@include quiet.sound-wave(var(--joyero-sound-wave));
 
 	color: var(--color-text-primary);
 
-	.gallery-section__eyebrow,
+	// Over the cover the wave has no disc behind it, so it stays at full strength.
+	&:not(:has(.header-base--scrolled)) .music-player {
+		--music-player-idle-opacity: 100%;
+	}
+
 	.event-location__shared-date {
 		color: rgb(var(--vellum-rose-deep-rgb));
-	}
-
-	// The addresses are only the city for now; the map plate is the way to the venue.
-	.event-location__card-content-copy-button {
-		display: none;
-	}
-
-	// Confirmation register on the espresso band; shell tokens live on the wrapper (above `.rsvp`).
-	.invitation-section-wrapper[data-section-kind='rsvp'] {
-		--formal-register-shell-padding: clamp(2.25rem, 5vw, 3.25rem) clamp(0.75rem, 2vw, 1.25rem);
-		--formal-register-shell-width: 40rem;
-	}
-
-	// The band rises into the previous section through the shared arch, in its own espresso.
-	.invitation-section-wrapper[data-section-kind='rsvp'][data-intersection='arch'] {
-		--intersection-surface: var(--formal-chapter-band);
-		--intersection-arch-height: clamp(2.85rem, 5.5vw, 5.25rem);
-		--intersection-arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 24V17C18 16 36 11.5 52 8.6C58 7.6 64 7.5 70 8.2C82 9.6 92 12.4 100 14.8V24Z'/%3E%3C/svg%3E");
 	}
 
 	// Hours, minutes and seconds; `--foil-calendar-label-size` only reaches the days label.
@@ -195,31 +116,8 @@ $rose: rgb(92 44 46);
 		}
 	}
 
-	.gifts-section[data-variant='sealed-envelope'] {
-		--gifts-title-size: clamp(2.5rem, 5vw, 3.5rem);
-		--gifts-title-weight: 500;
-		--gifts-title-letter-spacing: 0;
-
-		.gifts-section__title {
-			line-height: 1.1;
-			text-transform: none;
-		}
-	}
-
-	// Joyero follows a light memories section, so omit inked-letter's dark espresso top band.
-	.thank-you-section[data-variant='inked-letter'] {
-		--thank-you-letter-background: var(--joyero-thank-you-bg);
-	}
-
-	.itinerary__title,
 	.gallery-section__title {
-		color: var(--color-text-primary);
 		font-family: var(--font-display);
-		font-size: clamp(2.5rem, 5vw, 3.5rem);
-		font-weight: 500;
-		letter-spacing: 0;
-		line-height: 1.1;
-		text-transform: none;
 	}
 
 	.invitation-footer {
@@ -253,100 +151,89 @@ $rose: rgb(92 44 46);
 // Reversible scroll-tied motion; plays once without view timelines, at rest under reduced motion.
 .event--demo-xv-joyero.theme-preset--jewelry-box #invitation-sections-container {
 	@include vellum.scroll-reveal;
-}
 
-// Guest pass: the rose keepsake pass in espresso and deep champagne, closed like a jewel case.
-.event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
-	@include vellum.keepsake-pass;
-
-	.kp__scan {
-		font-size: 0.75rem;
-	}
-}
-
-// Family: a plain letterhead on the page's paper, so it does not seam against its neighbours.
-.event--demo-xv-joyero.theme-preset--jewelry-box .family {
-	--family-filigree-display: none;
-	--family-bg: var(--color-surface-primary);
-	--family-vignette-bg: none;
-	--family-texture-opacity: 0;
-	--family-padding-block: 4rem;
-	--family-panel-spacing: 1.5rem 0;
-	--family-name-size: clamp(1.55rem, 3vw, 2rem);
-	--family-name-max-width: 27ch;
-	--family-name-line-height: 1.3;
-	--family-group-padding: 1.5rem 0;
-	--family-list-gap: 1.25rem;
-	--family-divider: var(--vellum-foil-rule);
-	--family-divider-opacity: 100%;
-
-	.family__name {
+	// Every section title stands alone, at one size and without ornament.
+	.family__title,
+	.gallery-section__title,
+	.countdown-title,
+	.event-location__heading,
+	.event-location__indications-heading,
+	.itinerary__title,
+	.rsvp__title,
+	.gifts-section__title,
+	.memories-section__title {
+		font-size: clamp(2.25rem, 5vw, 3.5rem);
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1.1;
+		text-transform: none;
 		text-wrap: balance;
-	}
 
-	// Asymmetric pair under a centred letterhead: parents left, godparents right.
-	.family__group--parents,
-	.family__group--godparents {
-		--family-parents-margin-inline: 0;
-
-		width: 100%;
-	}
-
-	.family__group--parents {
-		--family-group-text-align: left;
-		--family-item-align: flex-start;
-		--family-list-align-items: flex-start;
-
-		.family__name {
-			justify-content: flex-start;
-			text-align: left;
-		}
-	}
-
-	.family__group--godparents {
-		--family-group-text-align: right;
-		--family-item-align: flex-end;
-		--family-list-align-items: flex-end;
-
-		.family__name {
-			justify-content: flex-end;
-			text-align: right;
-		}
-	}
-
-	// Side by side from tablet up; the horizontal pivot rule becomes redundant there.
-	@media (width >= 768px) {
-		.family__content {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: clamp(2.5rem, 6vw, 4.5rem);
-			align-items: start;
-		}
-
-		.family__group + .family__group::before {
+		&::before,
+		&::after {
 			display: none;
 		}
 	}
 
-	.family__title {
-		font-size: clamp(2.5rem, 5vw, 3.5rem);
-		font-weight: 500;
-		letter-spacing: 0;
-		line-height: 1.1;
+	.family__title,
+	.gifts-section__title {
+		margin-bottom: 1rem;
 	}
 
-	// Each godparent's role reads as the same label as «Mis padres».
-	.family__group-title,
-	.family__group--godparents .family__member-role {
-		font-size: var(--vellum-eyebrow-size);
-		font-weight: 500;
-		letter-spacing: var(--vellum-eyebrow-spacing);
-		color: rgb(var(--vellum-rose-deep-rgb));
+	.family__header-divider,
+	.itinerary__header-flourish,
+	.gifts-section__flourish {
+		display: none;
 	}
 
-	.family__group--godparents .family__member-role {
-		opacity: 90%;
+	.event-location:not(.event-location--dress-code) {
+		@include program.bronze-arches;
 	}
+
+	#codigo-vestimenta {
+		@include program.fabrics-beside-notes;
+	}
+
+	.itinerary[data-variant='editorial-ledger'] {
+		@include program.pearl-string;
+	}
+
+	.gallery-section {
+		@include keepsakes.velvet-drawer;
+	}
+
+	.countdown-section[data-variant='foil-calendar'] {
+		@include keepsakes.engraved-plate;
+	}
+
+	.memories-section[data-variant='card'] {
+		@include keepsakes.album-prints;
+	}
+
+	.invitation-section-wrapper[data-section-kind='rsvp'] {
+		@include jewels.clasped-register;
+	}
+
+	.gifts-section[data-variant='sealed-envelope'] {
+		@include jewels.envelope-on-velvet;
+	}
+
+	.thank-you-section[data-variant='inked-letter'] {
+		@include jewels.closed-case-farewell;
+	}
+}
+
+// Guest pass: the card lies in the tray of the jewel case and its code rests on the velvet. The
+// tray is a stretched frame with its hinges on top and the clasp at the foot.
+.event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
+	@include vellum.keepsake-pass;
+	@include velvet.tray-pass;
+}
+
+// Family: a plain letterhead on the page's paper, so it does not seam against its neighbours. The
+// pair of earrings keeps the parents and the godparents company, one each.
+.event--demo-xv-joyero.theme-preset--jewelry-box .family {
+	@include jewels.earring-pair;
 }
 
 // Reserve the breath after an interlude so the title does not sit on the photograph.
@@ -357,65 +244,13 @@ $rose: rgb(92 44 46);
 	padding-top: clamp(3.5rem, 7vw, 5rem);
 }
 
-// Itinerary: a ledger on the same paper, foil spine and plain ink names leading each row.
-.event--demo-xv-joyero.theme-preset--jewelry-box .itinerary {
-	--itinerary-bg: var(--color-surface-primary);
-	--itinerary-line-color: rgb(var(--vellum-foil-mid-rgb));
-	--editorial-ledger-rule: rgb(var(--vellum-foil-mid-rgb) / 30%);
-	--editorial-ledger-spine: rgb(var(--vellum-foil-mid-rgb) / 30%);
-	--editorial-ledger-time-width: 8rem;
-	--editorial-ledger-row-space: 0.75rem;
-
-	// The bottom keeps its space: it reserves the arch rising from the RSVP band.
-	padding-top: clamp(3.5rem, 6vw, 5rem);
-
-	.itinerary__header,
-	.itinerary__items {
-		margin-inline: auto;
-	}
-
-	.itinerary__header {
-		text-align: center;
-	}
-
-	.itinerary__header-flourish .flourish-diamond {
-		background: var(--vellum-foil);
-		box-shadow: none;
-	}
-
-	.itinerary__item-time {
-		font-size: 0.78rem;
-		letter-spacing: 0.2em;
-		color: rgb(var(--vellum-foil-deep-rgb));
-	}
-
-	.itinerary__item-label {
-		background: none;
-		-webkit-text-fill-color: currentcolor;
-		text-shadow: none;
-		font-size: clamp(1.6rem, 4vw, 1.9rem);
-		font-weight: 500;
-		color: var(--color-text-primary);
-	}
-}
-
-// Gallery: prints mounted on the invitation's cotton stock, two to a row on phones.
+// Gallery: tokens the drawer leaves to the invitation. The session was shot 4:5 and 5:4; the prints
+// keep that on phones so nothing is cropped.
 .event--demo-xv-joyero.theme-preset--jewelry-box .gallery-section {
-	--gallery-section-bg: var(--color-surface-primary);
 	--gallery-section-padding-block: clamp(4rem, 6vw, 6rem);
 	--gallery-grid-columns-mobile: 2;
-
-	// The session was shot 4:5 and 5:4; the mounts keep that so nothing is cropped.
 	--gallery-item-aspect-ratio: 4 / 5;
 	--gallery-item-aspect-ratio-feature: 5 / 4;
-	--gallery-title-color: var(--color-text-primary);
-	--gallery-item-radius: 2px;
-	--gallery-item-padding: clamp(0.45rem, 1.4vw, 0.75rem);
-	--gallery-item-bg: var(--vellum-paper);
-	--gallery-item-border: 1px solid rgb(var(--vellum-rose-rgb) / 35%);
-	--gallery-item-shadow:
-		inset 0 1px 0 rgb(255 255 255 / 85%), 0 1px 0 rgb(226 212 190),
-		0 14px 30px rgb(var(--vellum-ink-rgb) / 9%);
 	--gallery-item-emphasis-shadow: var(--gallery-item-shadow);
 	--gallery-item-hover-shadow: var(--gallery-item-shadow);
 	--motion-stagger-step: 0ms;
@@ -437,34 +272,6 @@ $rose: rgb(92 44 46);
 		font-weight: 500;
 		letter-spacing: var(--vellum-eyebrow-spacing);
 		text-transform: uppercase;
-	}
-
-	// Foil hairline inside the mat.
-	.gallery-grid__item::after {
-		content: '';
-		position: absolute;
-		inset: calc(var(--gallery-item-padding) + 0.4rem);
-		border: 1px solid rgb(var(--vellum-foil-hi-rgb) / 80%);
-		pointer-events: none;
-	}
-
-	// From tablet up the second print of each pair drops a step.
-	@media (width >= 768px) {
-		.gallery-grid__item {
-			align-self: start;
-		}
-
-		.gallery-grid__item:nth-child(2),
-		.gallery-grid__item:nth-child(5) {
-			margin-top: clamp(2rem, 5vw, 3.5rem);
-		}
-	}
-
-	// A slow settle as each print enters view; static under reduced motion.
-	@include motion.motion-safe {
-		--gallery-item-image-scale-rest: 1.04;
-		--gallery-item-image-scale-in-view: 1;
-		--gallery-item-transition-duration: 1.2s;
 	}
 }
 
@@ -506,35 +313,33 @@ $rose: rgb(92 44 46);
 	}
 }
 
-// Dress code: no card. A foil tuxedo and gown, an eyebrow, «Formal» in display, ringed swatches and the button.
+// Dress code: labels, «Formal» in display, the shade to avoid and the button to the ideas.
 .event--demo-xv-joyero.theme-preset--jewelry-box #codigo-vestimenta {
 	--location-enclosure-bg: transparent;
 	--location-enclosure-shadow: none;
 	--location-enclosure-outline: none;
-	--location-enclosure-padding: 0 1.25rem;
 	--location-enclosure-note-rule-width: 0;
 	--joyero-hairline: rgb(var(--vellum-foil-mid-rgb) / 70%);
-	--location-enclosure-ink: rgb(var(--vellum-ink-rgb) / 72%);
-	--location-enclosure-heading-color: rgb(var(--vellum-foil-deep-rgb));
-	--location-enclosure-lead-title-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-ink: rgb(var(--vellum-ink-rgb) / 82%);
+	--location-enclosure-heading-color: var(--color-text-primary);
+	--location-enclosure-lead-title-color: rgb(var(--vellum-rose-deep-rgb));
 	--location-enclosure-lead-title-size: var(--vellum-eyebrow-size);
 	--location-enclosure-lead-title-caps: normal;
 	--location-enclosure-lead-title-tracking: var(--vellum-eyebrow-spacing);
-	--location-enclosure-last-text-color: rgb(var(--vellum-foil-deep-rgb));
+	--location-enclosure-last-text-color: rgb(var(--vellum-rose-deep-rgb));
 	--location-enclosure-last-text-size: var(--vellum-eyebrow-size);
 	--location-enclosure-last-text-transform: uppercase;
 	--location-enclosure-last-text-tracking: var(--vellum-eyebrow-spacing);
 	--location-enclosure-palette-display: block;
-	--location-enclosure-palette-width: 11rem;
-	--location-enclosure-palette-height: 2.25rem;
-	--location-enclosure-palette: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 36'><circle cx='22' cy='18' r='16' fill='%23ecdcbe' stroke='%23c6a060' stroke-width='.8'/><circle cx='22' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='66' cy='18' r='16' fill='%23c6a060' stroke='%23c6a060' stroke-width='.8'/><circle cx='66' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='110' cy='18' r='16' fill='%23966c38' stroke='%23c6a060' stroke-width='.8'/><circle cx='110' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/><circle cx='154' cy='18' r='16' fill='%234a3426' stroke='%23c6a060' stroke-width='.8'/><circle cx='154' cy='18' r='13.2' fill='none' stroke='%23fffdf9' stroke-opacity='.8' stroke-width='.7'/></svg>")
-		center / contain no-repeat;
+	--location-enclosure-palette-width: 4.5rem;
+	--location-enclosure-palette-height: 4.5rem;
+	--location-enclosure-palette: var(--velvet-case-avoid) center / contain no-repeat;
 	--location-reference-trigger-border: rgb(var(--vellum-foil-mid-rgb) / 70%);
-	--location-reference-trigger-ink: rgb(var(--vellum-foil-deep-rgb));
+	--location-reference-trigger-ink: rgb(var(--vellum-rose-deep-rgb));
 	--location-reference-trigger-bg: rgb(255 253 249 / 88%);
 	--location-reference-trigger-shadow: 0 0.75rem 1.5rem -1rem
 		rgb(var(--vellum-foil-deep-rgb) / 55%);
-	--location-reference-accent: rgb(var(--vellum-foil-deep-rgb));
+	--location-reference-accent: rgb(var(--vellum-rose-deep-rgb));
 	--location-reference-rule: var(--joyero-hairline);
 	--location-reference-caption-accent: rgb(236 220 190);
 	--location-reference-arrow-ink: rgb(var(--vellum-ink-rgb));
@@ -554,16 +359,9 @@ $rose: rgb(92 44 46);
 		font-size: 0.98rem;
 	}
 
-	.event-location__enclosure-note:first-of-type::before {
-		content: '';
-		order: -1;
-		width: 11rem;
-		height: 8.25rem;
-		background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'><defs><linearGradient id='f' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f4e4bd'/><stop offset='.45' stop-color='%23c6a060'/><stop offset='1' stop-color='%238c6830'/></linearGradient><linearGradient id='d' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a88246'/><stop offset='1' stop-color='%236e5022'/></linearGradient><radialGradient id='g' cx='.5' cy='.55' r='.5'><stop offset='0' stop-color='%23eedbb0' stop-opacity='.55'/><stop offset='1' stop-color='%23eedbb0' stop-opacity='0'/></radialGradient><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23c6a060' stop-opacity='0'/><stop offset='.5' stop-color='%23c6a060'/><stop offset='1' stop-color='%23c6a060' stop-opacity='0'/></linearGradient></defs><ellipse cx='80' cy='66' rx='78' ry='54' fill='url(%23g)'/><path d='M14 111.5H146' stroke='url(%23h)' stroke-width='.8'/><g transform='translate(-6 0)'><path d='M46 26 36 30Q31 32 31 38L33.5 70Q35.5 76 34 84L33 108H79L78 84Q76.5 76 78.5 70L81 38Q81 32 76 30L66 26Z' fill='url(%23f)'/><path d='M46 26 56 62 66 26Z' fill='%23fbf5e8'/><path d='M46 26 40 31 47 44 43 48 56 64ZM66 26 72 31 65 44 69 48 56 64Z' fill='url(%23d)'/><path d='M56 30.5 49 27V34ZM56 30.5 63 27V34Z' fill='%236e5022'/><circle cx='56' cy='30.5' r='1.5' fill='%236e5022'/><circle cx='56' cy='42' r='.9' fill='%238c6830'/><circle cx='56' cy='50' r='.9' fill='%238c6830'/><circle cx='56' cy='72' r='1.3' fill='%23fbf5e8'/><path d='M56 66V108' stroke='%236e5022' stroke-width='.5' opacity='.6'/><path d='M66 52H75L72.5 48.5Z' fill='%23fbf5e8'/><path d='M36 44 37.5 68M76 44 74.5 68' stroke='%23fbf5e8' stroke-width='.6' opacity='.45'/></g><g transform='translate(8 0)'><path d='M101.5 30 103.5 21M118.5 30 116.5 21' stroke='%23a88246' stroke-width='.8' fill='none'/><path d='M101 30Q105.5 27 110 31.5 114.5 27 119 30L117 52Q110 54.5 103 52Z' fill='url(%23f)'/><path d='M103 52Q110 54.5 117 52L117.4 55.5Q110 58 102.6 55.5Z' fill='url(%23d)'/><path d='M110 53.2 111.6 55 110 56.8 108.4 55Z' fill='%23fbf5e8'/><path d='M102.6 55.5Q96 82 82 108Q110 115 138 108Q124 82 117.4 55.5Q110 58 102.6 55.5Z' fill='url(%23f)'/><path d='M107 59Q102 84 94 110M113 59Q118 84 126 110M110 59V112' stroke='%23fbf5e8' stroke-width='.6' fill='none' opacity='.5'/><path d='M104 33Q110 36 116 33' stroke='%23fbf5e8' stroke-width='.5' fill='none' opacity='.6'/></g><g fill='%23c6a060'><path d='M18 22 19 26 23 27 19 28 18 32 17 28 13 27 17 26Z'/><path d='M144 18 144.8 21 148 22 144.8 23 144 26 143.2 23 140 22 143.2 21Z'/><path d='M82 6 82.6 8.4 85 9 82.6 9.6 82 12 81.4 9.6 79 9 81.4 8.4Z' opacity='.8'/><circle cx='150' cy='70' r='.9'/><circle cx='9' cy='62' r='.9'/><circle cx='134' cy='38' r='.6'/></g></svg>")
-			center / contain no-repeat;
-	}
-
 	.event-location__enclosure-title {
+		width: max-content;
+		margin-inline: auto;
 		padding-inline: 2.6rem;
 		text-transform: uppercase;
 		background:
@@ -583,11 +381,5 @@ $rose: rgb(92 44 46);
 
 	.event-location__reference-trigger::after {
 		content: '\00a0\00a0→';
-	}
-
-	.event-location__enclosure-note + .event-location__enclosure-note {
-		margin-top: 1.75rem;
-		background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'><path d='M0 5H50M70 5H120' stroke='%23c6a060' stroke-width='.6'/><path d='M60 1 64 5 60 9 56 5Z' fill='%23c6a060'/></svg>")
-			top center / 7.5rem 0.625rem no-repeat;
 	}
 }

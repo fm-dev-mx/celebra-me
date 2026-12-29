@@ -229,19 +229,6 @@ export function balanceDue(sale: Pick<QuickSaleRecord, 'totalAmount' | 'amountPa
 	return Math.max(0, Math.round((sale.totalAmount - sale.amountPaid) * 100) / 100);
 }
 
-const MONTH_LABEL = new Intl.DateTimeFormat('es-MX', {
-	month: 'long',
-	year: 'numeric',
-	timeZone: 'UTC',
-});
-
-/** `2026-11` → «noviembre de 2026». */
-export function monthLabel(month: string): string {
-	const [year, monthNumber] = month.split('-').map(Number);
-	if (!year || !monthNumber) return month;
-	return MONTH_LABEL.format(new Date(Date.UTC(year, monthNumber - 1, 15)));
-}
-
 /** `2026-11-29T12:00:00Z` → `29/11/2026` in business time. */
 export function saleDateLabel(iso: string | null): string {
 	if (!iso) return 'Sin fecha';

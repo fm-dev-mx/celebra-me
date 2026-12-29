@@ -169,7 +169,9 @@ async function forEachState(
 	await visit(page, buildScreenshotUrl(url, 'closed'));
 	const hasReveal =
 		(await page
-			.locator('[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover')
+			.locator(
+				'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal',
+			)
 			.count()) > 0;
 	if (!hasReveal) {
 		await visit(page, buildScreenshotUrl(url));

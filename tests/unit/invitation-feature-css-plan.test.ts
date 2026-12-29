@@ -202,6 +202,7 @@ describe('invitation feature stylesheet files', () => {
 				'editorial-cover-collector.scss',
 				...SECTION_ORNAMENT_SETS.map((set) => `ornaments-${set}.scss`),
 				'section-content.scss',
+				'veil-reveal.scss',
 			].sort(),
 		);
 	});
