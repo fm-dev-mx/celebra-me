@@ -5,13 +5,33 @@
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/vellum-sections' as vellum;
 
-$ivory: rgb(250 238 228);
-$rose: rgb(92 44 46);
+// Lettering on the velvet, and the shade that seats it.
+$cream: rgb(251 240 224);
+$champagne: rgb(240 216 170);
+$engraved: 0 1px 2px rgb(30 16 12 / 55%);
 
-// Joyero demo: ivory, sand, champagne gold and espresso; hairline cover, jewel-case opening.
+// Joyero demo: ivory, sand, champagne gold and espresso. The jewel case runs through the whole
+// invitation: its velvet, bronze edges, clasp and pearls carry the sections.
 
-// The header floats over plain paper on phones; desktop gets a soft ivory scrim over the cover
-// photograph so the ink links remain legible. When the mobile drawer opens over its dark bar,
+// Opening: the photographed case melts into plaster of its own tone and mottling.
+.event--demo-xv-joyero.theme-preset--jewelry-box .envelope-wrapper[data-variant='jewel-case'] {
+	--jewel-case-ground:
+		radial-gradient(ellipse 62% 58% at 44% 40%, rgb(236 230 221 / 70%), transparent 70%),
+		radial-gradient(ellipse 120% 105% at 48% 46%, transparent 55%, rgb(120 104 92 / 22%) 100%),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0 0.33 0.55 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23p)' opacity='.32'/%3E%3C/svg%3E")
+			0 0 / 600px,
+		linear-gradient(100deg, rgb(208 201 193), rgb(221 215 208));
+
+	.jewel-case__scene {
+		mask-image:
+			linear-gradient(90deg, transparent 3%, rgb(0 0 0) 19%, rgb(0 0 0) 81%, transparent 97%),
+			linear-gradient(transparent 2%, rgb(0 0 0) 12%, rgb(0 0 0) 86%, transparent 98%);
+		mask-composite: intersect;
+	}
+}
+
+// The header floats over the photograph on phones; desktop gets a dark scrim over the velvet with
+// ivory links until the bar takes its own ground. When the mobile drawer opens over its dark bar,
 // both the close cross and the initials switch to light ink.
 .event--demo-xv-joyero.theme-preset--jewelry-box #event-header {
 	--nav-transparent-scrim: none;
@@ -30,6 +50,19 @@ $rose: rgb(92 44 46);
 			position: relative;
 			z-index: 1; // Above the scrim, which is a positioned layer.
 		}
+
+		&:not(.header-base--scrolled, .is-scrolled) {
+			--header-nav-title-color: #{$cream};
+			--header-nav-color-transparent: #{$cream};
+			--header-nav-cta-color: #{$cream};
+		}
+	}
+
+	// A phone on its side also has the initials over the velvet.
+	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
+		&:not(.header-base--scrolled, .is-scrolled) {
+			--header-nav-title-color: #{$cream};
+		}
 	}
 
 	&.header-base--menu-open {
@@ -39,31 +72,32 @@ $rose: rgb(92 44 46);
 	}
 }
 
-// Cover: Ivanna in the courtyard, edge to edge on phones, her name on the ivory that rises from the
-// foot. Wide screens and phones on their side split it: name on ivory left, photograph right.
+// Cover: Ivanna in the courtyard, edge to edge on phones, her name on the velvet that rises from the
+// foot. Wide screens and phones on their side split it: name on velvet left, photograph right, and
+// the bronze edge of the case between them.
 .event--demo-xv-joyero.theme-preset--jewelry-box .invitation-hero[data-variant='night-arch'] {
-	@include bleed.bleed-cover($ivory, 50% 4%);
-	@include quiet.thread(rgb(92 44 46 / 55%), rgb(156 98 62), rgb(156 98 62 / 40%));
-	@include quiet.name-layout($rose);
+	@include bleed.bleed-cover(rgb(52 30 25), 50% 4%);
+	@include quiet.thread(rgb(224 196 140), $champagne, rgb(240 216 170 / 40%));
+	@include quiet.name-layout($cream);
 
+	--cover-velvet:
+		radial-gradient(ellipse 90% 80% at 28% 22%, rgb(255 226 210 / 16%), transparent 65%),
+		radial-gradient(ellipse 120% 110% at 45% 45%, transparent 45%, rgb(30 16 12 / 46%) 100%),
+		linear-gradient(rgb(52 30 25 / 34%) 0 0), var(--joyero-velvet);
 	--cover-edge: 6.4vw;
 	--cover-name-size: min(28vw, 14svh);
 	--hero-heading-paint: none;
 	--hero-heading-fill: currentcolor;
 
-	background: $ivory;
+	background: var(--cover-velvet);
 
 	.invitation-hero__background img {
 		filter: none;
 	}
 
 	.invitation-hero__background::after {
-		background: linear-gradient(
-			0deg,
-			rgb(250 238 228 / 96%),
-			rgb(250 238 228 / 90%) 36%,
-			transparent 56%
-		);
+		background: var(--cover-velvet);
+		mask-image: linear-gradient(0deg, rgb(0 0 0) 34%, rgb(0 0 0 / 88%) 40%, transparent 57%);
 	}
 
 	.invitation-hero__nickname-badge,
@@ -80,8 +114,8 @@ $rose: rgb(92 44 46);
 		font: 600 0.8rem/1 var(--font-display);
 		letter-spacing: 0.32em;
 		text-transform: uppercase;
-		color: rgb(156 98 62);
-		text-shadow: none;
+		color: $champagne;
+		text-shadow: $engraved;
 	}
 
 	.invitation-hero__title-wrapper {
@@ -94,8 +128,8 @@ $rose: rgb(92 44 46);
 		font:
 			400 var(--cover-name-size) / 0.9 'Pinyon Script',
 			cursive;
-		color: $rose;
-		text-shadow: none;
+		color: $cream;
+		text-shadow: $engraved;
 	}
 
 	.invitation-hero__title-line--surname {
@@ -104,7 +138,7 @@ $rose: rgb(92 44 46);
 		font: 500 0.78rem/1 var(--font-display);
 		letter-spacing: 0.24em;
 		text-transform: uppercase;
-		color: rgb(120 72 58);
+		color: $champagne;
 	}
 
 	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
@@ -112,10 +146,18 @@ $rose: rgb(92 44 46);
 
 		.invitation-hero__background {
 			left: 44%;
+			overflow: visible;
 			width: 56%;
 
 			&::after {
-				background: none;
+				inset: 0 auto 0 -8px;
+				width: 16px;
+				height: 100%;
+				background: url('./assets/canto.webp') 0 0 / 16px auto;
+				box-shadow:
+					-10px 0 22px rgb(20 10 8 / 40%),
+					8px 0 18px rgb(20 10 8 / 30%);
+				mask-image: none;
 			}
 		}
 
@@ -135,7 +177,7 @@ $rose: rgb(92 44 46);
 		}
 	}
 
-	// A phone on its side: date over venue on the ivory field, clear of the bouquet.
+	// A phone on its side: date over venue on the velvet, clear of the bouquet.
 	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
 		.invitation-hero__details {
 			inset: auto auto 1rem var(--cover-edge);
@@ -148,9 +190,14 @@ $rose: rgb(92 44 46);
 
 // Inherited text starts from the ink; small labels take the deep rose.
 .event--demo-xv-joyero.theme-preset--jewelry-box {
-	@include quiet.sound-wave($rose);
+	@include quiet.sound-wave(var(--joyero-sound-wave));
 
 	color: var(--color-text-primary);
+
+	// Over the cover the wave has no disc behind it, so it stays at full strength.
+	&:not(:has(.header-base--scrolled)) .music-player {
+		--music-player-idle-opacity: 100%;
+	}
 
 	.gallery-section__eyebrow,
 	.event-location__shared-date {
@@ -255,12 +302,169 @@ $rose: rgb(92 44 46);
 	@include vellum.scroll-reveal;
 }
 
-// Guest pass: the rose keepsake pass in espresso and deep champagne, closed like a jewel case.
+// Guest pass: the card lies in the tray of the jewel case and its code rests on the velvet. The
+// tray is a stretched frame with its hinges on top and the clasp at the foot.
 .event--demo-xv-joyero.theme-preset--jewelry-box .kp[data-keepsake-style='rose'] {
 	@include vellum.keepsake-pass;
 
+	--kp-tray-shade: rgb(30 16 12 / 60%);
+	--kp-brass: rgb(190 168 132);
+
+	.kp__stage {
+		rotate: 0deg;
+		filter: drop-shadow(0 1px 1px rgb(48 34 25 / 45%))
+			drop-shadow(0 9px 9px rgb(48 34 25 / 30%));
+	}
+
+	.kp__ticket {
+		border: calc(58 * var(--kp-u)) solid transparent;
+		border-image: url('./assets/marco.webp') 96 fill / 1 / 0 stretch;
+		filter: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset: calc(-71 * var(--kp-u)) calc(40 * var(--kp-u)) auto;
+			height: calc(18 * var(--kp-u));
+			background:
+				url('./assets/bisagra.webp') left / auto 100% no-repeat,
+				url('./assets/bisagra.webp') right / auto 100% no-repeat;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			bottom: calc(-90 * var(--kp-u));
+			left: 50%;
+			width: calc(74 * var(--kp-u));
+			aspect-ratio: 80 / 62;
+			background: url('./assets/broche.webp') center / contain no-repeat;
+			filter: drop-shadow(0 3px 3px rgb(30 16 12 / 45%));
+			translate: -50% 0;
+		}
+	}
+
+	.kp__main,
+	.kp__stub {
+		padding: 0;
+		background: none;
+		border-radius: 0;
+		mask: none;
+	}
+
+	.kp__motif,
+	.kp__stub::before,
+	.kp__stub > .kp__paper::after {
+		display: none;
+	}
+
+	.kp__main {
+		margin: calc(20 * var(--kp-u)) calc(20 * var(--kp-u)) 0;
+		border-radius: calc(26 * var(--kp-u));
+		box-shadow:
+			0 0 0 1px rgb(146 124 84 / 75%),
+			0 2px 0 1px var(--kp-brass),
+			0 3px 3px 1px var(--kp-tray-shade),
+			0 9px 14px rgb(30 16 12 / 45%),
+			0 0 calc(18 * var(--kp-u)) calc(5 * var(--kp-u)) rgb(38 20 16 / 40%);
+	}
+
+	.kp__main > .kp__paper {
+		min-height: 0;
+		padding: calc(250 * var(--kp-u)) calc(14 * var(--kp-u)) calc(44 * var(--kp-u));
+		border-radius: inherit;
+		text-align: center;
+		mask: none;
+	}
+
+	.kp__head {
+		align-items: center;
+
+		// The crown, laid at the head of the card.
+		&::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 50%;
+			width: calc(270 * var(--kp-u));
+			aspect-ratio: 1;
+			background: url('./assets/corona.webp') center / contain no-repeat;
+			translate: -50% 0;
+		}
+	}
+
+	.kp__pase,
+	.kp__lab,
+	.kp__celeb,
+	.kp__when,
+	.kp__scan,
+	.kp__w,
+	.kp__guest,
+	.kp__n {
+		font-family: var(--vellum-font-serif);
+	}
+
+	.kp__pase {
+		position: static;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font-size: max(0.75rem, calc(24 * var(--kp-u)));
+		letter-spacing: 0.28em;
+		writing-mode: horizontal-tb;
+		transform: none;
+	}
+
+	.kp__celeb {
+		margin-top: calc(18 * var(--kp-u));
+	}
+
+	.kp__for {
+		margin-top: calc(24 * var(--kp-u));
+	}
+
+	.kp__guest {
+		font-weight: 500;
+	}
+
+	.kp__when {
+		font-size: max(0.9375rem, calc(28 * var(--kp-u)));
+	}
+
+	.kp__stub > .kp__paper {
+		gap: calc(16 * var(--kp-u));
+		min-height: calc(216 * var(--kp-u));
+		padding: calc(38 * var(--kp-u)) calc(26 * var(--kp-u)) calc(24 * var(--kp-u));
+		background: none;
+		box-shadow: none;
+		mask: none;
+	}
+
+	.kp__n {
+		background: none;
+		color: rgb(246 226 184);
+		filter: none;
+		text-shadow: 0 1px 2px var(--kp-tray-shade);
+	}
+
+	.kp__w,
 	.kp__scan {
-		font-size: 0.75rem;
+		color: rgb(255 247 236);
+		text-shadow: 0 1px 2px var(--kp-tray-shade);
+	}
+
+	.kp__scan {
+		font-size: max(0.875rem, calc(22 * var(--kp-u)));
+	}
+
+	.kp__qr {
+		border-color: rgb(146 124 84);
+		border-radius: calc(18 * var(--kp-u));
+		box-shadow:
+			0 2px 0 var(--kp-brass),
+			0 3px 3px var(--kp-tray-shade),
+			0 8px 12px rgb(30 16 12 / 42%);
 	}
 }
 

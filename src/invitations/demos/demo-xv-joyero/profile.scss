@@ -265,12 +265,22 @@
 	--footer-pull-label-size: 0.875rem;
 	--footer-pull-breathe: footer-pull-breathe;
 
+	// The velvet of the jewel case, tiled at one scale wherever it appears.
+	--joyero-velvet: url('./assets/terciopelo.webp') 0 0 / 402px;
+
+	// The song's wave over the cover: ivory on the velvet at the foot, ink where the split cover
+	// puts the photograph in that corner.
+	--joyero-sound-wave: rgb(251 240 224);
+
+	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
+		--joyero-sound-wave: rgb(var(--vellum-ink-rgb));
+	}
+
 	// Surface transitions and header scrim consumed by composition.scss.
 	--joyero-header-scrim: linear-gradient(
-		to bottom,
-		rgb(250 238 228 / 92%) 0%,
-		rgb(250 238 228 / 78%) 68%,
-		rgb(250 238 228 / 0%) 100%
+		rgb(40 22 17 / 72%),
+		rgb(40 22 17 / 38%) 60%,
+		transparent
 	);
 	--joyero-dress-code-bg: linear-gradient(
 		180deg,
