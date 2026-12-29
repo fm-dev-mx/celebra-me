@@ -2,6 +2,8 @@
 import type { ImageMetadata } from 'astro';
 import OptimizedImage from '@/components/common/OptimizedImage.astro';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
+import DemoEntryTrigger from '@/components/invitation/DemoEntryTrigger.astro';
+import type { DemoEntrySelection } from '@/lib/invitation/demo-entries';
 import type { DemoConversionContext } from '@/lib/invitation/demo-conversion';
 import { getContactPhone, isPlaceholderContactPhone } from '@/utils/whatsapp';
 import '@/styles/invitation/_demo-conversion.scss';
@@ -9,9 +11,11 @@ import '@/styles/invitation/_demo-conversion.scss';
 interface Props {
 	placement: 'gallery' | 'closing';
 	demo: DemoConversionContext;
+	/** Openings the visitor can try, offered again next to the other demos. */
+	demoEntries?: DemoEntrySelection;
 	galleryItem?: { image: ImageMetadata | ImageAsset; alt?: string; caption?: string };
 }
-const { placement, demo, galleryItem } = Astro.props;
+const { placement, demo, demoEntries, galleryItem } = Astro.props;
 const available = !isPlaceholderContactPhone(getContactPhone());
 const isGallery = placement === 'gallery';
 const image = isGallery ? galleryItem?.image : demo.closingImage;
@@ -76,6 +80,7 @@ const channelId = `demo-conversion-${placement}-channel`;
 					<span>Siguiente demo<span class="demo-conversion__next-name">{demo.nextDemo.name}</span></span><span aria-hidden="true">→</span>
 				</a>
 			)}
+			{demoEntries && <DemoEntryTrigger placement="closing" selection={demoEntries} class="demo-conversion__entry" />}
 			<a class="demo-conversion__secondary" href={demo.homeHref}
 				data-track-event="cta_clicked" data-track-cta="demo_back_home"
 				data-track-section="demo_closing" data-track-intent="showroom"

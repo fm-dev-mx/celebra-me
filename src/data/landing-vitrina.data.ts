@@ -285,6 +285,8 @@ export function buildVitrinaMessage(
 	event: VitrinaEventConfig,
 	demo: VitrinaDemo,
 	entry: VitrinaEntry,
+	openingName?: string,
 ): string {
-	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
+	const opening = openingName ? `, con la entrada «${openingName}»,` : '';
+	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página${opening} y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
 }

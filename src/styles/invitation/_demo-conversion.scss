@@ -188,6 +188,32 @@
 		}
 	}
 
+	// The visitor can still try this demo behind another opening.
+	&__entry {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+
+		@include a11y.touch-target;
+
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: var(--demo-entry-text-size);
+		cursor: pointer;
+
+		&:hover {
+			color: var(--color-action-accent);
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--color-action-accent);
+			outline-offset: 5px;
+		}
+	}
+
 	&__next-name {
 		margin-left: 0.4em;
 		font-family: var(--font-display);

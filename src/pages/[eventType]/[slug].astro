@@ -5,7 +5,10 @@ export const prerender = false;
 import '@/styles/invitation.scss';
 import InvitationSections from '@/components/invitation/InvitationSections.astro';
 import DemoConversion from '@/components/invitation/DemoConversion.astro';
+import DemoEntryPanel from '@/components/invitation/DemoEntryPanel.astro';
+import DemoEntryTrigger from '@/components/invitation/DemoEntryTrigger.astro';
 import { getDemoConversion, hasDemoConversion } from '@/lib/invitation/demo-conversion';
+import { resolveDemoEntrySelection, type DemoEntrySelection } from '@/lib/invitation/demo-entries';
 import type { getRoutableEventEntry } from '@/lib/content/events';
 import { resolvePublicInvitation } from '@/lib/invitation/content-resolver';
 import {
@@ -84,6 +87,7 @@ let contentSource: 'static' | 'published' | null = null;
 let contentVersion: number | null = null;
 let accessMode: PublicInvitationMode | null = null;
 let provenanceReference: string | null = null;
+let demoEntries: DemoEntrySelection | undefined;
 
 try {
 	const resolution = await resolvePublicInvitation(slug, eventType);
@@ -165,9 +169,13 @@ try {
 			}
 
 			if (resolution.source === 'static') {
+				demoEntries = routeIsDemo
+					? resolveDemoEntrySelection(slug, Astro.url.searchParams)
+					: undefined;
 				page = prepareInvitationPageContext({
 					eventEntry: eventEntry!,
 					guestContext,
+					demoEntry: demoEntries?.borrowed,
 				});
 			} else {
 				page = buildPageContextFromViewModel({
@@ -226,6 +234,10 @@ const wrapperDataAttributes = page
 			...(skipEnvelope ? { 'data-reveal-state': 'revealed' } : {}),
 			// A still frame cannot show a scroll-driven scene, so captures get its static layout.
 			...(animationsOff ? { 'data-scroll-scenes': 'static' } : {}),
+			...(demoEntries ? {
+				'data-demo-entry': demoEntries.current.id,
+				'data-demo-entry-tried': demoEntries.borrowed?.id,
+			} : {}),
 			...(contentSource ? { 'data-content-source': contentSource } : {}),
 			...(contentSource === 'published' && contentVersion !== null
 				? { 'data-content-version': String(contentVersion) }
@@ -238,7 +250,10 @@ const wrapperDataAttributes = page
 
 const demoConversion =
 	page && hasDemoConversion(page.viewModel.id, page.viewModel.isDemo)
-		? getDemoConversion(page.viewModel.id)
+		? getDemoConversion(
+				page.viewModel.id,
+				demoEntries?.current.isOriginal ? undefined : demoEntries?.current.name,
+			)
 		: undefined;
 const isDemoConversion = demoConversion !== undefined;
 
@@ -336,6 +351,12 @@ const storedRevealInlineScript = `(function() {
 				}
 
 				{!skipEnvelope && <InvitationRevealEntry page={page} previewState={previewState} />}
+				{
+					demoEntries && !skipEnvelope && !previewState && page.envelope && (
+						<DemoEntryTrigger placement="gate" selection={demoEntries} class="demo-entry-gate" />
+					)
+				}
+				{demoEntries && <DemoEntryPanel selection={demoEntries} />}
 
 						<div data-screenshot="invitation-content">
 							<EventHeader
@@ -345,6 +366,7 @@ const storedRevealInlineScript = `(function() {
 								eventName={page.viewModel.hero?.name}
 								eventSubtitle={page.viewModel.hero?.label}
 								isDemo={page.viewModel.isDemo}
+								demoEntries={demoEntries}
 							/>
 						</div>
 
@@ -392,7 +414,7 @@ const storedRevealInlineScript = `(function() {
 								floatingCtaByDefault={Boolean(guestContext) && !isDemoConversion && !keepsLegacyRsvpDefaults(page.viewModel.id)}
 								musicCredit={page.musicPlayer?.creditsUrl ? { title: page.musicPlayer.title, creditsUrl: page.musicPlayer.creditsUrl } : undefined}
 							/>
-							{demoConversion && <DemoConversion placement="closing" demo={demoConversion} />}
+							{demoConversion && <DemoConversion placement="closing" demo={demoConversion} demoEntries={demoEntries} />}
 
 							{page.musicPlayer && <MusicPlayer {...page.musicPlayer} />}
 						</div>

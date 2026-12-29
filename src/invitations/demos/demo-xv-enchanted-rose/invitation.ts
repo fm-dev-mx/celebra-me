@@ -4,6 +4,13 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-enchanted-rose',
 	eventType: 'xv',
 	routeSlug: 'rose',
+	entries: ['rosas', 'estuche', 'revista', 'cuento'],
+	entryContent: {
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Un jardín en palo de rosa', 'Retrato de sus quince años'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'heroDesktop',

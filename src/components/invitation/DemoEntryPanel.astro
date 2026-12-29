@@ -1,0 +1,160 @@
+---
+import type { ImageMetadata } from 'astro';
+import OptimizedImage from '@/components/common/OptimizedImage.astro';
+import type { DemoEntrySelection } from '@/lib/invitation/demo-entries';
+import '@/styles/invitation/_demo-entries.scss';
+
+/** The openings a visitor can try in a demo: a sheet that rises from the bottom. */
+interface Props {
+	selection: DemoEntrySelection;
+}
+const { selection } = Astro.props;
+
+// Stills of this demo behind each opening, `demos/<slug>/entries/<entry>.webp`.
+const stills = import.meta.glob<ImageMetadata>('../../invitations/demos/*/entries/*.webp', {
+	import: 'default',
+	eager: true,
+});
+const stillOf = (entry: string) =>
+	stills[`../../invitations/demos/${selection.demoSlug}/entries/${entry}.webp`];
+---
+
+<dialog
+	id="demo-entry-panel"
+	class="demo-entry-panel"
+	aria-labelledby="demo-entry-panel-title"
+	aria-describedby="demo-entry-panel-note"
+>
+	<div class="demo-entry-panel__sheet">
+		<header class="demo-entry-panel__header">
+			<div>
+				<h2 class="demo-entry-panel__title" id="demo-entry-panel-title" tabindex="-1" autofocus>
+					Elija cómo se abre su invitación
+				</h2>
+				<p class="demo-entry-panel__note" id="demo-entry-panel-note">Todas están incluidas</p>
+			</div>
+			<button type="button" class="demo-entry-panel__close" aria-label="Cerrar" data-demo-entry-close>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
+		</header>
+		<ul class="demo-entry-panel__options">
+			{
+				selection.options.map((option) => {
+					const still = stillOf(option.id);
+					return (
+						<li>
+							<a
+								href={option.href}
+								class="demo-entry-option"
+								aria-current={option.isCurrent ? 'true' : undefined}
+								data-demo-entry-option
+								data-track-event="cta_clicked"
+								data-track-cta="demo_entry_choose"
+								data-track-section="demo_entry_panel"
+								data-track-intent="showroom"
+								data-track-destination={option.id}
+								data-track-label={option.name}
+								data-event-type={selection.eventType}
+								data-demo-slug={selection.demoSlug}
+							>
+								<span class="demo-entry-option__frame">
+									{still && (
+										<OptimizedImage
+											imagePath={still}
+											alt=""
+											width={still.width}
+											height={still.height}
+											class="demo-entry-option__still"
+											loading="lazy"
+											decoding="async"
+										/>
+									)}
+								</span>
+								<span class="demo-entry-option__name">{option.name}</span>
+								{option.isCurrent && <span class="demo-entry-option__mark">La está viendo</span>}
+								{option.isOriginal && <span class="demo-entry-option__mark">Original de esta demo</span>}
+							</a>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</div>
+</dialog>
+
+<script>
+	/** Marks the history entry the open panel adds, so the phone's Back closes it. */
+	const HISTORY_KEY = 'demoEntryPanel';
+	const isPanelEntry = () => Boolean(window.history.state?.[HISTORY_KEY]);
+
+	const panel = document.getElementById('demo-entry-panel');
+	if (panel instanceof HTMLDialogElement) {
+		const root = panel.closest<HTMLElement>('[data-demo-entry]');
+		const gateTrigger = document.querySelector<HTMLElement>('.demo-entry-gate');
+
+		document.addEventListener('click', (event) => {
+			const trigger =
+				event.target instanceof Element
+					? event.target.closest<HTMLElement>('[data-demo-entry-open]')
+					: null;
+			if (!trigger || panel.open) return;
+			// Safari does not focus a tapped button, and the dialog returns focus to what had it.
+			trigger.focus({ preventScroll: true });
+			panel.showModal();
+			window.history.pushState({ ...window.history.state, [HISTORY_KEY]: true }, '');
+		});
+
+		panel.addEventListener('click', (event) => {
+			const target = event.target instanceof Element ? event.target : null;
+			// The sheet covers the dialog, so a click on the dialog itself fell on the backdrop.
+			if (target === panel || target?.closest('[data-demo-entry-close]')) {
+				panel.close();
+				return;
+			}
+			const option = target?.closest<HTMLAnchorElement>('[data-demo-entry-option]');
+			const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+			if (!option || opensElsewhere) return;
+			event.preventDefault();
+			if (option.getAttribute('aria-current') === 'true') {
+				panel.close();
+				return;
+			}
+			option.dataset.state = 'loading';
+			// Takes the place of the panel's own history entry: Back returns to the previous opening.
+			window.location.replace(option.href);
+		});
+
+		panel.addEventListener('close', () => {
+			if (isPanelEntry()) window.history.back();
+		});
+		window.addEventListener('popstate', () => {
+			if (panel.open && !isPanelEntry()) panel.close();
+		});
+		window.addEventListener('pageshow', (event) => {
+			if (!event.persisted) return;
+			panel.querySelector('[data-state="loading"]')?.removeAttribute('data-state');
+			if (panel.open) panel.close();
+		});
+
+		if (gateTrigger && root) {
+			window.addEventListener(
+				'envelope:open-requested',
+				() => gateTrigger.setAttribute('data-state', 'leaving'),
+				{ once: true },
+			);
+
+			// On a first visit the cookie notice sits at the bottom of the closed gate: the button
+			// and the gate make room above it.
+			const notice = document.getElementById('consent-banner-bar');
+			if (notice) {
+				new ResizeObserver(() => {
+					const height = notice.offsetHeight;
+					const lift = height ? window.innerHeight - notice.getBoundingClientRect().top : 0;
+					root.style.setProperty('--demo-entry-lift', `${Math.max(0, Math.round(lift))}px`);
+				}).observe(notice);
+			}
+		}
+	}
+</script>

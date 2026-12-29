@@ -13,6 +13,7 @@ import {
 	type InvitationMusicPlayerProps,
 } from '@/lib/invitation/local-preview-config';
 import { buildInvitationRenderPlan } from './render-plan';
+import { applyDemoEntry, type DemoEntryChoice } from './demo-entry-catalog';
 import { resolveEventEdition } from './event-type-contract';
 import type { InvitationRenderPlanItem } from './render-plan';
 import { formatHeroTime } from '@/lib/invitation/hero-presentation';
@@ -213,8 +214,13 @@ export function buildPageContextFromViewModel(input: {
 export function prepareInvitationPageContext(input: {
 	eventEntry: EventContentEntry;
 	guestContext?: InvitationGuestContext | null;
+	/** Opening a visitor chose inside a demo; absent, the demo keeps its own. */
+	demoEntry?: DemoEntryChoice;
 }): InvitationPageContext {
-	const viewModel = adaptEvent(contentDocumentFromEntry(input.eventEntry));
+	const document = contentDocumentFromEntry(input.eventEntry);
+	const viewModel = adaptEvent(
+		input.demoEntry ? applyDemoEntry(document, input.demoEntry) : document,
+	);
 
 	return buildPageContextFromViewModel({
 		viewModel,
