@@ -216,7 +216,11 @@ export async function markWhatsAppConversationRead(
 
 function personSelector(person: WhatsAppPerson): Record<string, string> {
 	if ('userId' in person) return { p_user_id: person.userId };
-	const phone = whatsAppPhoneToE164(person.phone);
+	// People type ten digits for a Mexican number, and customers and leads default to +52 too. A
+	// `wa_id` always carries its country code, so `whatsAppPhoneToE164` must not assume one.
+	const typed = person.phone.trim();
+	const isLocal = !typed.startsWith('+') && typed.replace(/\D/g, '').length === 10;
+	const phone = whatsAppPhoneToE164(isLocal ? `52${typed}` : typed);
 	// Deleting or exporting nothing must not look like a completed privacy request.
 	if (!phone) throw new Error('The phone is not a valid international number.');
 	return { p_phone_e164: phone };

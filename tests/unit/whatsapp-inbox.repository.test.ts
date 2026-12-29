@@ -219,6 +219,21 @@ describe('WhatsApp inbox repository', () => {
 		]);
 	});
 
+	it.each([
+		['55 0000 0101', '+525500000101'],
+		['5500000101', '+525500000101'],
+		['+65 0000 0101', '+6500000101'],
+	])('reads the typed phone %s as %s in a privacy request', async (phone, expected) => {
+		request.mockResolvedValue({});
+
+		await exportWhatsAppChats({ phone });
+		await deleteWhatsAppChats({ phone });
+		expect(request.mock.calls.map(([options]) => options.body)).toEqual([
+			{ p_phone_e164: expected },
+			{ p_phone_e164: expected },
+		]);
+	});
+
 	it('refuses a privacy request with an unusable phone instead of reporting zero rows', async () => {
 		await expect(deleteWhatsAppChats({ phone: '123' })).rejects.toThrow('not a valid');
 		await expect(exportWhatsAppChats({ phone: '' })).rejects.toThrow('not a valid');
