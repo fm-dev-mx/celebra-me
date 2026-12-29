@@ -93,6 +93,16 @@ $moment-size-wide: clamp(1.4rem, 2.1vw, 1.85rem);
 		padding: 0;
 	}
 
+	// Each venue enters whole, with its card: the variant also ties every piece inside it to a
+	// view timeline, and those could stay hidden in a complete-page render.
+	.event-location__card-wrapper:is(#invitation-sections-container *) {
+		view-timeline: none;
+
+		* {
+			animation: none;
+		}
+	}
+
 	@media (width < 768px) {
 		@include venue-rows;
 	}
@@ -148,10 +158,6 @@ $moment-size-wide: clamp(1.4rem, 2.1vw, 1.85rem);
 		background: none;
 		opacity: 100%;
 		animation: none;
-
-		* {
-			animation: none;
-		}
 	}
 
 	.event-location__card.event-location__card {
