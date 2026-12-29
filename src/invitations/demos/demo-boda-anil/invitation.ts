@@ -12,6 +12,7 @@ export default defineDemoInvitation({
 	slug: 'demo-boda-anil',
 	eventType: 'boda',
 	routeSlug: 'anil',
+	entries: ['hilo', 'foto', 'carta', 'rosas'],
 	// The album fills one fixed screen, so its sales panel stands after it, with its own photograph.
 	conversionPhotos: {
 		gallery: {

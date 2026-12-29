@@ -5,6 +5,13 @@
 // variants do not expose lives in the composition.
 
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--indigo-indigo-deep);
+	--demo-entry-ink: var(--indigo-ivory);
+	--demo-entry-metal: var(--indigo-silver);
+	--demo-entry-paper: var(--indigo-ivory);
+	--demo-entry-paper-ink: var(--indigo-indigo-deep);
+	--demo-entry-paper-accent: var(--indigo-champagne-ink);
 	--indigo-indigo: rgb(44 56 124);
 	--indigo-indigo-rgb: 44 56 124;
 	--indigo-indigo-deep: rgb(22 28 70);

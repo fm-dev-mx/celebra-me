@@ -4,6 +4,14 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-celestial-blue',
 	eventType: 'xv',
 	routeSlug: 'celestial',
+	entries: ['carta', 'estuche', 'rosas', 'revista', 'cuento'],
+	entryContent: {
+		estuche: { teaserDetails: '12 de septiembre de 2027' },
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Una noche bajo las estrellas', 'Retrato de sus quince años'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'interlude03',

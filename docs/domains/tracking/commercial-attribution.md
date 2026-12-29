@@ -129,10 +129,26 @@ The landing (`src/pages/index.astro`) has eight sections. Each carries a `data-t
 
 The mobile sticky bar sends `whatsapp-sticky`. The demo tabs and thumbnails send `cta_clicked` with
 `event_showroom_tab` and `demo_pick_<slug>`, and «Ver demo» sends `demo_open_<slug>`; the demo page
-then sends `demo_viewed` and, on the first tap on its envelope, `envelope_opened`. The event anchors
-`#xv`, `#boda`, `#bautizo`, `#primera-comunion`, `#cumpleanos` and `#graduacion` sit inside the
-demos section and open that event's tab. Old ids (`product-proof`, `promo-band`, `guest-experience`)
-stop arriving from this landing on; compare section figures across the change only by the ids above.
+then sends `demo_viewed` and, on the first tap on its envelope, `envelope_opened`. Inside a demo,
+«Ver otra entrada» sends `cta_clicked` with `demo_entry_open` (section `demo_entry_gate`,
+`demo_entry_menu` or `demo_entry_closing`), and choosing an opening sends `demo_entry_choose` with
+the opening's id as the destination (`estuche`, `rosas`…). The event anchors `#xv`, `#boda`,
+`#bautizo`, `#primera-comunion`, `#cumpleanos` and `#graduacion` sit inside the demos section and
+open that event's tab. Old ids (`product-proof`, `promo-band`, `guest-experience`) stop arriving
+from this landing on; compare section figures across the change only by the ids above.
+
+Below its demos, the XV and boda tabs link to the sales page of the event (`event_page_xv`,
+`event_page_boda`). `/demos` shows that same section alone, with the same ids. On `/demos/xv` and
+`/demos/boda` (`EventPage.astro`) every section id starts with the event: `xv-hero`, `xv-demos`,
+`xv-testimonials`, `xv-pricing`, `xv-faq`, `xv-contact`, and `boda-…`. Their cover and closing carry
+`Ref. XV-PAGINA` or `Ref. BODA-PAGINA`, and each demo card `Ref. XV-<DEMO>-PAGINA`; the
+`data-track-cta` values are those of the landing, plus `event_page_demos` for the cover link.
+
+`/demos/xv` opens with two name screens (`EventNameScreens.astro`): the button of the envelope sends
+`name_envelope_open`. The typed name is personal data: it stays in the memory of the page and goes
+only into the WhatsApp message (` a nombre de <name>` before the reference). It never enters a link
+of the page, an event or our own requests, so the page asks `/api/whatsapp?as=json` for the number
+and opens `wa.me` directly instead of using the redirect.
 
 The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
 phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)

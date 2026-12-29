@@ -1,0 +1,934 @@
+@use '../global/a11y' as a11y;
+
+// «Ver otra entrada»: a demo lets the visitor try other openings. Everything here hangs from
+// `data-demo-entry`, which only demos with declared openings carry; `data-demo-entry-tried` names an
+// opening other than the demo's own, which keeps its look untouched.
+
+.demo-entry-icon {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+}
+
+[data-demo-entry] {
+	// Height the button takes from the closed gate, and how far the cookie notice pushes it up.
+	--demo-entry-reserve: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+	--demo-entry-lift: calc(0px);
+
+	// Type of the button and the panel, and of the small print a borrowed opening brings.
+	--demo-entry-title-size: 1.375rem;
+	--demo-entry-note-size: 0.9375rem;
+	--demo-entry-text-size: 0.875rem;
+	--demo-entry-mark-size: 0.8125rem;
+	--demo-entry-hint-size: 0.75rem;
+	--demo-entry-label-size: 0.6875rem;
+	--demo-entry-guest-size: 1.1rem;
+
+	// The demo's palette, read by the button, the panel and every opening it borrows. A profile
+	// names its own where the theme's roles do not say it: night, light on night, metal on night,
+	// letter paper, its ink and its accent. The storybook field may be a day instead of a night.
+	--demo-entry-ground: var(--color-surface-dark);
+	--demo-entry-ink: var(--color-text-on-dark);
+	--demo-entry-metal: var(--color-action-accent);
+	--demo-entry-paper: var(--color-surface-elevated);
+	--demo-entry-paper-ink: var(--color-text-primary);
+	--demo-entry-paper-accent: var(--color-action-accent);
+	--demo-entry-story-field: var(--demo-entry-ground);
+	--demo-entry-story-ink: var(--demo-entry-ink);
+
+	// The hero photo as a cover: a bright one steps back behind the words.
+	--demo-entry-cover-light: 1;
+	--demo-entry-cover-strip: 50% 18%;
+
+	// Where a phone's cover sets its words, so they leave the face free: start, center or end.
+	--demo-entry-cover-words: center;
+}
+
+.demo-entry-gate {
+	@include a11y.touch-target;
+
+	position: fixed;
+	bottom: calc(max(var(--demo-entry-lift), env(safe-area-inset-bottom, 0px)) + 0.625rem);
+	left: 50%;
+	z-index: 9999;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.5rem 1.15rem;
+	border: 1px solid color-mix(in srgb, var(--demo-entry-ink) 34%, transparent);
+	border-radius: var(--radius-pill);
+	background: var(--demo-entry-ground);
+	color: var(--demo-entry-ink);
+	font-family: var(--font-body);
+	font-size: var(--demo-entry-text-size);
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+	cursor: pointer;
+	transform: translateX(-50%);
+
+	@include a11y.motion-safe {
+		transition:
+			bottom 300ms ease,
+			opacity 300ms ease,
+			visibility 0s 300ms;
+	}
+
+	&:hover {
+		border-color: currentcolor;
+	}
+
+	&:focus-visible {
+		outline: 3px solid var(--demo-entry-ink);
+		outline-offset: 3px;
+	}
+
+	&[data-state='leaving'] {
+		visibility: hidden;
+		opacity: 0%;
+	}
+}
+
+:is(ds-envelope-reveal, ds-editorial-cover)[hidden] ~ .demo-entry-gate {
+	display: none;
+}
+
+html:has(.demo-entry-panel[open]) {
+	overflow: hidden;
+
+	// It would show under the floating sheet of wide screens.
+	.demo-entry-gate {
+		opacity: 0%;
+	}
+}
+
+// The closed gate leaves the button its place under everything it shows.
+[data-demo-entry] .envelope-wrapper:not([data-variant='filmed-letter']) {
+	padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift));
+
+	@include a11y.motion-safe {
+		&:not(.is-opening) {
+			transition:
+				padding 300ms ease,
+				gap 300ms ease;
+		}
+	}
+}
+
+// Once opened the button is gone: the envelope returns to its place, or the letter leaves the screen.
+[data-demo-entry]
+	.envelope-wrapper.is-opening:is(
+		[data-variant='night-envelope'],
+		[data-variant='disco-night'],
+		[data-variant='celestial-letter'],
+		[data-variant='storybook-butterflies']
+	) {
+	padding-bottom: 0;
+
+	@include a11y.motion-safe {
+		animation: demo-entry-settle 900ms ease-in-out;
+	}
+}
+
+@keyframes demo-entry-settle {
+	from {
+		padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift));
+	}
+}
+
+@media (height <= 760px) and (orientation: portrait) {
+	[data-demo-entry] .envelope-wrapper {
+		--demo-entry-text-height: 8.75rem;
+
+		gap: 1rem;
+
+		.envelope-container {
+			max-height: min(
+				var(--env-container-max-height, var(--env-container-max-height-fallback)),
+				calc(
+					100svh - var(--demo-entry-reserve) - var(--demo-entry-lift) - var(
+							--demo-entry-text-height
+						)
+				)
+			);
+		}
+	}
+}
+
+// Borrowed openings wear the demo's palette.
+[data-demo-entry-tried='revista'] .editorial-cover-wrapper {
+	--ec-bg:
+		radial-gradient(
+			ellipse at 14% 18%,
+			color-mix(in srgb, var(--demo-entry-metal) 16%, transparent),
+			transparent 40%
+		),
+		var(--demo-entry-ground);
+	--ec-text-primary: var(--demo-entry-ink);
+	--ec-text-secondary: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
+	--ec-text-muted: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
+	--ec-accent: var(--demo-entry-metal);
+	--ec-accent-strong: color-mix(in srgb, var(--demo-entry-metal) 70%, var(--demo-entry-ink));
+	--ec-rule: color-mix(in srgb, var(--demo-entry-metal) 42%, transparent);
+	--ec-rule-soft: color-mix(in srgb, var(--demo-entry-ink) 16%, transparent);
+
+	// The photo was not composed for a cover: the demo's own night shades it behind the words.
+	.editorial-cover__background img {
+		filter: saturate(0.9) brightness(var(--demo-entry-cover-light));
+
+		// Wide screens crop a portrait to a strip: the one with the face.
+		@media (width >= 48rem) {
+			object-position: var(--demo-entry-cover-strip);
+		}
+	}
+
+	.editorial-cover__background::after {
+		background:
+			linear-gradient(
+				to right,
+				color-mix(in srgb, var(--demo-entry-ground) 70%, transparent) 0%,
+				color-mix(in srgb, var(--demo-entry-ground) 46%, transparent) 78%,
+				transparent 100%
+			),
+			linear-gradient(
+				to bottom,
+				color-mix(in srgb, var(--demo-entry-ground) 72%, transparent) 0%,
+				color-mix(in srgb, var(--demo-entry-ground) 34%, transparent) 22%,
+				color-mix(in srgb, var(--demo-entry-ground) 14%, transparent) 60%,
+				color-mix(in srgb, var(--demo-entry-ground) 88%, transparent) 100%
+			);
+	}
+
+	.editorial-cover__venue {
+		color: var(--ec-accent-strong);
+	}
+
+	// Wide screens open the magazine: the words on one page and the portrait on the other, where no
+	// line can cross the face.
+	@media (width >= 48rem) {
+		--demo-entry-photo-page: 44%;
+		--ec-masthead-size: min(8vw, 17svh);
+		--ec-headline-size: min(8.4vw, 17svh);
+
+		.editorial-cover__background {
+			left: auto;
+			width: var(--demo-entry-photo-page);
+			mask-image: linear-gradient(to right, transparent, black 26%);
+
+			img {
+				filter: none;
+			}
+
+			&::after {
+				background: linear-gradient(
+					to top,
+					var(--demo-entry-ground) 0%,
+					color-mix(in srgb, var(--demo-entry-ground) 82%, transparent) 22%,
+					transparent 44%
+				);
+			}
+		}
+
+		// The frame and its corner run through the first line of words now that they start at the margin.
+		&::before,
+		.editorial-cover-container::before {
+			content: none;
+		}
+
+		.editorial-masthead,
+		.editorial-cover__content {
+			margin-right: calc(var(--demo-entry-photo-page) - 2rem);
+		}
+
+		.editorial-cover__content {
+			grid-column: 1 / -1;
+			padding-inline-end: 0;
+		}
+
+		// The line above the name already says the edition.
+		.editorial-cover__metadata {
+			display: none;
+		}
+	}
+
+	.editorial-cover__cover-line {
+		text-wrap: balance;
+	}
+
+	// A theme may set every heading in dark capitals, too wide for a cover and lost on the photo.
+	.editorial-cover__headline {
+		color: var(--ec-text-primary);
+		letter-spacing: 0;
+		text-transform: none;
+	}
+}
+
+[data-demo-entry-tried='carta'] .envelope-wrapper[data-variant='celestial-letter'] {
+	--celestial-letter-field: var(--demo-entry-ground);
+	--celestial-letter-paper: color-mix(
+		in srgb,
+		var(--demo-entry-ground) 84%,
+		var(--demo-entry-metal)
+	);
+	--celestial-letter-liner: color-mix(
+		in srgb,
+		var(--demo-entry-ground) 92%,
+		var(--demo-entry-metal)
+	);
+	--celestial-letter-ink: var(--demo-entry-metal);
+	--celestial-letter-star: var(--demo-entry-ink);
+	--celestial-letter-card: var(--demo-entry-paper);
+	--celestial-letter-card-ink: var(--demo-entry-paper-ink);
+	--celestial-letter-card-accent: var(--demo-entry-paper-accent);
+	--env-seal-accent: var(--demo-entry-metal);
+	--env-text-secondary: var(--demo-entry-ink);
+	--env-instruction-color: var(--demo-entry-ink);
+
+	// Phones: a full name stays on one line, or it pushes the guest onto the cue.
+	@media (width < 48rem) {
+		--env-title-size: 1.75rem;
+	}
+
+	.guest-personalized {
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.invitation-reveal-card__guest-name {
+		font-size: var(--demo-entry-guest-size);
+		letter-spacing: 0.04em;
+	}
+
+	.personalized-name {
+		letter-spacing: 0.04em;
+	}
+
+	.envelope-external-instruction__button {
+		font-size: var(--demo-entry-hint-size);
+		letter-spacing: 0.12em;
+		text-align: left;
+	}
+
+	// Two names, a date and the guest: past the card's height it would scroll, and take the focus.
+	.invitation-reveal-card__inner {
+		padding-block: 0.75rem;
+	}
+
+	.envelope-details__accent {
+		opacity: 100%;
+	}
+
+	.envelope-seal-button__visual svg {
+		color: color-mix(in srgb, var(--demo-entry-paper-ink) 45%, black);
+
+		text {
+			opacity: 100%;
+		}
+	}
+
+	// The larger line for the guest needs its own air above the cue.
+	@media (width >= 48rem) and (height >= 40rem) {
+		.envelope-external-instruction {
+			margin-top: 1.25rem;
+		}
+	}
+}
+
+[data-demo-entry-tried='foto'] .envelope-wrapper[data-variant='night-envelope'] {
+	--night-envelope-field: var(--demo-entry-ground);
+	--night-envelope-ink: var(--demo-entry-metal);
+	--night-envelope-star: var(--demo-entry-ink);
+	--night-envelope-card-bg: var(--demo-entry-paper);
+	--night-envelope-card-ink: var(--demo-entry-paper-ink);
+	--night-envelope-card-label-ink: color-mix(
+		in srgb,
+		var(--demo-entry-paper-accent) 25%,
+		var(--demo-entry-paper-ink)
+	);
+	--night-envelope-wax-press: color-mix(in srgb, var(--demo-entry-paper-ink) 70%, black);
+
+	.invitation-reveal-card__ampersand {
+		color: var(--night-envelope-card-label-ink);
+	}
+}
+
+// What the letter inside says under the names: the demo's ink, never thinned past reading.
+[data-demo-entry-tried]
+	.envelope-wrapper:is([data-variant='celestial-letter'], [data-variant='storybook-butterflies'])
+	:is(
+		.invitation-reveal-card__ampersand,
+		.invitation-reveal-card__label,
+		.invitation-reveal-card__date,
+		.invitation-reveal-card__tagline,
+		.invitation-reveal-card__guest-label,
+		.invitation-reveal-card__guest-name
+	) {
+	color: color-mix(in srgb, var(--demo-entry-paper-ink) 82%, black);
+	opacity: 100%;
+}
+
+[data-demo-entry-tried]
+	.envelope-wrapper:is([data-variant='night-envelope'], [data-variant='disco-night']) {
+	--env-instruction-color: color-mix(in srgb, var(--demo-entry-metal) 25%, var(--demo-entry-ink));
+}
+
+// Wide screens shrink the line for the guest to a caption; here it keeps the size of a name.
+@media (width >= 48rem) and (height >= 40rem) {
+	[data-demo-entry-tried]
+		.envelope-wrapper:is(
+			[data-variant='celestial-letter'],
+			[data-variant='night-envelope'],
+			[data-variant='disco-night'],
+			[data-variant='storybook-butterflies']
+		)
+		.envelope-tease
+		.guest-personalized {
+		.personalized-name {
+			--demo-entry-guest-size: 1.25rem;
+
+			font-size: var(--demo-entry-guest-size);
+		}
+
+		.personalized-label {
+			--demo-entry-label-size: 0.75rem;
+
+			font-size: var(--demo-entry-label-size);
+		}
+	}
+}
+
+// The letter holds a photo of any proportion, a name of any length and the date: the photo keeps to
+// a height, and the guest, already named on the envelope, leaves room for them.
+[data-demo-entry-tried].event-theme-wrapper
+	.envelope-wrapper:is([data-variant='night-envelope'], [data-variant='disco-night']) {
+	.night-envelope-window {
+		width: min(64%, calc(var(--reveal-card-width) * 0.62 * var(--arch-photo-ratio, 0.75)));
+	}
+
+	.invitation-reveal-card__inner {
+		justify-content: center;
+		padding-block: 9% 7%;
+	}
+
+	.invitation-reveal-card__name {
+		font-family: var(--reveal-card-font-display);
+
+		--demo-entry-name-size: calc(var(--reveal-card-width) * 0.11);
+
+		font-size: var(--demo-entry-name-size);
+	}
+
+	.invitation-reveal-card__date {
+		letter-spacing: 0.08em;
+		white-space: nowrap;
+	}
+
+	.invitation-reveal-card__guest {
+		display: none;
+	}
+}
+
+[data-demo-entry-tried]
+	.envelope-wrapper:not(.is-opening)
+	:is(.envelope-external-instruction, .envelope-seal-hint) {
+	opacity: 100%;
+}
+
+[data-demo-entry-tried] .envelope-wrapper:not(.is-opening) .personalized-label {
+	font-size: var(--demo-entry-label-size);
+	opacity: 100%;
+}
+
+[data-demo-entry-tried='pista'].event-theme-wrapper .envelope-wrapper[data-variant='disco-night'] {
+	--night-envelope-field: var(--demo-entry-ground);
+	--night-envelope-ink: var(--demo-entry-metal);
+	--night-envelope-star: var(--demo-entry-ink);
+	--night-envelope-card-bg: var(--demo-entry-ground);
+	--night-envelope-card-ink: var(--demo-entry-ink);
+	--night-envelope-card-label-ink: var(--demo-entry-metal);
+	--disco-night-deep: var(--demo-entry-paper-accent);
+	--disco-night-glow-rgb: var(--color-action-accent-rgb);
+	--disco-night-letter-top: color-mix(
+		in srgb,
+		var(--demo-entry-ground) 84%,
+		var(--demo-entry-metal)
+	);
+	--disco-night-letter-bottom: var(--demo-entry-ground);
+	--disco-night-name-ink: var(--demo-entry-ink);
+
+	// The stars repeat across the whole screen: the cue keeps its own patch of night.
+	.envelope-external-instruction__button {
+		background: radial-gradient(closest-side, var(--demo-entry-ground) 72%, transparent);
+	}
+
+	// The mirror ball is silver in every demo: dark initials, in a face that reads that small.
+	.envelope-seal-monogram {
+		color: var(--demo-entry-ground);
+		font-family: var(--font-display);
+
+		--demo-entry-initials-size: calc(var(--env-seal-size, 72px) * 0.34);
+
+		font-size: var(--demo-entry-initials-size);
+		font-weight: 600;
+	}
+}
+
+// The cover keeps its button and footer at the bottom, so it gives up that strip whole.
+[data-demo-entry]
+	.editorial-cover-wrapper:not([data-cover-experience='collector'])
+	.editorial-cover-container {
+	padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift));
+}
+
+// The collector's magazine shrinks just enough for its hanging ribbon to end above the button.
+[data-demo-entry].event-theme-wrapper .editorial-cover-wrapper[data-cover-experience='collector'] {
+	--demo-entry-ribbon-room: calc(var(--demo-entry-reserve) + var(--demo-entry-lift) + 6.1rem);
+	--ec-book-h: min(
+		calc(100svh - var(--ec-actions-h) - 2.5rem),
+		calc(100svh - var(--demo-entry-ribbon-room) - 1.25rem),
+		calc((100vw - 2.5rem) * 1.5)
+	);
+	--ec-book-top: clamp(
+		1.25rem,
+		calc((100svh - var(--ec-actions-h) - var(--ec-book-h)) / 2),
+		calc(100svh - var(--demo-entry-ribbon-room) - var(--ec-book-h))
+	);
+
+	@media (orientation: landscape) and (width >= 640px) {
+		--ec-book-h: min(
+			calc(100svh - var(--demo-entry-ribbon-room) - 1.5rem),
+			calc((100vw - 21rem) * 1.5)
+		);
+		--ec-book-top: 1.5rem;
+	}
+}
+
+@media (width < 48rem) {
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper {
+		--ec-masthead-size: clamp(2.25rem, 12.4vw, 4rem);
+
+		.editorial-masthead__brand {
+			white-space: nowrap;
+		}
+
+		.editorial-cover__content {
+			align-content: var(--demo-entry-cover-words);
+		}
+
+		// The strip under the masthead already says the edition.
+		.editorial-cover__label {
+			display: none;
+		}
+
+		.editorial-cover__metadata,
+		.editorial-cover__cover-lines,
+		.editorial-cover__footer {
+			opacity: 100%;
+		}
+	}
+
+	// Short screens drop the furniture that says nothing about the party.
+	@media (height <= 760px) {
+		[data-demo-entry-tried='revista'] .editorial-cover-wrapper {
+			.editorial-cover__metadata,
+			.editorial-cover__footer {
+				display: none;
+			}
+
+			.editorial-cover__label {
+				display: block;
+			}
+		}
+	}
+}
+
+// Old-style faces draw these lines too thin for the velvet and the brass.
+[data-demo-entry-tried='estuche'] .envelope-wrapper[data-variant='jewel-case'] {
+	--jewel-case-lettering: rgb(252 242 224);
+	--jewel-case-engraving: rgb(52 33 10);
+}
+
+// The film is always wine paper and gold foil, whatever the colours of the demo.
+[data-demo-entry-tried='rosas'] .envelope-wrapper[data-variant='filmed-letter'] {
+	--storybook-send-off: butterflies;
+	--filmed-letter-ground: rgb(47 27 25);
+	--filmed-letter-foil: linear-gradient(
+		105deg,
+		rgb(230 184 92) 10%,
+		rgb(255 231 190) 45%,
+		rgb(230 184 92) 80%
+	);
+	--filmed-letter-ink: rgb(75 21 34);
+	--filmed-letter-ink-soft: rgb(74 42 25);
+	--filmed-letter-accent: rgb(142 31 47);
+	--filmed-letter-rule: rgb(230 184 92);
+
+	// Names run longer than the one the flap was drawn for, and must stay inside its gold lines.
+	.filmed-letter__sender {
+		max-width: 7.6em;
+		font-size: 0.082em;
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+
+	// Most demos write the occasion in capitals, which a script face makes unreadable.
+	.filmed-letter__occasion {
+		padding-inline: 0;
+		font: 500 0.075em / 1.2 var(--filmed-letter-serif);
+		letter-spacing: 0.06em;
+	}
+}
+
+// Short screens leave no room under the filmed envelope, so the film rises with the notice; it
+// covers more than the screen's height there.
+@media (height <= 760px) and (orientation: portrait) {
+	[data-demo-entry] .envelope-wrapper[data-variant='filmed-letter'] .filmed-letter__stage {
+		top: calc(50% - min(var(--demo-entry-lift) * 0.3, 2.25rem));
+	}
+}
+
+[data-demo-entry-tried='cuento'] .envelope-wrapper[data-variant='storybook-butterflies'] {
+	--storybook-ink: var(--demo-entry-metal);
+	--storybook-field: var(--demo-entry-story-field);
+	--storybook-envelope-paper: var(--demo-entry-paper);
+	--storybook-liner-paper: var(--demo-entry-paper);
+	--storybook-card-bg: var(--demo-entry-paper);
+	--storybook-instruction-ink: var(--demo-entry-story-ink);
+	--env-text-primary: var(--demo-entry-paper-ink);
+	--env-text-secondary: var(--env-text-primary);
+	--reveal-card-text-primary: var(--demo-entry-paper-ink);
+	--reveal-card-text-secondary: var(--demo-entry-paper-ink);
+
+	// Phones: a full name stays on one line, clear of the wax.
+	@media (width < 48rem) {
+		--env-title-size: 2.3rem;
+	}
+
+	// A name of three words takes two lines, not three.
+	.invitation-reveal-card__name {
+		--demo-entry-name-size: calc(var(--reveal-card-width) * 0.145);
+
+		font-size: var(--demo-entry-name-size);
+	}
+
+	// The stamp row is too small for the script face.
+	.envelope-stamp {
+		font-family: var(--font-body);
+	}
+
+	.invitation-reveal-card__date {
+		text-wrap: balance;
+	}
+
+	// The wax takes a drawn icon or a monogram: with both the initial is pressed twice.
+	.envelope-seal-button__visual .seal-icon {
+		display: none;
+	}
+
+	.envelope-seal-monogram {
+		color: color-mix(in srgb, var(--demo-entry-paper-ink) 88%, black);
+	}
+
+	&:not(.is-opening) {
+		.envelope-manifest-label,
+		.envelope-tease *,
+		.personalized-label,
+		.envelope-external-instruction,
+		.envelope-external-instruction__button {
+			opacity: 100%;
+		}
+	}
+}
+
+// A phone on its side has no strip to spare: the button waits in the corner and the envelope takes
+// the height back. The magazine keeps its button in the middle, under its own words.
+@media (orientation: landscape) and (height < 30rem) {
+	[data-demo-entry]:has(.envelope-wrapper) {
+		--demo-entry-reserve: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+
+		.demo-entry-gate {
+			right: calc(1rem + env(safe-area-inset-right, 0px));
+			left: auto;
+			transform: none;
+		}
+	}
+
+	// The name keeps to its own line under a smaller seal.
+	[data-demo-entry-tried]
+		.envelope-wrapper:is(
+			[data-variant='night-envelope'],
+			[data-variant='disco-night'],
+			[data-variant='storybook-butterflies']
+		) {
+		--env-seal-size-min: 3.25rem;
+		--env-seal-size-max: 3.25rem;
+		--env-title-size: 1.75rem;
+
+		.envelope-tease {
+			padding-bottom: 1rem;
+		}
+
+		.envelope-zone--identity {
+			align-self: end;
+			padding-top: 0;
+		}
+
+		.envelope-zone--seal {
+			translate: 0 -1.75rem;
+		}
+
+		.envelope-manifest-label {
+			display: none;
+		}
+	}
+
+	[data-demo-entry-tried='carta'] .envelope-wrapper[data-variant='celestial-letter'] {
+		--env-title-size: 1.375rem;
+
+		gap: 0.25rem;
+
+		.envelope-container {
+			width: 13rem;
+		}
+
+		.envelope-zone--stamp {
+			display: none;
+		}
+
+		.envelope-zone--identity {
+			top: calc(100% + 0.75rem);
+			right: auto;
+			width: max-content;
+		}
+
+		:is(.personalized-label, .envelope-external-instruction__button) {
+			white-space: nowrap;
+		}
+	}
+
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper {
+		--ec-masthead-size: 2.5rem;
+		--ec-headline-size: 2.25rem;
+
+		.editorial-cover__label,
+		.editorial-cover__footer {
+			display: none;
+		}
+
+		.editorial-cover__cta {
+			color: var(--ec-text-primary);
+		}
+	}
+}
+
+// The smallest phones on their side: the seal clears the name, and the cue clears the button in the
+// corner or, on the magazine, the edge of the screen.
+@media (orientation: landscape) and (height < 30rem) and (width < 48rem) {
+	[data-demo-entry-tried]
+		.envelope-wrapper:is(
+			[data-variant='night-envelope'],
+			[data-variant='disco-night'],
+			[data-variant='storybook-butterflies']
+		) {
+		.envelope-zone--stamp {
+			visibility: hidden;
+		}
+
+		.envelope-zone--seal {
+			translate: 0 -3.75rem;
+		}
+	}
+
+	[data-demo-entry-tried] .envelope-wrapper .envelope-external-instruction {
+		translate: 0 -2.25rem;
+	}
+}
+
+// From 40rem the magazine has a column for its button; below, its base stacks every line in one.
+@media (orientation: landscape) and (height < 30rem) and (40rem <= width < 48rem) {
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper .editorial-cover-container {
+		grid-template-columns: minmax(2rem, 0.4fr) minmax(0, 1.55fr) minmax(12.5rem, 0.58fr);
+	}
+}
+
+// On the shortest screens the magazine keeps the name and the date, and the letter lifts its cue.
+@media (orientation: landscape) and (height < 23rem) and (width < 40rem) {
+	[data-demo-entry-tried='revista'] .editorial-cover-wrapper .editorial-cover__cover-lines {
+		display: none;
+	}
+
+	[data-demo-entry-tried='carta'] .envelope-wrapper .envelope-external-instruction {
+		translate: 0 -4.25rem;
+	}
+}
+
+.demo-entry-panel {
+	width: min(100%, 46rem);
+	max-width: none;
+	max-height: min(86dvh, 40rem);
+	margin: auto auto 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	background: var(--demo-entry-paper);
+	color: var(--demo-entry-paper-ink);
+	font-family: var(--font-body);
+	box-shadow: 0 -8px 40px rgb(0 0 0 / 28%);
+
+	&::backdrop {
+		background: rgb(0 0 0 / 52%);
+	}
+
+	@include a11y.motion-safe {
+		&[open] {
+			animation: demo-entry-panel-rise 320ms cubic-bezier(0.22, 0.8, 0.3, 1);
+		}
+	}
+
+	&__sheet {
+		padding: 1.125rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+	}
+
+	&__header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	&__title {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: var(--demo-entry-title-size);
+		font-weight: 500;
+		line-height: 1.2;
+		color: inherit;
+
+		&:focus {
+			outline: none;
+		}
+	}
+
+	&__note {
+		margin: 0.25rem 0 0;
+		font-size: var(--demo-entry-note-size);
+		line-height: 1.4;
+	}
+
+	&__close {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		margin: -0.375rem -0.375rem 0 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+
+		svg {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+
+		&:focus-visible {
+			outline: 3px solid currentcolor;
+			outline-offset: -3px;
+		}
+	}
+
+	&__options {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem 0.75rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+}
+
+.demo-entry-option {
+	display: block;
+	height: 100%;
+	border-radius: var(--radius-lg);
+	color: inherit;
+	font-size: var(--demo-entry-text-size);
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+
+	&__frame {
+		display: block;
+		aspect-ratio: 4 / 5;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		background: var(--demo-entry-ground);
+		box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 16%, transparent);
+	}
+
+	&__still {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	&__name {
+		display: block;
+		margin-top: 0.5rem;
+		font-weight: 600;
+	}
+
+	&__mark {
+		display: block;
+		margin-top: 0.125rem;
+		font-size: var(--demo-entry-mark-size);
+	}
+
+	&[aria-current] .demo-entry-option__frame {
+		box-shadow: 0 0 0 3px currentcolor;
+	}
+
+	@media (hover: hover) {
+		&:not([aria-current]):hover .demo-entry-option__frame {
+			box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 55%, transparent);
+		}
+	}
+
+	&:focus-visible {
+		outline: 3px solid currentcolor;
+		outline-offset: 4px;
+	}
+
+	&[data-state='loading'] .demo-entry-option__frame {
+		opacity: 60%;
+	}
+}
+
+@media (width >= 48rem) {
+	.demo-entry-panel {
+		--demo-entry-title-size: 1.625rem;
+
+		margin-bottom: 1.5rem;
+		border-radius: var(--radius-xl);
+
+		&__sheet {
+			padding: 1.5rem;
+		}
+
+		&__options {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+	}
+}
+
+@keyframes demo-entry-panel-rise {
+	from {
+		transform: translateY(100%);
+	}
+}

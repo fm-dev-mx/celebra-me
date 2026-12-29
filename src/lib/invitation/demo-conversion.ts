@@ -66,13 +66,18 @@ export function hasDemoConversion(slug: string, isDemo: boolean): boolean {
 }
 
 /** Showroom quote (`Ref. XV-CELESTIAL-CIERRE`); a demo outside the showroom keeps its own message. */
-function buildQuoteLinks(item: DemoShowroomItem): Record<DemoQuotePlacement, string> {
+function buildQuoteLinks(
+	item: DemoShowroomItem,
+	openingName?: string,
+): Record<DemoQuotePlacement, string> {
 	const event = getVitrinaEvent(item.publicSlug);
 	const demo = findVitrinaDemo(item.slug);
 	const message = (placement: DemoQuotePlacement) =>
 		event && demo
-			? buildVitrinaMessage(event, demo, QUOTE_ENTRIES[placement])
-			: item.ctaMessage;
+			? buildVitrinaMessage(event, demo, QUOTE_ENTRIES[placement], openingName)
+			: openingName
+				? `${item.ctaMessage} Con la entrada «${openingName}».`
+				: item.ctaMessage;
 	return {
 		gallery: getWhatsAppLink(message('gallery')),
 		closing: getWhatsAppLink(message('closing')),
@@ -86,7 +91,11 @@ function findNextDemo(item: DemoShowroomItem): DemoConversionContext['nextDemo']
 	return next && next.slug !== item.slug ? { href: next.href, name: next.name } : undefined;
 }
 
-export function getDemoConversion(slug: string): DemoConversionContext | undefined {
+/** `openingName`: the opening the visitor chose over the demo's own, quoted in the message. */
+export function getDemoConversion(
+	slug: string,
+	openingName?: string,
+): DemoConversionContext | undefined {
 	const item = findDemoItem(slug);
 	if (!item) return undefined;
 	const closingKey = CLOSING_IMAGE_KEYS.find((key) => getEventAsset(slug, key));
@@ -98,7 +107,7 @@ export function getDemoConversion(slug: string): DemoConversionContext | undefin
 		eventType: item.eventType,
 		styleName: item.styleName,
 		celebrationLabel: CELEBRATION_LABELS[item.eventType],
-		quoteLinks: buildQuoteLinks(item),
+		quoteLinks: buildQuoteLinks(item, openingName),
 		homeHref: `/#${item.publicSlug}`,
 		nextDemo: findNextDemo(item),
 		closingImage: photos

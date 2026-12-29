@@ -383,6 +383,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 				photo.style.objectFit = coverStyle.objectFit;
 				photo.style.objectPosition = coverStyle.objectPosition;
 				archWindow.style.aspectRatio = `${width} / ${height}`;
+				archWindow.style.setProperty('--arch-photo-ratio', `${width / height}`);
 				archWindow.classList.add('has-photo');
 			};
 			fillArchWindow();

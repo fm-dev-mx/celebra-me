@@ -5,7 +5,8 @@
  * Demos of the landing and of /demos: three event tabs, round thumbnails and one large phone at a
  * time, with one button to open the full demo and a link that quotes it on WhatsApp with
  * `Ref. EVENT-STYLE-VITRINA`. Tabs and thumbnails are radio buttons, so they work without
- * JavaScript; the script only follows the `#<event>` links (e.g. `/#boda`).
+ * JavaScript; the script only follows the `#<event>` links (e.g. `/#boda`). Events with their own
+ * sales page link to it below their demos.
  */
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import DemoCover from '@/components/home/DemoCover.astro';
@@ -16,16 +17,24 @@ import {
 	buildVitrinaMessage,
 } from '@/data/landing-vitrina.data';
 import { landingData } from '@/data/landing-page.data';
+import { EVENT_PAGES } from '@/data/event-pages.data';
 
 import '@/styles/home/_landing-demos.scss';
 
+interface Props {
+	/** `1` where the demos open the page (`/demos`), which also clears the fixed header. */
+	headingLevel?: 1 | 2;
+}
+
+const { headingLevel = 2 } = Astro.props;
 const { title, description } = landingData.demos;
+const Heading = headingLevel === 1 ? 'h1' : 'h2';
 ---
 
 <style is:inline set:html={buildVitrinaDemoStyles()}></style>
 
 <section
-	class="landing-demos"
+	class:list={['landing-demos', { 'landing-demos--page': headingLevel === 1 }]}
 	id="tipo-evento"
 	aria-labelledby="demos-title"
 	data-landing-demos
@@ -35,7 +44,7 @@ const { title, description } = landingData.demos;
 	{VITRINA_EVENTS.map((event) => <span class="landing-demos__anchor" id={event.publicSlug} aria-hidden="true" />)}
 	<div class="landing-wrap">
 		<div class="landing-demos__head">
-			<h2 class="landing-title" id="demos-title">{title}</h2>
+			<Heading class="landing-title" id="demos-title">{title}</Heading>
 			<p class="landing-demos__lead">{description}</p>
 		</div>
 
@@ -145,6 +154,21 @@ const { title, description } = landingData.demos;
 								</article>
 							);
 						})}
+						{EVENT_PAGES.filter((page) => page.id === group.id).map((page) => (
+							<a
+								class="landing-link landing-demos__all"
+								href={page.path}
+								data-track-event="cta_clicked"
+								data-track-section="event-types"
+								data-track-cta={`event_page_${page.id}`}
+								data-track-label={`Ver todo para ${page.event.messageLabel}`}
+								data-track-intent="demo_showroom"
+								data-track-destination="demo"
+								data-event-type={page.event.eventType}
+							>
+								Ver todo para {page.event.messageLabel}
+							</a>
+						))}
 					</div>
 				))
 			}

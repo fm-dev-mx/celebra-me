@@ -5,6 +5,7 @@
 @use '../../../styles/tools/night-table-scenes' as table;
 @use '../../../styles/tools/photo-album' as album;
 @use '../../../styles/tools/photo-places' as places;
+@use '../../../styles/tools/pocket-letter' as pocket;
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/sunset-scenes' as sunset;
 
@@ -452,6 +453,7 @@ $venue-floor: 48rem;
 // The letter inside: her name on cream paper that ends on the garden's string of lights, and the
 // cover photograph hanging from it.
 @include garland.keyframes;
+@include pocket.keyframes;
 
 .event--demo-xv-serenata .envelope-wrapper[data-variant='night-envelope'] {
 	@include garland.letter(
@@ -459,6 +461,7 @@ $venue-floor: 48rem;
 		url('./assets/decor/letter-garland-wide.svg')
 	);
 	@include garland.hand-over;
+	@include pocket.letter($ratio: var(--letter-height), $low-fit: 0.94);
 
 	@media (width >= 62rem) {
 		--night-envelope-card-width: min(30rem, 54svh);

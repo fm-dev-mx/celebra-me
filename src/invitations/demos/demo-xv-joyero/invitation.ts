@@ -6,6 +6,18 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-joyero',
 	eventType: 'xv',
 	routeSlug: 'joyero',
+	entries: ['estuche', 'rosas', 'carta', 'revista', 'pista'],
+	entryContent: {
+		rosas: { cardTagline: 'Una noche en marfil y oro' },
+		carta: {
+			cardTagline: 'Una noche en marfil y oro',
+			sealIcon: 'monogram',
+		},
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Una noche en marfil y oro', 'Retrato de sus quince años'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'interlude03',

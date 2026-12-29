@@ -4,6 +4,13 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-western',
 	eventType: 'xv',
 	routeSlug: 'western',
+	entries: ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
+	entryContent: {
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Una tarde de hacienda', 'Retrato de una quinceañera de Durango'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'interlude01',

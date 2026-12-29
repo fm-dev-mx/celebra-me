@@ -6,6 +6,16 @@
 // variants.
 
 .event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-cover-light: 0.72;
+	--demo-entry-cover-words: start;
+	--demo-entry-cover-strip: 50% 58%;
+	--demo-entry-ground: var(--hacienda-night);
+	--demo-entry-ink: var(--hacienda-cream);
+	--demo-entry-metal: var(--hacienda-gold);
+	--demo-entry-paper: var(--hacienda-cantera);
+	--demo-entry-paper-ink: var(--hacienda-night);
+	--demo-entry-paper-accent: rgb(122 86 30);
 	--hacienda-night: rgb(36 26 18);
 	--hacienda-night-deep: rgb(20 15 11);
 	--hacienda-cantera: rgb(251 249 244);

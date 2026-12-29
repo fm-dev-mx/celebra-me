@@ -19,9 +19,10 @@ export const VITRINA_LEAD_DEMO_SLUG = 'demo-xv-serenata';
 
 /**
  * Where a quote starts: the showroom detail, the mobile sticky bar or the header button on the
- * landing; inside a demo, its gallery panel or closing panel.
+ * landing; a demo card on an event page (`/demos/xv`); inside a demo, its gallery panel or closing
+ * panel.
  */
-export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'GALERIA' | 'CIERRE';
+export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'PAGINA' | 'GALERIA' | 'CIERRE';
 
 export interface VitrinaEventConfig {
 	publicSlug: DemoShowroomPublicSlug;
@@ -285,6 +286,8 @@ export function buildVitrinaMessage(
 	event: VitrinaEventConfig,
 	demo: VitrinaDemo,
 	entry: VitrinaEntry,
+	openingName?: string,
 ): string {
-	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
+	const opening = openingName ? `, con la entrada «${openingName}»,` : '';
+	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página${opening} y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
 }
