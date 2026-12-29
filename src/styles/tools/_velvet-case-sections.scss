@@ -4,6 +4,8 @@
 // `--velvet-case-*` tokens, so the photographs stay with the invitation that owns them.
 // ==========================================================================
 
+@use '../global/a11y';
+
 // Families set as an asymmetric pair, one earring each. Include on `.family`.
 @mixin earring-pair {
 	--family-filigree-display: none;
@@ -150,6 +152,9 @@ $gift-title-size: clamp(1.5rem, 2vw, 1.75rem);
 $gift-title-size-wide: 2rem;
 $seal-size-wide: 2.4rem;
 $signature-size: clamp(4rem, 7vw, 5.5rem);
+$plate-size-phone: 0.95rem;
+$album-prompt-size: 1.3rem;
+$album-note-size: 0.8rem;
 $plate-size-wide: 1.75rem;
 
 // The bronze edge of the case as a rail along the top of a sheet. Include on a `::before`.
@@ -529,6 +534,75 @@ $plate-size-wide: 1.75rem;
 
 	.closing-name__lead {
 		font-size: $signature-size;
+	}
+
+	// The shared album: one line and a quiet button under the signature.
+	.thank-you__memories {
+		display: grid;
+		justify-items: center;
+		width: min(100%, 15rem);
+		margin: 1.6rem auto 0;
+		padding-top: 1.4rem;
+		border-top: 1px solid rgb(122 90 38 / 28%);
+	}
+
+	.thank-you__memories-prompt,
+	.thank-you__memories-note {
+		margin: 0;
+		font-style: italic;
+	}
+
+	.thank-you__memories-prompt {
+		font-family: var(--font-display);
+		font-size: $album-prompt-size;
+		line-height: 1.35;
+		color: rgb(var(--vellum-ink-rgb));
+	}
+
+	.thank-you__memories-action {
+		@include a11y.touch-target;
+
+		display: inline-flex;
+		align-items: center;
+		box-sizing: border-box;
+		margin-top: 0.9rem;
+		padding: 0.75rem 1.4rem;
+		border: 1px solid rgb(122 90 38 / 60%);
+		border-radius: var(--radius-pill);
+		background: rgb(255 253 248 / 70%);
+		font: 500 0.8rem/1.2 var(--font-label);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: rgb(var(--vellum-ink-rgb));
+
+		&:hover {
+			background: rgb(255 253 248);
+			border-color: currentcolor;
+		}
+
+		&:focus-visible {
+			@include a11y.focus-ring(rgb(122 90 38));
+		}
+	}
+
+	.thank-you__memories-note {
+		text-wrap: balance;
+		margin-top: 0.8rem;
+		font-size: $album-note-size;
+		line-height: 1.4;
+		color: rgb(var(--vellum-ink-rgb) / 78%);
+	}
+
+	// On phones the closed case signs off small, so the page ends soon after the reply.
+	@media (width < 48rem) {
+		.thank-you-editorial__media {
+			width: min(50%, 11.25rem);
+
+			&::after {
+				font-size: $plate-size-phone;
+			}
+		}
 	}
 
 	@media (width >= 62rem) {

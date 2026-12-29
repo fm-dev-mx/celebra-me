@@ -143,6 +143,8 @@ export const ambientVideoSchema = z
 /** Leading words of `closingName` set as the display line; presentation only. */
 export const closingNameLeadWordsSchema = z.number().int().min(1).max(4).optional();
 
+const memoriesLinkCopySchema = z.string().trim().min(1).max(240);
+
 export const thankYouSchema = z
 	.object({
 		variant: z.enum(THANK_YOU_VARIANTS),
@@ -162,9 +164,26 @@ export const thankYouSchema = z
 		focalPoint: focalPointSchema.optional(),
 		overlayAnchor: overlayAnchorSchema.optional(),
 		overlaySafeArea: overlaySafeAreaSchema.optional(),
+		/** Quiet button to the memory space of `memories.publicSlug`, below the signature. */
+		memoriesLink: z
+			.object({
+				prompt: memoriesLinkCopySchema,
+				actionLabel: memoriesLinkCopySchema,
+				note: memoriesLinkCopySchema.optional(),
+			})
+			.strict()
+			.optional(),
 	})
 	.strict()
 	.superRefine((thankYou, context) => {
+		// Only the inked letter styles the button.
+		if (thankYou.memoriesLink && thankYou.variant !== 'inked-letter') {
+			context.addIssue({
+				code: 'custom',
+				path: ['memoriesLink'],
+				message: 'thankYou.memoriesLink requires thankYou.variant=inked-letter',
+			});
+		}
 		if (
 			(thankYou.variant === 'full-bleed-photo' ||
 				thankYou.variant === 'veiled-photo' ||

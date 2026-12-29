@@ -4,6 +4,7 @@ import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
 import OptimizedImage from '@/components/common/OptimizedImage.astro';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
 import type { ThankYouVariant } from '@/lib/invitation/section-variants';
+import { buildMemoriesPublicPath } from '@/lib/memories/contract/private-request';
 import { splitLeadWords } from '@/lib/invitation/name-split';
 import SplitWords from '@/components/invitation/SplitWords.astro';
 import HairlineFrame from '@/components/invitation/HairlineFrame.astro';
@@ -21,6 +22,8 @@ interface Props {
 	ornament?: ImageAsset;
 	/** Muted loop layered over the editorial portrait; shown only while it plays. */
 	ambientVideo?: { webm: string; mp4?: string; poster: string };
+	/** Quiet button to the event memory space, below the signature. */
+	memoriesLink?: { publicSlug: string; prompt: string; actionLabel: string; note?: string };
 	variant: ThankYouVariant;
 	focalPoint?: string;
 	overlayAnchor?: 'left' | 'right' | 'top' | 'bottom';
@@ -41,6 +44,7 @@ const {
 	imageAspect,
 	ornament,
 	ambientVideo,
+	memoriesLink,
 	variant,
 	focalPoint,
 	overlayAnchor,
@@ -150,6 +154,15 @@ const imageConfig = IMAGE_CONFIGS[configKey];
 					</div>
 					{ornament && (
 						<img class="thank-you__ornament" src={plainImgSrc(ornament.src)} alt="" width="256" height="128" loading="lazy" decoding="async" />
+					)}
+					{memoriesLink && (
+						<div class="thank-you__memories" data-reveal-role="item">
+							<p class="thank-you__memories-prompt">{memoriesLink.prompt}</p>
+							<a class="thank-you__memories-action" href={buildMemoriesPublicPath(memoriesLink.publicSlug)}>
+								{memoriesLink.actionLabel}
+							</a>
+							{memoriesLink.note && <p class="thank-you__memories-note">{memoriesLink.note}</p>}
+						</div>
 					)}
 				</div>
 			</div>
