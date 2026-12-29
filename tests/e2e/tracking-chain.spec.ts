@@ -172,6 +172,10 @@ test('a referral link gives us the code, and Meta, Google and WhatsApp nothing o
 		.locator('a[href*="wa.me"][href*="Folio"]')
 		.first()
 		.evaluate((link: HTMLAnchorElement) => new URL(link.href).searchParams.get('text'));
-	expect(message).toMatch(/\nFolio CM-[A-Z0-9]{6}$/u);
+	const folio = message?.match(/\nFolio (CM-[A-Z0-9]{6})$/u)?.[1];
+	expect(folio).toBeDefined();
+	expect(named('whatsapp_contact_clicked')[0]?.eventProperties).toMatchObject({
+		lead_code: folio,
+	});
 	expect(thirdParty.join('\n')).not.toMatch(/ana24/iu);
 });
