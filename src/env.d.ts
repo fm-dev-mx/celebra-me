@@ -72,6 +72,10 @@ interface ImportMetaEnv {
 	readonly BASE_URL: string;
 	readonly NODE_ENV: string;
 	readonly CONTACT_WHATSAPP: string;
+	/** Server-only System User access token for WhatsApp Cloud API replies and media downloads. */
+	readonly WHATSAPP_ACCESS_TOKEN: string;
+	/** Server-only WhatsApp Business phone number id for Cloud API requests. */
+	readonly WHATSAPP_PHONE_NUMBER_ID: string;
 }
 
 interface ImportMeta {

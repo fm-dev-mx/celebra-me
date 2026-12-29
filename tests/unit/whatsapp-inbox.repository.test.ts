@@ -4,8 +4,11 @@ jest.mock('@/lib/server/supabase', () => ({
 
 import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
+	attachWhatsAppMediaReference,
 	deleteWhatsAppChats,
 	exportWhatsAppChats,
+	findOutboundMessageByClientRequestId,
+	getWhatsAppConversationById,
 	listWhatsAppConversations,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
@@ -238,5 +241,72 @@ describe('WhatsApp inbox repository', () => {
 		await expect(deleteWhatsAppChats({ phone: '123' })).rejects.toThrow('not a valid');
 		await expect(exportWhatsAppChats({ phone: '' })).rejects.toThrow('not a valid');
 		expect(request).not.toHaveBeenCalled();
+	});
+
+	it('reads a single conversation by id and finds an outbound message by clientRequestId', async () => {
+		request.mockResolvedValueOnce([
+			{
+				id: 'c1',
+				user_id: 'wa-1',
+				phone_e164: '+525500000101',
+				profile_name: 'Ana',
+				customer_id: null,
+				lead_id: null,
+				last_message_at: '2026-12-29T10:00:00+00:00',
+				last_inbound_at: '2026-12-29T10:00:00+00:00',
+				unread_count: 1,
+			},
+		]);
+		await expect(getWhatsAppConversationById('c1')).resolves.toMatchObject({
+			id: 'c1',
+			lastInboundAt: '2026-12-29T10:00:00+00:00',
+		});
+
+		request.mockResolvedValueOnce([messageRow('m-out', 'outbound')]).mockResolvedValueOnce([
+			{
+				wamid: 'wamid.m-out==',
+				status: 'sent',
+				occurred_at: '2026-12-29T10:00:02+00:00',
+				error_code: null,
+				error_title: null,
+			},
+		]);
+		await expect(
+			findOutboundMessageByClientRequestId('c1', 'req-12345678'),
+		).resolves.toMatchObject({
+			id: 'm-out',
+			wamid: 'wamid.m-out==',
+			statuses: [{ status: 'sent' }],
+		});
+	});
+
+	it('merges private media metadata into an existing message content object', async () => {
+		request
+			.mockResolvedValueOnce([{ content: { media_id: 'm-1' } }])
+			.mockResolvedValueOnce([{ wamid: 'wamid.in.1' }]);
+
+		await expect(
+			attachWhatsAppMediaReference('wamid.in.1', {
+				mediaId: 'm-1',
+				objectKey: 'whatsapp-media/11111111-1111-4111-8111-111111111111/m-1-aaa.jpg',
+				mimeType: 'image/jpeg',
+				size: 1024,
+				sha256: 'a'.repeat(64),
+				storedAt: '2026-12-29T10:00:00.000Z',
+				expiresAt: '2027-12-29T10:00:00.000Z',
+			}),
+		).resolves.toBe(true);
+		expect(request.mock.calls[1]![0]).toMatchObject({
+			method: 'PATCH',
+			body: {
+				content: {
+					media_id: 'm-1',
+					stored_media: {
+						media_id: 'm-1',
+						mime_type: 'image/jpeg',
+					},
+				},
+			},
+		});
 	});
 });

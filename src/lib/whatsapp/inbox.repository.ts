@@ -10,6 +10,7 @@ import type {
 	WhatsAppMessage,
 	WhatsAppMessageDirection,
 	WhatsAppPerson,
+	WhatsAppStoredMediaRef,
 } from '@/lib/whatsapp/inbox.types';
 
 /**
@@ -140,7 +141,11 @@ export async function listWhatsAppConversations(
 		pathWithQuery: `whatsapp_conversations?select=${CONVERSATION_SELECT}&order=last_message_at.desc,id.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
 		useServiceRole: true,
 	});
-	return rows.map((row) => ({
+	return rows.map(mapConversationRow);
+}
+
+function mapConversationRow(row: ConversationRow): WhatsAppConversation {
+	return {
 		id: row.id,
 		userId: row.user_id,
 		phoneE164: row.phone_e164,
@@ -150,7 +155,85 @@ export async function listWhatsAppConversations(
 		lastMessageAt: row.last_message_at,
 		lastInboundAt: row.last_inbound_at,
 		unreadCount: row.unread_count,
-	}));
+	};
+}
+
+/** Reads a single conversation by id, or null when it does not exist. */
+export async function getWhatsAppConversationById(
+	conversationId: string,
+): Promise<WhatsAppConversation | null> {
+	const rows = await supabaseRestRequest<ConversationRow[]>({
+		pathWithQuery: `whatsapp_conversations?id=eq.${encodeURIComponent(conversationId)}&select=${CONVERSATION_SELECT}&limit=1`,
+		useServiceRole: true,
+	});
+	return rows[0] ? mapConversationRow(rows[0]) : null;
+}
+
+/** Looks up an outbound message previously stored with the same `clientRequestId` idempotency key. */
+export async function findOutboundMessageByClientRequestId(
+	conversationId: string,
+	clientRequestId: string,
+): Promise<WhatsAppMessage | null> {
+	const rows = await supabaseRestRequest<MessageRow[]>({
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.outbound&content->>client_request_id=eq.${encodeURIComponent(clientRequestId)}&select=${MESSAGE_SELECT}&limit=1`,
+		useServiceRole: true,
+	});
+	const row = rows[0];
+	if (!row) return null;
+	const statuses = await readStatuses([row.wamid]);
+	return {
+		id: row.id,
+		wamid: row.wamid,
+		direction: row.direction,
+		messageType: row.message_type,
+		body: row.body,
+		content: row.content,
+		sentAt: row.sent_at,
+		createdAt: row.created_at,
+		statuses: statuses
+			.filter((status) => status.wamid === row.wamid)
+			.map((status) => ({
+				status: status.status,
+				occurredAt: status.occurred_at,
+				errorCode: status.error_code,
+				errorTitle: status.error_title,
+			})),
+	};
+}
+
+/** Merges private attachment metadata into an already stored message's `content` JSON object. */
+export async function attachWhatsAppMediaReference(
+	wamid: string,
+	media: WhatsAppStoredMediaRef,
+): Promise<boolean> {
+	const existingRows = await supabaseRestRequest<Array<{ content: Record<string, unknown> }>>({
+		pathWithQuery: `whatsapp_messages?wamid=eq.${encodeURIComponent(wamid)}&select=content&limit=1`,
+		useServiceRole: true,
+	});
+	const current = existingRows[0];
+	if (!current) return false;
+
+	const updated = await supabaseRestRequest<Array<{ wamid: string }>>({
+		pathWithQuery: `whatsapp_messages?wamid=eq.${encodeURIComponent(wamid)}&select=wamid`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=representation',
+		body: {
+			content: {
+				...current.content,
+				stored_media: {
+					media_id: media.mediaId,
+					object_key: media.objectKey,
+					mime_type: media.mimeType,
+					size: media.size,
+					sha256: media.sha256,
+					stored_at: media.storedAt,
+					expires_at: media.expiresAt,
+				},
+			},
+		},
+	});
+	return updated.length > 0;
 }
 
 async function readStatuses(wamids: string[]): Promise<StatusRow[]> {

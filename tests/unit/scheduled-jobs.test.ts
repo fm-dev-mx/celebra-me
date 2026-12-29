@@ -103,6 +103,7 @@ const retentionResult = {
 const whatsAppRetentionResult = {
 	conversationsDeleted: 3,
 	orphanStatusesDeleted: 0,
+	mediaObjectsDeleted: 0,
 	batches: 1,
 	complete: true,
 };

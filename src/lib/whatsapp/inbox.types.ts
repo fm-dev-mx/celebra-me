@@ -75,6 +75,16 @@ export interface WhatsAppChatsExport {
 	statuses: Record<string, unknown>[];
 }
 
+export interface WhatsAppStoredMediaRef {
+	mediaId: string;
+	objectKey: string;
+	mimeType: string;
+	size: number;
+	sha256: string;
+	storedAt: string;
+	expiresAt: string;
+}
+
 export interface WhatsAppChatsDeletion {
 	conversations: number;
 	messages: number;
