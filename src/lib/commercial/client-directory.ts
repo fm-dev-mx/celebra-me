@@ -67,6 +67,8 @@ export interface DirectoryCustomer {
 	email: string | null;
 	phoneE164: string | null;
 	createdFromLeadId: string | null;
+	/** MXN in favor for recommending someone. */
+	referralCredit: number;
 	createdAt: string;
 }
 
@@ -122,6 +124,7 @@ interface LeadEntry {
 
 export interface ClientEntry {
 	summary: ClientSummary;
+	referralCredit: number;
 	journey: ClientJourney;
 	orders: OrderEntry[];
 	openLead: DirectoryLead | null;
@@ -461,6 +464,7 @@ function toEntry(group: Group, now: Date): ClientEntry {
 			action: journey.action && buildAction(journey.action, key, order),
 			balanceDue: orders.reduce((sum, entry) => sum + entry.journey.balanceDue, 0),
 		},
+		referralCredit: group.customer?.referralCredit ?? 0,
 		journey,
 		orders,
 		openLead: open?.lead ?? null,
@@ -664,6 +668,7 @@ export function toClientDetail(entry: ClientEntry): ClientDetail {
 		customerId: entry.leads.some(({ id }) => id === entry.summary.key)
 			? null
 			: entry.summary.key,
+		referralCredit: entry.referralCredit,
 		steps: entry.journey.steps,
 		orders: entry.orders.map((item) => toOrderView(item, entry.summary.key, primaryId)),
 		folios: entry.leads.map((lead) => lead.leadCode),

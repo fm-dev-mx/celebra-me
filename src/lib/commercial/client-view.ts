@@ -126,6 +126,8 @@ export interface ClientDetail {
 	client: ClientSummary;
 	/** Null while the client is only a prospect. */
 	customerId: string | null;
+	/** MXN in favor for recommending someone. No order spends it: whoever sells lowers the price. */
+	referralCredit: number;
 	steps: ClientStep[];
 	orders: ClientOrderView[];
 	folios: string[];

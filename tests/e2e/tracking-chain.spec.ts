@@ -136,3 +136,31 @@ test('a real invitation sends nothing, even on a device that accepted every cook
 	expect(own).toEqual([]);
 	expect(thirdParty).toEqual([]);
 });
+
+test('a referral link gives us the code and Meta and Google an address without it', async ({
+	page,
+}) => {
+	const { thirdParty, named } = await interceptTracking(page);
+	// The real Pixel reports the address it finds when it runs, and the page before it.
+	await page.route('**/fbevents.js', (route) =>
+		route.fulfill({
+			contentType: 'application/javascript',
+			body: 'window.seenByPixel = [location.href, document.referrer];',
+		}),
+	);
+	const seenByPixel = async () => {
+		const seen = await page.waitForFunction(() => Reflect.get(window, 'seenByPixel'));
+		return (await seen.jsonValue()) as string[];
+	};
+	await rememberConsent(page, { analytics: true, marketing: true });
+	await page.goto('/?utm_source=ig&ref=ana24');
+	expect((await seenByPixel())[0]).toMatch(/\/\?utm_source=ig$/u);
+	await expect.poll(() => named('page_viewed')[0]).toMatchObject({ referralCode: 'ANA24' });
+
+	await page.evaluate(() => window.location.assign('/demos'));
+	await page.waitForURL('**/demos');
+	const [address, previous] = await seenByPixel();
+	expect(address).toMatch(/\/demos$/u);
+	expect(previous).toMatch(/\/\?utm_source=ig$/u);
+	expect(thirdParty.join('\n')).not.toMatch(/ana24/iu);
+});

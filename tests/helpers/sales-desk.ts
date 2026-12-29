@@ -103,6 +103,7 @@ export class SalesDesk {
 				email: 'mariana@example.com',
 				phoneE164: '+526687654321',
 				createdFromLeadId: null,
+				referralCredit: 0,
 				createdAt: '2026-12-01T18:00:00.000Z',
 			},
 		],
@@ -373,6 +374,7 @@ export class SalesDesk {
 					? `+52${sale.customerPhone.replace(/\D/g, '').slice(-10)}`
 					: null,
 				createdFromLeadId: lead?.id ?? null,
+				referralCredit: 0,
 				createdAt: DESK_NOW.toISOString(),
 			});
 		if (lead) Object.assign(lead, { customerId, stage: 'order_confirmed' });

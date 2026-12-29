@@ -78,6 +78,7 @@ const customer = (id: string, name: string) => ({
 	email: null,
 	phoneE164: null,
 	createdFromLeadId: null,
+	referralCredit: 0,
 	createdAt: '2026-12-01T18:00:00.000Z',
 });
 
