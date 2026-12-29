@@ -71,7 +71,8 @@ export function buildDemoFilm(slug: string, film: 'opening' | 'ball'): EnvelopeO
 		webm: `/videos/${slug}/${name}.webm`,
 		mp4: `/videos/${slug}/${name}.mp4`,
 		poster: `/videos/${slug}/${name}-closed.webp`,
-		lastFrame: `/videos/${slug}/${name}-letter.webp`,
+		// Only a letter ends on a sheet the page shows by itself.
+		...(film === 'opening' && { lastFrame: `/videos/${slug}/${name}-letter.webp` }),
 	});
 	return { ...cut(film), wide: cut(`${film}-wide`) };
 }

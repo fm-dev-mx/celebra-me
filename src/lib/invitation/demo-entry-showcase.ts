@@ -76,6 +76,7 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 		if (index === current) return;
 		current = index;
 		stop();
+		const held = document.activeElement;
 		choices.forEach((choice, at) => (choice.hidden = at !== index));
 		bars.forEach((bar, at) => {
 			if (at === index) bar.setAttribute('aria-current', 'true');
@@ -84,6 +85,12 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 		for (const step of steps) {
 			const next = index + Number(step.dataset.showcaseStep);
 			step.disabled = next < 0 || next >= slides.length;
+		}
+		// What had the focus may have just gone; without it the arrow keys would stop answering.
+		if (choices.some((choice) => choice === held))
+			choices[index].focus({ preventScroll: true });
+		else if (steps.some((step) => step === held && step.disabled)) {
+			steps.find((step) => !step.disabled)?.focus({ preventScroll: true });
 		}
 		run(index);
 		if (plays()) [index + 1, index - 1].forEach(load);

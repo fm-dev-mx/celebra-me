@@ -80,8 +80,8 @@ describe('demo openings', () => {
 			const film = envelope.enabled ? envelope.data?.openingVideo : undefined;
 			const cuts = film ? [film, film.wide!] : [];
 			for (const { webm, mp4, poster, lastFrame } of cuts) {
-				for (const file of [webm, mp4, poster, lastFrame])
-					expect(isPublished(file!)).toBe(true);
+				for (const file of [webm, mp4, poster]) expect(isPublished(file!)).toBe(true);
+				if (entry === 'carta') expect(isPublished(lastFrame!)).toBe(true);
 			}
 			if (entry === 'estuche') {
 				for (const key of [

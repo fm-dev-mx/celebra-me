@@ -197,9 +197,10 @@ invitation profiles.
   Each demo with its own film sets the inks of its paper in its profile.
 - envelope.revealVariant mirror-ball: a pre-rendered film of a mirror ball (`envelope.openingVideo`,
   with a `wide` cut) that turns, spills its light over the room and clears onto the cover, under
-  live words. It shares the player of `filmed-letter` (`src/lib/invitation/gate-film.ts`), including
-  what happens when a film is refused, late or stalled; reduced motion shows its `lastFrame`.
-  Profiles tune it only through `--mirror-ball-*` tokens; the demos are its first consumers.
+  live words. It shares the player of `filmed-letter` (`src/lib/invitation/gate-film.ts`), but it
+  has no letter to rest on: a film that is refused, late or stalled clears onto the cover, and
+  reduced motion goes straight to it. Profiles tune it only through `--mirror-ball-*` tokens; the
+  demos are its first consumers.
 - envelope.revealVariant jewel-case: no envelope and no letter. A closed case seen from above
   carries the names, the date and the guest on its lid; on open the lid turns back, the view travels
   into the stone of the crown and its light clears onto the cover (3.2 s). Reduced motion clears the

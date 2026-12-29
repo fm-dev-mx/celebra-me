@@ -21,6 +21,10 @@ const stills = import.meta.glob<ImageMetadata>('../../invitations/demos/*/entrie
 });
 const stillOf = (entry: string) =>
 	stills[`../../invitations/demos/${selection.demoSlug}/entries/${entry}.webp`];
+const options = selection.options.map((option) => ({
+	...option,
+	action: option.isCurrent ? 'Seguir con esta entrada' : 'Abrir así la invitación',
+}));
 const steps = [
 	{ by: -1, label: 'Entrada anterior', path: 'M15 5l-7 7 7 7' },
 	{ by: 1, label: 'Entrada siguiente', path: 'M9 5l7 7-7 7' },
@@ -36,7 +40,7 @@ const steps = [
 	<div class="demo-entry-panel__screen">
 		<ul class="demo-entry-panel__track" data-showcase-track>
 			{
-				selection.options.map((option) => {
+				options.map((option) => {
 					const still = stillOf(option.id);
 					return (
 						<li class="demo-entry-slide" data-showcase-slide>
@@ -88,7 +92,7 @@ const steps = [
 		<div class="demo-entry-panel__foot">
 			<div class="demo-entry-panel__bars">
 				{
-					selection.options.map((option) => (
+					options.map((option) => (
 						<button type="button" class="demo-entry-panel__bar" aria-label={option.name} data-showcase-to>
 							<span />
 						</button>
@@ -96,10 +100,11 @@ const steps = [
 				}
 			</div>
 			{
-				selection.options.map((option) => (
+				options.map((option) => (
 					<a
 						href={option.href}
 						class="demo-entry-option"
+						aria-label={`${option.action}: ${option.name}`}
 						aria-current={option.isCurrent ? 'true' : undefined}
 						data-showcase-choice
 						data-demo-entry-option
@@ -112,7 +117,7 @@ const steps = [
 						data-event-type={selection.eventType}
 						data-demo-slug={selection.demoSlug}
 					>
-						{option.isCurrent ? 'Seguir con esta entrada' : 'Abrir así la invitación'}
+						{option.action}
 					</a>
 				))
 			}

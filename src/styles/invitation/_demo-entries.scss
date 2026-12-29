@@ -456,9 +456,9 @@ html:has(.demo-entry-panel[open]) {
 			linear-gradient(
 				to top,
 				var(--demo-entry-ground) 4%,
-				color-mix(in srgb, var(--demo-entry-ground) 86%, transparent)
-					var(--demo-entry-night, 25%),
-				transparent calc(var(--demo-entry-night, 25%) + 23%)
+				color-mix(in srgb, var(--demo-entry-ground) 97%, transparent)
+					var(--demo-entry-night, 35%),
+				transparent calc(var(--demo-entry-night, 35%) + 17%)
 			),
 			linear-gradient(
 				to bottom,

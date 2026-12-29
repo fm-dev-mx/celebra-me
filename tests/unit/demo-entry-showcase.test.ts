@@ -57,7 +57,7 @@ describe('showcase playback', () => {
 				)
 				.join('')}</div>
 			${ids.map(() => '<button data-showcase-to><i></i></button>').join('')}
-			${ids.map((id, at) => `<a data-showcase-choice ${at ? '' : 'aria-current="true"'}>${id}</a>`).join('')}
+			${ids.map((id, at) => `<a href="#${id}" data-showcase-choice ${at ? '' : 'aria-current="true"'}>${id}</a>`).join('')}
 			<button data-showcase-step="-1"></button><button data-showcase-step="1"></button>
 		</div>`;
 		panel = document.querySelector('#panel') as HTMLElement;
@@ -95,6 +95,28 @@ describe('showcase playback', () => {
 		press('ArrowRight');
 		expect(shown()).toBe(2);
 		expect(panel.querySelectorAll('[data-showcase-to][aria-current]')).toHaveLength(1);
+	});
+
+	it('keeps the keyboard inside when what it was on goes away', () => {
+		mountShowcase(panel).open();
+		const choices = [...panel.querySelectorAll<HTMLElement>('[data-showcase-choice]')];
+		const [back, next] = panel.querySelectorAll<HTMLButtonElement>('[data-showcase-step]');
+		const press = (key: string) => {
+			document.activeElement?.dispatchEvent(
+				new KeyboardEvent('keydown', { key, bubbles: true }),
+			);
+			jest.runOnlyPendingTimers();
+		};
+		choices[1].focus();
+		press('ArrowLeft');
+		expect(document.activeElement).toBe(choices[0]);
+		press('ArrowRight');
+		expect(document.activeElement).toBe(choices[1]);
+		next.focus();
+		next.click();
+		jest.runOnlyPendingTimers();
+		expect(next.disabled).toBe(true);
+		expect(document.activeElement).toBe(back);
 	});
 
 	it('plays the centred clip again after a rest, until it closes', () => {
