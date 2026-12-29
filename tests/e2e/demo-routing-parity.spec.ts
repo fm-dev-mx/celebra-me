@@ -280,17 +280,21 @@ test.describe('Demo Routing Parity', () => {
 			test(`${path} brings the demos title below the header`, async ({ page }) => {
 				await page.goto(path);
 				await page.getByRole('link', { name: 'Ver demos', exact: true }).click();
-				const gap = () =>
-					page.evaluate(() => {
-						const box = (selector: string) =>
-							document.querySelector(selector)!.getBoundingClientRect();
-						return {
-							title: box('#demos-title').top - box('header').bottom,
-							section: box('#demos').top,
-						};
-					});
-				await expect.poll(async () => (await gap()).section).toBeLessThanOrEqual(71);
-				expect((await gap()).title).toBeGreaterThanOrEqual(0);
+				// The scroll is smooth: measure once it has moved and come to rest.
+				let last = 0;
+				await expect
+					.poll(async () => {
+						const before = last;
+						last = await page.evaluate(() => window.scrollY);
+						return last > 0 && last === before;
+					})
+					.toBe(true);
+				const { title, header } = await page.evaluate(() => ({
+					title: document.querySelector('#demos-title')!.getBoundingClientRect().top,
+					header: document.querySelector('header')!.getBoundingClientRect().bottom,
+				}));
+				expect(title).toBeGreaterThanOrEqual(header);
+				expect(title).toBeLessThan(header + 120);
 			});
 
 			test(`the landing tab links to ${path}`, async ({ page }) => {
