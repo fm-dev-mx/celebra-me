@@ -53,6 +53,10 @@ interface ImportMetaEnv {
 	readonly META_AD_ACCOUNT_ID: string;
 	readonly META_PIXEL_ID: string;
 	readonly META_TEST_EVENT_CODE: string;
+	/** Server-only app secret that signs the WhatsApp Cloud API webhooks. */
+	readonly WHATSAPP_APP_SECRET: string;
+	/** Server-only token Meta echoes when the WhatsApp webhook address is registered. */
+	readonly WHATSAPP_VERIFY_TOKEN: string;
 	readonly TRUST_DEVICE_SECRET: string;
 	readonly TRUST_DEVICE_MAX_AGE_DAYS: string;
 	readonly REQUIRE_FRESH_MFA_FOR_ADMIN: string;
