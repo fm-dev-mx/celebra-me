@@ -1,0 +1,649 @@
+// Full-screen opening of an event page (EventNameScreens.astro): the envelope that opens on a name
+// and the demos with that same name. Sizes that depend on the screen use container units, so the
+// script only says how wide the name is (`--name-ems`).
+@use '../fonts/pinyon-script';
+@use '../global/a11y' as a11y;
+
+// Keep in step with `wideMedia` in EventNameScreens.astro.
+@mixin wide {
+	@media (width >= 860px) and (aspect-ratio >= 1) {
+		@content;
+	}
+}
+
+// The page without JavaScript: closed envelope and a plain list of demos.
+@mixin unscripted {
+	@media (scripting: none) {
+		@content;
+	}
+}
+
+.event-name-screens {
+	--screen-ground: rgb(29 15 18);
+	--screen-ivory: rgb(253 243 231);
+	--screen-ink: rgb(58 18 29);
+	--screen-letter: rgb(90 20 35);
+	--screen-letter-name: rgb(139 26 44);
+	--screen-script: 'Pinyon Script', cursive;
+
+	background: var(--screen-ground);
+	color: var(--screen-ivory);
+	font: 400 1.0625rem/1.5 var(--landing-sans);
+
+	:where(h1, h2, h3, p) {
+		margin: 0;
+	}
+
+	:is(a, button, input):focus-visible {
+		outline: 3px solid rgb(255 255 255);
+		outline-offset: 3px;
+	}
+
+	:is(.landing-button, .landing-button.whatsapp-button) {
+		width: auto;
+		min-height: 54px;
+		padding-inline: 28px;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+		white-space: nowrap;
+	}
+
+	.landing-link {
+		@include a11y.touch-target;
+
+		padding-inline: 6px;
+		color: var(--screen-ivory);
+		font-weight: 400;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--screen-ivory);
+		}
+	}
+}
+
+.event-screen {
+	&__stage {
+		container-type: size;
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		height: 100svh;
+		min-height: 560px;
+	}
+
+	&__cover {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.event-envelope {
+	// Dark corner behind the logo.
+	&::before {
+		content: '';
+		position: absolute;
+		z-index: 3;
+		top: 0;
+		left: 0;
+		width: min(420px, 100%);
+		height: 150px;
+		background: radial-gradient(
+			ellipse at 0 0,
+			rgb(29 15 18 / 90%) 30%,
+			rgb(29 15 18 / 0%) 72%
+		);
+		pointer-events: none;
+	}
+
+	&__film {
+		opacity: 0%;
+
+		[data-playing] > & {
+			opacity: 100%;
+		}
+	}
+
+	&__still {
+		display: none;
+
+		[data-still] > & {
+			display: block;
+		}
+	}
+
+	&__shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgb(29 15 18 / 95%) 0,
+			rgb(29 15 18 / 79%) 17%,
+			rgb(29 15 18 / 0%) 34%,
+			rgb(29 15 18 / 0%) 62%,
+			rgb(29 15 18 / 90%) 78%,
+			var(--screen-ground) 100%
+		);
+
+		@include a11y.motion-safe {
+			transition: opacity 0.8s;
+		}
+
+		@include wide {
+			background: linear-gradient(
+				90deg,
+				var(--screen-ground) 0,
+				rgb(29 15 18 / 93%) 24%,
+				rgb(29 15 18 / 0%) 40%
+			);
+		}
+	}
+
+	&__home {
+		position: absolute;
+		z-index: 6;
+		top: 18px;
+		left: max(20px, 4vw);
+		line-height: 0;
+	}
+
+	&__copy {
+		position: absolute;
+		z-index: 4;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 76px 20px 22px;
+
+		@include a11y.motion-safe {
+			transition:
+				opacity 0.45s,
+				visibility 0.45s;
+		}
+
+		@include wide {
+			justify-content: center;
+			gap: 28px;
+			width: 33%;
+			padding: 60px 0 0 4vw;
+		}
+	}
+
+	&__title {
+		--title-size: clamp(1.875rem, min(10.4vw, 5.4cqh), 2.75rem);
+
+		color: inherit;
+		font: 500 var(--title-size) / 1.02 var(--landing-serif);
+		letter-spacing: -0.015em;
+		text-align: center;
+		text-wrap: balance;
+
+		@include wide {
+			--title-size: clamp(2.375rem, 3.9vw, 3.875rem);
+
+			text-align: left;
+		}
+	}
+
+	&__form {
+		display: grid;
+		gap: 10px;
+		width: min(100%, 460px);
+		margin-inline: auto;
+		text-align: center;
+
+		label {
+			font-size: var(--landing-text-body);
+		}
+
+		input {
+			width: 100%;
+			height: 58px;
+			padding: 0 26px;
+			border: 0;
+			border-radius: var(--landing-radius-pill);
+			background: var(--screen-ivory);
+			color: var(--screen-ink);
+			font: 500 1.5rem var(--landing-serif);
+			text-align: center;
+
+			&::placeholder {
+				color: rgb(58 18 29 / 66%);
+				opacity: 100%;
+			}
+		}
+
+		small {
+			color: rgb(233 213 204);
+			font-size: var(--landing-text-note);
+		}
+
+		@include wide {
+			margin-inline: 0;
+			text-align: left;
+
+			input {
+				text-align: left;
+			}
+		}
+
+		@include unscripted {
+			display: none;
+		}
+	}
+
+	// The sheet of the last film frame, found with the same rule as `object-fit: cover`: one frame
+	// pixel is `--px` on screen, and the frame is centred.
+	&__letter {
+		--px: max(100cqw / 900, 100cqh / 1800);
+		--sheet: calc(var(--px) * 702);
+
+		position: absolute;
+		z-index: 3;
+		top: calc(50cqh - var(--px) * 477);
+		left: calc(50cqw - var(--sheet) / 2);
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 0.35em;
+		width: var(--sheet);
+		height: calc(var(--px) * 954);
+		color: var(--screen-letter);
+		font: 400 clamp(1.0625rem, var(--sheet) * 0.06, 1.75rem) / 1.25 var(--landing-serif);
+		text-align: center;
+		visibility: hidden;
+
+		&:focus,
+		&:focus-visible {
+			outline: none;
+		}
+
+		> * {
+			opacity: 0%;
+			transform: translateY(10px);
+		}
+
+		@include wide {
+			--px: max(100cqw / 1600, 100cqh / 1000);
+			--sheet: calc(var(--px) * 544);
+
+			top: calc(50cqh - var(--px) * 390);
+			height: calc(var(--px) * 780);
+		}
+	}
+
+	&__name {
+		padding: 0.1em 0.12em;
+		color: var(--screen-letter-name);
+		font: 400 min(170px, var(--sheet) * 0.42, var(--sheet) * 0.86 / var(--name-ems, 2.4)) / 1
+			var(--screen-script);
+		white-space: nowrap;
+	}
+
+	&__next {
+		position: absolute;
+		z-index: 5;
+		inset: auto 0 0;
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-content: center;
+		justify-items: center;
+		gap: 4px 18px;
+		padding: 44px 20px 18px;
+		background: linear-gradient(rgb(29 15 18 / 0%), rgb(29 15 18 / 91%) 45%);
+		opacity: 0%;
+		visibility: hidden;
+
+		> .landing-button {
+			grid-column: 1 / -1;
+		}
+
+		@include wide {
+			inset: auto 3vw 5vh auto;
+			width: 25vw;
+			padding: 0;
+			background: none;
+		}
+
+		@include unscripted {
+			opacity: 100%;
+			visibility: visible;
+		}
+	}
+
+	&[data-state='opening'],
+	&[data-state='open'] {
+		.event-envelope__copy {
+			opacity: 0%;
+			visibility: hidden;
+		}
+
+		.event-envelope__shade {
+			opacity: 0%;
+		}
+	}
+
+	&[data-state='open'] {
+		.event-envelope__letter {
+			visibility: visible;
+
+			> * {
+				opacity: 100%;
+				transform: none;
+
+				@include a11y.motion-safe {
+					transition:
+						opacity 1s,
+						transform 1s;
+				}
+			}
+
+			> :nth-child(2) {
+				@include a11y.motion-safe {
+					transition-delay: 0.35s;
+				}
+			}
+
+			> :nth-child(3) {
+				@include a11y.motion-safe {
+					transition-delay: 1s;
+				}
+			}
+		}
+
+		.event-envelope__next {
+			opacity: 100%;
+			visibility: visible;
+
+			@include a11y.motion-safe {
+				transition: opacity 0.8s 1.4s;
+			}
+		}
+	}
+}
+
+// The cookie notice sits on the bottom edge until it is answered: the controls stay above it.
+body:has(#consent-banner-bar[style*='block']) {
+	.event-envelope__copy,
+	.event-envelope__next {
+		padding-bottom: 128px;
+	}
+
+	.event-styles {
+		--foot: 124px;
+	}
+
+	.event-envelope__next {
+		@include wide {
+			padding-bottom: 64px;
+		}
+	}
+}
+
+.event-styles {
+	// Space under the buttons, and the height of the buttons of each style.
+	--foot: 18px;
+	--actions: 102px;
+
+	background: rgb(0 0 0);
+	touch-action: pan-y;
+
+	@include wide {
+		--foot: 5vh;
+		--actions: 54px;
+	}
+
+	&__copy {
+		position: absolute;
+		z-index: 4;
+		inset: auto 0 calc(var(--foot) + var(--actions) + 12px);
+		display: grid;
+		justify-items: center;
+		gap: 12px;
+		padding-inline: 20px;
+		text-align: center;
+
+		@include wide {
+			justify-items: start;
+			width: 62%;
+			padding-inline: 4vw 0;
+			text-align: left;
+		}
+	}
+
+	&__title {
+		color: inherit;
+		font: 500 1.0625rem/1.3 var(--landing-sans);
+
+		@include wide {
+			font-size: var(--landing-text-lead-lg);
+		}
+	}
+
+	&__name {
+		--name-size: min(118px, (100cqw - 64px) / var(--name-ems, 2.4));
+
+		width: 100%;
+		height: 1.5em;
+		padding: 0 0.1em;
+		border: 0;
+		border-radius: var(--landing-radius-chip);
+		background: none;
+		color: rgb(255 255 255);
+		font: 400 var(--name-size) / 1.15 var(--screen-script);
+		text-align: center;
+		text-shadow: 0 2px 30px rgb(0 0 0 / 60%);
+
+		@include wide {
+			--name-size: min(190px, 23cqh, 50cqw / var(--name-ems, 2.4));
+
+			text-align: left;
+		}
+	}
+
+	&__hint {
+		color: rgb(241 228 220);
+		font-size: var(--landing-text-note);
+	}
+
+	&__picks {
+		display: flex;
+		justify-content: center;
+		gap: 10px;
+
+		button {
+			width: 54px;
+			height: 54px;
+			padding: 0;
+			overflow: hidden;
+			border: 2px solid rgb(255 255 255 / 40%);
+			border-radius: 50%;
+			background: rgb(51 51 51);
+			cursor: pointer;
+
+			&[aria-pressed='true'] {
+				border: 3px solid rgb(255 255 255);
+			}
+
+			@include wide {
+				width: 64px;
+				height: 64px;
+			}
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: 50% 18%;
+		}
+	}
+
+	&__status {
+		@include a11y.visually-hidden;
+	}
+
+	&__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+}
+
+.event-style {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+
+	&.is-leaving {
+		z-index: 1;
+		visibility: visible;
+	}
+
+	&.is-current {
+		z-index: 2;
+		visibility: visible;
+	}
+
+	// Veil under the words.
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			rgb(0 0 0 / 47%) 0,
+			rgb(0 0 0 / 0%) 20%,
+			rgb(0 0 0 / 0%) 34%,
+			rgb(0 0 0 / 60%) 52%,
+			rgb(0 0 0 / 80%) 74%,
+			rgb(0 0 0 / 93%) 100%
+		);
+		pointer-events: none;
+
+		@include wide {
+			background:
+				linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 0%) 22%),
+				linear-gradient(
+					90deg,
+					rgb(0 0 0 / 80%) 0,
+					rgb(0 0 0 / 40%) 34%,
+					rgb(0 0 0 / 0%) 62%
+				);
+		}
+	}
+
+	.event-screen__cover {
+		object-position: 50% 30%;
+		transform: scale(1.09);
+	}
+
+	&:is([data-style='demo-xv-western'], [data-style='demo-xv-enchanted-rose']) {
+		.event-screen__cover {
+			object-position: 50% 40%;
+		}
+	}
+
+	&.is-current .event-screen__cover {
+		transform: none;
+
+		@include a11y.motion-safe {
+			transition: transform 6s cubic-bezier(0.1, 0.6, 0.2, 1);
+		}
+	}
+
+	&__actions {
+		position: absolute;
+		z-index: 1;
+		inset: auto 0 var(--foot);
+		display: grid;
+		justify-items: center;
+		gap: 4px;
+
+		@include wide {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			padding-left: 4vw;
+		}
+	}
+
+	&__name {
+		@include a11y.visually-hidden;
+	}
+}
+
+@include unscripted {
+	.event-name-screens .event-screen__scripted {
+		display: none;
+	}
+
+	.event-screen__stage.event-styles {
+		container-type: inline-size;
+		height: auto;
+		padding: 56px 20px;
+	}
+
+	.event-styles__copy {
+		position: static;
+		justify-items: center;
+		width: auto;
+		padding: 0;
+	}
+
+	.event-styles__list {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 40px 26px;
+		margin-top: 28px;
+	}
+
+	.event-style {
+		position: relative;
+		inset: auto;
+		flex: 0 1 300px;
+		visibility: visible;
+
+		@include wide {
+			flex-basis: 380px;
+		}
+
+		&::after {
+			display: none;
+		}
+
+		.event-screen__cover {
+			position: static;
+			height: auto;
+			aspect-ratio: 2 / 3;
+			border-radius: var(--landing-radius-card);
+			transform: none;
+
+			@include wide {
+				aspect-ratio: 3 / 2;
+			}
+		}
+	}
+
+	.event-style__actions {
+		position: static;
+		display: grid;
+		justify-items: center;
+		margin-top: 14px;
+		padding: 0;
+	}
+
+	.event-style__name {
+		position: static;
+		width: auto;
+		height: auto;
+		margin: 0 0 8px;
+		clip-path: none;
+		color: inherit;
+		font: 500 2.1rem/1.1 var(--landing-serif);
+	}
+}

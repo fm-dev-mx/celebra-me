@@ -9,6 +9,7 @@ import {
 	type VitrinaDemo,
 	type VitrinaEvent,
 } from '@/data/landing-vitrina.data';
+import type { EventAssetKey } from '@/lib/assets/asset-keys';
 import { CLIENT_TESTIMONIALS } from '@/data/testimonials.data';
 import type {
 	FAQData,
@@ -18,17 +19,37 @@ import type {
 
 type EventPageId = 'xv' | 'boda';
 
-export interface EventPageData {
+/** Cover with one large phone, and a card per demo below. */
+export interface PhoneOpening {
+	kind: 'phone';
+	lead: string;
+	/** The one large image of the cover. */
+	cover: VitrinaDemo;
+	demosLead: string;
+}
+
+/** Photos of a demo that fill a tall screen and a wide one. */
+interface DemoStylePhotos {
+	slug: string;
+	tall: EventAssetKey;
+	wide: EventAssetKey;
+}
+
+/** Envelope that opens on the typed name, and the demos full screen with that name. */
+export interface NameOpening {
+	kind: 'name';
+	photos: readonly DemoStylePhotos[];
+}
+
+export interface EventPageData<Opening = PhoneOpening | NameOpening> {
 	id: EventPageId;
 	path: `/demos/${EventPageId}`;
 	seo: { title: string; description: string };
 	event: VitrinaEvent;
 	title: string;
-	lead: string;
-	/** The one large image of the cover. */
-	cover: VitrinaDemo;
+	opening: Opening;
+	/** In the order the page shows them. */
 	demos: readonly VitrinaDemo[];
-	demosLead: string;
 	testimonials: TestimonialsData;
 	faq: FAQData;
 	/** WhatsApp message of the cover and the closing. */
@@ -46,33 +67,43 @@ const faq: FAQData = {
 	}),
 };
 
-interface EventPageCopy {
+interface EventPageCopy<Opening> {
 	seo: EventPageData['seo'];
 	title: string;
-	lead: string;
-	coverSlug: string;
-	demosLead: string;
+	opening: Opening;
 	testimonials: TestimonialItem[];
 	/** Privacy note, when it differs from the one of the landing. */
 	notice?: string;
 	message: string;
 }
 
-function buildEventPage(id: EventPageId, copy: EventPageCopy): EventPageData {
-	const items = LANDING_DEMO_GROUPS.find((group) => group.id === id)?.items ?? [];
-	const event = items[0]?.event;
-	const cover = items.find(({ demo }) => demo.slug === copy.coverSlug)?.demo;
-	if (!event || !cover) throw new Error(`The ${id} page has no demos or no cover demo.`);
+const demosOf = (id: EventPageId) =>
+	(LANDING_DEMO_GROUPS.find((group) => group.id === id)?.items ?? []).map(({ demo }) => demo);
+
+function pickDemo(id: EventPageId, slug: string): VitrinaDemo {
+	const demo = demosOf(id).find((candidate) => candidate.slug === slug);
+	if (!demo) throw new Error(`The ${id} tab of the landing has no demo ${slug}.`);
+	return demo;
+}
+
+function buildEventPage<Opening extends PhoneOpening | NameOpening>(
+	id: EventPageId,
+	copy: EventPageCopy<Opening>,
+): EventPageData<Opening> {
+	const event = LANDING_DEMO_GROUPS.find((group) => group.id === id)?.items[0]?.event;
+	if (!event) throw new Error(`The ${id} page has no demos.`);
+	const { opening } = copy;
 	return {
 		id,
 		path: `/demos/${id}`,
 		seo: copy.seo,
 		event,
 		title: copy.title,
-		lead: copy.lead,
-		cover,
-		demos: items.map(({ demo }) => demo),
-		demosLead: copy.demosLead,
+		opening,
+		demos:
+			opening.kind === 'name'
+				? opening.photos.map(({ slug }) => pickDemo(id, slug))
+				: demosOf(id),
 		testimonials: {
 			title: landingData.testimonials.title,
 			testimonials: copy.testimonials,
@@ -83,16 +114,23 @@ function buildEventPage(id: EventPageId, copy: EventPageCopy): EventPageData {
 	};
 }
 
-export const XV_PAGE = buildEventPage('xv', {
+export const XV_PAGE = buildEventPage<NameOpening>('xv', {
 	seo: {
 		title: 'Invitaciones digitales para XV años | Celebra-me',
 		description:
 			'Mira demos de invitaciones digitales para XV años y elige tu estilo. Sin anticipo: pagas al aprobar tu invitación terminada.',
 	},
-	title: 'Invitaciones digitales para XV años',
-	lead: 'Elige un estilo y lo adaptamos a tus fotos, tus colores y tu fiesta. Sin anticipo: pagas al aprobarla terminada.',
-	coverSlug: 'demo-xv-celestial-blue',
-	demosLead: 'Abre una demo: así la verán tus invitados.',
+	title: 'Mira cómo se ve su invitación de XV años',
+	opening: {
+		kind: 'name',
+		photos: [
+			{ slug: 'demo-xv-serenata', tall: 'hero', wide: 'gallery05' },
+			{ slug: 'demo-xv-celestial-blue', tall: 'hero', wide: 'gallery06' },
+			{ slug: 'demo-xv-western', tall: 'hero', wide: 'heroDesktop' },
+			{ slug: 'demo-xv-enchanted-rose', tall: 'hero', wide: 'heroDesktop' },
+			{ slug: 'demo-xv-joyero', tall: 'gallery02', wide: 'gallery04' },
+		],
+	},
 	testimonials: [
 		CLIENT_TESTIMONIALS.xvPracticalSystem,
 		CLIENT_TESTIMONIALS.xvPatience,
@@ -101,16 +139,19 @@ export const XV_PAGE = buildEventPage('xv', {
 	message: 'Hola, vi la página de XV años y quiero una invitación digital. Ref. XV-PAGINA',
 });
 
-export const BODA_PAGE = buildEventPage('boda', {
+export const BODA_PAGE = buildEventPage<PhoneOpening>('boda', {
 	seo: {
 		title: 'Invitaciones digitales para boda | Celebra-me',
 		description:
 			'Mira demos de invitaciones digitales para boda y elige tu estilo. Sin anticipo: pagas al aprobar tu invitación terminada.',
 	},
 	title: 'Invitaciones digitales para boda',
-	lead: 'Elige un estilo y lo adaptamos a sus fotos, sus colores y su celebración. Sin anticipo: pagas al aprobarla terminada.',
-	coverSlug: 'demo-brisa',
-	demosLead: 'Abre una demo: así la verán sus invitados.',
+	opening: {
+		kind: 'phone',
+		lead: 'Elige un estilo y lo adaptamos a sus fotos, sus colores y su celebración. Sin anticipo: pagas al aprobarla terminada.',
+		cover: pickDemo('boda', 'demo-brisa'),
+		demosLead: 'Abre una demo: así la verán sus invitados.',
+	},
 	testimonials: [CLIENT_TESTIMONIALS.weddingAttentive],
 	notice: 'Testimonio real. Omitimos el nombre por privacidad.',
 	message: 'Hola, vi la página de bodas y quiero una invitación digital. Ref. BODA-PAGINA',

@@ -26,6 +26,7 @@ describe('landing copy register', () => {
 		'src/pages/demos/index.astro',
 		'src/pages/demos/xv.astro',
 		'src/pages/demos/boda.astro',
+		'src/components/home/EventNameScreens.astro',
 		'src/components/home/EventPage.astro',
 		'src/data/event-pages.data.ts',
 		'src/components/home/Hero.astro',
