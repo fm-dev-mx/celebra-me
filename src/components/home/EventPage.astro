@@ -167,7 +167,12 @@ const quote = { message: page.message, eventType: event.eventType, eventLabel: e
 		</section>
 
 		<LandingTestimonials data={page.testimonials} trackSection={`${page.id}-testimonials`} />
-		<LandingPricing data={landingData.pricing} trackSection={`${page.id}-pricing`} />
+		<LandingPricing
+			data={landingData.pricing}
+			trackSection={`${page.id}-pricing`}
+			eventType={event.eventType}
+			eventLabel={event.label}
+		/>
 		<LandingFaq data={page.faq} trackSection={`${page.id}-faq`} />
 		<LandingClosing data={landingData.contact} trackSection={`${page.id}-contact`} {...quote} />
 		{/* The closing section above already carries WhatsApp and email. */}

@@ -254,11 +254,43 @@ test.describe('Demo Routing Parity', () => {
 				for (const ref of demoRefs)
 					expect(ref).toMatch(new RegExp(`^${prefix}-[A-Z]+-PAGINA$`));
 
+				// The figures of the page never mix with those of the landing.
+				const sections = await page
+					.locator('section[data-track-section]')
+					.evaluateAll((all) => all.map((one) => one.getAttribute('data-track-section')));
+				expect(sections).toEqual(
+					['hero', 'demos', 'testimonials', 'pricing', 'faq', 'contact'].map(
+						(name) => `${id}-${name}`,
+					),
+				);
+				await expect(page.locator('[data-track-package-view]')).toHaveAttribute(
+					'data-source-area',
+					`${id}-pricing`,
+				);
+				// The landing already publishes the questions schema.
+				expect(await page.content()).not.toContain('FAQPage');
+
 				const overflow = await page.evaluate(
 					() =>
 						document.documentElement.scrollWidth - document.documentElement.clientWidth,
 				);
 				expect(overflow).toBeLessThanOrEqual(0);
+			});
+
+			test(`${path} brings the demos title below the header`, async ({ page }) => {
+				await page.goto(path);
+				await page.getByRole('link', { name: 'Ver demos', exact: true }).click();
+				const gap = () =>
+					page.evaluate(() => {
+						const box = (selector: string) =>
+							document.querySelector(selector)!.getBoundingClientRect();
+						return {
+							title: box('#demos-title').top - box('header').bottom,
+							section: box('#demos').top,
+						};
+					});
+				await expect.poll(async () => (await gap()).section).toBeLessThanOrEqual(71);
+				expect((await gap()).title).toBeGreaterThanOrEqual(0);
 			});
 
 			test(`the landing tab links to ${path}`, async ({ page }) => {

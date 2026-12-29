@@ -32,6 +32,8 @@
 }
 
 .event-demos {
+	// «Ver demos» lands below the fixed header.
+	scroll-margin-top: var(--landing-header-height);
 	background: var(--landing-ground);
 	color: var(--landing-text);
 	font: 400 1rem/1.55 var(--landing-sans);
