@@ -1,6 +1,5 @@
 import hero from './hero.webp';
 import portrait from './portrait.webp';
-import family from './family.webp';
 import signature from './signature.webp';
 import signatureAlt from './signature-01.webp';
 import jardin from './jardin.webp';
@@ -20,7 +19,7 @@ import gallery12 from './gallery-12.webp';
 export const assets = {
 	hero,
 	portrait,
-	family,
+	family: portrait,
 	jardin,
 	signature,
 	signatureAlt,
