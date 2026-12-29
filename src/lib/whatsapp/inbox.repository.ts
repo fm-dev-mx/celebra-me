@@ -10,7 +10,12 @@ import type {
 	WhatsAppMessage,
 	WhatsAppMessageDirection,
 	WhatsAppPerson,
+	WhatsAppStoredMediaRef,
 } from '@/lib/whatsapp/inbox.types';
+import {
+	deleteWhatsAppMediaForConversation,
+	getWhatsAppMediaBucket,
+} from '@/lib/whatsapp/media-storage';
 
 /**
  * Server-only storage of the WhatsApp inbox. The tables accept only the service role, so every
@@ -140,7 +145,11 @@ export async function listWhatsAppConversations(
 		pathWithQuery: `whatsapp_conversations?select=${CONVERSATION_SELECT}&order=last_message_at.desc,id.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
 		useServiceRole: true,
 	});
-	return rows.map((row) => ({
+	return rows.map(mapConversationRow);
+}
+
+function mapConversationRow(row: ConversationRow): WhatsAppConversation {
+	return {
 		id: row.id,
 		userId: row.user_id,
 		phoneE164: row.phone_e164,
@@ -150,7 +159,111 @@ export async function listWhatsAppConversations(
 		lastMessageAt: row.last_message_at,
 		lastInboundAt: row.last_inbound_at,
 		unreadCount: row.unread_count,
-	}));
+	};
+}
+
+/** Reads a single conversation by id, or null when it does not exist. */
+export async function getWhatsAppConversationById(
+	conversationId: string,
+): Promise<WhatsAppConversation | null> {
+	const rows = await supabaseRestRequest<ConversationRow[]>({
+		pathWithQuery: `whatsapp_conversations?id=eq.${encodeURIComponent(conversationId)}&select=${CONVERSATION_SELECT}&limit=1`,
+		useServiceRole: true,
+	});
+	return rows[0] ? mapConversationRow(rows[0]) : null;
+}
+
+/** Finds the outbound message stored for `clientRequestId`, other than `exceptMessageId`. */
+export async function findOutboundMessageByClientRequestId(
+	conversationId: string,
+	clientRequestId: string,
+	exceptMessageId?: string,
+): Promise<WhatsAppMessage | null> {
+	const except = exceptMessageId ? `&id=neq.${encodeURIComponent(exceptMessageId)}` : '';
+	const rows = await supabaseRestRequest<MessageRow[]>({
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.outbound&content->>client_request_id=eq.${encodeURIComponent(clientRequestId)}${except}&select=${MESSAGE_SELECT}&limit=1`,
+		useServiceRole: true,
+	});
+	const row = rows[0];
+	if (!row) return null;
+	const statuses = await readStatuses([row.wamid]);
+	return {
+		id: row.id,
+		wamid: row.wamid,
+		direction: row.direction,
+		messageType: row.message_type,
+		body: row.body,
+		content: row.content,
+		sentAt: row.sent_at,
+		createdAt: row.created_at,
+		statuses: statuses
+			.filter((status) => status.wamid === row.wamid)
+			.map((status) => ({
+				status: status.status,
+				occurredAt: status.occurred_at,
+				errorCode: status.error_code,
+				errorTitle: status.error_title,
+			})),
+	};
+}
+
+/** Replaces the wamid or the content of a stored message. False when it no longer exists. */
+export async function updateWhatsAppMessage(
+	messageId: string,
+	changes: Partial<Pick<WhatsAppMessage, 'wamid' | 'content'>>,
+): Promise<boolean> {
+	const updated = await supabaseRestRequest<Array<{ id: string }>>({
+		pathWithQuery: `whatsapp_messages?id=eq.${encodeURIComponent(messageId)}&select=id`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=representation',
+		body: changes,
+	});
+	return updated.length > 0;
+}
+
+/** Deletes one stored message that was never sent. */
+export async function deleteWhatsAppMessage(messageId: string): Promise<void> {
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `whatsapp_messages?id=eq.${encodeURIComponent(messageId)}`,
+		method: 'DELETE',
+		useServiceRole: true,
+	});
+}
+
+/** Merges private attachment metadata into an already stored message's `content` JSON object. */
+export async function attachWhatsAppMediaReference(
+	wamid: string,
+	media: WhatsAppStoredMediaRef,
+): Promise<boolean> {
+	const existingRows = await supabaseRestRequest<Array<{ content: Record<string, unknown> }>>({
+		pathWithQuery: `whatsapp_messages?wamid=eq.${encodeURIComponent(wamid)}&select=content&limit=1`,
+		useServiceRole: true,
+	});
+	const current = existingRows[0];
+	if (!current) return false;
+
+	const updated = await supabaseRestRequest<Array<{ wamid: string }>>({
+		pathWithQuery: `whatsapp_messages?wamid=eq.${encodeURIComponent(wamid)}&select=wamid`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=representation',
+		body: {
+			content: {
+				...current.content,
+				stored_media: {
+					media_id: media.mediaId,
+					object_key: media.objectKey,
+					mime_type: media.mimeType,
+					size: media.size,
+					sha256: media.sha256,
+					stored_at: media.storedAt,
+					expires_at: media.expiresAt,
+				},
+			},
+		},
+	});
+	return updated.length > 0;
 }
 
 async function readStatuses(wamids: string[]): Promise<StatusRow[]> {
@@ -231,7 +344,43 @@ export async function exportWhatsAppChats(person: WhatsAppPerson): Promise<Whats
 	return await callRpc<WhatsAppChatsExport>('export_whatsapp_chats', personSelector(person));
 }
 
-/** Deletes everything stored about one person. Customers, leads and orders are not touched. */
+async function deleteStoredMedia(conversationIds: string[]): Promise<void> {
+	if (!conversationIds.length) return;
+	const bucket = getWhatsAppMediaBucket();
+	if (bucket) {
+		for (const id of conversationIds) await deleteWhatsAppMediaForConversation(bucket, id);
+		return;
+	}
+	const withMedia = await supabaseRestRequest<Array<{ id: string }>>({
+		pathWithQuery: `whatsapp_messages?conversation_id=in.(${conversationIds.join(',')})&content->stored_media=not.is.null&select=id&limit=1`,
+		useServiceRole: true,
+	});
+	if (withMedia.length) {
+		throw new Error('The private WhatsApp attachments of this person cannot be deleted.');
+	}
+}
+
+/**
+ * Deletes everything stored about one person, private attachments included. Customers, leads and
+ * orders are not touched. The files go first, because only the chats know which files are theirs:
+ * when a file cannot be deleted this throws with the chats intact, so the request can be repeated.
+ */
 export async function deleteWhatsAppChats(person: WhatsAppPerson): Promise<WhatsAppChatsDeletion> {
-	return await callRpc<WhatsAppChatsDeletion>('delete_whatsapp_chats', personSelector(person));
+	const selector = personSelector(person);
+	const filter = selector.p_user_id
+		? `user_id=eq.${encodeURIComponent(selector.p_user_id)}`
+		: `phone_e164=eq.${encodeURIComponent(selector.p_phone_e164)}`;
+	const chats = await supabaseRestRequest<Array<{ id: string }>>({
+		pathWithQuery: `whatsapp_conversations?${filter}&select=id`,
+		useServiceRole: true,
+	});
+	const ids = chats.map((chat) => chat.id);
+	await deleteStoredMedia(ids);
+	const deletion = await callRpc<WhatsAppChatsDeletion>('delete_whatsapp_chats', selector);
+	// A file archived between both steps lost its chat: nothing else would delete it for 12 months.
+	const bucket = getWhatsAppMediaBucket();
+	if (bucket) {
+		for (const id of ids) await deleteWhatsAppMediaForConversation(bucket, id);
+	}
+	return deletion;
 }
