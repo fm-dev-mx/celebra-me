@@ -7,6 +7,9 @@
 // pearl unless noted.
 
 .event--demo-xv-joyero.theme-preset--jewelry-box {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-metal: rgb(var(--vellum-petal-rgb));
+
 	// Ivory, sand, champagne gold and espresso. The token names still say rose and berry.
 	--vellum-pearl-rgb: 251 247 241; // Ivory field.
 	--vellum-blush-rgb: 241 232 220; // Sand.

@@ -108,9 +108,12 @@ const revealAttrs = revealItems && variant !== 'pinned-track' ? { 'data-reveal-i
 	const initGallery = () => {
 		const gallery = document.querySelector('[data-gallery]');
 		if (!gallery) return;
-		// The commercial slot of a pinned-track gallery sits beside the container, inside the
-		// section, so items are collected from the section to keep its photo enlargeable.
-		const itemScope = gallery.closest('.gallery-section') ?? gallery;
+		// The commercial panel can sit beside the container or after the whole section, so items are
+		// collected from the page's sections to keep its photo enlargeable.
+		const itemScope =
+			gallery.closest('#invitation-sections-container') ??
+			gallery.closest('.gallery-section') ??
+			gallery;
 		const galleryItems = Array.from(itemScope.querySelectorAll('[data-gallery-item]'));
 
 		const invitationRoot = gallery.closest('[data-event-slug]');

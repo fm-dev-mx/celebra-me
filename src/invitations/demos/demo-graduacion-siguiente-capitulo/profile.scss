@@ -3,6 +3,11 @@
 // Navy portfolio, champagne type and an uncropped portrait beside the opening letter.
 // Existing semantic variants own every layout; this profile only tunes their tokens.
 .event--demo-graduacion-siguiente-capitulo.theme-preset--editorial {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ink: var(--color-text-primary);
+	--demo-entry-paper: rgb(243 237 226);
+	--demo-entry-paper-ink: var(--color-surface-dark);
+	--demo-entry-paper-accent: rgb(122 92 40);
 	--color-surface-primary: rgb(20 30 47);
 	--color-surface-primary-rgb: 20 30 47;
 	--color-surface-dark: rgb(15 24 39);

@@ -48,6 +48,8 @@ type CanonicalEventContent = z.output<typeof eventContentSchema>;
 interface AdaptationContext {
 	data: CanonicalEventContent;
 	eventSlug: string;
+	/** Where the opening's own pictures are looked up. */
+	openingAssetSlug: string;
 	normalizedPreset: ThemePreset;
 }
 
@@ -213,14 +215,27 @@ function buildHero(context: AdaptationContext): HeroViewModel {
 
 /** The three pictures of the `jewel-case` opening; without all three the theme's own opening stays. */
 function resolveJewelCase(context: AdaptationContext) {
-	const { data, eventSlug } = context;
+	const { data, openingAssetSlug } = context;
 	const source = data.envelope?.jewelCase;
 	if (!source) return undefined;
 
-	const scene = resolveAsset(eventSlug, source.scene, data.title);
-	const lid = resolveAsset(eventSlug, source.lid, data.title);
-	const lidInside = resolveAsset(eventSlug, source.lidInside, data.title);
+	const scene = resolveAsset(openingAssetSlug, source.scene, data.title);
+	const lid = resolveAsset(openingAssetSlug, source.lid, data.title);
+	const lidInside = resolveAsset(openingAssetSlug, source.lidInside, data.title);
 	return scene && lid && lidInside ? { scene, lid, lidInside } : undefined;
+}
+
+/** These openings are nothing without their media: the gate would have no button to open it. */
+function resolveRevealVariant(
+	{
+		revealVariant,
+		openingVideo,
+	}: Pick<NonNullable<AdaptationContext['data']['envelope']>, 'revealVariant' | 'openingVideo'>,
+	hasJewelCase: boolean,
+) {
+	if (revealVariant === 'jewel-case' && !hasJewelCase) return undefined;
+	if (revealVariant === 'filmed-letter' && !openingVideo) return undefined;
+	return revealVariant;
 }
 
 function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
@@ -311,10 +326,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			spreadOrnaments: data.envelope.spreadOrnaments
 				?.map((asset) => resolveAsset(eventSlug, asset, data.title))
 				.filter((asset): asset is ImageAsset => Boolean(asset)),
-			revealVariant:
-				data.envelope.revealVariant === 'jewel-case' && !jewelCase
-					? undefined
-					: data.envelope.revealVariant,
+			revealVariant: resolveRevealVariant(data.envelope, Boolean(jewelCase)),
 		},
 	};
 }
@@ -777,6 +789,7 @@ export function adaptEvent(document: InvitationContentDocument): InvitationViewM
 	const context: AdaptationContext = {
 		data: originalData,
 		eventSlug,
+		openingAssetSlug: document.openingAssetSlug ?? eventSlug,
 		normalizedPreset,
 	};
 

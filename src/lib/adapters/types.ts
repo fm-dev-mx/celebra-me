@@ -43,7 +43,11 @@ import type {
 } from '@/lib/invitation/location-presentation';
 import type { HeroTimeFormat } from '@/lib/invitation/hero-presentation';
 import type { z } from 'zod';
-import type { EnvelopeRevealVariant, EnvelopeVeil } from '@/lib/schemas/content/envelope.schema';
+import type {
+	EnvelopeOpeningVideo,
+	EnvelopeRevealVariant,
+	EnvelopeVeil,
+} from '@/lib/schemas/content/envelope.schema';
 import type { giftItemSchema } from '@/lib/schemas/content/gifts.schema';
 import type {
 	FamilyVariant,
@@ -210,7 +214,7 @@ export interface EnvelopeViewModel {
 		backdropImage?: ImageAsset;
 		/** Pictures of the `jewel-case` opening; all three or none. */
 		jewelCase?: { scene: ImageAsset; lid: ImageAsset; lidInside: ImageAsset };
-		openingVideo?: { webm: string; mp4?: string; poster: string };
+		openingVideo?: EnvelopeOpeningVideo;
 		/** Sun and waving region of the `veil` opening. */
 		veil?: EnvelopeVeil;
 		microcopy: string;

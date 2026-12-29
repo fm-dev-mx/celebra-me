@@ -50,6 +50,7 @@ export interface InvitationCssLoadItem {
 const ENVELOPE_VARIANT_TO_ENTRYPOINT: Record<string, string> = {
 	'celestial-letter': 'celestial-letter',
 	'disco-night': 'disco-night',
+	'filmed-letter': 'filmed-letter',
 	'ivory-medallion': 'ivory-medallion',
 	'jewel-case': 'jewel-case',
 	'night-envelope': 'night-envelope',

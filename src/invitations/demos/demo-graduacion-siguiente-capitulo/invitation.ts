@@ -4,6 +4,15 @@ export default defineDemoInvitation({
 	slug: 'demo-graduacion-siguiente-capitulo',
 	eventType: 'graduacion',
 	routeSlug: 'el-siguiente-capitulo',
+	entries: ['directo', 'revista', 'foto', 'pista'],
+	entryContent: {
+		foto: { sealStyle: 'monogram', sealIcon: 'monogram', sealInitials: 'L' },
+		pista: { sealInitials: 'L' },
+		revista: {
+			coverEdition: 'de graduación',
+			coverLines: ['El siguiente capítulo', 'Retrato de un logro'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'interlude02',

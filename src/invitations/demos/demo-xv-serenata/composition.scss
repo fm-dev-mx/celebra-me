@@ -3,6 +3,7 @@
 @use '../../../styles/tools/garland-letter' as garland;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/ledger-columns' as ledger;
+@use '../../../styles/tools/pocket-letter' as pocket;
 @use '../../../styles/tools/quiet-cover' as quiet;
 
 // Ink of the night behind the photograph; the foot of the cover fades into it.
@@ -212,10 +213,7 @@ $night: rgb(12 16 19);
 	}
 }
 
-// The farewell meets the footer in the same night: the quote pill already steps aside there.
 .event--demo-xv-serenata #invitation-sections-container {
-	padding-block-end: 0;
-
 	// One voice for the section titles: the italic of «Mi familia», in one fluid size. The album
 	// keeps its own ink, which turns at dusk, and the gifts keep theirs over the night.
 	.event-location__heading,
@@ -634,6 +632,7 @@ $bulbs: 0.8, 0.96;
 // The letter inside: her name on cream paper that ends on the garden's string of lights, and the
 // cover photograph hanging from it.
 @include garland.keyframes;
+@include pocket.keyframes;
 
 .event--demo-xv-serenata .envelope-wrapper[data-variant='night-envelope'] {
 	@include garland.letter(
@@ -641,6 +640,7 @@ $bulbs: 0.8, 0.96;
 		url('./assets/decor/letter-garland-wide.svg')
 	);
 	@include garland.hand-over;
+	@include pocket.letter($ratio: var(--letter-height), $low-fit: 0.94);
 
 	@media (width >= 62rem) {
 		--night-envelope-card-width: min(30rem, 54svh);

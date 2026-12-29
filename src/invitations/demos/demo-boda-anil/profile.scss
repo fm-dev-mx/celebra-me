@@ -5,6 +5,13 @@
 // variants do not expose lives in the composition.
 
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--indigo-indigo-deep);
+	--demo-entry-ink: var(--indigo-ivory);
+	--demo-entry-metal: var(--indigo-silver);
+	--demo-entry-paper: var(--indigo-ivory);
+	--demo-entry-paper-ink: var(--indigo-indigo-deep);
+	--demo-entry-paper-accent: var(--indigo-champagne-ink);
 	--indigo-indigo: rgb(44 56 124);
 	--indigo-indigo-rgb: 44 56 124;
 	--indigo-indigo-deep: rgb(22 28 70);
@@ -137,17 +144,6 @@
 		--header-nav-color: var(--color-text-on-dark);
 	}
 
-	// The page ends on the sales panel, where the pill already hides: no spare strip under it.
-	#invitation-sections-container {
-		--demo-floating-quote-clearance: 0;
-	}
-
-	// The sales pill steps aside where the guest reads the pass and fills in the form.
-	[data-section-kind='personalized-access'],
-	[data-section-kind='rsvp'] {
-		--demo-floating-quote-over: hidden;
-	}
-
 	// Smallest reading size of the page: 12px.
 	--rising-stack-eyebrow-size: 0.75rem;
 	--framed-pass-eyebrow-size: 0.75rem;
@@ -194,6 +190,18 @@
 	--framed-closing-reply-question: '¿Nos acompaña el 13 de noviembre?';
 	--framed-closing-reply-note: 'Será un honor contar con usted';
 	--framed-closing-reply-answered: 'Gracias por ser parte de este día.';
+
+	// Sales panel after the album: the lit square with the couple on its right. It opens the indigo
+	// ground of the gifts, so nothing separates them.
+	.demo-conversion[data-placement='gallery'] {
+		--demo-conversion-gallery-gap: 0;
+		--demo-conversion-photo-position: 75% 50%;
+
+		@media (width >= 48rem) {
+			--demo-conversion-min-height: clamp(32rem, 46vw, 44rem);
+			--demo-conversion-shade: var(--demo-conversion-side-shade);
+		}
+	}
 
 	.quote-section {
 		--quote-min-height: 0;

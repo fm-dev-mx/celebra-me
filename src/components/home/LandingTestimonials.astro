@@ -3,7 +3,7 @@
  * src/components/home/LandingTestimonials.astro
  *
  * Three fixed client quotes, in the clients' own words, with no carousel: every quote is visible
- * without JavaScript and nothing moves.
+ * without JavaScript and nothing moves. A single quote becomes one large, centred quote.
  */
 import type { TestimonialsData } from '@/interfaces/ui/sections/landing-page.interface';
 
@@ -11,21 +11,28 @@ import '@/styles/home/_landing-testimonials.scss';
 
 interface Props {
 	data: TestimonialsData;
+	trackSection?: string;
 }
 
-const { data } = Astro.props;
+const { data, trackSection = 'testimonials' } = Astro.props;
+// One quote alone has nothing to swipe to: it is shown large and centred.
+const isSingle = data.testimonials.length === 1;
 ---
 
 <section
 	class="landing-quotes"
 	id="testimonios"
 	aria-labelledby="quotes-title"
-	data-track-section="testimonials"
+	data-track-section={trackSection}
 	data-screenshot="landing-testimonials"
 >
 	<div class="landing-wrap">
 		<h2 class="landing-title landing-quotes__title" id="quotes-title">{data.title}</h2>
-		<ul class="landing-quotes__list" tabindex="0" aria-label="Testimonios; desliza para ver más">
+		<ul
+			class:list={['landing-quotes__list', { 'landing-quotes__list--single': isSingle }]}
+			tabindex={isSingle ? undefined : 0}
+			aria-label={isSingle ? undefined : 'Testimonios; desliza para ver más'}
+		>
 			{
 				data.testimonials.map((item) => (
 					<li class="landing-quotes__card">

@@ -30,11 +30,6 @@ const INVENTORIED_ROUTES = [
 		renderer: 'raster',
 	},
 	{
-		route: '/xv/demo-xv-enchanted-rose?forceEnvelope=true',
-		name: 'Enchanted Rose (Demo)',
-		renderer: 'wax-organic',
-	},
-	{
 		route: '/xv/demo-xv-celestial-blue?forceEnvelope=true',
 		name: 'Celestial Blue (Demo)',
 		renderer: 'wax-medallion',
@@ -164,10 +159,6 @@ test.describe('Seal Sizing, Tier Selection & Layout Contract Regression', () => 
 	// Expanded Responsive Viewport Matrix on representative consumer routes
 	const REPRESENTATIVE_ROUTES = [
 		{ route: '/xv/allison-scarlett?forceEnvelope=true', name: 'Allison Scarlett (Raster)' },
-		{
-			route: '/xv/demo-xv-enchanted-rose?forceEnvelope=true',
-			name: 'Enchanted Rose (Wax Organic)',
-		},
 		{
 			route: '/xv/demo-xv-celestial-blue?forceEnvelope=true',
 			name: 'Celestial Blue (Wax Medallion)',

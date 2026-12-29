@@ -54,7 +54,7 @@ async function openEnvelopeIfPresent(page: Page): Promise<void> {
 	}
 }
 
-/** The demo's closing panel holds its quote button; the floating one hides over the sales panels. */
+/** The demo's closing panel holds the quote button that is always present. */
 async function demoQuote(page: Page): Promise<string> {
 	return tapToChat(page, '.demo-conversion[data-placement="closing"] .demo-conversion__primary');
 }
