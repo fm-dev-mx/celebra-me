@@ -232,6 +232,18 @@ $plate-size-wide: 1.75rem;
 		margin-inline: auto;
 	}
 
+	// Without a personal pass the note stands centred, like the title it follows.
+	.rsvp[data-state='locked'] .rsvp__locked-card {
+		padding: 0;
+		border: 0;
+	}
+
+	.rsvp__locked-card .rsvp__locked-message {
+		margin-inline: auto;
+		text-align: center;
+		text-wrap: balance;
+	}
+
 	.rsvp__demo-footer,
 	.rsvp__guest-hint,
 	.rsvp__form ::placeholder {

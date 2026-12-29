@@ -4,6 +4,7 @@
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/vellum-sections' as vellum;
 @use '../../../styles/tools/velvet-case-cover' as velvet;
+@use '../../../styles/tools/velvet-case-keepsakes' as keepsakes;
 @use '../../../styles/tools/velvet-case-program' as program;
 @use '../../../styles/tools/velvet-case-sections' as jewels;
 
@@ -91,7 +92,6 @@ $cream: rgb(251 240 224);
 		--music-player-idle-opacity: 100%;
 	}
 
-	.gallery-section__eyebrow,
 	.event-location__shared-date {
 		color: rgb(var(--vellum-rose-deep-rgb));
 	}
@@ -117,7 +117,6 @@ $cream: rgb(251 240 224);
 	}
 
 	.gallery-section__title {
-		color: var(--color-text-primary);
 		font-family: var(--font-display);
 	}
 
@@ -199,6 +198,18 @@ $cream: rgb(251 240 224);
 		@include program.pearl-string;
 	}
 
+	.gallery-section {
+		@include keepsakes.velvet-drawer;
+	}
+
+	.countdown-section[data-variant='foil-calendar'] {
+		@include keepsakes.engraved-plate;
+	}
+
+	.memories-section[data-variant='card'] {
+		@include keepsakes.album-prints;
+	}
+
 	.invitation-section-wrapper[data-section-kind='rsvp'] {
 		@include jewels.clasped-register;
 	}
@@ -233,23 +244,13 @@ $cream: rgb(251 240 224);
 	padding-top: clamp(3.5rem, 7vw, 5rem);
 }
 
-// Gallery: prints mounted on the invitation's cotton stock, two to a row on phones.
+// Gallery: tokens the drawer leaves to the invitation. The session was shot 4:5 and 5:4; the prints
+// keep that on phones so nothing is cropped.
 .event--demo-xv-joyero.theme-preset--jewelry-box .gallery-section {
-	--gallery-section-bg: var(--color-surface-primary);
 	--gallery-section-padding-block: clamp(4rem, 6vw, 6rem);
 	--gallery-grid-columns-mobile: 2;
-
-	// The session was shot 4:5 and 5:4; the mounts keep that so nothing is cropped.
 	--gallery-item-aspect-ratio: 4 / 5;
 	--gallery-item-aspect-ratio-feature: 5 / 4;
-	--gallery-title-color: var(--color-text-primary);
-	--gallery-item-radius: 2px;
-	--gallery-item-padding: clamp(0.45rem, 1.4vw, 0.75rem);
-	--gallery-item-bg: var(--vellum-paper);
-	--gallery-item-border: 1px solid rgb(var(--vellum-rose-rgb) / 35%);
-	--gallery-item-shadow:
-		inset 0 1px 0 rgb(255 255 255 / 85%), 0 1px 0 rgb(226 212 190),
-		0 14px 30px rgb(var(--vellum-ink-rgb) / 9%);
 	--gallery-item-emphasis-shadow: var(--gallery-item-shadow);
 	--gallery-item-hover-shadow: var(--gallery-item-shadow);
 	--motion-stagger-step: 0ms;
@@ -271,34 +272,6 @@ $cream: rgb(251 240 224);
 		font-weight: 500;
 		letter-spacing: var(--vellum-eyebrow-spacing);
 		text-transform: uppercase;
-	}
-
-	// Foil hairline inside the mat.
-	.gallery-grid__item::after {
-		content: '';
-		position: absolute;
-		inset: calc(var(--gallery-item-padding) + 0.4rem);
-		border: 1px solid rgb(var(--vellum-foil-hi-rgb) / 80%);
-		pointer-events: none;
-	}
-
-	// From tablet up the second print of each pair drops a step.
-	@media (width >= 768px) {
-		.gallery-grid__item {
-			align-self: start;
-		}
-
-		.gallery-grid__item:nth-child(2),
-		.gallery-grid__item:nth-child(5) {
-			margin-top: clamp(2rem, 5vw, 3.5rem);
-		}
-	}
-
-	// A slow settle as each print enters view; static under reduced motion.
-	@include motion.motion-safe {
-		--gallery-item-image-scale-rest: 1.04;
-		--gallery-item-image-scale-in-view: 1;
-		--gallery-item-transition-duration: 1.2s;
 	}
 }
 
