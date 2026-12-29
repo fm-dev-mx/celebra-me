@@ -1,0 +1,284 @@
+@use './photo-type' as type;
+
+// ==========================================================================
+// SUNSET SCENES — a countdown behind a window and a family portrait of words over a setting sun.
+// Mixins only: nothing here emits CSS until a composition includes it. Include them inside the
+// sections container; every photograph is a `url()` that the composition passes in.
+// ==========================================================================
+
+// --------------------------------------------------------------------------
+// Countdown inside an arched window that opens onto a photograph.
+//   $view  Portrait photograph seen through the window.
+// --------------------------------------------------------------------------
+@mixin window-countdown($view) {
+	[data-section-kind='countdown'] {
+		--section-band-paper: transparent;
+		--color-text-primary: var(--color-forest-ink);
+		--color-text-primary-rgb: var(--color-forest-ink-rgb);
+		--color-text-secondary: var(--color-forest-ink-soft);
+		--color-text-secondary-rgb: var(--color-forest-ink-soft-rgb);
+
+		.lantern-ambient {
+			display: none;
+		}
+
+		.countdown-section {
+			padding-inline: 0;
+		}
+
+		// The olive grove shows only through the number: the paper around it stays bare.
+		.countdown-container {
+			grid-template: auto 1fr auto / minmax(0, 1fr);
+			gap: 0;
+			max-width: 50rem;
+			min-height: min(86svh, 42rem);
+			padding-inline: 1.75rem;
+
+			@media (orientation: landscape) and (height < 30rem) {
+				row-gap: 1.25rem;
+				max-width: 26rem;
+				min-height: 0;
+			}
+
+			> * {
+				grid-area: auto / 1;
+				margin: 0;
+			}
+		}
+
+		.countdown-title,
+		.countdown__label,
+		.countdown-invitation-text {
+			font-family: var(--font-display);
+			font-size: type.$place;
+			font-style: italic;
+			line-height: 1;
+			color: var(--color-forest-ink);
+			opacity: 100%;
+		}
+
+		.countdown-title {
+			justify-self: start;
+		}
+
+		.countdown-timer-wrapper {
+			place-self: stretch;
+		}
+
+		.countdown__timer,
+		.countdown__segment {
+			height: 100%;
+			width: 100%;
+		}
+
+		.countdown__segment {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+		}
+
+		.countdown__value-wrapper {
+			margin: auto -1.75rem;
+		}
+
+		.countdown__value {
+			display: block;
+			width: max-content;
+			min-width: 100%;
+			padding: 0.06em 0.075em 0.14em 0;
+			background:
+				linear-gradient(rgb(40 60 36 / 25%), rgb(40 60 36 / 12%)),
+				$view 50% 30% / cover;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			font-weight: 600;
+			letter-spacing: -0.075em;
+			line-height: 0.8;
+		}
+
+		.countdown__label,
+		.countdown-footer {
+			justify-self: end;
+			text-align: right;
+		}
+
+		.countdown__label {
+			align-self: end;
+		}
+
+		.countdown-invitation-text {
+			margin: 0;
+			padding: 0;
+		}
+	}
+}
+
+// --------------------------------------------------------------------------
+// Family names over a sunset that carries the page from day to dusk.
+//   $day       Ground of the section above.
+//   $late-sky  Pale sky behind the first names.
+//   $dusk      Ground of the section below.
+//   $view      Portrait photograph.
+//   $view-wide Landscape photograph for wide screens.
+// --------------------------------------------------------------------------
+@mixin family($day, $late-sky, $dusk, $view, $view-wide) {
+	// The sun sets behind the family: the parents stand in the last clear sky, the godparents over
+	// the hills, and the album opens in the dusk that is left.
+	.family {
+		--dusk-photo: 59rem;
+		--dusk-gap: 21rem;
+
+		padding: 5rem 1.75rem 4rem;
+		background: linear-gradient(180deg, $day, $late-sky calc(100% - 38rem));
+
+		.family__bg-texture {
+			inset: auto 0 0;
+			height: var(--dusk-photo);
+			background:
+				linear-gradient(transparent calc(100% - 9rem), $dusk),
+				linear-gradient(transparent 57%, rgb(24 30 26 / 46%) 67%),
+				$view 50% 100% / cover;
+			mask: linear-gradient(transparent, rgb(0 0 0) 32%);
+			opacity: 100%;
+		}
+
+		.family__container {
+			max-width: 64rem;
+			padding: 0;
+		}
+
+		.family__header {
+			max-width: none;
+			margin: 0 0 3.4rem;
+			text-align: left;
+		}
+
+		.family__header-inner {
+			align-items: flex-start;
+		}
+
+		.family__title {
+			max-width: min-content;
+			margin: 0;
+		}
+
+		.family__message {
+			max-width: 19rem;
+			margin: 1.6rem 0 0;
+		}
+
+		.family__panel {
+			width: auto;
+			max-width: none;
+			margin: 0;
+			padding: 0;
+		}
+
+		.family__groups {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--dusk-gap);
+		}
+
+		.family__group-title {
+			margin: 0 0 0.9rem;
+			font: italic 400 1.6rem / 1 var(--font-display);
+			letter-spacing: 0;
+			text-transform: none;
+			color: inherit;
+			opacity: 100%;
+		}
+
+		.family__group {
+			margin: 0;
+			padding: 0;
+			border: 0;
+			text-align: left;
+
+			&::before {
+				content: none;
+			}
+		}
+
+		.family__members {
+			display: grid;
+			gap: 1.1rem;
+			justify-items: start;
+		}
+
+		// The first name stands alone in large type; the surnames follow under it.
+		.family__name {
+			display: block;
+			max-width: 13.5rem;
+			color: inherit;
+			font: 500 1.75rem / 1.1 var(--font-display);
+			letter-spacing: 0;
+
+			&::first-line {
+				font-size: type.$title-long;
+				line-height: 0.94;
+				letter-spacing: -0.02em;
+			}
+		}
+
+		.family__group--godparents {
+			color: rgb(255 255 255);
+			text-align: right;
+			text-shadow:
+				0 1px 2px rgb(24 30 26 / 55%),
+				0 0 1.2rem rgb(24 30 26 / 70%);
+
+			.family__members {
+				justify-items: end;
+			}
+		}
+
+		@media (width >= 48rem) {
+			--dusk-photo: max(63vw, 51rem);
+			--dusk-gap: 16rem;
+
+			padding: 6rem clamp(2.5rem, 6vw, 6rem) 3.5rem;
+
+			.family__bg-texture {
+				background:
+					linear-gradient(transparent calc(100% - 9rem), $dusk),
+					linear-gradient(transparent 58%, rgb(24 30 26 / 52%) 72%),
+					$view-wide 30% 100% / cover;
+			}
+
+			.family__members {
+				grid-auto-flow: column;
+				gap: 3.5rem;
+				justify-content: start;
+			}
+
+			.family__group--godparents .family__members {
+				justify-content: end;
+			}
+		}
+
+		@media (width >= 62rem) {
+			--dusk-gap: 20vw;
+
+			.family__container {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				gap: var(--dusk-gap) 4rem;
+				align-items: end;
+			}
+
+			.family__header {
+				margin: 0;
+			}
+
+			.family__panel,
+			.family__groups {
+				display: contents;
+			}
+
+			.family__group--godparents {
+				grid-column: 1 / -1;
+			}
+		}
+	}
+}

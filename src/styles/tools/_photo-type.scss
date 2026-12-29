@@ -1,0 +1,25 @@
+// ==========================================================================
+// PHOTO TYPE — one type scale for invitations written over full-screen photographs.
+// Variables only. Large words are display italics; everything a guest must read stays at 1rem or
+// more so it holds its own over an image.
+// ==========================================================================
+
+$note: 1rem;
+$text: 1.15rem;
+$lead: 1.3rem;
+$aside: 1.5rem;
+$question: 2rem;
+
+// Names of places and sentences that close a scene.
+$sentence: clamp(1.8rem, 8vw, 2.3rem);
+$sentence-wide: clamp(2.4rem, 3.4vw, 3.2rem);
+$place: clamp(2.6rem, 12vw, 3.6rem);
+
+// One short title per screen, from a phrase of several words to a single one.
+$title-long: min(15vw, 4.2rem);
+$title-item: min(17vw, 4.8rem);
+$title: clamp(3.8rem, 19vw, 5.2rem);
+$title-wide: clamp(3.8rem, 7.4vw, 6.4rem);
+$word: clamp(6rem, 27vw, 9rem);
+$signature: 4.2rem;
+$signature-wide: clamp(5rem, 8vw, 7rem);

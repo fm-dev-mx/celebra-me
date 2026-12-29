@@ -20,8 +20,8 @@
         "location",
         "dressCode",
         "family",
-        "itinerary",
         "gallery",
+        "itinerary",
         "gifts",
         "personalizedAccess",
         "rsvp",
@@ -30,25 +30,12 @@
     ],
     "composition": {
         "intersections": {
-            "thankYou": {
-                "family": "arch",
-                "source": "memories"
-            },
             "quote": {
                 "family": "atmospheric-blend",
                 "source": "hero"
             }
         }
     },
-    "interludes": [
-        {
-            "image": "interlude01",
-            "afterSection": "family",
-            "alt": "Una hilera de olivos al atardecer sobre el pasto dorado.",
-            "height": "medium",
-            "presentation": "framed"
-        }
-    ],
     "hero": {
         "variant": "night-arch",
         "name": "Regina",
@@ -218,11 +205,11 @@
         "variant": "album-assemble",
         "eyebrow": "",
         "title": "Antes de la noche",
-        "subtitle": "Olivos, salvia y la luz de la tarde.",
+        "subtitle": "De la última luz a la serenata.",
         "items": [
             {
                 "image": "gallery01",
-                "alt": "Regina sonríe junto a un muro de piedra clara con enredadera.",
+                "alt": "Regina se acomoda el adorno del cabello junto a un muro de piedra con la última luz.",
                 "focalPoint": "50% 30%"
             },
             {
@@ -232,13 +219,13 @@
             },
             {
                 "image": "gallery03",
-                "alt": "Regina camina por un sendero entre olivos sosteniendo su falda.",
-                "focalPoint": "60% 45%"
+                "alt": "Regina camina entre los olivos al atardecer.",
+                "focalPoint": "48% 45%"
             },
             {
                 "image": "gallery04",
-                "alt": "Regina sonríe con su ramo entre las manos.",
-                "focalPoint": "50% 35%"
+                "alt": "Regina camina con su ramo entre los olivos, con las primeras luces encendidas.",
+                "focalPoint": "50% 0%"
             },
             {
                 "image": "gallery05",
@@ -317,12 +304,12 @@
             "href": "#family-section"
         },
         {
-            "label": "Programa",
-            "href": "#itinerary"
-        },
-        {
             "label": "Galería",
             "href": "#galeria"
+        },
+        {
+            "label": "Programa",
+            "href": "#itinerary"
         },
         {
             "label": "Confirmar",
