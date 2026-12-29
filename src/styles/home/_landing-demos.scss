@@ -166,6 +166,11 @@
 		}
 
 		label {
+			// Smaller than the chip size: glyph widths differ by a few pixels between systems.
+			@media (width < 860px) {
+				font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+			}
+
 			// A width, not a basis: the row shrinks to its content and would ignore the basis.
 			@media (width >= 860px) {
 				flex-basis: auto;
