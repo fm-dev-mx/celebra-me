@@ -57,16 +57,6 @@ describe('Brisa demo venues', () => {
 	});
 });
 
-describe('Brisa demo sales button', () => {
-	it.each(['personalized-access', 'rsvp'])('steps aside over the %s section', (kind) => {
-		const rule = new RegExp(
-			`\\[data-section-kind='${kind}'\\][^{}]*\\{[^{}]*--demo-floating-quote-over: hidden;`,
-		);
-
-		expect(styles).toMatch(rule);
-	});
-});
-
 describe('Brisa demo thank-you photograph', () => {
 	it('keeps the message under the faces on low screens', () => {
 		expect(composition).toMatch(

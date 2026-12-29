@@ -7,6 +7,9 @@
 // pearl unless noted.
 
 .event--demo-xv-joyero.theme-preset--jewelry-box {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-metal: rgb(var(--vellum-petal-rgb));
+
 	// Ivory, sand, champagne gold and espresso. The token names still say rose and berry.
 	--vellum-pearl-rgb: 251 247 241; // Ivory field.
 	--vellum-blush-rgb: 241 232 220; // Sand.
@@ -262,12 +265,40 @@
 	--footer-pull-label-size: 0.875rem;
 	--footer-pull-breathe: footer-pull-breathe;
 
+	// Materials of the jewel case, read by the `velvet-case-*` mixins. The velvet tiles at one scale
+	// wherever it appears.
+	--velvet-case-velvet: url('./assets/decor/velvet.webp') 0 0 / 402px;
+	--velvet-case-edge: url('./assets/decor/edge.webp');
+	--velvet-case-tray: url('./assets/decor/tray.webp');
+	--velvet-case-hinge: url('./assets/decor/hinge.webp');
+	--velvet-case-clasp: url('./assets/decor/clasp.webp');
+	--velvet-case-rail: url('./assets/decor/rail.webp');
+	--velvet-case-pearl: url('./assets/decor/pearl.webp');
+	--velvet-case-envelope: url('./assets/decor/envelope.webp');
+	--velvet-case-arch: url('./assets/decor/arch.webp');
+	--velvet-case-fabrics: url('./assets/decor/fabrics.webp');
+	--velvet-case-avoid: url('./assets/decor/avoid.webp');
+	--velvet-case-plate: url('./assets/decor/plate.webp');
+	--velvet-case-plate-wide: url('./assets/decor/plate-wide.webp');
+	--velvet-case-print-left: url('./assets/decor/print-earrings.webp');
+	--velvet-case-print-right: url('./assets/decor/print-bouquet.webp');
+	--velvet-case-crown: url('./assets/decor/crown.webp');
+	--velvet-case-earring-parents: url('./assets/decor/earring-parents.webp');
+	--velvet-case-earring-godparents: url('./assets/decor/earring-godparents.webp');
+
+	// The song's wave over the cover: ivory on the velvet at the foot, ink where the split cover
+	// puts the photograph in that corner.
+	--joyero-sound-wave: rgb(251 240 224);
+
+	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
+		--joyero-sound-wave: rgb(var(--vellum-ink-rgb));
+	}
+
 	// Surface transitions and header scrim consumed by composition.scss.
 	--joyero-header-scrim: linear-gradient(
-		to bottom,
-		rgb(250 238 228 / 92%) 0%,
-		rgb(250 238 228 / 78%) 68%,
-		rgb(250 238 228 / 0%) 100%
+		rgb(40 22 17 / 72%),
+		rgb(40 22 17 / 38%) 60%,
+		transparent
 	);
 	--joyero-dress-code-bg: linear-gradient(
 		180deg,
@@ -275,17 +306,4 @@
 		var(--color-surface-secondary) 72%,
 		var(--color-surface-primary) 100%
 	);
-	--joyero-thank-you-bg:
-		radial-gradient(
-				ellipse 90% 100% at 38% 0%,
-				rgb(var(--vellum-foil-hi-rgb) / 45%) 0%,
-				transparent 100%
-			)
-			top / 100% clamp(9rem, 22vw, 14rem) no-repeat,
-		linear-gradient(
-			170deg,
-			rgb(var(--vellum-pearl-rgb)) 0%,
-			rgb(var(--vellum-blush-rgb)) 55%,
-			rgb(var(--vellum-pearl-rgb)) 100%
-		);
 }

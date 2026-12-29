@@ -4,6 +4,13 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-serenata',
 	eventType: 'xv',
 	routeSlug: 'serenata',
+	entries: ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
+	entryContent: {
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Una serenata entre olivos', 'Retrato de una noche de quince'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'interlude03',

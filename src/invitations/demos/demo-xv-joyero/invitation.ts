@@ -6,6 +6,18 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-joyero',
 	eventType: 'xv',
 	routeSlug: 'joyero',
+	entries: ['estuche', 'rosas', 'carta', 'revista', 'pista'],
+	entryContent: {
+		rosas: { cardTagline: 'Una noche en marfil y oro' },
+		carta: {
+			cardTagline: 'Una noche en marfil y oro',
+			sealIcon: 'monogram',
+		},
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Una noche en marfil y oro', 'Retrato de sus quince años'],
+		},
+	},
 	conversionPhotos: {
 		gallery: {
 			key: 'interlude03',
@@ -18,7 +30,7 @@ export default defineDemoInvitation({
 		title: 'Joyero',
 		styleName: 'Joyero',
 		description:
-			'Papelería marfil con oro champaña: un sobre sellado con medallón de cera, un pase grabado y retratos enmarcados.',
+			'Papelería marfil con oro champaña: un joyero de terciopelo que se abre hasta la corona, un pase grabado y retratos enmarcados.',
 		styleTags: ['Elegante', 'Clásica'],
 		views: 10,
 		visibility: 'featured',

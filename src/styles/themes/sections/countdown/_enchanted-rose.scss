@@ -1,4 +1,5 @@
 @use '../../../global/mixins' as mixins;
+@use '../theme-shell/enchanted-rose-paper' as paper;
 
 // Numbers set like the quote: no tiles, large burgundy Cormorant numerals divided by small gold
 // diamonds, «Faltan» in burgundy Cormorant italic (the gold script stays the quote's signature),
@@ -100,14 +101,12 @@
 
 		// The quote's hairline with its diamond.
 		&::before {
-			$hairline: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 10'%3E%3Cpath d='M0 5h72M88 5h72' stroke='black' stroke-width='1'/%3E%3Cpath d='M80 1l4 4-4 4-4-4z'/%3E%3C/svg%3E";
-
 			content: '';
 			display: block;
 			width: clamp(7rem, 22vw, 10rem);
 			aspect-ratio: 16;
 			background-color: rgb(var(--color-action-accent-rgb) / 70%);
-			mask: url($hairline) center / 100% 100% no-repeat;
+			mask: #{paper.$hairline} center / 100% 100% no-repeat;
 		}
 	}
 

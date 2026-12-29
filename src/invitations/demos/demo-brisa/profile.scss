@@ -4,6 +4,13 @@
 @use '../../../styles/fonts/cinzel' as cinzel;
 
 .event--demo-brisa.theme-preset--jewelry-box-wedding {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--brisa-sea);
+	--demo-entry-ink: var(--brisa-ivory);
+	--demo-entry-metal: var(--brisa-sand-light);
+	--demo-entry-paper: var(--brisa-ivory);
+	--demo-entry-paper-ink: var(--brisa-sea-deep);
+	--demo-entry-paper-accent: var(--brisa-sand-ink);
 	--demo-conversion-photo-position: 50% 25%;
 	--brisa-sea: rgb(49 95 90);
 	--brisa-sea-rgb: 49 95 90;
@@ -516,6 +523,12 @@
 		}
 	}
 
+	ds-veil-reveal {
+		--veil-ink: rgb(11 41 40);
+		--veil-button: var(--brisa-sea-deep);
+		--veil-button-text: var(--brisa-ivory);
+	}
+
 	.rsvp[data-variant='formal-register'],
 	.personalized-access[data-variant='formal-pass'] {
 		--formal-chapter-display: var(--font-display);
@@ -762,17 +775,6 @@
 		--color-border-subtle: rgb(var(--brisa-sand-rgb) / 22%);
 		--color-border-premium: rgb(var(--brisa-sand-rgb) / 45%);
 		--color-text-on-light: var(--brisa-sea-deep);
-	}
-
-	// The closing already reserves its own room for the floating button, so the page adds none.
-	#invitation-sections-container {
-		--demo-floating-quote-clearance: 0;
-	}
-
-	// The sales pill steps aside where the guest reads the pass and fills in the form.
-	[data-section-kind='personalized-access'],
-	[data-section-kind='rsvp'] {
-		--demo-floating-quote-over: hidden;
 	}
 
 	// The arch over the venue rises in the tone of its own sky.

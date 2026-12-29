@@ -19,6 +19,7 @@
 	--night-envelope-window-width: 64%;
 	--disco-night-letter-silver: rgb(168 170 184);
 	--disco-night-sequin-silver: rgb(232 233 240);
+	--disco-glow-rgb: var(--disco-night-glow-rgb, 226 84 104);
 
 	&::after {
 		content: '';
@@ -126,7 +127,7 @@
 		overflow: hidden;
 		transform-origin: 50% 100%;
 		background-image:
-			radial-gradient(120% 60% at 50% 0%, rgb(226 84 104 / 22%), transparent 70%),
+			radial-gradient(120% 60% at 50% 0%, rgb(var(--disco-glow-rgb) / 22%), transparent 70%),
 			linear-gradient(
 				115deg,
 				rgb(255 255 255 / 0%) 20%,
@@ -135,11 +136,15 @@
 				rgb(255 220 228 / 5%) 78%,
 				rgb(255 255 255 / 0%) 92%
 			),
-			linear-gradient(180deg, rgb(86 16 34), rgb(46 6 16));
+			linear-gradient(
+				180deg,
+				var(--disco-night-letter-top, rgb(86 16 34)),
+				var(--disco-night-letter-bottom, rgb(46 6 16))
+			);
 		box-shadow:
 			0 0 0 1px rgb(232 233 240 / 30%),
 			0 28px 50px -18px rgb(0 0 0 / 80%),
-			0 0 60px -10px rgb(226 84 104 / 35%);
+			0 0 60px -10px rgb(var(--disco-glow-rgb) / 35%);
 
 		// The silver light that sweeps across the letter as it settles.
 		&::after {
@@ -218,15 +223,15 @@
 		box-shadow:
 			0 0 0 3px var(--reveal-card-bg),
 			0 0 0 4px var(--disco-night-letter-silver),
-			0 0 24px 4px rgb(226 84 104 / 28%);
+			0 0 24px 4px rgb(var(--disco-glow-rgb) / 28%);
 	}
 
 	.invitation-reveal-card__name {
 		font-family: var(--font-calligraphy, var(--font-display));
 		font-size: var(--disco-night-name-size, clamp(2.6rem, 12vw, 3.2rem));
 		line-height: 1;
-		color: rgb(248 208 214);
-		text-shadow: 0 0 24px rgb(226 84 104 / 60%);
+		color: var(--disco-night-name-ink, rgb(248 208 214));
+		text-shadow: 0 0 24px rgb(var(--disco-glow-rgb) / 60%);
 	}
 
 	.invitation-reveal-card__date::before {

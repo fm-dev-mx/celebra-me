@@ -523,6 +523,45 @@ test.describe('Landing page regressions', () => {
 		}
 	});
 
+	test('keeps every word of the demo names whole under the thumbnails', async ({ page }) => {
+		for (const path of ['/', '/demos']) {
+			await page.goto(path);
+			await page.evaluate(() => document.fonts.ready);
+			for (const width of [
+				320, 360, 375, 390, 430, 768, 860, 991, 992, 1024, 1199, 1200, 1440,
+			]) {
+				await page.setViewportSize({ width, height: 900 });
+				for (const tab of await page.locator('.landing-demos__tabs label').all()) {
+					await tab.click();
+					const names = page.locator('.landing-demos__picks:visible label');
+					await expect(names).not.toHaveCount(0);
+					const broken = await names.evaluateAll((labels) =>
+						labels.flatMap((label) => {
+							const text = Array.from(label.childNodes).find(
+								(node) =>
+									node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim(),
+							);
+							return Array.from((text?.nodeValue ?? '').matchAll(/\S+/gu)).flatMap(
+								(word) => {
+									const range = document.createRange();
+									range.setStart(text!, word.index);
+									range.setEnd(text!, word.index + word[0].length);
+									const lines = new Set(
+										Array.from(range.getClientRects(), (rect) =>
+											Math.round(rect.top),
+										),
+									);
+									return lines.size === 1 ? [] : [word[0]];
+								},
+							);
+						}),
+					);
+					expect(broken, `${path} at ${width} px`).toEqual([]);
+				}
+			}
+		}
+	});
+
 	test('keeps the price card centred on a 375 px phone', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 812 });
 		await page.goto('/', { waitUntil: 'load' });

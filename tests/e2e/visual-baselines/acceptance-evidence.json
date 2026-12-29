@@ -1,33 +1,33 @@
 {
-    "referenceSha": "f5be87cfa67745ff155112d9ac437a16df590fca",
-    "acceptedAt": "2026-12-28T02:45:41.393Z",
+    "referenceSha": "f38bba601ef862988fbd123c4b3a4854d7cd052c",
+    "acceptedAt": "2026-12-29T19:16:36.682Z",
     "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
-    "candidateManifestSha256": "cf8073e7c0c3c90923920c240b7ca017de3d795cf65c3d21ef9d9eea9539e85e",
-    "acceptedManifestSha256": "0d312347bbb835ee1a417daf0000337ce56525057af9ca50f188e8921a30b0ff",
+    "candidateManifestSha256": "238bc6db651149ac85843abd7bec0fd62f9aea32cd85de25bbeb6071a871b994",
+    "acceptedManifestSha256": "6ca9b239bf2cc6c4c70e6460bc874ccd4b91c1874f7dd324711b642c35d73506",
     "reviewedPaths": [
-        "pages/demo-xv-demo-xv-serenata-mobile.png",
-        "pages/demo-xv-demo-xv-serenata-desktop.png"
+        "pages/demo-xv-demo-xv-joyero-mobile.png",
+        "pages/demo-xv-demo-xv-joyero-desktop.png"
     ],
     "items": [
         {
-            "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
+            "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
             "status": "changed",
-            "sha256": "7921604919d2141ff8528dc9d84769650231e1c203e955cbff946933b6d60c24",
-            "previousSha256": "c1ecf1ecef3a8416b0b64d58b58d900744a2c553c86419b3650a1982092e4394",
-            "differentPixels": 57835,
-            "pixelRatio": 0.010858524697581591,
-            "heightDelta": -33
+            "sha256": "04a5392b9e923d848bd57613c308c75328f9ba20056e00e2a1e7425e31399031",
+            "previousSha256": "a37a1b5e90f78c09136b8f97241ca22f015801c64f2c6bac6c677790e6d19866",
+            "differentPixels": 2547299,
+            "pixelRatio": 0.4269535819999933,
+            "heightDelta": -2983
         },
         {
-            "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
+            "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "status": "changed",
-            "sha256": "92f0dcde896ba628255abec2deffdf02f8f651272998e540510f790fe5ec600c",
-            "previousSha256": "df2838c59e03b25ffb9d212e48681e309236414ce454086d9178ccdd455c07fe",
-            "differentPixels": 85558,
-            "pixelRatio": 0.0038018478229957624,
-            "heightDelta": -33
+            "sha256": "2d1fc6c4ae085ff9b5e328af58d0e2b851e1907b6e538a0112e7d2825f10f38e",
+            "previousSha256": "ed273f803a501166e891c7275da148d356c828d7bda849d82fe3b1473b17c196",
+            "differentPixels": 9807241,
+            "pixelRatio": 0.4870965546973092,
+            "heightDelta": -1920
         }
     ],
-    "renderNoise": 144,
+    "renderNoise": 154,
     "removed": []
 }

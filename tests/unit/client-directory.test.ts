@@ -40,6 +40,7 @@ const customer = (id: string, overrides: Partial<DirectoryCustomer> = {}): Direc
 	email: null,
 	phoneE164: null,
 	createdFromLeadId: null,
+	referralCredit: 0,
 	createdAt: '2026-12-01T18:00:00Z',
 	...overrides,
 });

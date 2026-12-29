@@ -30,13 +30,16 @@
 		inset: 0;
 		z-index: -1;
 		pointer-events: none;
-		background: linear-gradient(
-			to top,
-			var(--color-surface-dark) 0%,
-			rgb(var(--color-surface-dark-rgb) / 94%) 15%,
-			rgb(var(--color-surface-dark-rgb) / 57%) 40%,
-			rgb(var(--color-surface-dark-rgb) / 4%) 66%,
-			transparent 100%
+		background: var(
+			--demo-conversion-shade,
+			linear-gradient(
+				to top,
+				var(--color-surface-dark) 0%,
+				rgb(var(--color-surface-dark-rgb) / 94%) 15%,
+				rgb(var(--color-surface-dark-rgb) / 57%) 40%,
+				rgb(var(--color-surface-dark-rgb) / 4%) 66%,
+				transparent 100%
+			)
 		);
 	}
 
@@ -185,6 +188,32 @@
 		}
 	}
 
+	// The visitor can still try this demo behind another opening.
+	&__entry {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+
+		@include a11y.touch-target;
+
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: var(--demo-entry-text-size);
+		cursor: pointer;
+
+		&:hover {
+			color: var(--color-action-accent);
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--color-action-accent);
+			outline-offset: 5px;
+		}
+	}
+
 	&__next-name {
 		margin-left: 0.4em;
 		font-family: var(--font-display);
@@ -239,7 +268,16 @@
 	}
 
 	&[data-placement='gallery'] {
-		margin-top: 1.5rem;
+		// For a photograph with its people on the right: the words keep the dark side.
+		--demo-conversion-side-shade: linear-gradient(
+			to right,
+			rgb(var(--color-surface-dark-rgb) / 94%) 0%,
+			rgb(var(--color-surface-dark-rgb) / 82%) 26%,
+			rgb(var(--color-surface-dark-rgb) / 34%) 48%,
+			transparent 66%
+		);
+
+		margin-top: var(--demo-conversion-gallery-gap, 1.5rem);
 	}
 
 	&[data-placement='closing'] {
@@ -348,7 +386,7 @@
 
 			.demo-conversion__content {
 				width: 100%;
-				padding: 230px 24px 30px;
+				padding: 230px 24px calc(5.5rem + env(safe-area-inset-bottom));
 			}
 
 			.demo-conversion__title {

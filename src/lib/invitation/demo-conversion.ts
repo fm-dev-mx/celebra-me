@@ -32,11 +32,10 @@ const CLOSING_IMAGE_KEYS: readonly EventAssetKey[] = [
 	'hero',
 ];
 
-/** Where a demo quotes: the floating button (extra, discreet) and the two sales panels. */
-type DemoQuotePlacement = 'floating' | 'gallery' | 'closing';
+/** Where a demo quotes: its two sales panels, after the gallery and after the farewell. */
+type DemoQuotePlacement = 'gallery' | 'closing';
 
 const QUOTE_ENTRIES: Record<DemoQuotePlacement, VitrinaEntry> = {
-	floating: 'FLOTANTE',
 	gallery: 'GALERIA',
 	closing: 'CIERRE',
 };
@@ -55,8 +54,6 @@ export interface DemoConversionContext {
 	closingImage?: ImageMetadata;
 	closingImageAlt?: string;
 	galleryImage?: { image: ImageMetadata; alt: string };
-	/** `false` when the demo keeps its commercial card out of the gallery. */
-	showGalleryConversion: boolean;
 }
 
 function findDemoItem(slug: string): DemoShowroomItem | undefined {
@@ -69,15 +66,19 @@ export function hasDemoConversion(slug: string, isDemo: boolean): boolean {
 }
 
 /** Showroom quote (`Ref. XV-CELESTIAL-CIERRE`); a demo outside the showroom keeps its own message. */
-function buildQuoteLinks(item: DemoShowroomItem): Record<DemoQuotePlacement, string> {
+function buildQuoteLinks(
+	item: DemoShowroomItem,
+	openingName?: string,
+): Record<DemoQuotePlacement, string> {
 	const event = getVitrinaEvent(item.publicSlug);
 	const demo = findVitrinaDemo(item.slug);
 	const message = (placement: DemoQuotePlacement) =>
 		event && demo
-			? buildVitrinaMessage(event, demo, QUOTE_ENTRIES[placement])
-			: item.ctaMessage;
+			? buildVitrinaMessage(event, demo, QUOTE_ENTRIES[placement], openingName)
+			: openingName
+				? `${item.ctaMessage} Con la entrada «${openingName}».`
+				: item.ctaMessage;
 	return {
-		floating: getWhatsAppLink(message('floating')),
 		gallery: getWhatsAppLink(message('gallery')),
 		closing: getWhatsAppLink(message('closing')),
 	};
@@ -90,7 +91,11 @@ function findNextDemo(item: DemoShowroomItem): DemoConversionContext['nextDemo']
 	return next && next.slug !== item.slug ? { href: next.href, name: next.name } : undefined;
 }
 
-export function getDemoConversion(slug: string): DemoConversionContext | undefined {
+/** `openingName`: the opening the visitor chose over the demo's own, quoted in the message. */
+export function getDemoConversion(
+	slug: string,
+	openingName?: string,
+): DemoConversionContext | undefined {
 	const item = findDemoItem(slug);
 	if (!item) return undefined;
 	const closingKey = CLOSING_IMAGE_KEYS.find((key) => getEventAsset(slug, key));
@@ -102,7 +107,7 @@ export function getDemoConversion(slug: string): DemoConversionContext | undefin
 		eventType: item.eventType,
 		styleName: item.styleName,
 		celebrationLabel: CELEBRATION_LABELS[item.eventType],
-		quoteLinks: buildQuoteLinks(item),
+		quoteLinks: buildQuoteLinks(item, openingName),
 		homeHref: `/#${item.publicSlug}`,
 		nextDemo: findNextDemo(item),
 		closingImage: photos
@@ -113,6 +118,5 @@ export function getDemoConversion(slug: string): DemoConversionContext | undefin
 		closingImageAlt: photos?.closing.alt,
 		galleryImage:
 			galleryImage && photos ? { image: galleryImage, alt: photos.gallery.alt } : undefined,
-		showGalleryConversion: document?.galleryConversion !== false,
 	};
 }

@@ -93,3 +93,34 @@
 		}
 	}
 }
+
+// One quote alone: large and centred, with nothing to swipe.
+.landing-quotes__list--single {
+	grid-template-columns: minmax(0, 760px);
+	grid-auto-flow: row;
+	justify-content: center;
+	margin-inline: 0;
+	padding-inline: 0;
+	overflow: visible;
+	text-align: center;
+
+	.landing-quotes__card {
+		padding: 60px 24px 30px;
+
+		&::before {
+			top: 14px;
+			left: 0;
+			width: 100%;
+		}
+	}
+
+	.landing-quotes__text {
+		font-size: var(--landing-quote-size);
+		line-height: 1.2;
+		text-wrap: balance;
+	}
+
+	+ .landing-quotes__notice {
+		text-align: center;
+	}
+}

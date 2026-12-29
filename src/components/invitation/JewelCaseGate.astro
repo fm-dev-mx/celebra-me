@@ -1,0 +1,77 @@
+---
+// Jewel case gate: a closed case seen from above, its lid lettered for the guest, and a
+// full-screen open control. The pictures belong to the invitation (`envelope.jewelCase`).
+import type { ImageAsset } from '@/lib/assets/asset-registry';
+import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
+
+interface Props {
+	images: { scene: ImageAsset; lid: ImageAsset; lidInside: ImageAsset };
+	name: string;
+	details?: string;
+	initials?: string;
+	guestLabel?: string;
+	guestName?: string;
+}
+
+const { images, name, details, initials, guestLabel, guestName } = Astro.props;
+---
+
+<div class="jewel-case" data-jewel-case>
+	<img
+		class="jewel-case__scene"
+		src={plainImgSrc(images.scene.src)}
+		alt=""
+		decoding="async"
+		fetchpriority="high"
+	/>
+	<span class="jewel-case__dusk" aria-hidden="true"></span>
+	<span class="jewel-case__glint" aria-hidden="true"></span>
+	<div class="jewel-case__lid">
+		<div class="jewel-case__face">
+			<img
+				class="jewel-case__skin"
+				src={plainImgSrc(images.lid.src)}
+				alt=""
+				decoding="async"
+				fetchpriority="high"
+			/>
+			{
+				initials && (
+					<span class="jewel-case__initials" aria-hidden="true">
+						{initials}
+					</span>
+				)
+			}
+			<div class="jewel-case__lettering">
+				<p class="jewel-case__name">{name}</p>
+				{details && <p class="jewel-case__details">{details}</p>}
+				{
+					guestName && (
+						<p class="jewel-case__guest">
+							{guestLabel && <span>{guestLabel}</span>}
+							<strong>{guestName}</strong>
+						</p>
+					)
+				}
+			</div>
+			<span class="jewel-case__shade" aria-hidden="true"></span>
+		</div>
+		<div class="jewel-case__face jewel-case__face--inside" aria-hidden="true">
+			<img
+				class="jewel-case__skin"
+				src={plainImgSrc(images.lidInside.src)}
+				alt=""
+				decoding="sync"
+			/>
+			<span class="jewel-case__shade"></span>
+		</div>
+	</div>
+</div>
+<div class="jewel-case__light" aria-hidden="true"></div>
+<button
+	type="button"
+	class="jewel-case__trigger"
+	data-envelope-open
+	data-screenshot="reveal-trigger"
+	disabled
+	aria-label="Abrir la invitación"></button>
