@@ -479,6 +479,7 @@ test.describe('Demo Routing Parity', () => {
 						page.getByRole('link', { name: `Ver la demo ${demo}` }),
 					).toHaveAttribute('href', /^\/[a-z-]+/u);
 				}
+				await expect(page.locator('[data-style].is-leaving')).toHaveCount(0);
 				await styles.nth(4).locator('a.whatsapp-button').click();
 				const style = await lastChat(page);
 				expect(style.text).toContain('Joyero');
@@ -495,8 +496,41 @@ test.describe('Demo Routing Parity', () => {
 						document.documentElement.scrollWidth - document.documentElement.clientWidth,
 				);
 				expect(overflow).toBeLessThanOrEqual(0);
+
+				// With the film on, "Otro nombre" still leaves the visitor typing in the field.
+				await page.getByRole('button', { name: 'Otro nombre' }).press('Enter');
+				await expect(field(page)).toBeFocused();
+				await page.keyboard.type('Zoe');
+				await expect(field(page)).toHaveValue('Zoe');
 			});
 		}
+
+		test('the five thumbnails fit on a 320 px phone', async ({ page }) => {
+			await page.setViewportSize({ width: 320, height: 640 });
+			await openPage(page);
+			const edges = await page.locator('[data-style-pick]').evaluateAll((picks) =>
+				picks.map((pick) => {
+					const { left, right, width } = pick.getBoundingClientRect();
+					return { inside: left >= 0 && right <= window.innerWidth, width };
+				}),
+			);
+			expect(edges).toHaveLength(5);
+			for (const { inside, width } of edges) {
+				expect(inside).toBe(true);
+				expect(width).toBeGreaterThanOrEqual(44);
+			}
+		});
+
+		test('without motion the previous style never takes the focus', async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await openPage(page);
+			await page.getByRole('button', { name: 'Celestial', exact: true }).click();
+			await expect(page.locator('[data-style].is-current')).toHaveAttribute(
+				'data-style-name',
+				'Celestial',
+			);
+			await expect(page.locator('[data-style]').first()).toBeHidden();
+		});
 
 		test('an empty field shows the sample, and markup stays text', async ({ page }) => {
 			await page.emulateMedia({ reducedMotion: 'reduce' });

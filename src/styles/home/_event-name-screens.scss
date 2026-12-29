@@ -159,9 +159,7 @@
 		padding: 76px 20px 22px;
 
 		@include a11y.motion-safe {
-			transition:
-				opacity 0.45s,
-				visibility 0.45s;
+			transition: opacity 0.45s;
 		}
 
 		@include wide {
@@ -319,6 +317,13 @@
 		.event-envelope__copy {
 			opacity: 0%;
 			visibility: hidden;
+
+			// Only on the way out: on the way back the field must take the focus at once.
+			@include a11y.motion-safe {
+				transition:
+					opacity 0.45s,
+					visibility 0.45s;
+			}
 		}
 
 		.event-envelope__shade {
@@ -455,8 +460,8 @@ body:has(#consent-banner-bar[style*='block']) {
 		gap: 10px;
 
 		button {
-			width: 54px;
-			height: 54px;
+			width: min(54px, (100cqw - 80px) / 5);
+			aspect-ratio: 1;
 			padding: 0;
 			overflow: hidden;
 			border: 2px solid rgb(255 255 255 / 40%);
@@ -470,7 +475,6 @@ body:has(#consent-banner-bar[style*='block']) {
 
 			@include wide {
 				width: 64px;
-				height: 64px;
 			}
 		}
 

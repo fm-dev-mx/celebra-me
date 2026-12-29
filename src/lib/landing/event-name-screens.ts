@@ -170,12 +170,14 @@ function mountStyles(
 		const entering = styles[target];
 		if (target === current || !entering) return;
 		wipe?.cancel();
+		const moving = !reducedMotion.matches;
 		styles.forEach((style, index) => {
 			style.classList.toggle('is-current', index === target);
-			style.classList.toggle('is-leaving', index === current);
+			// Only a wipe needs the previous style behind it; left visible, its links take the focus.
+			style.classList.toggle('is-leaving', moving && index === current);
 		});
 		picks.forEach((pick, index) => pick.setAttribute('aria-pressed', String(index === target)));
-		if (!reducedMotion.matches) {
+		if (moving) {
 			const from = next > current ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
 			const run = entering.animate([{ clipPath: from }, { clipPath: 'inset(0)' }], WIPE);
 			wipe = run;
