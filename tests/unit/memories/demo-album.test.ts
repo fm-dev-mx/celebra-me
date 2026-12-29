@@ -46,10 +46,14 @@ beforeEach(() => {
 });
 
 describe('demo album space', () => {
-	const withAlbum = demos.filter((demo) => demo.data.sectionOrder?.includes('memories'));
+	const withAlbum = demos.filter(
+		(demo) => demo.data.sectionOrder?.includes('memories') || demo.data.thankYou?.memoriesLink,
+	);
 
-	it('covers the demos that show the upload button', () => {
-		expect(withAlbum.map((demo) => demo.slug)).toContain('demo-xv-celestial-blue');
+	it('covers the demos that show the upload button, in its section or in the farewell', () => {
+		expect(withAlbum.map((demo) => demo.slug)).toEqual(
+			expect.arrayContaining(['demo-xv-celestial-blue', 'demo-xv-joyero']),
+		);
 	});
 
 	it.each(withAlbum.map((demo) => demo.slug))('opens an album for %s', async (slug) => {
