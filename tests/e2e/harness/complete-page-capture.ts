@@ -158,6 +158,28 @@ async function settleFiniteAnimations(page: Page, completePage: boolean): Promis
 				return false;
 			}
 		});
+		// Let running time-based animations end on their own before anything forces them. Calling
+		// finish() on an entrance the compositor was still starting left its raster behind: every
+		// computed style was final while the screenshot showed a block 20-35px low or painted
+		// twice, identically in consecutive PNGs, so the stability check accepted it. Bounded, so a
+		// very long or stalled animation is still finished below.
+		let giveUp: number | undefined;
+		await Promise.race([
+			Promise.all(
+				finite
+					.filter(
+						(animation) =>
+							animation.timeline === document.timeline &&
+							animation.playState === 'running',
+					)
+					.map((animation) => animation.finished.catch(() => undefined)),
+			),
+			new Promise((resolve) => {
+				giveUp = window.setTimeout(resolve, 5_000);
+			}),
+		]);
+		window.clearTimeout(giveUp);
+		await frames();
 		// Each group is read at one scroll position (an element to centre, or the page top) or
 		// pinned at its first or last keyframe.
 		type GroupKey = Element | 'top' | 'here' | 'before' | 'end';
