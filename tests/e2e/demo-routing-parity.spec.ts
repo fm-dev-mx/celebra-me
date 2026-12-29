@@ -81,6 +81,64 @@ test.describe('Demo Routing Parity', () => {
 			await expect(page).toHaveURL(/\/rose$/);
 		});
 	}
+	test('lets a visitor try another opening of the demo and quotes it', async ({ page }) => {
+		await page.addInitScript(() => {
+			window.localStorage.setItem(
+				'cm_consent',
+				JSON.stringify({
+					necessary: true,
+					analytics: false,
+					marketing: false,
+					updatedAt: new Date().toISOString(),
+				}),
+			);
+		});
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/serenata');
+		const button = page.locator('.demo-entry-gate');
+		const panel = page.getByRole('dialog', { name: 'Elija cómo se abre su invitación' });
+		await expect(button).toHaveText('Ver otra entrada');
+		expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+		await button.click();
+		await expect(panel).toBeVisible();
+		await expect(panel.locator('[aria-current="true"]')).toContainText('Sobre con foto');
+		await page.keyboard.press('Escape');
+		await expect(panel).toBeHidden();
+		await expect(button).toBeFocused();
+
+		await button.click();
+		await panel.getByRole('link', { name: 'Estuche de joyas' }).click();
+		await expect(page).toHaveURL(/\/serenata\?entrada=estuche$/);
+		await expect(page.locator('.envelope-wrapper')).toHaveAttribute(
+			'data-variant',
+			'jewel-case',
+		);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/serenata$/);
+		const quote = page.locator(
+			'.demo-conversion[data-placement="closing"] .demo-conversion__primary',
+		);
+		const message = new URL((await quote.getAttribute('href')) ?? '').searchParams.get('text');
+		expect(message).toContain('Estuche de joyas');
+	});
+	test('keeps the original opening for an unknown value', async ({ page }) => {
+		await page.goto('/serenata?entrada=xyz');
+		await expect(page.locator('.envelope-wrapper')).toHaveAttribute(
+			'data-variant',
+			'night-envelope',
+		);
+		await expect(page.locator('[data-demo-entry-tried]')).toHaveCount(0);
+	});
+	test('never offers nor applies another opening on a client invitation', async ({ page }) => {
+		const read = async (query: string) => {
+			const response = await page.goto(`/xv/renata${query}`);
+			expect(response?.status()).toBe(200);
+			await expect(page.locator('[data-demo-entry-open], #demo-entry-panel')).toHaveCount(0);
+			await expect(page.locator('[data-demo-entry]')).toHaveCount(0);
+			return page.locator('.envelope-wrapper').getAttribute('data-variant');
+		};
+		expect(await read('?entrada=estuche')).toBe(await read(''));
+	});
 	test('resolves Brisa and permanently redirects its retired URL with query parameters', async ({
 		request,
 	}) => {

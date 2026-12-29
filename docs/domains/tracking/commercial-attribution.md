@@ -129,10 +129,13 @@ The landing (`src/pages/index.astro`) has eight sections. Each carries a `data-t
 
 The mobile sticky bar sends `whatsapp-sticky`. The demo tabs and thumbnails send `cta_clicked` with
 `event_showroom_tab` and `demo_pick_<slug>`, and «Ver demo» sends `demo_open_<slug>`; the demo page
-then sends `demo_viewed` and, on the first tap on its envelope, `envelope_opened`. The event anchors
-`#xv`, `#boda`, `#bautizo`, `#primera-comunion`, `#cumpleanos` and `#graduacion` sit inside the
-demos section and open that event's tab. Old ids (`product-proof`, `promo-band`, `guest-experience`)
-stop arriving from this landing on; compare section figures across the change only by the ids above.
+then sends `demo_viewed` and, on the first tap on its envelope, `envelope_opened`. Inside a demo,
+«Ver otra entrada» sends `cta_clicked` with `demo_entry_open` (section `demo_entry_gate`,
+`demo_entry_menu` or `demo_entry_closing`), and choosing an opening sends `demo_entry_choose` with
+the opening's id as the destination (`estuche`, `rosas`…). The event anchors `#xv`, `#boda`,
+`#bautizo`, `#primera-comunion`, `#cumpleanos` and `#graduacion` sit inside the demos section and
+open that event's tab. Old ids (`product-proof`, `promo-band`, `guest-experience`) stop arriving
+from this landing on; compare section figures across the change only by the ids above.
 
 The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
 phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)
