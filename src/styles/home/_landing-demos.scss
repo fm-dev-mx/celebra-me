@@ -158,6 +158,35 @@
 		}
 	}
 
+	// Four demos or more: every column keeps room for its longest word («Cumpleaños», «encantada»).
+	&__picks:has(label:nth-child(4)) {
+		@media (width < 860px) {
+			gap: 0;
+			padding-inline: 0;
+		}
+
+		label {
+			// Smaller than the chip size: glyph widths differ by a few pixels between systems.
+			@media (width < 600px) {
+				font-size: var(--landing-text-chip-tight);
+			}
+
+			// A width, not a basis: the row shrinks to its content and would ignore the basis.
+			@media (width >= 860px) {
+				flex-basis: auto;
+				width: clamp(88px, 10.2vw, 112px);
+			}
+
+			@media (860px <= width < 1200px) {
+				font-size: var(--landing-text-chip);
+			}
+
+			@media (860px <= width < 992px) {
+				font-size: var(--landing-text-caption);
+			}
+		}
+	}
+
 	// Five demos in one tab: smaller photos fit a phone's width and stay clear of the demo on tablets.
 	&__picks:has(label:nth-child(5)) {
 		@media (width >= 860px) {
@@ -165,12 +194,12 @@
 		}
 
 		label {
-			@media (width >= 860px) {
-				flex-basis: clamp(72px, 8.6vw, 112px);
+			@media (width < 360px) {
+				letter-spacing: -0.03em;
 			}
 
-			@media (860px <= width < 1200px) {
-				font-size: var(--landing-text-chip);
+			@media (width >= 860px) {
+				width: clamp(72px, 8.6vw, 112px);
 			}
 		}
 
