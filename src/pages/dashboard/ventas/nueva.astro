@@ -1,24 +1,10 @@
 ---
-import DashboardLayout from '@/layouts/DashboardLayout.astro';
-import ClientsWorkspace from '@/components/dashboard/clients/ClientsWorkspace';
-import { loadDemoInventory } from '@/lib/commercial/demo-inventory.server';
-import { assertDemoFollowupsReadable } from '@/lib/commercial/sales-queue.server';
-import { valueOrNull } from '@/lib/server/settled-read';
+import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
+import { redirectOldSalesRoute } from '@/lib/commercial/sales-redirects';
 
-const { session } = Astro.locals;
-if (!session?.isSuperAdmin) return Astro.redirect('/dashboard/invitados');
+if (!Astro.locals.session?.isSuperAdmin) return Astro.redirect('/dashboard/invitados');
 
-// Without the demos only their follow-up is missing; the rest of the screen works.
-const [demosRead] = await Promise.allSettled([
-	Promise.all([loadDemoInventory(), assertDemoFollowupsReadable()]).then(([demos]) => demos),
-]);
-const demoInventory = valueOrNull(demosRead, 'demo follow-ups');
+return Astro.redirect(
+	redirectOldSalesRoute(Astro.url.pathname, Astro.url.searchParams) ?? CLIENTS_PAGE,
+);
 ---
-
-<DashboardLayout title="Ventas">
-	<header class="dashboard-page-header">
-		<h2>Ventas</h2>
-		<p>Cada cliente una sola vez, del primer mensaje al pago, con lo que sigue.</p>
-	</header>
-	<ClientsWorkspace client:load userId={session.userId} demoInventory={demoInventory} />
-</DashboardLayout>

@@ -243,6 +243,14 @@
 	position: fixed;
 	inset: 0;
 	z-index: 20000;
+
+	// Undo the browser's own `[popover]` box: the open dialog lives in the top layer.
+	width: auto;
+	height: auto;
+	margin: 0;
+	border: 0;
+	overflow: visible;
+	color: inherit;
 	background: var(--gallery-lightbox-bg, rgb(0 0 0 / 90%));
 	backdrop-filter: blur(10px);
 	display: flex;

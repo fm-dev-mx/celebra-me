@@ -269,9 +269,9 @@ export async function resolveCapturePlan(
 		const initialClosedTask: CaptureTask = {
 			id: '01-initial-closed-viewport',
 			label:
-				capabilities.revealType === 'editorial-cover'
-					? 'Initial cover (closed)'
-					: 'Initial envelope (closed)',
+				capabilities.revealType === 'envelope'
+					? 'Initial envelope (closed)'
+					: 'Initial cover (closed)',
 			type: 'invitation-step',
 			invitationStep: 'initial-full-page',
 			requirement: 'required',

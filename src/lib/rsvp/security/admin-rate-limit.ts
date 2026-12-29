@@ -44,7 +44,6 @@ const RATE_LIMITS = {
 	// Platform usage console: one aggregate read per provider card refresh.
 	'platform:usage': { maxHits: 30, windowSec: 60 },
 	'engagement:ranking': { maxHits: 30, windowSec: 60 },
-	'engagement:demos': { maxHits: 30, windowSec: 60 },
 	'intake:list': { maxHits: 60, windowSec: 60 },
 	'intake:update': { maxHits: 30, windowSec: 60 },
 	// Payment status and public access: deliberate, low-frequency administrator decisions.
@@ -57,14 +56,9 @@ const RATE_LIMITS = {
 	'intake:delete': { maxHits: 10, windowSec: 60 }, // 10 req/min
 
 	// Commercial / Sales Workspace
-	'commercial:quote-reminders:read': { maxHits: 30, windowSec: 60 },
-	'commercial:quote-reminders:write': { maxHits: 20, windowSec: 60 },
 	'commercial:customers:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
-	'commercial:demo-followups:write': { maxHits: 20, windowSec: 60 },
 	'commercial:clients:read': { maxHits: 60, windowSec: 60 },
-	'commercial:lead-records:read': { maxHits: 60, windowSec: 60 },
 	'commercial:lead-records:write': { maxHits: 30, windowSec: 60 },
-	'commercial:lead-ad-codes:write': { maxHits: 20, windowSec: 60 },
 	'commercial:customers:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:reconciliation:search': { maxHits: 60, windowSec: 60 }, // 60 req/min
 	'commercial:orders:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
@@ -78,8 +72,6 @@ const RATE_LIMITS = {
 	// Quick sale registry: one sale per form submit; edits, cancellations and QA marks.
 	'commercial:quick-sales:create': { maxHits: 20, windowSec: 60 },
 	'commercial:quick-sales:update': { maxHits: 30, windowSec: 60 },
-	// Past-sales sheet: a dry run, or one batch of the load (the panel repeats until done).
-	'commercial:quick-sales:past-sales': { maxHits: 60, windowSec: 60 },
 	// Private invitation data link: issue or replace a link, mark answers as reviewed.
 	'commercial:invitation-data:write': { maxHits: 20, windowSec: 60 },
 } as const satisfies Record<string, RateLimitConfig>;

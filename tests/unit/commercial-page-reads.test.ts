@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { valueOrNull } from '@/lib/server/settled-read';
 
-const VIEWS = ['SalesView', 'NumbersView', 'DemosView', 'TechnicalView'].map(
+const VIEWS = ['NumbersView', 'DemosView', 'TechnicalView'].map(
 	(name) => `src/components/dashboard/commercial/${name}.astro`,
 );
 

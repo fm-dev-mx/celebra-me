@@ -149,11 +149,12 @@ async function captureAuditFlow(page: Page, viewportName: string) {
 	}
 
 	await page.getByRole('button', { name: 'Abrir sobre de la invitación' }).click();
-	await waitForRevealCardInsideViewport(page);
+	await expectLetterInsideViewport(page);
 
 	await expect(page.locator('.event-theme-wrapper')).toHaveAttribute(
 		'data-reveal-state',
 		'revealed',
+		{ timeout: 15_000 },
 	);
 
 	await expect(page.locator('#inicio')).toBeVisible();
@@ -172,8 +173,8 @@ async function captureAuditFlow(page: Page, viewportName: string) {
 		await section.scrollIntoViewIfNeeded();
 		if (selector === '#family-section') {
 			await page.waitForFunction(() => {
-				const family = document.querySelector('#family-section');
-				return family?.classList.contains('is-visible');
+				// The motion coordinator marks each entering item, not the section itself.
+				return Boolean(document.querySelector('#family-section .is-visible'));
 			});
 		}
 		await waitForStableElementBox(page, selector);
@@ -185,19 +186,23 @@ async function captureAuditFlow(page: Page, viewportName: string) {
 	}
 }
 
-async function waitForRevealCardInsideViewport(page: Page) {
+/** The filmed letter is written while the video plays: every line must show inside the screen. */
+async function expectLetterInsideViewport(page: Page) {
 	await page.waitForFunction(() => {
-		const card = document.querySelector('.invitation-reveal-card');
-		if (!card) return false;
-
-		const box = card.getBoundingClientRect();
+		const lines = [...document.querySelectorAll('[data-filmed-letter-part]')];
 		return (
-			box.width > 0 &&
-			box.height > 0 &&
-			box.top >= 0 &&
-			box.left >= 0 &&
-			box.bottom <= window.innerHeight &&
-			box.right <= window.innerWidth
+			lines.length > 0 &&
+			lines.every((line) => {
+				const box = line.getBoundingClientRect();
+				return (
+					Number(getComputedStyle(line).opacity) > 0.9 &&
+					box.width > 0 &&
+					box.top >= 0 &&
+					box.left >= 0 &&
+					box.bottom <= window.innerHeight &&
+					box.right <= window.innerWidth
+				);
+			})
 		);
 	});
 }

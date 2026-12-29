@@ -52,6 +52,8 @@ export interface ClientJourney {
 	balanceDue: number;
 	/** Cancelled, lost or finished history: nothing else is expected. */
 	closed: boolean;
+	/** More collected than the order's price: a person has to review it. */
+	overpaid: boolean;
 }
 
 export interface JourneyOrder {
@@ -151,7 +153,12 @@ function orderStatus(
 	return tag('Entregada', 'success');
 }
 
+const excessOf = (order: JourneyOrder): number =>
+	Math.max(0, Math.round((order.amountPaid - order.totalAmount) * 100) / 100);
+
 function orderPayment(order: JourneyOrder, facts: OrderFacts): ClientTag | null {
+	const excess = excessOf(order);
+	if (excess > 0) return tag(`Cobrado de más: ${formatMxn(excess)}`, 'warning');
 	if (facts.closed) return null;
 	if (order.isCourtesy) return tag('Cortesía');
 	if (facts.settled) return tag('Pagado', 'success');
@@ -184,6 +191,7 @@ export function deriveOrderJourney(order: JourneyOrder, today: string): ClientJo
 		action,
 		balanceDue: facts.balanceDue,
 		closed: facts.closed,
+		overpaid: excessOf(order) > 0,
 	};
 }
 
@@ -215,5 +223,6 @@ export function deriveLeadJourney(lead: JourneyLead, today: string): ClientJourn
 		action: closed ? null : 'register_order',
 		balanceDue: 0,
 		closed,
+		overpaid: false,
 	};
 }

@@ -113,7 +113,8 @@ export async function probeLayout(page: Page, insets?: SafeAreaInsets): Promise<
 			}
 		}
 
-		const cover = 'ds-envelope-reveal, ds-editorial-cover, [data-screenshot="reveal-section"]';
+		const cover =
+			'ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal, [data-screenshot="reveal-section"]';
 		const checkControl = (el: HTMLElement): DeviceWarning | null => {
 			el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
 			const box = el.getBoundingClientRect();

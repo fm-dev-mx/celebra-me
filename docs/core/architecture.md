@@ -410,11 +410,9 @@ Celebra-me includes a dedicated RSVP and guest-management module for:
 - `/dashboard/usuarios`
 - `/dashboard/mfa-setup`
 - `/dashboard/cambiar-contrasena`
-- `/dashboard/commercial`
-- `/dashboard/fichas`
-- `/dashboard/pedidos`
-- `/dashboard/ventas`
-- `/dashboard/ventas/nueva`
+- `/dashboard/commercial` (Números, Demos y Técnico)
+- `/dashboard/ventas` (pantalla única de Ventas; `/dashboard/ventas/nueva`, `/dashboard/fichas` y
+  `/dashboard/pedidos` redirigen aquí)
 - `/dashboard/invitaciones`
 - `/dashboard/invitaciones/[id]`
 - `/dashboard/invitaciones/[id]/draft`

@@ -143,6 +143,7 @@
 		.gallery-grid__item:nth-child(n) {
 			flex: 0 0 auto;
 			width: auto;
+			max-width: var(--gallery-track-item-max-width, none);
 			height: 46svh;
 			aspect-ratio: 3 / 4;
 		}
@@ -154,6 +155,7 @@
 
 		.gallery-grid__item:nth-child(n)[data-image-orientation='landscape'] {
 			height: 40svh;
+			max-height: var(--gallery-track-landscape-max-height, none);
 			aspect-ratio: 4 / 3;
 		}
 

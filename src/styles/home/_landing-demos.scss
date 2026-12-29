@@ -11,6 +11,12 @@
 	color: var(--landing-text);
 	font: 400 1rem/1.55 var(--landing-sans);
 
+	// First section of `/demos`: the title starts below the fixed header.
+	.landing-sections-wrapper &#{&}--page {
+		padding-top: max(var(--section-padding-y), var(--landing-header-height) + 30px);
+		padding-bottom: calc(var(--section-padding-y) + 40px);
+	}
+
 	&__anchor {
 		position: absolute;
 		top: 0;
@@ -92,6 +98,14 @@
 		}
 	}
 
+	// Quiet way out to the page of the event. It sits inside the bottom padding of the section, so
+	// the landing does not grow.
+	&__all {
+		grid-row: 2;
+		justify-self: center;
+		margin-block: 4px -52px;
+	}
+
 	&__picks {
 		z-index: 1;
 		grid-area: 1 / 1;
@@ -110,10 +124,14 @@
 
 		label {
 			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			justify-items: center;
 			gap: 8px;
 			flex: 0 1 clamp(72px, 23vw, 100px);
 			min-width: 0;
+
+			// With enlarged text a long name breaks instead of pushing the page sideways.
+			overflow-wrap: anywhere;
 			color: var(--landing-title);
 			font-size: var(--landing-text-chip);
 			font-weight: 600;
@@ -140,8 +158,62 @@
 		}
 	}
 
+	// Four demos or more: every column keeps room for its longest word («Cumpleaños», «encantada»).
+	&__picks:has(label:nth-child(4)) {
+		@media (width < 860px) {
+			gap: 0;
+			padding-inline: 0;
+		}
+
+		label {
+			// Smaller than the chip size: glyph widths differ by a few pixels between systems.
+			@media (width < 600px) {
+				font-size: var(--landing-text-chip-tight);
+			}
+
+			// A width, not a basis: the row shrinks to its content and would ignore the basis.
+			@media (width >= 860px) {
+				flex-basis: auto;
+				width: clamp(88px, 10.2vw, 112px);
+			}
+
+			@media (860px <= width < 1200px) {
+				font-size: var(--landing-text-chip);
+			}
+
+			@media (860px <= width < 992px) {
+				font-size: var(--landing-text-caption);
+			}
+		}
+	}
+
+	// Five demos in one tab: smaller photos fit a phone's width and stay clear of the demo on tablets.
+	&__picks:has(label:nth-child(5)) {
+		@media (width >= 860px) {
+			gap: clamp(6px, 2.4vw - 15px, 14px);
+		}
+
+		label {
+			@media (width < 360px) {
+				letter-spacing: -0.03em;
+			}
+
+			@media (width >= 860px) {
+				width: clamp(72px, 8.6vw, 112px);
+			}
+		}
+
+		.landing-demos__thumb {
+			width: clamp(48px, 14.4vw, 72px);
+
+			@media (width >= 860px) {
+				width: clamp(56px, 6.8vw, 88px);
+			}
+		}
+	}
+
 	// The chosen thumbnail, its focus ring and its demo go by position inside the panel.
-	@for $index from 1 through 4 {
+	@for $index from 1 through 5 {
 		&__radio:nth-of-type(#{$index}):checked ~ &__picks label:nth-child(#{$index}) &__thumb {
 			outline: 3px solid var(--landing-coral);
 			outline-offset: 3px;
@@ -160,8 +232,6 @@
 }
 
 .landing-demo {
-	--demo-tone: rgb(228 232 216);
-
 	grid-area: 1 / 1;
 	display: grid;
 	padding: var(--demo-picks-height) 14px 14px;
@@ -272,25 +342,6 @@
 
 	&__context {
 		@include a11y.visually-hidden;
-	}
-
-	// The ground of each panel is a light tint of its demo palette, so wine text reads on all.
-	@each $slug,
-		$tone
-			in (
-				'demo-xv-celestial-blue': rgb(209 215 233),
-				'demo-xv-joyero': rgb(240 226 203),
-				'demo-brisa': rgb(211 225 231),
-				'demo-boda-anil': rgb(206 212 238),
-				'demo-bautizo-angelic-presence': rgb(221 229 238),
-				'demo-primera-comunion-angelic-presence': rgb(243 224 218),
-				'demo-cumple-luxury-hacienda': rgb(236 214 192),
-				'demo-graduacion-siguiente-capitulo': rgb(222 215 206)
-			)
-	{
-		&[data-demo-tone='#{$slug}'] {
-			--demo-tone: #{$tone};
-		}
 	}
 }
 

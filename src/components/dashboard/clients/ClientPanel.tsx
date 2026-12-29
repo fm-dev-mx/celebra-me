@@ -13,6 +13,7 @@ import ClientTags, { clientTitle, eventLine } from '@/components/dashboard/clien
 import { ClientsApiError, fetchClient } from '@/components/dashboard/clients/clients-api';
 import LeadDecision from '@/components/dashboard/clients/LeadDecision';
 import ClientRecords from '@/components/dashboard/clients/ClientRecords';
+import ReferralCredit from '@/components/dashboard/clients/ReferralCredit';
 import OrderWork, { allowsWork } from '@/components/dashboard/clients/OrderWork';
 import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import type { ClientStep } from '@/lib/commercial/client-journey';
@@ -290,21 +291,21 @@ interface Problem {
 
 function ClientBody({
 	detail,
+	reference,
 	work,
 	problem,
 	currentPrice,
 	onFollow,
 	onSaved,
-	onCopied,
 	renderWork,
 }: {
 	detail: ClientDetail;
+	reference: string;
 	work: OpenWork | null;
 	problem: Problem | null;
 	currentPrice: number | null;
 	onFollow: OnFollow;
 	onSaved: (message: string, outcome?: LeadCardOutcome) => void;
-	onCopied: (message: string) => void;
 	/** The form open on that order. */
 	renderWork: (order: ClientOrderView, kind: OrderWorkKind) => ReactNode;
 }) {
@@ -325,6 +326,7 @@ function ClientBody({
 			{openLead && <LeadDecision key={openLead.id} lead={openLead} onSaved={onSaved} />}
 			<section aria-labelledby="client-charges">
 				<h4 id="client-charges">Cobro</h4>
+				<ReferralCredit amount={detail.referralCredit} />
 				{detail.orders.length === 0 && <NoOrders currentPrice={currentPrice} />}
 				{detail.orders.map((order) => (
 					<OrderCharge
@@ -362,8 +364,8 @@ function ClientBody({
 				<ContactFacts detail={detail} />
 				<ClientRecords
 					detail={detail}
+					reference={reference}
 					onSaved={(message) => onSaved(message)}
-					onCopied={onCopied}
 				/>
 			</section>
 		</>
@@ -491,12 +493,12 @@ export default function ClientPanel(props: Props) {
 			{detail && error !== 'missing' && (
 				<ClientBody
 					detail={detail}
+					reference={reference}
 					work={work}
 					problem={problem}
 					currentPrice={props.currentPrice}
 					onFollow={(event) => props.onFollow(event, reference)}
 					onSaved={onSaved}
-					onCopied={setNotice}
 					renderWork={(order, kind) => (
 						<OrderWork
 							key={`${workKey} ${order.updatedAt}`}

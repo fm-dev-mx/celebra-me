@@ -28,6 +28,7 @@ interface HaciendaDemoContent {
 			address?: string;
 			date: string;
 			time: string;
+			durationMinutes?: number;
 			googleMapsUrl?: string;
 		}>;
 	};
@@ -76,6 +77,9 @@ describe('demo-cumple-luxury-hacienda composition', () => {
 		expect(links).not.toBeNull();
 		expect(links?.googleUrl).toContain('20280220T020000Z');
 		expect(decodeURIComponent(links?.icsHref ?? '')).toContain('DTSTART:20280220T020000Z');
+		// The party has an end, so the saved event does not last zero minutes.
+		expect(links?.googleUrl).toContain('20280220T080000Z');
+		expect(decodeURIComponent(links?.icsHref ?? '')).toContain('DTEND:20280220T080000Z');
 
 		const ageMatch = content.hero.label.match(/\d+/);
 		const stampBirthYear = Number(content.envelope.stampText.match(/\d{4}/)?.[0]);

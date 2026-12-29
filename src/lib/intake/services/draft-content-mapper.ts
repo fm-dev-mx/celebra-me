@@ -543,6 +543,9 @@ export function mapNestedToDraftContent(nestedContent: Record<string, unknown>):
 				address: str(v.address),
 				city: str(v.city),
 				...mapVenueDateTimeToDraft(v),
+				...(typeof v.durationMinutes === 'number'
+					? { durationMinutes: v.durationMinutes }
+					: {}),
 				...Object.fromEntries(
 					VENUE_URL_FIELDS.map((f) => [f, str(v[f])]).filter(
 						([, val]) => val !== undefined,

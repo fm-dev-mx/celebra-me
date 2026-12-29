@@ -5,17 +5,13 @@
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { safeErr } from '@/lib/server/safe-error';
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import {
-	findCommercialCustomerById,
-	findCommercialCustomerByReferralCode,
-} from '@/lib/commercial/customer.repository';
+import { findCommercialCustomerById } from '@/lib/commercial/customer.repository';
 import { createCommercialCustomer, findContactConflict } from '@/lib/commercial/customer.service';
 import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import {
 	skipLeadEventsOfTestSale,
 	syncLeadCardFromOrder,
 } from '@/lib/commercial/lead-card-sync.service';
-import { normalizeReferralCode } from '@/lib/commercial/referrals';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 import {
 	confirmCommercialOrder,
@@ -67,14 +63,8 @@ export interface RegisterQuickSaleInput {
 	 * sale with nothing paid can be registered this way.
 	 */
 	cancelReason?: string;
-	/** The client has not said yes yet: it is saved as a quote, with nothing paid. */
-	isQuote?: boolean;
 	/** `YYYY-MM-DD`, when the client already has a day. */
 	eventDate?: string;
-	/** Who recommended the client: the friend discount comes off the price charged. */
-	referralCode?: string;
-	/** Spends the client's own referral credit on this order. */
-	applyReferrerCredit?: boolean;
 }
 
 export interface RegisteredQuickSale {
@@ -171,48 +161,6 @@ function cancelledSaleReason(input: RegisterQuickSaleInput): string | undefined 
 	return reason;
 }
 
-const hasReferralReward = (input: RegisterQuickSaleInput) =>
-	Boolean(input.referralCode || input.applyReferrerCredit);
-
-/**
- * A quote has nothing to pay yet, and the price of an order with a referral reward is worked out
- * here, so its payment is recorded once the person has seen what is left to charge.
- */
-async function assertQuoteOrReward(
-	input: RegisterQuickSaleInput,
-): Promise<CommercialCustomer | null> {
-	if (!input.isQuote && !hasReferralReward(input)) return null;
-	if (input.isRetroactive)
-		throw new ApiError(
-			400,
-			'bad_request',
-			'Una venta pasada no puede ser cotización ni llevar descuento por recomendación.',
-		);
-	if (input.amountPaid > 0)
-		throw new ApiError(
-			400,
-			'bad_request',
-			'Guarde primero el pedido sin pago y después registre el pago.',
-		);
-	// The credit is spent when the order is saved, and a quote may never become a sale.
-	if (input.isQuote && input.applyReferrerCredit)
-		throw new ApiError(
-			400,
-			'bad_request',
-			'Una cotización no usa el saldo a favor. Úselo cuando el cliente confirme.',
-		);
-	if (!input.referralCode) return null;
-	const code = normalizeReferralCode(input.referralCode);
-	const referrer = code ? await findCommercialCustomerByReferralCode(code) : null;
-	if (!referrer)
-		throw new ApiError(
-			400,
-			'referral_code_not_found',
-			'Ningún cliente tiene ese código de recomendación.',
-		);
-	return referrer;
-}
-
 /** Saves the sale and then moves the client's card, also when a retry finds the sale saved. */
 export async function registerQuickSale(
 	input: RegisterQuickSaleInput,
@@ -259,52 +207,33 @@ async function saveQuickSale(
 		});
 	}
 
-	// Checked before anything is written, so a wrong code or folio never leaves a sale behind.
-	const referrer = await assertQuoteOrReward(input);
+	// Checked before anything is written, so a wrong folio never leaves a sale behind.
 	const lead = input.leadCode ? await findLeadForSale(input.leadCode) : null;
 	const customer = await resolveSaleCustomer(
 		input,
 		lead,
 		input.isRetroactive || saleSource === 'past_client',
 	);
-	// The order service would save it without the discount the person was promised.
-	if (referrer?.id === customer.id)
-		throw new ApiError(
-			400,
-			'referral_code_not_found',
-			'Ese código es del mismo cliente. Escriba el de quien lo recomendó.',
-		);
 
-	// With a reward the order service takes the discount off the price charged.
-	const pricing = hasReferralReward(input)
-		? { listAmount: input.chargedAmount, discountAmount: undefined }
-		: priceQuickSale(pkg.id, input.chargedAmount);
+	const pricing = priceQuickSale(pkg.id, input.chargedAmount);
 	const order = await createCommercialSalesOrder(
 		{
 			customerId: customer.id,
 			leadId: lead?.id,
-			status: input.isQuote ? 'quoted' : 'confirmed',
+			status: 'confirmed',
 			eventType: input.eventType,
 			eventDate: input.eventDate,
 			packageId: pkg.id === 'custom' ? undefined : pkg.id,
 			packageName: pkg.id === 'custom' ? CUSTOM_PACKAGE_NAME : pkg.name,
 			totalAmount: pricing.listAmount,
-			// An explicit discount (even 0) prices the order exactly as charged: no referral
-			// discount or credit is applied on top. A retroactive sale with no known price passes
-			// none, because an explicit discount floors the net total at 1.
+			// A retroactive sale with no known price passes no discount, because an explicit
+			// discount floors the net total at 1.
 			discountAmount: pricing.listAmount > 0 ? pricing.discountAmount : undefined,
-			referralCodeUsed: input.referralCode,
-			...(hasReferralReward(input) && {
-				// A lead that came recommended would add the friend discount nobody asked for.
-				applyReferralDiscount: Boolean(input.referralCode),
-				applyReferrerCredit: input.applyReferrerCredit ?? false,
-			}),
 			createdBy: context.actorId,
 			idempotencyKey: input.idempotencyKey,
 			isPastSale: input.isRetroactive,
 			allowUnknownPrice: input.isRetroactive,
-			// The sale happens on the day the quote is confirmed, which is when it counts.
-			soldAt: input.isQuote ? undefined : soldAt,
+			soldAt,
 			saleSource,
 			invitationId: input.invitationId,
 		},

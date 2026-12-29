@@ -73,6 +73,8 @@ export const rsvpSchema = z
 						checkInQr: z.boolean().optional(),
 						/** Keepsake passes: show only the first N words of the celebrant's name. */
 						celebrantLeadWords: z.number().int().positive().optional(),
+						/** Keepsake styles that print one venue under the date: print both of them. */
+						showAllVenues: z.boolean().optional(),
 					})
 					.strict()
 					.optional(),

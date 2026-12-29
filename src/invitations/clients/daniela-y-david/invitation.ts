@@ -110,7 +110,7 @@ const content: CanonicalEventContentInput = {
 				date: '2027-01-23',
 				time: '16:00',
 				googleMapsUrl:
-					'https://www.google.com/maps/search/?api=1&query=Parroquia+de+Nuestra+Se%C3%B1ora+de+F%C3%A1tima+Montuosa+Mazatl%C3%A1n',
+					'https://www.google.com/maps/place/St.+Mary+Parish+of+America/@23.2105234,-106.4140659,17z/data=!3m1!4b1!4m6!3m5!1s0x1407af466e6e3a77:0xd0ce42ffc7846866!8m2!3d23.2105234!4d-106.4140659!16s%2Fg%2F11b7cd3bzr',
 				isVisible: true,
 			},
 			{
@@ -122,7 +122,7 @@ const content: CanonicalEventContentInput = {
 				date: '2027-01-23',
 				time: '20:00',
 				googleMapsUrl:
-					'https://www.google.com/maps/search/?api=1&query=Belcanto+Jard%C3%ADn+Mazatl%C3%A1n',
+					'https://www.google.com/maps/place/Belcanto+Jard%C3%ADn/@23.2732711,-106.4006074,17z/data=!3m1!4b1!4m6!3m5!1s0x8698ad866e3bdfdb:0x8004e09010813bfe!8m2!3d23.2732711!4d-106.4006074!16s%2Fg%2F11snjf1vn5',
 				isVisible: true,
 			},
 		],

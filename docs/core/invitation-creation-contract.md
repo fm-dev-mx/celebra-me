@@ -438,14 +438,14 @@ Every managed digital invitation must define:
   and definitions carry no `baseDemoId`; the legacy `base_demo_id`/`snapshot` columns leave with
   their contract migration.
 - **Envelope reveal** (`envelope`, optional): `revealVariant: editorial-cover` replaces the envelope
-  with the editorial cover reveal. A standalone reveal skin (`celestial-letter`, `satin-filigree`,
-  `seaside-lineart`, `silver-thread`, `storybook-lanterns`, `storybook-butterflies`) replaces the
-  preset-driven `data-variant` and its stylesheet. Otherwise `envelope.variant` (a theme preset
-  name) selects the skin, falling back to `theme.preset` when omitted;
-  `revealVariant: celestial-blue` layers on top of it (`src/lib/invitation/reveal-card.ts`). For new
-  invitations a modern `revealVariant` is required and the base `storybook-blush` envelope skin is
-  not used; the fallback above remains for existing definitions. No validator enforces this yet, so
-  review checks it.
+  with the editorial cover reveal. A standalone reveal skin (`celestial-letter`, `filmed-letter`,
+  `jewel-case`, `satin-filigree`, `seaside-lineart`, `silver-thread`, `storybook-lanterns`,
+  `storybook-butterflies`) replaces the preset-driven `data-variant` and its stylesheet. Otherwise
+  `envelope.variant` (a theme preset name) selects the skin, falling back to `theme.preset` when
+  omitted; `revealVariant: celestial-blue` layers on top of it
+  (`src/lib/invitation/reveal-card.ts`). For new invitations a modern `revealVariant` is required
+  and the base `storybook-blush` envelope skin is not used; the fallback above remains for existing
+  definitions. No validator enforces this yet, so review checks it.
 - **Lifecycle** (`lifecycle`, required, no default): `in_progress` while the definition is
   intentionally absent or not yet aligned through Production; `published` once Production alignment
   is expected. This metadata is explicit and is not inferred from timestamps or environment
@@ -476,6 +476,11 @@ Every managed digital invitation must define:
   the landing page `/pase-qr` presents them. Invitations created before 2026-12-18 without it keep
   their published pass; `tests/unit/entry-qr-new-invitations.test.ts` freezes that list and fails
   when a new definition leaves the option out.
+- **Venue map links** (`googleMapsUrl`, `wazeUrl`, `appleMapsUrl`): each one points to the confirmed
+  place, shared from the map app (`maps.app.goo.gl/…`) or by coordinates, never to a text search.
+  Ask the client for the pin before publishing. Invitations sold before 2026-12-23 keep their search
+  links; `tests/unit/exact-map-links-new-invitations.test.ts` freezes that list. Demos use invented
+  venues and are exempt.
 - **Creation timestamp** (`createdAt`): canonical UTC. It is part of the release `sourceHash`, so
   changing it on a published definition forces a re-release. `defineCanonicalInvitation` stamps
   `2026-08-29T00:00:00.000Z` (and `photosReceived: true`) on every canonical definition; this is

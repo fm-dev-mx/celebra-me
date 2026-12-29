@@ -18,10 +18,10 @@ import {
 	CustomerChoices,
 	PaymentFields,
 	PriceFields,
-	ReferralField,
 } from '@/components/dashboard/clients/OrderFields';
 import OrderOptions, { OPTION_FIELDS } from '@/components/dashboard/clients/OrderOptions';
 import OrderSummary from '@/components/dashboard/clients/OrderSummary';
+import ReferralCredit from '@/components/dashboard/clients/ReferralCredit';
 import { useContactLookup } from '@/components/dashboard/clients/use-contact-lookup';
 import type { LeadCardOutcome } from '@/components/dashboard/commercial/LeadCardNotice';
 import {
@@ -31,7 +31,6 @@ import {
 	isSaleAlreadySaved,
 	leadCodeError,
 	mayHaveBeenSaved,
-	referralCodeError,
 	type InvitationForSale,
 } from '@/components/dashboard/sales/quick-sale-api';
 import { buildQuickSalePayload, proposedPrice } from '@/components/dashboard/sales/quick-sale-form';
@@ -112,15 +111,7 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 	useEffect(() => void search(contactKey(start.form.contact)), [search, start]);
 
 	useEffect(() => {
-		if (edited.length || form.isRetroactive)
-			saveOrderDraft({
-				userId,
-				client,
-				idempotencyKey,
-				isRetroactive: form.isRetroactive,
-				fields: form,
-				edited,
-			});
+		if (edited.length) saveOrderDraft({ userId, client, idempotencyKey, fields: form, edited });
 	}, [userId, client, edited, form, idempotencyKey]);
 
 	useEffect(() => {
@@ -183,22 +174,17 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 	// The folio, typed or found, is of the phone's owner: it is not sent for the email's.
 	const isForAnother = chosen?.matchedBy === 'email';
 	const foundFolio = lookup.status === 'found' ? (lookup.lead?.leadCode ?? null) : null;
-	const referral =
-		lookup.status === 'found' && !isForAnother && !form.isRetroactive
-			? (lookup.lead?.referral ?? null)
-			: null;
-	// Nor is the code that folio filled in.
-	const order =
-		isForAnother && !edited.includes('referralCode') ? { ...form, referralCode: '' } : form;
+	const credit =
+		lookup.status === 'found' && !isForAnother ? (lookup.detail?.referralCredit ?? 0) : 0;
 	const payload = {
 		...buildQuickSalePayload(toSaleForm(form, foundFolio, isForAnother), idempotencyKey),
-		...toOrderExtras(order, referral !== null || edited.includes('referralCode')),
+		...toOrderExtras(form),
 		...(customerId ? { customerId } : {}),
 	};
 
 	function review(event: FormEvent) {
 		event.preventDefault();
-		const found = validateOrderForm(order, today);
+		const found = validateOrderForm(form, today);
 		if (lookup.status === 'rejected') found.contact = lookup.message;
 		if (choices.length && !customerId)
 			Object.assign(found, conflictErrors(choices, form.contact));
@@ -218,8 +204,6 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 		if (folio) return refuse({ contact: folio }, 'Revise los campos marcados.');
 		const invitation = invitationError(error);
 		if (invitation) return refuse({ invitationId: invitation }, 'Revise los campos marcados.');
-		const referral = referralCodeError(error);
-		if (referral) return refuse({ referralCode: referral }, 'Revise los campos marcados.');
 		const customers = customerChoices(error);
 		if (customers.length) {
 			setChoices(customers);
@@ -251,14 +235,7 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 		setMessage('');
 		const sent = JSON.stringify(payload);
 		// Also when nothing was typed: the key must outlive a lost answer.
-		saveOrderDraft({
-			userId,
-			client,
-			idempotencyKey,
-			isRetroactive: form.isRetroactive,
-			fields: form,
-			edited,
-		});
+		saveOrderDraft({ userId, client, idempotencyKey, fields: form, edited });
 		try {
 			const saved = await createQuickSale(payload, api);
 			// Another order may be open by now, with a draft of its own.
@@ -283,7 +260,6 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 			<OrderSummary
 				order={payload}
 				lookup={lookup}
-				referral={referral}
 				chosen={chosen}
 				saving={saving}
 				error={message}
@@ -327,6 +303,7 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 					/>
 				)}
 			</Field>
+			<ReferralCredit amount={credit} />
 			<PriceFields
 				form={form}
 				errors={errors}
@@ -336,24 +313,14 @@ export default function OrderForm({ userId, client, today, start, onSaved, onCan
 				}
 				onPrice={(chargedAmount) => change({ chargedAmount }, ['chargedAmount'])}
 			/>
-			{referral && (
-				<ReferralField
-					value={order.referralCode}
-					error={errors.referralCode}
-					referral={referral}
-					onChange={(code) => changeOption('referralCode', code)}
-				/>
-			)}
 			<PaymentFields form={form} errors={errors} onChange={(fields) => change(fields, [])} />
 			<OrderOptions
-				form={order}
+				form={form}
 				errors={errors}
 				today={today}
-				referral={referral}
 				open={optionsOpen}
 				onToggle={setOptionsOpen}
 				onChange={changeOption}
-				onRetroactive={(isRetroactive) => change({ isRetroactive }, [])}
 				onInvitation={chooseInvitation}
 			/>
 			<div className="clients__row">

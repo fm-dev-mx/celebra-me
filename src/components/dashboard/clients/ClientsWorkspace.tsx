@@ -4,7 +4,7 @@ import ClientsList from '@/components/dashboard/clients/ClientsList';
 import { clientTitle } from '@/components/dashboard/clients/ClientTags';
 import NewOrder from '@/components/dashboard/clients/NewOrder';
 import type { SavedOrder } from '@/components/dashboard/clients/OrderForm';
-import SalesTools, { DataToReview } from '@/components/dashboard/clients/SalesTools';
+import DataToReview from '@/components/dashboard/clients/DataToReview';
 import { useClientList } from '@/components/dashboard/clients/use-client-list';
 import LeadCardNotice, {
 	leadCardText,
@@ -21,7 +21,6 @@ import {
 	type OpenWork,
 } from '@/lib/commercial/client-view';
 import { formatMxn } from '@/lib/shared/dashboard-format';
-import type { DemoInventoryItem } from '@/lib/tracking/demo-conversion-report';
 
 const SEARCH_DELAY_MS = 300;
 /** Marks the top button like a card, so the focus can come back to it. */
@@ -97,14 +96,7 @@ const noticeFor = (saved: SavedNotice | null, key: string) =>
 	saved?.client === key ? saved.notice : null;
 
 /** Every client once, from first contact to payment, with what to do next. */
-export default function ClientsWorkspace({
-	userId,
-	demoInventory = null,
-}: {
-	userId: string;
-	/** Null when the demos could not be read. */
-	demoInventory?: DemoInventoryItem[] | null;
-}) {
+export default function ClientsWorkspace({ userId }: { userId: string }) {
 	const [address, setAddress] = useState<Address | null>(null);
 	const [search, setSearch] = useState('');
 	const [query, setQuery] = useState('');
@@ -251,7 +243,7 @@ export default function ClientsWorkspace({
 		if (added) requestAnimationFrame(() => focusCard(added));
 	}
 
-	const showsTools = address !== null && isListOnly;
+	const showsInbox = address !== null && isListOnly;
 	return (
 		<div
 			ref={root}
@@ -277,7 +269,7 @@ export default function ClientsWorkspace({
 					Nuevo pedido
 				</a>
 			</div>
-			{showsTools && (
+			{showsInbox && (
 				<DataToReview
 					onOpenWork={(reference, kind, orderId) =>
 						open(
@@ -333,9 +325,6 @@ export default function ClientsWorkspace({
 					<p className="clients__empty">Seleccione a un cliente para ver sus pasos.</p>
 				)}
 			</section>
-			{showsTools && (
-				<SalesTools demoInventory={demoInventory} onChanged={() => onChanged()} />
-			)}
 		</div>
 	);
 }

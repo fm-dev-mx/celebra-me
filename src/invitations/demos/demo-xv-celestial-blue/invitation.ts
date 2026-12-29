@@ -4,7 +4,24 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-celestial-blue',
 	eventType: 'xv',
 	routeSlug: 'celestial',
-	galleryConversion: false,
+	entries: ['carta', 'estuche', 'rosas', 'revista', 'cuento'],
+	entryContent: {
+		estuche: { teaserDetails: '12 de septiembre de 2027' },
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Una noche bajo las estrellas', 'Retrato de sus quince años'],
+		},
+	},
+	conversionPhotos: {
+		gallery: {
+			key: 'interlude03',
+			alt: 'Mesas con manteles azules en un jardín con luces, al anochecer.',
+		},
+		closing: {
+			key: 'interlude04',
+			alt: 'El tul azul del vestido sobre una terraza de piedra, de noche.',
+		},
+	},
 	showroom: {
 		title: 'Celestial',
 		description: 'Una noche bajo las estrellas, en tonos azules y acentos dorados.',

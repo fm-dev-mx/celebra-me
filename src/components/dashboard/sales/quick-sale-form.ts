@@ -57,13 +57,7 @@ export interface QuickSalePayload {
 	isRetroactive: boolean;
 	idempotencyKey: string;
 	cancelReason?: string;
-	/** Saved as a quote: the client has not said yes. */
-	isQuote?: boolean;
 	eventDate?: string;
-	/** Code of the client who recommended this one. The server applies its discount. */
-	/** Blank: nobody is rewarded, not even who shared the link the client came from. */
-	referralCode?: string;
-	applyReferrerCredit?: boolean;
 }
 
 export type QuickSaleFormErrors = Partial<Record<keyof QuickSaleFormState, string>>;
@@ -217,16 +211,6 @@ export function formatMoney(value: number): string {
 export type SaleStatusKey =
 	'test' | 'cancelled' | 'courtesy' | 'unknown-price' | 'paid' | 'partial' | 'unpaid';
 
-export const SALE_STATUS_LABELS: Record<SaleStatusKey, string> = {
-	test: 'Prueba (QA)',
-	cancelled: 'Cancelada',
-	courtesy: 'Cortesía',
-	'unknown-price': 'Precio desconocido',
-	paid: 'Pagada',
-	partial: 'Pago parcial',
-	unpaid: 'Sin pago',
-};
-
 export function saleStatus(
 	sale: Pick<
 		QuickSaleRecord,
@@ -243,19 +227,6 @@ export function saleStatus(
 
 export function balanceDue(sale: Pick<QuickSaleRecord, 'totalAmount' | 'amountPaid'>): number {
 	return Math.max(0, Math.round((sale.totalAmount - sale.amountPaid) * 100) / 100);
-}
-
-const MONTH_LABEL = new Intl.DateTimeFormat('es-MX', {
-	month: 'long',
-	year: 'numeric',
-	timeZone: 'UTC',
-});
-
-/** `2026-11` → «noviembre de 2026». */
-export function monthLabel(month: string): string {
-	const [year, monthNumber] = month.split('-').map(Number);
-	if (!year || !monthNumber) return month;
-	return MONTH_LABEL.format(new Date(Date.UTC(year, monthNumber - 1, 15)));
 }
 
 /** `2026-11-29T12:00:00Z` → `29/11/2026` in business time. */

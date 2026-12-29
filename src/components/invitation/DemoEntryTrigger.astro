@@ -1,0 +1,34 @@
+---
+import type { DemoEntrySelection } from '@/lib/invitation/demo-entries';
+import '@/styles/invitation/_demo-entries.scss';
+
+/** Opens the panel with the openings of a demo; `DemoEntryPanel` listens for the click. */
+interface Props {
+	/** Where the visitor finds it: over the closed gate, in the menu or in the closing panel. */
+	placement: 'gate' | 'menu' | 'closing';
+	selection: DemoEntrySelection;
+	class?: string;
+}
+const { placement, selection, class: className } = Astro.props;
+---
+
+<button
+	type="button"
+	class={className}
+	aria-haspopup="dialog"
+	aria-controls="demo-entry-panel"
+	data-demo-entry-open
+	data-track-event="cta_clicked"
+	data-track-cta="demo_entry_open"
+	data-track-section={`demo_entry_${placement}`}
+	data-track-intent="showroom"
+	data-track-label="Ver otra entrada"
+	data-event-type={selection.eventType}
+	data-demo-slug={selection.demoSlug}
+>
+	<svg class="demo-entry-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<rect x="3.5" y="7.5" width="11.5" height="13" rx="2" />
+		<path d="M8.5 4.5 a1.5 1.5 0 0 1 1.5 -1 h8.5 a2 2 0 0 1 2 2 v10 a1.5 1.5 0 0 1 -1.5 1.5" />
+	</svg>
+	<span>Ver otra entrada</span>
+</button>

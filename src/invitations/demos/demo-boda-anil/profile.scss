@@ -5,6 +5,13 @@
 // variants do not expose lives in the composition.
 
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--indigo-indigo-deep);
+	--demo-entry-ink: var(--indigo-ivory);
+	--demo-entry-metal: var(--indigo-silver);
+	--demo-entry-paper: var(--indigo-ivory);
+	--demo-entry-paper-ink: var(--indigo-indigo-deep);
+	--demo-entry-paper-accent: var(--indigo-champagne-ink);
 	--indigo-indigo: rgb(44 56 124);
 	--indigo-indigo-rgb: 44 56 124;
 	--indigo-indigo-deep: rgb(22 28 70);
@@ -19,7 +26,7 @@
 	--indigo-silver-rgb: 178 182 196;
 	--indigo-silver-ink: rgb(96 102 120);
 
-	// Champagne is the second accent, kept to the sprigs, the seals and the script lines; the light
+	// Champagne is the second accent, kept to the tile hearts, the seals and the script lines; the light
 	// tone reads on indigo, the ink tone on ivory.
 	--indigo-champagne: rgb(196 166 108);
 	--indigo-champagne-light: rgb(214 190 140);
@@ -129,9 +136,18 @@
 	--hairline-frame-ink: rgb(var(--indigo-silver-rgb) / 85%);
 	--hairline-frame-inset: 12px;
 
+	#event-header {
+		--header-action-size: 0.8125rem;
+	}
+
 	#event-header.header-base--transparent {
 		--header-nav-color: var(--color-text-on-dark);
 	}
+
+	// Smallest reading size of the page: 12px.
+	--rising-stack-eyebrow-size: 0.75rem;
+	--framed-pass-eyebrow-size: 0.75rem;
+	--framed-pass-label-size: 0.75rem;
 
 	.invitation-hero[data-variant='night-arch'] {
 		--hero-heading-weight: 500;
@@ -144,21 +160,48 @@
 	--indigo-paper: rgb(255 255 255);
 	--indigo-ground: var(--indigo-mist);
 	--indigo-art-corner: url('./assets/decor/branch-corner.svg');
-	--indigo-art-sprig: url('./assets/decor/branch-sprig.svg');
+
+	// Four Puebla tiles head the family page and the countdown. The countdown paints its ornament
+	// through a mask, so it takes the stencil of the same tiles.
+	--anil-talavera-strip: url('./assets/decor/talavera-strip.svg');
+	--anil-talavera-stencil: url('./assets/decor/talavera-strip-stencil.svg');
 
 	// Quote: two of the couple's portraits (the embrace, then foreheads together) crossfade
 	// full screen under an indigo veil, the text in ivory. composition.scss owns the second layer.
 	--indigo-quote-photo: url('./assets/decor/quote-photo.webp');
 	--indigo-quote-photo-02: url('./assets/decor/quote-photo-02.webp');
-	--framed-groups-sprig: var(--indigo-art-sprig);
-	--framed-scene-sprig: var(--indigo-art-sprig);
+	--framed-groups-sprig: var(--anil-talavera-strip);
+	--framed-scene-sprig: var(--anil-talavera-stencil);
 	--framed-scene-sprig-display: block;
 	--framed-pass-art-corner: var(--indigo-art-corner);
 	--veiled-photo-image: var(--indigo-quote-photo);
+
+	// Cover on a phone held sideways, which loads the tall photograph.
+	--indigo-cover-wide: url('./assets/hero-desktop.webp');
+	--indigo-cover-wide-title: min(11.8vw, 21svh);
+
+	// Lettering of the second button after the answer, like the first.
+	--indigo-action-size: 1.3rem;
+
+	// Closing sales panel: ivory, because the silver accent reads as a disabled button.
+	--demo-conversion-closing-accent: var(--indigo-ivory);
+	--sealed-gift-initials: 'N·E';
 	--framed-closing-reply-eyebrow: 'Su lugar está apartado';
 	--framed-closing-reply-question: '¿Nos acompaña el 13 de noviembre?';
 	--framed-closing-reply-note: 'Será un honor contar con usted';
 	--framed-closing-reply-answered: 'Gracias por ser parte de este día.';
+
+	// Sales panel after the album: the lit square with the couple on its right. It opens the indigo
+	// ground of the gifts, so nothing separates them.
+	.demo-conversion[data-placement='gallery'] {
+		--demo-conversion-gallery-gap: 0;
+		--demo-conversion-photo-position: 75% 50%;
+
+		@media (width >= 48rem) {
+			--demo-conversion-min-height: clamp(32rem, 46vw, 44rem);
+			--demo-conversion-shade: var(--demo-conversion-side-shade);
+		}
+	}
 
 	.quote-section {
 		--quote-min-height: 0;
@@ -205,19 +248,16 @@
 		--framed-groups-name-size: clamp(1rem, 0.9rem + 0.8svh, 1.2rem);
 	}
 
-	// Reveal: a silver stroke on the night indigo of the cover; it traces the cover arch at its ring.
+	// Reveal: a silver stroke on the night indigo of the cover; it turns champagne on its way to the
+	// names and stays there as their underline.
 	.envelope-wrapper[data-variant='silver-thread'] {
 		--silver-thread-ground: var(--indigo-indigo-deep);
 		--silver-thread-ink: var(--indigo-silver);
 		--silver-thread-weight: 1.75px;
-		--silver-thread-traces-arch: false;
-		--silver-thread-arch-outset: 5;
+		--silver-thread-reaches-names: true;
+		--silver-thread-accent: var(--indigo-champagne-light);
 		--env-text-primary: var(--indigo-ivory);
 		--env-text-secondary: rgb(var(--indigo-ivory-rgb) / 86%);
 		--env-instruction-color: rgb(222 225 234);
-
-		@media (width >= 62rem) {
-			--silver-thread-arch-outset: 8;
-		}
 	}
 }

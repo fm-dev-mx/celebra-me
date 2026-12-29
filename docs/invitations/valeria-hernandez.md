@@ -49,9 +49,9 @@ document and remains owned by `pnpm invitation:release -- --status` / `invitatio
 | primaryVenueName      | Parroquia de la Divina Providencia                                         | verified       | wa-export     |                                                                    |
 | primaryVenueAddress   | 14 Oriente 4215, Col. El Porvenir, Puebla, Pue.                            | verified       | wa-export     | City inferred; a Puebla directory lists the parish at Av. 14 4215  |
 | distinctVenues        | true                                                                       | verified       | wa-export     | Church and event hall                                              |
-| receptionVenueName    | Salón Las Barricas                                                         | verified       | wa-export     | No public listing found; map link is an address search             |
+| receptionVenueName    | Salón Las Barricas                                                         | verified       | wa-export     | Map link points at the public listing                              |
 | receptionVenueAddress | Cto. Juan Pablo II 2455, Col. La Hacienda, Puebla, Pue.                    | verified       | wa-export     | City inferred from the colonia                                     |
-| ceremonyMapUrl        | Google Maps address searches for both venues                               | inferred       | owner-session | The client sent no pins; confirm pins with the client              |
+| ceremonyMapUrl        | Exact Google Maps place links for both venues                              | verified       | owner-session | Owner checked the place link on 2026-12-23                         |
 | fatherName            | Alfredo Hernández Gómez                                                    | verified       | wa-export     |                                                                    |
 | motherName            | Laura Flores Galindo                                                       | verified       | wa-export     | Contracting client                                                 |
 | familyLabel           | Mis padres                                                                 | inferred       | owner-session | Both parents named by the client                                   |
@@ -92,7 +92,6 @@ content the client has not supplied stays hidden; nothing is invented.
 - Music: the client sent a YouTube link; it is encoded at 64 kbps and hosted on the media domain.
 - Photo QR: the invitation section needs an existing memory space owned by this event, created from
   the admin panel after the first publication; it joins in a later managed update.
-- Map pins: both links are address searches; the reception hall has no public listing.
 
 Deterministic question: **Is the available information sufficient to prepare this invitation?**
 Answer: `yes`.

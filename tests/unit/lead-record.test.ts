@@ -1,12 +1,4 @@
-import {
-	buildLeadStageUpdate,
-	ChatLeadSchema,
-	findAdCodeInMessage,
-	LeadAdCodeSchema,
-	LeadStageUpdateSchema,
-	normalizeAdCode,
-	parseLeadRecordQuery,
-} from '@/lib/commercial/lead-record';
+import { buildLeadStageUpdate, LeadStageUpdateSchema } from '@/lib/commercial/lead-record';
 import { readTtclidFromUrl, sanitizeTtclid } from '@/lib/tracking/tiktok-attribution';
 
 const NOW = new Date('2026-10-30T18:00:00.000Z');
@@ -61,51 +53,6 @@ describe('buildLeadStageUpdate', () => {
 	});
 });
 
-describe('parseLeadRecordQuery', () => {
-	it('reads lead codes with or without the prefix', () => {
-		expect(parseLeadRecordQuery(' cm-ab3cd4 ')).toEqual({
-			kind: 'code',
-			leadCode: 'CM-AB3CD4',
-		});
-		expect(parseLeadRecordQuery('ab3cd4')).toEqual({ kind: 'code', leadCode: 'CM-AB3CD4' });
-	});
-
-	it('keeps a six-letter word as a name', () => {
-		expect(parseLeadRecordQuery('Andrea')).toEqual({ kind: 'name', text: 'Andrea' });
-	});
-
-	it('reads phones by their last ten digits', () => {
-		expect(parseLeadRecordQuery('+52 (656) 123-4567')).toEqual({
-			kind: 'phone',
-			digits: '6561234567',
-		});
-	});
-
-	it('strips filter syntax from names and rejects unusable input', () => {
-		expect(parseLeadRecordQuery('María,or=(id.gt.0)')).toEqual({
-			kind: 'name',
-			text: 'María or id gt',
-		});
-		expect(parseLeadRecordQuery('*')).toBeNull();
-		expect(parseLeadRecordQuery('   ')).toBeNull();
-	});
-});
-
-describe('ad codes', () => {
-	it('normalizes ad codes', () => {
-		expect(normalizeAdCode(' a-07 ')).toBe('A07');
-		expect(normalizeAdCode('TK12')).toBe('TK12');
-		expect(normalizeAdCode('07')).toBeUndefined();
-		expect(normalizeAdCode('ABCD1')).toBeUndefined();
-	});
-
-	it('finds a known code written as its own word', () => {
-		expect(findAdCodeInMessage('Hola, vengo por a07!', ['A07', 'B02'])).toBe('A07');
-		expect(findAdCodeInMessage('Hola XA07', ['A07'])).toBeNull();
-		expect(findAdCodeInMessage('Hola', [])).toBeNull();
-	});
-});
-
 describe('schemas', () => {
 	it('requires a reason for lost leads', () => {
 		expect(LeadStageUpdateSchema.safeParse({ leadId: LEAD_ID, stage: 'lost' }).success).toBe(
@@ -135,23 +82,6 @@ describe('schemas', () => {
 			LeadStageUpdateSchema.safeParse({ leadId: LEAD_ID, stage: 'new', packageValue: -1 })
 				.success,
 		).toBe(false);
-	});
-
-	it('normalizes the chat lead ad code and validates the phone', () => {
-		expect(ChatLeadSchema.parse({ adCode: 'a07', phone: '656 123 4567' }).adCode).toBe('A07');
-		expect(ChatLeadSchema.safeParse({ adCode: '07', phone: '6561234567' }).success).toBe(false);
-		expect(ChatLeadSchema.safeParse({ adCode: 'A07', phone: '12' }).success).toBe(false);
-	});
-
-	it('defaults ad codes to active Meta codes', () => {
-		expect(LeadAdCodeSchema.parse({ code: 'a 7', label: 'Video boda' })).toEqual({
-			code: 'A7',
-			label: 'Video boda',
-			platform: 'meta',
-			campaign: undefined,
-			adName: undefined,
-			active: true,
-		});
 	});
 });
 

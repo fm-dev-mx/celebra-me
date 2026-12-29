@@ -364,8 +364,7 @@
 		@include mixins.status-badge(success);
 	}
 
-	&__back,
-	&__unidentified {
+	&__back {
 		justify-self: start;
 	}
 
@@ -374,8 +373,7 @@
 		color: var(--color-state-danger-text);
 	}
 
-	&__more ul,
-	&__tools ul {
+	&__more ul {
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -398,21 +396,8 @@
 		justify-self: start;
 	}
 
-	&__tools {
-		gap: var(--spacing-xs);
-
-		details {
-			min-width: 0;
-			border-top: 1px solid var(--color-border-subtle);
-		}
-
-		details[open] {
-			padding-bottom: var(--spacing-md);
-		}
-	}
-
-	// Links inside the reused tools and records are as easy to tap as the buttons.
-	:is(&__tools, &__detail) :is(strong, p, .lead-records__detail) > a:not([class]) {
+	// Links inside the client records are as easy to tap as the buttons.
+	&__detail :is(strong, p) > a:not([class]) {
 		@include mixins.touch-target;
 
 		display: inline-flex;

@@ -528,3 +528,145 @@ for (const check of [
 		});
 	}
 }
+
+// Scrolling down and back up brings the fixed header in. An enlarged photograph must open above it, so
+// a real pointer reaches the close button wherever the gallery section sits in the page's stacking.
+for (const viewport of [
+	{ width: 390, height: 844 },
+	{ width: 768, height: 1024 },
+	{ width: 844, height: 390 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`enlarged photograph keeps its close button above the header at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/xv/demo-xv-celestial-blue?skipEnvelope=true');
+		await waitForVisualHydration(page);
+		const trigger = page.locator('.gallery-section [data-gallery-item]').first();
+		await trigger.evaluate((element) =>
+			element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+		);
+		await page.mouse.wheel(0, 300);
+		for (let step = 0; step < 8; step += 1) {
+			await page.mouse.wheel(0, -38);
+			await page.waitForTimeout(50);
+		}
+		await trigger.focus();
+		await page.keyboard.press('Enter');
+
+		const lightbox = page.locator('[data-gallery-lightbox]');
+		const close = lightbox.locator('[data-gallery-close]');
+		await expect(lightbox).toBeVisible();
+		await expect(close).toBeFocused();
+		// Playwright refuses the click while another element receives the pointer at that spot.
+		await close.click({ timeout: 5000 });
+		await expect(lightbox).toBeHidden();
+		await expect(trigger).toBeFocused();
+	});
+}
+
+// The Celestial invitation keeps a 12 px floor for everything the guest reads, the messages that only
+// appear while the reply is being corrected included.
+for (const viewport of [
+	{ width: 360, height: 800 },
+	{ width: 844, height: 390 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`celestial text stays at 12 px or more at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		const textUnderFloor = () =>
+			page.evaluate(() => {
+				const small = new Set<string>();
+				const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+				while (walker.nextNode()) {
+					const text = walker.currentNode.textContent?.trim() ?? '';
+					const element = walker.currentNode.parentElement;
+					if (!element || !/[\p{L}\p{N}]/u.test(text) || !element.checkVisibility()) {
+						continue;
+					}
+					const size = Number.parseFloat(getComputedStyle(element).fontSize);
+					if (size > 0 && size < 12) small.add(`${size}px ${element.className}: ${text}`);
+				}
+				return [...small];
+			});
+
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/xv/demo-xv-celestial-blue?skipEnvelope=true');
+		await waitForVisualHydration(page);
+		expect(await textUnderFloor()).toEqual([]);
+
+		const reply = page.locator('.rsvp');
+		await reply.scrollIntoViewIfNeeded();
+		const guestCount = reply.locator('#guestCount');
+		await expect(async () => {
+			await reply.getByText('Sí, asistiré').first().click();
+			await expect(guestCount).toBeVisible({ timeout: 1000 });
+		}).toPass();
+		await guestCount.fill('99');
+		await guestCount.blur();
+		await expect(reply.locator('.rsvp__field-error')).toBeVisible();
+		expect(await textUnderFloor()).toEqual([]);
+	});
+}
+
+// The Celestial program draws a sun, a star or a moon beside each moment: the words keep the left
+// side, no body touches them, and the moon that leaves by the right edge adds no sideways scroll.
+for (const viewport of [
+	{ width: 360, height: 800 },
+	{ width: 768, height: 1024 },
+	{ width: 844, height: 390 },
+	{ width: 1440, height: 900 },
+]) {
+	test(`celestial program keeps its words clear of the sky bodies at ${viewport.width}x${viewport.height}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(viewport);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/xv/demo-xv-celestial-blue?skipEnvelope=true');
+		await waitForVisualHydration(page);
+		const program = page.locator('#itinerary');
+		await program.scrollIntoViewIfNeeded();
+		await expect(program.locator('.itinerary__program-row')).toHaveCount(5);
+
+		const layout = await program.evaluate((section) => {
+			const box = (element: Element) => {
+				const range = document.createRange();
+				range.selectNodeContents(element);
+				return range.getBoundingClientRect();
+			};
+			const bodies = [...section.querySelectorAll('.itinerary__program-row-num')].map(
+				(element) => element.getBoundingClientRect(),
+			);
+			const words = [
+				...section.querySelectorAll(
+					'.itinerary__program-row-time, .itinerary__program-row-title, .itinerary__program-row-desc',
+				),
+			];
+			return {
+				bodyWidths: bodies.map((body) => body.width),
+				covered: words
+					.filter((word) => {
+						const text = box(word);
+						return bodies.some(
+							(body) =>
+								text.left < body.right &&
+								body.left < text.right &&
+								text.top < body.bottom &&
+								body.top < text.bottom,
+						);
+					})
+					.map((word) => word.textContent?.trim()),
+				sidewaysScroll:
+					document.documentElement.scrollWidth > document.documentElement.clientWidth,
+			};
+		});
+
+		for (const width of layout.bodyWidths) expect(width).toBeGreaterThan(40);
+		expect(layout.covered).toEqual([]);
+		expect(layout.sidewaysScroll).toBe(false);
+	});
+}

@@ -2,10 +2,8 @@
  * Smooth wheel scrolling for editorial invitations on a fine pointer (`theme.motion: 'editorial'`).
  * Lenis is fetched with a dynamic import only once the envelope has finished, and only on a
  * desktop pointer without reduced motion, so phones never download it. Internal `#…` links
- * glide to their target below the fixed header.
+ * glide to the same resting place a native jump gives them.
  */
-const HEADER_SELECTOR = '#event-header';
-
 export function shouldUseSmoothScroll(root: Document = document): boolean {
 	if (!root.querySelector('[data-motion="editorial"]')) return false;
 	if (typeof window.matchMedia !== 'function') return false;
@@ -15,13 +13,35 @@ export function shouldUseSmoothScroll(root: Document = document): boolean {
 	);
 }
 
-function headerOffset(root: Document): number {
-	const header = root.querySelector<HTMLElement>(HEADER_SELECTOR);
-	return header ? header.getBoundingClientRect().height : 0;
+const pixels = (value: string): number => Number.parseFloat(value) || 0;
+
+/**
+ * Distance from the top of the window at which a target rests: the page's `scroll-padding-top`,
+ * which already clears the fixed header, plus the target's own `scroll-margin-top`. Lenis subtracts
+ * both by itself, so the glide must not pass the header again as an offset.
+ */
+function restingTop(target: HTMLElement, root: Document): number {
+	return (
+		pixels(getComputedStyle(root.documentElement).scrollPaddingTop) +
+		pixels(getComputedStyle(target).scrollMarginTop)
+	);
+}
+
+/**
+ * A sticky target, or one inside a sticky block, held at its `top` reports where it is pinned, not
+ * where it sits in the page, so its position cannot tell whether the glide missed.
+ */
+function isPinned(target: HTMLElement): boolean {
+	for (let el: HTMLElement | null = target; el; el = el.parentElement) {
+		const { position, top } = getComputedStyle(el);
+		if (position !== 'sticky') continue;
+		if (Math.abs(el.getBoundingClientRect().top - Number.parseFloat(top)) < 1) return true;
+	}
+	return false;
 }
 
 type Glider = {
-	scrollTo: (target: HTMLElement, options: { offset: number; onComplete?: () => void }) => void;
+	scrollTo: (target: HTMLElement, options: { onComplete?: () => void }) => void;
 };
 
 // Sections below can still grow while the glide runs (images and scenes settle as they are passed),
@@ -34,11 +54,10 @@ export function glideTo(
 	root: Document = document,
 	retries = 2,
 ): void {
-	const offset = -headerOffset(root);
 	lenis.scrollTo(target, {
-		offset,
 		onComplete: () => {
-			const miss = target.getBoundingClientRect().top + offset;
+			if (isPinned(target)) return;
+			const miss = target.getBoundingClientRect().top - restingTop(target, root);
 			if (retries > 0 && Math.abs(miss) > AIM_SLACK_PX)
 				glideTo(lenis, target, root, retries - 1);
 		},

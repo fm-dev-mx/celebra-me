@@ -127,7 +127,7 @@ export async function normalizeInvitationRevealedForCapture(
 		document.documentElement.classList.remove('envelope-open');
 
 		const reveal = wrapper.querySelector(
-			'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover',
+			'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal',
 		);
 		let envelopeInert = true;
 		if (reveal instanceof HTMLElement) {
@@ -135,7 +135,7 @@ export async function normalizeInvitationRevealedForCapture(
 			reveal.setAttribute('aria-hidden', 'true');
 			reveal.classList.remove('is-opening');
 			for (const button of reveal.querySelectorAll<HTMLButtonElement>(
-				'[data-envelope-open], [data-editorial-open]',
+				'[data-envelope-open], [data-editorial-open], [data-veil-open]',
 			)) {
 				button.disabled = true;
 				button.setAttribute('aria-expanded', 'true');
@@ -164,12 +164,12 @@ async function checkRevealCompletedForContent(page: Page): Promise<boolean> {
 		const probe = await page.evaluate((): RevealCompletedDomProbe => {
 			const wrapper = document.querySelector('.event-theme-wrapper[data-event-slug]');
 			const reveal = wrapper?.querySelector(
-				'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover',
+				'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal',
 			);
 			const openControls = reveal
 				? Array.from(
 						reveal.querySelectorAll<HTMLButtonElement>(
-							'[data-envelope-open], [data-editorial-open]',
+							'[data-envelope-open], [data-editorial-open], [data-veil-open]',
 						),
 					)
 				: [];
@@ -367,7 +367,7 @@ export async function waitForRevealSectionLaidOut(
 		await page.waitForFunction(
 			() => {
 				const section = document.querySelector(
-					'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover',
+					'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal',
 				);
 				if (!(section instanceof HTMLElement) || section.hidden) return false;
 				const rect = section.getBoundingClientRect();
@@ -512,7 +512,7 @@ async function assertRevealDoesNotOccludeInvitation(page: Page): Promise<boolean
 	try {
 		const probe = await page.evaluate((): RevealOcclusionDomProbe => {
 			const reveal = document.querySelector(
-				'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover',
+				'[data-screenshot="reveal-section"], ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal',
 			);
 			if (!reveal) {
 				return {

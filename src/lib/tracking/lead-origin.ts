@@ -5,7 +5,7 @@
  * through `visitor_id` within a bounded window before the click.
  */
 
-export const LEAD_CODE_PATTERN = /^CM-[A-Z0-9]{6}$/;
+const LEAD_CODE_PATTERN = /^CM-[A-Z0-9]{6}$/;
 /** Visitor-level join window: sessions that started up to this many days before the click. */
 export const LEAD_ORIGIN_WINDOW_DAYS = 30;
 export const LEAD_ORIGIN_EVENT_NAMES = [
@@ -101,6 +101,11 @@ export interface LeadOrigin {
 	contactAt: string;
 	sharedDemos: { slug: string; title: string; at: string }[] | null;
 }
+
+export type LeadOriginResult =
+	| { status: 'invalid'; query: string }
+	| { status: 'not_found'; leadCode: string }
+	| { status: 'found'; origin: LeadOrigin };
 
 export function normalizeLeadCode(value: string | null | undefined): string | null {
 	const code = (value ?? '').trim().toUpperCase();

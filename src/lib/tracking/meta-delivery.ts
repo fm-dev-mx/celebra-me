@@ -90,8 +90,6 @@ export interface MetaDelivery {
 	depositsWithoutEvent: OrderReference[];
 	/** Live orders paid in full with no settlement event in the queue. */
 	settlementsWithoutEvent: OrderReference[];
-	/** Orders with more collected than their price. */
-	overpaidOrders: OrderReference[];
 }
 
 export function deliveryMode(value: string | null | undefined): DeliveryMode {
@@ -166,6 +164,5 @@ export function summarizeMetaDelivery(
 				paid(order) >= total(order) &&
 				!stored.has(`${order.id}:order-settled:${order.id}`),
 		),
-		overpaidOrders: listed((order) => paid(order) > total(order)),
 	};
 }

@@ -47,11 +47,11 @@ document and remains owned by `pnpm invitation:release -- --status` / `invitatio
 | receptionTime         | 20:00                                                   | verified       | wa-export     | Four hours after the ceremony; both times are shown           |
 | primaryVenueName      | Parroquia de Nuestra Señora de Fátima                   | verified       | wa-export     |                                                               |
 | primaryVenueAddress   | Calle Parada y callejón Corona, Col. Montuosa, Mazatlán | verified       | wa-export     |                                                               |
-| primaryVenueMapsUrl   | maps:parroquia                                          | inferred       | owner-session | Resolved by map search; the owner confirms the pin            |
+| primaryVenueMapsUrl   | maps:parroquia                                          | verified       | owner-session | Owner checked the place link on 2026-12-23                    |
 | distinctVenues        | true                                                    | verified       | wa-export     | Church and garden                                             |
 | receptionVenueName    | Belcanto Jardín                                         | verified       | wa-export     |                                                               |
 | receptionVenueAddress | Av. Libramiento 3, Col. Valles del Ejido, Mazatlán      | verified       | wa-export     |                                                               |
-| receptionVenueMapsUrl | maps:jardin                                             | inferred       | owner-session | Resolved by map search; the owner confirms the pin            |
+| receptionVenueMapsUrl | maps:jardin                                             | verified       | owner-session | Owner checked the place link on 2026-12-23                    |
 | brideParents          | Lourdes Marcela Ramirez Torreblanca; Juan Manuel Yáñez  | verified       | wa-export     | Father: Juan Manuel Yáñez Rendon, deceased; shown with «†»    |
 | groomParents          | Maria Felicitas Rendon Gutierrez                        | verified       | wa-export     | Only the mother, by explicit client request; no father slot   |
 | godparents            | Gabriel Ramirez Torreblanca; Monica Barraza Wong        | verified       | wa-export     | One pair; no velación, lazo or arras blocks                   |
@@ -87,7 +87,6 @@ client has not confirmed stays hidden or silent; nothing is invented.
 - Name accents: names are shown as the client typed them until she confirms the spelling.
 - Deceased father: shown with «†» until the client confirms the wording.
 - RSVP deadline and pass rules: the RSVP copy names no date and no seat or children policy.
-- Map pins: both links come from a map search; the owner confirms them.
 - Music: the client sent a YouTube link; the audio is encoded at 64 kbps and hosted on the media
   domain.
 

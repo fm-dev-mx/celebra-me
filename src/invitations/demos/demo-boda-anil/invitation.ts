@@ -12,6 +12,15 @@ export default defineDemoInvitation({
 	slug: 'demo-boda-anil',
 	eventType: 'boda',
 	routeSlug: 'anil',
+	entries: ['hilo', 'foto', 'carta', 'rosas'],
+	// The album fills one fixed screen, so its sales panel stands after it, with its own photograph.
+	conversionPhotos: {
+		gallery: {
+			key: 'interlude01',
+			alt: 'Natalia y Emilio bailan de noche en una plaza empedrada, bajo guirnaldas de luces.',
+		},
+		closing: { key: 'hero', alt: THUMBNAIL_ALT },
+	},
 	showroom: {
 		title: 'Añil',
 		styleName: 'Añil',

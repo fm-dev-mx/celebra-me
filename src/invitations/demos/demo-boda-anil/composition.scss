@@ -1,5 +1,6 @@
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/tools/a11y';
+@use '../../../styles/tools/day-and-night-location';
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/motion';
 @use '../../../styles/tools/night-stationery-variants' as stationery;
@@ -7,6 +8,7 @@
 @use '../../../styles/tools/indigo-stationery-gifts';
 @use '../../../styles/tools/indigo-stationery-register';
 @use '../../../styles/tools/indigo-stationery-scenes';
+@use '../../../styles/tools/indigo-stationery-sideways';
 
 // Indigo of the wall in shade; the foot of the cover falls into it.
 $wall-shade: rgb(14 22 58);
@@ -14,7 +16,7 @@ $wall-shade: rgb(14 22 58);
 // Añil demo: every section renders through a shared variant; the client keeps only its palette, art
 // and strings, set as tokens in the profile. The variants expect Cormorant Garamond, loaded here.
 
-// Family: an editorial, left-aligned page. The heading and its champagne sprig hang on the left
+// Family: an editorial, left-aligned page. The heading and its strip of tiles hang on the left
 // margin; each group stands on a silver hairline at its left edge, the script title a step above
 // its names. From 62rem the heading takes a narrow left column and the groups the wider right
 // one, so the block reads across the screen instead of down a centered axis.
@@ -39,6 +41,49 @@ $wall-shade: rgb(14 22 58);
 	.family__groups {
 		row-gap: clamp(1.5rem, 4svh, 2.5rem);
 		padding-inline-start: clamp(0.75rem, 3vw, 2rem);
+	}
+
+	// A straight strip of four tiles, level with the edge of the title.
+	.family__header-divider {
+		width: 9rem;
+		aspect-ratio: 4;
+		margin: 1.1rem 0 0;
+		opacity: 100%;
+		rotate: none;
+		filter: drop-shadow(0 1px 1px rgb(var(--indigo-indigo-deep-rgb) / 18%));
+	}
+
+	// The tiles are laid from left to right; the strip leaves with the rest of the page.
+	@keyframes anil-lay-tiles {
+		0%,
+		20% {
+			opacity: 100%;
+			clip-path: inset(0 100% 0 0);
+		}
+
+		42%,
+		78% {
+			opacity: 100%;
+			clip-path: inset(0);
+		}
+
+		92%,
+		100% {
+			opacity: 0%;
+			clip-path: inset(0);
+		}
+	}
+}
+
+@include motion.motion-safe {
+	@supports (animation-timeline: view()) {
+		.event--demo-boda-anil.theme-preset--jewelry-box-wedding
+			#invitation-sections-container
+			> .invitation-section-wrapper.has-motion[data-reveal='editorial'][data-section-kind='family']
+			.family[data-variant='framed-groups']
+			.family__header-divider {
+			animation-name: anil-lay-tiles;
+		}
 	}
 }
 
@@ -136,7 +181,7 @@ $wall-shade: rgb(14 22 58);
 	// gallery01 (index 0) has both faces spread across the frame, so it takes the wide strip. Faces
 	// sit in the upper part of every portrait: the focal points match content.json and also hold
 	// for content published before them.
-	@each $index, $area, $focal in (0 c 10%, 1 a 15%, 2 b 25%, 3 d 15%, 4 e 20%) {
+	@each $index, $area, $focal in (0 c 22%, 1 a 15%, 2 b 25%, 3 d 15%, 4 e 20%) {
 		.gallery-grid .gallery-grid__item[data-gallery-index='#{$index}'] {
 			grid-area: $area;
 
@@ -158,6 +203,10 @@ $wall-shade: rgb(14 22 58);
 			grid-template-rows: repeat(2, minmax(0, 1fr));
 			grid-template-columns: repeat(6, minmax(0, 1fr));
 			gap: 0.9rem;
+		}
+
+		.gallery-grid .gallery-grid__item[data-gallery-index='0'] img {
+			object-position: 50% 10%;
 		}
 	}
 
@@ -195,18 +244,6 @@ $wall-shade: rgb(14 22 58);
 			.gallery-section
 			.gallery-grid__item[data-gallery-index='4'] {
 			animation-name: indigo-gallery-last;
-		}
-
-		// The ceremony is already on the card while it rises over the countdown, so scrolling back
-		// up never leaves an empty program on screen.
-		.event--demo-boda-anil.theme-preset--jewelry-box-wedding:not([data-scroll-scenes='static'])
-			#invitation-sections-container
-			> .invitation-section-wrapper.has-motion[data-section-kind='location']:has(
-				.event-location[data-variant='pinned-program']
-			)
-			.event-location
-			.event-location__program-entry:first-child {
-			animation-name: anil-pinned-ceremony;
 		}
 	}
 }
@@ -306,50 +343,8 @@ $wall-shade: rgb(14 22 58);
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-register.framed-pass-access;
 	@include indigo-stationery-scenes.pinned-program-location; // Readable lines, more air per event.
-
-	@keyframes anil-pinned-ceremony {
-		0%,
-		42.5% {
-			visibility: visible;
-			opacity: 100%;
-			translate: 0 0;
-		}
-
-		57.5%,
-		100% {
-			visibility: hidden;
-			opacity: 0%;
-			translate: -2.5rem 0;
-		}
-	}
-
-	// Taller than a desktop screen: no spare height to share, and the title sits mid-program.
-	@media (width >= 48rem) {
-		.event-location[data-variant='pinned-program'] {
-			// The unit stays: the spare height is added inside calc().
-			// stylelint-disable-next-line length-zero-no-unit
-			--pinned-program-spare-height: 0px;
-			--pinned-program-intro-offset: 6.1rem;
-		}
-	}
-
-	// Phones held sideways: the program drops its vignettes and the second entry its extra air.
-	@media (height < 30rem) and (width >= 48rem) {
-		&:not([data-scroll-scenes='static'])
-			#invitation-sections-container
-			> .invitation-section-wrapper.has-motion[data-section-kind='location']
-			.event-location[data-variant='pinned-program'] {
-			.event-location__program-entry::before {
-				display: none;
-			}
-
-			.event-location__program
-				.event-location__program-entry
-				+ .event-location__program-entry {
-				padding-top: 0.9rem;
-			}
-		}
-	}
+	@include indigo-stationery-scenes.formal-attire-program;
+	@include day-and-night-location.split; // Afternoon on paper, evening on night indigo.
 }
 
 // Footer: held like the latest invitations (a pull past the thank-you opens it), in cool ivory ink
@@ -430,58 +425,24 @@ $wall-shade: rgb(14 22 58);
 	}
 }
 
-// Thank-you: the couple's portrait under the indigo veil, with their words at the foot. A portrait
-// spread across a wide screen would put the message on the bride's face, so from 62rem the photo
-// stands unframed on the left, and the words take the right half of the indigo ground.
-@media (width >= 62rem) {
-	.event--demo-boda-anil.theme-preset--jewelry-box-wedding
-		.thank-you-section[data-variant='veiled-photo'] {
-		--indigo-thanks-frame-top: calc(
-			var(--header-height-scrolled, 64px) + var(--preview-banner-height, 0px) + 2.5rem
-		);
-		--indigo-thanks-frame-bottom: 3.5rem;
-		--indigo-thanks-gutter: max(6vw, calc((100vw - 72rem) / 2));
-		--thank-you-bleed-veil: radial-gradient(
-			ellipse 55% 70% at 72% 50%,
-			rgb(var(--indigo-indigo-rgb) / 45%),
-			transparent 75%
-		);
-		--thank-you-bleed-photo-veil-content: none;
-
-		padding: var(--indigo-thanks-frame-top) var(--indigo-thanks-gutter)
-			var(--indigo-thanks-frame-bottom);
-		background: var(--indigo-indigo-deep);
-
-		.photo-frame {
-			--thank-you-focal-point: 50% 60%;
-
-			inset: var(--indigo-thanks-frame-top) auto var(--indigo-thanks-frame-bottom)
-				var(--indigo-thanks-gutter);
-			width: auto;
-			height: auto;
-			aspect-ratio: 3 / 4;
-			box-shadow: 0 30px 60px -24px rgb(0 0 0 / 60%);
-		}
-
-		.hairline-frame {
-			display: none;
-		}
-
-		.thank-you-content {
-			align-self: center;
-			width: min(30rem, 40vw);
-			margin: 0 0 0 auto;
-		}
+// Thank-you: the portrait under the indigo veil, its words at the foot. Spread across a wide screen
+// it would put the message on the bride's face, so there the two stand side by side.
+@media (width >= 62rem), (orientation: landscape) and (height < 31.25rem) {
+	.event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+		@include indigo-stationery-scenes.side-by-side-thanks;
 	}
 }
 
-// The countdown is set in silver, like the opening monogram: the sprig, the hairlines and the unit
+// The countdown is set in silver, like the opening monogram: the tiles, the hairlines and the unit
 // labels, which are read, not ornament, so they keep a legible size and almost full strength.
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding
 	.countdown-section[data-variant='framed-scene'] {
 	--framed-scene-label-size: clamp(0.75rem, 0.68rem + 0.3vw, 0.875rem);
 
 	.countdown-container::before {
+		width: 9rem;
+		aspect-ratio: 4;
+		margin-bottom: 0.35rem;
 		background: rgb(var(--indigo-silver-rgb) / 90%);
 	}
 
@@ -495,6 +456,7 @@ $wall-shade: rgb(14 22 58);
 /* stylelint-disable-next-line no-duplicate-selectors */
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-register.framed-register-rsvp;
+	@include indigo-stationery-register.quiet-register-steps;
 }
 
 // Cover: the demo's name is the photograph. The couple laughs in daylight against an indigo wall that
@@ -503,7 +465,7 @@ $wall-shade: rgb(14 22 58);
 	.invitation-hero[data-variant='night-arch'] {
 	@include bleed.bleed-cover($wall-shade, 50% 100%, 0% 40%);
 	@include quiet.thread(rgb(224 200 150 / 85%), rgb(255 250 236), rgb(224 200 150 / 65%));
-	@include quiet.name-layout(var(--indigo-ivory));
+	@include quiet.name-layout(var(--indigo-ivory), $underline: var(--indigo-champagne-light));
 
 	--cover-edge: 6.6vw;
 	--cover-detail-size: clamp(1rem, 4.7vw, 1.18rem);
@@ -591,7 +553,24 @@ $wall-shade: rgb(14 22 58);
 		}
 
 		.invitation-hero__title {
-			font-size: min(11.8vw, 21svh);
+			font-size: var(--indigo-cover-wide-title);
+		}
+
+		// The menu crosses the lit wall here, so the head of the photograph falls into shade too.
+		.invitation-hero__background::after {
+			background:
+				linear-gradient(
+					180deg,
+					color-mix(in srgb, $wall-shade 78%, transparent) 0%,
+					color-mix(in srgb, $wall-shade 45%, transparent) 9%,
+					transparent 20%
+				),
+				linear-gradient(
+					0deg,
+					color-mix(in srgb, $wall-shade 88%, transparent) 0%,
+					color-mix(in srgb, $wall-shade 60%, transparent) 14%,
+					transparent 30%
+				);
 		}
 	}
 }
@@ -622,7 +601,7 @@ $wall-shade: rgb(14 22 58);
 		pointer-events: none;
 		animation: anil-crossfade 14s ease-in-out infinite;
 
-		@media (width >= 62rem) {
+		@media (width >= 62rem), (orientation: landscape) and (height < 31.25rem) {
 			inset: 0 50% 0 0;
 			aspect-ratio: auto;
 			background-size: cover;
@@ -654,5 +633,20 @@ $wall-shade: rgb(14 22 58);
 				filter: opacity(100%);
 			}
 		}
+	}
+}
+
+// Phone menu, and the arrangements for a phone held sideways, last so they win over every section.
+/* stylelint-disable-next-line no-duplicate-selectors */
+.event--demo-boda-anil.theme-preset--jewelry-box-wedding {
+	@include indigo-stationery-sideways.sideways-scenes;
+
+	// The phone menu prints the first name only; the couple signs it together.
+	.mobile-nav-header__name::after {
+		content: ' y Emilio';
+	}
+
+	.mobile-nav-header__subtitle {
+		font-size: 0.75rem;
 	}
 }

@@ -6,17 +6,14 @@ import {
 	buildLeadOrigin,
 	leadOriginWindowStart,
 	normalizeLeadCode,
-	type LeadOrigin,
 	type LeadOriginEventRow,
 	type LeadOriginFollowupRow,
 	type LeadOriginLeadRow,
+	type LeadOriginResult,
 	type LeadOriginSessionRow,
 } from './lead-origin';
 
-export type LeadOriginResult =
-	| { status: 'invalid'; query: string }
-	| { status: 'not_found'; leadCode: string }
-	| { status: 'found'; origin: LeadOrigin };
+export type { LeadOriginResult };
 
 const SESSION_COLUMNS =
 	'id,visitor_id,started_at,landing_path,referrer,utm_source,utm_medium,utm_campaign,fbclid,fbc,device_type,is_internal';

@@ -146,7 +146,8 @@
                 "city": "Tepatitlán",
                 "date": "19 de febrero de 2028",
                 "time": "8:00 p. m.",
-                "googleMapsUrl": "https://maps.app.goo.gl/example",
+                "durationMinutes": 360,
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Capilla+de+Guadalupe%2C+Tepatitl%C3%A1n+de+Morelos%2C+Jalisco",
                 "type": "reception",
                 "isVisible": true
             }
@@ -189,7 +190,7 @@
         "variant": "feature-mosaic"
     },
     "rsvp": {
-        "title": "Confirme su asistencia.",
+        "title": "Confirme su asistencia",
         "guestCap": 4,
         "demoMaxChildren": 0,
         "confirmationMessage": "Será un honor contar con su presencia.",
@@ -213,6 +214,7 @@
         "subcopy": "Su confirmación nos ayuda a preparar cada detalle de esta velada tan especial.",
         "labels": {
             "name": "Su nombre",
+            "notesLabel": "Mensaje para Don Alberto",
             "notesPlaceholder": "Escriba un mensaje para Don Alberto…",
             "guestHint": "Hemos reservado {count} lugares para su invitación. Puede ajustar el número si asistirán menos personas."
         },
@@ -234,7 +236,7 @@
     "family": {
         "spouse": "María Elena Ruiz",
         "labels": {
-            "sectionTitle": "Quiénes dan sentido a mi historia",
+            "sectionTitle": "Quienes dan sentido a mi historia",
             "sectionSubtitle": "Legado y raíces",
             "sectionMessage": "Gracias por acompañarme en esta celebración y por ser parte de mi historia."
         },
@@ -334,7 +336,7 @@
     },
     "countdown": {
         "variant": "standard",
-        "title": "Hacienda San Ignacio",
+        "title": "Faltan para celebrar juntos",
         "footerText": "Sesenta años de gratitud y legado."
     },
     "envelope": {
@@ -342,7 +344,7 @@
         "revealVariant": "night-envelope",
         "sealStyle": "monogram",
         "sealIcon": "monogram",
-        "sealInitials": "A·V",
+        "sealInitials": "AV",
         "documentLabel": "RESERVACIÓN DE GALA",
         "stampText": "EST. 1968",
         "stampYear": "2028",

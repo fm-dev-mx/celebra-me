@@ -4,7 +4,8 @@
 // The couple's names alone over the photograph, date and place on one row at the foot, an edge each.
 // The includer places the names (top or bottom, left, size). Include it on the hero, after `thread`.
 // `--cover-edge` is the left margin on wide screens. $ink: color of the date and the place.
-@mixin name-layout($ink) {
+// $underline: color of the hand-drawn rule under the names, for covers the silver thread lands on.
+@mixin name-layout($ink, $underline: null) {
 	.invitation-hero__divider,
 	.invitation-hero__time {
 		display: none;
@@ -36,6 +37,33 @@
 		width: max-content;
 		max-width: none;
 		margin: 0;
+	}
+
+	@if $underline {
+		.invitation-hero__title-wrapper {
+			// Where the silver-thread stroke lands (`--silver-thread-reaches-names`): the same curve
+			// and box as `resolveUnderlineBox` in `src/lib/invitation/silver-thread-reveal.ts`, so
+			// the hand-over does not move it.
+			&::after {
+				content: '';
+				position: absolute;
+				top: 101%;
+				left: 0;
+				width: 56%;
+				aspect-ratio: 20 / 1;
+				background: $underline;
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12'%3E%3Cpath d='M239 4C170 0 90 15 1 4' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+					center /
+					100%
+					100%
+					no-repeat;
+				pointer-events: none;
+			}
+
+			&[data-silver-thread-underline='drawing']::after {
+				visibility: hidden;
+			}
+		}
 	}
 
 	.invitation-hero__details {

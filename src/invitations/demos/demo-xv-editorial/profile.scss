@@ -1,9 +1,16 @@
+@use './composition';
+
 // Editorial: the editorial preset as a sober noir art issue. Black pages carry the story; one
 // champagne spread holds the save-the-date and the back cover closes on the same paper. Two joins
 // out of the boundaries, a bridge and a climax: the tiara print hangs from the black into the
 // champagne spread, and the back cover rises into the reply under an asymmetric arch. Champagne is a hairline, never a fill. Tokens
-// only; layout stays with the variants.
+// only; layout stays with the variants and `composition.scss`.
 .event--demo-xv-editorial.theme-preset--editorial {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-paper: var(--editorial-paper);
+	--demo-entry-paper-ink: var(--editorial-paper-ink);
+	--demo-entry-paper-accent: var(--editorial-paper-gold);
+
 	// Depth of the print join, reserved as the print's own top padding.
 	--editorial-print-overlap: clamp(5rem, 22vw, 9rem);
 	--editorial-gutter: clamp(1.5rem, 6vw, 4rem);
@@ -49,7 +56,7 @@
 		--ec-inside-ink-soft: rgb(26 23 20 / 62%);
 		--ec-inside-rule: rgb(26 23 20 / 24%);
 
-		// Her face fills the upper third, so the contents sticker sits on the dress instead.
+		// Her face fills the middle of the cover, so the contents sticker sits on the dress instead.
 		--ec-face-teasers-top: 64%;
 
 		// The table under the magazine: a brighter pool of light and a softer vignette, so the
@@ -63,6 +70,27 @@
 	.gallery-section {
 		--gallery-title-color: var(--color-text-primary);
 		--gallery-track-pace: 0.45;
+
+		// Credits under each photograph: italic page ink on the black page, no label behind it.
+		--editorial-credit-height: 2.75rem;
+		--gallery-overlay-padding: 0;
+		--gallery-caption-font: var(--font-display);
+		--gallery-caption-style: italic;
+		--gallery-caption-size: 0.9375rem;
+		--gallery-caption-letter-spacing: 0;
+		--gallery-caption-color: rgb(var(--color-text-primary-rgb) / 86%);
+		--gallery-caption-bg: transparent;
+		--gallery-caption-padding: 0.5rem 0 0;
+	}
+
+	// Commercial card after the portfolio: her cover portrait, with the face above the words.
+	.demo-conversion {
+		--demo-conversion-photo-position: 50% 18%;
+
+		// The turn in the ballroom has the tiara at its top edge, so a wide panel keeps that edge.
+		&[data-placement='closing'] {
+			--demo-conversion-photo-position: 50% 0%;
+		}
 	}
 
 	// The family reads as one page: the arched portrait and the names on the black, without
@@ -72,6 +100,8 @@
 		--family-panel-bg: transparent;
 		--family-panel-shadow: none;
 		--family-panel-spacing: 0;
+		--family-group-title-size: 0.8125rem;
+		--family-meta-size: 0.75rem;
 	}
 
 	.gifts-section {
@@ -112,7 +142,7 @@
 
 		// The scroll cue: a tracked caption over a hairline that runs down, instead of an arrow.
 		--hero-scroll-display: grid;
-		--hero-scroll-font: 500 0.6875rem / 1.4 var(--font-body);
+		--hero-scroll-font: 500 0.75rem / 1.4 var(--font-body);
 		--hero-scroll-letter-spacing: 0.32em;
 		--hero-scroll-text-transform: uppercase;
 		--hero-scroll-cue-distance: 10px;
@@ -163,7 +193,7 @@
 	.countdown-section {
 		--countdown-written-bg: var(--editorial-paper);
 		--countdown-written-ink: var(--editorial-paper-ink);
-		--countdown-written-muted: rgb(var(--editorial-paper-ink-rgb) / 68%);
+		--countdown-written-muted: rgb(var(--editorial-paper-ink-rgb) / 82%);
 		--countdown-written-rule: var(--editorial-paper-rule);
 		--countdown-written-padding-block: clamp(2.5rem, 7vw, 4rem) clamp(3rem, 8vw, 5rem);
 		--countdown-written-title-color: var(--editorial-paper-gold);
@@ -176,6 +206,7 @@
 		--countdown-written-numeral-color: var(--editorial-paper-ink);
 		--countdown-written-numeral-shadow: none;
 		--event-calendar-ink: var(--editorial-paper-ink);
+		--event-calendar-day-ink: rgb(var(--editorial-paper-ink-rgb) / 72%);
 		--event-calendar-mark-ink: var(--editorial-paper-gold);
 		--color-text-primary: var(--editorial-paper-ink);
 		--color-text-primary-rgb: var(--editorial-paper-ink-rgb);
@@ -191,6 +222,8 @@
 		--location-band-heading-color: var(--color-action-accent);
 		--location-band-icon-color: var(--color-action-accent);
 		--location-band-text-color: rgb(var(--color-text-primary-rgb) / 78%);
+		--location-hour-color: rgb(var(--color-text-primary-rgb) / 78%);
+		--location-address-color: rgb(var(--color-text-primary-rgb) / 72%);
 
 		// The notes are read, not scanned: book serif in sentence case instead of tracked caps.
 		--location-band-text-font: 400 1.0625rem / 1.6 var(--font-display);
@@ -204,6 +237,44 @@
 		--editorial-program-ink: var(--color-text-primary);
 		--editorial-program-ink-rgb: var(--color-text-primary-rgb);
 		--editorial-program-accent: var(--color-action-accent);
+	}
+
+	// The jump to the program is a small caption, so it prints in full ink.
+	.section-nav-button {
+		--section-nav-label-size: 0.75rem;
+		--section-nav-label-opacity: 100%;
+	}
+
+	// The pass and the reply are consecutive columns of one page: the margin belongs to the reply
+	// and stays under two and a half lines of display type.
+	.personalized-access {
+		--pa-padding-block: clamp(3rem, 7vw, 4rem);
+		--pa-padding-block-lg: clamp(4rem, 6vw, 5rem);
+	}
+
+	.kp {
+		--kp-accent: rgb(128 96 46);
+	}
+
+	.rsvp-section {
+		--rsvp-section-min-height: 0;
+		--rsvp-shell-padding-block: clamp(3rem, 6vw, 4.5rem);
+	}
+
+	// The shared album is a sheet of the issue's champagne paper with black ink.
+	.memories-section {
+		--memories-card-bg: rgb(250 247 241);
+		--memories-card-ink: var(--editorial-paper-ink);
+		--memories-card-muted: rgb(var(--editorial-paper-ink-rgb) / 78%);
+		--memories-card-rule: var(--editorial-paper-rule);
+		--memories-action-bg: var(--editorial-paper-ink);
+		--memories-action-ink: rgb(250 247 241);
+	}
+
+	.invitation-footer {
+		--footer-rights-size: 0.75rem;
+		--footer-powered-opacity: 78%;
+		--footer-link-tap-padding: 1rem;
 	}
 
 	// Chapter turns, the bridges: the champagne spread gives way to the black page of the location

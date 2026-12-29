@@ -5,9 +5,20 @@
 	gap: var(--spacing-md);
 	margin-block: var(--spacing-lg);
 
-	h3 {
+	&--inline {
+		margin-block: 0;
+	}
+
+	h3,
+	h5 {
 		margin: 0;
 		font-size: 1em;
+	}
+
+	&__content {
+		display: grid;
+		gap: var(--spacing-md);
+		padding-top: var(--spacing-sm);
 	}
 
 	p {

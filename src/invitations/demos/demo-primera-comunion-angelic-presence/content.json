@@ -82,7 +82,11 @@
                 "city": "Ciudad de México",
                 "date": "9 de septiembre de 2028",
                 "time": "11:00 AM",
-                "image": "ceremony",
+                "image": {
+                    "type": "internal",
+                    "key": "ceremony",
+                    "delivery": { "mode": "optimized", "width": 1200 }
+                },
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Parroquia+Nuestra+Senora+de+la+Luz+Ciudad+de+Mexico",
                 "type": "ceremony",
                 "isVisible": true
@@ -94,7 +98,11 @@
                 "city": "Ciudad de México",
                 "date": "9 de septiembre de 2028",
                 "time": "1:00 PM",
-                "image": "reception",
+                "image": {
+                    "type": "internal",
+                    "key": "reception",
+                    "delivery": { "mode": "optimized", "width": 1000 }
+                },
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardin+Santa+Clara+Ciudad+de+Mexico",
                 "type": "reception",
                 "isVisible": true
@@ -151,17 +159,17 @@
             {
                 "type": "cash",
                 "title": "Lluvia de Sobres",
-                "text": "Si desea tener un detalle especial, podrá hacerlo en el área de recepción."
+                "text": "Encontrará el buzón para su sobre en la recepción del jardín."
             }
         ],
         "variant": "standard"
     },
     "itinerary": {
         "title": "Programa del día",
-        "subtitle": "Primera Comunión de Camila Aurora",
+        "subtitle": "Sábado 9 de septiembre",
         "items": [
             {
-                "iconName": "Reception",
+                "iconName": "MapLocation",
                 "label": "Recepción",
                 "time": "10:45",
                 "description": "Bienvenida a los invitados en la parroquia"
@@ -201,7 +209,7 @@
         "personalizedAccess": {
             "title": "Pase de acceso",
             "subtitle": "Este pase le identifica como invitado y muestra el número de lugares reservados para usted.",
-            "footerText": "Confirme su asistencia en la sección de RSVP al final de la invitación.",
+            "footerText": "Confirme su asistencia más abajo, en esta misma invitación.",
             "variant": "keepsake-pass",
             "presentationOptions": {
                 "passStyle": "comunion"

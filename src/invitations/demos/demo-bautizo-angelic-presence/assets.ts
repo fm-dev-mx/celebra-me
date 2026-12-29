@@ -12,7 +12,6 @@ import gallery02 from './assets/gallery-02.webp';
 import gallery03 from './assets/gallery-03.webp';
 import gallery04 from './assets/gallery-04.webp';
 import gallery05 from './assets/gallery-05.webp';
-import gallery06 from './assets/gallery-06.webp';
 
 export const assets = {
 	hero,
@@ -24,5 +23,5 @@ export const assets = {
 	rsvp,
 	interlude01,
 	interlude02,
-	gallery: [gallery01, gallery02, gallery03, gallery04, gallery05, gallery06],
+	gallery: [gallery01, gallery02, gallery03, gallery04, gallery05],
 };

@@ -82,6 +82,23 @@ test('gift registry event identifier geometry stays fixed during the first compl
 	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 });
 
+// Forcing an entrance to its end while the compositor was starting it left a stale raster in the
+// capture (the editorial cover, a block low or painted twice), so running animations end by
+// themselves. That raster is intermittent; the waiting that prevents it is what is asserted.
+test('capture waits for a running entrance animation instead of forcing its end', async ({
+	page,
+}) => {
+	await initializeVisualCapture(page);
+	await page.setContent(
+		'<style>@keyframes enter { from { opacity: 0; transform: translateY(20px) } }' +
+			'h1 { animation: enter 600ms 400ms both }</style><h1>Entrance</h1>',
+	);
+	const started = await page.evaluate(() => performance.now());
+	await waitForVisualHydration(page);
+	const waited = (await page.evaluate(() => performance.now())) - started;
+	expect(waited).toBeGreaterThan(700);
+});
+
 test('certified comparison rejects a deliberately different rendered page', async ({ page }) => {
 	test.skip(
 		VISUAL_PARITY_MODE !== 'compare',

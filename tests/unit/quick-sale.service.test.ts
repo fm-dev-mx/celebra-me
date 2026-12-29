@@ -20,7 +20,6 @@ jest.mock('@/lib/commercial/customer.service', () => ({
 }));
 jest.mock('@/lib/commercial/customer.repository', () => ({
 	findCommercialCustomerById: jest.fn(),
-	findCommercialCustomerByReferralCode: jest.fn(),
 	findCommercialLeadByCode: jest.fn(),
 	updateCommercialCustomerAttributes: jest.fn(),
 }));
@@ -46,7 +45,6 @@ import { supabaseRestRequest, SupabaseHttpError } from '@/lib/server/supabase';
 import { createCommercialCustomer, findContactConflict } from '@/lib/commercial/customer.service';
 import {
 	findCommercialCustomerById,
-	findCommercialCustomerByReferralCode,
 	findCommercialLeadByCode,
 	updateCommercialCustomerAttributes,
 } from '@/lib/commercial/customer.repository';
@@ -611,86 +609,6 @@ describe('registerQuickSale', () => {
 	])('rejects %s', async (_label, overrides) => {
 		await expectApiError(registerQuickSale(baseInput(overrides), context), 400);
 		expect(mockCustomer).not.toHaveBeenCalled();
-		expect(mockCreateOrder).not.toHaveBeenCalled();
-	});
-});
-
-describe('registerQuickSale of a quote or a recommended client', () => {
-	const mockReferrer = jest.mocked(findCommercialCustomerByReferralCode);
-
-	it('saves a quote with its event day and nothing paid', async () => {
-		await registerQuickSale(
-			baseInput({ isQuote: true, eventDate: '2027-04-10', amountPaid: 0 }),
-			context,
-		);
-		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({
-			status: 'quoted',
-			eventDate: '2027-04-10',
-		});
-		// Without a sale day, the summary counts it on the day it is confirmed.
-		expect(mockCreateOrder.mock.calls[0][0].soldAt).toBeUndefined();
-		expect(mockDeposit).not.toHaveBeenCalled();
-	});
-
-	it('leaves the friend discount to the order service, over the price charged', async () => {
-		mockReferrer.mockResolvedValue({ id: 'referrer' } as never);
-		await registerQuickSale(
-			baseInput({ chargedAmount: 1500, amountPaid: 0, referralCode: 'amiga24' }),
-			context,
-		);
-		const order = mockCreateOrder.mock.calls[0][0];
-		expect(order).toMatchObject({
-			totalAmount: 1500,
-			referralCodeUsed: 'amiga24',
-			applyReferralDiscount: true,
-			applyReferrerCredit: false,
-		});
-		expect(mockReferrer).toHaveBeenCalledWith('AMIGA24');
-		expect(order.discountAmount).toBeUndefined();
-	});
-
-	it('uses only the credit when no code was written', async () => {
-		await registerQuickSale(baseInput({ amountPaid: 0, applyReferrerCredit: true }), context);
-		expect(mockCreateOrder.mock.calls[0][0]).toMatchObject({
-			applyReferralDiscount: false,
-			applyReferrerCredit: true,
-		});
-	});
-
-	it('tells a code that was taken out from a form that never asked for one', async () => {
-		await registerQuickSale(baseInput({ referralCode: '' }), context);
-		await registerQuickSale(baseInput(), context);
-		expect(mockCreateOrder.mock.calls[0][0].referralCodeUsed).toBe('');
-		expect(mockCreateOrder.mock.calls[1][0].referralCodeUsed).toBeUndefined();
-	});
-
-	it('refuses the code of the client who is buying', async () => {
-		mockReferrer.mockResolvedValue({ id: 'cust-1' } as never);
-		await expect(
-			registerQuickSale(baseInput({ amountPaid: 0, referralCode: 'ANA24' }), context),
-		).rejects.toMatchObject({ status: 400, code: 'referral_code_not_found' });
-		expect(mockCreateOrder).not.toHaveBeenCalled();
-	});
-
-	it('refuses a code nobody has before writing anything', async () => {
-		mockReferrer.mockResolvedValue(null as never);
-		await expect(
-			registerQuickSale(baseInput({ amountPaid: 0, referralCode: 'NADIE' }), context),
-		).rejects.toMatchObject({ status: 400, code: 'referral_code_not_found' });
-		expect(mockCustomer).not.toHaveBeenCalled();
-		expect(mockCreateOrder).not.toHaveBeenCalled();
-	});
-
-	it.each([
-		['a quote with a payment', { isQuote: true }],
-		['a reward with a payment', { applyReferrerCredit: true }],
-		[
-			'a quote that spends the credit',
-			{ isQuote: true, applyReferrerCredit: true, amountPaid: 0 },
-		],
-		['a past quote', { isQuote: true, isRetroactive: true, amountPaid: 0 }],
-	])('refuses %s', async (_case, overrides) => {
-		await expectApiError(registerQuickSale(baseInput(overrides), context), 400);
 		expect(mockCreateOrder).not.toHaveBeenCalled();
 	});
 });

@@ -2,7 +2,6 @@ import { dashboardApi } from '@/lib/dashboard/api-client';
 import type { LeadCardSync } from '@/lib/commercial/lead-card-sync';
 import type { SaleLead } from '@/lib/commercial/quick-sale/sale-lead';
 import type { CustomerChoice, SaleSource } from '@/lib/commercial/quick-sale/sale-sources';
-import type { QuickSaleRecord, SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
 import { OrdersMutationError, getData, postData } from '@/components/dashboard/orders/orders-api';
 import type { QuickSalePayload } from './quick-sale-form';
 
@@ -29,12 +28,6 @@ export interface QuickSaleEdit {
 	customerName?: string;
 	eventDate?: string | null;
 	expectedUpdatedAt?: string;
-}
-
-export function loadRecentSales(
-	api = dashboardApi,
-): Promise<{ sales: QuickSaleRecord[]; summary: SalesSummary }> {
-	return getData(`${BASE}?view=recent`, api);
 }
 
 export function loadInvitationsForSale(api = dashboardApi): Promise<InvitationForSale[]> {
@@ -106,13 +99,6 @@ export function isSaleChanged(error: unknown): boolean {
 	return error instanceof OrdersMutationError && error.code === 'sale_changed';
 }
 
-/** Why the referral code was refused when saving, to show it next to the field. */
-export function referralCodeError(error: unknown): string | null {
-	return error instanceof OrdersMutationError && error.code === 'referral_code_not_found'
-		? error.message
-		: null;
-}
-
 /** The customers to choose from when the email and the phone belong to different people. */
 export function customerChoices(error: unknown): CustomerChoice[] {
 	if (!(error instanceof OrdersMutationError) || error.code !== 'customer_conflict') return [];
@@ -164,19 +150,4 @@ export function runQuickSaleAction(
 	api = dashboardApi,
 ): Promise<QuickSaleChange> {
 	return postData(`${BASE}/${orderId}`, body, api);
-}
-
-export interface PastSalesAnswer {
-	rows: { line: number; key: string; action: string; detail: string }[];
-	counts: Record<'load' | 'pay' | 'pending' | 'has-sale' | 'cancelled' | 'error', number>;
-	/** Rows recorded by this call (always 0 in a dry run). */
-	applied: number;
-	/** Rows still to record; the load repeats until it is 0. */
-	remaining?: number;
-	failure: { line: number; key: string; message: string } | null;
-}
-
-/** `apply: false` is the dry run: it shows the plan and records nothing. */
-export function sendPastSales(csv: string, apply: boolean): Promise<PastSalesAnswer> {
-	return postData(`${BASE}/past-sales`, { csv, apply });
 }

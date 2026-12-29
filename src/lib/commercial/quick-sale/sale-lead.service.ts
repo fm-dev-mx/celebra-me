@@ -4,7 +4,6 @@
  */
 import {
 	findCommercialCustomerById,
-	findCommercialCustomerByReferralCode,
 	findCommercialLeadByCode,
 	updateCommercialCustomerAttributes,
 } from '@/lib/commercial/customer.repository';
@@ -13,8 +12,7 @@ import { findLiveSaleForLead } from '@/lib/commercial/lead-card-sync.service';
 import { normalizeCommercialEmail, normalizeCommercialPhone } from '@/lib/commercial/phone';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { normalizeLeadCode } from '@/lib/tracking/lead-origin';
-import { safeErr } from '@/lib/server/safe-error';
-import { LEAD_CODE_FORMAT_MESSAGE, type LeadReferral } from './sale-lead';
+import { LEAD_CODE_FORMAT_MESSAGE } from './sale-lead';
 
 /** One code for every refusal, so the form shows the message next to the folio. */
 function rejected(status: number, message: string): ApiError {
@@ -31,27 +29,6 @@ export async function findLeadForSale(folio: string): Promise<CommercialLeadCand
 	const sale = await findLiveSaleForLead(lead.id);
 	if (sale) throw rejected(409, `El folio ${leadCode} ya está en la venta ${sale.orderNumber}.`);
 	return lead;
-}
-
-/**
- * Who recommended the client, for the form to fill in their code. A failed lookup shows nobody:
- * the order then follows the link by itself.
- */
-export async function findLeadReferral(
-	lead: CommercialLeadCandidate,
-): Promise<LeadReferral | null> {
-	const { referredByCustomerId, referralCodeUsed, customerId } = lead;
-	if (!referredByCustomerId && !referralCodeUsed) return null;
-	try {
-		const referrer = referredByCustomerId
-			? await findCommercialCustomerById(referredByCustomerId)
-			: await findCommercialCustomerByReferralCode(referralCodeUsed ?? '');
-		if (!referrer?.referralCode || referrer.id === customerId) return null;
-		return { name: referrer.displayName, code: referrer.referralCode };
-	} catch (error) {
-		console.error('[sale-lead] Referrer lookup failed:', safeErr(error));
-		return null;
-	}
 }
 
 export interface SaleClient {

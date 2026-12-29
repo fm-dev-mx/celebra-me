@@ -8,7 +8,9 @@ import {
 	type FunnelLeadRow,
 	type WeeklyFunnel,
 } from '@/lib/commercial/weekly-funnel';
-import type { CommercialNumbers, OpenBalances } from '@/lib/commercial/numbers-attention';
+import type { CommercialNumbers } from '@/lib/commercial/numbers-attention';
+import { buildSalesSummary, type SalesSummary } from '@/lib/commercial/quick-sale/sales-summary';
+import { commercialDate, commercialMidnight } from '@/lib/tracking/commercial-period';
 import { META_ADS_ATTRIBUTION_WINDOW } from '@/lib/meta/insights-keys';
 import { safeErr } from '@/lib/server/safe-error';
 import {
@@ -73,31 +75,16 @@ export async function loadWeeklyFunnel(
 	return buildWeeklyFunnel({ ads, leads, sales }, now);
 }
 
-interface OpenOrderRow {
-	id: string;
-	customer_id: string | null;
-	lead_id: string | null;
-	is_past_sale: boolean | null;
-	total_amount: number | string;
-	amount_paid: number | string | null;
-}
-
-/** Real orders in progress; past sales and QA orders have nothing left to collect. */
-async function loadOpenBalances(
-	testRecords: Promise<CommercialRecordClassification[]>,
-): Promise<OpenBalances> {
-	const [orders, tests] = await Promise.all([
-		readAllPages<OpenOrderRow>(
-			'sales_orders?select=id,customer_id,lead_id,is_past_sale,total_amount,amount_paid&status=in.(confirmed,deposit_paid)&order=id.asc',
-		),
-		testRecords,
-	]);
-	const real = excludeClassifiedTestRecords({ leads: [], orders, conversions: [] }, tests).orders;
-	const pending = real
-		.filter((order) => order.is_past_sale !== true)
-		.map((order) => Number(order.total_amount) - Number(order.amount_paid ?? 0))
-		.filter((balance) => balance > 0);
-	return { count: pending.length, amount: pending.reduce((sum, balance) => sum + balance, 0) };
+/** Sales of the running calendar month in business time, the week in progress included. */
+async function loadMonthSales(now: Date): Promise<SalesSummary['totals']> {
+	const month = commercialDate(now).slice(0, 7);
+	const [year, number] = month.split('-').map(Number);
+	const next = new Date(Date.UTC(year, number, 1)).toISOString().slice(0, 10);
+	const sales = await listQuickSales({
+		start: commercialMidnight(`${month}-01`),
+		end: commercialMidnight(next),
+	});
+	return buildSalesSummary(sales).totals;
 }
 
 interface FailedDeliveryRow {
@@ -126,10 +113,10 @@ async function loadFailedDeliveries(
 /** Everything the «Números» view shows. */
 export async function loadCommercialNumbers(now = new Date()): Promise<CommercialNumbers> {
 	const testRecords = loadTestRecords();
-	const [funnel, openBalances, failedDeliveries] = await Promise.all([
+	const [funnel, month, failedDeliveries] = await Promise.all([
 		loadWeeklyFunnel(now, testRecords),
-		optional('open balances', loadOpenBalances(testRecords)),
+		optional('month sales', loadMonthSales(now)),
 		optional('failed deliveries', loadFailedDeliveries(now, testRecords)),
 	]);
-	return { funnel, openBalances, failedDeliveries };
+	return { funnel, month, failedDeliveries };
 }

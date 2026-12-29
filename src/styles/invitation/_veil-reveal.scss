@@ -1,0 +1,274 @@
+@use '../global/a11y' as a11y;
+
+// Veil reveal. Invitations tune it with the `--veil-*` tokens.
+ds-veil-reveal {
+	--veil-ink: rgb(20 40 42);
+	--veil-halo: 247 243 230;
+	--veil-button: rgb(24 48 50);
+	--veil-button-text: rgb(250 246 236);
+	--veil-font: var(--font-display, serif);
+	--veil-names-size: clamp(2.5rem, 12vw, 4.5rem);
+	--veil-greeting-size: 0.9375rem;
+	--veil-guest-size: 1.5625rem;
+	--veil-hint-size: 1.0625rem;
+
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: block;
+	overflow: hidden;
+	font-family: var(--veil-font);
+	color: var(--veil-ink);
+	user-select: none;
+	transition: opacity var(--veil-exit, 250ms) ease;
+
+	&[hidden] {
+		display: none;
+	}
+
+	&.is-leaving {
+		opacity: 0%;
+		pointer-events: none;
+	}
+
+	.veil__mist,
+	.veil__canvas,
+	.veil__cover,
+	.veil__ui,
+	.veil__open {
+		position: absolute;
+		inset: 0;
+	}
+
+	// Until the veil is drawn, and where it cannot be drawn, the cover shows through a mist.
+	.veil__mist {
+		background: linear-gradient(
+			180deg,
+			rgb(var(--veil-halo) / 55%),
+			rgb(var(--veil-halo) / 72%) 55%,
+			rgb(var(--veil-halo) / 85%)
+		);
+		backdrop-filter: blur(14px);
+	}
+
+	.veil__canvas {
+		width: 100%;
+		height: 100%;
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	// Laid out while hidden: the names are measured here before the veil shows.
+	.veil__cover {
+		z-index: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	.veil__names {
+		position: absolute;
+		inset: 18% 1.25rem auto;
+		margin: 0;
+		font-size: var(--veil-names-size);
+		line-height: 1;
+		text-align: center;
+	}
+
+	&[data-veil-ready] {
+		.veil__mist,
+		.veil__names {
+			display: none;
+		}
+
+		.veil__canvas,
+		.veil__cover {
+			visibility: visible;
+		}
+	}
+
+	.veil__ui {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 1.375rem;
+		padding: 0 1.25rem max(9svh, env(safe-area-inset-bottom));
+		text-align: center;
+	}
+
+	// The halo keeps the greeting readable over any fold of the veil.
+	.veil__guest {
+		position: relative;
+		margin: 0;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: -1.6em -3.4em;
+			background: radial-gradient(
+				closest-side,
+				rgb(var(--veil-halo) / 86%) 0,
+				rgb(var(--veil-halo) / 74%) 48%,
+				rgb(var(--veil-halo) / 0%) 100%
+			);
+			pointer-events: none;
+		}
+
+		small,
+		em {
+			position: relative;
+			display: block;
+		}
+
+		small {
+			font-size: var(--veil-greeting-size);
+			line-height: 1.4;
+		}
+
+		em {
+			font-size: var(--veil-guest-size);
+			font-weight: 500;
+			line-height: 1.3;
+		}
+	}
+
+	.veil__hint {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-height: 3rem;
+		padding: 0 1.625rem;
+		border-radius: var(--radius-pill, 999px);
+		background: var(--veil-button);
+		color: var(--veil-button-text);
+		font-size: var(--veil-hint-size);
+		font-weight: 500;
+	}
+
+	// Above the full-screen button.
+	.veil__hint--link {
+		z-index: 2;
+		text-decoration: none;
+	}
+
+	.veil__hint-loading,
+	&[data-veil-state='loading'] .veil__hint-idle {
+		display: none;
+	}
+
+	&[data-veil-state='loading'] .veil__hint-loading {
+		display: inline;
+	}
+
+	.veil__open {
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+
+		&:focus-visible {
+			outline: 3px solid var(--veil-button);
+			outline-offset: -8px;
+		}
+	}
+
+	// The greeting leaves as the wind arrives.
+	&[data-veil-state='opening'] .veil__ui {
+		opacity: calc(100% - var(--veil-time) * 357%);
+	}
+
+	// A phone on its side.
+	@media (orientation: landscape) and (height <= 500px) and (width < 62rem) {
+		--veil-greeting-size: 0.875rem;
+		--veil-guest-size: 1.3125rem;
+
+		.veil__ui {
+			gap: 0.625rem;
+			padding-bottom: 1.125rem;
+		}
+
+		.veil__guest em {
+			line-height: 1.2;
+		}
+
+		.veil__hint {
+			min-height: 2.75rem;
+		}
+	}
+
+	@media (width >= 62rem) {
+		--veil-greeting-size: 1.0625rem;
+		--veil-guest-size: 2rem;
+
+		.veil__ui {
+			padding-bottom: 3.5rem;
+		}
+	}
+}
+
+// Reduced motion keeps the fade: it outranks the wrapper-wide rule that zeroes every transition.
+@include a11y.reduced-motion {
+	.event-theme-wrapper.event-theme-wrapper ds-veil-reveal {
+		/* stylelint-disable-next-line declaration-no-important */
+		transition-duration: var(--veil-exit, 600ms) !important;
+	}
+}
+
+// The copy of the cover ignores the hidden state of the sealed page: the opening drives it.
+.event-theme-wrapper ds-veil-reveal[data-veil] .veil__cover.veil__cover {
+	.veil__hero {
+		background: transparent;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	:is(
+		.invitation-hero__content,
+		.invitation-hero__title-wrapper,
+		.invitation-hero__label,
+		.invitation-hero__title,
+		.invitation-hero__nickname-badge,
+		.invitation-hero__divider,
+		.invitation-hero__details
+	) {
+		opacity: 100%;
+		transform: none;
+		animation: none;
+		transition: none;
+	}
+
+	:is(
+		.invitation-hero__title-wrapper,
+		.invitation-hero__content > :not(.invitation-hero__title-wrapper)
+	) {
+		opacity: 0%;
+	}
+}
+
+// The real cover appears already written, in place of its entrance.
+.event-theme-wrapper[data-veil-done] .invitation-hero {
+	:is(
+		.invitation-hero__content,
+		.invitation-hero__title-wrapper,
+		.invitation-hero__label,
+		.invitation-hero__title,
+		.invitation-hero__nickname-badge,
+		.invitation-hero__divider,
+		.invitation-hero__details
+	) {
+		transition: none;
+
+		/* Profiles set the entrance with their own shorthand and specificity. */
+		/* stylelint-disable-next-line declaration-no-important */
+		animation-delay: -10s !important;
+	}
+}
+
+html.envelope-open:has(ds-veil-reveal:not([hidden], .is-leaving)) {
+	overflow: hidden;
+}

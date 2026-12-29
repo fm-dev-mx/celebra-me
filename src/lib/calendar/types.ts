@@ -5,7 +5,7 @@ export interface CalendarEventInput {
 	startsAt: string;
 	/** Optional ISO 8601 UTC string. If absent, DTEND is omitted from .ics. */
 	endsAt?: string;
-	/** IANA timezone ID — e.g. "America/Mexico_City". Used for VTIMEZONE. */
+	/** IANA timezone ID — e.g. "America/Mexico_City". Used for X-WR-TIMEZONE and Google Calendar ctz. */
 	timezone?: string;
 	location?: {
 		venueName?: string;

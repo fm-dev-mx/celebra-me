@@ -3,6 +3,7 @@ import { sessionExpiredLoginUrl } from '@/lib/dashboard/session-ended';
 import type { ClientDetail, ClientFilter, ClientList } from '@/lib/commercial/client-view';
 import type { LeadLostReason } from '@/lib/commercial/lead-record';
 import type { SalesOrderPayment } from '@/lib/commercial/orders.repository';
+import type { LeadOriginResult } from '@/lib/tracking/lead-origin';
 
 const API = '/api/dashboard/commercial';
 
@@ -39,6 +40,9 @@ export function fetchClients(
 
 export const fetchClient = (key: string): Promise<ClientDetail> =>
 	read(`clients?cliente=${encodeURIComponent(key)}`);
+
+export const fetchLeadOrigin = (folio: string): Promise<LeadOriginResult> =>
+	read(`clients?origen=${encodeURIComponent(folio)}`);
 
 export async function fetchPayments(orderId: string): Promise<SalesOrderPayment[]> {
 	const { payments } = await read<{ payments: SalesOrderPayment[] }>(

@@ -1,7 +1,5 @@
 /** Wording of the «Técnico» view. Pure, so it is tested without a page. */
-import { count, dateRange, NO_DATA, plural } from '@/lib/commercial/numbers-text';
-import { metaReviewWeek, type MetaWeeklyReview } from '@/lib/meta/weekly-review';
-import { commercialPeriod, formatDateTime } from '@/lib/tracking/commercial-period';
+import { count, plural } from '@/lib/commercial/numbers-text';
 import {
 	DELIVERY_STATUS_WINDOW_DAYS,
 	type DeliveryStatus,
@@ -65,11 +63,6 @@ export function presentDelivery(delivery: MetaDelivery) {
 			meaning: 'El pedido está pagado por completo, pero no se creó su envío.',
 			orders: missing(delivery.settlementsWithoutEvent),
 		},
-		{
-			title: 'Pedidos con más cobrado que su precio',
-			meaning: 'Revise si un pago se registró dos veces o si falta corregir el precio.',
-			orders: delivery.overpaidOrders,
-		},
 	].filter((check) => check.orders.length > 0);
 	const status = STATUS[delivery.status];
 	return {
@@ -86,38 +79,5 @@ export function presentDelivery(delivery: MetaDelivery) {
 		],
 		notes,
 		checks,
-	};
-}
-
-const NOTICES: Record<MetaWeeklyReview['notice'], string> = {
-	pending: 'El aviso por correo está pendiente.',
-	sent: 'El aviso se entregó.',
-	unconfigured: 'El aviso no está configurado.',
-	failed: 'El aviso no se entregó; se intentará de nuevo.',
-};
-
-const percent = (value: number | null) => (value === null ? NO_DATA : `${value} %`);
-
-export function presentQuality(report: MetaWeeklyReview, now = new Date()) {
-	const expected = metaReviewWeek(commercialPeriod(30, now).endDate).endDate;
-	const days = report.insights?.adsDays;
-	return {
-		week: `Semana del ${dateRange(report.startDate, report.endDate)}`,
-		stale: report.endDate !== expected,
-		made: `Generado el ${formatDateTime(report.generatedAt)}. ${NOTICES[report.notice]}`,
-		adsDays:
-			days === 7
-				? null
-				: days === undefined
-					? 'No se pudo comprobar el gasto en anuncios de esa semana.'
-					: `Gasto en anuncios guardado: ${days} de 7 días de esa semana.`,
-		events: (report.quality ?? []).map((event) => ({
-			name: event.event,
-			match: event.emq === null ? NO_DATA : `${event.emq} de 10`,
-			coverage: percent(event.coverage),
-			browserKeys: percent(event.browserKeys),
-			serverKeys: percent(event.serverKeys),
-			dedupCoverage: percent(event.dedupCoverage),
-		})),
 	};
 }

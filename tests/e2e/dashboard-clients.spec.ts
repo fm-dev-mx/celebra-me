@@ -15,7 +15,7 @@ import {
 import { parseClientFilter } from '../../src/lib/commercial/client-view';
 
 const NOW = '2026-12-21T19:00:00.000Z';
-const PAGE = '/dashboard/ventas/nueva';
+const PAGE = '/dashboard/ventas';
 
 function lead(id: string, overrides: Partial<DirectoryLead> = {}): DirectoryLead {
 	return {
@@ -78,6 +78,7 @@ const customer = (id: string, name: string) => ({
 	email: null,
 	phoneE164: null,
 	createdFromLeadId: null,
+	referralCredit: 0,
 	createdAt: '2026-12-01T18:00:00.000Z',
 });
 
@@ -125,6 +126,52 @@ async function mockClientsApi(page: Page, rows = seedRows()): Promise<Backend> {
 	await page.route('**/api/dashboard/commercial/clients**', async (route) => {
 		if (backend.signedOut) return route.fulfill(failure(401));
 		const params = new URL(route.request().url()).searchParams;
+		const originFolio = params.get('origen');
+		if (originFolio) {
+			return route.fulfill({
+				json: {
+					success: true,
+					data: {
+						status: 'found',
+						origin: {
+							leadCode: originFolio,
+							hasNavigation: true,
+							click: {
+								label: 'Cotizar por WhatsApp',
+								section: 'Hero',
+								page: '/',
+								demoSlug: null,
+								promoCode: null,
+								at: '2026-12-20T18:00:00.000Z',
+							},
+							arrival: {
+								landingPath: '/demos',
+								referrer: 'https://www.instagram.com/',
+								utm: 'meta / cpc / xv-diciembre',
+								metaAd: true,
+								device: 'mobile',
+								startedAt: '2026-12-20T17:40:00.000Z',
+							},
+							demos: [
+								{
+									slug: 'xv-aurora',
+									title: 'XV Aurora',
+									views: 2,
+									maxDepth: 80,
+									lastSeenAt: '2026-12-20T17:55:00.000Z',
+									otherLinkOnly: false,
+								},
+							],
+							packages: [],
+							visits: 3,
+							firstVisitAt: '2026-12-19T18:00:00.000Z',
+							contactAt: '2026-12-20T18:00:00.000Z',
+							sharedDemos: [],
+						},
+					},
+				},
+			});
+		}
 		const now = new Date(NOW);
 		const entries = buildClientDirectory(backend.rows, now);
 		const reference = params.get('cliente');
@@ -337,8 +384,9 @@ test.describe('dashboard clients', () => {
 		// A search is personal data, so the address never holds it.
 		expect(new URL(page.url()).search).toBe('');
 
-		await page.getByRole('button', { name: 'Sin identificar 1' }).click();
-		await expect(search).toHaveValue('');
+		// A folio without name or phone has no filter of its own; the search still finds it.
+		await expect(page.getByRole('button', { name: /^Sin identificar/ })).toHaveCount(0);
+		await search.fill('CM-XX00XX');
 		await expect(cards(page)).toHaveCount(1);
 		await expect(cards(page)).toContainText('Prospecto CM-XX00XX');
 	});
@@ -397,13 +445,43 @@ test.describe('dashboard clients', () => {
 		await expect(page.locator('.auth-shell')).toHaveAttribute('data-next', next);
 	});
 
-	for (const path of ['ventas', 'pedidos', 'fichas'])
-		test(`offers the new screen from ${path}`, async ({ page }) => {
-			await page.goto(`/dashboard/${path}`);
-			await expect(page.getByRole('link', { name: 'Probar la nueva' })).toHaveAttribute(
-				'href',
-				PAGE,
+	for (const [legacy, expected] of [
+		['/dashboard/ventas/nueva', '/dashboard/ventas'],
+		['/dashboard/ventas/nueva?cliente=mariana', '/dashboard/ventas?cliente=mariana'],
+		['/dashboard/fichas', '/dashboard/ventas'],
+		['/dashboard/fichas?folio=CM-AB12CD', '/dashboard/ventas?cliente=CM-AB12CD#origen-folio'],
+		['/dashboard/pedidos', '/dashboard/ventas'],
+		['/dashboard/pedidos?cliente=mariana&lead=old111', '/dashboard/ventas?cliente=mariana'],
+		['/dashboard/ventas?invitacion=inv-1', '/dashboard/ventas?pedido=nuevo&invitacion=inv-1'],
+		[
+			'/dashboard/commercial?folio=CM-AB12CD#origen-folio',
+			'/dashboard/ventas?cliente=CM-AB12CD#origen-folio',
+		],
+		['/dashboard/commercial?vista=ventas', '/dashboard/ventas'],
+	])
+		test(`redirects ${legacy} to ${expected}`, async ({ page }) => {
+			await mockClientsApi(page);
+			await page.goto(legacy);
+			await expect(page).toHaveURL(
+				new RegExp(`${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
 			);
+		});
+
+	for (const viewport of [
+		{ name: '375 px', width: 375, height: 760 },
+		{ name: 'desktop', width: 1280, height: 900 },
+	])
+		test(`shows Origen del folio in the client panel at ${viewport.name}`, async ({ page }) => {
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			await mockClientsApi(page);
+			await page.goto('/dashboard/commercial?folio=CM-AB12CD#origen-folio');
+			await expect(page).toHaveURL(/\/dashboard\/ventas\?cliente=CM-AB12CD#origen-folio$/);
+			await expect(title(page, 'Gabriela Luna')).toBeVisible();
+			const origin = page.locator('#origen-folio');
+			await expect(origin).toContainText('Cotizar por WhatsApp · Hero');
+			await expect(origin).toContainText('anuncio de Meta');
+			await expect(origin).toContainText('XV Aurora');
+			await expectUsable(page);
 		});
 });
 

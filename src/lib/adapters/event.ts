@@ -27,6 +27,7 @@ import {
 } from '@/lib/invitation/countdown-presentation';
 import { buildEventCalendarMonth, type EventCalendarMonth } from '@/lib/invitation/event-calendar';
 import { buildCalendarLinks, type VenueCalendarLinks } from '@/lib/calendar/venue-calendar-links';
+import { resolveEventEndsAt } from '@/lib/calendar/venue-span';
 import { resolveGiftsPresentation } from '@/lib/invitation/gifts-presentation';
 import {
 	resolvePersonalizedAccessCheckInQr,
@@ -47,6 +48,8 @@ type CanonicalEventContent = z.output<typeof eventContentSchema>;
 interface AdaptationContext {
 	data: CanonicalEventContent;
 	eventSlug: string;
+	/** Where the opening's own pictures are looked up. */
+	openingAssetSlug: string;
 	normalizedPreset: ThemePreset;
 }
 
@@ -210,6 +213,31 @@ function buildHero(context: AdaptationContext): HeroViewModel {
 	};
 }
 
+/** The three pictures of the `jewel-case` opening; without all three the theme's own opening stays. */
+function resolveJewelCase(context: AdaptationContext) {
+	const { data, openingAssetSlug } = context;
+	const source = data.envelope?.jewelCase;
+	if (!source) return undefined;
+
+	const scene = resolveAsset(openingAssetSlug, source.scene, data.title);
+	const lid = resolveAsset(openingAssetSlug, source.lid, data.title);
+	const lidInside = resolveAsset(openingAssetSlug, source.lidInside, data.title);
+	return scene && lid && lidInside ? { scene, lid, lidInside } : undefined;
+}
+
+/** These openings are nothing without their media: the gate would have no button to open it. */
+function resolveRevealVariant(
+	{
+		revealVariant,
+		openingVideo,
+	}: Pick<NonNullable<AdaptationContext['data']['envelope']>, 'revealVariant' | 'openingVideo'>,
+	hasJewelCase: boolean,
+) {
+	if (revealVariant === 'jewel-case' && !hasJewelCase) return undefined;
+	if (revealVariant === 'filmed-letter' && !openingVideo) return undefined;
+	return revealVariant;
+}
+
 function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 	const { data, eventSlug, normalizedPreset } = context;
 
@@ -222,6 +250,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 		dateStyle,
 	});
 
+	const jewelCase = resolveJewelCase(context);
 	const venueName = pickVenueValue(data.location, 'venueName');
 	const venueCity = pickVenueValue(data.location, 'city');
 	// Teaser uses lowercase `es-MX` date ("25 abr 2026 • Venue") intentionally
@@ -253,6 +282,8 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			teaserDetails,
 			sealStyle: data.envelope.sealStyle,
 			backdropImage: resolveAsset(eventSlug, data.envelope.backdropImage, ''),
+			jewelCase,
+			veil: data.envelope.veil,
 			openingVideo: data.envelope.openingVideo,
 			sealIcon: data.envelope.sealIcon,
 			sealInitials: data.envelope.sealInitials,
@@ -295,7 +326,7 @@ function buildEnvelope(context: AdaptationContext): EnvelopeViewModel {
 			spreadOrnaments: data.envelope.spreadOrnaments
 				?.map((asset) => resolveAsset(eventSlug, asset, data.title))
 				.filter((asset): asset is ImageAsset => Boolean(asset)),
-			revealVariant: data.envelope.revealVariant,
+			revealVariant: resolveRevealVariant(data.envelope, Boolean(jewelCase)),
 		},
 	};
 }
@@ -457,6 +488,24 @@ function toVenueEntry(v: VenueEntryInput, eventSlug: string, eventTitle: string)
 	};
 }
 
+interface DressShowcaseInput {
+	lead: string;
+	fabric: AssetSource | string;
+	looks: { image: AssetSource | string; alt: string; title: string; audience: string }[];
+}
+
+/** The showcase needs every picture; with one missing the section keeps its note rows. */
+function resolveDressShowcase(eventSlug: string, showcase: DressShowcaseInput | undefined) {
+	if (!showcase) return undefined;
+	const fabric = resolveAsset(eventSlug, showcase.fabric, '');
+	const looks = showcase.looks.flatMap(({ image, alt, title, audience }) => {
+		const picture = resolveAsset(eventSlug, image, alt);
+		return picture ? [{ ...picture, alt, title, audience }] : [];
+	});
+	if (!fabric || looks.length !== showcase.looks.length) return undefined;
+	return { lead: showcase.lead, fabric: { ...fabric, alt: '' }, looks };
+}
+
 function resolveIndicationsReference(
 	eventSlug: string,
 	reference:
@@ -475,12 +524,14 @@ function resolveIndicationsReference(
 					caption?: string;
 				}[];
 				avoid?: { label: string; color: string; note?: string };
+				showcase?: DressShowcaseInput;
 		  }
 		| undefined,
 ) {
 	if (!reference) return undefined;
 	const asset = resolveAsset(eventSlug, reference.image, reference.alt);
 	if (!asset) return undefined;
+	const showcase = resolveDressShowcase(eventSlug, reference.showcase);
 	return {
 		image: { ...asset, alt: reference.alt },
 		label: reference.label,
@@ -489,6 +540,7 @@ function resolveIndicationsReference(
 		...(reference.eyebrow && { eyebrow: reference.eyebrow }),
 		...(reference.caption && { caption: reference.caption }),
 		...(reference.avoid && { avoid: reference.avoid }),
+		...(showcase && { showcase }),
 		...(reference.gallery && {
 			gallery: reference.gallery.flatMap((entry) => {
 				const picture = resolveAsset(eventSlug, entry.image, entry.alt);
@@ -641,12 +693,17 @@ function buildRsvpSectionData(context: AdaptationContext, entrySlug: string) {
 			),
 			celebrantLeadWords:
 				data.rsvp.personalizedAccess.presentationOptions?.celebrantLeadWords,
+			showAllVenues: data.rsvp.personalizedAccess.presentationOptions?.showAllVenues,
 		},
 		eventSlug: entrySlug,
 		eventType: data.eventType,
 		variant: data.rsvp.variant,
 		labels: data.rsvp.labels,
 		eventStartsAt,
+		eventEndsAt: resolveEventEndsAt(data.location?.venues, {
+			startsAt: eventStartsAt,
+			timeZone: data.eventTiming?.timeZone,
+		}),
 		eventTimeZone: data.eventTiming?.timeZone,
 		locationVisibility: data.location?.accessPolicy?.visibility ?? data.location?.visibility,
 		calendarTitle: calendar?.title,
@@ -732,6 +789,7 @@ export function adaptEvent(document: InvitationContentDocument): InvitationViewM
 	const context: AdaptationContext = {
 		data: originalData,
 		eventSlug,
+		openingAssetSlug: document.openingAssetSlug ?? eventSlug,
 		normalizedPreset,
 	};
 

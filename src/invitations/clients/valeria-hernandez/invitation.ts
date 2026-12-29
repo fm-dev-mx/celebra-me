@@ -171,7 +171,7 @@ const content: CanonicalEventContentInput = {
 				date: '2027-01-09',
 				time: '17:45',
 				googleMapsUrl:
-					'https://www.google.com/maps/search/?api=1&query=Parroquia%20de%20la%20Divina%20Providencia%2C%2014%20Oriente%204215%2C%20El%20Porvenir%2C%20Puebla%2C%20Pue.',
+					'https://www.google.com/maps/place/Parroquia+de+la+Divina+Providencia/@19.0438728,-98.1631043,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc04f6fba6543:0xb0f17b3fbe2cc3ca!8m2!3d19.0438728!4d-98.1631043!16s%2Fg%2F1tdz9rsn',
 				isVisible: true,
 			},
 			{
@@ -183,7 +183,7 @@ const content: CanonicalEventContentInput = {
 				date: '2027-01-09',
 				time: '19:30',
 				googleMapsUrl:
-					'https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20Las%20Barricas%2C%20Cto.%20Juan%20Pablo%20Segundo%202455%2C%20La%20Hacienda%2C%20Puebla%2C%20Pue.',
+					'https://www.google.com/maps/place/Sal%C3%B3n+las+barricas/@19.0120182,-98.1905821,17z/data=!3m1!4b1!4m6!3m5!1s0x85cfc09c84ba7fe1:0x62390252210683cb!8m2!3d19.0120182!4d-98.1905821!16s%2Fg%2F11cst20zyt',
 				isVisible: true,
 			},
 		],

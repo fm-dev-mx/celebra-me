@@ -22,7 +22,6 @@ import { EVENT_TYPE_LABELS } from '@/lib/tracking/commercial-presentation';
 import { normalizeLeadCode } from '@/lib/tracking/lead-origin';
 
 export interface OrderFormState extends Record<OrderDraftField, string> {
-	isRetroactive: boolean;
 	/** Empty until the person answers: a payment is never assumed. */
 	payment: PaymentChoice | '';
 	amountPaid: string;
@@ -53,7 +52,6 @@ const IDENTITY_DEFAULTS = {
 	customerEmail: '',
 	eventType: 'xv',
 	saleSource: 'unknown',
-	referralCode: '',
 } satisfies Partial<Record<OrderDraftField, string>>;
 type Identity = Partial<Record<keyof typeof IDENTITY_DEFAULTS, string>>;
 
@@ -78,7 +76,6 @@ export function identityOf(detail: ClientDetail | null, lead: SaleLead | null): 
 		customerEmail: client?.email ?? undefined,
 		eventType: eventType && EVENT_TYPE_LABELS[eventType] ? eventType : undefined,
 		saleSource: lead?.saleSource ?? undefined,
-		referralCode: lead?.referral?.code,
 	};
 }
 
@@ -96,11 +93,7 @@ export function emptyOrderForm(today: string): OrderFormState {
 		chargedAmount: proposedPrice('completa', today),
 		soldAt: today,
 		invitationId: '',
-		orderStatus: 'confirmed',
 		eventDate: '',
-		useCredit: '',
-		cancelReason: '',
-		isRetroactive: false,
 		payment: '',
 		amountPaid: '',
 	};
@@ -136,8 +129,8 @@ export function orderFormFromClient(detail: ClientDetail, today: string): OrderF
 
 /** A day nobody wrote is today's again, with its price, when the draft is from another day. */
 export function orderFormFromDraft(draft: OrderDraft, today: string): OrderFormState {
-	const { fields, edited, isRetroactive } = draft;
-	const form = { ...emptyOrderForm(today), ...fields, isRetroactive };
+	const { fields, edited } = draft;
+	const form = { ...emptyOrderForm(today), ...fields };
 	if (!edited.includes('soldAt')) form.soldAt = today;
 	if (edited.includes('quotedOn')) return form;
 	if (form.quotedOn !== today && !edited.includes('chargedAmount'))
@@ -158,9 +151,6 @@ export function toSaleForm(
 	const folio = kind === 'folio' ? form.contact : (foundFolio ?? '');
 	return {
 		...emptyQuickSaleForm(form.soldAt),
-		isRetroactive: form.isRetroactive,
-		isCancelled: form.isRetroactive && form.cancelReason.trim() !== '',
-		cancelReason: form.cancelReason,
 		invitationId: form.invitationId,
 		leadCode: isForAnother ? '' : folio,
 		customerName: form.customerName,
@@ -177,39 +167,9 @@ export function toSaleForm(
 	};
 }
 
-/**
- * What a past sale cannot be: a quote, or an order with a reward. `isCodeDecided`: the code was in
- * sight or somebody wrote on it, so an empty one says that nobody is rewarded.
- */
-export function toOrderExtras(
-	form: OrderFormState,
-	isCodeDecided: boolean,
-): Partial<QuickSalePayload> {
-	const eventDate = form.eventDate ? { eventDate: form.eventDate } : {};
-	if (form.isRetroactive) return eventDate;
-	const referralCode = form.referralCode.trim().toUpperCase();
-	return {
-		...eventDate,
-		...(referralCode || isCodeDecided ? { referralCode } : {}),
-		// A quote never spends the client's credit: it may not become a sale.
-		...(form.orderStatus === 'quoted'
-			? { isQuote: true }
-			: form.useCredit && { applyReferrerCredit: true }),
-	};
-}
-
-/** Orders saved before any payment: nobody owes them yet, or the server still has to price them. */
-function paymentRefusal(form: OrderFormState): string | null {
-	if (!form.payment || form.payment === 'none') return null;
-	if (form.isRetroactive)
-		return form.cancelReason.trim()
-			? 'Una venta cancelada se guarda sin pago. Elija «Aún no».'
-			: null;
-	if (form.orderStatus === 'quoted')
-		return 'Una cotización se guarda sin pago. Confirme el pedido y después registre el pago.';
-	return form.referralCode.trim() || form.useCredit
-		? 'Guarde primero el pedido sin pago: el descuento cambia el total. Después registre el pago.'
-		: null;
+/** What the order form adds to the shared sale payload. */
+export function toOrderExtras(form: OrderFormState): Partial<QuickSalePayload> {
+	return form.eventDate ? { eventDate: form.eventDate } : {};
 }
 
 export function validateOrderForm(form: OrderFormState, today: string): OrderFormErrors {
@@ -220,9 +180,7 @@ export function validateOrderForm(form: OrderFormState, today: string): OrderFor
 	if (isPhone && !contactKey(form.contact)) errors.contact = PHONE_MESSAGE;
 	if (!isPhone && form.customerPhone.trim() && !normalizeCommercialPhone(form.customerPhone))
 		errors.customerPhone = PHONE_MESSAGE;
-	const refusal = paymentRefusal(form);
 	if (!form.payment) errors.payment = 'Indique si ya pagó.';
-	else if (refusal) errors.payment = refusal;
 	else if (form.payment === 'full' && parseMoney(form.chargedAmount) === 0)
 		errors.chargedAmount = 'Escriba el precio para registrar el pago.';
 	return errors;

@@ -1,0 +1,65 @@
+@use '../global/mixins' as mixins;
+
+// The editorial-ledger programme as two plain columns at every width: the hour, then the moment
+// with its line underneath, below a centred title. Include it on the section itself:
+// `.event--<slug> .itinerary[data-variant='editorial-ledger'] { @include ledger.columns; }`
+@mixin columns {
+	.itinerary__header {
+		width: 100%;
+		margin-bottom: 2.2rem;
+		text-align: center;
+	}
+
+	.itinerary__title {
+		justify-content: center;
+		width: 100%;
+		text-align: center;
+	}
+
+	.itinerary__items {
+		margin-inline: auto;
+	}
+
+	.itinerary__item {
+		padding: 0;
+		border-left: 0;
+	}
+
+	.itinerary__item .itinerary__item-content {
+		display: grid;
+		grid-template-columns: 6.6rem 1fr;
+		gap: 0 1.1rem;
+		align-items: baseline;
+		padding-block: 1.05rem;
+
+		@include mixins.respond-to(md) {
+			grid-template-columns: 9rem 1fr;
+			gap: 0 2rem;
+			padding-block: 1.2rem;
+		}
+	}
+
+	.itinerary__item .itinerary__item-time {
+		grid-area: 1 / 1;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font-weight: 500;
+		letter-spacing: 0.03em;
+		text-align: left;
+		text-transform: none;
+		white-space: nowrap;
+	}
+
+	.itinerary__item .itinerary__item-label {
+		grid-column: 2;
+		margin: 0;
+		line-height: 1.1;
+	}
+
+	.itinerary__item .itinerary__item-description {
+		grid-column: 2;
+		margin: 0.25rem 0 0;
+		line-height: 1.4;
+	}
+}
