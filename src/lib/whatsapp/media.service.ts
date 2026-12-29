@@ -20,16 +20,15 @@ export interface ArchiveWhatsAppMediaInput {
 	conversationId: string;
 	wamid: string;
 	mediaId: string;
-	/** When true, merges the private storage reference into `whatsapp_messages.content`. */
-	attachToMessage?: boolean;
 	bucket?: WhatsAppMediaBucket;
 	client?: Pick<WhatsAppCloudClient, 'downloadMedia'>;
 	now?: () => Date;
 }
 
+/** Returns null, with nothing stored, when the message no longer exists. */
 export async function archiveWhatsAppMedia(
 	input: ArchiveWhatsAppMediaInput,
-): Promise<StoredPrivateWhatsAppMedia> {
+): Promise<StoredPrivateWhatsAppMedia | null> {
 	const bucket = input.bucket ?? getWhatsAppMediaBucket();
 	if (!bucket) {
 		throw new WhatsAppCloudError('configuration');
@@ -46,16 +45,19 @@ export async function archiveWhatsAppMedia(
 		storedAt: input.now ? input.now() : new Date(),
 	});
 
-	if (input.attachToMessage) {
-		await attachWhatsAppMediaReference(input.wamid, {
-			mediaId: input.mediaId,
-			objectKey: stored.objectKey,
-			mimeType: stored.mimeType,
-			size: stored.size,
-			sha256: stored.sha256,
-			storedAt: stored.storedAt,
-			expiresAt: stored.expiresAt,
-		});
+	const attached = await attachWhatsAppMediaReference(input.wamid, {
+		mediaId: input.mediaId,
+		objectKey: stored.objectKey,
+		mimeType: stored.mimeType,
+		size: stored.size,
+		sha256: stored.sha256,
+		storedAt: stored.storedAt,
+		expiresAt: stored.expiresAt,
+	});
+	// The chat was deleted during the download: a file without its message must not stay behind.
+	if (!attached) {
+		await bucket.delete(stored.objectKey);
+		return null;
 	}
 
 	return stored;

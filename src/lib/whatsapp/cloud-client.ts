@@ -24,7 +24,9 @@ const GRAPH_ORIGIN = 'https://graph.facebook.com';
 const RATE_LIMIT_CODES = new Set([4, 17, 32, 613, 130429, 131048, 131056]);
 const PHONE_NUMBER_ID_RE = /^\d+$/;
 const MEDIA_ID_RE = /^[a-zA-Z0-9_-]{1,256}$/;
-const RECIPIENT_RE = /^[a-zA-Z0-9._-]{4,128}$/;
+const PHONE_RE = /^\d{7,15}$/;
+/** Business-scoped user id (US.1349…, US.ENT.1181…): people with a username may show no phone. */
+const USER_ID_RE = /^[A-Z]{2}\.(?:ENT\.)?[a-zA-Z0-9]{1,128}$/;
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
 
 /** Explicit runtime lookup only: no file loading or requests at import time. */
@@ -76,7 +78,7 @@ export interface WhatsAppCloudClientOptions {
 }
 
 export interface SendWhatsAppTextInput {
-	/** Recipient phone in E.164/digits or Meta user_id (BSUID). */
+	/** Phone in E.164 or digits, or the Meta business-scoped user id. */
 	to: string;
 	body: string;
 	previewUrl?: boolean;
@@ -291,8 +293,8 @@ export class WhatsAppCloudClient {
 			const subcode = positiveInt(error?.error_subcode);
 			const title =
 				sanitizeErrorTitle(error?.error_user_title, this.#accessToken) ??
-				sanitizeErrorTitle(error?.type, this.#accessToken) ??
-				sanitizeErrorTitle(error?.message, this.#accessToken);
+				sanitizeErrorTitle(error?.message, this.#accessToken) ??
+				sanitizeErrorTitle(error?.type, this.#accessToken);
 			const limited =
 				result.status === 429 || (code !== undefined && RATE_LIMIT_CODES.has(code));
 			throw new WhatsAppCloudError(
@@ -314,10 +316,11 @@ export class WhatsAppCloudClient {
 
 	/** Sends one free-form text message. Callers must verify the 24-hour window first. */
 	async sendTextMessage(input: SendWhatsAppTextInput): Promise<{ wamid: string }> {
-		const normalizedTo = input.to.trim().replace(/^\+(?=\d+$)/, '');
+		const to = input.to.trim().replace(/^\+(?=\d+$)/, '');
+		const isPhone = PHONE_RE.test(to);
 		const trimmedBody = input.body.trim();
 		if (
-			!RECIPIENT_RE.test(normalizedTo) ||
+			(!isPhone && !USER_ID_RE.test(to)) ||
 			!trimmedBody ||
 			trimmedBody.length > WHATSAPP_MAX_TEXT_LENGTH
 		) {
@@ -333,7 +336,7 @@ export class WhatsAppCloudClient {
 			body: {
 				messaging_product: 'whatsapp',
 				recipient_type: 'individual',
-				to: normalizedTo,
+				...(isPhone ? { to } : { recipient: to }),
 				type: 'text',
 				text: {
 					preview_url: Boolean(input.previewUrl),

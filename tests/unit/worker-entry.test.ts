@@ -28,6 +28,7 @@ jest.mock('@/lib/whatsapp/retention.service', () => ({
 		conversationsDeleted: 0,
 		orphanStatusesDeleted: 0,
 		mediaObjectsDeleted: 0,
+		mediaPurge: 'skipped',
 		batches: 1,
 		complete: true,
 	})),

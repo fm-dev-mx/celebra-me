@@ -12,11 +12,15 @@ import {
  */
 export const WHATSAPP_PURGE_BATCH = 200;
 export const MAX_WHATSAPP_PURGE_BATCHES = 20;
+/** The most keys R2 lists or deletes per call, so one run walks up to 20,000 attachments. */
+const WHATSAPP_MEDIA_PURGE_BATCH = 1000;
 
 export interface WhatsAppRetentionResult {
 	conversationsDeleted: number;
 	orphanStatusesDeleted: number;
 	mediaObjectsDeleted: number;
+	/** `skipped` when the private bucket is not bound: attachments, if any, were not purged. */
+	mediaPurge: 'done' | 'incomplete' | 'skipped';
 	batches: number;
 	complete: boolean;
 }
@@ -34,6 +38,7 @@ export async function runWhatsAppRetention(
 		conversationsDeleted: 0,
 		orphanStatusesDeleted: 0,
 		mediaObjectsDeleted: 0,
+		mediaPurge: 'skipped',
 		batches: 0,
 		complete: false,
 	};
@@ -57,17 +62,16 @@ export async function runWhatsAppRetention(
 	}
 
 	const bucket = options.bucket ?? getWhatsAppMediaBucket();
-	let mediaComplete = true;
 	if (bucket) {
 		const mediaPurge = await purgeExpiredWhatsAppMedia(bucket, {
 			now: options.now,
-			batchSize: WHATSAPP_PURGE_BATCH,
+			batchSize: WHATSAPP_MEDIA_PURGE_BATCH,
 			maxBatches: MAX_WHATSAPP_PURGE_BATCHES,
 		});
 		result.mediaObjectsDeleted = mediaPurge.deleted;
-		mediaComplete = mediaPurge.complete;
+		result.mediaPurge = mediaPurge.complete ? 'done' : 'incomplete';
 	}
 
-	result.complete = dbComplete && mediaComplete;
+	result.complete = dbComplete && result.mediaPurge !== 'incomplete';
 	return result;
 }

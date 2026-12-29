@@ -104,6 +104,7 @@ const whatsAppRetentionResult = {
 	conversationsDeleted: 3,
 	orphanStatusesDeleted: 0,
 	mediaObjectsDeleted: 0,
+	mediaPurge: 'skipped' as const,
 	batches: 1,
 	complete: true,
 };

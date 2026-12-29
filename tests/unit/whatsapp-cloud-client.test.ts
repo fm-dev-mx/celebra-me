@@ -103,6 +103,45 @@ describe('WhatsAppCloudClient', () => {
 		});
 	});
 
+	it('addresses a person without a phone with `recipient` instead of `to`', async () => {
+		const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>(async () =>
+			jsonResponse({ messages: [{ id: 'wamid.out' }] }),
+		);
+		const client = new WhatsAppCloudClient({
+			accessToken: SECRET_TOKEN,
+			phoneNumberId: PHONE_NUMBER_ID,
+			fetchImpl: fetchMock,
+		});
+		await client.sendTextMessage({ to: 'US.13491208655302741918', body: 'Hola' });
+		const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body));
+		expect(body).toMatchObject({
+			recipient_type: 'individual',
+			recipient: 'US.13491208655302741918',
+		});
+		expect(body).not.toHaveProperty('to');
+	});
+
+	it('explains a refusal with the message of Meta before the generic error type', async () => {
+		const client = new WhatsAppCloudClient({
+			accessToken: SECRET_TOKEN,
+			phoneNumberId: PHONE_NUMBER_ID,
+			fetchImpl: async () =>
+				jsonResponse(
+					{
+						error: {
+							message: '(#131047) Re-engagement message',
+							type: 'OAuthException',
+							code: 131047,
+						},
+					},
+					400,
+				),
+		});
+		await expect(
+			client.sendTextMessage({ to: '525500000101', body: 'Hola' }),
+		).rejects.toMatchObject({ code: 131047, errorTitle: '(#131047) Re-engagement message' });
+	});
+
 	it('rejects invalid send inputs before touching the network', async () => {
 		const fetchMock = jest.fn();
 		const client = new WhatsAppCloudClient({

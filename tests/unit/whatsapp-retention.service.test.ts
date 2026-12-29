@@ -32,6 +32,7 @@ describe('runWhatsAppRetention', () => {
 			conversationsDeleted: WHATSAPP_PURGE_BATCH + 3,
 			orphanStatusesDeleted: WHATSAPP_PURGE_BATCH + 3,
 			mediaObjectsDeleted: 0,
+			mediaPurge: 'skipped',
 			batches: 3,
 			complete: true,
 		});
@@ -77,6 +78,7 @@ describe('runWhatsAppRetention', () => {
 			conversationsDeleted: 1,
 			orphanStatusesDeleted: 0,
 			mediaObjectsDeleted: 1,
+			mediaPurge: 'done',
 			batches: 1,
 			complete: true,
 		});

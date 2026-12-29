@@ -238,7 +238,6 @@ describe('WhatsApp private media storage', () => {
 			conversationId: CONVERSATION_ID,
 			wamid: 'wamid.voice.1',
 			mediaId: 'voice-99',
-			attachToMessage: true,
 			client: { downloadMedia },
 			now: () => new Date('2026-12-29T12:00:00.000Z'),
 		});
@@ -254,12 +253,34 @@ describe('WhatsApp private media storage', () => {
 		});
 		expect(attachMediaRef).toHaveBeenCalledWith('wamid.voice.1', {
 			mediaId: 'voice-99',
-			objectKey: stored.objectKey,
+			objectKey: stored!.objectKey,
 			mimeType: 'audio/ogg',
 			size: 3,
 			sha256: DIGEST_B,
 			storedAt: '2026-12-29T12:00:00.000Z',
 			expiresAt: '2027-12-29T12:00:00.000Z',
 		});
+	});
+
+	it('keeps no file when its message was deleted during the download', async () => {
+		const bucket = createMemoryBucket();
+		attachMediaRef.mockResolvedValue(false);
+		await expect(
+			archiveWhatsAppMedia({
+				conversationId: CONVERSATION_ID,
+				wamid: 'wamid.gone',
+				mediaId: 'photo-1',
+				bucket,
+				client: {
+					downloadMedia: async () => ({
+						bytes: new Uint8Array([1]),
+						mimeType: 'image/jpeg',
+						size: 1,
+						sha256: DIGEST_A,
+					}),
+				},
+			}),
+		).resolves.toBeNull();
+		expect(bucket.store.size).toBe(0);
 	});
 });

@@ -6,6 +6,7 @@ import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
 	attachWhatsAppMediaReference,
 	deleteWhatsAppChats,
+	deleteWhatsAppMessage,
 	exportWhatsAppChats,
 	findOutboundMessageByClientRequestId,
 	getWhatsAppConversationById,
@@ -15,7 +16,12 @@ import {
 	storeWhatsAppMessage,
 	storeWhatsAppStatus,
 	whatsAppPhoneToE164,
+	updateWhatsAppMessage,
 } from '@/lib/whatsapp/inbox.repository';
+import {
+	installWhatsAppMediaBinding,
+	resetWhatsAppMediaBindingForTests,
+} from '@/lib/whatsapp/media-storage';
 
 const request = supabaseRestRequest as jest.MockedFunction<typeof supabaseRestRequest>;
 
@@ -210,7 +216,7 @@ describe('WhatsApp inbox repository', () => {
 	});
 
 	it('exports and deletes one person by user_id or by phone', async () => {
-		request.mockResolvedValue({});
+		request.mockResolvedValue([]);
 
 		await exportWhatsAppChats({ userId: 'wa-1' });
 		await deleteWhatsAppChats({ phone: '5215500000101' });
@@ -218,6 +224,7 @@ describe('WhatsApp inbox repository', () => {
 			request.mock.calls.map(([options]) => [options.pathWithQuery, options.body]),
 		).toEqual([
 			['rpc/export_whatsapp_chats', { p_user_id: 'wa-1' }],
+			['whatsapp_conversations?phone_e164=eq.%2B525500000101&select=id', undefined],
 			['rpc/delete_whatsapp_chats', { p_phone_e164: '+525500000101' }],
 		]);
 	});
@@ -227,14 +234,84 @@ describe('WhatsApp inbox repository', () => {
 		['5500000101', '+525500000101'],
 		['+65 0000 0101', '+6500000101'],
 	])('reads the typed phone %s as %s in a privacy request', async (phone, expected) => {
-		request.mockResolvedValue({});
+		request.mockResolvedValue([]);
 
 		await exportWhatsAppChats({ phone });
 		await deleteWhatsAppChats({ phone });
 		expect(request.mock.calls.map(([options]) => options.body)).toEqual([
 			{ p_phone_e164: expected },
+			undefined,
 			{ p_phone_e164: expected },
 		]);
+	});
+
+	describe('private attachments in a privacy deletion', () => {
+		const CHAT_ID = '11111111-1111-4111-8111-111111111111';
+		const steps: string[] = [];
+		const list = jest.fn();
+		const bucket = {
+			head: jest.fn(),
+			get: jest.fn(),
+			put: jest.fn(),
+			list,
+			delete: jest.fn(async (keys: string[]) => {
+				steps.push(`delete ${keys.join()}`);
+			}),
+		};
+
+		beforeEach(() => {
+			steps.length = 0;
+			list.mockReset().mockResolvedValue({ objects: [], truncated: false });
+			request.mockImplementation(async ({ pathWithQuery }) => {
+				steps.push(pathWithQuery.split('?')[0]!);
+				return (
+					pathWithQuery.startsWith('whatsapp_conversations?user_id=eq.wa-1&')
+						? [{ id: CHAT_ID }]
+						: []
+				) as never;
+			});
+		});
+
+		afterEach(() => resetWhatsAppMediaBindingForTests());
+
+		it('deletes the files before the chat, and those archived meanwhile after it', async () => {
+			installWhatsAppMediaBinding({ WHATSAPP_MEDIA: bucket });
+			list.mockResolvedValueOnce({ objects: [{ key: 'first' }], truncated: false });
+			list.mockResolvedValueOnce({ objects: [{ key: 'late' }], truncated: false });
+
+			await deleteWhatsAppChats({ userId: 'wa-1' });
+			expect(steps).toEqual([
+				'whatsapp_conversations',
+				'delete first',
+				'rpc/delete_whatsapp_chats',
+				'delete late',
+			]);
+			expect(list).toHaveBeenCalledWith(
+				expect.objectContaining({ prefix: `whatsapp-media/${CHAT_ID}/` }),
+			);
+		});
+
+		it('keeps the chat when its files cannot be deleted', async () => {
+			installWhatsAppMediaBinding({ WHATSAPP_MEDIA: bucket });
+			list.mockRejectedValueOnce(new Error('R2 down'));
+			await expect(deleteWhatsAppChats({ userId: 'wa-1' })).rejects.toThrow('R2 down');
+			expect(steps).toEqual(['whatsapp_conversations']);
+		});
+
+		it('refuses without the bucket only when the person has stored files', async () => {
+			await deleteWhatsAppChats({ userId: 'wa-1' });
+			expect(steps).toContain('rpc/delete_whatsapp_chats');
+
+			steps.length = 0;
+			request.mockResolvedValueOnce([{ id: CHAT_ID }]).mockResolvedValueOnce([{ id: 'm1' }]);
+			await expect(deleteWhatsAppChats({ userId: 'wa-1' })).rejects.toThrow(
+				'cannot be deleted',
+			);
+			expect(steps).toEqual([]);
+			expect(request.mock.calls.at(-1)![0].pathWithQuery).toBe(
+				`whatsapp_messages?conversation_id=in.(${CHAT_ID})&content->stored_media=not.is.null&select=id&limit=1`,
+			);
+		});
 	});
 
 	it('refuses a privacy request with an unusable phone instead of reporting zero rows', async () => {
@@ -277,6 +354,29 @@ describe('WhatsApp inbox repository', () => {
 			id: 'm-out',
 			wamid: 'wamid.m-out==',
 			statuses: [{ status: 'sent' }],
+		});
+	});
+
+	it('looks for another attempt and updates or deletes one message by id', async () => {
+		request.mockResolvedValueOnce([]);
+		await expect(
+			findOutboundMessageByClientRequestId('c1', 'req-12345678', 'm1'),
+		).resolves.toBeNull();
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('&id=neq.m1&');
+
+		request.mockResolvedValueOnce([{ id: 'm1' }]).mockResolvedValueOnce([]);
+		await expect(updateWhatsAppMessage('m1', { wamid: 'wamid.out' })).resolves.toBe(true);
+		await expect(updateWhatsAppMessage('gone', { wamid: 'wamid.out' })).resolves.toBe(false);
+		expect(request.mock.calls[1]![0]).toMatchObject({
+			pathWithQuery: 'whatsapp_messages?id=eq.m1&select=id',
+			method: 'PATCH',
+			body: { wamid: 'wamid.out' },
+		});
+
+		await deleteWhatsAppMessage('m1');
+		expect(request.mock.calls.at(-1)![0]).toMatchObject({
+			pathWithQuery: 'whatsapp_messages?id=eq.m1',
+			method: 'DELETE',
 		});
 	});
 
