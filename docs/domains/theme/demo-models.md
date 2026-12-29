@@ -66,17 +66,20 @@ fictional; no invented street addresses, payment details or misleading venue-map
 - Hometown: Querétaro, Querétaro, México.
 - Father: Tomás Alcázar Ruiz. Mother: Paulina Medina Ortiz.
 - Godparents: Adriana Medina Ortiz and Ernesto Villaseñor Paz (text only).
-- Visual anchors: champagne satin gown with a full floor-length skirt and a sage sash, a small gold
-  olive-leaf comb, pearl studs, olive grove, wooden pergola and a plain stone chapel without a bell
-  tower. The night covers add garden lanterns, candles and a string of lights. Never towers, braids,
-  crowns, a sun motif or lilac, so the design never recalls America.
+- Visual anchors: ivory organza gown over champagne satin, with gold olive leaves embroidered in
+  relief, sheer elbow sleeves and a sage satin sash tied in a front bow; dark hair in one loose side
+  braid with small gold olive leaves; pearl drop earrings; olive grove, wooden pergola and a plain
+  whitewashed chapel. The night adds garden lanterns, candles and a string of lights. The owner
+  chose the braid on 2026-12-29, knowing that America wears one; it stays loose, on one side and
+  without ribbon. Never towers, crowns, a sun motif or lilac, so the design never recalls America.
 - Voice: warm and direct, the serenade is the night's promise; Spanish guest-facing copy uses
   “usted.”
-- Source: owner-approved synthetic session «Serenata» (twelve shots, review log in the owner's
-  creative-ops session folder `demo-photo-sessions/xv-serenata/`). Slots: 09 interlude, 01, 04, 06
-  and 11 gallery, 12 closing; 02, 07, 08 and 10 stay in reserve. On 2026-12-26 the owner approved a
-  more natural night scene in place of 03 and 05: `hero.webp` (phone cover) and `gallery-05.webp`
-  (desktop cover, fifth gallery photograph and share card).
+- Source: synthetic session «Serenata, última luz» (seven shots; the owner approved the contact
+  sheet on 2026-12-29), kept with its recipes and review log in the owner's media folder. Slots:
+  `hero.webp` (phone cover), `gallery-01.webp` to `gallery-05.webp` (05 is also the desktop cover,
+  the share card and the preview) and `closing.webp`. The light falls from 01 to 05 and the closing
+  is the darkest. Every other photograph of the page is an empty place of the same evening, without
+  people.
 - Song: «Starlit Anticipation», an instrumental the owner made in Suno and approved on 2026-12-27,
   cut to 78 seconds so it can repeat. No other demo uses it.
 - Active candidate: `src/invitations/demos/demo-xv-serenata/content.json` (route `/serenata`,
