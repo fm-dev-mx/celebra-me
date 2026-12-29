@@ -35,23 +35,6 @@
 	@include a11y.visually-hidden;
 }
 
-/* Common Size Utilities */
-.w-6 {
-	width: 1.5rem;
-}
-
-.h-6 {
-	height: 1.5rem;
-}
-
-.w-8 {
-	width: 2rem;
-}
-
-.h-8 {
-	height: 2rem;
-}
-
 html {
 	font-family: var(--font-body);
 	scroll-behavior: smooth;
@@ -105,11 +88,4 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: 0;
-}
-
-/* Error/fallback states */
-.error-message {
-	color: var(--color-state-danger);
-	text-align: center;
-	padding: 5rem 0;
 }

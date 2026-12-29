@@ -1,0 +1,298 @@
+@use 'hero-bleed-cover' as bleed;
+@use 'quiet-cover' as quiet;
+
+// ==========================================================================
+// VELVET CASE, COVER — the jewel case of the Joyero demo carried into the cover and the guest pass.
+// Mixins only, included on the invitation's own scope. The art arrives as `--velvet-case-*` tokens,
+// so the photographs stay with the invitation that owns them.
+// ==========================================================================
+
+// Lettering on the velvet, and the shade that seats it.
+$cream: rgb(251 240 224);
+$champagne: rgb(240 216 170);
+$engraved: 0 1px 2px rgb(30 16 12 / 55%);
+
+// Type sizes. The ones on the pass grow with the card (`--kp-u`) and keep a legible floor.
+$surname-size: 0.95rem;
+$pass-label-size: max(0.75rem, calc(24 * var(--kp-u)));
+$pass-date-size: max(0.9375rem, calc(28 * var(--kp-u)));
+$pass-scan-size: max(0.875rem, calc(22 * var(--kp-u)));
+
+// Name on velvet and photograph, with the bronze edge of the case between them on wide screens.
+// Include on the `night-arch` hero.
+@mixin split-cover {
+	@include bleed.bleed-cover(rgb(52 30 25), 50% 4%);
+	@include quiet.thread(rgb(224 196 140), $champagne, rgb(240 216 170 / 40%));
+	@include quiet.name-layout($cream);
+
+	--cover-velvet:
+		radial-gradient(ellipse 90% 80% at 28% 22%, rgb(255 226 210 / 16%), transparent 65%),
+		radial-gradient(ellipse 120% 110% at 45% 45%, transparent 45%, rgb(30 16 12 / 46%) 100%),
+		linear-gradient(rgb(52 30 25 / 34%) 0 0), var(--velvet-case-velvet);
+	--cover-edge: 6.4vw;
+	--cover-name-size: min(28vw, 14svh);
+	--hero-heading-paint: none;
+	--hero-heading-fill: currentcolor;
+
+	background: var(--cover-velvet);
+
+	.invitation-hero__background img {
+		filter: none;
+	}
+
+	.invitation-hero__background::after {
+		background: var(--cover-velvet);
+		mask-image: linear-gradient(0deg, rgb(0 0 0) 34%, rgb(0 0 0 / 88%) 40%, transparent 57%);
+	}
+
+	.invitation-hero__nickname-badge,
+	.invitation-hero__title br {
+		display: none;
+	}
+
+	// «Mis XV años» stays on screen over the name; the shared layout would hide it.
+	.invitation-hero__label {
+		inset: auto auto calc(10.6rem + var(--cover-name-size) * 1.1) 1.5rem;
+		width: auto;
+		height: auto;
+		clip-path: none;
+		font: 600 0.8rem/1 var(--font-display);
+		letter-spacing: 0.32em;
+		text-transform: uppercase;
+		color: $champagne;
+		text-shadow: $engraved;
+	}
+
+	.invitation-hero__title-wrapper {
+		bottom: 9.6rem;
+		left: 1.1rem;
+	}
+
+	.invitation-hero__title {
+		margin: 0;
+		font:
+			400 var(--cover-name-size) / 0.9 'Pinyon Script',
+			cursive;
+		color: $cream;
+		text-shadow: $engraved;
+	}
+
+	.invitation-hero__title-line--surname {
+		display: block;
+		margin: 0.5rem 0 0 0.4rem;
+		font: 500 0.78rem/1 var(--font-display);
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: $champagne;
+	}
+
+	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
+		--cover-name-size: min(11vw, 24svh);
+
+		.invitation-hero__background {
+			left: 44%;
+			overflow: visible;
+			width: 56%;
+
+			&::after {
+				inset: 0 auto 0 -8px;
+				width: 16px;
+				height: 100%;
+				background: var(--velvet-case-edge) 0 0 / 16px auto;
+				box-shadow:
+					-10px 0 22px rgb(20 10 8 / 40%),
+					8px 0 18px rgb(20 10 8 / 30%);
+				mask-image: none;
+			}
+		}
+
+		.invitation-hero__label {
+			inset: 32svh auto auto var(--cover-edge);
+		}
+
+		.invitation-hero__title-wrapper {
+			top: 36svh;
+			bottom: auto;
+			left: calc(var(--cover-edge) - 0.8vw);
+		}
+
+		.invitation-hero__title-line--surname {
+			margin: 1.2rem 0 0 0.8vw;
+			font-size: $surname-size;
+		}
+	}
+
+	// A phone on its side: date over venue on the velvet, clear of the bouquet.
+	@media (width < 62rem) and (orientation: landscape) and (height <= 31rem) {
+		.invitation-hero__details {
+			inset: auto auto 1rem var(--cover-edge);
+			flex-direction: column;
+			align-items: flex-start;
+			white-space: nowrap;
+		}
+	}
+}
+
+// The pass lies in the tray of the case and its code rests on the velvet. Include after
+// `vellum-sections.keepsake-pass`.
+@mixin tray-pass {
+	--kp-tray-shade: rgb(30 16 12 / 60%);
+	--kp-brass: rgb(190 168 132);
+
+	.kp__stage {
+		rotate: 0deg;
+		filter: drop-shadow(0 1px 1px rgb(48 34 25 / 45%))
+			drop-shadow(0 9px 9px rgb(48 34 25 / 30%));
+	}
+
+	.kp__ticket {
+		border: calc(58 * var(--kp-u)) solid transparent;
+		border-image: var(--velvet-case-tray) 96 fill / 1 / 0 stretch;
+		filter: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset: calc(-71 * var(--kp-u)) calc(40 * var(--kp-u)) auto;
+			height: calc(18 * var(--kp-u));
+			background:
+				var(--velvet-case-hinge) left / auto 100% no-repeat,
+				var(--velvet-case-hinge) right / auto 100% no-repeat;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			bottom: calc(-90 * var(--kp-u));
+			left: 50%;
+			width: calc(74 * var(--kp-u));
+			aspect-ratio: 80 / 62;
+			background: var(--velvet-case-clasp) center / contain no-repeat;
+			filter: drop-shadow(0 3px 3px rgb(30 16 12 / 45%));
+			translate: -50% 0;
+		}
+	}
+
+	.kp__main,
+	.kp__stub {
+		padding: 0;
+		background: none;
+		border-radius: 0;
+		mask: none;
+	}
+
+	.kp__motif,
+	.kp__stub::before,
+	.kp__stub > .kp__paper::after {
+		display: none;
+	}
+
+	.kp__main {
+		margin: calc(20 * var(--kp-u)) calc(20 * var(--kp-u)) 0;
+		border-radius: calc(26 * var(--kp-u));
+		box-shadow:
+			0 0 0 1px rgb(146 124 84 / 75%),
+			0 2px 0 1px var(--kp-brass),
+			0 3px 3px 1px var(--kp-tray-shade),
+			0 9px 14px rgb(30 16 12 / 45%),
+			0 0 calc(18 * var(--kp-u)) calc(5 * var(--kp-u)) rgb(38 20 16 / 40%);
+	}
+
+	.kp__main > .kp__paper {
+		min-height: 0;
+		padding: calc(250 * var(--kp-u)) calc(14 * var(--kp-u)) calc(44 * var(--kp-u));
+		border-radius: inherit;
+		text-align: center;
+		mask: none;
+	}
+
+	.kp__head {
+		align-items: center;
+
+		// The crown, laid at the head of the card.
+		&::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 50%;
+			width: calc(270 * var(--kp-u));
+			aspect-ratio: 1;
+			background: var(--velvet-case-crown) center / contain no-repeat;
+			translate: -50% 0;
+		}
+	}
+
+	.kp__pase,
+	.kp__lab,
+	.kp__celeb,
+	.kp__when,
+	.kp__scan,
+	.kp__w,
+	.kp__guest,
+	.kp__n {
+		font-family: var(--vellum-font-serif);
+	}
+
+	.kp__pase {
+		position: static;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font-size: $pass-label-size;
+		letter-spacing: 0.28em;
+		writing-mode: horizontal-tb;
+		transform: none;
+	}
+
+	.kp__celeb {
+		margin-top: calc(18 * var(--kp-u));
+	}
+
+	.kp__for {
+		margin-top: calc(24 * var(--kp-u));
+	}
+
+	.kp__guest {
+		font-weight: 500;
+	}
+
+	.kp__when {
+		font-size: $pass-date-size;
+	}
+
+	.kp__stub > .kp__paper {
+		gap: calc(16 * var(--kp-u));
+		min-height: calc(216 * var(--kp-u));
+		padding: calc(38 * var(--kp-u)) calc(26 * var(--kp-u)) calc(24 * var(--kp-u));
+		background: none;
+		box-shadow: none;
+		mask: none;
+	}
+
+	.kp__n {
+		background: none;
+		color: rgb(246 226 184);
+		filter: none;
+		text-shadow: 0 1px 2px var(--kp-tray-shade);
+	}
+
+	.kp__w,
+	.kp__scan {
+		color: rgb(255 247 236);
+		text-shadow: 0 1px 2px var(--kp-tray-shade);
+	}
+
+	.kp__scan {
+		font-size: $pass-scan-size;
+	}
+
+	.kp__qr {
+		border-color: rgb(146 124 84);
+		border-radius: calc(18 * var(--kp-u));
+		box-shadow:
+			0 2px 0 var(--kp-brass),
+			0 3px 3px var(--kp-tray-shade),
+			0 8px 12px rgb(30 16 12 / 42%);
+	}
+}

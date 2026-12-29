@@ -4,6 +4,13 @@
 // surfaces, deep wine the night bands and old gold the thread; tokens only, the belt, the buckle
 // and the cover live in the composition.
 .event--demo-xv-western.theme-preset--jewelry-box {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--color-surface-dark);
+	--demo-entry-ink: var(--color-text-on-dark);
+	--demo-entry-metal: rgb(var(--piteado-gold-light-rgb));
+	--demo-entry-paper: var(--color-surface-elevated);
+	--demo-entry-paper-ink: var(--color-text-primary);
+	--demo-entry-paper-accent: rgb(var(--piteado-gold-ink-rgb));
 	--piteado-lime-rgb: 246 239 228; // Lime wash.
 	--piteado-linen-rgb: 217 210 198;
 	--piteado-dusk-rgb: 15 38 74; // Sky of the closing photograph, top and horizon.
@@ -79,22 +86,14 @@
 	--piteado-message-wide-size: 2rem;
 	--piteado-button-size: 1.12rem;
 	--piteado-button-radius: 0.5rem;
-}
 
-// The page ends on the farewell, where the sales pill already hides: no pale strip above it.
-.event--demo-xv-western #invitation-sections-container#invitation-sections-container {
-	--demo-floating-quote-clearance: 0;
-}
+	// Sales panel after the album: Constanza walks on the right of the photograph.
+	.demo-conversion[data-placement='gallery'] {
+		--demo-conversion-photo-position: 72% 24%;
 
-// The sales pill steps aside where the guest reads the venues, the hours and the pass, answers,
-// shares photos and says goodbye.
-.event--demo-xv-western {
-	[data-section-kind='location'],
-	[data-section-kind='itinerary'],
-	[data-section-kind='personalized-access'],
-	[data-section-kind='rsvp'],
-	[data-section-kind='memories'],
-	[data-section-kind='thankYou'] {
-		--demo-floating-quote-over: hidden;
+		@media (width >= 48rem) {
+			--demo-conversion-min-height: clamp(32rem, 46vw, 44rem);
+			--demo-conversion-shade: var(--demo-conversion-side-shade);
+		}
 	}
 }

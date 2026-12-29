@@ -16,7 +16,7 @@ export const footerData: FooterProps = {
 		links: [
 			{
 				label: 'Instagram',
-				href: 'https://www.instagram.com/celebra_me_com/',
+				href: 'https://www.instagram.com/celebra_me/',
 				icon: 'InstagramIcon',
 			},
 			{

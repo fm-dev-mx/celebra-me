@@ -11,7 +11,7 @@ export const LEAD_STAGES = [
 ] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
 
-export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
+const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
 	new: 'Nuevo',
 	qualified: 'Lead calificado',
 	order_confirmed: 'Pedido confirmado',

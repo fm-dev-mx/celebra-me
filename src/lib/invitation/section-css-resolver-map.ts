@@ -18,6 +18,8 @@ export type InvitationCssResolverInput = {
 	visualProfileId?: string;
 	/** Edition of the editorial cover reveal; absent when the page opens with an envelope. */
 	editorialCover?: 'standard' | 'collector';
+	/** The page opens with the veil reveal. */
+	veilReveal?: boolean;
 	/** Ornament set from `composition.ornaments`. */
 	ornamentSet?: string;
 	/** Closing variant from `composition.footerVariant`; `standard` needs no sheet. */
@@ -32,6 +34,7 @@ type InvitationCssOwner =
 	| 'section-variant'
 	| 'visual-profile'
 	| 'editorial-cover'
+	| 'veil-reveal'
 	| 'ornament-set'
 	| 'section-content';
 
@@ -47,7 +50,9 @@ export interface InvitationCssLoadItem {
 const ENVELOPE_VARIANT_TO_ENTRYPOINT: Record<string, string> = {
 	'celestial-letter': 'celestial-letter',
 	'disco-night': 'disco-night',
+	'filmed-letter': 'filmed-letter',
 	'ivory-medallion': 'ivory-medallion',
+	'jewel-case': 'jewel-case',
 	'night-envelope': 'night-envelope',
 	'pocket-fold': 'pocket-fold',
 	'satin-filigree': 'satin-filigree',
@@ -149,6 +154,7 @@ function resolveFeatureLoadItems(
 			add('editorial-cover-collector', 'editorial-cover', true);
 		}
 	}
+	if (input.veilReveal) add('veil-reveal', 'veil-reveal', true);
 	if (input.ornamentSet) add(`ornaments-${input.ornamentSet}`, 'ornament-set', false);
 	return items;
 }

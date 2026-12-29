@@ -1,6 +1,8 @@
 ---
 import HeaderBase from '@/components/common/HeaderBase.astro';
 import NavBarMobile from '@/components/ui/header/NavBarMobile.astro';
+import DemoEntryTrigger from '@/components/invitation/DemoEntryTrigger.astro';
+import type { DemoEntrySelection } from '@/lib/invitation/demo-entries';
 import '@styles/invitation/_event-header.scss';
 
 interface Props {
@@ -13,6 +15,7 @@ interface Props {
 	eventName?: string;
 	eventSubtitle?: string;
 	isDemo?: boolean;
+	demoEntries?: DemoEntrySelection;
 }
 
 const {
@@ -22,6 +25,7 @@ const {
 	eventName,
 	eventSubtitle,
 	isDemo = false,
+	demoEntries,
 } = Astro.props;
 const RSVP_HREF = '#rsvp';
 const rsvpLink = links.find((link) => link.href === RSVP_HREF);
@@ -52,6 +56,9 @@ const showNavigation = mobileNavLinks.length > 0 || isDemo;
 						</a>
 					))
 				}
+				{demoEntries && (
+					<DemoEntryTrigger placement="menu" selection={demoEntries} class="event-header__action-btn" />
+				)}
 			</div>
 		)
 	}
@@ -69,7 +76,11 @@ const showNavigation = mobileNavLinks.length > 0 || isDemo;
 					eventSubtitle={eventSubtitle}
 					initials={initials}
 					isDemo={isDemo}
-				/>
+				>
+					{demoEntries && (
+						<DemoEntryTrigger slot="demo-entry" placement="menu" selection={demoEntries} class="mobile-nav-return__btn" />
+					)}
+				</NavBarMobile>
 			</div>
 		)
 	}

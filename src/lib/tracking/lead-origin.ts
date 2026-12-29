@@ -5,7 +5,7 @@
  * through `visitor_id` within a bounded window before the click.
  */
 
-export const LEAD_CODE_PATTERN = /^CM-[A-Z0-9]{6}$/;
+const LEAD_CODE_PATTERN = /^CM-[A-Z0-9]{6}$/;
 /** Visitor-level join window: sessions that started up to this many days before the click. */
 export const LEAD_ORIGIN_WINDOW_DAYS = 30;
 export const LEAD_ORIGIN_EVENT_NAMES = [

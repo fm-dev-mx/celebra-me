@@ -5,6 +5,9 @@
 // portrait. The composition remains a full-bleed photograph, never a floating hero card.
 
 .event--demo-xv-celestial-blue.theme-preset--celestial-blue {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-metal: var(--demo-celestial-champagne);
+	--demo-entry-paper-accent: var(--demo-celestial-gold-ink);
 	--motion-hero-media-duration: 0.86s;
 	--motion-hero-media-delay: 0s;
 	--motion-hero-eyebrow-duration: 0.48s;

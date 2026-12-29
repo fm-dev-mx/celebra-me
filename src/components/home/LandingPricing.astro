@@ -25,9 +25,13 @@ import '@/styles/home/_landing-pricing.scss';
 
 interface Props {
 	data: PricingData;
+	trackSection?: string;
+	/** Event of the page, when the price is shown for a single one. */
+	eventType?: string;
+	eventLabel?: string;
 }
 
-const { data } = Astro.props;
+const { data, trackSection = 'pricing', eventType, eventLabel } = Astro.props;
 const tier = data.tiers[0];
 const pkg = getCatalogPackage(tier.packageId);
 const campaign = getRenderCampaign();
@@ -48,7 +52,7 @@ const ICON_PATHS = {
 	id="pricing"
 	class="landing-price"
 	aria-labelledby="pricing-title"
-	data-track-section="pricing"
+	data-track-section={trackSection}
 	data-screenshot="landing-pricing"
 >
 	<div class="landing-wrap">
@@ -59,7 +63,7 @@ const ICON_PATHS = {
 			data-track-package-view
 			data-package-id={pkg.id}
 			data-package-name={pkg.name}
-			data-source-area="pricing"
+			data-source-area={trackSection}
 		>
 			<header class="landing-price__top">
 				{
@@ -131,10 +135,12 @@ const ICON_PATHS = {
 				className="landing-button landing-price__cta"
 				packageId={pkg.id}
 				label="Quiero mi invitación"
-				trackSection="pricing"
+				trackSection={trackSection}
 				trackCta={`pricing_${pkg.id}`}
 				trackIntent="package_interest"
 				campaignSection="PRICING"
+				eventType={eventType}
+				eventLabel={eventLabel}
 			/>
 			<details class="landing-price__more">
 				<summary>Ver todo lo que incluye</summary>

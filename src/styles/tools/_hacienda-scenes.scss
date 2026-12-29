@@ -141,7 +141,7 @@
 	}
 
 	.night-envelope-window {
-		width: 50%;
+		width: var(--hx-window-width, 50%);
 		margin-bottom: 7%;
 		box-shadow:
 			0 0 0 3px var(--hacienda-cream),

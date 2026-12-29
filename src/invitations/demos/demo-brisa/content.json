@@ -337,7 +337,37 @@
     },
     "envelope": {
         "disabled": false,
-        "revealVariant": "night-envelope",
+        "revealVariant": "veil",
+        "veil": {
+            "sun": [0.545, 0.415],
+            "sunWide": [0.728, 0.36],
+            "ripple": {
+                "head": [0.515, 0.417],
+                "tail": [0.037, 0.599],
+                "outline": [
+                    [0, 0.465],
+                    [0.36, 0.415],
+                    [0.39, 0.5],
+                    [0.37, 0.63],
+                    [0.31, 0.72],
+                    [0, 0.74]
+                ]
+            },
+            "rippleWide": {
+                "head": [0.672, 0.368],
+                "tail": [0.25, 0.79],
+                "outline": [
+                    [0.26, 0.6],
+                    [0.5, 0.42],
+                    [0.58, 0.41],
+                    [0.64, 0.57],
+                    [0.57, 0.88],
+                    [0.31, 0.88],
+                    [0.27, 0.76],
+                    [0.31, 0.68]
+                ]
+            }
+        },
         "cardLabel": "BODA",
         "envelopeName": "Ximena & Diego",
         "teaserDetails": "13 · NOV · 2027 · PUNTA DE MITA",

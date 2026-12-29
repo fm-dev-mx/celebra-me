@@ -566,6 +566,24 @@
 		margin-bottom: 1.5rem;
 		width: 100%;
 
+		&__entry {
+			margin-bottom: 0.75rem;
+
+			.mobile-nav-return__btn {
+				@include mixins.touch-target;
+
+				font-size: 0.875rem;
+				letter-spacing: 0.04em;
+				text-transform: none;
+				opacity: 100%;
+				cursor: pointer;
+			}
+
+			.mobile-nav-return__btn:hover svg {
+				transform: none;
+			}
+		}
+
 		&__btn {
 			display: flex;
 			align-items: center;

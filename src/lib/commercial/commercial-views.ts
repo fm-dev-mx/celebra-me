@@ -1,5 +1,5 @@
 /** The views of `/dashboard/commercial`. Each one has its own link and loads only its own data. */
-export const COMMERCIAL_VIEWS = [
+const COMMERCIAL_VIEWS = [
 	{ id: 'numeros', label: 'Números' },
 	{ id: 'demos', label: 'Demos' },
 	{ id: 'tecnico', label: 'Técnico' },

@@ -148,11 +148,25 @@ Exact prompts, seeds and the chosen version per shot live in creative-ops,
 | `06-manos-joyero`     | `interlude-jewelry-box` | first photo band                     |
 | `07-cenital`          | `interlude-spotlight`   | second photo band                    |
 | `08-puertas-espalda`  | `hero`                  | gallery close and showroom thumbnail |
-| `09-agradecimiento`   | `thank-you`             | thank-you letter                     |
+| `09-agradecimiento`   | none                    | not on the page since 2026-12-29     |
 | `10-aretes`           | `inspiracion-detalle`   | dress code, details                  |
 
 The two commercial panels use empty sets from the same session (`commercial-gallery`,
 `commercial-closing`), so no portrait appears twice on the page.
+
+The `jewel-case` opening uses three pictures without people from the same session: the open case
+with the crown (`joyero-caja`), its lid (`joyero-tapa`) and the inside of the lid
+(`joyero-tapa-interior`). The owner chose the opening on 2026-12-27.
+
+### Art review (2026-12-28)
+
+The owner chose one option per section, so the page reads as the same jewel case: velvet, bronze and
+pearls. The styles are the `velvet-case-*` mixins in `src/styles/tools/`; their art lives in
+`assets/decor/` and reaches them as `--velvet-case-*` tokens of the profile.
+
+- The thank-you letter closes with the case shut (`joyero-cerrado`) instead of a portrait.
+- `ceremonia` and `recepcion` show invented places, made locally for this demo. The hotel has no
+  photo: it is one line with its map.
 
 ## Synthetic session «Hacienda» (dress-code inspiration)
 
