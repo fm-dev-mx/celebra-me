@@ -22,8 +22,8 @@ import {
 
 /** Meta documents webhooks of up to 3 MB. */
 const MAX_BODY_BYTES = 3 * 1024 * 1024;
-/** Longest wait for storage before answering Meta. */
-const ACK_DEADLINE_MS = 3_000;
+/** Longest wait for storage before asking Meta to deliver the webhook again. */
+const STORE_DEADLINE_MS = 3_000;
 
 const notConfigured = (): Response =>
 	withPrivateCache(
@@ -49,25 +49,25 @@ export const GET: APIRoute = ({ url }) => {
 };
 
 /**
- * A failure before the deadline answers 5xx, so Meta delivers the webhook again and no message is
- * lost. Past the deadline the answer is 200 and storage goes on by itself, with one more attempt.
+ * Only stored events are acknowledged: a failure or a slow database answers 5xx, so Meta delivers
+ * the webhook again and no message is lost. Past the deadline the attempt under way goes on after the
+ * response; if it ends well, the second delivery finds the rows and adds nothing.
  */
 async function storeWithinDeadline(events: WhatsAppWebhookEvents, locals: unknown): Promise<void> {
 	const storing = storeWhatsAppWebhook(events);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const deadline = new Promise<'slow'>((resolve) => {
-		timer = setTimeout(() => resolve('slow'), ACK_DEADLINE_MS);
+		timer = setTimeout(() => resolve('slow'), STORE_DEADLINE_MS);
 	});
 	try {
 		if ((await Promise.race([storing, deadline])) !== 'slow') return;
 	} finally {
 		clearTimeout(timer);
 	}
-	runAfterResponse(
-		resolveAfterResponseContext(locals),
-		() => storing.catch(() => storeWhatsAppWebhook(events)),
-		{ label: 'whatsapp-webhook' },
-	);
+	runAfterResponse(resolveAfterResponseContext(locals), () => storing, {
+		label: 'whatsapp-webhook',
+	});
+	throw new ApiError(503, 'service_unavailable', 'Storage is slow. Deliver the webhook again.');
 }
 
 export const POST: APIRoute = async ({ request, locals }) => {

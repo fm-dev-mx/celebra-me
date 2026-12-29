@@ -336,20 +336,47 @@ describe('WhatsApp webhook answer', () => {
 		expect(messages.size).toBe(2);
 	});
 
-	it('answers 200 before slow storage ends and retries it once in the background', async () => {
+	it('asks for a new delivery when storage is slow, and keeps one row if both attempts end', async () => {
 		jest.useFakeTimers();
-		let fail: (error: Error) => void = () => undefined;
+		let finish: () => void = () => undefined;
 		request.mockImplementationOnce(
-			() => new Promise((_resolve, reject) => (fail = reject)) as Promise<never>,
+			(options) =>
+				new Promise((resolve) => {
+					finish = () => resolve(fakeDatabase(options));
+				}) as Promise<never>,
 		);
-		const pending = send({ messages: [textMessage('wamid.1')] });
+		const value = { messages: [textMessage('wamid.1')] };
+		const pending = send(value);
 		await jest.advanceTimersByTimeAsync(3_000);
-		expect((await pending).status).toBe(200);
+		expect((await pending).status).toBe(503);
 		expect(messages.size).toBe(0);
 		expect(waitUntil).toHaveBeenCalledTimes(1);
 
-		fail(new Error('timeout'));
+		finish();
 		await waitUntil.mock.calls[0]?.[0];
+		expect(messages.has('wamid.1')).toBe(true);
+		expect((await send(value)).status).toBe(200);
+		expect(messages.size).toBe(1);
+	});
+
+	it('never acknowledges a message while the database hangs', async () => {
+		jest.useFakeTimers();
+		request.mockImplementation(
+			() =>
+				new Promise((_resolve, reject) => {
+					setTimeout(() => reject(new Error('timeout')), 10_000);
+				}) as Promise<never>,
+		);
+		const value = { messages: [textMessage('wamid.1')] };
+		const pending = send(value);
+		await jest.advanceTimersByTimeAsync(3_000);
+		expect((await pending).status).toBe(503);
+		await jest.advanceTimersByTimeAsync(10_000);
+		await waitUntil.mock.calls[0]?.[0];
+		expect(request).toHaveBeenCalledTimes(1);
+
+		request.mockImplementation(fakeDatabase as typeof supabaseRestRequest);
+		expect((await send(value)).status).toBe(200);
 		expect(messages.has('wamid.1')).toBe(true);
 	});
 });
