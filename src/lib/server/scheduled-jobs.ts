@@ -6,8 +6,8 @@
  * Jobs listed in `PRODUCTION_ONLY_JOBS` are declared only on the Production Worker and
  * skip on any other deploy identity.
  * The engagement maintenance cron also runs the commercial analytics retention purge, the
- * monthly Meta estimated lead value recalculation, and, on the Production Worker only, the
- * daily Meta Insights collector for the last completed day.
+ * 12-month WhatsApp chat purge, the monthly Meta estimated lead value recalculation, and, on
+ * the Production Worker only, the daily Meta Insights collector for the last completed day.
  * The platform usage cron (every 15 minutes) also sweeps the Meta conversion outbox and runs
  * the Meta conversion retention purge, so the Production Worker needs no extra cron trigger.
  */
@@ -29,6 +29,7 @@ import { runPlatformUsageCollector } from '@/lib/platform/server/collector/run-c
 import { runEngagementMaintenanceJob as executeEngagementMaintenanceJob } from '@/lib/rsvp/engagement/engagement-maintenance-job';
 import { SupabaseHttpError } from '@/lib/server/supabase';
 import { readDeployEnvironment } from '@/lib/server/deploy-identity';
+import { runWhatsAppRetention } from '@/lib/whatsapp/retention.service';
 
 export type ScheduledJobName = 'memories_cleanup' | 'engagement_maintenance' | 'platform_usage';
 
@@ -89,6 +90,25 @@ async function runCommercialRetentionJob(): Promise<ScheduledJobOutcome['status'
 	}
 }
 
+async function runWhatsAppRetentionJob(): Promise<ScheduledJobOutcome['status']> {
+	// The purge deletes rows, so an unverified deploy identity never runs it.
+	if (!readDeployEnvironment()) {
+		console.error('[scheduled][whatsapp_retention] skipped: deploy identity is not declared.');
+		return 'skipped';
+	}
+	try {
+		const result = await runWhatsAppRetention();
+		(result.complete ? console.info : console.warn)('[whatsapp][retention] completed', result);
+		return 'completed';
+	} catch (error) {
+		console.error('[whatsapp][retention] failed', {
+			status: error instanceof SupabaseHttpError ? error.status : null,
+			code: error instanceof SupabaseHttpError ? error.code : null,
+		});
+		return 'failed';
+	}
+}
+
 async function runMetaInsightsJob(): Promise<ScheduledJobOutcome['status']> {
 	// Insights describe the shared Production ad account and assets; any other identity skips.
 	if (readDeployEnvironment() !== 'production') {
@@ -132,6 +152,7 @@ async function runDailyAnalyticsMaintenanceJob(): Promise<ScheduledJobOutcome['s
 	const steps = [
 		await runEngagementMaintenanceJob(),
 		await runCommercialRetentionJob(),
+		await runWhatsAppRetentionJob(),
 		await runMetaInsightsJob(),
 		await runMetaWeeklyReview(),
 		await runMetaEstimatedLeadValueJob(),

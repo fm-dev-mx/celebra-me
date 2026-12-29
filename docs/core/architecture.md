@@ -340,9 +340,9 @@ Architectural decisions must account for:
     expires retention-ended spaces, deletes scheduled R2 objects, anonymizes inactive sessions, and
     purges audit rows.
   - `43 10 * * *` (`engagement_maintenance`, Preview & Production): runs daily engagement snapshots
-    and ledger anonymization, commercial analytics retention purge, monthly Meta estimated lead
-    value recalculation, and (Production only) the daily Meta Insights collector and weekly Meta
-    review.
+    and ledger anonymization, commercial analytics retention purge, WhatsApp chat purge (12 months
+    without messages), monthly Meta estimated lead value recalculation, and (Production only) the
+    daily Meta Insights collector and weekly Meta review.
   - `*/15 * * * *` (`platform_usage`, Production only): collects Cloudflare/Supabase platform usage
     snapshots, sweeps the Meta CAPI conversion outbox, and runs Meta conversion retention purge.
 - **Rate limits** use `ratelimits` bindings; **bindings** are read with

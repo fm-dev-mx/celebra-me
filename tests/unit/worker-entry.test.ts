@@ -23,6 +23,14 @@ jest.mock('@/lib/commercial/commercial-retention.service', () => ({
 		complete: true,
 	})),
 }));
+jest.mock('@/lib/whatsapp/retention.service', () => ({
+	runWhatsAppRetention: jest.fn(async () => ({
+		conversationsDeleted: 0,
+		orphanStatusesDeleted: 0,
+		batches: 1,
+		complete: true,
+	})),
+}));
 jest.mock('@/lib/commercial/meta-capi/estimated-lead-value', () => ({
 	runMetaEstimatedLeadValueRecalculation: jest.fn(async () => 'completed'),
 }));
