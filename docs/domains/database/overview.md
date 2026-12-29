@@ -322,6 +322,11 @@ through `src/lib/whatsapp/inbox.repository.ts`:
 - `whatsapp_message_statuses`: one row per (`wamid`, `status`), without a foreign key because a
   status may arrive before its message.
 
+Meta delivers to the public route `/api/webhooks/whatsapp`, which accepts only bodies signed with
+`WHATSAPP_APP_SECRET` and answers 503 while its secrets are missing. A storage failure answers 5xx
+so Meta sends the webhook again; storage slower than 3 seconds answers 200 and continues in the
+background. Logs carry counts and error codes, never texts, phones or `wamid`s.
+
 Privacy requests use `export_whatsapp_chats()` and `delete_whatsapp_chats()`, by `user_id` or by
 phone. The daily `engagement_maintenance` cron calls `purge_whatsapp_chats()`, which deletes in
 batches every chat without messages for 12 months. Customers, leads and orders are never written.
