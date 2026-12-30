@@ -50,6 +50,8 @@ export interface WhatsAppConversation {
 }
 
 export interface WhatsAppLastMessage {
+	/** Stays on the server: it tells whether this message is one WhatsApp did not deliver. */
+	wamid: string;
 	direction: WhatsAppMessageDirection;
 	messageType: string;
 	body: string | null;
@@ -58,6 +60,12 @@ export interface WhatsAppLastMessage {
 /** A chat in the list, with its newest message. */
 export interface WhatsAppConversationSummary extends WhatsAppConversation {
 	lastMessage: WhatsAppLastMessage | null;
+}
+
+/** What tells whether a chat waits for an answer, and until when. */
+export interface WhatsAppReplyClock {
+	lastInboundAt: string | null;
+	lastMessage: Pick<WhatsAppLastMessage, 'wamid' | 'direction'> | null;
 }
 
 interface WhatsAppMessageStatus {

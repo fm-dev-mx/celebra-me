@@ -69,11 +69,11 @@ function OrderFacts({ detail }: { detail: ClientDetail }) {
 	);
 }
 
-/** The person of the chat as «Ventas» knows them, beside the chat; or the way to create the record. */
 /** No order yet, and the next step does not already lead to a new one. */
 const lacksOrderAction = (detail: ClientDetail | null): boolean =>
 	detail?.orders.length === 0 && detail.client.action?.kind !== 'register_order';
 
+/** The person of the chat as «Ventas» knows them, beside the chat; or the way to create the record. */
 export default function ChatRecord({ chat, onLinked }: Props) {
 	const id = useId();
 	const { clientKey } = chat;

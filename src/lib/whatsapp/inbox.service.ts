@@ -38,6 +38,7 @@ import {
 } from '@/lib/whatsapp/inbox.repository';
 import type {
 	WhatsAppConversation,
+	WhatsAppReplyClock,
 	WhatsAppConversationSummary,
 	WhatsAppLastMessage,
 	WhatsAppMessage,
@@ -236,31 +237,25 @@ function previewOf(message: WhatsAppLastMessage | null): string | null {
 	return direction === 'outbound' ? `Usted: ${text}` : text;
 }
 
-type ReplyClock = Pick<WhatsAppConversation, 'userId' | 'lastMessageAt' | 'lastInboundAt'>;
+type ReplyClock = WhatsAppReplyClock;
 
-/** When WhatsApp last failed to deliver a reply to each person. */
-type FailedReplies = ReadonlyMap<string, number>;
-const NO_FAILURES: FailedReplies = new Map();
+/** The replies WhatsApp did not deliver, by the id that names each one. */
+type FailedReplies = ReadonlySet<string>;
+const NO_FAILURES: FailedReplies = new Set();
 
-async function readFailedReplies(): Promise<FailedReplies> {
-	const failures = new Map<string, number>();
-	// Newest first: the first one of each person is the one that counts.
-	for (const { userId, occurredAt } of await listWhatsAppFailedReplies())
-		if (!failures.has(userId)) failures.set(userId, Date.parse(occurredAt));
-	return failures;
-}
+const readFailedReplies = async (): Promise<FailedReplies> =>
+	new Set(await listWhatsAppFailedReplies());
 
 /**
- * The person wrote last, or the reply after it never arrived. Both instants are the same one while
- * nobody answered; a reply that failed moved the clock without anyone reading it.
+ * The newest message of the chat is the person's, or a reply that never arrived: a reply that
+ * failed is the last message without anyone having read it.
  */
-function awaitsReply(chat: ReplyClock, failures: FailedReplies): boolean {
-	if (chat.lastInboundAt === null) return false;
-	const last = Date.parse(chat.lastMessageAt);
-	return Date.parse(chat.lastInboundAt) >= last || (failures.get(chat.userId) ?? 0) >= last;
+function awaitsReply({ lastInboundAt, lastMessage }: ReplyClock, failures: FailedReplies): boolean {
+	if (lastInboundAt === null || !lastMessage) return false;
+	return lastMessage.direction === 'inbound' || failures.has(lastMessage.wamid);
 }
 
-const replyUntilOf = (chat: ReplyClock): string | null =>
+const replyUntilOf = (chat: Pick<ReplyClock, 'lastInboundAt'>): string | null =>
 	evaluateWhatsAppReplyWindow(chat.lastInboundAt).expiresAt;
 
 const isDueSoon = (chat: ReplyClock, failures: FailedReplies, now: number): boolean =>
@@ -284,7 +279,7 @@ function originOf(referral: Record<string, unknown> | null): InboxOrigin | null 
 
 function toChat(
 	chat: WhatsAppConversation,
-	last: WhatsAppLastMessage | null = null,
+	last: WhatsAppLastMessage | null,
 	referral: Record<string, unknown> | null = null,
 	failures: FailedReplies = NO_FAILURES,
 ): InboxChat {
@@ -300,7 +295,10 @@ function toChat(
 		preview: previewOf(last),
 		replyUntil: replyUntilOf(chat),
 		unreadCount: chat.unreadCount,
-		awaitsReply: awaitsReply(chat, failures),
+		awaitsReply: awaitsReply(
+			{ lastInboundAt: chat.lastInboundAt, lastMessage: last },
+			failures,
+		),
 		origin: originOf(referral),
 	};
 }

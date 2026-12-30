@@ -161,11 +161,21 @@ describe('the list of chats', () => {
 		repo.listWhatsAppConversations.mockResolvedValue([
 			{
 				...conversation({ leadId: 'lead-1', lastInboundAt: EARLIER }),
-				lastMessage: { direction: 'outbound', messageType: 'text', body: 'Con\n  gusto' },
+				lastMessage: {
+					wamid: 'wamid.out',
+					direction: 'outbound',
+					messageType: 'text',
+					body: 'Con\n  gusto',
+				},
 			},
 			{
 				...conversation({ id: MESSAGE, profileName: null, lastInboundAt: null }),
-				lastMessage: { direction: 'inbound', messageType: 'image', body: null },
+				lastMessage: {
+					wamid: 'wamid.in',
+					direction: 'inbound',
+					messageType: 'image',
+					body: null,
+				},
 			},
 		]);
 		const response = await getChats(get('/chats'));
@@ -200,30 +210,26 @@ describe('the list of chats', () => {
 
 	it('counts what waits for an answer and what is about to close', async () => {
 		jest.useFakeTimers({ now: Date.parse('2026-12-30T07:00:00Z') });
-		const clock = (lastInboundAt: string, lastMessageAt = lastInboundAt, userId = 'u') => ({
-			userId,
+		const clock = (lastInboundAt: string, last: 'inbound' | 'outbound', wamid = 'w') => ({
 			lastInboundAt,
-			lastMessageAt,
+			lastMessage: { direction: last, wamid },
 		});
 		repo.listWhatsAppConversations.mockResolvedValue([]);
 		repo.listWhatsAppReplyClocks.mockResolvedValue([
 			// Closes in two hours.
-			clock(EARLIER),
+			clock(EARLIER, 'inbound'),
 			// Closes in ten.
-			clock('2026-12-29T17:00:00+00:00'),
+			clock('2026-12-29T17:00:00+00:00', 'inbound'),
 			// Answered already.
-			clock(EARLIER, SENT_AT),
+			clock(EARLIER, 'outbound'),
 			// Closed two hours ago.
-			clock('2026-12-29T05:00:00+00:00'),
-			// The only reply never arrived: it still waits, and closes in two hours.
-			clock(EARLIER, SENT_AT, 'rejected'),
-			// A reply failed, and a later one went out.
-			clock(EARLIER, '2026-12-29T11:00:00+00:00', 'retried'),
+			clock('2026-12-29T05:00:00+00:00', 'inbound'),
+			// The last reply never arrived: it still waits, and closes in two hours.
+			clock(EARLIER, 'outbound', 'rejected'),
+			// An older reply failed, whenever Meta said so, and a later one went out.
+			clock(EARLIER, 'outbound', 'second-try'),
 		]);
-		repo.listWhatsAppFailedReplies.mockResolvedValue([
-			{ userId: 'rejected', occurredAt: SENT_AT },
-			{ userId: 'retried', occurredAt: SENT_AT },
-		]);
+		repo.listWhatsAppFailedReplies.mockResolvedValue(['rejected', 'first-try']);
 		const first = await (await getChats(get('/chats'))).json();
 		expect(first.data.counts).toEqual({ 'sin-contestar': 4, 'por-vencer': 2 });
 		jest.useRealTimers();
@@ -231,16 +237,21 @@ describe('the list of chats', () => {
 
 	it('keeps the chats of a filter, reading on until a page fills or the list ends', async () => {
 		jest.useFakeTimers({ now: Date.parse('2026-12-30T07:00:00Z') });
-		const summary = (id: string, changes: Partial<WhatsAppConversation>) => ({
-			...conversation({ id, ...changes }),
-			lastMessage: null,
+		const summary = (id: string, direction: 'inbound' | 'outbound', wamid = 'w') => ({
+			...conversation({ id, lastInboundAt: EARLIER }),
+			lastMessage: { wamid, direction, messageType: 'text', body: 'Hola' },
 		});
-		const answered = { lastInboundAt: EARLIER };
+		const answered = 'outbound';
+		repo.listWhatsAppFailedReplies.mockResolvedValue(['never-arrived']);
 		repo.listWhatsAppConversations
-			.mockResolvedValueOnce([summary(CHAT, answered), summary(MESSAGE, answered)])
-			.mockResolvedValueOnce([summary(REQUEST, {})]);
+			.mockResolvedValueOnce([
+				summary(CHAT, answered),
+				// The reply is the last message, and it never arrived.
+				summary(MESSAGE, 'outbound', 'never-arrived'),
+			])
+			.mockResolvedValueOnce([summary(REQUEST, 'inbound')]);
 		const page = (await (await getChats(get('/chats?filtro=sin-contestar'))).json()).data;
-		expect(page.items.map((item: { id: string }) => item.id)).toEqual([REQUEST]);
+		expect(page.items.map((item: { id: string }) => item.id)).toEqual([MESSAGE, REQUEST]);
 		expect(page.nextCursor).toBeNull();
 		expect(repo.listWhatsAppConversations).toHaveBeenLastCalledWith(
 			{ lastMessageAt: SENT_AT, id: MESSAGE },
