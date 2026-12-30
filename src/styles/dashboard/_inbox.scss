@@ -1,4 +1,5 @@
 @use '../global/mixins' as mixins;
+@use '../tokens/type-scale';
 
 // The inbox is a tool, not a page: it fills the screen and only its own parts scroll.
 html:has(.inbox) {
@@ -41,8 +42,10 @@ html:has(.inbox) {
 	min-width: 0;
 	min-height: 0;
 	color: var(--color-text-primary);
+
+	@include type-scale.text(body-small);
+
 	font-family: var(--font-ui);
-	font-size: 0.9375rem;
 	font-weight: 500;
 	line-height: 1.4;
 
@@ -149,7 +152,7 @@ html:has(.inbox) {
 		justify-content: center;
 		border: 0;
 		border-radius: var(--radius-pill);
-		font-size: 0.875rem;
+		font-size: 0.92em;
 		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
@@ -253,7 +256,7 @@ html:has(.inbox) {
 		time {
 			align-self: end;
 			color: var(--color-text-muted);
-			font-size: 0.7813rem;
+			font-size: 0.82em;
 			text-align: end;
 		}
 
@@ -286,7 +289,7 @@ html:has(.inbox) {
 
 	&__preview {
 		color: var(--color-text-muted);
-		font-size: 0.875rem;
+		font-size: 0.92em;
 	}
 
 	&__tags {
@@ -298,7 +301,7 @@ html:has(.inbox) {
 
 	&__left {
 		color: var(--color-text-emphasis);
-		font-size: 0.7813rem;
+		font-size: 0.82em;
 		font-weight: 600;
 		white-space: nowrap;
 
@@ -318,7 +321,7 @@ html:has(.inbox) {
 		border-radius: var(--radius-pill);
 		color: var(--dashboard-button-primary-accent);
 		background: var(--color-surface-dark);
-		font-size: 0.75rem;
+		font-size: 0.79em;
 		font-weight: 700;
 		line-height: 1.375rem;
 		text-align: center;
@@ -366,7 +369,7 @@ html:has(.inbox) {
 
 	&__hint {
 		color: var(--color-text-muted);
-		font-size: 0.875rem;
+		font-size: 0.92em;
 
 		&:empty {
 			display: none;
@@ -383,7 +386,7 @@ html:has(.inbox) {
 
 	&__failure {
 		color: var(--color-state-danger-text);
-		font-size: 0.875rem;
+		font-size: 0.92em;
 		font-weight: 600;
 	}
 
@@ -457,7 +460,7 @@ html:has(.inbox) {
 
 		h2 {
 			overflow: hidden;
-			border-radius: 0.25rem;
+			border-radius: var(--radius-xs);
 			font: 700 1.25rem/1.25 var(--font-display-elegant);
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -472,7 +475,7 @@ html:has(.inbox) {
 		min-width: 0;
 
 		.inbox__left {
-			font-size: 0.8438rem;
+			font-size: 0.89em;
 		}
 	}
 
@@ -482,7 +485,7 @@ html:has(.inbox) {
 		column-gap: 0.5rem;
 		min-width: 0;
 		color: var(--color-text-muted);
-		font-size: 0.8438rem;
+		font-size: 0.89em;
 
 		a {
 			color: var(--color-text-emphasis);
@@ -527,7 +530,11 @@ html:has(.inbox) {
 	&__record-about {
 		min-width: 0;
 		color: var(--color-text-muted);
-		font-size: 0.8438rem;
+		font-size: 0.89em;
+
+		.inbox__about {
+			font-size: inherit;
+		}
 	}
 
 	// Where the person came from says more than what is still missing.
@@ -543,7 +550,7 @@ html:has(.inbox) {
 
 	&__due {
 		color: var(--color-text-muted);
-		font-size: 0.8125rem;
+		font-size: 0.86em;
 
 		strong {
 			display: block;
@@ -566,7 +573,7 @@ html:has(.inbox) {
 		span {
 			flex: 1;
 			height: 5px;
-			border-radius: 3px;
+			border-radius: var(--radius-pill);
 			background: var(--color-border-subtle);
 
 			&[data-state='done'] {
@@ -654,14 +661,14 @@ html:has(.inbox) {
 		box-sizing: border-box;
 		max-width: 78%;
 		padding: 0.625rem 0.875rem;
-		border-radius: 1.125rem 1.125rem 1.125rem 0.3125rem;
+		border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-xs);
 		background: var(--color-surface-elevated);
 		box-shadow: 0 1px 2px rgb(var(--color-surface-dark-rgb) / 5%);
 		overflow-wrap: anywhere;
 
 		&[data-mine='true'] {
 			justify-self: end;
-			border-radius: 1.125rem 1.125rem 0.3125rem;
+			border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs);
 			background: var(--inbox-mine);
 
 			:is(.inbox__foot, .inbox__note, .inbox__quote) {
@@ -706,7 +713,7 @@ html:has(.inbox) {
 		color: var(--color-text-muted);
 		background: none;
 		font: inherit;
-		font-size: 0.8125rem;
+		font-size: 0.86em;
 		text-align: start;
 	}
 
@@ -741,7 +748,7 @@ html:has(.inbox) {
 
 	&__foot {
 		color: var(--color-text-muted);
-		font-size: 0.75rem;
+		font-size: 0.79em;
 		text-align: end;
 
 		&:is([data-delivery='failed'], [data-delivery='unconfirmed']) {
@@ -756,7 +763,7 @@ html:has(.inbox) {
 		width: 14.5rem;
 		max-width: 100%;
 		aspect-ratio: 9 / 8;
-		border-radius: 0.875rem;
+		border-radius: var(--radius-lg);
 		background: var(--color-surface-soft);
 		overflow: hidden;
 
@@ -808,7 +815,7 @@ html:has(.inbox) {
 		width: 16rem;
 		max-width: 100%;
 		max-height: 24rem;
-		border-radius: 0.875rem;
+		border-radius: var(--radius-lg);
 		background: var(--color-surface-soft);
 	}
 
@@ -827,7 +834,7 @@ html:has(.inbox) {
 		justify-content: center;
 		padding: 0 var(--inbox-gutter) 0.5rem;
 		color: var(--color-text-muted);
-		font-size: 0.875rem;
+		font-size: 0.92em;
 
 		&:empty {
 			display: none;
@@ -900,7 +907,7 @@ html:has(.inbox) {
 			field-sizing: content;
 			padding: 0.75rem 1.125rem;
 			border: 1px solid var(--color-border-control);
-			border-radius: 1.5rem;
+			border-radius: calc(var(--radius-xl) * 1.5);
 			color: var(--color-text-primary);
 			background: var(--color-surface-elevated);
 			font: 500 1rem/1.4 var(--font-ui);
