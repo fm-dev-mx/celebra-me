@@ -96,15 +96,21 @@ test.describe('Demo Routing Parity', () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/serenata');
 		const button = page.locator('.demo-entry-gate');
-		const panel = page.getByRole('dialog', { name: '¿Cómo se abre su invitación?' });
+		const panel = page.getByRole('dialog', { name: 'Elija cómo se abre su invitación' });
 		await expect(button).toHaveText('Ver otra entrada');
 		expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
 		await button.click();
 		await expect(panel).toBeVisible();
 		// The first opening it shows is not the one on the page.
-		const choice = panel.locator('[data-showcase-choice]:visible');
+		const choice = panel.locator('[data-demo-entry-option]:visible');
 		await expect(choice).toHaveCount(1);
+		// Every opening of the demo is named in the menu, not only the one on screen.
+		await expect(panel.locator('[data-showcase-to]:visible')).toHaveText([
+			'Carta',
+			'Estuche',
+			'Revista',
+		]);
 		await expect(choice).toHaveAttribute('href', /entrada=estuche/);
 		await panel.getByRole('button', { name: 'Portada de revista' }).click();
 		await expect(choice).toHaveAttribute('href', /entrada=revista/);
@@ -127,6 +133,15 @@ test.describe('Demo Routing Parity', () => {
 		const message = new URL((await quote.getAttribute('href')) ?? '').searchParams.get('text');
 		expect(message).toContain('Estuche de joyas');
 	});
+	test('keeps the magazine ribbon within reach after its nudge', async ({ page }) => {
+		await page.goto('/serenata?entrada=revista');
+		const ribbon = page.locator('[data-editorial-open]');
+		const magazine = page.locator('.editorial-cover-wrapper');
+		await expect(magazine).toHaveClass(/is-idle-cue/);
+		await expect(magazine).not.toHaveClass(/is-idle-cue/);
+		expect((await ribbon.boundingBox())?.height).toBeGreaterThan(80);
+	});
+
 	test('keeps the original opening for an unknown value', async ({ page }) => {
 		await page.goto('/serenata?entrada=xyz');
 		await expect(page.locator('.envelope-wrapper')).toHaveAttribute(

@@ -23,6 +23,7 @@ const DROPPED_PARAMS = [
 interface DemoEntryOption {
 	id: DemoEntryId;
 	name: string;
+	label: string;
 	description: string;
 	href: string;
 	isCurrent: boolean;
@@ -65,6 +66,7 @@ export function resolveDemoEntrySelection(
 	const options = demo.entries.map((id) => ({
 		id,
 		name: DEMO_ENTRY_CATALOG[id].name,
+		label: DEMO_ENTRY_CATALOG[id].label,
 		description: DEMO_ENTRY_CATALOG[id].description,
 		href: buildEntryHref(path, search, id === original ? undefined : id),
 		isCurrent: id === currentId,
