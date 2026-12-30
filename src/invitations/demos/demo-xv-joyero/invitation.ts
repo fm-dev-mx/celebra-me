@@ -11,9 +11,9 @@ export default defineDemoInvitation({
 	sampleName: {
 		forms: ['Ivanna Mondragón Solórzano', 'Ivanna Mondragón', 'Ivanna'],
 		unnamedClips: {
-			carta: [0.75, 2.7],
+			carta: [0.77, 2.7],
 			estuche: [1.57, 3.1],
-			revista: [1.7, 2.9],
+			revista: [1.7, 2.75],
 			pista: [1.1, 3.8],
 		},
 	},
