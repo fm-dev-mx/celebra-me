@@ -176,12 +176,17 @@ export const thankYouSchema = z
 	})
 	.strict()
 	.superRefine((thankYou, context) => {
-		// Only the inked letter styles the button.
-		if (thankYou.memoriesLink && thankYou.variant !== 'inked-letter') {
+		// Only these two farewells style the button.
+		if (
+			thankYou.memoriesLink &&
+			thankYou.variant !== 'inked-letter' &&
+			thankYou.variant !== 'portrait-keepsake'
+		) {
 			context.addIssue({
 				code: 'custom',
 				path: ['memoriesLink'],
-				message: 'thankYou.memoriesLink requires thankYou.variant=inked-letter',
+				message:
+					'thankYou.memoriesLink requires thankYou.variant=inked-letter or portrait-keepsake',
 			});
 		}
 		if (

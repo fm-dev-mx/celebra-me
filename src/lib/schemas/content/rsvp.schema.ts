@@ -43,6 +43,8 @@ export const rsvpSchema = z
 		confirmationMode: z.enum(['api', 'whatsapp', 'both']).default('api'),
 		/** `steps` asks one question per step; see RSVP_FLOWS. */
 		flow: z.enum(RSVP_FLOWS).optional(),
+		/** Choosing, focusing and submitting leave the page where it is; for replies that fill one screen. */
+		holdPosition: z.boolean().optional(),
 		responseMessages: rsvpResponseMessagesSchema,
 		whatsappConfig: z
 			.object({

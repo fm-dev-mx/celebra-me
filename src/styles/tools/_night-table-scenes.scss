@@ -1,10 +1,8 @@
+@use '../global/a11y' as a11y;
 @use './photo-type' as type;
 
-// Grows with the photographed table it is written on.
-$table-title: calc(58 * var(--print));
-
 // ==========================================================================
-// NIGHT TABLE SCENES — gifts, access pass, reply, memories and farewell on one continuous night.
+// NIGHT TABLE SCENES — gifts, access pass, reply and farewell on one continuous night.
 // Mixins only: nothing here emits CSS until a composition includes it. Include them inside the
 // sections container; every photograph is a `url()` that the composition passes in.
 // ==========================================================================
@@ -123,16 +121,33 @@ $table-title: calc(58 * var(--print));
 //   $view-wide  Landscape photograph from 48rem.
 // --------------------------------------------------------------------------
 @mixin empty-chair-reply($night, $view, $view-wide) {
+	// The reply fills the screen from its first pixel, so the menu link lands on its edge.
+	.rsvp-section {
+		scroll-margin-top: calc(-1 * var(--invitation-header-offset, 0px));
+	}
+
 	// The question, and the chair that waits for the answer.
 	.rsvp[data-variant='reply-card'] {
-		--chair: min(100vw, 34rem);
+		--chair: min(100vw, 34rem, 52svh);
 
-		padding: 4.2rem max(1.75rem, 50vw - 15rem) 4rem;
+		// How high the night rises behind the words, from the foot of the section.
+		--veil: 26rem;
+
+		// One screen in every step and in the thank-you, so an answer never moves the page. The top
+		// padding clears the fixed menu.
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		min-height: 100svh;
+		padding: 4.75rem max(1.75rem, 50vw - 15rem) 1rem;
+		overflow-anchor: none;
 		background:
 			linear-gradient($night, transparent 12rem),
 			linear-gradient(
-				transparent calc(var(--chair) * 1.35),
-				$night calc(var(--chair) * 1.72)
+				0deg,
+				$night 6rem,
+				rgb(from $night r g b / 84%) calc(var(--veil) - 4rem),
+				transparent var(--veil)
 			),
 			linear-gradient(
 				90deg,
@@ -141,11 +156,15 @@ $table-title: calc(58 * var(--print));
 				transparent calc(50% + var(--chair) * 0.4),
 				$night calc(50% + var(--chair) * 0.56)
 			),
-			$view 50% 0 / calc(var(--chair) * 1.12) auto no-repeat;
+			$view 50% -7rem / calc(var(--chair) * 1.12) auto no-repeat;
 
 		&::before,
 		&::after {
 			content: none;
+		}
+
+		&[data-state='confirmed'] {
+			--veil: 36rem;
 		}
 
 		.rsvp__header {
@@ -167,8 +186,26 @@ $table-title: calc(58 * var(--print));
 			line-height: 1.4;
 		}
 
+		// Every step is as tall as the longest one.
 		.rsvp__form {
-			margin-top: calc(var(--chair) * 1.02);
+			min-height: 21.25rem;
+			margin-top: auto;
+		}
+
+		.rsvp-steps__actions {
+			flex-flow: row nowrap;
+		}
+
+		.rsvp-steps__actions .rsvp__button {
+			flex: 1 1 0;
+			min-width: 0;
+			padding-inline: 0.75rem;
+			letter-spacing: 0.06em;
+			white-space: nowrap;
+		}
+
+		.rsvp-steps__actions .rsvp__cancel-link {
+			flex: none;
 		}
 
 		.rsvp-steps__heading {
@@ -249,8 +286,71 @@ $table-title: calc(58 * var(--print));
 			font-size: type.$note;
 		}
 
+		// The music button floats over the right end of the line.
 		.rsvp__demo-footer {
+			margin-top: 1rem;
+			padding-right: 4rem;
 			text-align: left;
+		}
+
+		.rsvp-state,
+		.rsvp__status {
+			margin-block: auto;
+		}
+
+		.rsvp__greeting-message-body,
+		.rsvp__greeting-submessage,
+		.rsvp__secondary-button {
+			color: rgb(222 229 215);
+		}
+
+		.rsvp__secondary-button {
+			background: transparent;
+			border-color: rgb(232 209 156 / 45%);
+		}
+	}
+
+	// Changing a sent answer adds «Cancelar» beside «Atrás»: on a phone both take their own line, and
+	// the message gives up that height so the step stays one screen tall.
+	@media (width < 30rem) {
+		.rsvp[data-variant='reply-card'] {
+			.rsvp-steps__actions:has(.rsvp__cancel-link + .rsvp__cancel-link) {
+				flex-wrap: wrap;
+				justify-content: space-between;
+				row-gap: 0;
+
+				.rsvp__button {
+					flex-basis: 100%;
+				}
+			}
+
+			.rsvp__form:has(.rsvp__cancel-link + .rsvp__cancel-link) textarea {
+				min-height: 0;
+				height: 3.25rem;
+			}
+
+			// The guest count has no field to shorten, so its buttons sit closer to the hint.
+			.rsvp__form[data-step='details']
+				.rsvp-steps__actions:has(.rsvp__cancel-link + .rsvp__cancel-link) {
+				margin-top: -1rem;
+			}
+		}
+	}
+
+	// Taller phones have room for the tallest step of a change, so the progress line stays put.
+	@media (width < 30rem) and (height >= 700px) {
+		.rsvp[data-variant='reply-card'] .rsvp__form {
+			&:has(.rsvp__cancel-link + .rsvp__cancel-link),
+			&[data-step='attendance']:has(.rsvp__cancel-link) {
+				min-height: 22.5rem;
+			}
+		}
+	}
+
+	@media (width < 48rem) and (height < 700px) {
+		.rsvp[data-variant='reply-card'] .rsvp__title {
+			font-size: type.$title-short;
+			white-space: nowrap;
 		}
 	}
 
@@ -260,9 +360,8 @@ $table-title: calc(58 * var(--print));
 			--grove: max(72rem, 100vw);
 			--words: calc(50vw + 1.5rem);
 
-			box-sizing: border-box;
-			min-height: calc(var(--grove) * 0.64);
-			padding: 6.5rem max(2rem, 50vw - 31rem) 5rem var(--words);
+			justify-content: center;
+			padding: 4.75rem max(2rem, 50vw - 31rem) 1rem var(--words);
 			background:
 				linear-gradient(
 					$night 2%,
@@ -282,7 +381,77 @@ $table-title: calc(58 * var(--print));
 			}
 
 			.rsvp__form {
-				margin-top: 3rem;
+				margin-top: 1.5rem;
+			}
+		}
+	}
+
+	@media (width >= 48rem) and (height < 760px) {
+		.rsvp[data-variant='reply-card'] .rsvp__title {
+			font-size: type.$title-short-wide;
+			white-space: nowrap;
+		}
+	}
+
+	// A phone on its side: the question at the left, the answer at the right.
+	@media (orientation: landscape) and (height < 500px) {
+		.rsvp[data-variant='reply-card'] {
+			display: grid;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			column-gap: 2rem;
+			align-content: center;
+			align-items: center;
+
+			// The right edge stays clear of the music button.
+			padding-inline: max(1.75rem, 50vw - 26rem) max(5.5rem, 50vw - 26rem);
+			background:
+				linear-gradient(90deg, rgb(from $night r g b / 82%) 45%, $night 62%),
+				$view-wide 0 40% / 74vw auto no-repeat,
+				$night;
+
+			.rsvp__title {
+				font-size: type.$title-short;
+				white-space: normal;
+			}
+
+			.rsvp__form {
+				grid-row: 1 / span 2;
+				grid-column: 2;
+				min-height: 18.6rem;
+				margin-top: 0;
+			}
+
+			.rsvp-steps__heading {
+				font-size: type.$lead;
+			}
+
+			.rsvp__radio-card {
+				padding: 0.7rem 1rem;
+			}
+
+			// The first step of a change carries «Cancelar» alone under the answers.
+			.rsvp-steps__actions:not(:has(.rsvp__button)) {
+				margin-top: -0.5rem;
+			}
+
+			.rsvp__status {
+				display: grid;
+				grid-column: 1 / -1;
+				grid-template-columns: subgrid;
+				align-items: center;
+				margin-block: 0;
+			}
+
+			.rsvp__greeting-icon {
+				display: none;
+			}
+
+			.rsvp__greeting-message {
+				grid-row: 1 / span 5;
+			}
+
+			.rsvp__status > :not(.rsvp__greeting-message) {
+				grid-column: 2;
 			}
 		}
 	}
@@ -292,159 +461,6 @@ $table-title: calc(58 * var(--print));
 		box-shadow:
 			0 0 10px 3px rgb(255 206 120 / 70%),
 			0 0 34px 12px rgb(255 190 96 / 38%);
-	}
-}
-
-// --------------------------------------------------------------------------
-// The memories code printed on a blank instant photo.
-//   $night      Ground of the page, which every photograph dissolves into.
-//   $view       Portrait photograph.
-//   $view-wide  Landscape photograph from 48rem.
-// --------------------------------------------------------------------------
-@mixin printed-memories($night, $view, $view-wide) {
-	// The guests' prints on a table by candlelight; the code is printed on the blank one.
-	.memories-section[data-variant='card'] {
-		--print: calc(min(100vw, 34rem) / 390);
-
-		padding: 5rem max(1.75rem, 50vw - 15.25rem) 0;
-
-		.memories-section__inner {
-			display: block;
-			justify-items: normal;
-			max-width: none;
-			padding: 0;
-			border: 0;
-			text-align: left;
-		}
-
-		.memories-section__title {
-			font-size: type.$title-long;
-			line-height: 0.88;
-			letter-spacing: -0.025em;
-		}
-
-		.memories-section__description {
-			max-width: 20rem;
-			margin-top: 1.1rem;
-			font-size: type.$text;
-			line-height: 1.42;
-		}
-
-		.memories-section__action {
-			position: relative;
-			z-index: 1;
-			max-width: none;
-			margin-top: 1.6rem;
-			font-size: type.$text;
-			font-weight: 500;
-		}
-
-		.memories-section__qr {
-			position: relative;
-			display: block;
-			height: calc(712 * var(--print));
-			margin: -0.75rem calc(50% - 50vw) 0;
-			background:
-				linear-gradient($night, transparent 14%, transparent 80%, $night 99%),
-				linear-gradient(
-					90deg,
-					$night calc(50% - var(--print) * 200),
-					transparent calc(50% - var(--print) * 150),
-					transparent calc(50% + var(--print) * 150),
-					$night calc(50% + var(--print) * 200)
-				),
-				$view 50% 0 / calc(400 * var(--print)) auto no-repeat;
-		}
-
-		.memories-section__qr-frame {
-			position: absolute;
-			top: calc(242 * var(--print));
-			left: calc(50% - 107 * var(--print));
-			width: calc(226 * var(--print));
-			padding: 0;
-			background: none;
-			box-shadow: none;
-		}
-
-		.memories-section__qr-image {
-			width: 100%;
-			mix-blend-mode: multiply;
-		}
-
-		.memories-section__footer {
-			position: absolute;
-			top: calc(463 * var(--print));
-			left: calc(50% + 5 * var(--print));
-			width: max-content;
-			max-width: none;
-			font-size: type.$note;
-			color: rgb(12 11 8);
-			translate: -50% 0;
-		}
-
-		.memories-section__download {
-			position: relative;
-			margin-top: calc(-97 * var(--print));
-			margin-bottom: calc(60 * var(--print));
-			padding: 0;
-			font-size: type.$note;
-			color: var(--color-champagne-light);
-			vertical-align: top;
-		}
-	}
-
-	@media (width >= 48rem) {
-		.memories-section[data-variant='card'] {
-			--table: clamp(66rem, 100vw, 110rem);
-			--print: calc(var(--table) / 1200);
-			--edge: max(0px, 50vw - var(--table) / 2);
-
-			position: relative;
-			box-sizing: border-box;
-			height: calc(800 * var(--print));
-			padding: calc(150 * var(--print)) 0 0 calc(var(--edge) + 60 * var(--print));
-			background:
-				linear-gradient($night, transparent 22%, transparent 78%, $night),
-				linear-gradient(
-					90deg,
-					$night var(--edge),
-					transparent calc(var(--edge) + 14rem),
-					transparent calc(100% - var(--edge) - 14rem),
-					$night calc(100% - var(--edge))
-				),
-				$view-wide var(--edge) 0 / var(--table) auto no-repeat;
-
-			.memories-section__inner {
-				width: calc(310 * var(--print));
-				margin: 0;
-			}
-
-			.memories-section__title {
-				font-size: $table-title;
-			}
-
-			.memories-section__qr {
-				position: static;
-				height: auto;
-				margin: 0;
-				background: none;
-			}
-
-			.memories-section__qr-frame {
-				top: calc(278 * var(--print));
-				left: calc(var(--edge) + 463 * var(--print));
-				width: calc(258 * var(--print));
-			}
-
-			.memories-section__footer {
-				top: calc(594 * var(--print));
-				left: calc(var(--edge) + 593 * var(--print));
-			}
-
-			.memories-section__download {
-				margin-top: 1.25rem;
-			}
-		}
 	}
 }
 
@@ -490,6 +506,62 @@ $table-title: calc(58 * var(--print));
 		.closing-name {
 			font-size: type.$signature;
 		}
+
+		.thank-you__memories {
+			display: grid;
+			justify-items: center;
+			width: min(100%, 15rem);
+			margin: 1.6rem auto 0;
+			padding-top: 1.4rem;
+			border-top: 1px solid rgb(232 209 156 / 40%);
+			text-align: center;
+			color: rgb(250 246 236);
+		}
+
+		.thank-you__memories-prompt,
+		.thank-you__memories-note {
+			margin: 0;
+			font-style: italic;
+		}
+
+		.thank-you__memories-prompt {
+			font-family: var(--font-display);
+			font-size: type.$lead;
+			line-height: 1.35;
+		}
+
+		.thank-you__memories-action {
+			@include a11y.touch-target;
+
+			display: inline-flex;
+			align-items: center;
+			box-sizing: border-box;
+			margin-top: 0.9rem;
+			padding: 0.75rem 1.4rem;
+			border: 1px solid rgb(232 209 156 / 70%);
+			border-radius: var(--radius-pill);
+			font: 500 0.8rem/1.2 var(--font-label);
+			letter-spacing: 0.12em;
+			text-decoration: none;
+			text-transform: uppercase;
+			color: rgb(232 209 156);
+
+			&:hover {
+				background: rgb(232 209 156 / 12%);
+			}
+
+			&:focus-visible {
+				@include a11y.focus-ring(rgb(232 209 156));
+			}
+		}
+
+		.thank-you__memories-note {
+			margin-top: 0.8rem;
+			font-size: type.$fine;
+			line-height: 1.4;
+			text-wrap: balance;
+			color: rgb(222 229 215);
+		}
 	}
 
 	@media (width >= 62rem) {
@@ -523,6 +595,10 @@ $table-title: calc(58 * var(--print));
 
 			.closing-name {
 				font-size: type.$signature-wide;
+			}
+
+			.thank-you__memories {
+				margin-left: 0;
 			}
 		}
 	}

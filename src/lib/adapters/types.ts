@@ -432,6 +432,7 @@ export interface InvitationViewModel {
 			confirmationMessage: string;
 			confirmationMode: 'api' | 'whatsapp' | 'both';
 			flow?: RsvpFlow;
+			holdPosition?: boolean;
 			whatsappConfig?: WhatsAppConfig;
 			responseMessages?: RsvpResponseMessages;
 			variant: RsvpVariant;

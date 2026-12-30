@@ -19,7 +19,7 @@ export default defineDemoInvitation({
 		},
 		closing: {
 			key: 'hero',
-			alt: 'Regina escucha su serenata de noche, con vestido champaña y fajín verde salvia.',
+			alt: 'Regina escucha su serenata de noche, con vestido champaña y moño verde salvia.',
 		},
 	},
 	showroom: {
@@ -34,7 +34,7 @@ export default defineDemoInvitation({
 		ctaMessage: 'Hola, quisiera conocer el estilo Serenata para una invitación de XV años.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'Regina ríe de noche en el jardín, con vestido champaña y fajín verde salvia, mientras un guitarrista toca',
+			alt: 'Regina de noche en el jardín, con vestido champaña y moño verde salvia, mientras un guitarrista toca',
 			objectPosition: '72% 55%',
 		},
 	},

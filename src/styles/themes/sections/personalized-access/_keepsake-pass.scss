@@ -1820,9 +1820,13 @@ $serenata-text: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
 	--kp-stub-h: 0;
 	--kp-main-pad: 0;
 	--kp-stub-pad: 0;
-	--kp-stub-justify: flex-start;
+	--kp-stub-justify: space-between;
 	--kp-stub-gap: #{u(10)};
 	--kp-twig: #{u(86)};
+	--kp-qr-w: #{u(96)};
+	--kp-qr-border: 1px solid rgb(62 41 10 / 45%);
+	--kp-qr-paper: rgb(255 253 248 / 72%);
+	--kp-qr-ink: rgb(28 38 30);
 
 	text-align: left;
 
@@ -1891,7 +1895,9 @@ $serenata-text: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
 		}
 	}
 
-	.kp__guest--long {
+	// The courtesy line takes a row of the sheet, so the surname under it is set as a long name.
+	.kp__guest--long,
+	.kp__guest:has(small) {
 		font: 500 #{u(36)} / 0.9 $serif-text;
 	}
 
@@ -1902,14 +1908,14 @@ $serenata-text: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
 	}
 
 	.kp__when {
-		margin-top: u(22);
+		margin-top: u(14);
 		font: 500 #{u(21)} / 1.08 $serif-text;
 		text-wrap: balance;
 	}
 
 	.kp__where {
 		display: block;
-		margin-top: u(12);
+		margin-top: u(8);
 		font: 500 #{u(15.5)} / 1.15 $serif-text;
 	}
 
@@ -1943,21 +1949,38 @@ $serenata-text: 'EB Garamond Variable', 'EB Garamond', georgia, serif;
 
 	.kp__stub {
 		margin-top: auto;
-		padding: u(12) 0 0 u(14);
+		padding: u(8) 0 0;
 	}
 
+	.kp__stub > .kp__body {
+		align-items: flex-end;
+	}
+
+	// The seats at the left, the word under the number; the entry QR at the right.
 	.kp__acc {
-		align-items: baseline;
+		flex-direction: column;
+		align-items: flex-start;
+		padding-left: u(12);
+	}
+
+	.kp__qr {
+		box-sizing: border-box;
+		padding: u(5);
+	}
+
+	// The sheet has no room to print the line at a legible size.
+	.kp__scan {
+		@include a11y.visually-hidden;
 	}
 
 	.kp__n {
 		color: var(--kp-gold);
-		font: 500 #{u(58)} / 0.8 $serif-text;
+		font: 600 #{u(92)} / 0.72 $serif-text;
 	}
 
 	.kp__w {
 		color: var(--kp-ink);
-		font: italic 500 #{u(22)} / 1 $serif-text;
+		font: italic 500 #{u(34)} / 1 $serif-text;
 		letter-spacing: 0;
 		text-transform: lowercase;
 	}

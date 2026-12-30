@@ -246,8 +246,7 @@ $venue-floor: 48rem;
 	.itinerary__title,
 	.gallery-section__title,
 	.gifts-section__title,
-	.rsvp__title,
-	.memories-section__title {
+	.rsvp__title {
 		font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem);
 		font-style: italic;
 		font-weight: 400;
@@ -320,7 +319,6 @@ $venue-floor: 48rem;
 	[data-section-kind='itinerary'],
 	[data-section-kind='personalized-access'],
 	[data-section-kind='rsvp'],
-	[data-section-kind='memories'],
 	[data-section-kind='gifts'],
 	[data-section-kind='thankYou'] {
 		background: $album-night;
@@ -345,11 +343,6 @@ $venue-floor: 48rem;
 		$album-night,
 		url('./assets/pass-paper.webp'),
 		url('./assets/pass-paper-wide.webp')
-	);
-	@include table.printed-memories(
-		$album-night,
-		url('./assets/memories-table.webp'),
-		url('./assets/memories-table-wide.webp')
 	);
 	@include table.arch-farewell;
 	@include table.empty-chair-reply(

@@ -4,6 +4,8 @@
 // more so it holds its own over an image.
 // ==========================================================================
 
+// Only for an aside nobody needs in order to attend.
+$fine: 0.8rem;
 $note: 1rem;
 $text: 1.15rem;
 $lead: 1.3rem;
@@ -20,6 +22,10 @@ $title-long: min(15vw, 4.2rem);
 $title-item: min(17vw, 4.8rem);
 $title: clamp(3.8rem, 19vw, 5.2rem);
 $title-wide: clamp(3.8rem, 7.4vw, 6.4rem);
+
+// The same title on one line when the screen is short.
+$title-short: 2.6rem;
+$title-short-wide: 3rem;
 $word: clamp(6rem, 27vw, 9rem);
 $signature: 4.2rem;
 $signature-wide: clamp(5rem, 8vw, 7rem);

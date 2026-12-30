@@ -102,17 +102,21 @@ describe('album button in the farewell', () => {
 	};
 	const hidden = { sectionOrder: ['quote', 'thankYou'], thankYou };
 
-	it('opens the memory space of the hidden memories data', () => {
-		const sections = adapt(memoriesEvent(hidden).data).sections;
+	it.each(['inked-letter', 'portrait-keepsake'])(
+		'opens the hidden memory space from %s',
+		(variant) => {
+			const data = memoriesEvent({ ...hidden, thankYou: { ...thankYou, variant } }).data;
+			const sections = adapt(data).sections;
 
-		expect(sections.memories).toBeUndefined();
-		expect(sections.thankYou?.memoriesLink).toEqual({
-			...memoriesLink,
-			publicSlug: CANONICAL_MEMORIES_SLUG,
-		});
-	});
+			expect(sections.memories).toBeUndefined();
+			expect(sections.thankYou?.memoriesLink).toEqual({
+				...memoriesLink,
+				publicSlug: CANONICAL_MEMORIES_SLUG,
+			});
+		},
+	);
 
-	it('requires the memories data and the inked letter', () => {
+	it('requires the memories data and a variant that draws the button', () => {
 		const { memories: _, ...withoutMemories } = memoriesEvent(hidden).data;
 		const otherVariant = memoriesEvent({
 			...hidden,
