@@ -1,19 +1,18 @@
 ---
 /**
  * Opening of a sales page that sells with the name of the honoree: a full-screen envelope that opens
- * on the typed name, then the demos full screen with that same name. The film is the one of the Rosa
- * encantada demo and loads only when the visitor starts to write. Without JavaScript the envelope
- * stays closed over the same two buttons and the demos become a plain list.
+ * on the typed name, then the demos with that same name (`EventNameStyles.astro`). The film is the
+ * one of the Rosa encantada demo and loads only when the visitor starts to write. Without JavaScript
+ * the envelope stays closed over the same two buttons and the demos become a plain list.
  */
-import type { ImageMetadata } from 'astro';
-import { getImage, Image } from 'astro:assets';
+import Icon from '@/components/common/icons/Icon.astro';
+import EventNameStyles from '@/components/home/EventNameStyles.astro';
+import StartingPrice from '@/components/home/StartingPrice.astro';
 import Logo from '@/components/ui/Logo.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
 import type { EventPageData, NameOpening } from '@/data/event-pages.data';
-import { PRIMARY_CTA_LABEL } from '@/data/landing-page.data';
-import { buildVitrinaMessage } from '@/data/landing-vitrina.data';
-import { getEventAsset } from '@/lib/assets/asset-registry';
-import { NAME_MAX_LENGTH } from '@/lib/landing/named-quote';
+import { landingData } from '@/data/landing-page.data';
+import { NAME_MAX_LENGTH, SAMPLE_NAME } from '@/lib/landing/named-quote';
 import '@/styles/home/_event-name-screens.scss';
 
 interface Props {
@@ -21,12 +20,19 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const { event, opening } = page;
-const quote = { eventType: event.eventType, eventLabel: event.label };
+const { event } = page;
 const heroSection = `${page.id}-hero`;
-const demosSection = `${page.id}-demos`;
+const demosLink = {
+	href: '#demos',
+	'data-track-event': 'cta_clicked',
+	'data-track-section': heroSection,
+	'data-track-cta': 'event_page_demos',
+	'data-track-intent': 'demo_showroom',
+	'data-track-destination': 'demo',
+};
+const quote = { eventType: event.eventType, eventLabel: event.label };
 
-// Keep in step with the `wide` mixin of `_event-name-screens.scss`.
+// Keep in step with the `wide` mixin of `_event-name-media.scss`.
 const wideMedia = '(min-width: 860px) and (min-aspect-ratio: 1/1)';
 const film = '/videos/demo-xv-enchanted-rose/opening';
 const nameField = {
@@ -36,33 +42,6 @@ const nameField = {
 	spellcheck: 'false',
 	enterkeyhint: 'go',
 } as const;
-
-/** Sources of a photo that covers the screen: its width follows the height once that is the limit. */
-async function screenPhoto(photo: ImageMetadata, widths: number[]) {
-	const ratio = Math.ceil((photo.width / photo.height) * 100);
-	const { srcSet } = await getImage({
-		src: photo,
-		format: 'webp',
-		widths: widths.filter((width) => width <= photo.width),
-	});
-	return { srcset: srcSet.attribute, sizes: `max(100vw, ${ratio}vh)` };
-}
-
-const styles = await Promise.all(
-	page.demos.map(async (demo, index) => {
-		const photos = opening.photos[index];
-		const tall = photos && getEventAsset(demo.slug, photos.tall);
-		const wide = photos && getEventAsset(demo.slug, photos.wide);
-		if (!tall || !wide) throw new Error(`Demo ${demo.slug} lacks a full-screen photo.`);
-		return {
-			demo,
-			tall,
-			tallSet: await screenPhoto(tall, [540, 800, 1080, 1440]),
-			wideSet: await screenPhoto(wide, [1200, 1536, 1920, 2400]),
-		};
-	}),
-);
-const firstPerson = page.demos[0]?.person;
 ---
 
 <div class="event-name-screens" data-name-screens>
@@ -104,11 +83,17 @@ const firstPerson = page.demos[0]?.person;
 				<Logo version="compacto" tone="oscuro" width={124} />
 			</a>
 			<div class="event-envelope__copy">
-				<h1 class="event-envelope__title" id="event-title">{page.title}</h1>
+				<div class="event-envelope__head">
+					<h1 class="event-envelope__title" id="event-title">{page.title}</h1>
+					<p class="event-envelope__price">
+						<strong><StartingPrice /></strong>
+						{landingData.hero.priceSuffix}
+					</p>
+				</div>
 				{/* No `name` on the field: a plain submit must not put it in the address. */}
 				<form class="event-envelope__form" action="#demos">
 					<label for="event-name">Escribe el nombre de la quinceañera</label>
-					<input id="event-name" type="text" placeholder="Sofía" {...nameField} />
+					<input id="event-name" type="text" placeholder={SAMPLE_NAME} {...nameField} />
 					<button
 						class="landing-button"
 						data-track-event="cta_clicked"
@@ -122,6 +107,14 @@ const firstPerson = page.demos[0]?.person;
 						Abrir su invitación
 					</button>
 					<small>Sin anticipo: pagas al aprobarla terminada</small>
+					<a
+						class="landing-link event-envelope__down"
+						data-track-label="Ver los cinco estilos"
+						{...demosLink}
+					>
+						Ver los cinco estilos
+						<Icon name="ChevronDown" size={18} />
+					</a>
 				</form>
 			</div>
 			<div
@@ -132,7 +125,7 @@ const firstPerson = page.demos[0]?.person;
 				data-letter
 			>
 				<p>Mis XV años</p>
-				<p class="event-envelope__name" data-letter-name>Sofía</p>
+				<p class="event-envelope__name" data-letter-name>{SAMPLE_NAME}</p>
 				<p>Acompáñame a celebrar</p>
 			</div>
 			<div class="event-envelope__next">
@@ -144,16 +137,7 @@ const firstPerson = page.demos[0]?.person;
 					campaignSection="HERO"
 					{...quote}
 				/>
-				<a
-					class="landing-link"
-					href="#demos"
-					data-track-event="cta_clicked"
-					data-track-section={heroSection}
-					data-track-cta="event_page_demos"
-					data-track-label="Verlo en cinco estilos"
-					data-track-intent="demo_showroom"
-					data-track-destination="demo"
-				>
+				<a class="landing-link" data-track-label="Verlo en cinco estilos" {...demosLink}>
 					Verlo en cinco estilos
 				</a>
 				<button type="button" class="landing-link event-screen__scripted" data-name-again>
@@ -163,97 +147,7 @@ const firstPerson = page.demos[0]?.person;
 		</div>
 	</section>
 
-	<section
-		class="event-screen"
-		id="demos"
-		aria-labelledby="demos-title"
-		data-track-section={demosSection}
-	>
-		<div class="event-screen__stage event-styles" data-styles>
-			<div class="event-styles__copy">
-				<h2 class="event-styles__title" id="demos-title">Su nombre en cinco estilos</h2>
-				<input
-					class="event-styles__name event-screen__scripted"
-					type="text"
-					aria-label="Nombre de la quinceañera"
-					aria-describedby="demos-hint"
-					value={firstPerson}
-					{...nameField}
-					enterkeyhint="done"
-				/>
-				<p class="event-styles__hint event-screen__scripted" id="demos-hint">
-					Toca el nombre y escribe el suyo. Desliza para cambiar de estilo.
-				</p>
-				<div class="event-styles__picks event-screen__scripted" role="group" aria-label="Estilos">
-					{
-						styles.map(({ demo, tall }, index) => (
-							<button
-								type="button"
-								aria-label={demo.name}
-								aria-pressed={index === 0 ? 'true' : 'false'}
-								data-style-pick
-							>
-								<Image src={tall} alt="" width={192} loading="lazy" />
-							</button>
-						))
-					}
-				</div>
-				<p class="event-styles__status" aria-live="polite" data-style-status></p>
-			</div>
-			<ul class="event-styles__list" role="list">
-				{
-					styles.map(({ demo, tall, tallSet, wideSet }, index) => (
-						<li
-							class:list={['event-style', { 'is-current': index === 0 }]}
-							data-style={demo.slug}
-							data-style-name={demo.name}
-							data-person={demo.person}
-						>
-							<picture>
-								<source media={wideMedia} {...wideSet} />
-								<img
-									class="event-screen__cover"
-									src={tall.src}
-									{...tallSet}
-									alt=""
-									width={tall.width}
-									height={tall.height}
-									loading="lazy"
-									decoding="async"
-								/>
-							</picture>
-							<div class="event-style__actions">
-								<h3 class="event-style__name">{demo.name}</h3>
-								<WhatsAppButton
-									className="landing-button"
-									ariaLabel={`${PRIMARY_CTA_LABEL} estilo ${demo.name}, por WhatsApp`}
-									message={buildVitrinaMessage(event, demo, 'PAGINA')}
-									trackSection={demosSection}
-									trackCta="whatsapp-vitrina"
-									campaignSection="DEMO"
-									{...quote}
-								/>
-								<a
-									class="landing-link"
-									href={demo.href}
-									data-track-event="cta_clicked"
-									data-track-section={demosSection}
-									data-track-cta={`demo_open_${demo.slug}`}
-									data-track-label="Ver demo"
-									data-track-intent="demo_showroom"
-									data-track-destination="demo"
-									data-demo-slug={demo.slug}
-									data-event-type={event.eventType}
-								>
-									Ver la demo {demo.name}
-								</a>
-							</div>
-						</li>
-					))
-				}
-			</ul>
-		</div>
-	</section>
+	<EventNameStyles page={page} nameField={nameField} />
 </div>
 
 <script>

@@ -18,8 +18,8 @@ describe('event pages data', () => {
 		expect(BODA_PAGE.demos.map((demo) => demo.name)).toEqual(['Brisa', 'Añil']);
 	});
 
-	it('gives every XV demo a full-screen photo for both screens, in the order of the page', () => {
-		expect(XV_PAGE.opening.photos.map((photo) => photo.slug)).toEqual(
+	it('describes every XV style, in the order of the page', () => {
+		expect(XV_PAGE.opening.styles.map((style) => style.slug)).toEqual(
 			XV_PAGE.demos.map((demo) => demo.slug),
 		);
 	});

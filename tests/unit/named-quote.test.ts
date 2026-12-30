@@ -3,8 +3,10 @@ import {
 	addNameToMessage,
 	buildNamedChatUrl,
 	cleanName,
+	keepName,
 	NAME_MAX_LENGTH,
 	readChatPhone,
+	readKeptName,
 } from '@/lib/landing/named-quote';
 
 const PHONE = '5216681234567';
@@ -23,6 +25,42 @@ describe('WhatsApp quote with a typed name', () => {
 		);
 		expect(addNameToMessage(XV_PAGE.message, '')).toBe(XV_PAGE.message);
 		expect(addNameToMessage('Hola', 'Sofía')).toBe('Hola a nombre de Sofía');
+	});
+
+	describe('kept for the way back from a demo', () => {
+		const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+		const setWindow = (value: unknown) =>
+			Object.defineProperty(globalThis, 'window', { value, configurable: true });
+		afterEach(() => {
+			if (original) Object.defineProperty(globalThis, 'window', original);
+			else Reflect.deleteProperty(globalThis, 'window');
+		});
+
+		it('returns the last name of the tab, and forgets it when the field is emptied', () => {
+			const items = new Map<string, string>();
+			setWindow({
+				sessionStorage: {
+					getItem: (key: string) => items.get(key) ?? null,
+					setItem: (key: string, value: string) => items.set(key, value),
+					removeItem: (key: string) => items.delete(key),
+				},
+			});
+			expect(readKeptName()).toBe('');
+			keepName('Sofía');
+			expect(readKeptName()).toBe('Sofía');
+			keepName('');
+			expect(items.size).toBe(0);
+		});
+
+		it('works without storage', () => {
+			setWindow({
+				get sessionStorage(): never {
+					throw new Error('blocked');
+				},
+			});
+			expect(() => keepName('Sofía')).not.toThrow();
+			expect(readKeptName()).toBe('');
+		});
 	});
 
 	it('takes the number only from a WhatsApp link', () => {

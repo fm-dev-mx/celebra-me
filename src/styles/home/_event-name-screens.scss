@@ -1,22 +1,9 @@
-// Full-screen opening of an event page (EventNameScreens.astro): the envelope that opens on a name
-// and the demos with that same name. Sizes that depend on the screen use container units, so the
-// script only says how wide the name is (`--name-ems`).
+// Full-screen opening of an event page (EventNameScreens.astro): the envelope that opens on a name.
+// The demos with that name are in `_event-name-styles.scss`. Sizes that depend on the screen use
+// container units, so the script only says how wide the name is (`--name-ems`).
 @use '../fonts/pinyon-script';
 @use '../global/a11y' as a11y;
-
-// Keep in step with `wideMedia` in EventNameScreens.astro.
-@mixin wide {
-	@media (width >= 860px) and (aspect-ratio >= 1) {
-		@content;
-	}
-}
-
-// The page without JavaScript: closed envelope and a plain list of demos.
-@mixin unscripted {
-	@media (scripting: none) {
-		@content;
-	}
-}
+@use 'event-name-media' as media;
 
 .event-name-screens {
 	--screen-ground: rgb(29 15 18);
@@ -47,13 +34,17 @@
 		white-space: nowrap;
 	}
 
-	.landing-link {
+	:is(.landing-link, .landing-link.whatsapp-button) {
 		@include a11y.touch-target;
 
 		padding-inline: 6px;
 		color: var(--screen-ivory);
 		font-weight: 400;
 		cursor: pointer;
+
+		svg {
+			color: inherit;
+		}
 
 		&:hover {
 			color: var(--screen-ivory);
@@ -122,8 +113,8 @@
 			rgb(29 15 18 / 95%) 0,
 			rgb(29 15 18 / 79%) 17%,
 			rgb(29 15 18 / 0%) 34%,
-			rgb(29 15 18 / 0%) 62%,
-			rgb(29 15 18 / 90%) 78%,
+			rgb(29 15 18 / 0%) var(--shade-from, 58%),
+			rgb(29 15 18 / 90%) var(--shade-to, 74%),
 			var(--screen-ground) 100%
 		);
 
@@ -131,7 +122,7 @@
 			transition: opacity 0.8s;
 		}
 
-		@include wide {
+		@include media.wide {
 			background: linear-gradient(
 				90deg,
 				var(--screen-ground) 0,
@@ -162,7 +153,7 @@
 			transition: opacity 0.45s;
 		}
 
-		@include wide {
+		@include media.wide {
 			justify-content: center;
 			gap: 28px;
 			width: 33%;
@@ -179,10 +170,36 @@
 		text-align: center;
 		text-wrap: balance;
 
-		@include wide {
+		@include media.wide {
 			--title-size: clamp(2.375rem, 3.9vw, 3.875rem);
 
 			text-align: left;
+		}
+	}
+
+	&__price {
+		margin-top: 10px;
+		font-size: var(--landing-text-body);
+		text-align: center;
+
+		strong {
+			margin-right: 0.2em;
+			font: 500 1.5rem/1 var(--landing-serif);
+			font-variant-numeric: lining-nums;
+		}
+
+		@include media.wide {
+			margin-top: 18px;
+			text-align: left;
+		}
+	}
+
+	// Says that the page goes on under the envelope.
+	&__down {
+		justify-self: center;
+
+		@include media.wide {
+			justify-self: start;
 		}
 	}
 
@@ -219,7 +236,7 @@
 			font-size: var(--landing-text-note);
 		}
 
-		@include wide {
+		@include media.wide {
 			margin-inline: 0;
 			text-align: left;
 
@@ -228,7 +245,7 @@
 			}
 		}
 
-		@include unscripted {
+		@include media.unscripted {
 			display: none;
 		}
 	}
@@ -264,7 +281,7 @@
 			transform: translateY(10px);
 		}
 
-		@include wide {
+		@include media.wide {
 			--px: max(100cqw / 1600, 100cqh / 1000);
 			--sheet: calc(var(--px) * 544);
 
@@ -299,14 +316,14 @@
 			grid-column: 1 / -1;
 		}
 
-		@include wide {
+		@include media.wide {
 			inset: auto 3vw 5vh auto;
 			width: 25vw;
 			padding: 0;
 			background: none;
 		}
 
-		@include unscripted {
+		@include media.unscripted {
 			opacity: 100%;
 			visibility: visible;
 		}
@@ -372,282 +389,25 @@
 
 // The cookie notice sits on the bottom edge until it is answered: the controls stay above it.
 body:has(#consent-banner-bar[style*='block']) {
+	.event-envelope {
+		--shade-from: 34%;
+		--shade-to: 56%;
+	}
+
 	.event-envelope__copy,
 	.event-envelope__next {
 		padding-bottom: 128px;
 	}
 
-	.event-styles {
-		--foot: 124px;
-	}
-
 	.event-envelope__next {
-		@include wide {
+		@include media.wide {
 			padding-bottom: 64px;
 		}
 	}
 }
 
-.event-styles {
-	// Space under the buttons, and the height of the buttons of each style.
-	--foot: 18px;
-	--actions: 102px;
-
-	background: rgb(0 0 0);
-	touch-action: pan-y;
-
-	@include wide {
-		--foot: 5vh;
-		--actions: 54px;
-	}
-
-	&__copy {
-		position: absolute;
-		z-index: 4;
-		inset: auto 0 calc(var(--foot) + var(--actions) + 12px);
-		display: grid;
-		justify-items: center;
-		gap: 12px;
-		padding-inline: 20px;
-		text-align: center;
-
-		@include wide {
-			justify-items: start;
-			width: 62%;
-			padding-inline: 4vw 0;
-			text-align: left;
-		}
-	}
-
-	&__title {
-		color: inherit;
-		font: 500 1.0625rem/1.3 var(--landing-sans);
-
-		@include wide {
-			font-size: var(--landing-text-lead-lg);
-		}
-	}
-
-	&__name {
-		--name-size: min(118px, (100cqw - 64px) / var(--name-ems, 2.4));
-
-		width: 100%;
-		height: 1.5em;
-		padding: 0 0.1em;
-		border: 0;
-		border-radius: var(--landing-radius-chip);
-		background: none;
-		color: rgb(255 255 255);
-		font: 400 var(--name-size) / 1.15 var(--screen-script);
-		text-align: center;
-		text-shadow: 0 2px 30px rgb(0 0 0 / 60%);
-
-		@include wide {
-			--name-size: min(190px, 23cqh, 50cqw / var(--name-ems, 2.4));
-
-			text-align: left;
-		}
-	}
-
-	&__hint {
-		color: rgb(241 228 220);
-		font-size: var(--landing-text-note);
-	}
-
-	&__picks {
-		display: flex;
-		justify-content: center;
-		gap: 10px;
-
-		button {
-			width: min(54px, (100cqw - 80px) / 5);
-			aspect-ratio: 1;
-			padding: 0;
-			overflow: hidden;
-			border: 2px solid rgb(255 255 255 / 40%);
-			border-radius: 50%;
-			background: rgb(51 51 51);
-			cursor: pointer;
-
-			&[aria-pressed='true'] {
-				border: 3px solid rgb(255 255 255);
-			}
-
-			@include wide {
-				width: 64px;
-			}
-		}
-
-		img {
-			display: block;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			object-position: 50% 18%;
-		}
-	}
-
-	&__status {
-		@include a11y.visually-hidden;
-	}
-
-	&__list {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-}
-
-.event-style {
-	position: absolute;
-	inset: 0;
-	visibility: hidden;
-
-	&.is-leaving {
-		z-index: 1;
-		visibility: visible;
-	}
-
-	&.is-current {
-		z-index: 2;
-		visibility: visible;
-	}
-
-	// Veil under the words.
-	&::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			rgb(0 0 0 / 47%) 0,
-			rgb(0 0 0 / 0%) 20%,
-			rgb(0 0 0 / 0%) 34%,
-			rgb(0 0 0 / 60%) 52%,
-			rgb(0 0 0 / 80%) 74%,
-			rgb(0 0 0 / 93%) 100%
-		);
-		pointer-events: none;
-
-		@include wide {
-			background:
-				linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 0%) 22%),
-				linear-gradient(
-					90deg,
-					rgb(0 0 0 / 80%) 0,
-					rgb(0 0 0 / 40%) 34%,
-					rgb(0 0 0 / 0%) 62%
-				);
-		}
-	}
-
-	.event-screen__cover {
-		object-position: 50% 30%;
-		transform: scale(1.09);
-	}
-
-	&:is([data-style='demo-xv-western'], [data-style='demo-xv-enchanted-rose']) {
-		.event-screen__cover {
-			object-position: 50% 40%;
-		}
-	}
-
-	&.is-current .event-screen__cover {
-		transform: none;
-
-		@include a11y.motion-safe {
-			transition: transform 6s cubic-bezier(0.1, 0.6, 0.2, 1);
-		}
-	}
-
-	&__actions {
-		position: absolute;
-		z-index: 1;
-		inset: auto 0 var(--foot);
-		display: grid;
-		justify-items: center;
-		gap: 4px;
-
-		@include wide {
-			display: flex;
-			align-items: center;
-			gap: 16px;
-			padding-left: 4vw;
-		}
-	}
-
-	&__name {
-		@include a11y.visually-hidden;
-	}
-}
-
-@include unscripted {
+@include media.unscripted {
 	.event-name-screens .event-screen__scripted {
 		display: none;
-	}
-
-	.event-screen__stage.event-styles {
-		container-type: inline-size;
-		height: auto;
-		padding: 56px 20px;
-	}
-
-	.event-styles__copy {
-		position: static;
-		justify-items: center;
-		width: auto;
-		padding: 0;
-	}
-
-	.event-styles__list {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 40px 26px;
-		margin-top: 28px;
-	}
-
-	.event-style {
-		position: relative;
-		inset: auto;
-		flex: 0 1 300px;
-		visibility: visible;
-
-		@include wide {
-			flex-basis: 380px;
-		}
-
-		&::after {
-			display: none;
-		}
-
-		.event-screen__cover {
-			position: static;
-			height: auto;
-			aspect-ratio: 2 / 3;
-			border-radius: var(--landing-radius-card);
-			transform: none;
-
-			@include wide {
-				aspect-ratio: 3 / 2;
-			}
-		}
-	}
-
-	.event-style__actions {
-		position: static;
-		display: grid;
-		justify-items: center;
-		margin-top: 14px;
-		padding: 0;
-	}
-
-	.event-style__name {
-		position: static;
-		width: auto;
-		height: auto;
-		margin: 0 0 8px;
-		clip-path: none;
-		color: inherit;
-		font: 500 2.1rem/1.1 var(--landing-serif);
 	}
 }

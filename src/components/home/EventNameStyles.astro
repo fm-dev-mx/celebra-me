@@ -1,0 +1,135 @@
+---
+/**
+ * Second name screen of a sales page: the real cover of each demo inside a phone, with the typed name
+ * in the lettering of that demo, over satin dyed like the case of its invitation. Every style renders
+ * in the same grid areas and only the current one is visible. Without JavaScript the styles are a
+ * plain list that shows the sample name.
+ */
+import { Image } from 'astro:assets';
+import satin from '@/assets/images/ornaments/satin-folds.webp';
+import Icon from '@/components/common/icons/Icon.astro';
+import DemoCover from '@/components/home/DemoCover.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import type { EventPageData, NameOpening } from '@/data/event-pages.data';
+import { buildVitrinaDemoStyles, buildVitrinaMessage } from '@/data/landing-vitrina.data';
+import { SAMPLE_NAME } from '@/lib/landing/named-quote';
+import '@/styles/home/_event-name-styles.scss';
+
+interface Props {
+	page: EventPageData<NameOpening>;
+	/** Attributes shared by the name fields of the page. */
+	nameField: Record<string, string | number>;
+}
+
+const { page, nameField } = Astro.props;
+const { event, demos, opening } = page;
+const trackSection = `${page.id}-demos`;
+---
+
+<style is:inline set:html={buildVitrinaDemoStyles()}></style>
+<section
+	class="event-screen"
+	id="demos"
+	aria-labelledby="demos-title"
+	data-track-section={trackSection}
+	data-sticky-cta-hidden
+>
+	<div class="event-styles" data-styles data-tone={demos[0]?.slug}>
+		<div class="event-styles__satin" aria-hidden="true">
+			<Image src={satin} alt="" widths={[448, 896]} sizes="100vw" loading="lazy" />
+			<span data-sheen></span>
+		</div>
+		<div class="event-styles__copy">
+			<h2 class="event-styles__title" id="demos-title">Elige su estilo</h2>
+			<p class="event-styles__lead event-screen__scripted">Escribe su nombre y míralo en la portada de cada invitación.</p>
+		</div>
+		<label class="event-styles__field event-screen__scripted">
+			<span>Nombre de la quinceañera</span>
+			<input type="text" placeholder={`Por ejemplo, ${SAMPLE_NAME}`} {...nameField} enterkeyhint="done" />
+		</label>
+		<button
+			type="button"
+			class="event-styles__step event-screen__scripted"
+			aria-label="Estilo anterior"
+			data-style-step="-1"
+		>
+			<Icon name="ChevronDown" size={24} />
+		</button>
+		<button
+			type="button"
+			class="event-styles__step event-screen__scripted"
+			aria-label="Estilo siguiente"
+			data-style-step="1"
+		>
+			<Icon name="ChevronDown" size={24} />
+		</button>
+		<div class="event-styles__picks event-screen__scripted" role="group" aria-label="Estilos">
+			{
+				demos.map((demo, index) => (
+					<button type="button" aria-pressed={index === 0 ? 'true' : 'false'} data-style-pick>
+						<DemoCover demo={demo} view="thumb" widths={[96, 192]} sizes="60px" />
+						{demo.name}
+					</button>
+				))
+			}
+		</div>
+		<p class="event-styles__status" aria-live="polite" data-style-status></p>
+		<ul class="event-styles__list" role="list">
+			{
+				demos.map((demo, index) => (
+					<li
+						class:list={['event-style', { 'is-current': index === 0 }]}
+						data-style={demo.slug}
+						data-style-name={demo.name}
+					>
+						<div class="event-style__caption">
+							<h3>Estilo {demo.name}</h3>
+							<p>{opening.styles[index]?.note}</p>
+						</div>
+						<div class="event-style__phone">
+							<div class="event-style__screen" data-style-screen>
+								<DemoCover
+									demo={demo}
+									view="nameless"
+									widths={[280, 420, 640, 960]}
+									sizes="(min-width: 860px) 370px, 250px"
+								/>
+								<p class="event-style__written" data-style-written>{SAMPLE_NAME}</p>
+							</div>
+						</div>
+						<div class="event-style__actions">
+							<a
+								class="landing-button"
+								href={demo.href}
+								data-track-event="cta_clicked"
+								data-track-section={trackSection}
+								data-track-cta={`demo_open_${demo.slug}`}
+								data-track-label="Ver demo"
+								data-track-intent="demo_showroom"
+								data-track-destination="demo"
+								data-demo-slug={demo.slug}
+								data-event-type={event.eventType}
+							>
+								{/* One piece: the button leaves a gap between its children. */}
+								<span>
+									Ver la demo <span class="event-style__demo-name">{demo.name}</span>
+								</span>
+							</a>
+							<WhatsAppButton
+								className="landing-link"
+								label="Quiero este estilo"
+								ariaLabel={`Quiero este estilo: ${demo.name}, por WhatsApp`}
+								message={buildVitrinaMessage(event, demo, 'PAGINA')}
+								trackSection={trackSection}
+								trackCta="whatsapp-vitrina"
+								campaignSection="DEMO"
+								eventType={event.eventType}
+								eventLabel={event.label}
+							/>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
