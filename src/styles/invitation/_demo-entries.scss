@@ -315,14 +315,6 @@ html:has(.demo-entry-panel[open]) {
 		--ec-book-top: 1.5rem;
 	}
 
-	// The nudge joins the drop instead of replacing it: a replaced drop starts again when the cue
-	// ends, and the ribbon would be missing (and out of reach) for its whole delay.
-	&.is-idle-cue .ec-ribbon-anchor {
-		animation:
-			ecCollectorRibbonDrop 700ms 1.3s linear backwards,
-			ecCollectorRibbonNudge 900ms 250ms cubic-bezier(0.45, 0, 0.55, 1);
-	}
-
 	// Its three lines stay inside the disc.
 	.ec-face__seal {
 		--demo-entry-seal-size: max(0.34rem, calc(var(--ec-book-w) * 0.0145));
