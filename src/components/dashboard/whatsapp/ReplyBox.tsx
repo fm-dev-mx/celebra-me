@@ -9,24 +9,32 @@ export interface ReplyDraft {
 	requestId: string | null;
 }
 
+/** With `replaces`, a late answer leaves alone whatever was written or sent after that attempt. */
+export type SaveDraft = (chatId: string, draft: ReplyDraft, replaces?: ReplyDraft) => void;
+
 interface Props {
 	chat: InboxChat;
 	now: number;
 	draft: ReplyDraft | undefined;
 	/** Kept outside, so a draft survives opening another chat. */
-	onDraft: (chatId: string, draft: ReplyDraft) => void;
+	onDraft: SaveDraft;
 	onSent: () => void;
 }
 
 const EMPTY: ReplyDraft = { text: '', requestId: null };
 const MAYBE_SENT =
 	'No se supo si el mensaje salió. Puede enviarlo otra vez: la persona no lo recibirá doble.';
+const EARLIER_MAYBE_SENT =
+	'Puede que el intento anterior sí haya llegado: compruébelo antes de escribirlo de nuevo.';
 const UNCONFIRMED =
 	'WhatsApp no confirmó el envío. Pregúntele a la persona si le llegó antes de escribirlo de nuevo.';
 
-/** A rejection says that this attempt sent nothing; an earlier one may have, so its id stays. */
+/** Only an answer that rejects the request says that this attempt sent nothing; a 408 is no answer. */
 const wasRejected = (error: unknown) =>
-	error instanceof InboxApiError && error.status >= 400 && error.status < 500;
+	error instanceof InboxApiError &&
+	error.status >= 400 &&
+	error.status < 500 &&
+	error.status !== 408;
 
 function lockedReason(chat: InboxChat): string {
 	if (!chat.replyUntil)
@@ -41,9 +49,9 @@ export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: 
 	const [result, setResult] = useState<{ text: string; isError: boolean } | null>(null);
 	const isLocked = !replyTimeLeft(chat.replyUntil, now);
 
-	function change(next: ReplyDraft) {
+	function change(next: ReplyDraft, replaces?: ReplyDraft) {
 		setDraft(next);
-		onDraft(chat.id, next);
+		onDraft(chat.id, next, replaces);
 	}
 
 	async function submit(event?: FormEvent) {
@@ -58,19 +66,21 @@ export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: 
 		try {
 			const answer = await sendReply({ chatId: chat.id, ...attempt });
 			if ('message' in answer) {
-				change({ text, requestId: null });
+				change({ text, requestId: null }, attempt);
 				setResult({ text: `No se envió. ${answer.message}`, isError: true });
 			} else {
 				const isSent = answer.outcome === 'sent';
-				change(EMPTY);
+				change(EMPTY, attempt);
 				setResult({ text: isSent ? 'Mensaje enviado.' : UNCONFIRMED, isError: !isSent });
 			}
 			onSent();
 		} catch (error) {
+			if (!wasRejected(error)) return setResult({ text: MAYBE_SENT, isError: true });
+			// Back to the id it had: the one of an earlier attempt that may have gone out.
+			change({ text, requestId }, attempt);
+			const reason = messageOf(error, 'No se envió. Intente de nuevo.');
 			setResult({
-				text: wasRejected(error)
-					? messageOf(error, 'No se envió. Intente de nuevo.')
-					: MAYBE_SENT,
+				text: requestId ? `${reason} ${EARLIER_MAYBE_SENT}` : reason,
 				isError: true,
 			});
 		} finally {
