@@ -55,7 +55,7 @@ function OrderFacts({ detail }: { detail: ClientDetail }) {
 			</div>
 			<div>
 				<dt>Total</dt>
-				<dd>{formatMxn(order.totalAmount)}</dd>
+				<dd>{order.totalAmount > 0 ? formatMxn(order.totalAmount) : 'Desconocido'}</dd>
 			</div>
 			<div>
 				<dt>Pagado</dt>
@@ -63,13 +63,17 @@ function OrderFacts({ detail }: { detail: ClientDetail }) {
 			</div>
 			<div>
 				<dt>Saldo</dt>
-				<dd>{formatMxn(order.balanceDue)}</dd>
+				<dd>{order.totalAmount > 0 ? formatMxn(order.balanceDue) : 'Desconocido'}</dd>
 			</div>
 		</dl>
 	);
 }
 
 /** The person of the chat as «Ventas» knows them, beside the chat; or the way to create the record. */
+/** No order yet, and the next step does not already lead to a new one. */
+const lacksOrderAction = (detail: ClientDetail | null): boolean =>
+	detail?.orders.length === 0 && detail.client.action?.kind !== 'register_order';
+
 export default function ChatRecord({ chat, onLinked }: Props) {
 	const id = useId();
 	const { clientKey } = chat;
@@ -155,7 +159,7 @@ export default function ChatRecord({ chat, onLinked }: Props) {
 						<a ref={record} className="btn-secondary" href={clientHref(clientKey)}>
 							Abrir la ficha
 						</a>
-						{detail?.orders.length === 0 && (
+						{lacksOrderAction(detail) && (
 							<a className="btn-secondary" href={newOrderHref(clientKey)}>
 								Crear pedido
 							</a>

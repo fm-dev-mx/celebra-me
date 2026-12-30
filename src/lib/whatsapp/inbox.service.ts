@@ -30,6 +30,7 @@ import {
 	getWhatsAppConversationById,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
+	listWhatsAppFailedReplies,
 	listWhatsAppReplyClocks,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
@@ -235,17 +236,38 @@ function previewOf(message: WhatsAppLastMessage | null): string | null {
 	return direction === 'outbound' ? `Usted: ${text}` : text;
 }
 
-type ReplyClock = Pick<WhatsAppConversation, 'lastMessageAt' | 'lastInboundAt'>;
+type ReplyClock = Pick<WhatsAppConversation, 'userId' | 'lastMessageAt' | 'lastInboundAt'>;
 
-/** The person wrote last. Both instants are the same one while nobody answered. */
-const awaitsReply = ({ lastMessageAt, lastInboundAt }: ReplyClock): boolean =>
-	lastInboundAt !== null && Date.parse(lastInboundAt) >= Date.parse(lastMessageAt);
+/** When WhatsApp last failed to deliver a reply to each person. */
+type FailedReplies = ReadonlyMap<string, number>;
+const NO_FAILURES: FailedReplies = new Map();
+
+async function readFailedReplies(): Promise<FailedReplies> {
+	const failures = new Map<string, number>();
+	// Newest first: the first one of each person is the one that counts.
+	for (const { userId, occurredAt } of await listWhatsAppFailedReplies())
+		if (!failures.has(userId)) failures.set(userId, Date.parse(occurredAt));
+	return failures;
+}
+
+/**
+ * The person wrote last, or the reply after it never arrived. Both instants are the same one while
+ * nobody answered; a reply that failed moved the clock without anyone reading it.
+ */
+function awaitsReply(chat: ReplyClock, failures: FailedReplies): boolean {
+	if (chat.lastInboundAt === null) return false;
+	const last = Date.parse(chat.lastMessageAt);
+	return Date.parse(chat.lastInboundAt) >= last || (failures.get(chat.userId) ?? 0) >= last;
+}
 
 const replyUntilOf = (chat: ReplyClock): string | null =>
 	evaluateWhatsAppReplyWindow(chat.lastInboundAt).expiresAt;
 
-const isDueSoon = (chat: ReplyClock, now: number): boolean =>
-	isReplyDueSoon({ awaitsReply: awaitsReply(chat), replyUntil: replyUntilOf(chat) }, now);
+const isDueSoon = (chat: ReplyClock, failures: FailedReplies, now: number): boolean =>
+	isReplyDueSoon(
+		{ awaitsReply: awaitsReply(chat, failures), replyUntil: replyUntilOf(chat) },
+		now,
+	);
 
 const HTTPS_RE = /^https:\/\//i;
 
@@ -264,6 +286,7 @@ function toChat(
 	chat: WhatsAppConversation,
 	last: WhatsAppLastMessage | null = null,
 	referral: Record<string, unknown> | null = null,
+	failures: FailedReplies = NO_FAILURES,
 ): InboxChat {
 	const phone = normalizeCommercialPhone(chat.phoneE164 ?? undefined);
 	return {
@@ -277,7 +300,7 @@ function toChat(
 		preview: previewOf(last),
 		replyUntil: replyUntilOf(chat),
 		unreadCount: chat.unreadCount,
-		awaitsReply: awaitsReply(chat),
+		awaitsReply: awaitsReply(chat, failures),
 		origin: originOf(referral),
 	};
 }
@@ -308,11 +331,15 @@ async function readChatsPage(
 	}
 }
 
-async function countUrgentChats(now: number): Promise<NonNullable<InboxChatPage['counts']>> {
-	const waiting = (await listWhatsAppReplyClocks()).filter(awaitsReply);
+async function countUrgentChats(
+	failed: Promise<FailedReplies>,
+	now: number,
+): Promise<NonNullable<InboxChatPage['counts']>> {
+	const [clocks, failures] = await Promise.all([listWhatsAppReplyClocks(), failed]);
+	const waiting = clocks.filter((chat) => awaitsReply(chat, failures));
 	return {
 		'sin-contestar': waiting.length,
-		'por-vencer': waiting.filter((chat) => isDueSoon(chat, now)).length,
+		'por-vencer': waiting.filter((chat) => isDueSoon(chat, failures, now)).length,
 	};
 }
 
@@ -325,16 +352,24 @@ export async function loadInboxChats(
 	const after = readCursor(cursor, (tie) => UUID_RE.test(tie));
 	const words = search?.trim().slice(0, SEARCH_MAX_LENGTH) || undefined;
 	const now = Date.now();
+	const failed = readFailedReplies();
+	const failures = await failed;
 	const keeps =
 		filter === 'todos'
 			? null
 			: (chat: ReplyClock) =>
-					filter === 'por-vencer' ? isDueSoon(chat, now) : awaitsReply(chat);
+					filter === 'por-vencer'
+						? isDueSoon(chat, failures, now)
+						: awaitsReply(chat, failures);
 	const [{ chats, nextCursor }, counts] = await Promise.all([
 		readChatsPage(after, words, keeps),
-		after ? null : countUrgentChats(now),
+		after ? null : countUrgentChats(failed, now),
 	]);
-	return { items: chats.map((chat) => toChat(chat, chat.lastMessage)), nextCursor, counts };
+	return {
+		items: chats.map((chat) => toChat(chat, chat.lastMessage, null, failures)),
+		nextCursor,
+		counts,
+	};
 }
 
 export async function loadInboxThread(chatId: string, cursor: string | null): Promise<InboxThread> {

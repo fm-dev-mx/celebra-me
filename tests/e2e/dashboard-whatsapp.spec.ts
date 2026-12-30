@@ -155,7 +155,7 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await chat(page, 'Luis Ortega').click();
 		await page.getByRole('button', { name: 'Ver ficha' }).click();
 		await expect(thread(page).getByText('Aún no tiene pedido.')).toBeVisible();
-		await expect(thread(page).getByRole('link', { name: 'Crear pedido' })).toBeVisible();
+		await expect(thread(page).getByRole('link', { name: 'Registrar pedido' })).toBeVisible();
 		await expectUsable(page);
 		await page.screenshot({ path: testInfo.outputPath('inbox-record-phone.png') });
 		await page.getByRole('button', { name: 'Volver' }).click();

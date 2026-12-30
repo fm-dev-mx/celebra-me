@@ -195,18 +195,30 @@ export async function listWhatsAppConversations(
 
 /** When each chat last had a message and when its person last wrote, for the chats someone wrote in. */
 export async function listWhatsAppReplyClocks(): Promise<
-	Array<Pick<WhatsAppConversation, 'lastMessageAt' | 'lastInboundAt'>>
+	Array<Pick<WhatsAppConversation, 'userId' | 'lastMessageAt' | 'lastInboundAt'>>
 > {
 	const rows = await supabaseRestRequest<
-		Array<Pick<ConversationRow, 'last_message_at' | 'last_inbound_at'>>
+		Array<Pick<ConversationRow, 'user_id' | 'last_message_at' | 'last_inbound_at'>>
 	>({
-		pathWithQuery: `whatsapp_conversations?select=last_message_at,last_inbound_at&last_inbound_at=not.is.null&order=last_message_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
+		pathWithQuery: `whatsapp_conversations?select=user_id,last_message_at,last_inbound_at&last_inbound_at=not.is.null&order=last_message_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
 		useServiceRole: true,
 	});
 	return rows.map((row) => ({
+		userId: row.user_id,
 		lastMessageAt: row.last_message_at,
 		lastInboundAt: row.last_inbound_at,
 	}));
+}
+
+/** The last reply that WhatsApp did not deliver to each person, newest first. */
+export async function listWhatsAppFailedReplies(): Promise<
+	Array<{ userId: string; occurredAt: string }>
+> {
+	const rows = await supabaseRestRequest<Array<{ user_id: string; occurred_at: string }>>({
+		pathWithQuery: `whatsapp_message_statuses?status=eq.failed&select=user_id,occurred_at&order=occurred_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
+		useServiceRole: true,
+	});
+	return rows.map((row) => ({ userId: row.user_id, occurredAt: row.occurred_at }));
 }
 
 /** What Meta said about the ad or post that started a chat: the first message that carries it. */

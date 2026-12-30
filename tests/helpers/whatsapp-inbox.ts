@@ -64,7 +64,11 @@ function client(
 						label: 'Registrar pago',
 						href: `/dashboard/ventas?cliente=${key}&pago=order-1`,
 					}
-				: null,
+				: {
+						kind: 'register_order',
+						label: 'Registrar pedido',
+						href: `/dashboard/ventas?cliente=${key}&pedido=nuevo`,
+					},
 			balanceDue,
 		},
 		customerId: order ? key : null,

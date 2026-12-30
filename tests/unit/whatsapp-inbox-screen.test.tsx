@@ -174,7 +174,11 @@ describe('the record beside the chat', () => {
 		);
 		backend.failing.clients = undefined;
 		fireEvent.click(record.getByRole('button', { name: 'Reintentar' }));
-		expect(await record.findByRole('link', { name: 'Crear pedido' })).toBeTruthy();
+		expect(
+			(await record.findByRole('link', { name: 'Registrar pedido' })).getAttribute('href'),
+		).toBe('/dashboard/ventas?cliente=lead-luis&pedido=nuevo');
+		// One way to the order, not two that do the same.
+		expect(record.queryByRole('link', { name: 'Crear pedido' })).toBeNull();
 		expect(record.getByText('Aún no tiene pedido.')).toBeTruthy();
 	});
 

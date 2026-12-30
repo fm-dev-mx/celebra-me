@@ -23,6 +23,7 @@ jest.mock('@/lib/whatsapp/inbox.repository', () => ({
 	linkWhatsAppConversationToClient: jest.fn(async () => true),
 	listWhatsAppConversations: jest.fn(),
 	listWhatsAppReplyClocks: jest.fn(async () => []),
+	listWhatsAppFailedReplies: jest.fn(async () => []),
 	markWhatsAppConversationRead: jest.fn(),
 	readWhatsAppThread: jest.fn(),
 }));
@@ -113,6 +114,7 @@ beforeEach(() => {
 	jest.clearAllMocks();
 	repo.findWhatsAppReferral.mockResolvedValue(null);
 	repo.listWhatsAppReplyClocks.mockResolvedValue([]);
+	repo.listWhatsAppFailedReplies.mockResolvedValue([]);
 	repo.linkWhatsAppConversationToClient.mockResolvedValue(true);
 });
 
@@ -198,7 +200,8 @@ describe('the list of chats', () => {
 
 	it('counts what waits for an answer and what is about to close', async () => {
 		jest.useFakeTimers({ now: Date.parse('2026-12-30T07:00:00Z') });
-		const clock = (lastInboundAt: string, lastMessageAt = lastInboundAt) => ({
+		const clock = (lastInboundAt: string, lastMessageAt = lastInboundAt, userId = 'u') => ({
+			userId,
 			lastInboundAt,
 			lastMessageAt,
 		});
@@ -212,9 +215,17 @@ describe('the list of chats', () => {
 			clock(EARLIER, SENT_AT),
 			// Closed two hours ago.
 			clock('2026-12-29T05:00:00+00:00'),
+			// The only reply never arrived: it still waits, and closes in two hours.
+			clock(EARLIER, SENT_AT, 'rejected'),
+			// A reply failed, and a later one went out.
+			clock(EARLIER, '2026-12-29T11:00:00+00:00', 'retried'),
+		]);
+		repo.listWhatsAppFailedReplies.mockResolvedValue([
+			{ userId: 'rejected', occurredAt: SENT_AT },
+			{ userId: 'retried', occurredAt: SENT_AT },
 		]);
 		const first = await (await getChats(get('/chats'))).json();
-		expect(first.data.counts).toEqual({ 'sin-contestar': 3, 'por-vencer': 1 });
+		expect(first.data.counts).toEqual({ 'sin-contestar': 4, 'por-vencer': 2 });
 		jest.useRealTimers();
 	});
 

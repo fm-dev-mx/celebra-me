@@ -16,6 +16,7 @@ import {
 	getWhatsAppConversationById,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
+	listWhatsAppFailedReplies,
 	listWhatsAppReplyClocks,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
@@ -518,17 +519,27 @@ describe('WhatsApp inbox repository', () => {
 	it('reads the reply clocks of the chats someone wrote to, and the ad of the first message', async () => {
 		request.mockResolvedValueOnce([
 			{
+				user_id: 'meta-user-1',
 				last_message_at: '2026-12-29T10:00:00+00:00',
 				last_inbound_at: '2026-12-29T09:00:00+00:00',
 			},
 		]);
 		await expect(listWhatsAppReplyClocks()).resolves.toEqual([
 			{
+				userId: 'meta-user-1',
 				lastMessageAt: '2026-12-29T10:00:00+00:00',
 				lastInboundAt: '2026-12-29T09:00:00+00:00',
 			},
 		]);
 		expect(request.mock.calls[0]![0].pathWithQuery).toContain('last_inbound_at=not.is.null');
+
+		request.mockResolvedValueOnce([
+			{ user_id: 'meta-user-1', occurred_at: '2026-12-29T10:00:00+00:00' },
+		]);
+		await expect(listWhatsAppFailedReplies()).resolves.toEqual([
+			{ userId: 'meta-user-1', occurredAt: '2026-12-29T10:00:00+00:00' },
+		]);
+		expect(request.mock.calls[1]![0].pathWithQuery).toContain('status=eq.failed');
 
 		request.mockResolvedValueOnce([{ referral: { source_type: 'ad', headline: 'XV' } }]);
 		await expect(findWhatsAppReferral('11111111-1111-4111-8111-111111111111')).resolves.toEqual(
@@ -537,7 +548,7 @@ describe('WhatsApp inbox repository', () => {
 				headline: 'XV',
 			},
 		);
-		const query = request.mock.calls[1]![0].pathWithQuery;
+		const query = request.mock.calls[2]![0].pathWithQuery;
 		expect(query).toContain('direction=eq.inbound');
 		expect(query).toContain('content->referral=not.is.null');
 		expect(query).toContain('limit=1');
