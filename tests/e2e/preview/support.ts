@@ -1,4 +1,4 @@
-import { expect, type APIResponse, type Page } from '@playwright/test';
+import { expect, type APIResponse, type Page, type Request, type Response } from '@playwright/test';
 import type {
 	AuthenticatedPreviewEnvironment,
 	PlaywrightRuntimeEnvironment,
@@ -94,6 +94,45 @@ export async function establishDeploymentProtectionBypass(
 	});
 	if (response.status() !== 200) {
 		throw new Error(`Cloudflare Access bootstrap failed with HTTP ${response.status()}.`);
+	}
+}
+
+/** Time without any pending request before a page counts as settled, as `networkidle` does. */
+const SETTLED_QUIET_MS = 500;
+
+/**
+ * Opens a page and waits until every request except its media has ended. `networkidle` never comes
+ * on a page that buffers a gate film: Chromium pauses that download once it holds enough to play.
+ */
+export async function gotoSettled(page: Page, url: string): Promise<Response | null> {
+	const pending = new Set<Request>();
+	let quietSince = Date.now();
+	const onStart = (request: Request) => {
+		if (request.resourceType() !== 'media') pending.add(request);
+	};
+	const onEnd = (request: Request) => {
+		if (pending.delete(request)) quietSince = Date.now();
+	};
+	page.on('request', onStart);
+	page.on('requestfinished', onEnd);
+	page.on('requestfailed', onEnd);
+	try {
+		const response = await page.goto(url, { waitUntil: 'load' });
+		quietSince = Math.max(quietSince, Date.now());
+		await expect
+			.poll(
+				() =>
+					pending.size === 0 && Date.now() - quietSince < SETTLED_QUIET_MS
+						? ['(settling)']
+						: [...pending].map((request) => new URL(request.url()).pathname),
+				{ message: `requests still pending on ${url}`, timeout: 20_000, intervals: [100] },
+			)
+			.toEqual([]);
+		return response;
+	} finally {
+		page.off('request', onStart);
+		page.off('requestfinished', onEnd);
+		page.off('requestfailed', onEnd);
 	}
 }
 

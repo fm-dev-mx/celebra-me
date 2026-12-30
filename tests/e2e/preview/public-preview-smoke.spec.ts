@@ -1,4 +1,5 @@
 import { expect, publicPreviewAccessHeaders, test } from './public-preview-test';
+import { gotoSettled } from './support';
 import {
 	PREVIEW_FIXTURE_EVENT_TYPE,
 	PREVIEW_FIXTURE_SLUG,
@@ -6,6 +7,8 @@ import {
 
 /** Static showroom demo served from the content collection, independent of the fixture row. */
 const STATIC_DEMO_ROUTE = '/xv/demo-xv-celestial-blue';
+/** Its filmed opening: Safari needs the server to answer byte ranges to play it. */
+const DEMO_OPENING_VIDEO = '/videos/demo-xv-celestial-blue/opening.mp4';
 const relevantResourceTypes = new Set(['stylesheet', 'script', 'image', 'font']);
 
 test('public routes and representative invitation assets load without runtime errors', async ({
@@ -45,9 +48,15 @@ test('public routes and representative invitation assets load without runtime er
 	const healthPayload = (await health.json()) as { status?: unknown };
 	expect(healthPayload.status).toBe('healthy');
 
-	const invitation = await page.goto(STATIC_DEMO_ROUTE, { waitUntil: 'networkidle' });
+	const invitation = await gotoSettled(page, STATIC_DEMO_ROUTE);
 	expect(invitation?.status()).toBe(200);
 	await expect(page.locator('main')).toBeVisible();
+
+	const videoPart = await page.request.get(DEMO_OPENING_VIDEO, {
+		headers: { ...publicPreviewAccessHeaders, range: 'bytes=0-1' },
+	});
+	expect(videoPart.status()).toBe(206);
+	expect((await videoPart.body()).byteLength).toBe(2);
 
 	expect(failedAssets).toEqual([]);
 	expect(browserErrors).toEqual([]);
@@ -63,9 +72,10 @@ test.describe('Synthetic published Preview fixture', () => {
 	);
 
 	test('is reachable when its identifier is configured', async ({ page }) => {
-		const response = await page.goto(`/${PREVIEW_FIXTURE_EVENT_TYPE}/${PREVIEW_FIXTURE_SLUG}`, {
-			waitUntil: 'networkidle',
-		});
+		const response = await gotoSettled(
+			page,
+			`/${PREVIEW_FIXTURE_EVENT_TYPE}/${PREVIEW_FIXTURE_SLUG}`,
+		);
 		expect(response?.status()).toBe(200);
 		await expect(page.locator('main')).toBeVisible();
 	});
