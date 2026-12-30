@@ -1,4 +1,5 @@
 @use 'hero-bleed-cover' as bleed;
+@use 'own-name';
 @use 'quiet-cover' as quiet;
 
 // ==========================================================================
@@ -30,7 +31,7 @@ $pass-scan-size: max(0.875rem, calc(22 * var(--kp-u)));
 		radial-gradient(ellipse 120% 110% at 45% 45%, transparent 45%, rgb(30 16 12 / 46%) 100%),
 		linear-gradient(rgb(52 30 25 / 34%) 0 0), var(--velvet-case-velvet);
 	--cover-edge: 6.4vw;
-	--cover-name-size: min(28vw, 14svh);
+	--cover-name-size: min(28vw, 14svh, #{own-name.fit(calc(100vw - 2.5rem))});
 	--hero-heading-paint: none;
 	--hero-heading-fill: currentcolor;
 
@@ -87,7 +88,7 @@ $pass-scan-size: max(0.875rem, calc(22 * var(--kp-u)));
 	}
 
 	@media (width >= 62rem), (orientation: landscape) and (height <= 31rem) {
-		--cover-name-size: min(11vw, 24svh);
+		--cover-name-size: min(11vw, 24svh, #{own-name.fit(35vw)});
 
 		.invitation-hero__background {
 			left: 44%;

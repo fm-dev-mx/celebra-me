@@ -1,6 +1,7 @@
 @use '../../../styles/fonts/cinzel';
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/fonts/pinyon-script';
+@use '../../../styles/tools/own-name';
 @use '../../../styles/tools/tooled-leather-sections';
 
 $wine: rgb(34 6 11);
@@ -143,7 +144,7 @@ $gold-light: rgb(236 217 168);
 	}
 
 	.invitation-hero__title {
-		font-size: min(20vw, 11svh);
+		font-size: min(20vw, 11svh, #{own-name.fit(calc(100vw - 3rem), 'word')});
 	}
 
 	.invitation-hero__details {
@@ -228,7 +229,7 @@ $gold-light: rgb(236 217 168);
 		}
 
 		.invitation-hero__title {
-			font-size: min(8.4vw, 17svh);
+			font-size: min(8.4vw, 17svh, #{own-name.fit(34vw)});
 		}
 
 		.invitation-hero__details {
