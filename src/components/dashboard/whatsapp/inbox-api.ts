@@ -26,8 +26,14 @@ export class InboxApiError extends Error {
 	}
 }
 
+/** The guards of the route answer in English and before the inbox does. */
+const GUARD_MESSAGES: Record<number, string> = {
+	403: 'Su sesión ya no permite hacer esto. Salga del panel y vuelva a entrar.',
+	429: 'Hubo demasiadas solicitudes seguidas. Espere un minuto e intente de nuevo.',
+};
+
 export const messageOf = (error: unknown, fallback: string): string =>
-	(error instanceof InboxApiError && error.message) || fallback;
+	(error instanceof InboxApiError && (GUARD_MESSAGES[error.status] || error.message)) || fallback;
 
 function dataOf<T>(result: ApiResult<{ data: T }>): T {
 	if (!result.ok) throw new InboxApiError(result.message ?? '', result.status);

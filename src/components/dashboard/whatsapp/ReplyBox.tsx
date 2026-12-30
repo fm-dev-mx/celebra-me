@@ -22,9 +22,9 @@ const EMPTY: ReplyDraft = { text: '', requestId: null };
 const MAYBE_SENT =
 	'No se supo si el mensaje salió. Puede enviarlo otra vez: la persona no lo recibirá doble.';
 const UNCONFIRMED =
-	'WhatsApp no confirmó el envío. Revise en el teléfono si llegó antes de escribirlo de nuevo.';
+	'WhatsApp no confirmó el envío. Pregúntele a la persona si le llegó antes de escribirlo de nuevo.';
 
-/** Only an answer that rejects the request says for sure that nothing was sent. */
+/** A rejection says that this attempt sent nothing; an earlier one may have, so its id stays. */
 const wasRejected = (error: unknown) =>
 	error instanceof InboxApiError && error.status >= 400 && error.status < 500;
 
@@ -67,7 +67,6 @@ export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: 
 			}
 			onSent();
 		} catch (error) {
-			if (wasRejected(error)) change({ text, requestId: null });
 			setResult({
 				text: wasRejected(error)
 					? messageOf(error, 'No se envió. Intente de nuevo.')

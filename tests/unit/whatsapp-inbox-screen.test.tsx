@@ -157,6 +157,25 @@ describe('replying', () => {
 		]);
 	});
 
+	it('still repeats that request when the next attempt is turned away', async () => {
+		backend.replyWith.push(503, 429);
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		await screen.findByText(/No se supo/);
+		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+		expect(await screen.findByText(/demasiadas solicitudes/)).toBeTruthy();
+		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+		expect(await screen.findByText('Mensaje enviado.')).toBeTruthy();
+		expect(new Set(backend.replies.map(({ requestId }) => requestId)).size).toBe(1);
+	});
+
+	it('says what to do when WhatsApp does not confirm', async () => {
+		backend.replyWith.push({ outcome: 'unconfirmed' });
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		expect(await screen.findByText(/Pregúntele a la persona si le llegó/)).toBeTruthy();
+	});
+
 	it('keeps the text after a rejection and sends it as a new request', async () => {
 		backend.replyWith.push({ outcome: 'failed', message: 'La clave de WhatsApp venció.' });
 		await openScreen(`?chat=${ANA}`);
