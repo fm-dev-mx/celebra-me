@@ -28,6 +28,8 @@ interface DemoEntryOption {
 	href: string;
 	isCurrent: boolean;
 	isOriginal: boolean;
+	/** Seconds of its clip without the sample name, for a visitor who typed another. */
+	unnamedClip?: readonly [from: number, to: number];
 }
 
 export interface DemoEntrySelection {
@@ -71,6 +73,7 @@ export function resolveDemoEntrySelection(
 		href: buildEntryHref(path, search, id === original ? undefined : id),
 		isCurrent: id === currentId,
 		isOriginal: id === original,
+		unnamedClip: demo.sampleName?.unnamedClips?.[id],
 	}));
 	const current = options.find((option) => option.isCurrent);
 	if (!current) return undefined;

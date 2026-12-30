@@ -149,10 +149,13 @@ Below its demos, the XV and boda tabs link to the sales page of the event (`even
 
 `/demos/xv` opens with two name screens (`EventNameScreens.astro`): the button of the envelope sends
 `name_envelope_open`. The typed name is personal data: it stays in the visitor's browser (the memory
-of the page and the session storage of the tab, so it survives a visit to a demo) and goes only into
-the WhatsApp message (` a nombre de <name>` before the reference) of every chat button of the page.
-It never enters a link of the page, an event or our own requests, so the page asks
-`/api/whatsapp?as=json` for the number and opens `wa.me` directly instead of using the redirect.
+of the page and the session storage of the tab, so it survives a visit to a demo). The five XV demos
+and their two demo albums write it over the sample name in the browser (`demo-own-name.inline.js`).
+It leaves the browser only when the visitor taps: in the WhatsApp message (` a nombre de <name>`
+before the reference) of every chat button of the page and of those demos, and in the event a demo
+adds to their Google, Outlook or phone calendar (`demo-own-name.ts`). It never enters a link of the
+page, an event or our own requests, so the page asks `/api/whatsapp?as=json` for the number and
+opens `wa.me` directly instead of using the redirect.
 
 The site no longer sends the `Lead` event: `form_submitted` is not produced by any page, and the
 phone that helped Meta match a person is not collected. `Contact` (`whatsapp_contact_clicked`)

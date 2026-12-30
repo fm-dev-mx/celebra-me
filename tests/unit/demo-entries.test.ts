@@ -10,6 +10,7 @@ import {
 	DEMO_ENTRY_CATALOG,
 	type DemoEntryId,
 } from '@/lib/invitation/demo-entry-catalog';
+import { getDemoSampleNames } from '@/lib/invitation/demo-routes';
 import { eventContentSchema } from '@/lib/schemas/content/base-event.schema';
 import type { InvitationContentDocument } from '@/lib/content/events';
 
@@ -68,6 +69,21 @@ describe('demo openings', () => {
 		expect(existsSync(join(DEMOS_DIR, slug, 'entries', `${entry}.webp`))).toBe(true);
 		expect(isPublished(`/videos/${slug}/preview-${entry}.mp4`)).toBe(true);
 	});
+
+	it.each(combinations.filter(({ slug }) => getDemoSampleNames(slug)))(
+		'$slug shows $entry without the sample name',
+		({ slug, entry }) => {
+			expect(existsSync(join(DEMOS_DIR, slug, 'entries', `${entry}-unnamed.webp`))).toBe(
+				true,
+			);
+			const { options } = resolveDemoEntrySelection(slug, search())!;
+			const clip = options.find(({ id }) => id === entry)!.unnamedClip;
+			// Every page of the magazine of Rosa names her: that clip has no part to show.
+			if (slug === 'demo-xv-enchanted-rose' && entry === 'revista') {
+				expect(clip).toBeUndefined();
+			} else expect(clip![1]).toBeGreaterThan(clip![0]);
+		},
+	);
 
 	it.each(combinations)(
 		'$slug has the pictures and films of $entry',

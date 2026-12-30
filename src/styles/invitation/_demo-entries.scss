@@ -222,6 +222,23 @@ html:has(.demo-entry-panel[open]) {
 	--jewel-case-ink: var(--demo-entry-case-ink, rgb(74 50 45));
 }
 
+// A typed name of three words takes two lines, clear of the rim of the case and of the foil lines of
+// the flap, which close in downwards: there the first line fills up and the last one is the short one.
+:root[data-own-name] [data-demo-entry] {
+	.filmed-letter__sender {
+		--own-name-flap: clamp(0.072em, 1.4em / var(--own-name-length), 0.105em);
+
+		max-width: 8.4em;
+		font-size: var(--own-name-flap);
+		text-wrap: wrap;
+	}
+
+	.jewel-case__name {
+		max-width: 8em;
+		margin-inline: auto;
+	}
+}
+
 // Names run longer than the one the flap was drawn for, and must stay inside its foil lines; some
 // demos write the occasion in capitals, which a script face makes unreadable.
 [data-demo-entry] .envelope-wrapper[data-variant='filmed-letter'] {
@@ -562,6 +579,16 @@ html:has(.demo-entry-panel[open]) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+
+	// The openings carry the sample name in their pixels: whoever typed another sees them without any.
+	&__still--unnamed,
+	:root[data-own-name] &__still:not(&__still--unnamed) {
+		display: none;
+	}
+
+	:root[data-own-name] &__still--unnamed {
+		display: block;
 	}
 
 	&__clip {

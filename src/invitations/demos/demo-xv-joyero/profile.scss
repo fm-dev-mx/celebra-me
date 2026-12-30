@@ -269,7 +269,7 @@
 
 	// Materials of the jewel case, read by the `velvet-case-*` mixins. The velvet tiles at one scale
 	// wherever it appears.
-	--velvet-case-initials: 'IM';
+	--velvet-case-initials: var(--own-name-initials, 'IM');
 	--velvet-case-velvet: url('./assets/decor/velvet.webp') 0 0 / 402px;
 	--velvet-case-edge: url('./assets/decor/edge.webp');
 	--velvet-case-tray: url('./assets/decor/tray.webp');

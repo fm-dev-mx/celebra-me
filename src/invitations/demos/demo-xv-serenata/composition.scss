@@ -2,6 +2,7 @@
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/night-programme' as programme;
 @use '../../../styles/tools/night-table-scenes' as table;
+@use '../../../styles/tools/own-name';
 @use '../../../styles/tools/photo-album' as album;
 @use '../../../styles/tools/photo-places' as places;
 @use '../../../styles/tools/quiet-cover' as quiet;
@@ -81,7 +82,7 @@ $venue-floor: 48rem;
 		left: 0.44em;
 		display: block;
 		font-family: var(--font-calligraphy);
-		font-size: 0.5em;
+		font-size: min(0.5em, own-name.fit(var(--own-name-room, calc(100vw - 5rem))));
 		font-weight: 400;
 		line-height: 1;
 		white-space: nowrap;
@@ -201,6 +202,8 @@ $venue-floor: 48rem;
 		}
 
 		.invitation-hero__title {
+			--own-name-room: 30vw;
+
 			font-size: min(17vw, 34svh);
 		}
 

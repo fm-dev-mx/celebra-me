@@ -5,6 +5,10 @@ export default defineDemoInvitation({
 	eventType: 'xv',
 	routeSlug: 'western',
 	entries: ['carta', 'estuche', 'revista'],
+	sampleName: {
+		forms: ['Constanza Arriaga', 'Constanza'],
+		unnamedClips: { carta: [0.75, 2.9], estuche: [1.5, 3.1], revista: [1.5, 3] },
+	},
 	entryContent: {
 		estuche: { teaserDetails: '23 de octubre de 2027' },
 		revista: {

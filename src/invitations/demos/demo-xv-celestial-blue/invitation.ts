@@ -5,6 +5,10 @@ export default defineDemoInvitation({
 	eventType: 'xv',
 	routeSlug: 'celestial',
 	entries: ['carta', 'estuche', 'revista'],
+	sampleName: {
+		forms: ['Camila Torres Rivas', 'Camila Torres', 'Camila'],
+		unnamedClips: { carta: [0.75, 2.9], estuche: [1.5, 3.1], revista: [1.4, 2.9] },
+	},
 	entryContent: {
 		estuche: { teaserDetails: '12 de septiembre de 2027' },
 		revista: {

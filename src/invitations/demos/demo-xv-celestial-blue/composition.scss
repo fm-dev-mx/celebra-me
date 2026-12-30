@@ -1,5 +1,6 @@
 @use '../../../styles/tools/celestial-program';
 @use '../../../styles/tools/celestial-sections';
+@use '../../../styles/tools/own-name';
 
 // Celestial Blue demo: the night-glass music button and the scenes of its sections.
 
@@ -30,6 +31,8 @@
 
 // Small print holds a 12 px floor, and every header link a 44 px target.
 .event--demo-xv-celestial-blue {
+	--own-name-cover: #{own-name.fit(42vw)};
+	--own-name-cover-mobile: #{own-name.fit(calc(100vw - 2.5rem), 'word')};
 	--header-action-size: 0.75rem;
 	--header-control-min-height: 44px;
 	--mobile-nav-subtitle-size: 0.75rem;

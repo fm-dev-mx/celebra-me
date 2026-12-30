@@ -292,8 +292,11 @@
 		--hero-title-max-width: none;
 		--hero-title-align: left;
 		--hero-title-font-family: 'Pinyon Script', var(--font-display);
-		--hero-title-font-size: clamp(5rem, 9vw, 8rem);
-		--hero-title-font-size-mobile: clamp(4.25rem, 21vw, 5.75rem);
+		--hero-title-font-size: min(clamp(5rem, 9vw, 8rem), var(--own-name-cover));
+		--hero-title-font-size-mobile: min(
+			clamp(4.25rem, 21vw, 5.75rem),
+			var(--own-name-cover-mobile)
+		);
 		--hero-title-line-height: 1.15;
 		--hero-title-margin-bottom: 0.5rem;
 		--hero-surname-display: block;

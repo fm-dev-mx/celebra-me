@@ -7,6 +7,7 @@ import InvitationSections from '@/components/invitation/InvitationSections.astro
 import DemoConversion from '@/components/invitation/DemoConversion.astro';
 import DemoEntryPanel from '@/components/invitation/DemoEntryPanel.astro';
 import DemoEntryTrigger from '@/components/invitation/DemoEntryTrigger.astro';
+import DemoOwnName from '@/components/invitation/DemoOwnName.astro';
 import { getDemoConversion, hasDemoConversion } from '@/lib/invitation/demo-conversion';
 import { resolveDemoEntrySelection, type DemoEntrySelection } from '@/lib/invitation/demo-entries';
 import type { getRoutableEventEntry } from '@/lib/content/events';
@@ -38,7 +39,7 @@ import InvitationUnavailable from '@/components/invitation/InvitationUnavailable
 import InvitationDeferredCssPromotion from '@/components/invitation/InvitationDeferredCssPromotion.astro';
 import { isEventType } from '@/lib/theme/theme-contract';
 import { buildPublicInvitationPath } from '@/utils/invitation-link';
-import { findDemoByRouteSlug, getDemoRouteSlug } from '@/lib/invitation/demo-routes';
+import { findDemoByRouteSlug, getDemoRouteSlug, getDemoSampleNames } from '@/lib/invitation/demo-routes';
 import { getDemoMetadata } from '@/lib/seo/demo-metadata';
 import { safeErr } from '@/lib/server/safe-error';
 import { keepsLegacyRsvpDefaults } from '@/lib/invitation/legacy-rsvp-defaults';
@@ -257,6 +258,10 @@ const demoConversion =
 		: undefined;
 const isDemoConversion = demoConversion !== undefined;
 
+// A demo shows the name its visitor typed on a sales page; a client's invitation never looks for it.
+const sampleNames =
+	contentSource === 'static' && page?.viewModel.isDemo ? getDemoSampleNames(slug) : undefined;
+
 // Unpaid client invitation: preview banner and image copy friction.
 const previewMode = accessMode === 'preview' && Boolean(page);
 
@@ -327,6 +332,7 @@ const storedRevealInlineScript = `(function() {
 				)
 			}
 			<div class={page.wrapper.className} {...wrapperDataAttributes} data-screenshot="invitation-root">
+				{sampleNames && <DemoOwnName forms={sampleNames} />}
 				{previewMode && <PreviewBanner />}
 				{
 					previewMode && (

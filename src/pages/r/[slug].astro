@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import Layout from '@/layouts/Layout.astro';
+import DemoOwnName from '@/components/invitation/DemoOwnName.astro';
 import MemoriesCapture from '@/components/memories/MemoriesCapture';
 import MemoriesEventHeader from '@/components/memories/MemoriesEventHeader.astro';
 import MemoriesExpiredPromo from '@/components/memories/MemoriesExpiredPromo.astro';
@@ -23,6 +24,7 @@ import {
 } from '@/lib/memories/server/space.service';
 import { resolveMemoriesEventIdentity } from '@/lib/memories/server/event-identity.service';
 import { resolveMemoriesThemeHead } from '@/lib/memories/server/theme-head';
+import { getDemoSampleNames } from '@/lib/invitation/demo-routes';
 import { resolveDemoMemorySpace } from '@/lib/memories/server/demo-space';
 import { isMemorySpaceFull } from '@/lib/memories/server/usage.service';
 
@@ -46,6 +48,7 @@ const eventFull =
 const theme = resolveMemoriesThemeHead(identity.preset);
 const copy = buildMemoriesPageCopy({ eventTitle: space.eventTitle });
 const windowCopy = buildMemoriesWindowCopy(summary);
+const sampleNames = demo ? getDemoSampleNames(space.publicSlug) : undefined;
 const challenges = buildMemoriesChallenges({
 	eventType: identity.eventType,
 	honoree: identity.honoree,
@@ -66,6 +69,7 @@ const challenges = buildMemoriesChallenges({
 		data-route={buildMemoriesPublicPath(space.publicSlug)}
 		data-page="memories"
 	>
+		{sampleNames && <DemoOwnName forms={sampleNames} />}
 		<div class="status-page__bg-decoration"></div>
 
 		<div class="status-page__container">
