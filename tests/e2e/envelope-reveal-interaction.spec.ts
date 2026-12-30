@@ -15,6 +15,8 @@ const sealSizingRoutes = [
 	'/cumple/alba-rosa-quinonez',
 ] as const;
 
+const collectorCoverRoutes = ['/cumple/aithan-darell', '/xv/destenid-sofia'] as const;
+
 // The longest openings take several seconds, plus the load of their scene.
 const REVEAL_TIMEOUT_MS = 10_000;
 
@@ -113,6 +115,30 @@ test.describe('shared envelope reveal interaction', () => {
 			await expectOpenedOnce(page);
 			await expect(page.locator('ds-veil-reveal')).toBeHidden();
 			await expect(page.locator('#inicio')).toBeFocused();
+		});
+	}
+
+	for (const route of collectorCoverRoutes) {
+		test(`keeps the magazine ribbon whole after its nudge: ${route}`, async ({ page }) => {
+			await page.goto(`${route}?forceEnvelope=true`, { waitUntil: 'domcontentloaded' });
+			const cover = page.locator(
+				'.editorial-cover-wrapper[data-cover-experience="collector"]',
+			);
+			await expect(cover).toHaveClass(/is-idle-cue/);
+			// Watch every frame until well after the cue: a restarted drop hides the ribbon for 1.3 s.
+			const heights = await cover.evaluate(async (root) => {
+				const ribbon = root.querySelector('.ec-ribbon-anchor');
+				const samples: number[] = [];
+				let cueEnd = 0;
+				while (ribbon && (!cueEnd || performance.now() - cueEnd < 1000)) {
+					const now = await new Promise<number>(requestAnimationFrame);
+					if (!cueEnd && !root.classList.contains('is-idle-cue')) cueEnd = now;
+					samples.push(ribbon.getBoundingClientRect().height);
+				}
+				return samples;
+			});
+			expect(Math.max(...heights)).toBeGreaterThan(80);
+			expect(Math.min(...heights)).toBeGreaterThan(80);
 		});
 	}
 
