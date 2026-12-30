@@ -44,7 +44,9 @@ export interface DemoInvitationDocument {
 	/**
 	 * The invented celebrant. A visitor who typed a name on a sales page sees it in place of each of
 	 * `forms`, the longest first. `unnamedClips` says from and to which second the clip of an opening
-	 * shows no name; an opening left out rests on its still.
+	 * shows no name; an opening left out rests on its still. Leave 0.03 s after the first clean frame
+	 * and about 0.25 s before the name, or its initials, come back: a browser may
+	 * start a hair early and stop late.
 	 */
 	sampleName?: {
 		forms: readonly [string, ...string[]];

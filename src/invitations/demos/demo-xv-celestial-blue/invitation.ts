@@ -7,7 +7,7 @@ export default defineDemoInvitation({
 	entries: ['carta', 'estuche', 'revista'],
 	sampleName: {
 		forms: ['Camila Torres Rivas', 'Camila Torres', 'Camila'],
-		unnamedClips: { carta: [0.75, 2.9], estuche: [1.5, 3.1], revista: [1.4, 2.9] },
+		unnamedClips: { carta: [0.75, 2.7], estuche: [1.57, 3.1], revista: [1.4, 2.75] },
 	},
 	entryContent: {
 		estuche: { teaserDetails: '12 de septiembre de 2027' },

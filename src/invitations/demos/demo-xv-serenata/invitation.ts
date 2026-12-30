@@ -7,7 +7,7 @@ export default defineDemoInvitation({
 	entries: ['carta', 'estuche', 'revista'],
 	sampleName: {
 		forms: ['Regina Sofía', 'Regina'],
-		unnamedClips: { carta: [0.75, 2.9], estuche: [1.5, 3.1], revista: [1.4, 3] },
+		unnamedClips: { carta: [0.75, 2.7], estuche: [1.57, 3.1], revista: [1.4, 2.75] },
 	},
 	entryContent: {
 		estuche: { teaserDetails: '20 de noviembre de 2027' },
