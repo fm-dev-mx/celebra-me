@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { validateBodyOrRespond } from '@/lib/rsvp/core/validation';
 import { requireAdminMutationAccess } from '@/lib/server/authorization';
 import { errorResponse, successResponse } from '@/lib/server/http';
-import { InboxReplySchema } from '@/lib/whatsapp/inbox-view';
+import { InboxReplySchema } from '@/lib/whatsapp/inbox-requests';
 import { replyToInboxChat } from '@/lib/whatsapp/inbox.service';
 
 /** Sends one reply. An answer other than «sent» says what happened to it. */

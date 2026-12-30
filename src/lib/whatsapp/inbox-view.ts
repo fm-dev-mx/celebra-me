@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 /** What the WhatsApp inbox screen shows. Safe for the browser: no Meta ids and no storage keys. */
@@ -51,19 +50,13 @@ export interface InboxThread extends InboxPageOf<InboxMessage> {
 export type InboxReplyResult =
 	{ outcome: 'sent' | 'unconfirmed' } | { outcome: 'failed' | 'closed'; message: string };
 
-export const InboxReplySchema = z.object({
-	chatId: z.uuid(),
-	text: z.string().trim().min(1).max(REPLY_MAX_LENGTH),
-	/** The same for every attempt to send one reply, so it is sent once. */
-	requestId: z.uuid(),
-});
-export type InboxReplyInput = z.infer<typeof InboxReplySchema>;
-
-export const InboxReadSchema = z.object({
-	chatId: z.uuid(),
-	through: z.iso.datetime({ offset: true }),
-});
-export const InboxClientSchema = z.object({ chatId: z.uuid() });
+/** One reply as the screen sends it; `inbox-requests.ts` validates it on the server. */
+export interface InboxReplyInput {
+	chatId: string;
+	text: string;
+	/** Repeats with each retry of the same reply, so it is sent once. */
+	requestId: string;
+}
 
 export const mediaHref = (messageId: string): string =>
 	`/api/dashboard/whatsapp/media?mensaje=${encodeURIComponent(messageId)}`;
