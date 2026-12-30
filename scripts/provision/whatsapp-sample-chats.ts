@@ -66,7 +66,18 @@ export function buildSampleChats(files: SampleFiles = {}): { sql: string; object
 			unread: 3,
 			messages: [
 				{ minutesAgo: 1440, body: 'Hola, Ana. Con gusto le ayudamos.', status: 'read' },
-				{ minutesAgo: 40, body: '¿Me pueden dar informes?\nEs para el 14 de marzo.' },
+				{
+					minutesAgo: 40,
+					body: '¿Me pueden dar informes?\nEs para el 14 de marzo.',
+					// The ad that brought her, as Meta sends it with the first message.
+					content: {
+						referral: {
+							source_type: 'ad',
+							source_url: 'https://www.celebra-me.com/xv',
+							headline: 'XV años: invitación con pase QR',
+						},
+					},
+				},
 				{
 					minutesAgo: 35,
 					type: 'image',

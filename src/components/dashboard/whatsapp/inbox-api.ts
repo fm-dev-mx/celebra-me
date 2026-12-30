@@ -2,8 +2,8 @@ import { DashboardApiClient, type ApiResult } from '@/lib/dashboard/api-client';
 import { sessionExpiredLoginUrl } from '@/lib/dashboard/session-ended';
 import {
 	mediaHref,
-	type InboxChat,
-	type InboxPageOf,
+	type ChatFilter,
+	type InboxChatPage,
 	type InboxReplyInput,
 	type InboxReplyResult,
 	type InboxThread,
@@ -48,8 +48,16 @@ const read = async <T>(path: string, params: Record<string, string | null>): Pro
 const write = async <T>(path: string, body: unknown): Promise<T> =>
 	dataOf(await api.post<{ data: T }>(`${API}/${path}`, body));
 
-export const fetchChats = (cursor: string | null, search: string | null = null) =>
-	read<InboxPageOf<InboxChat>>('chats', { desde: cursor, buscar: search });
+export const fetchChats = (
+	cursor: string | null,
+	search: string | null = null,
+	filter: ChatFilter = 'todos',
+) =>
+	read<InboxChatPage>('chats', {
+		desde: cursor,
+		buscar: search,
+		filtro: filter === 'todos' ? null : filter,
+	});
 
 export const fetchThread = (chatId: string, cursor: string | null) =>
 	read<InboxThread>('thread', { chat: chatId, desde: cursor });

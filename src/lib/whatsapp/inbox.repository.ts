@@ -28,6 +28,8 @@ import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
 
 /** Also bounds the statuses request: 50 wamids stay well under the 8 KB URL limit. */
 export const WHATSAPP_PAGE_SIZE = 50;
+/** More unanswered chats than these are counted as these. */
+const REPLY_CLOCKS_LIMIT = 1000;
 
 interface ConversationRow {
 	id: string;
@@ -189,6 +191,36 @@ export async function listWhatsAppConversations(
 				: null,
 		};
 	});
+}
+
+/** When each chat last had a message and when its person last wrote, for the chats someone wrote in. */
+export async function listWhatsAppReplyClocks(): Promise<
+	Array<Pick<WhatsAppConversation, 'lastMessageAt' | 'lastInboundAt'>>
+> {
+	const rows = await supabaseRestRequest<
+		Array<Pick<ConversationRow, 'last_message_at' | 'last_inbound_at'>>
+	>({
+		pathWithQuery: `whatsapp_conversations?select=last_message_at,last_inbound_at&last_inbound_at=not.is.null&order=last_message_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
+		useServiceRole: true,
+	});
+	return rows.map((row) => ({
+		lastMessageAt: row.last_message_at,
+		lastInboundAt: row.last_inbound_at,
+	}));
+}
+
+/** What Meta said about the ad or post that started a chat: the first message that carries it. */
+export async function findWhatsAppReferral(
+	conversationId: string,
+): Promise<Record<string, unknown> | null> {
+	const rows = await supabaseRestRequest<Array<{ referral: unknown }>>({
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.inbound&content->referral=not.is.null&select=referral:content->referral&order=sent_at.asc,created_at.asc&limit=1`,
+		useServiceRole: true,
+	});
+	const referral = rows[0]?.referral;
+	return referral && typeof referral === 'object' && !Array.isArray(referral)
+		? (referral as Record<string, unknown>)
+		: null;
 }
 
 function mapConversationRow(row: ConversationRow): WhatsAppConversation {

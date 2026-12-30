@@ -10,11 +10,14 @@ import { createLeadCode } from '@/lib/tracking/lead-code';
 import { deleteUnusedLead, upsertLead } from '@/lib/tracking/lead.repository';
 import { WhatsAppCloudError, type WhatsAppCloudFailureKind } from '@/lib/whatsapp/cloud-client';
 import {
+	isReplyDueSoon,
 	SEARCH_MAX_LENGTH,
+	type ChatFilter,
 	type InboxChat,
+	type InboxChatPage,
 	type InboxDelivery,
 	type InboxMessage,
-	type InboxPageOf,
+	type InboxOrigin,
 	type InboxQuote,
 	type InboxReplyInput,
 	type InboxReplyResult,
@@ -23,15 +26,18 @@ import {
 import {
 	findWhatsAppMessageAttachment,
 	findWhatsAppMessagesByWamid,
+	findWhatsAppReferral,
 	getWhatsAppConversationById,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
+	listWhatsAppReplyClocks,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
 	WHATSAPP_PAGE_SIZE,
 } from '@/lib/whatsapp/inbox.repository';
 import type {
 	WhatsAppConversation,
+	WhatsAppConversationSummary,
 	WhatsAppLastMessage,
 	WhatsAppMessage,
 	WhatsAppQuotedMessage,
@@ -113,6 +119,13 @@ function noteOf(type: string, content: Record<string, unknown>): string {
 		return names.length ? `${note}: ${names.join(', ')}` : note;
 	}
 	return note;
+}
+
+/** A file the inbox cannot open is named even when it came with a text. */
+function noteFor(message: WhatsAppMessage, hasMedia: boolean): string | null {
+	if (hasMedia) return null;
+	const names = message.messageType === 'document' || message.messageType === 'video';
+	return message.body && !names ? null : noteOf(message.messageType, message.content);
 }
 
 function mapHrefOf(message: WhatsAppMessage): string | null {
@@ -209,7 +222,7 @@ function toMessage(message: WhatsAppMessage, quoted: QuotedMessages): InboxMessa
 		text: message.body,
 		media,
 		quote: quoteOf(message, quoted),
-		note: message.body || media ? null : noteOf(message.messageType, message.content),
+		note: noteFor(message, media !== null),
 		mapHref: mapHrefOf(message),
 		...deliveryOf(message),
 	};
@@ -222,7 +235,36 @@ function previewOf(message: WhatsAppLastMessage | null): string | null {
 	return direction === 'outbound' ? `Usted: ${text}` : text;
 }
 
-function toChat(chat: WhatsAppConversation, last: WhatsAppLastMessage | null = null): InboxChat {
+type ReplyClock = Pick<WhatsAppConversation, 'lastMessageAt' | 'lastInboundAt'>;
+
+/** The person wrote last. Both instants are the same one while nobody answered. */
+const awaitsReply = ({ lastMessageAt, lastInboundAt }: ReplyClock): boolean =>
+	lastInboundAt !== null && Date.parse(lastInboundAt) >= Date.parse(lastMessageAt);
+
+const replyUntilOf = (chat: ReplyClock): string | null =>
+	evaluateWhatsAppReplyWindow(chat.lastInboundAt).expiresAt;
+
+const isDueSoon = (chat: ReplyClock, now: number): boolean =>
+	isReplyDueSoon({ awaitsReply: awaitsReply(chat), replyUntil: replyUntilOf(chat) }, now);
+
+const HTTPS_RE = /^https:\/\//i;
+
+/** The ad or post a referral of Meta names; null for anything else. */
+function originOf(referral: Record<string, unknown> | null): InboxOrigin | null {
+	if (!referral) return null;
+	const href = textOf(referral.source_url);
+	return {
+		kind: referral.source_type === 'post' ? 'post' : 'ad',
+		title: textOf(referral.headline)?.slice(0, PREVIEW_LENGTH) ?? null,
+		href: href && HTTPS_RE.test(href) ? href : null,
+	};
+}
+
+function toChat(
+	chat: WhatsAppConversation,
+	last: WhatsAppLastMessage | null = null,
+	referral: Record<string, unknown> | null = null,
+): InboxChat {
 	const phone = normalizeCommercialPhone(chat.phoneE164 ?? undefined);
 	return {
 		id: chat.id,
@@ -233,39 +275,80 @@ function toChat(chat: WhatsAppConversation, last: WhatsAppLastMessage | null = n
 		clientKey: chat.customerId ?? chat.leadId,
 		lastMessageAt: chat.lastMessageAt,
 		preview: previewOf(last),
-		replyUntil: evaluateWhatsAppReplyWindow(chat.lastInboundAt).expiresAt,
+		replyUntil: replyUntilOf(chat),
 		unreadCount: chat.unreadCount,
+		awaitsReply: awaitsReply(chat),
+		origin: originOf(referral),
 	};
 }
 
-/** `search` keeps only the chats of a name or a phone. */
+/** How many pages a filter reads at most to fill one page of the list. */
+const FILTER_SCAN_PAGES = 6;
+
+/** One page of the chats a filter keeps, and where the next one starts. */
+async function readChatsPage(
+	after: [string, string] | undefined,
+	words: string | undefined,
+	keeps: ((chat: WhatsAppConversationSummary) => boolean) | null,
+): Promise<{ chats: WhatsAppConversationSummary[]; nextCursor: string | null }> {
+	const kept: WhatsAppConversationSummary[] = [];
+	let from = after;
+	for (let scanned = 0; ; scanned++) {
+		const page = await listWhatsAppConversations(
+			from && { lastMessageAt: from[0], id: from[1] },
+			words,
+		);
+		kept.push(...(keeps ? page.filter(keeps) : page));
+		const nextCursor = cursorAfter(page, (chat) => [chat.lastMessageAt, chat.id]);
+		const last = page.at(-1);
+		const isEnough = !keeps || kept.length >= WHATSAPP_PAGE_SIZE;
+		if (!nextCursor || !last || isEnough || scanned + 1 >= FILTER_SCAN_PAGES)
+			return { chats: kept, nextCursor };
+		from = [last.lastMessageAt, last.id];
+	}
+}
+
+async function countUrgentChats(now: number): Promise<NonNullable<InboxChatPage['counts']>> {
+	const waiting = (await listWhatsAppReplyClocks()).filter(awaitsReply);
+	return {
+		'sin-contestar': waiting.length,
+		'por-vencer': waiting.filter((chat) => isDueSoon(chat, now)).length,
+	};
+}
+
+/** `search` keeps only the chats of a name or a phone, and `filter` the ones that need an answer. */
 export async function loadInboxChats(
 	cursor: string | null,
 	search: string | null = null,
-): Promise<InboxPageOf<InboxChat>> {
+	filter: ChatFilter = 'todos',
+): Promise<InboxChatPage> {
 	const after = readCursor(cursor, (tie) => UUID_RE.test(tie));
-	const words = search?.trim().slice(0, SEARCH_MAX_LENGTH);
-	const chats = await listWhatsAppConversations(
-		after && { lastMessageAt: after[0], id: after[1] },
-		words || undefined,
-	);
-	return {
-		items: chats.map((chat) => toChat(chat, chat.lastMessage)),
-		nextCursor: cursorAfter(chats, (chat) => [chat.lastMessageAt, chat.id]),
-	};
+	const words = search?.trim().slice(0, SEARCH_MAX_LENGTH) || undefined;
+	const now = Date.now();
+	const keeps =
+		filter === 'todos'
+			? null
+			: (chat: ReplyClock) =>
+					filter === 'por-vencer' ? isDueSoon(chat, now) : awaitsReply(chat);
+	const [{ chats, nextCursor }, counts] = await Promise.all([
+		readChatsPage(after, words, keeps),
+		after ? null : countUrgentChats(now),
+	]);
+	return { items: chats.map((chat) => toChat(chat, chat.lastMessage)), nextCursor, counts };
 }
 
 export async function loadInboxThread(chatId: string, cursor: string | null): Promise<InboxThread> {
 	assertId(chatId);
 	const after = readCursor(cursor, isInstant);
-	const [chat, messages] = await Promise.all([
+	const [chat, messages, referral] = await Promise.all([
 		getWhatsAppConversationById(chatId),
 		readWhatsAppThread(chatId, after && { sentAt: after[0], createdAt: after[1] }),
+		findWhatsAppReferral(chatId),
 	]);
 	if (!chat) throw chatNotFound();
 	const quoted = await readQuoted(chatId, messages);
 	return {
-		chat: toChat(chat),
+		chat: toChat(chat, null, referral),
 		items: messages.map((message) => toMessage(message, quoted)),
 		nextCursor: cursorAfter(messages, (message) => [message.sentAt, message.createdAt]),
 	};
@@ -382,7 +465,10 @@ export async function linkInboxChatToClient(chatId: string): Promise<{ clientKey
 	if (known && (await linkWhatsAppConversationToClient(chatId, known)))
 		return { clientKey: 'customerId' in known ? known.customerId : known.leadId };
 	if (!known) {
-		const { id: leadId } = await createLeadFromChat(chat);
+		const { id: leadId } = await createLeadFromChat(
+			chat,
+			originOf(await findWhatsAppReferral(chatId)),
+		);
 		let isLinked = false;
 		try {
 			isLinked = await linkWhatsAppConversationToClient(chatId, { leadId });
@@ -398,7 +484,15 @@ export async function linkInboxChatToClient(chatId: string): Promise<{ clientKey
 	return { clientKey: winner };
 }
 
-function createLeadFromChat(chat: WhatsAppConversation) {
+/** Meta as the source, so «Ventas» counts the sale for its ads; a post is not paid. */
+const originFields = (origin: InboxOrigin | null) =>
+	origin && {
+		utmSource: 'meta',
+		utmMedium: origin.kind === 'ad' ? 'paid' : 'post',
+		utmCampaign: origin.title ?? undefined,
+	};
+
+function createLeadFromChat(chat: WhatsAppConversation, origin: InboxOrigin | null) {
 	const phone = normalizeCommercialPhone(chat.phoneE164 ?? undefined);
 	return upsertLead({
 		leadCode: createLeadCode(),
@@ -409,6 +503,7 @@ function createLeadFromChat(chat: WhatsAppConversation) {
 		phoneCountryCode: phone?.countryCode,
 		phoneNational: phone?.national,
 		phoneE164: chat.phoneE164 ?? undefined,
+		...originFields(origin),
 		// The person opened the chat, which allows answering but not advertising.
 		consentContact: true,
 		consentMarketing: false,

@@ -72,6 +72,7 @@ describe('sample WhatsApp chats', () => {
 			video: { bytes: Buffer.from('video'), mimeType: 'video/mp4' },
 		});
 		expect(objectKeys).toHaveLength(3);
+		expect(sql).toContain('"referral":{"source_type":"ad"');
 		for (const key of objectKeys) {
 			expect(isWhatsAppMediaObjectKey(key)).toBe(true);
 			expect(sql).toContain(key);

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import ChatClient from '@/components/dashboard/whatsapp/ChatClient';
+import ChatRecord from '@/components/dashboard/whatsapp/ChatRecord';
 import ChatMessage from '@/components/dashboard/whatsapp/ChatMessage';
 import { fetchThread, markChatRead } from '@/components/dashboard/whatsapp/inbox-api';
 import ReplyBox, {
@@ -7,7 +7,14 @@ import ReplyBox, {
 	type SaveDraft,
 } from '@/components/dashboard/whatsapp/ReplyBox';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
-import { formatChatDay, type InboxChat, type InboxMessage } from '@/lib/whatsapp/inbox-view';
+import {
+	formatChatDay,
+	originLabel,
+	type InboxOrigin,
+	type InboxChat,
+	type InboxMessage,
+	type ReadyReply,
+} from '@/lib/whatsapp/inbox-view';
 
 interface Props {
 	chatId: string;
@@ -21,6 +28,7 @@ interface Props {
 	/** Something the list shows about this chat changed. */
 	onChatChange: (chatId: string, changes: Partial<InboxChat>) => void;
 	onSent: () => void;
+	readyReplies: readonly ReadyReply[];
 }
 
 /** How far from the end still counts as reading the last messages. */
@@ -75,6 +83,47 @@ function useThreadScroll(messages: InboxMessage[] | null) {
 	return { box, hasNew, goToEnd, onScroll };
 }
 
+/** The ad or post that brought the person, linked when Meta gave its address. */
+function ChatOrigin({ origin }: { origin: InboxOrigin }) {
+	return (
+		<p className="inbox__origin">
+			{origin.href ? (
+				<a href={origin.href} target="_blank" rel="noreferrer">
+					{originLabel(origin)}
+					<span className="sr-only"> (abre en otra pestaña)</span>
+				</a>
+			) : (
+				originLabel(origin)
+			)}
+		</p>
+	);
+}
+
+interface HeadProps {
+	chat: InboxChat | null | undefined;
+	origin: InboxOrigin | null;
+	heading: Props['heading'];
+	onBack: Props['onBack'];
+}
+
+/** Who the chat is with and where they came from. */
+function ChatHead({ chat, origin, heading, onBack }: HeadProps) {
+	return (
+		<header className="inbox__head">
+			<button type="button" className="btn-secondary inbox__back" onClick={onBack}>
+				Volver
+			</button>
+			<div className="inbox__who">
+				<h3 ref={heading} tabIndex={-1}>
+					{chat?.name ?? 'Chat'}
+				</h3>
+				{chat?.phone && <p className="inbox__hint">{chat.phone}</p>}
+				{origin && <ChatOrigin origin={origin} />}
+			</div>
+		</header>
+	);
+}
+
 export default function ChatThread(props: Props) {
 	const { chatId, known, now, heading, onChatChange } = props;
 	const [loaded, setLoaded] = useState<InboxChat | null>(null);
@@ -126,93 +175,91 @@ export default function ChatThread(props: Props) {
 
 	return (
 		<>
-			<header className="inbox__head">
-				<button type="button" className="btn-secondary inbox__back" onClick={props.onBack}>
-					Volver
-				</button>
-				<div className="inbox__who">
-					<h3 ref={heading} tabIndex={-1}>
-						{chat?.name ?? 'Chat'}
-					</h3>
-					{chat?.phone && <p className="inbox__hint">{chat.phone}</p>}
-				</div>
-				{loaded && <ChatClient chat={loaded} onLinked={onLinked} />}
-			</header>
-			{phase === 'error' && (
-				<div className="inbox__error" role="alert">
-					<p>No se pudo abrir el chat.</p>
-					<button
-						type="button"
-						className="btn-secondary"
-						onClick={() => void feed.reload()}
-					>
-						Reintentar
-					</button>
-				</div>
-			)}
-			<div
-				ref={box}
-				className="inbox__messages"
-				role="region"
-				aria-label="Mensajes"
-				tabIndex={0}
-				onScroll={onScroll}
-			>
-				<p role="status" className="inbox__hint">
-					{phase === 'loading' && 'Cargando los mensajes…'}
-					{phase === 'ready' && items?.length === 0 && 'Este chat no tiene mensajes.'}
-				</p>
-				{phase === 'error-more' && (
-					<p className="inbox__failure" role="alert">
-						No se pudieron cargar los mensajes anteriores.
-					</p>
-				)}
-				{hasMore && (
-					<button
-						type="button"
-						className="btn-secondary inbox__older"
-						disabled={phase === 'loading-more'}
-						onClick={() => void showOlder()}
-					>
-						{phase === 'loading-more' ? 'Cargando…' : 'Ver mensajes anteriores'}
-					</button>
-				)}
-				{items &&
-					groupByDay(items.toReversed(), now).map((day) => (
-						<section key={day.messages[0].id} aria-label={day.label}>
-							<h4>{day.label}</h4>
-							<ol>
-								{day.messages.map((message) => (
-									<ChatMessage
-										key={message.id}
-										message={message}
-										name={chat?.name ?? 'la persona'}
-									/>
-								))}
-							</ol>
-						</section>
-					))}
-			</div>
-			<div role="status" className="inbox__news">
-				{isStale && items && 'Sin conexión. Se ve lo último que llegó.'}
-				{hasNew && (
-					<button type="button" className="btn-secondary" onClick={goToEnd}>
-						Ver mensajes nuevos
-					</button>
-				)}
-			</div>
-			{loaded && (
-				<ReplyBox
-					chat={loaded}
-					now={now}
-					draft={props.draft}
-					onDraft={props.onDraft}
-					onSent={() => {
-						void feed.refresh();
-						props.onSent();
-					}}
+			<div className="inbox__talk">
+				<ChatHead
+					chat={chat}
+					origin={loaded?.origin ?? null}
+					heading={heading}
+					onBack={props.onBack}
 				/>
-			)}
+				{phase === 'error' && (
+					<div className="inbox__error" role="alert">
+						<p>No se pudo abrir el chat.</p>
+						<button
+							type="button"
+							className="btn-secondary"
+							onClick={() => void feed.reload()}
+						>
+							Reintentar
+						</button>
+					</div>
+				)}
+				<div
+					ref={box}
+					className="inbox__messages"
+					role="region"
+					aria-label="Mensajes"
+					tabIndex={0}
+					onScroll={onScroll}
+				>
+					<p role="status" className="inbox__hint">
+						{phase === 'loading' && 'Cargando los mensajes…'}
+						{phase === 'ready' && items?.length === 0 && 'Este chat no tiene mensajes.'}
+					</p>
+					{phase === 'error-more' && (
+						<p className="inbox__failure" role="alert">
+							No se pudieron cargar los mensajes anteriores.
+						</p>
+					)}
+					{hasMore && (
+						<button
+							type="button"
+							className="btn-secondary inbox__older"
+							disabled={phase === 'loading-more'}
+							onClick={() => void showOlder()}
+						>
+							{phase === 'loading-more' ? 'Cargando…' : 'Ver mensajes anteriores'}
+						</button>
+					)}
+					{items &&
+						groupByDay(items.toReversed(), now).map((day) => (
+							<section key={day.messages[0].id} aria-label={day.label}>
+								<h4>{day.label}</h4>
+								<ol>
+									{day.messages.map((message) => (
+										<ChatMessage
+											key={message.id}
+											message={message}
+											name={chat?.name ?? 'la persona'}
+										/>
+									))}
+								</ol>
+							</section>
+						))}
+				</div>
+				<div role="status" className="inbox__news">
+					{isStale && items && 'Sin conexión. Se ve lo último que llegó.'}
+					{hasNew && (
+						<button type="button" className="btn-secondary" onClick={goToEnd}>
+							Ver mensajes nuevos
+						</button>
+					)}
+				</div>
+				{loaded && (
+					<ReplyBox
+						chat={loaded}
+						now={now}
+						draft={props.draft}
+						onDraft={props.onDraft}
+						readyReplies={props.readyReplies}
+						onSent={() => {
+							void feed.refresh();
+							props.onSent();
+						}}
+					/>
+				)}
+			</div>
+			{loaded && <ChatRecord chat={loaded} onLinked={onLinked} />}
 		</>
 	);
 }

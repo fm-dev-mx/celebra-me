@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import ChatFilters from '@/components/dashboard/whatsapp/ChatFilters';
 import ChatList from '@/components/dashboard/whatsapp/ChatList';
 import ChatThread from '@/components/dashboard/whatsapp/ChatThread';
 import { fetchChats } from '@/components/dashboard/whatsapp/inbox-api';
 import type { ReplyDraft, SaveDraft } from '@/components/dashboard/whatsapp/ReplyBox';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import { useNow } from '@/components/dashboard/whatsapp/use-now';
-import { SEARCH_MAX_LENGTH, type InboxChat } from '@/lib/whatsapp/inbox-view';
+import {
+	SEARCH_MAX_LENGTH,
+	type ChatFilter,
+	type InboxChat,
+	type InboxChatPage,
+	type ReadyReply,
+} from '@/lib/whatsapp/inbox-view';
 
 const momentOf = (chat: InboxChat) => chat.lastMessageAt;
 
@@ -20,16 +27,25 @@ const addressOf = (chatId: string | null) =>
 const showsBoth = () => window.matchMedia('(min-width: 992px)').matches;
 
 /** The chats of the Celebra-me number: the list, one open chat and its reply. */
-export default function WhatsAppInbox() {
+export default function WhatsAppInbox({ readyReplies }: { readyReplies: readonly ReadyReply[] }) {
 	/** Undefined until the address is read, which only the browser can do. */
 	const [chatId, setChatId] = useState<string | null | undefined>(undefined);
 	const [search, setSearch] = useState('');
 	/** What the list is searched for, which follows what is typed after a pause. */
 	const [sought, setSought] = useState('');
 	const now = useNow();
+	const [filter, setFilter] = useState<ChatFilter>('todos');
+	const [counts, setCounts] = useState<InboxChatPage['counts']>(null);
 	const source = useMemo(
-		() => ({ load: (cursor: string | null) => fetchChats(cursor, sought || null), momentOf }),
-		[sought],
+		() => ({
+			load: async (cursor: string | null) => {
+				const page = await fetchChats(cursor, sought || null, filter);
+				if (page.counts) setCounts(page.counts);
+				return page;
+			},
+			momentOf,
+		}),
+		[sought, filter],
 	);
 	const chats = useInboxFeed(source);
 	const { update, refresh } = chats;
@@ -123,9 +139,11 @@ export default function WhatsAppInbox() {
 						onChange={(event) => setSearch(event.target.value)}
 					/>
 				</form>
+				<ChatFilters filter={filter} counts={counts} onChange={setFilter} />
 				<ChatList
 					feed={chats}
 					search={sought}
+					filter={filter}
 					selectedId={chatId ?? null}
 					now={now}
 					onOpen={openChat}
@@ -145,6 +163,7 @@ export default function WhatsAppInbox() {
 						onBack={backToList}
 						onChatChange={update}
 						onSent={() => void refresh()}
+						readyReplies={readyReplies}
 					/>
 				) : (
 					<p className="inbox__hint">Seleccione un chat para leerlo y contestar.</p>

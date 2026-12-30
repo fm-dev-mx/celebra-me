@@ -21,11 +21,19 @@ jest.mock('@/lib/dashboard/api-client', () => ({
 }));
 
 const PAGE = '/dashboard/whatsapp';
+const READY = [
+	{ id: 'precio', label: 'Precio', text: 'Cuesta $999 MXN.' },
+	{
+		id: 'demo-xv',
+		label: 'Demo XV',
+		text: 'Mira este ejemplo:\nhttps://www.celebra-me.com/celestial',
+	},
+];
 const later = (minutes: number) => Date.parse(INBOX_NOW) + minutes * 60_000;
 
 async function openScreen(query = '') {
 	window.history.replaceState(null, '', PAGE + query);
-	render(<WhatsAppInbox />);
+	render(<WhatsAppInbox readyReplies={READY} />);
 	await screen.findByRole('button', { name: /^Ana López/ });
 }
 
@@ -70,7 +78,7 @@ describe('the list', () => {
 		backend.chats.length = 0;
 		backend.failing.chats = 500;
 		window.history.replaceState(null, '', PAGE);
-		render(<WhatsAppInbox />);
+		render(<WhatsAppInbox readyReplies={READY} />);
 		expect((await screen.findByRole('alert')).textContent).toContain('No se pudieron cargar');
 		backend.failing.chats = undefined;
 		fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -86,6 +94,95 @@ describe('the list', () => {
 		await pass(20_000);
 		expect(screen.getByText(/Sin conexión/)).toBeTruthy();
 		expect(screen.getAllByRole('listitem')).toHaveLength(3);
+	});
+});
+
+describe('the filters', () => {
+	const filter = (name: RegExp) => screen.getByRole('button', { name });
+
+	it('count what waits for an answer and keep only those chats', async () => {
+		await openScreen();
+		expect(filter(/^Sin contestar/).textContent).toBe('Sin contestar2');
+		expect(filter(/^Por vencer/).textContent).toBe('Por vencer1');
+		fireEvent.click(filter(/^Por vencer/));
+		expect(await screen.findByRole('button', { name: /^Luis Ortega/ })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /^Ana López/ })).toBeNull();
+		expect(filter(/^Por vencer/).getAttribute('aria-pressed')).toBe('true');
+		fireEvent.click(filter(/^Todos/));
+		expect(await screen.findByRole('button', { name: /^Sofía/ })).toBeTruthy();
+	});
+
+	it('let a chat go once it is answered, and say when none is left', async () => {
+		await openScreen();
+		fireEvent.click(filter(/^Por vencer/));
+		fireEvent.click(await screen.findByRole('button', { name: /^Luis Ortega/ }));
+		await writeReply('Sí, trae las de XV.');
+		expect(await screen.findByText(/Ningún chat sin contestar vence/)).toBeTruthy();
+		expect(filter(/^Sin contestar/).textContent).toBe('Sin contestar1');
+	});
+});
+
+describe('the ready replies', () => {
+	it('write a whole answer to edit, add to what is written and send nothing', async () => {
+		await openScreen(`?chat=${ANA}`);
+		const field = (await replyField()) as HTMLTextAreaElement;
+		const ready = within(screen.getByRole('group', { name: 'Respuestas listas' }));
+		fireEvent.click(ready.getByRole('button', { name: 'Precio' }));
+		expect(field.value).toBe('Cuesta $999 MXN.');
+		expect(document.activeElement).toBe(field);
+		fireEvent.click(ready.getByRole('button', { name: 'Demo XV' }));
+		expect(field.value).toBe(
+			'Cuesta $999 MXN.\n\nMira este ejemplo:\nhttps://www.celebra-me.com/celestial',
+		);
+		expect(backend.replies).toEqual([]);
+		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+		await waitFor(() => expect(backend.replies).toHaveLength(1));
+		expect(backend.replies[0].text).toContain('https://www.celebra-me.com/celestial');
+	});
+
+	it('are not offered once the 24 hours ran out', async () => {
+		await openScreen(`?chat=${SOFIA}`);
+		await replyField();
+		expect(screen.queryByRole('group', { name: 'Respuestas listas' })).toBeNull();
+	});
+});
+
+describe('the record beside the chat', () => {
+	it('shows the order, what is owed and the next step of a client', async () => {
+		await openScreen(`?chat=${SOFIA}`);
+		const record = within(
+			await screen.findByRole('complementary', { name: 'Ficha en Ventas' }),
+		);
+		expect(await record.findByText('En diseño')).toBeTruthy();
+		expect(record.getByText('P-0007 · Invitación Completa')).toBeTruthy();
+		expect(record.getByText('$599.00')).toBeTruthy();
+		expect(record.getByRole('link', { name: 'Registrar pago' }).getAttribute('href')).toBe(
+			'/dashboard/ventas?cliente=customer-sofia&pago=order-1',
+		);
+		expect(record.queryByRole('link', { name: 'Crear pedido' })).toBeNull();
+		expect(record.getByText('Origen: instagram')).toBeTruthy();
+	});
+
+	it('offers the order to a prospect and can be read again after a failure', async () => {
+		backend.failing.clients = 500;
+		await openScreen(`?chat=${LUIS}`);
+		const record = within(
+			await screen.findByRole('complementary', { name: 'Ficha en Ventas' }),
+		);
+		expect((await record.findByRole('alert')).textContent).toContain(
+			'No se pudo cargar la ficha',
+		);
+		backend.failing.clients = undefined;
+		fireEvent.click(record.getByRole('button', { name: 'Reintentar' }));
+		expect(await record.findByRole('link', { name: 'Crear pedido' })).toBeTruthy();
+		expect(record.getByText('Aún no tiene pedido.')).toBeTruthy();
+	});
+
+	it('says which ad brought the person', async () => {
+		await openScreen(`?chat=${ANA}`);
+		const link = await screen.findByRole('link', { name: /Llegó del anuncio/ });
+		expect(link.textContent).toContain('«XV años: invitación con pase QR»');
+		expect(link.getAttribute('href')).toBe('https://fb.me/anuncio-xv');
 	});
 });
 

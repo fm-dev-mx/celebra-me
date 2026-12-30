@@ -1,8 +1,11 @@
-import type {
-	InboxChat,
-	InboxMessage,
-	InboxReplyInput,
-	InboxReplyResult,
+import type { ClientDetail, ClientOrderView } from '../../src/lib/commercial/client-view';
+import {
+	isReplyDueSoon,
+	parseChatFilter,
+	type InboxChat,
+	type InboxMessage,
+	type InboxReplyInput,
+	type InboxReplyResult,
 } from '../../src/lib/whatsapp/inbox-view';
 
 export const INBOX_NOW = '2026-12-29T18:00:00.000Z';
@@ -26,8 +29,74 @@ const chat = (number: number, name: string, changes: Partial<InboxChat>): InboxC
 	preview: 'Hola',
 	replyUntil: at(number - 24),
 	unreadCount: 0,
+	awaitsReply: false,
+	origin: null,
 	...changes,
 });
+
+const NO_STEPS: ClientDetail['steps'] = [];
+
+/** What «Ventas» knows about someone, as the record beside the chat reads it. */
+function client(
+	key: string,
+	name: string,
+	status: string,
+	order: Pick<ClientOrderView, 'orderNumber' | 'totalAmount' | 'amountPaid'> | null,
+): ClientDetail {
+	const balanceDue = order ? order.totalAmount - order.amountPaid : 0;
+	const event = { eventType: 'xv', eventDate: '2027-03-14' };
+	const payment = order ? { label: `Debe $${balanceDue}`, tone: 'warning' as const } : null;
+	return {
+		client: {
+			key,
+			name,
+			folio: order ? null : 'L-0042',
+			orderNumber: order?.orderNumber ?? null,
+			phone: null,
+			email: null,
+			...event,
+			lastActivityAt: at(1),
+			status: { label: status, tone: 'neutral' },
+			payment,
+			action: order
+				? {
+						kind: 'register_payment',
+						label: 'Registrar pago',
+						href: `/dashboard/ventas?cliente=${key}&pago=order-1`,
+					}
+				: null,
+			balanceDue,
+		},
+		customerId: order ? key : null,
+		referralCredit: 0,
+		steps: NO_STEPS,
+		orders: order
+			? [
+					{
+						id: 'order-1',
+						packageName: 'Invitación Completa',
+						...event,
+						...order,
+						balanceDue,
+						orderStatus: 'confirmed',
+						packageId: 'completa',
+						saleSource: null,
+						soldAt: at(40),
+						isPastSale: false,
+						invitationId: null,
+						updatedAt: at(40),
+						status: { label: status, tone: 'neutral' },
+						payment,
+						action: null,
+					},
+				]
+			: [],
+		folios: [],
+		source: order ? 'instagram' : null,
+		openLead: null,
+		history: [],
+	};
+}
 
 const message = (
 	chatNumber: number,
@@ -63,12 +132,14 @@ export function createInboxBackend() {
 			preview: 'Audio',
 			replyUntil: at(-23.5),
 			unreadCount: 3,
+			awaitsReply: true,
 		}),
 		chat(2, 'Luis Ortega', {
 			lastMessageAt: at(22.55),
 			preview: '¿Ese catálogo trae las de XV?',
 			replyUntil: at(-1.25),
 			clientKey: 'lead-luis',
+			awaitsReply: true,
 		}),
 		chat(3, 'Sofía Martínez de la Garza y Villarreal', {
 			lastMessageAt: at(50),
@@ -111,9 +182,26 @@ export function createInboxBackend() {
 			message(3, 30 - index, 50 + index, { text: `Mensaje ${30 - index}` }),
 		),
 	};
+	const clients: Record<string, ClientDetail | undefined> = {
+		'lead-luis': client('lead-luis', 'Luis Ortega', 'Prospecto', null),
+		'customer-sofia': client('customer-sofia', 'Sofía Martínez', 'En diseño', {
+			orderNumber: 'P-0007',
+			totalAmount: 999,
+			amountPaid: 400,
+		}),
+	};
+	/** The ad that brought each person, which only an open chat says. */
+	const origins: Record<string, InboxChat['origin'] | undefined> = {
+		[ANA]: {
+			kind: 'ad',
+			title: 'XV años: invitación con pase QR',
+			href: 'https://fb.me/anuncio-xv',
+		},
+	};
 	const backend = {
 		chats,
 		threads,
+		clients,
 		/** Every request, in order: `POST reply`, `GET chats`. */
 		calls: [] as string[],
 		replies: [] as InboxReplyInput[],
@@ -132,6 +220,7 @@ export function createInboxBackend() {
 					lastMessageAt: sentAt,
 					preview: text,
 					unreadCount: target.unreadCount + 1,
+					awaitsReply: true,
 					replyUntil: new Date(Date.parse(sentAt) + 24 * HOUR_MS).toISOString(),
 				});
 			chats.sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
@@ -152,15 +241,30 @@ export function createInboxBackend() {
 			const target = chats.find(
 				({ id }) => id === (searchParams.get('chat') ?? input.chatId),
 			);
+			if (name === 'clients') {
+				const detail = clients[searchParams.get('cliente') ?? ''];
+				return detail ? ok(detail) : fail(404, 'Este cliente no existe.');
+			}
 			if (name === 'chats') {
+				const now = Date.parse(INBOX_NOW);
+				const filter = parseChatFilter(searchParams.get('filtro'));
+				const keeps = (item: InboxChat) =>
+					filter === 'todos' ||
+					(filter === 'por-vencer' ? isReplyDueSoon(item, now) : item.awaitsReply);
 				const search = searchParams.get('buscar')?.toLowerCase() ?? '';
 				const digits = search.replace(/\D/g, '');
 				const items = chats.filter(
-					({ name: person, phone }) =>
-						person.toLowerCase().includes(search) ||
-						(digits.length >= 3 && phone?.replace(/\D/g, '').includes(digits)),
+					(item) =>
+						keeps(item) &&
+						(item.name.toLowerCase().includes(search) ||
+							(digits.length >= 3 &&
+								item.phone?.replace(/\D/g, '').includes(digits))),
 				);
-				return ok({ items, nextCursor: null });
+				const counts = {
+					'sin-contestar': chats.filter(({ awaitsReply }) => awaitsReply).length,
+					'por-vencer': chats.filter((item) => isReplyDueSoon(item, now)).length,
+				};
+				return ok({ items, nextCursor: null, counts });
 			}
 			if (name === 'media')
 				return fail(503, 'Falta crear el almacén privado de fotos, audios y videos.');
@@ -170,7 +274,7 @@ export function createInboxBackend() {
 				const items = threads[target.id].slice(start, start + PAGE_SIZE);
 				const next = start + PAGE_SIZE;
 				return ok({
-					chat: { ...target, preview: null },
+					chat: { ...target, preview: null, origin: origins[target.id] ?? null },
 					items,
 					nextCursor: next < threads[target.id].length ? String(next) : null,
 				});
@@ -181,6 +285,12 @@ export function createInboxBackend() {
 			}
 			if (name === 'client') {
 				target.clientKey = `lead-${target.id}`;
+				clients[target.clientKey] = client(
+					target.clientKey,
+					target.name,
+					'Prospecto',
+					null,
+				);
 				return ok({ clientKey: target.clientKey });
 			}
 			const reply = body as InboxReplyInput;
@@ -192,6 +302,7 @@ export function createInboxBackend() {
 				...message(9, backend.replies.length, 0, mine(reply.text, 'sent')),
 			});
 			target.preview = `Usted: ${reply.text}`;
+			target.awaitsReply = false;
 			return ok({ outcome: 'sent' });
 		},
 	};
