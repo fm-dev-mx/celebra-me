@@ -112,6 +112,12 @@ test.describe('Demo Routing Parity', () => {
 			'Revista',
 		]);
 		await expect(choice).toHaveAttribute('href', /entrada=estuche/);
+		// The opening already on the page says so when the visitor reaches it.
+		await panel.getByRole('button', { name: 'la que está viendo' }).click();
+		await expect(choice).toHaveText('Seguir con esta entrada');
+		await expect(panel.locator('.demo-entry-choice__description:visible')).toContainText(
+			'Así abre ahora',
+		);
 		await panel.getByRole('button', { name: 'Portada de revista' }).click();
 		await expect(choice).toHaveAttribute('href', /entrada=revista/);
 		await page.keyboard.press('Escape');

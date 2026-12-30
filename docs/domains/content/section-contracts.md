@@ -81,10 +81,10 @@ Footer remains a visual theme surface and has no independent section variant.
   `--demo-entry-*` tokens), a still in `entries/<id>.webp` and a moving preview in
   `public/videos/<slug>/preview-<id>.mp4` for the menu, both recorded at a phone's 390 × 664 so the
   menu shows the opening whole. The one-word `label` names it on the menu's tabs and the full `name`
-  in the quote. A demo tunes a borrowed opening only through optional `--demo-entry-*` tokens
+  in the quote. A demo tunes a borrowed opening through optional `--demo-entry-*` tokens
   (`src/styles/invitation/_demo-entries.scss`): how close the magazine comes to its cover photo, the
-  magazine's ground, the letter's type, the shade in the veil's folds. An id no longer offered shows
-  the original.
+  magazine's ground, the letter's type, the shade in the veil's folds. A filmed letter also takes
+  its `--filmed-letter-*` tokens. An id no longer offered shows the original.
 - **Seal Renderer Model**:
   - `wax-organic` (default for new invitations): Organic melted-wax geometry with shape-conforming
     die relief.

@@ -1,7 +1,7 @@
 /**
  * The showcase of «Ver otra entrada»: every opening plays by itself on a small phone, and its name,
- * a swipe or a tap on the neighbour that peeks in brings another one. Clips load only once it opens, and never for a visitor who asked for
- * less motion or less data: they see the stills.
+ * a swipe or a tap on the neighbour that peeks in brings another one. Clips load only once it opens,
+ * and never for a visitor who asked for less motion or less data: they see the stills.
  */
 
 /** Rest between the end of a clip and its next run. */

@@ -22,8 +22,11 @@ const stills = import.meta.glob<ImageMetadata>('../../invitations/demos/*/entrie
 });
 const stillOf = (entry: string) =>
 	stills[`../../invitations/demos/${selection.demoSlug}/entries/${entry}.webp`];
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const options = selection.options.map((option) => ({
 	...option,
+	tab: option.isCurrent ? `${option.name}, la que está viendo` : option.name,
+	description: option.isCurrent ? `Así abre ahora: ${lowerFirst(option.description)}` : option.description,
 	action: option.isCurrent ? 'Seguir con esta entrada' : 'Probar esta entrada',
 }));
 const steps = [
@@ -55,7 +58,7 @@ const steps = [
 		<div class="demo-entry-panel__tabs">
 			{
 				options.map((option) => (
-					<button type="button" class="demo-entry-panel__tab" aria-label={option.name} data-showcase-to>
+					<button type="button" class="demo-entry-panel__tab" aria-label={option.tab} data-showcase-to>
 						{option.label}
 						<span data-showcase-progress />
 					</button>
