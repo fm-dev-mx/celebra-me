@@ -108,12 +108,14 @@ $wipe: 0.7s ease;
 	}
 
 	&__title {
+		--title-size: clamp(1.75rem, 8.2vw, 2.25rem);
+
 		color: inherit;
-		font: 500 clamp(1.75rem, 8.2vw, 2.25rem) / 1.05 var(--landing-serif);
+		font: 500 var(--title-size) / 1.05 var(--landing-serif);
 		letter-spacing: -0.015em;
 
 		@include media.wide {
-			font-size: clamp(2.75rem, 4.4vw, 4.25rem);
+			--title-size: clamp(2.75rem, 4.4vw, 4.25rem);
 		}
 	}
 
@@ -141,7 +143,7 @@ $wipe: 0.7s ease;
 			top: 8px;
 			left: 24px;
 			color: rgb(106 60 74);
-			font-size: 0.8125rem;
+			font-size: var(--landing-text-caption);
 			line-height: 1.2;
 			pointer-events: none;
 		}
@@ -170,12 +172,12 @@ $wipe: 0.7s ease;
 			input {
 				height: 68px;
 				padding-top: 26px;
-				font-size: 1.5rem;
+				font-size: var(--landing-text-step);
 			}
 
 			span {
 				top: 11px;
-				font-size: 0.875rem;
+				font-size: var(--landing-text-note);
 			}
 		}
 	}
@@ -238,7 +240,7 @@ $wipe: 0.7s ease;
 			border: 0;
 			background: none;
 			color: inherit;
-			font: 400 0.75rem/1.15 var(--landing-sans);
+			font: 400 var(--landing-text-xs) / 1.15 var(--landing-sans);
 			cursor: pointer;
 		}
 
@@ -266,7 +268,7 @@ $wipe: 0.7s ease;
 
 			button {
 				flex-basis: 76px;
-				font-size: 0.875rem;
+				font-size: var(--landing-text-note);
 			}
 
 			.demo-cover {
@@ -312,12 +314,14 @@ $wipe: 0.7s ease;
 	}
 
 	&__caption {
+		--name-size: 1.3125rem;
+
 		grid-area: caption;
 		margin: 8px 0 16px;
 
 		h3 {
 			color: var(--champagne);
-			font: 500 1.3125rem/1.15 var(--landing-serif);
+			font: 500 var(--name-size) / 1.15 var(--landing-serif);
 		}
 
 		p {
@@ -327,11 +331,9 @@ $wipe: 0.7s ease;
 		}
 
 		@include media.wide {
-			margin: 0;
+			--name-size: 2.125rem;
 
-			h3 {
-				font-size: 2.125rem;
-			}
+			margin: 0;
 
 			p {
 				margin-top: 8px;
