@@ -11,7 +11,7 @@ export const SAMPLE_NAME = 'Sofía';
 export const NAME_MAX_LENGTH = 24;
 
 const WA_ME_HOST = 'wa.me';
-const KEPT_NAME_KEY = 'celebra-me:event-name';
+export const KEPT_NAME_KEY = 'celebra-me:event-name';
 
 export function cleanName(raw: string): string {
 	return raw

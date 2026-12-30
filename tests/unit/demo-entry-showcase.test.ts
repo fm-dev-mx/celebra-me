@@ -152,4 +152,51 @@ describe('showcase playback', () => {
 		expect(play).not.toHaveBeenCalled();
 		expect(clips().some((clip) => clip.src)).toBe(false);
 	});
+
+	describe('with the name its visitor typed', () => {
+		const at = (clip: HTMLVideoElement, time: number) => {
+			Object.defineProperty(clip, 'currentTime', { value: time, writable: true });
+			Object.defineProperty(clip, 'paused', { value: false, configurable: true });
+		};
+		beforeEach(() => {
+			document.documentElement.dataset.ownName = '';
+			clips()[1].dataset.unnamed = '1.5 3.1';
+		});
+		afterEach(() => delete document.documentElement.dataset.ownName);
+
+		it('plays only the seconds of a clip that show no name', () => {
+			const pause = jest.spyOn(HTMLMediaElement.prototype, 'pause');
+			mountShowcase(panel).open();
+			const [, clip] = clips();
+			const slide = clip.closest<HTMLElement>('[data-showcase-slide]')!;
+			expect(play).toHaveBeenCalledTimes(1);
+			expect(clip.currentTime).toBe(1.5);
+
+			// A clip that restarts from its first second shows nothing until it is past the name.
+			at(clip, 0);
+			clip.dispatchEvent(new Event('playing'));
+			expect(clip.currentTime).toBe(1.5);
+			expect(slide.dataset.playing).toBeUndefined();
+			jest.advanceTimersByTime(20);
+			expect(slide.dataset.playing).toBe('');
+
+			pause.mockClear();
+			clip.currentTime = 3.1;
+			jest.advanceTimersByTime(20);
+			expect(pause).toHaveBeenCalled();
+			Object.defineProperty(clip, 'paused', { value: true, configurable: true });
+			jest.advanceTimersByTime(SHOWCASE_REPLAY_MS);
+			expect(play).toHaveBeenCalledTimes(2);
+			expect(clip.currentTime).toBe(1.5);
+		});
+
+		it('rests on the still of a clip that always shows the name', () => {
+			mountShowcase(panel).open();
+			panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+			jest.runOnlyPendingTimers();
+			expect(shown()).toBe(2);
+			expect(clips()[2].src).toBe('');
+			expect(play).toHaveBeenCalledTimes(1);
+		});
+	});
 });

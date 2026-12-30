@@ -1,7 +1,8 @@
 /**
  * The showcase of «Ver otra entrada»: every opening plays by itself on a small phone, and its name,
  * a swipe or a tap on the neighbour that peeks in brings another one. Clips load only once it opens,
- * and never for a visitor who asked for less motion or less data: they see the stills.
+ * and never for a visitor who asked for less motion or less data: they see the stills. On a demo with
+ * the name its visitor typed, a clip plays only the seconds that do not show the sample name.
  */
 
 /** Rest between the end of a clip and its next run. */
@@ -36,7 +37,14 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 	const steps = [...panel.querySelectorAll<HTMLButtonElement>('[data-showcase-step]')];
 	const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-	const plays = () => !calm.matches && !connection?.saveData;
+	const ownName = 'ownName' in document.documentElement.dataset;
+	const spans = clips.map((clip) => {
+		const [from, to] = ownName ? (clip?.dataset.unnamed ?? '').split(' ').map(Number) : [0];
+		return { from, to };
+	});
+	/** Without a second to end at, a named clip has no part to show: its still stays. */
+	const plays = (index: number) =>
+		!calm.matches && !connection?.saveData && (!ownName || Boolean(spans[index]?.to));
 	let current = -1;
 	let replay = 0;
 	let frame = 0;
@@ -49,7 +57,7 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 
 	const load = (index: number) => {
 		const clip = clips[index];
-		if (!clip || clip.src || !clip.dataset.src) return;
+		if (!clip || clip.src || !clip.dataset.src || !plays(index)) return;
 		clip.src = clip.dataset.src;
 		clip.preload = 'auto';
 	};
@@ -62,9 +70,9 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 
 	const run = (index: number) => {
 		const clip = clips[index];
-		if (!clip || !plays()) return;
+		if (!clip || !plays(index)) return;
 		load(index);
-		clip.currentTime = 0;
+		clip.currentTime = spans[index].from;
 		// A phone in low-power mode refuses: its still stays.
 		clip.play().catch(() => undefined);
 	};
@@ -92,7 +100,7 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 			steps.find((candidate) => !candidate.disabled)?.focus({ preventScroll: true });
 		}
 		run(index);
-		if (plays()) [index + 1, index - 1].forEach(load);
+		[index + 1, index - 1].forEach(load);
 	};
 
 	const sync = () => {
@@ -113,20 +121,38 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 		});
 	};
 
+	const rest = (index: number) => {
+		if (index === current) replay = window.setTimeout(run, SHOWCASE_REPLAY_MS, index);
+	};
+
+	/** Shows a clip only between its seconds, frame by frame: the media events come too late. */
+	const watch = (clip: HTMLVideoElement, index: number) => {
+		const { from, to } = spans[index];
+		if (clip.paused || index !== current) return;
+		if (clip.currentTime >= to) {
+			clip.pause();
+			rest(index);
+			return;
+		}
+		if (clip.currentTime < from) clip.currentTime = from;
+		else if (!clip.seeking) slides[index].dataset.playing = '';
+		window.requestAnimationFrame(() => watch(clip, index));
+	};
+
 	clips.forEach((clip, index) => {
 		clip?.addEventListener('playing', () => {
-			slides[index].dataset.playing = '';
+			const end = spans[index].to ?? clip.duration;
+			if (ownName) watch(clip, index);
+			else slides[index].dataset.playing = '';
 			progress?.cancel();
 			progress = tabs[index]
 				?.querySelector('[data-showcase-progress]')
 				?.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-					duration: Math.max(1, (clip.duration - clip.currentTime) * 1000),
+					duration: Math.max(1, (end - clip.currentTime) * 1000),
 					fill: 'forwards',
 				});
 		});
-		clip?.addEventListener('ended', () => {
-			if (index === current) replay = window.setTimeout(run, SHOWCASE_REPLAY_MS, index);
-		});
+		clip?.addEventListener('ended', () => rest(index));
 	});
 
 	track?.addEventListener('scroll', () => (frame ||= window.requestAnimationFrame(sync)), {

@@ -2,14 +2,8 @@
  * The two name screens of a sales page (`EventNameScreens.astro`): the envelope that opens on the
  * typed name, and the covers of the demos with that same name (`EventNameStyles.astro`).
  */
-import {
-	buildNamedChatUrl,
-	cleanName,
-	keepName,
-	readChatPhone,
-	readKeptName,
-	SAMPLE_NAME,
-} from '@/lib/landing/named-quote';
+import { mountNamedChatLinks } from '@/lib/landing/named-chat-links';
+import { cleanName, keepName, readKeptName, SAMPLE_NAME } from '@/lib/landing/named-quote';
 
 /** Film time at which the sheet rests in front of the camera. */
 const LETTER_AT_S = 3.6;
@@ -301,28 +295,7 @@ function mountStyles(
 
 export function mountEventNameScreens(root: HTMLElement): void {
 	let name = readKeptName();
-	let phone: string | null = null;
-	let asking = false;
-
-	/** The prerendered page does not know the number, so it asks once a name is being written. */
-	const askPhone = async () => {
-		if (phone || asking) return;
-		const link = document.querySelector<HTMLAnchorElement>('a.whatsapp-button');
-		phone = link && readChatPhone(link.href);
-		if (phone) return;
-		asking = true;
-		try {
-			const response = await fetch('/api/whatsapp?as=json');
-			const answer: unknown = response.ok ? await response.json() : null;
-			if (answer && typeof answer === 'object' && 'phone' in answer) {
-				phone = String(answer.phone).replace(/\D/g, '') || null;
-			}
-		} catch {
-			// Without the number the links still open the chat, only without the name.
-		} finally {
-			asking = false;
-		}
-	};
+	const chat = mountNamedChatLinks('a.whatsapp-button', () => name);
 
 	const onName = (next: string) => {
 		name = next;
@@ -331,11 +304,11 @@ export function mountEventNameScreens(root: HTMLElement): void {
 	};
 	const envelope = mountEnvelope(find(root, '[data-envelope]'), {
 		onName,
-		onOpen: () => void askPhone(),
+		onOpen: () => void chat.askPhone(),
 	});
 	const styles = mountStyles(find(root, '[data-styles]'), {
 		onName,
-		onFocus: () => void askPhone(),
+		onFocus: () => void chat.askPhone(),
 	});
 	const draw = () => {
 		envelope.show(name);
@@ -344,16 +317,5 @@ export function mountEventNameScreens(root: HTMLElement): void {
 	draw();
 	// The first measure may use the fallback faces.
 	void Promise.all(NAME_FACES.map((face) => document.fonts.load(face))).then(draw);
-	if (name) void askPhone();
-
-	// Every chat link of the page carries the name, also those of the sections below. On `document`,
-	// after the tracking listener of `body` has added its folio to the link. The name goes straight to
-	// the new tab: a link of the page would show it to any analytics listener.
-	document.addEventListener('click', (event) => {
-		if (!name || !phone || !(event.target instanceof Element)) return;
-		const link = event.target.closest<HTMLAnchorElement>('a.whatsapp-button');
-		if (!link) return;
-		event.preventDefault();
-		window.open(buildNamedChatUrl(link.href, phone, name), '_blank', 'noopener,noreferrer');
-	});
+	if (name) void chat.askPhone();
 }

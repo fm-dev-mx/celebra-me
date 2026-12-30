@@ -5,6 +5,11 @@ export default defineDemoInvitation({
 	eventType: 'xv',
 	routeSlug: 'rose',
 	entries: ['carta', 'estuche', 'revista'],
+	sampleName: {
+		forms: ['Isabella Rose Valenzuela', 'Isabella Rose', 'Isabella'],
+		// The magazine names her on every page it turns, so it stays on its still.
+		unnamedClips: { carta: [0.75, 2.9], estuche: [1.5, 3.1] },
+	},
 	entryContent: {
 		revista: {
 			coverEdition: 'XV',

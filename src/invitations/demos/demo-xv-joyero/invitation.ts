@@ -8,6 +8,15 @@ export default defineDemoInvitation({
 	eventType: 'xv',
 	routeSlug: 'joyero',
 	entries: ['estuche', 'carta', 'revista', 'pista'],
+	sampleName: {
+		forms: ['Ivanna Mondragón Solórzano', 'Ivanna Mondragón', 'Ivanna'],
+		unnamedClips: {
+			carta: [0.75, 2.9],
+			estuche: [1.5, 3.1],
+			revista: [1.65, 3],
+			pista: [1.05, 3.8],
+		},
+	},
 	entryContent: {
 		// Its wine roses suit the ivory and gold of this demo, so the two share one film.
 		carta: {

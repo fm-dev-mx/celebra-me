@@ -41,6 +41,15 @@ export interface DemoInvitationDocument {
 	entries?: readonly DemoEntryId[];
 	/** Envelope fields an opening says differently in this demo, such as the cover lines. */
 	entryContent?: Partial<Record<DemoEntryId, Record<string, unknown>>>;
+	/**
+	 * The invented celebrant. A visitor who typed a name on a sales page sees it in place of each of
+	 * `forms`, the longest first. `unnamedClips` says from and to which second the clip of an opening
+	 * shows no name; an opening left out rests on its still.
+	 */
+	sampleName?: {
+		forms: readonly [string, ...string[]];
+		unnamedClips?: Partial<Record<DemoEntryId, readonly [from: number, to: number]>>;
+	};
 	/** Optional alt text for the generated social preview when it differs from the showroom card. */
 	ogImageAlt?: string;
 	showroom: DemoShowroomCard;

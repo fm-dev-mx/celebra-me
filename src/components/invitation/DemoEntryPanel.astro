@@ -15,7 +15,8 @@ interface Props {
 const { selection } = Astro.props;
 
 // Stills of this demo behind each opening, `demos/<slug>/entries/<entry>.webp`; the same opening
-// moves in `public/videos/<slug>/preview-<entry>.mp4`.
+// moves in `public/videos/<slug>/preview-<entry>.mp4`. The `-unnamed` still shows no name, for a
+// visitor who typed another one on a sales page.
 const stills = import.meta.glob<ImageMetadata>('../../invitations/demos/*/entries/*.webp', {
 	import: 'default',
 	eager: true,
@@ -70,6 +71,7 @@ const steps = [
 				{
 					options.map((option) => {
 						const still = stillOf(option.id);
+						const unnamed = stillOf(`${option.id}-unnamed`);
 						return (
 							<li class="demo-entry-slide" data-showcase-slide>
 								{still && (
@@ -83,9 +85,21 @@ const steps = [
 										decoding="async"
 									/>
 								)}
+								{unnamed && (
+									<OptimizedImage
+										imagePath={unnamed}
+										alt={option.name}
+										width={unnamed.width}
+										height={unnamed.height}
+										class="demo-entry-slide__still demo-entry-slide__still--unnamed"
+										loading="lazy"
+										decoding="async"
+									/>
+								)}
 								<video
 									class="demo-entry-slide__clip"
 									data-src={`/videos/${selection.demoSlug}/preview-${option.id}.mp4`}
+									data-unnamed={option.unnamedClip?.join(' ')}
 									muted
 									playsinline
 									preload="none"

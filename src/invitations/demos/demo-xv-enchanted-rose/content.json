@@ -226,6 +226,7 @@
         "variant": "standard",
         "labels": {
             "name": "Su nombre",
+            "notesLabel": "Mensaje para Isabella",
             "notesPlaceholder": "Escriba un mensaje para Isabella…",
             "guestHint": "Hemos reservado {count} lugares para su invitación. Puede ajustar el número si asistirán menos personas."
         },
