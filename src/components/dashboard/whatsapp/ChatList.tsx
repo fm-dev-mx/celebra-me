@@ -1,18 +1,31 @@
 import type { InboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import ReplyTime from '@/components/dashboard/whatsapp/ReplyTime';
-import { formatChatMoment, type InboxChat } from '@/lib/whatsapp/inbox-view';
+import {
+	formatChatMoment,
+	REPLY_SOON_HOURS,
+	type ChatFilter,
+	type InboxChat,
+} from '@/lib/whatsapp/inbox-view';
 
 interface Props {
 	feed: InboxFeed<InboxChat>;
 	/** What the list was searched for; empty when it shows every chat. */
 	search: string;
+	filter: ChatFilter;
 	selectedId: string | null;
 	now: number;
 	onOpen: (chatId: string) => void;
 	onMore: () => void;
 }
 
-export default function ChatList({ feed, search, selectedId, now, onOpen, onMore }: Props) {
+const NONE_LEFT: Record<ChatFilter, string> = {
+	todos: 'Todavía no hay chats. Aquí aparecen cuando alguien escribe al número de Celebra-me.',
+	'sin-contestar': 'Ningún chat espera respuesta. Va al día.',
+	'por-vencer': `Ningún chat sin contestar vence en las próximas ${REPLY_SOON_HOURS} horas.`,
+};
+
+export default function ChatList(props: Props) {
+	const { feed, search, filter, selectedId, now, onOpen, onMore } = props;
 	const { items, phase, isStale, hasMore } = feed;
 	return (
 		<>
@@ -22,14 +35,12 @@ export default function ChatList({ feed, search, selectedId, now, onOpen, onMore
 				)}
 				{phase === 'ready' && items?.length === 0 && search && (
 					<p className="inbox__hint">
-						Ningún chat coincide con «{search}». Revise el nombre o escriba el teléfono.
+						Ningún chat coincide con «{search}». Revise el nombre, con sus acentos, o
+						escriba el teléfono.
 					</p>
 				)}
 				{phase === 'ready' && items?.length === 0 && !search && (
-					<p className="inbox__hint">
-						Todavía no hay chats. Aquí aparecen cuando alguien escribe al número de
-						Celebra-me.
-					</p>
+					<p className="inbox__hint">{NONE_LEFT[filter]}</p>
 				)}
 				{isStale && items && (
 					<p className="inbox__hint">Sin conexión. Se ve lo último que llegó.</p>
@@ -54,10 +65,16 @@ export default function ChatList({ feed, search, selectedId, now, onOpen, onMore
 							type="button"
 							className="inbox__chat"
 							data-chat={chat.id}
+							data-awaits={chat.awaitsReply || undefined}
 							aria-current={chat.id === selectedId || undefined}
 							onClick={() => onOpen(chat.id)}
 						>
-							<strong>{chat.name}</strong>
+							<strong>
+								{chat.name}
+								{chat.awaitsReply && (
+									<span className="sr-only">. Sin contestar</span>
+								)}
+							</strong>
 							<time dateTime={chat.lastMessageAt}>
 								{formatChatMoment(chat.lastMessageAt, now)}
 							</time>

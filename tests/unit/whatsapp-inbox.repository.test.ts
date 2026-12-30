@@ -12,9 +12,12 @@ import {
 	findOutboundMessageByClientRequestId,
 	findWhatsAppMessageAttachment,
 	findWhatsAppMessagesByWamid,
+	findWhatsAppReferral,
 	getWhatsAppConversationById,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
+	listWhatsAppFailedReplies,
+	listWhatsAppReplyClocks,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
 	storeWhatsAppMessage,
@@ -136,7 +139,9 @@ describe('WhatsApp inbox repository', () => {
 				last_message_at: '2026-12-29T10:00:00+00:00',
 				last_inbound_at: null,
 				unread_count: 2,
-				whatsapp_messages: [{ direction: 'inbound', message_type: 'text', body: 'Hola' }],
+				whatsapp_messages: [
+					{ wamid: 'wamid.a', direction: 'inbound', message_type: 'text', body: 'Hola' },
+				],
 			},
 		]);
 
@@ -151,7 +156,12 @@ describe('WhatsApp inbox repository', () => {
 			lastMessageAt: '2026-12-29T10:00:00+00:00',
 			lastInboundAt: null,
 			unreadCount: 2,
-			lastMessage: { direction: 'inbound', messageType: 'text', body: 'Hola' },
+			lastMessage: {
+				wamid: 'wamid.a',
+				direction: 'inbound',
+				messageType: 'text',
+				body: 'Hola',
+			},
 		});
 		expect(request.mock.calls[0]![0].pathWithQuery).not.toContain('&or=');
 		expect(request.mock.calls[0]![0].pathWithQuery).toContain('whatsapp_messages.limit=1');
@@ -511,5 +521,45 @@ describe('WhatsApp inbox repository', () => {
 				},
 			},
 		});
+	});
+
+	it('reads the reply clocks of the chats someone wrote to, and the ad of the first message', async () => {
+		request.mockResolvedValueOnce([
+			{
+				last_inbound_at: '2026-12-29T09:00:00+00:00',
+				whatsapp_messages: [{ wamid: 'wamid.b', direction: 'outbound' }],
+			},
+			{ last_inbound_at: '2026-12-29T08:00:00+00:00', whatsapp_messages: [] },
+		]);
+		await expect(listWhatsAppReplyClocks()).resolves.toEqual([
+			{
+				lastInboundAt: '2026-12-29T09:00:00+00:00',
+				lastMessage: { wamid: 'wamid.b', direction: 'outbound' },
+			},
+			{ lastInboundAt: '2026-12-29T08:00:00+00:00', lastMessage: null },
+		]);
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('last_inbound_at=not.is.null');
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('whatsapp_messages.limit=1');
+
+		request.mockResolvedValueOnce([{ wamid: 'wamid.b' }]);
+		await expect(listWhatsAppFailedReplies()).resolves.toEqual(['wamid.b']);
+		expect(request.mock.calls[1]![0].pathWithQuery).toContain('status=eq.failed');
+
+		request.mockResolvedValueOnce([{ referral: { source_type: 'ad', headline: 'XV' } }]);
+		await expect(findWhatsAppReferral('11111111-1111-4111-8111-111111111111')).resolves.toEqual(
+			{
+				source_type: 'ad',
+				headline: 'XV',
+			},
+		);
+		const query = request.mock.calls[2]![0].pathWithQuery;
+		expect(query).toContain('direction=eq.inbound');
+		expect(query).toContain('content->referral=not.is.null');
+		expect(query).toContain('limit=1');
+
+		request.mockResolvedValueOnce([]);
+		await expect(
+			findWhatsAppReferral('11111111-1111-4111-8111-111111111111'),
+		).resolves.toBeNull();
 	});
 });

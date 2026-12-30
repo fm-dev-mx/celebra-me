@@ -1,7 +1,13 @@
-import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { InboxApiError, messageOf, sendReply } from '@/components/dashboard/whatsapp/inbox-api';
+import ReadyReplies from '@/components/dashboard/whatsapp/ReadyReplies';
 import ReplyTime from '@/components/dashboard/whatsapp/ReplyTime';
-import { REPLY_MAX_LENGTH, replyTimeLeft, type InboxChat } from '@/lib/whatsapp/inbox-view';
+import {
+	REPLY_MAX_LENGTH,
+	replyTimeLeft,
+	type InboxChat,
+	type ReadyReply,
+} from '@/lib/whatsapp/inbox-view';
 
 /** What was written and not sent. The id stays while it is unknown whether the text went out. */
 export interface ReplyDraft {
@@ -19,6 +25,7 @@ interface Props {
 	/** Kept outside, so a draft survives opening another chat. */
 	onDraft: SaveDraft;
 	onSent: () => void;
+	readyReplies: readonly ReadyReply[];
 }
 
 const EMPTY: ReplyDraft = { text: '', requestId: null };
@@ -42,8 +49,10 @@ function lockedReason(chat: InboxChat): string {
 	return `Pasaron más de 24 horas desde el último mensaje de ${chat.name}. Podrá contestar cuando vuelva a escribir.`;
 }
 
-export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: Props) {
+export default function ReplyBox(props: Props) {
+	const { chat, now, draft = EMPTY, onDraft, onSent } = props;
 	const id = useId();
+	const field = useRef<HTMLTextAreaElement>(null);
 	const [{ text, requestId }, setDraft] = useState(draft);
 	const [isSending, setIsSending] = useState(false);
 	const [result, setResult] = useState<{ text: string; isError: boolean } | null>(null);
@@ -88,6 +97,20 @@ export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: 
 		}
 	}
 
+	/** After what is already written, so one answer can carry the price and a demo. */
+	function writeReady(reply: ReadyReply) {
+		const written = text.trimEnd();
+		const next = written ? `${written}\n\n${reply.text}` : reply.text;
+		if (next.length > REPLY_MAX_LENGTH)
+			return setResult({
+				text: 'No cabe en un solo mensaje. Envíe primero lo que ya escribió.',
+				isError: true,
+			});
+		setResult({ text: `Se escribió «${reply.label}». Revíselo y envíelo.`, isError: false });
+		change({ text: next, requestId: null });
+		field.current?.focus();
+	}
+
 	function onKeyDown(event: KeyboardEvent) {
 		if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
 		event.preventDefault();
@@ -105,7 +128,15 @@ export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: 
 					{lockedReason(chat)}
 				</p>
 			)}
+			{!isLocked && (
+				<ReadyReplies
+					replies={props.readyReplies}
+					isDisabled={isSending}
+					onPick={writeReady}
+				/>
+			)}
 			<textarea
+				ref={field}
 				id={id}
 				rows={2}
 				maxLength={REPLY_MAX_LENGTH}

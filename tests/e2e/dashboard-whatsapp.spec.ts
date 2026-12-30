@@ -37,6 +37,9 @@ function silence(): Buffer {
 async function mockInbox(page: Page) {
 	const backend = createInboxBackend();
 	const files = { areStored: true };
+	await page.route('**/api/dashboard/commercial/clients?cliente=*', (route) =>
+		route.fulfill(backend.handle('GET', route.request().url())),
+	);
 	await page.route('**/api/dashboard/whatsapp/**', async (route) => {
 		const request = route.request();
 		const url = new URL(request.url());
@@ -125,6 +128,17 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await expectUsable(page);
 		await page.screenshot({ path: testInfo.outputPath('inbox-chat-phone.png') });
 
+		await expect(thread(page).getByRole('link', { name: /Llegó del anuncio/ })).toContainText(
+			'«XV años: invitación con pase QR»',
+		);
+		await page.getByRole('button', { name: 'Precio', exact: true }).click();
+		await expect(reply(page)).toHaveValue(/Invitación Completa/);
+		await expect(reply(page)).toBeFocused();
+		await expect(page.getByRole('button', { name: 'Enviar' })).toBeInViewport({ ratio: 1 });
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('inbox-ready-reply-phone.png') });
+		expect(backend.replies).toHaveLength(0);
+
 		await reply(page).fill('Claro que sí, le ayudo.');
 		await page.getByRole('button', { name: 'Enviar' }).click();
 		await expect(page.getByText('Mensaje enviado.')).toBeVisible();
@@ -134,6 +148,18 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await page.getByRole('button', { name: 'Volver' }).click();
 		await expect(chat(page, 'Ana López')).toBeFocused();
 		await expect(chat(page, 'Ana López')).not.toContainText('sin leer');
+
+		await expect(page.getByRole('button', { name: /^Sin contestar/ })).toContainText('1');
+		await page.getByRole('button', { name: /^Por vencer/ }).click();
+		await expect(chats(page).getByRole('listitem')).toHaveCount(1);
+		await chat(page, 'Luis Ortega').click();
+		await page.getByRole('button', { name: 'Ver ficha' }).click();
+		await expect(thread(page).getByText('Aún no tiene pedido.')).toBeVisible();
+		await expect(thread(page).getByRole('link', { name: 'Registrar pedido' })).toBeVisible();
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('inbox-record-phone.png') });
+		await page.getByRole('button', { name: 'Volver' }).click();
+		await page.getByRole('button', { name: /^Todos/ }).click();
 
 		await page.getByRole('searchbox', { name: 'Buscar chat' }).fill('614 000 0002');
 		await expect(chats(page).getByRole('listitem')).toHaveCount(1);
@@ -167,6 +193,12 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await expect(thread(page).getByText(/Pasaron más de 24 horas/)).toBeVisible();
 		await expect(reply(page)).not.toBeEditable();
 		await expect(page.getByRole('button', { name: 'Enviar' })).toBeDisabled();
+		await expect(page.getByRole('group', { name: 'Respuestas listas' })).toBeHidden();
+		const record = page.getByRole('complementary', { name: 'Ficha en Ventas' });
+		await expect(record.getByText('P-0007 · Invitación Completa')).toBeVisible();
+		await expect(record.getByRole('link', { name: 'Registrar pago' })).toBeVisible();
+		await expect(record.getByRole('button', { name: 'Ocultar' })).toBeHidden();
+		await expectUsable(page);
 		await page.screenshot({ path: testInfo.outputPath('inbox-closed-desktop.png') });
 	});
 

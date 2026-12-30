@@ -18,9 +18,12 @@ jest.mock('@/lib/whatsapp/inbox.repository', () => ({
 	WHATSAPP_PAGE_SIZE: 2,
 	findWhatsAppMessageAttachment: jest.fn(),
 	findWhatsAppMessagesByWamid: jest.fn(async () => []),
+	findWhatsAppReferral: jest.fn(async () => null),
 	getWhatsAppConversationById: jest.fn(),
 	linkWhatsAppConversationToClient: jest.fn(async () => true),
 	listWhatsAppConversations: jest.fn(),
+	listWhatsAppReplyClocks: jest.fn(async () => []),
+	listWhatsAppFailedReplies: jest.fn(async () => []),
 	markWhatsAppConversationRead: jest.fn(),
 	readWhatsAppThread: jest.fn(),
 }));
@@ -105,8 +108,13 @@ async function readThread(messages: WhatsAppMessage[]) {
 	return (await response.json()).data;
 }
 
+const EARLIER = '2026-12-29T09:00:00+00:00';
+
 beforeEach(() => {
 	jest.clearAllMocks();
+	repo.findWhatsAppReferral.mockResolvedValue(null);
+	repo.listWhatsAppReplyClocks.mockResolvedValue([]);
+	repo.listWhatsAppFailedReplies.mockResolvedValue([]);
 	repo.linkWhatsAppConversationToClient.mockResolvedValue(true);
 });
 
@@ -152,12 +160,22 @@ describe('the list of chats', () => {
 	it('shows the last message, the unread count and the time left, without Meta ids', async () => {
 		repo.listWhatsAppConversations.mockResolvedValue([
 			{
-				...conversation({ leadId: 'lead-1' }),
-				lastMessage: { direction: 'outbound', messageType: 'text', body: 'Con\n  gusto' },
+				...conversation({ leadId: 'lead-1', lastInboundAt: EARLIER }),
+				lastMessage: {
+					wamid: 'wamid.out',
+					direction: 'outbound',
+					messageType: 'text',
+					body: 'Con\n  gusto',
+				},
 			},
 			{
 				...conversation({ id: MESSAGE, profileName: null, lastInboundAt: null }),
-				lastMessage: { direction: 'inbound', messageType: 'image', body: null },
+				lastMessage: {
+					wamid: 'wamid.in',
+					direction: 'inbound',
+					messageType: 'image',
+					body: null,
+				},
 			},
 		]);
 		const response = await getChats(get('/chats'));
@@ -172,8 +190,10 @@ describe('the list of chats', () => {
 			clientKey: 'lead-1',
 			lastMessageAt: SENT_AT,
 			preview: 'Usted: Con gusto',
-			replyUntil: '2026-12-30T10:00:00.000Z',
+			replyUntil: '2026-12-30T09:00:00.000Z',
 			unreadCount: 2,
+			awaitsReply: false,
+			origin: null,
 		});
 		expect(chats[1]).toMatchObject({
 			name: '+526141234567',
@@ -186,6 +206,69 @@ describe('the list of chats', () => {
 			{ lastMessageAt: SENT_AT, id: MESSAGE },
 			undefined,
 		);
+	});
+
+	it('counts what waits for an answer and what is about to close', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-30T07:00:00Z') });
+		const clock = (lastInboundAt: string, last: 'inbound' | 'outbound', wamid = 'w') => ({
+			lastInboundAt,
+			lastMessage: { direction: last, wamid },
+		});
+		repo.listWhatsAppConversations.mockResolvedValue([]);
+		repo.listWhatsAppReplyClocks.mockResolvedValue([
+			// Closes in two hours.
+			clock(EARLIER, 'inbound'),
+			// Closes in ten.
+			clock('2026-12-29T17:00:00+00:00', 'inbound'),
+			// Answered already.
+			clock(EARLIER, 'outbound'),
+			// Closed two hours ago.
+			clock('2026-12-29T05:00:00+00:00', 'inbound'),
+			// The last reply never arrived: it still waits, and closes in two hours.
+			clock(EARLIER, 'outbound', 'rejected'),
+			// An older reply failed, whenever Meta said so, and a later one went out.
+			clock(EARLIER, 'outbound', 'second-try'),
+		]);
+		repo.listWhatsAppFailedReplies.mockResolvedValue(['rejected', 'first-try']);
+		const first = await (await getChats(get('/chats'))).json();
+		expect(first.data.counts).toEqual({ 'sin-contestar': 4, 'por-vencer': 2 });
+		jest.useRealTimers();
+	});
+
+	it('keeps the chats of a filter, reading on until a page fills or the list ends', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-30T07:00:00Z') });
+		const summary = (id: string, direction: 'inbound' | 'outbound', wamid = 'w') => ({
+			...conversation({ id, lastInboundAt: EARLIER }),
+			lastMessage: { wamid, direction, messageType: 'text', body: 'Hola' },
+		});
+		const answered = 'outbound';
+		repo.listWhatsAppFailedReplies.mockResolvedValue(['never-arrived']);
+		repo.listWhatsAppConversations
+			.mockResolvedValueOnce([
+				summary(CHAT, answered),
+				// The reply is the last message, and it never arrived.
+				summary(MESSAGE, 'outbound', 'never-arrived'),
+			])
+			.mockResolvedValueOnce([summary(REQUEST, 'inbound')]);
+		const page = (await (await getChats(get('/chats?filtro=sin-contestar'))).json()).data;
+		expect(page.items.map((item: { id: string }) => item.id)).toEqual([MESSAGE, REQUEST]);
+		expect(page.nextCursor).toBeNull();
+		expect(repo.listWhatsAppConversations).toHaveBeenLastCalledWith(
+			{ lastMessageAt: SENT_AT, id: MESSAGE },
+			undefined,
+		);
+
+		// Nothing is about to close: the search gives up after six pages and says where to go on.
+		repo.listWhatsAppConversations.mockReset();
+		repo.listWhatsAppConversations.mockResolvedValue([
+			summary(CHAT, answered),
+			summary(MESSAGE, answered),
+		]);
+		const soon = (await (await getChats(get('/chats?filtro=por-vencer'))).json()).data;
+		expect(soon.items).toEqual([]);
+		expect(soon.nextCursor).toContain(MESSAGE);
+		expect(repo.listWhatsAppConversations).toHaveBeenCalledTimes(6);
+		jest.useRealTimers();
 	});
 
 	it('looks for a name or a phone, cut to what the field accepts', async () => {
@@ -246,6 +329,11 @@ describe('a thread', () => {
 			}),
 			message({ messageType: 'video', body: null, content: { video: {} } }),
 			message({ messageType: 'document', body: null, content: { document: { id: '1' } } }),
+			message({
+				messageType: 'document',
+				body: 'La lista de invitados',
+				content: { document: { id: '2', filename: 'Lista.pdf' } },
+			}),
 		]);
 		expect(messages.map((item: { media: string | null }) => item.media)).toEqual([
 			'photo',
@@ -254,7 +342,12 @@ describe('a thread', () => {
 			null,
 			null,
 			null,
+			null,
 		]);
+		expect(messages[6]).toMatchObject({
+			text: 'La lista de invitados',
+			note: 'Lista.pdf. Documento. El panel solo abre fotos, audios y videos.',
+		});
 		expect(messages[0].note).toBeNull();
 		expect(messages[2].note).toBeNull();
 		expect(messages[3]).toMatchObject({
@@ -305,6 +398,30 @@ describe('a thread', () => {
 			null,
 		]);
 		expect(JSON.stringify(messages)).not.toContain('wamid');
+	});
+
+	it('says which ad or post brought the person, and links only to a safe address', async () => {
+		repo.findWhatsAppReferral.mockResolvedValue({
+			source_type: 'ad',
+			source_url: 'https://fb.me/abc',
+			headline: 'XV años con pase QR',
+			ctwa_clid: 'secret-click-id',
+		});
+		expect((await readThread([message()])).chat.origin).toEqual({
+			kind: 'ad',
+			title: 'XV años con pase QR',
+			href: 'https://fb.me/abc',
+		});
+		repo.findWhatsAppReferral.mockResolvedValue({
+			source_type: 'post',
+			source_url: 'javascript:alert(1)',
+		});
+		expect((await readThread([message()])).chat.origin).toEqual({
+			kind: 'post',
+			title: null,
+			href: null,
+		});
+		expect(repo.findWhatsAppReferral).toHaveBeenCalledWith(CHAT);
 	});
 
 	it('answers 404 for a chat that does not exist', async () => {
@@ -465,6 +582,19 @@ describe('the client of a chat', () => {
 		expect(repo.linkWhatsAppConversationToClient).toHaveBeenCalledWith(CHAT, {
 			leadId: 'lead-new',
 		});
+	});
+
+	it('gives the lead the ad that brought the person, so the sale counts for it', async () => {
+		repo.getWhatsAppConversationById.mockResolvedValue(conversation());
+		repo.findWhatsAppReferral.mockResolvedValue({ source_type: 'ad', headline: 'XV con QR' });
+		await link();
+		expect(upsertLead).toHaveBeenCalledWith(
+			expect.objectContaining({
+				utmSource: 'meta',
+				utmMedium: 'paid',
+				utmCampaign: 'XV con QR',
+			}),
+		);
 	});
 
 	it('leaves a single lead after two clicks at once', async () => {

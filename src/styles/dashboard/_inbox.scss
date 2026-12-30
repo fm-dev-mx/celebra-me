@@ -1,6 +1,13 @@
 @use '../global/mixins' as mixins;
 @use '../tokens/type-scale';
 
+// On a phone an open chat takes the screen: the title of the page would push the reply out of it.
+@include mixins.respond-below(lg) {
+	.inbox-page-header:has(~ astro-island .inbox[data-view='chat']) {
+		display: none;
+	}
+}
+
 .inbox {
 	/* The bar of the dashboard, which stays over the page. */
 	--inbox-top: 5rem;
@@ -74,6 +81,59 @@
 		}
 	}
 
+	&__filters,
+	&__ready {
+		display: flex;
+		gap: var(--spacing-xs);
+
+		// One row that slides sideways, so the chat keeps its height on a phone.
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+
+	&__filter,
+	&__ready-reply {
+		display: inline-flex;
+		flex: none;
+		gap: var(--spacing-xs);
+		align-items: center;
+		padding: 0 var(--spacing-md);
+		border: 1px solid var(--color-border-control);
+		border-radius: var(--radius-pill);
+		color: var(--color-text-primary);
+		background: var(--color-surface-elevated);
+		font: inherit;
+		font-size: 0.875em;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	&__filter[aria-pressed='true'] {
+		border-color: var(--color-text-primary);
+		color: var(--color-surface-primary);
+		background: var(--color-text-primary);
+		font-weight: 600;
+	}
+
+	&__count {
+		min-width: 1.5em;
+		padding: 0 0.25em;
+		border-radius: var(--radius-pill);
+		background: color-mix(in srgb, currentcolor 14%, transparent);
+		font-weight: 600;
+		text-align: center;
+	}
+
+	&__filter[data-urgent='true']:not([aria-pressed='true']) &__count {
+		@include mixins.status-badge(warning);
+	}
+
+	&__ready-reply {
+		border-color: var(--color-border-subtle);
+		background: var(--color-surface-primary);
+	}
+
 	&__chats {
 		display: grid;
 		gap: var(--spacing-xs);
@@ -97,6 +157,15 @@
 		&[aria-current='true'] {
 			border-color: var(--color-action-accent);
 			box-shadow: 0 0 0 1px var(--color-action-accent);
+		}
+
+		// A chat that waits for an answer stands out before its text is read.
+		&[data-awaits='true'] {
+			border-inline-start: 4px solid var(--color-action-accent);
+		}
+
+		&:not([data-awaits='true']) strong {
+			font-weight: 500;
 		}
 
 		strong {
@@ -123,7 +192,7 @@
 	}
 
 	&__tags,
-	&__client {
+	&__record-links {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--spacing-xs);
@@ -218,6 +287,104 @@
 		}
 	}
 
+	&__origin {
+		@include type-scale.text(body-small);
+
+		color: var(--color-text-primary);
+		font-weight: 600;
+
+		a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.75rem;
+			color: inherit;
+		}
+	}
+
+	&__talk {
+		display: contents;
+	}
+
+	&__record {
+		display: grid;
+		gap: var(--spacing-sm);
+		align-content: start;
+		order: -1;
+		min-width: 0;
+		padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
+		border-radius: var(--spacing-xs);
+		background: var(--color-surface-primary);
+
+		.clients__tags {
+			display: flex;
+			flex: 1;
+			flex-wrap: wrap;
+			gap: var(--spacing-xs);
+		}
+	}
+
+	&__record-top {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs) var(--spacing-sm);
+		align-items: center;
+
+		h4 {
+			@include type-scale.text(body-small);
+
+			color: var(--color-text-secondary);
+
+			// On a phone the tags say it; the name stays for screen readers.
+			@include mixins.respond-below(xl) {
+				@include mixins.visually-hidden;
+			}
+		}
+
+		.inbox__hint {
+			flex: 1;
+		}
+
+		button {
+			flex: none;
+			margin-inline-start: auto;
+		}
+
+		@include mixins.respond-below(xl) {
+			flex-wrap: nowrap;
+		}
+	}
+
+	&__record-body {
+		display: grid;
+		gap: var(--spacing-sm);
+
+		&[data-open='false'] {
+			display: none;
+		}
+	}
+
+	&__record-event {
+		font-weight: 600;
+	}
+
+	&__facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+		gap: var(--spacing-xs) var(--spacing-sm);
+		margin: 0;
+
+		dt {
+			color: var(--color-text-secondary);
+			font-size: 0.8125em;
+		}
+
+		dd {
+			margin: 0;
+			font-weight: 600;
+			overflow-wrap: anywhere;
+		}
+	}
+
 	&__messages {
 		flex: 1;
 		min-height: 8rem;
@@ -267,7 +434,17 @@
 
 		&[data-mine='true'] {
 			justify-self: end;
-			border-color: var(--color-border-control);
+			border-color: color-mix(in srgb, var(--color-action-accent) 35%, transparent);
+			background: color-mix(
+				in srgb,
+				var(--color-action-accent) 10%,
+				var(--color-surface-elevated)
+			);
+		}
+
+		// Reached from the message that quotes it, which is a tap and not a key.
+		&:focus {
+			@include mixins.focus-ring;
 		}
 
 		a:not([class]) {
@@ -401,6 +578,10 @@
 			box-sizing: border-box;
 			width: 100%;
 			min-height: 4.5rem;
+
+			// Where the browser can, the field grows with a ready reply so it is read whole.
+			max-height: 40svh;
+			field-sizing: content;
 			padding: var(--spacing-sm);
 			border: 1px solid var(--color-border-control);
 			border-radius: var(--spacing-xs);
@@ -446,6 +627,10 @@
 			min-height: 28rem;
 			padding: var(--spacing-sm);
 		}
+
+		&__head {
+			order: -2;
+		}
 	}
 
 	@include mixins.respond-to(lg) {
@@ -465,6 +650,58 @@
 
 		&__back {
 			display: none;
+		}
+
+		&__head {
+			order: -2;
+		}
+	}
+
+	// With room for three columns the record stays open beside the chat.
+	@include mixins.respond-to(xl) {
+		grid-template-columns: minmax(17rem, 1fr) minmax(0, 3fr);
+
+		&__thread:has(&__record) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 17rem;
+			gap: var(--spacing-md);
+		}
+
+		&__talk {
+			display: flex;
+			flex-direction: column;
+			gap: var(--spacing-sm);
+			min-width: 0;
+			min-height: 0;
+		}
+
+		&__filters {
+			flex-wrap: wrap;
+		}
+
+		&__record {
+			order: 0;
+			padding: var(--spacing-md);
+			border: 1px solid var(--color-border-subtle);
+			border-radius: var(--spacing-sm);
+			overflow-y: auto;
+		}
+
+		&__record-top {
+			flex-direction: column;
+			align-items: flex-start;
+
+			button {
+				margin-inline-start: 0;
+			}
+		}
+
+		&__record-toggle {
+			display: none;
+		}
+
+		&__record-body[data-open='false'] {
+			display: grid;
 		}
 	}
 }

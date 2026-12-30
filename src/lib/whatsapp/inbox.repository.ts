@@ -6,6 +6,7 @@ import type {
 	WhatsAppChatsDeletion,
 	WhatsAppChatsExport,
 	WhatsAppConversation,
+	WhatsAppReplyClock,
 	WhatsAppConversationSummary,
 	WhatsAppDeliveryStatus,
 	WhatsAppMessage,
@@ -28,6 +29,8 @@ import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
 
 /** Also bounds the statuses request: 50 wamids stay well under the 8 KB URL limit. */
 export const WHATSAPP_PAGE_SIZE = 50;
+/** More unanswered chats than these are counted as these. */
+const REPLY_CLOCKS_LIMIT = 1000;
 
 interface ConversationRow {
 	id: string;
@@ -42,7 +45,7 @@ interface ConversationRow {
 }
 
 interface ConversationSummaryRow extends ConversationRow {
-	whatsapp_messages: Array<Pick<MessageRow, 'direction' | 'message_type' | 'body'>>;
+	whatsapp_messages: Array<Pick<MessageRow, 'wamid' | 'direction' | 'message_type' | 'body'>>;
 }
 
 interface MessageRow {
@@ -68,7 +71,7 @@ const CONVERSATION_SELECT =
 	'id,user_id,phone_e164,profile_name,customer_id,lead_id,last_message_at,last_inbound_at,unread_count';
 const MESSAGE_SELECT = 'id,wamid,direction,message_type,body,content,sent_at,created_at';
 /** The newest message of each chat of the list, read in the same request. */
-const LAST_MESSAGE_SELECT = 'whatsapp_messages(direction,message_type,body)';
+const LAST_MESSAGE_SELECT = 'whatsapp_messages(wamid,direction,message_type,body)';
 const LAST_MESSAGE_ONLY =
 	'whatsapp_messages.order=sent_at.desc,created_at.desc&whatsapp_messages.limit=1';
 const STATUS_SELECT = 'wamid,status,occurred_at,error_code,error_title';
@@ -185,10 +188,55 @@ export async function listWhatsAppConversations(
 		return {
 			...mapConversationRow(row),
 			lastMessage: last
-				? { direction: last.direction, messageType: last.message_type, body: last.body }
+				? {
+						wamid: last.wamid,
+						direction: last.direction,
+						messageType: last.message_type,
+						body: last.body,
+					}
 				: null,
 		};
 	});
+}
+
+/** When the person of each chat last wrote and which message is its newest, for the chats someone wrote in. */
+export async function listWhatsAppReplyClocks(): Promise<WhatsAppReplyClock[]> {
+	const rows = await supabaseRestRequest<
+		Array<{
+			last_inbound_at: string | null;
+			whatsapp_messages: Array<Pick<MessageRow, 'wamid' | 'direction'>>;
+		}>
+	>({
+		pathWithQuery: `whatsapp_conversations?select=last_inbound_at,whatsapp_messages(wamid,direction)&${LAST_MESSAGE_ONLY}&last_inbound_at=not.is.null&order=last_message_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
+		useServiceRole: true,
+	});
+	return rows.map((row) => ({
+		lastInboundAt: row.last_inbound_at,
+		lastMessage: row.whatsapp_messages[0] ?? null,
+	}));
+}
+
+/** The replies WhatsApp did not deliver, by the id that names each one, newest first. */
+export async function listWhatsAppFailedReplies(): Promise<string[]> {
+	const rows = await supabaseRestRequest<Array<{ wamid: string }>>({
+		pathWithQuery: `whatsapp_message_statuses?status=eq.failed&select=wamid&order=occurred_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
+		useServiceRole: true,
+	});
+	return rows.map((row) => row.wamid);
+}
+
+/** What Meta said about the ad or post that started a chat: the first message that carries it. */
+export async function findWhatsAppReferral(
+	conversationId: string,
+): Promise<Record<string, unknown> | null> {
+	const rows = await supabaseRestRequest<Array<{ referral: unknown }>>({
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.inbound&content->referral=not.is.null&select=referral:content->referral&order=sent_at.asc,created_at.asc&limit=1`,
+		useServiceRole: true,
+	});
+	const referral = rows[0]?.referral;
+	return referral && typeof referral === 'object' && !Array.isArray(referral)
+		? (referral as Record<string, unknown>)
+		: null;
 }
 
 function mapConversationRow(row: ConversationRow): WhatsAppConversation {

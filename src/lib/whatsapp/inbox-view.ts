@@ -6,6 +6,42 @@ export const INBOX_PAGE = '/dashboard/whatsapp';
 export const REPLY_MAX_LENGTH = 4096;
 export const SEARCH_MAX_LENGTH = 60;
 
+export const CHAT_FILTERS = ['todos', 'sin-contestar', 'por-vencer'] as const;
+export type ChatFilter = (typeof CHAT_FILTERS)[number];
+export type UrgentChatFilter = Exclude<ChatFilter, 'todos'>;
+
+export const CHAT_FILTER_LABELS: Record<ChatFilter, string> = {
+	todos: 'Todos',
+	'sin-contestar': 'Sin contestar',
+	'por-vencer': 'Por vencer',
+};
+
+export const parseChatFilter = (value: string | null): ChatFilter =>
+	CHAT_FILTERS.find((filter) => filter === value) ?? 'todos';
+
+/** With fewer hours left to reply for free, a chat is about to close. */
+export const REPLY_SOON_HOURS = 4;
+
+/** The ad or post of Meta that brought the person to the chat. */
+export interface InboxOrigin {
+	kind: 'ad' | 'post';
+	/** The headline of the ad; null when Meta sent none. */
+	title: string | null;
+	href: string | null;
+}
+
+export const originLabel = ({ kind, title }: InboxOrigin): string => {
+	if (title) return `Llegó ${kind === 'ad' ? 'del anuncio' : 'de la publicación'} «${title}»`;
+	return kind === 'ad' ? 'Llegó de un anuncio' : 'Llegó de una publicación';
+};
+
+/** A text that one tap writes in the reply, to edit or send. */
+export interface ReadyReply {
+	id: string;
+	label: string;
+	text: string;
+}
+
 export interface InboxChat {
 	id: string;
 	name: string;
@@ -18,12 +54,21 @@ export interface InboxChat {
 	/** When WhatsApp stops accepting free replies; null when the person never wrote. */
 	replyUntil: string | null;
 	unreadCount: number;
+	/** The person wrote last, so the chat waits for an answer. */
+	awaitsReply: boolean;
+	/** Only an open chat has it. */
+	origin: InboxOrigin | null;
 }
 
 export interface InboxPageOf<T> {
 	/** The newest first. */
 	items: T[];
 	nextCursor: string | null;
+}
+
+/** A page of the list. The first page also counts the chats of each urgent filter. */
+export interface InboxChatPage extends InboxPageOf<InboxChat> {
+	counts: Record<UrgentChatFilter, number> | null;
 }
 
 export type InboxDelivery = 'sent' | 'delivered' | 'read' | 'failed' | 'unconfirmed';
@@ -91,7 +136,15 @@ export function replyTimeLeft(
 	const minutes = Math.floor(left / MINUTE_MS);
 	const hours = Math.floor(minutes / 60);
 	const parts = [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean);
-	return { label: parts.join(' ') || 'menos de 1 min', isShort: hours < 2 };
+	return { label: parts.join(' ') || 'menos de 1 min', isShort: hours < REPLY_SOON_HOURS };
+}
+
+/** An unanswered chat that WhatsApp closes within REPLY_SOON_HOURS. */
+export function isReplyDueSoon(
+	chat: Pick<InboxChat, 'awaitsReply' | 'replyUntil'>,
+	now: number,
+): boolean {
+	return chat.awaitsReply && !!replyTimeLeft(chat.replyUntil, now)?.isShort;
 }
 
 const inDashboardZone = (options: Intl.DateTimeFormatOptions) =>
