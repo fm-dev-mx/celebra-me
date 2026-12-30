@@ -413,6 +413,7 @@ Celebra-me includes a dedicated RSVP and guest-management module for:
 - `/dashboard/commercial` (Números, Demos y Técnico)
 - `/dashboard/ventas` (pantalla única de Ventas; `/dashboard/ventas/nueva`, `/dashboard/fichas` y
   `/dashboard/pedidos` redirigen aquí)
+- `/dashboard/whatsapp` (chats del número de Celebra-me; solo administradores)
 - `/dashboard/invitaciones`
 - `/dashboard/invitaciones/[id]`
 - `/dashboard/invitaciones/[id]/draft`

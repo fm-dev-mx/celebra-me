@@ -11,9 +11,9 @@ import { deleteUnusedLead, upsertLead } from '@/lib/tracking/lead.repository';
 import { WhatsAppCloudError, type WhatsAppCloudFailureKind } from '@/lib/whatsapp/cloud-client';
 import type {
 	InboxChat,
-	InboxChatPage,
 	InboxDelivery,
 	InboxMessage,
+	InboxPageOf,
 	InboxReplyInput,
 	InboxReplyResult,
 	InboxThread,
@@ -197,13 +197,13 @@ function toChat(chat: WhatsAppConversation, last: WhatsAppLastMessage | null = n
 	};
 }
 
-export async function loadInboxChats(cursor: string | null): Promise<InboxChatPage> {
+export async function loadInboxChats(cursor: string | null): Promise<InboxPageOf<InboxChat>> {
 	const after = readCursor(cursor, (tie) => UUID_RE.test(tie));
 	const chats = await listWhatsAppConversations(
 		after && { lastMessageAt: after[0], id: after[1] },
 	);
 	return {
-		chats: chats.map((chat) => toChat(chat, chat.lastMessage)),
+		items: chats.map((chat) => toChat(chat, chat.lastMessage)),
 		nextCursor: cursorAfter(chats, (chat) => [chat.lastMessageAt, chat.id]),
 	};
 }
@@ -218,7 +218,7 @@ export async function loadInboxThread(chatId: string, cursor: string | null): Pr
 	if (!chat) throw chatNotFound();
 	return {
 		chat: toChat(chat),
-		messages: messages.map(toMessage),
+		items: messages.map(toMessage),
 		nextCursor: cursorAfter(messages, (message) => [message.sentAt, message.createdAt]),
 	};
 }

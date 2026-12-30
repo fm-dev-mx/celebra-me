@@ -334,12 +334,19 @@ when Meta refuses it, and keeps the placeholder without a status when the outcom
 may have delivered it, so it is never sent again.
 
 Photos and audios are copied to the private R2 bucket bound as `WHATSAPP_MEDIA`, under
-`whatsapp-media/<conversation id>/`. The daily cron deletes them after 12 months. Privacy deletions
+`whatsapp-media/<conversation id>/`, after each webhook and again when someone opens one that is not
+there yet (Meta keeps them 7 days). The daily cron deletes them after 12 months. Privacy deletions
 must go through `deleteWhatsAppChats()`, never the RPC alone, because it also deletes those files.
 
 Privacy requests use `export_whatsapp_chats()` and `delete_whatsapp_chats()`, by `user_id` or by
 phone. The daily `engagement_maintenance` cron calls `purge_whatsapp_chats()`, which deletes in
-batches every chat without messages for 12 months. Customers, leads and orders are never written.
+batches every chat without messages for 12 months. Neither writes customers, leads or orders.
+
+Administrators read and answer the chats in `/dashboard/whatsapp`, through
+`/api/dashboard/whatsapp/*` (`chats`, `thread`, `media`, `read`, `reply` and `client`). Reading
+needs a strong admin session, and writing also needs the CSRF token. «Crear la ficha» (`client`) is
+the only action that creates a lead, and only when the phone of the chat matches no customer or
+lead.
 
 ### Archive / Restore
 

@@ -1,0 +1,397 @@
+@use '../global/mixins' as mixins;
+@use '../tokens/type-scale';
+
+.inbox {
+	/* The bar of the dashboard, which stays over the page. */
+	--inbox-top: 5rem;
+
+	min-width: 0;
+	scroll-margin-top: var(--inbox-top);
+
+	:is(h3, h4, p, ul, ol) {
+		margin: 0;
+	}
+
+	:is(ul, ol) {
+		padding: 0;
+		list-style: none;
+	}
+
+	:is(h3, h4) {
+		font-family: var(--font-label);
+	}
+
+	:is(button, a[class^='btn-']) {
+		@include mixins.touch-target;
+
+		max-width: 100%;
+	}
+
+	button:is(:disabled, [aria-disabled='true']) {
+		opacity: 50%;
+		cursor: not-allowed;
+	}
+
+	a[class^='btn-'] {
+		text-decoration: none;
+	}
+
+	:is(textarea, button, a, h3, li, audio, [role='region']):focus-visible {
+		@include mixins.focus-ring;
+	}
+
+	&__list {
+		display: grid;
+		gap: var(--spacing-sm);
+		align-content: start;
+		min-width: 0;
+
+		/* Present for screen readers, without the gap of an empty row. */
+		> [role='status']:empty {
+			position: absolute;
+		}
+	}
+
+	&__chats {
+		display: grid;
+		gap: var(--spacing-xs);
+	}
+
+	&__chat {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--spacing-xs) var(--spacing-sm);
+		align-items: baseline;
+		width: 100%;
+		padding: var(--spacing-sm) var(--spacing-md);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--spacing-sm);
+		color: var(--color-text-primary);
+		background: var(--color-surface-elevated);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+
+		&[aria-current='true'] {
+			border-color: var(--color-action-accent);
+			box-shadow: 0 0 0 1px var(--color-action-accent);
+		}
+
+		strong {
+			overflow-wrap: anywhere;
+		}
+
+		time {
+			color: var(--color-text-secondary);
+			font-size: 0.8125em;
+		}
+	}
+
+	&__preview,
+	&__tags {
+		grid-column: 1 / -1;
+		min-width: 0;
+	}
+
+	&__preview {
+		overflow: hidden;
+		color: var(--color-text-secondary);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__tags,
+	&__client {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs);
+	}
+
+	&__tag,
+	&__unread {
+		padding: 0.125rem var(--spacing-xs);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--radius-pill);
+		color: var(--color-text-secondary);
+		font-size: 0.8125em;
+		white-space: nowrap;
+
+		@each $tone in (success, warning) {
+			&[data-tone='#{$tone}'] {
+				@include mixins.status-badge($tone);
+			}
+		}
+	}
+
+	&__unread {
+		border-color: var(--color-text-primary);
+		color: var(--color-surface-primary);
+		background: var(--color-text-primary);
+		font-weight: 600;
+	}
+
+	&__hint {
+		@include type-scale.text(body-small);
+
+		color: var(--color-text-secondary);
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	&__error,
+	&__locked {
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--spacing-xs);
+	}
+
+	&__error {
+		@include mixins.status-badge(danger);
+
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		align-items: center;
+	}
+
+	&__locked {
+		@include mixins.status-badge(warning);
+		@include type-scale.text(body-small);
+	}
+
+	&__failure {
+		@include type-scale.text(body-small);
+
+		color: var(--color-state-danger-text);
+		font-weight: 600;
+	}
+
+	&__thread {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+		box-sizing: border-box;
+		min-width: 0;
+		padding: var(--spacing-md);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--spacing-sm);
+		background: var(--color-surface-elevated);
+	}
+
+	&__head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		align-items: center;
+	}
+
+	&__who {
+		flex: 1;
+		min-width: 8rem;
+		overflow-wrap: anywhere;
+
+		h3 {
+			@include type-scale.text(h4);
+		}
+	}
+
+	&__messages {
+		flex: 1;
+		min-height: 8rem;
+		padding: var(--spacing-sm);
+		border-radius: var(--spacing-xs);
+		background: var(--color-surface-primary);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		:is(section, ol) {
+			display: grid;
+			gap: var(--spacing-xs);
+		}
+
+		h4 {
+			@include type-scale.text(body-small);
+
+			padding: var(--spacing-sm) 0 0;
+			color: var(--color-text-secondary);
+			text-align: center;
+
+			&::first-letter {
+				text-transform: uppercase;
+			}
+		}
+	}
+
+	&__older {
+		display: block;
+		margin: 0 auto;
+	}
+
+	&__message {
+		display: grid;
+		gap: var(--spacing-xs);
+		justify-self: start;
+		box-sizing: border-box;
+		max-width: min(85%, 34rem);
+		padding: var(--spacing-xs) var(--spacing-sm);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--spacing-sm);
+		background: var(--color-surface-elevated);
+		overflow-wrap: anywhere;
+
+		&[data-mine='true'] {
+			justify-self: end;
+			border-color: var(--color-border-control);
+		}
+
+		a:not([class]) {
+			@include mixins.touch-target;
+
+			display: inline-flex;
+			align-items: center;
+			color: var(--color-text-primary);
+		}
+
+		audio {
+			width: 16rem;
+			max-width: 100%;
+		}
+	}
+
+	&__text {
+		white-space: pre-wrap;
+	}
+
+	&__note {
+		color: var(--color-text-secondary);
+		font-style: italic;
+	}
+
+	&__foot {
+		color: var(--color-text-secondary);
+		font-size: 0.8125em;
+		text-align: end;
+
+		&:is([data-delivery='failed'], [data-delivery='unconfirmed']) {
+			color: var(--color-state-danger-text);
+			font-weight: 600;
+		}
+	}
+
+	// The size is fixed, so photos that load late do not move the messages.
+	&__photo {
+		display: block;
+		width: 14rem;
+		max-width: 100%;
+		aspect-ratio: 1;
+		border-radius: var(--spacing-xs);
+		background: var(--color-surface-primary);
+		overflow: hidden;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	&__media-error {
+		display: grid;
+		gap: var(--spacing-xs);
+		justify-items: start;
+	}
+
+	&__news {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs);
+		align-items: center;
+		justify-content: center;
+		color: var(--color-text-secondary);
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	&__reply {
+		display: grid;
+		gap: var(--spacing-xs);
+
+		label {
+			font-weight: 600;
+		}
+
+		textarea {
+			box-sizing: border-box;
+			width: 100%;
+			min-height: 4.5rem;
+			padding: var(--spacing-sm);
+			border: 1px solid var(--color-border-control);
+			border-radius: var(--spacing-xs);
+			color: var(--color-text-primary);
+			background: var(--color-surface-primary);
+			font: inherit;
+			resize: vertical;
+
+			&:read-only {
+				border-color: var(--color-border-subtle);
+				color: var(--color-text-secondary);
+				cursor: not-allowed;
+			}
+		}
+	}
+
+	&__reply-top,
+	&__reply-bottom {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-xs) var(--spacing-sm);
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	&__reply-bottom {
+		flex-wrap: nowrap;
+
+		button {
+			flex: none;
+			margin-inline-start: auto;
+		}
+	}
+
+	@include mixins.respond-below(lg) {
+		&[data-view='list'] &__thread,
+		&[data-view='chat'] &__list {
+			display: none;
+		}
+
+		&__thread {
+			height: calc(100dvh - var(--inbox-top) - var(--spacing-sm));
+			min-height: 28rem;
+			padding: var(--spacing-sm);
+		}
+	}
+
+	@include mixins.respond-to(lg) {
+		display: grid;
+		grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
+		gap: var(--spacing-lg);
+		align-items: start;
+
+		&__thread {
+			position: sticky;
+			top: var(--inbox-top);
+
+			/* Leaves room for the title of the page, so the reply shows without scrolling. */
+			height: calc(100dvh - var(--inbox-top) - 11rem);
+			min-height: 30rem;
+		}
+
+		&__back {
+			display: none;
+		}
+	}
+}

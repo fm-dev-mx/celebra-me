@@ -1,0 +1,193 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import WhatsAppInbox from '@/components/dashboard/whatsapp/WhatsAppInbox';
+import { ANA, createInboxBackend, INBOX_NOW, LUIS, SOFIA } from '@tests/helpers/whatsapp-inbox';
+
+let backend = createInboxBackend();
+let mockHandle: (method: string, path: string, body?: unknown) => { status: number; json: unknown };
+const mockAnswer = async (method: string, path: string, body?: unknown) => {
+	const { status, json } = mockHandle(method, path, body);
+	return status === 200
+		? { ok: true, status, data: json }
+		: { ok: false, status, message: (json as { error: { message: string } }).error.message };
+};
+jest.mock('@/lib/dashboard/api-client', () => ({
+	DashboardApiClient: class {
+		get = (path: string) => mockAnswer('GET', path);
+		post = (path: string, body: unknown) => mockAnswer('POST', path, body);
+	},
+}));
+
+const PAGE = '/dashboard/whatsapp';
+const later = (minutes: number) => Date.parse(INBOX_NOW) + minutes * 60_000;
+
+async function openScreen(query = '') {
+	window.history.replaceState(null, '', PAGE + query);
+	render(<WhatsAppInbox />);
+	await screen.findByRole('button', { name: /^Ana López/ });
+}
+
+const chatButton = (name: RegExp) =>
+	within(screen.getByRole('region', { name: 'Lista de chats' })).getByRole('button', { name });
+const replyField = () => screen.findByRole('textbox', { name: 'Su respuesta' });
+const pass = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+
+async function writeReply(text: string) {
+	fireEvent.change(await replyField(), { target: { value: text } });
+	fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+}
+
+beforeEach(() => {
+	jest.useFakeTimers({ now: Date.parse(INBOX_NOW) });
+	backend = createInboxBackend();
+	mockHandle = (...request) => backend.handle(...request);
+	window.matchMedia = jest.fn(() => ({ matches: true })) as never;
+	Element.prototype.scrollIntoView = jest.fn();
+	window.scrollTo = jest.fn() as never;
+	let count = 0;
+	Object.defineProperty(globalThis.crypto, 'randomUUID', {
+		configurable: true,
+		value: () => `request-${++count}`,
+	});
+});
+afterEach(() => jest.useRealTimers());
+
+describe('the list', () => {
+	it('shows who wrote last, what is unread and the time left', async () => {
+		await openScreen();
+		const names = screen.getAllByRole('listitem').map((item) => item.textContent);
+		expect(names[0]).toContain('Ana López');
+		expect(names[0]).toContain('3 sin leer');
+		expect(names[0]).toContain('Quedan 23 h 30 min');
+		expect(names[1]).toContain('Quedan 1 h 15 min');
+		expect(names[2]).toContain('Plazo vencido');
+	});
+
+	it('says when there are no chats, and offers to try again after a failure', async () => {
+		backend.chats.length = 0;
+		backend.failing.chats = 500;
+		window.history.replaceState(null, '', PAGE);
+		render(<WhatsAppInbox />);
+		expect((await screen.findByRole('alert')).textContent).toContain('No se pudieron cargar');
+		backend.failing.chats = undefined;
+		fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+		expect(await screen.findByText(/Todavía no hay chats/)).toBeTruthy();
+	});
+
+	it('brings new messages by itself and keeps the list when an update fails', async () => {
+		await openScreen();
+		backend.receive(SOFIA, '¿Siguen ahí?', new Date(later(0)).toISOString());
+		await pass(20_000);
+		expect(screen.getAllByRole('listitem')[0].textContent).toContain('¿Siguen ahí?');
+		backend.failing.chats = 500;
+		await pass(20_000);
+		expect(screen.getByText(/Sin conexión/)).toBeTruthy();
+		expect(screen.getAllByRole('listitem')).toHaveLength(3);
+	});
+});
+
+describe('a chat', () => {
+	it('opens in the address, takes the focus and marks what it shows as read', async () => {
+		await openScreen();
+		fireEvent.click(chatButton(/Ana López/));
+		expect(window.location.search).toBe(`?chat=${ANA}`);
+		expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ana López' }));
+		expect(await screen.findByText(/¿Me pueden dar informes\?/)).toBeTruthy();
+		expect(screen.getByRole('img', { name: /Foto de Ana López/ })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /Escuchar audio de Ana López/ })).toBeTruthy();
+		await waitFor(() => expect(chatButton(/Ana López/).textContent).not.toContain('sin leer'));
+		expect(backend.calls).toContain('POST read');
+	});
+
+	it('names what it cannot open and why a reply was not sent', async () => {
+		await openScreen(`?chat=${LUIS}`);
+		expect(await screen.findByText(/El panel solo abre fotos y audios/)).toBeTruthy();
+		expect(screen.getByText('WhatsApp no pudo entregarlo a esta persona.')).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Ver en el mapa' })).toBeTruthy();
+	});
+
+	it('reads the older messages', async () => {
+		await openScreen(`?chat=${SOFIA}`);
+		expect(await screen.findByText('Mensaje 30')).toBeTruthy();
+		expect(screen.queryByText('Mensaje 5')).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: 'Ver mensajes anteriores' }));
+		expect(await screen.findByText('Mensaje 5')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Ver mensajes anteriores' })).toBeNull();
+		// An update keeps the older ones on screen.
+		await pass(20_000);
+		expect(screen.getByText('Mensaje 5')).toBeTruthy();
+	});
+
+	it('says why it cannot be opened', async () => {
+		backend.failing.thread = 500;
+		await openScreen(`?chat=${ANA}`);
+		expect((await screen.findByRole('alert')).textContent).toContain('No se pudo abrir');
+	});
+
+	it('creates the record of who has none and then opens it', async () => {
+		await openScreen(`?chat=${ANA}`);
+		fireEvent.click(await screen.findByRole('button', { name: 'Crear la ficha' }));
+		const link = await screen.findByRole('link', { name: 'Abrir la ficha' });
+		expect(link.getAttribute('href')).toBe(`/dashboard/ventas?cliente=lead-${ANA}`);
+		expect(document.activeElement).toBe(link);
+	});
+});
+
+describe('replying', () => {
+	it('sends once, empties the box and shows the reply', async () => {
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Claro que sí');
+		expect(await screen.findByText('Mensaje enviado.')).toBeTruthy();
+		expect(((await replyField()) as HTMLTextAreaElement).value).toBe('');
+		expect(await screen.findByText('Claro que sí')).toBeTruthy();
+		expect(backend.replies).toEqual([
+			{ chatId: ANA, text: 'Claro que sí', requestId: 'request-1' },
+		]);
+	});
+
+	it('repeats the same request while it is unknown whether it went out', async () => {
+		backend.replyWith.push(503);
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		expect((await screen.findByRole('alert')).textContent).toContain('No se supo');
+		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+		expect(await screen.findByText('Mensaje enviado.')).toBeTruthy();
+		expect(backend.replies.map(({ requestId }) => requestId)).toEqual([
+			'request-1',
+			'request-1',
+		]);
+	});
+
+	it('keeps the text after a rejection and sends it as a new request', async () => {
+		backend.replyWith.push({ outcome: 'failed', message: 'La clave de WhatsApp venció.' });
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		expect((await screen.findByRole('alert')).textContent).toContain('La clave de WhatsApp');
+		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+		expect(await screen.findByText('Mensaje enviado.')).toBeTruthy();
+		expect(backend.replies.map(({ requestId }) => requestId)).toEqual([
+			'request-1',
+			'request-2',
+		]);
+	});
+
+	it('keeps what was written while another chat is open', async () => {
+		await openScreen(`?chat=${ANA}`);
+		fireEvent.change(await replyField(), { target: { value: 'A medias' } });
+		fireEvent.click(chatButton(/Luis Ortega/));
+		await screen.findByText('Le comparto el enlace');
+		expect(((await replyField()) as HTMLTextAreaElement).value).toBe('');
+		fireEvent.click(chatButton(/Ana López/));
+		expect(((await replyField()) as HTMLTextAreaElement).value).toBe('A medias');
+	});
+
+	it('locks the box when the 24 hours run out on screen', async () => {
+		await openScreen(`?chat=${LUIS}`);
+		const field = (await replyField()) as HTMLTextAreaElement;
+		expect(field.readOnly).toBe(false);
+		jest.setSystemTime(later(76));
+		await pass(15_000);
+		expect(field.readOnly).toBe(true);
+		expect(screen.getByRole('button', { name: 'Enviar' })).toHaveProperty('disabled', true);
+		expect(screen.getByText(/Pasaron más de 24 horas/)).toBeTruthy();
+	});
+});

@@ -33,6 +33,7 @@ const DEFAULT_ROUTES = [
 	'/dashboard/admin/plataforma',
 	'/dashboard/invitaciones',
 	'/dashboard/ventas',
+	'/dashboard/whatsapp',
 	'/dashboard/commercial',
 	'/dashboard/commercial?vista=demos',
 	'/dashboard/commercial?vista=tecnico',

@@ -20,8 +20,9 @@ export interface InboxChat {
 	unreadCount: number;
 }
 
-export interface InboxChatPage {
-	chats: InboxChat[];
+export interface InboxPageOf<T> {
+	/** The newest first. */
+	items: T[];
 	nextCursor: string | null;
 }
 
@@ -43,11 +44,8 @@ export interface InboxMessage {
 	failure: string | null;
 }
 
-export interface InboxThread {
+export interface InboxThread extends InboxPageOf<InboxMessage> {
 	chat: InboxChat;
-	/** The newest first. */
-	messages: InboxMessage[];
-	nextCursor: string | null;
 }
 
 export type InboxReplyResult =

@@ -163,7 +163,7 @@ describe('the list of chats', () => {
 		const text = await response.text();
 		expect(text).not.toContain('meta-user-1');
 		expect(response.headers.get('Cache-Control')).toContain('no-store');
-		const { chats, nextCursor } = JSON.parse(text).data;
+		const { items: chats, nextCursor } = JSON.parse(text).data;
 		expect(chats[0]).toEqual({
 			id: CHAT,
 			name: 'Ana López',
@@ -204,7 +204,7 @@ describe('a thread', () => {
 		});
 		const mine = (changes: Partial<WhatsAppMessage>) =>
 			message({ direction: 'outbound', ...changes });
-		const { messages } = await readThread([
+		const { items: messages } = await readThread([
 			mine({ statuses: [status('sent'), status('read'), status('delivered')] }),
 			mine({ statuses: [status('sent'), status('failed', 131047)] }),
 			mine({ wamid: 'local:chat:request' }),
@@ -223,7 +223,7 @@ describe('a thread', () => {
 	});
 
 	it('shows photos and audios, and names what it cannot open', async () => {
-		const { messages } = await readThread([
+		const { items: messages } = await readThread([
 			message({ messageType: 'image', body: null, content: { image: { id: '123' } } }),
 			message({ messageType: 'audio', body: null, content: { audio: { id: '456' } } }),
 			message({ messageType: 'video', body: null, content: { video: { id: '789' } } }),
