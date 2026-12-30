@@ -4,7 +4,10 @@ import { ANA, createInboxBackend, INBOX_NOW, LUIS, SOFIA } from '@tests/helpers/
 
 let backend = createInboxBackend();
 let mockHandle: (method: string, path: string, body?: unknown) => { status: number; json: unknown };
+/** Holds the answer to a reply until the test lets it through. */
+let mockReplyGate: Promise<void> | undefined;
 const mockAnswer = async (method: string, path: string, body?: unknown) => {
+	if (path.endsWith('/reply')) await mockReplyGate;
 	const { status, json } = mockHandle(method, path, body);
 	return status === 200
 		? { ok: true, status, data: json }
@@ -39,6 +42,7 @@ async function writeReply(text: string) {
 beforeEach(() => {
 	jest.useFakeTimers({ now: Date.parse(INBOX_NOW) });
 	backend = createInboxBackend();
+	mockReplyGate = undefined;
 	mockHandle = (...request) => backend.handle(...request);
 	window.matchMedia = jest.fn(() => ({ matches: true })) as never;
 	Element.prototype.scrollIntoView = jest.fn();
@@ -164,7 +168,7 @@ describe('replying', () => {
 		await screen.findByText(/No se supo/);
 		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
 		expect((await screen.findByText(/demasiadas solicitudes/)).textContent).toContain(
-			'No se supo si el mensaje salió',
+			'Puede que el intento anterior sí haya llegado',
 		);
 		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
 		expect(await screen.findByText('Mensaje enviado.')).toBeTruthy();
@@ -184,7 +188,43 @@ describe('replying', () => {
 		await writeReply('Hola');
 		const notice = (await screen.findByRole('alert')).textContent;
 		expect(notice).toContain('recargue la página');
-		expect(notice).not.toContain('No se supo');
+		expect(notice).not.toMatch(/No se supo|intento anterior/);
+	});
+
+	it('starts over after each rejection while nothing may have gone out', async () => {
+		backend.replyWith.push(429, 429);
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		await screen.findByText(/demasiadas solicitudes/);
+		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+		await waitFor(() => expect(backend.replies).toHaveLength(2));
+		const notice = (await screen.findByText(/demasiadas solicitudes/)).textContent;
+		expect(notice).not.toMatch(/No se supo|intento anterior/);
+		expect(backend.replies.map(({ requestId }) => requestId)).toEqual([
+			'request-1',
+			'request-2',
+		]);
+	});
+
+	it.each([
+		['a rejection', 429],
+		['a failure', { outcome: 'failed', message: 'La clave venció.' }],
+		['a success', { outcome: 'sent' }],
+	] as const)('keeps a newer draft when %s arrives late', async (_name, answer) => {
+		let release = () => {};
+		mockReplyGate = new Promise((resolve) => (release = resolve));
+		backend.replyWith.push(answer);
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Viejo');
+		fireEvent.click(chatButton(/^Luis Ortega/));
+		fireEvent.click(chatButton(/^Ana López/));
+		fireEvent.change(await replyField(), { target: { value: 'Texto nuevo' } });
+		await act(async () => release());
+		await waitFor(() => expect(backend.replies).toHaveLength(1));
+		await pass(0);
+		fireEvent.click(chatButton(/^Luis Ortega/));
+		fireEvent.click(chatButton(/^Ana López/));
+		expect(((await replyField()) as HTMLTextAreaElement).value).toBe('Texto nuevo');
 	});
 
 	it('says what to do when WhatsApp does not confirm', async () => {

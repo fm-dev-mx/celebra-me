@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import ChatList from '@/components/dashboard/whatsapp/ChatList';
 import ChatThread from '@/components/dashboard/whatsapp/ChatThread';
 import { fetchChats } from '@/components/dashboard/whatsapp/inbox-api';
-import type { ReplyDraft } from '@/components/dashboard/whatsapp/ReplyBox';
+import type { ReplyDraft, SaveDraft } from '@/components/dashboard/whatsapp/ReplyBox';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import { useNow } from '@/components/dashboard/whatsapp/use-now';
 import type { InboxChat } from '@/lib/whatsapp/inbox-view';
@@ -80,10 +80,9 @@ export default function WhatsAppInbox() {
 		if (added) requestAnimationFrame(() => focusChat(added));
 	}
 
-	const saveDraft = useCallback(
-		(id: string, draft: ReplyDraft) => void drafts.current.set(id, draft),
-		[],
-	);
+	const saveDraft = useCallback<SaveDraft>((id, draft, replaces) => {
+		if (!replaces || drafts.current.get(id) === replaces) drafts.current.set(id, draft);
+	}, []);
 
 	return (
 		<div

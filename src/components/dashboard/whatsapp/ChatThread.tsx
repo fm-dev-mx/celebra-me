@@ -2,7 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject }
 import ChatClient from '@/components/dashboard/whatsapp/ChatClient';
 import ChatMessage from '@/components/dashboard/whatsapp/ChatMessage';
 import { fetchThread, markChatRead } from '@/components/dashboard/whatsapp/inbox-api';
-import ReplyBox, { type ReplyDraft } from '@/components/dashboard/whatsapp/ReplyBox';
+import ReplyBox, {
+	type ReplyDraft,
+	type SaveDraft,
+} from '@/components/dashboard/whatsapp/ReplyBox';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import { formatChatDay, type InboxChat, type InboxMessage } from '@/lib/whatsapp/inbox-view';
 
@@ -13,7 +16,7 @@ interface Props {
 	now: number;
 	heading: RefObject<HTMLHeadingElement | null>;
 	draft: ReplyDraft | undefined;
-	onDraft: (chatId: string, draft: ReplyDraft) => void;
+	onDraft: SaveDraft;
 	onBack: () => void;
 	/** Something the list shows about this chat changed. */
 	onChatChange: (chatId: string, changes: Partial<InboxChat>) => void;
