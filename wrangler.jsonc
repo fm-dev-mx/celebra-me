@@ -40,6 +40,11 @@
                 {
                     "binding": "INVITATION_MEDIA",
                     "bucket_name": "celebra-me-invitation-media-staging"
+                },
+                // Private: photos and audios of the WhatsApp inbox (src/lib/whatsapp/media-storage.ts).
+                {
+                    "binding": "WHATSAPP_MEDIA",
+                    "bucket_name": "celebra-me-whatsapp-media-staging"
                 }
             ],
             // Private memories Workers over Service Bindings (src/lib/memories/server/worker-bindings.ts).
