@@ -25,7 +25,6 @@
         "gifts",
         "personalizedAccess",
         "rsvp",
-        "memories",
         "thankYou"
     ],
     "composition": {
@@ -65,12 +64,12 @@
         "documentLabel": "R · XV",
         "stampText": "XV",
         "stampYear": "2027",
-        "microcopy": "Le guardé un lugar en mi noche",
-        "tooltipText": "Toque el sello para escuchar"
+        "microcopy": "Le guardé un lugar en mis XV",
+        "tooltipText": "Toque el sello para abrir"
     },
     "quote": {
-        "text": "Hay canciones que se dedican una sola vez en la vida.",
-        "closingLine": "Esa noche quiero que usted la escuche conmigo."
+        "text": "Los quince se cumplen una sola vez.",
+        "closingLine": "Y quiero celebrarlos con usted."
     },
     "family": {
         "variant": "standard",
@@ -95,13 +94,13 @@
             "sectionSubtitle": "",
             "parentsTitle": "Mis papás",
             "godparentsTitle": "Mis padrinos",
-            "sectionMessage": "Me enseñaron que lo bonito se celebra con la gente que uno quiere. Por eso esa noche quiero que usted esté."
+            "sectionMessage": "Me enseñaron que lo bonito se celebra con la gente que uno quiere. Por eso quiero que usted esté ahí."
         }
     },
     "countdown": {
         "variant": "written-days",
         "title": "Faltan",
-        "footerText": "para la serenata"
+        "footerText": "para mis XV años"
     },
     "location": {
         "variant": "program-sheet",
@@ -115,20 +114,20 @@
             "showNavigationButtons": true
         },
         "introHeading": "Apunte la fecha",
-        "introLede": "Misa a las seis y fiesta a las siete y media, en el mismo jardín.",
+        "introLede": "Misa a las seis de la tarde y fiesta a las siete y media, en el mismo lugar.",
         "indicationsHeading": "Código de vestimenta",
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
                 "title": "Formal",
-                "text": "Le agradecemos acompañarnos con atuendo formal."
+                "text": "Venga de traje o vestido formal, por favor."
             },
             {
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
                 "title": "Verde salvia",
-                "text": "Es el color de mi fajín esa noche; le pido que lo deje solo para mí."
+                "text": "Mi vestido lleva este color; le pido que lo deje solo para mí."
             }
         ],
         "venues": [
@@ -179,13 +178,13 @@
                 "time": "20:30",
                 "iconName": "Waltz",
                 "label": "Vals",
-                "description": "Con mi papá, como lo ensayamos."
+                "description": "Lo bailo con mi papá."
             },
             {
                 "time": "21:00",
                 "iconName": "Dinner",
                 "label": "Cena",
-                "description": "A la mesa, entre olivos."
+                "description": "Cenamos en el jardín, entre los olivos."
             },
             {
                 "time": "22:00",
@@ -196,8 +195,8 @@
             {
                 "time": "01:00",
                 "iconName": "Party",
-                "label": "Cierre",
-                "description": "La última canción, ya el domingo 21 de noviembre."
+                "label": "Fin de la fiesta",
+                "description": "Ya en la madrugada del domingo 21."
             }
         ]
     },
@@ -205,7 +204,7 @@
         "variant": "album-assemble",
         "eyebrow": "",
         "title": "Antes de la noche",
-        "subtitle": "De la última luz a la serenata.",
+        "subtitle": "Mis fotos de quince, entre los olivos.",
         "items": [
             {
                 "image": "gallery01",
@@ -243,33 +242,35 @@
     "rsvp": {
         "variant": "reply-card",
         "title": "¿Me acompaña?",
-        "subcopy": "Confírmeme a más tardar el sábado 6 de noviembre de 2027.",
-        "lockedMessage": "Esta invitación es personal. Si le llegó directo de mí, abra su enlace para ver su lugar.",
+        "subcopy": "Avíseme a más tardar el sábado 6 de noviembre de 2027.",
+        "lockedMessage": "Esta invitación es personal. Para confirmar, abra el enlace que le mandé.",
         "guestCap": 4,
         "accessMode": "personalized-only",
         "confirmationMode": "api",
         "flow": "steps",
+        "holdPosition": true,
         "personalizedAccess": {
             "variant": "keepsake-pass",
             "title": "Su lugar ya está apartado",
             "subtitle": "Lleva su nombre.",
             "footerText": "Confírmelo abajo.",
             "presentationOptions": {
-                "passStyle": "serenata"
+                "passStyle": "serenata",
+                "checkInQr": true
             }
         },
         "labels": {
             "name": "Su nombre",
             "notesLabel": "Un mensaje para mí",
-            "notesPlaceholder": "Lo leeré cuando termine la serenata.",
-            "guestHint": "Tiene {count} lugares. Si vienen menos, ajústelo aquí.",
-            "stepAttendance": "Primero lo importante",
+            "notesPlaceholder": "Escríbame lo que quiera decirme.",
+            "guestHint": "Tiene {count} lugares. Si vienen menos, cámbielo aquí.",
+            "stepAttendance": "Elija su respuesta",
             "stepDetails": "¿Cuántas personas vienen?"
         },
         "confirmationMessage": "Respuesta de prueba completada. Esta demo no registra asistencia.",
         "responseMessages": {
             "confirmed": {
-                "title": "Ya le espero, {guestName}.",
+                "title": "¡Gracias, {guestName}! Allá nos vemos.",
                 "subtitle": "Si algo cambia, puede modificar su respuesta aquí mismo."
             },
             "declined": {
@@ -290,9 +291,14 @@
         "variant": "portrait-keepsake",
         "image": "thankYouPortrait",
         "focalPoint": "50% 35%",
-        "message": "Gracias por ser parte de mi historia. Esa noche la canción también será para usted.",
+        "message": "Gracias por acompañarme todos estos años. Quiero celebrar esta noche con usted.",
         "closingName": "Regina",
-        "closingPhrase": "Regina Sofía · XV años · Querétaro · MMXXVII"
+        "closingPhrase": "Regina Sofía · XV años · Querétaro · 2027",
+        "memoriesLink": {
+            "prompt": "¿Tomó fotos en la fiesta?",
+            "actionLabel": "Compartir fotos",
+            "note": "Álbum QR · servicio adicional opcional"
+        }
     },
     "navigation": [
         {
@@ -320,8 +326,8 @@
         "ogImage": "ogShare",
         "ogDescription": "Sábado 20 de noviembre de 2027 · Querétaro. Misa a las 18:00 y recepción a las 19:30.",
         "shareMessages": {
-            "invitation": "Hola, {{invitado}}: cumplo quince y usted está en mi lista. Aquí va su invitación, con su pase y la opción para confirmar:\n\n{{enlace}}",
-            "reminder": "Hola, {{invitado}}: {{hora_evento}} Ya casi es la serenata.\n\nSi aún no confirma, tiene hasta el sábado 6 de noviembre de 2027:\n{{enlace}}"
+            "invitation": "Hola, {{invitado}}: voy a cumplir quince años y quiero que me acompañe. Aquí está su invitación con su pase; ahí mismo puede confirmar:\n\n{{enlace}}",
+            "reminder": "Hola, {{invitado}}: {{hora_evento}} Ya casi son mis XV.\n\nSi aún no confirma, tiene hasta el sábado 6 de noviembre de 2027:\n{{enlace}}"
         }
     },
     "music": {

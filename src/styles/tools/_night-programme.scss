@@ -1,3 +1,4 @@
+@use '../global/a11y' as a11y;
 @use './photo-type' as type;
 
 // The sheet is wider than the screen's type scale: its moments grow with it.
@@ -112,8 +113,19 @@ $night-moment: 6.4rem;
 		text-align: right;
 	}
 
-	// Light ink for the two moments that belong to the night.
+	// Light ink for the two moments that belong to the night. They carry their own ground, so they
+	// never fade in: the paper would show through them.
 	.itinerary__item:nth-child(n + 5) {
+		opacity: 100%;
+		transform: none;
+		translate: none;
+		animation: none;
+
+		@include a11y.reduced-motion {
+			/* stylelint-disable-next-line declaration-no-important -- outranks the shared fade */
+			animation: none !important;
+		}
+
 		.itinerary__item-time {
 			color: rgb(232 209 156);
 		}
@@ -189,12 +201,6 @@ $night-moment: 6.4rem;
 			max-width: min(11rem, 75vw - 7.3rem);
 			margin-top: 0.8rem;
 		}
-	}
-
-	// Always there: waiting to appear, it would leave a strip of paper in the dark.
-	.itinerary__item:nth-child(6) {
-		opacity: 100%;
-		transform: none;
 	}
 
 	.itinerary__item:nth-child(6) .itinerary__item-content {

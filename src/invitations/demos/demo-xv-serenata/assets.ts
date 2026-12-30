@@ -12,8 +12,6 @@ import familyDusk from './assets/family-dusk.webp';
 import familyDuskWide from './assets/family-dusk-wide.webp';
 import giftLanterns from './assets/gift-lanterns.webp';
 import giftLanternsWide from './assets/gift-lanterns-wide.webp';
-import memoriesTable from './assets/memories-table.webp';
-import memoriesTableWide from './assets/memories-table-wide.webp';
 import passPaper from './assets/pass-paper.webp';
 import passPaperWide from './assets/pass-paper-wide.webp';
 import replyChair from './assets/reply-chair.webp';
@@ -39,8 +37,6 @@ export const assets = {
 	familyDuskWide,
 	giftLanterns,
 	giftLanternsWide,
-	memoriesTable,
-	memoriesTableWide,
 	passPaper,
 	passPaperWide,
 	replyChair,
