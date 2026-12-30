@@ -110,7 +110,10 @@ const trackSection = `${page.id}-demos`;
 								data-demo-slug={demo.slug}
 								data-event-type={event.eventType}
 							>
-								Ver la demo {demo.name}
+								{/* One piece: the button leaves a gap between its children. */}
+								<span>
+									Ver la demo <span class="event-style__demo-name">{demo.name}</span>
+								</span>
 							</a>
 							<WhatsAppButton
 								className="landing-link"

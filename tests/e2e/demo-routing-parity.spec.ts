@@ -615,6 +615,59 @@ test.describe('Demo Routing Parity', () => {
 			});
 		}
 
+		for (const height of [664, 780]) {
+			for (const notice of [true, false]) {
+				test(`both buttons of every style are in reach, notice ${notice ? 'open' : 'answered'} @ 390x${height}`, async ({
+					page,
+				}) => {
+					await page.setViewportSize({ width: 390, height });
+					await page.emulateMedia({ reducedMotion: 'reduce' });
+					if (notice) await page.goto('/demos/xv');
+					else await openPage(page);
+					const bar = page.locator('#consent-banner-bar');
+					await (notice ? expect(bar).toBeVisible() : expect(bar).toBeHidden());
+					await field(page).fill('María Guadalupe Isabella');
+
+					const picks = page.locator('[data-style-pick]');
+					await expect(picks).toHaveCount(5);
+					for (let index = 0; index < 5; index += 1) {
+						// A click of Playwright may scroll; the page is put back before looking.
+						await picks.nth(index).click();
+						const current = page.locator('[data-style].is-current');
+						await expect(picks.nth(index)).toHaveAttribute('aria-pressed', 'true');
+						await page.evaluate(() =>
+							document
+								.querySelector('#demos')!
+								.scrollIntoView({ behavior: 'instant' }),
+						);
+						const free = await current
+							.locator('.event-style__actions a')
+							.evaluateAll((links) =>
+								links.map((link) => {
+									const { left, top, width, height } =
+										link.getBoundingClientRect();
+									return [0.05, 0.5, 0.95].every((share) =>
+										link.contains(
+											document.elementFromPoint(
+												left + width / 2,
+												top + height * share,
+											),
+										),
+									);
+								}),
+							);
+						expect(free).toEqual([true, true]);
+						// The faces are in the upper half of every cover, and the field covers its foot.
+						const name = (await current.locator('[data-style-written]').boundingBox())!;
+						const cover = (await current.locator('[data-style-screen]').boundingBox())!;
+						const label = (await page.locator('.event-styles__field').boundingBox())!;
+						expect(name.y).toBeGreaterThan(cover.y + cover.height / 2);
+						expect(name.y + name.height).toBeLessThanOrEqual(label.y);
+					}
+				});
+			}
+		}
+
 		test('the arrows beside the phone go around the five styles', async ({ page }) => {
 			await openPage(page);
 			const current = page.locator('[data-style].is-current');

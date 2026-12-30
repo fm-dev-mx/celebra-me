@@ -7,6 +7,19 @@
 	}
 }
 
+// A phone with little height, or with the cookie notice on its bottom edge until it is answered.
+@mixin compact {
+	@media not ((width >= 860px) and (aspect-ratio >= 1)) {
+		body:has(#consent-banner-bar[style*='block']) & {
+			@content;
+		}
+	}
+
+	@media (height < 800px) and (not ((width >= 860px) and (aspect-ratio >= 1))) {
+		@content;
+	}
+}
+
 // The page without JavaScript: closed envelope and a plain list of demos.
 @mixin unscripted {
 	@media (scripting: none) {

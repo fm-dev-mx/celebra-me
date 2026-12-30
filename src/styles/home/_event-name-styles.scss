@@ -12,6 +12,7 @@ $wipe: 0.7s ease;
 	--phone: min(250px, 29svh);
 	--champagne: rgb(240 217 181);
 	--tone: rgb(17 48 35);
+	--foot: 24px;
 
 	position: relative;
 	isolation: isolate;
@@ -19,13 +20,20 @@ $wipe: 0.7s ease;
 	display: grid;
 	grid-template: 'copy' 'caption' 'stage' 'field' 'picks' 'actions' / minmax(0, 1fr);
 	justify-items: center;
-	padding: 30px 16px 24px;
+	padding: 30px 16px var(--foot);
 	background: var(--tone);
 	text-align: center;
 	touch-action: pan-y;
 
 	@include a11y.motion-safe {
 		transition: background-color $wipe;
+	}
+
+	// The phone takes the height the texts and controls leave, so both buttons stay on screen.
+	@include media.compact {
+		--phone: clamp(120px, (100svh - var(--foot) - 252px) / 2, 250px);
+
+		padding: 12px 16px var(--foot);
 	}
 
 	@include media.wide {
@@ -244,6 +252,10 @@ $wipe: 0.7s ease;
 			cursor: pointer;
 		}
 
+		@include media.compact {
+			margin-top: 10px;
+		}
+
 		.demo-cover {
 			width: 46px;
 			height: 46px;
@@ -328,6 +340,14 @@ $wipe: 0.7s ease;
 			margin-top: 2px;
 			font-size: var(--landing-text-note);
 			line-height: 1.3;
+		}
+
+		@include media.compact {
+			margin: 4px 0 8px;
+
+			p {
+				display: none;
+			}
 		}
 
 		@include media.wide {
@@ -476,12 +496,30 @@ $wipe: 0.7s ease;
 		gap: 4px;
 		margin-top: 16px;
 
+		@include media.compact {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: center;
+			gap: 4px 8px;
+			margin-top: 10px;
+
+			.event-style__demo-name {
+				@include a11y.visually-hidden;
+			}
+		}
+
 		@include media.wide {
 			justify-items: start;
 			gap: 8px;
 			margin-top: 34px;
 		}
 	}
+}
+
+// Room for the notice under the buttons.
+body:has(#consent-banner-bar[style*='block']) .event-styles {
+	--foot: calc(123px + env(safe-area-inset-bottom));
 }
 
 @include media.unscripted {
