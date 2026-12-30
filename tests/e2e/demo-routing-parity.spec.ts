@@ -548,6 +548,29 @@ test.describe('Demo Routing Parity', () => {
 			});
 		}
 
+		test('a name typed without opening the envelope goes on to the styles and the chat', async ({
+			page,
+		}) => {
+			await openPage(page);
+			await field(page).pressSequentially('Ana Sofía');
+			await page.getByRole('link', { name: 'Ver los cinco estilos' }).click();
+			await expect(envelope(page)).toHaveAttribute('data-state', 'closed');
+			await expect(page.locator('[data-style-written]')).toHaveText(
+				Array(5).fill('Ana Sofía'),
+			);
+			await expect(page.getByLabel('Nombre de la quinceañera', { exact: true })).toHaveValue(
+				'Ana Sofía',
+			);
+			await expect
+				.poll(async () => {
+					await page.locator('#contacto a.whatsapp-button').click();
+					return (await lastChat(page)).text;
+				})
+				.toContain(' a nombre de Ana Sofía');
+			await page.reload();
+			await expect(field(page)).toHaveValue('Ana Sofía');
+		});
+
 		test('the name is still there after visiting a demo', async ({ page }) => {
 			await openPage(page);
 			await field(page).fill('Regina');

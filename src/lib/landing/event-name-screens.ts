@@ -132,6 +132,8 @@ function mountEnvelope(
 		loadFilm();
 		onOpen();
 	});
+	// Whoever scrolls on without opening the envelope keeps the name too.
+	input.addEventListener('input', () => onName(cleanName(input.value)));
 
 	find(stage, '[data-name-again]').addEventListener('click', () => {
 		stage.dataset.state = 'closed';
