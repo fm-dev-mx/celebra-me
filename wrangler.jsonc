@@ -17,6 +17,9 @@
         "BASE_URL": "http://127.0.0.1:4321"
     },
     "images": { "binding": "IMAGES" },
+    // Static assets ignore `Range`, which Safari needs to play video: src/worker.ts serves these.
+    // Every environment inherits this entry; the adapter adds the assets binding and directory.
+    "assets": { "run_worker_first": ["/videos/*.mp4", "/videos/*.webm"] },
     "env": {
         "preview": {
             "name": "celebra-me-preview",

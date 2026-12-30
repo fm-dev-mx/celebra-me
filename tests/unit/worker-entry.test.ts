@@ -139,6 +139,23 @@ describe('Worker entry', () => {
 		resetAppLoopbackForTests();
 	});
 
+	it('answers a video range itself instead of the Astro handler', async () => {
+		const assets = { fetch: jest.fn(async () => new Response('0123456789')) };
+		const request = new Request('https://www.celebra-me.com/videos/demo/opening.mp4', {
+			headers: { range: 'bytes=0-1' },
+		});
+
+		const response = await worker.fetch(
+			request,
+			{ ...env, ASSETS: assets },
+			executionContext(),
+		);
+
+		expect(response.status).toBe(206);
+		expect(await response.text()).toBe('01');
+		expect(handle).not.toHaveBeenCalled();
+	});
+
 	it('routes self-requests to the Astro handler in process', async () => {
 		resetAppLoopbackForTests();
 		const context = executionContext();

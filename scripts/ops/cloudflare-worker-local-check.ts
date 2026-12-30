@@ -3,7 +3,7 @@
  *
  * Repository CI builds the Cloudflare target, starts the canonical fixture transport in place of
  * Supabase and runs `wrangler dev --local`; no Cloudflare account or real secret is involved.
- * This script then requests pages, redirects and `/api/health` through the Worker's `fetch`,
+ * This script then requests pages, redirects, a video range and `/api/health` through the Worker's `fetch`,
  * compares the security headers with `src/lib/server/security-headers.ts`, and fires every cron
  * in `SCHEDULED_JOB_CRONS` through wrangler's scheduled handler endpoint. With `--log`, it also
  * waits for each job's own log line in the wrangler output, which proves `scheduled()` reached it.
@@ -60,6 +60,9 @@ export const PAGE_EXPECTATIONS: readonly PageExpectation[] = [
 
 /** Fake contact number CI passes with `--var CONTACT_WHATSAPP:...`; never a real one. */
 export const WORKERD_CONTACT_WHATSAPP = '5216681234567';
+
+/** A filmed opening shipped in `public/`, requested in part as Safari does. */
+export const VIDEO_RANGE_PATH = '/videos/demo-xv-celestial-blue/opening.mp4';
 
 export interface LocalCheckOptions {
 	origin: string;
@@ -141,6 +144,22 @@ async function checkContactRedirect(fetchImpl: typeof fetch, origin: string): Pr
 	return [];
 }
 
+/** Safari may refuse a video unless the server answers `Range` with the exact bytes. */
+async function checkVideoRange(fetchImpl: typeof fetch, origin: string): Promise<string[]> {
+	const path = VIDEO_RANGE_PATH;
+	const response = await fetchImpl(`${origin}${path}`, { headers: { range: 'bytes=0-1' } });
+	const received = (await response.arrayBuffer()).byteLength;
+	const contentRange = response.headers.get('content-range') ?? 'none';
+	const failures = headerFailures(path, response);
+	if (response.status !== 206 || received !== 2 || !/^bytes 0-1\/\d+$/.test(contentRange)) {
+		failures.push(
+			`${path}: range answered ${response.status} with ${received} bytes ` +
+				`(content-range ${contentRange}), expected 206 with 2`,
+		);
+	}
+	return failures;
+}
+
 async function checkHealth(
 	fetchImpl: typeof fetch,
 	origin: string,
@@ -193,6 +212,7 @@ export async function runLocalWorkerChecks(options: LocalCheckOptions): Promise<
 	for (const page of PAGE_EXPECTATIONS)
 		failures.push(...(await checkPage(fetchImpl, origin, page, origins)));
 	failures.push(...(await checkContactRedirect(fetchImpl, origin)));
+	failures.push(...(await checkVideoRange(fetchImpl, origin)));
 	failures.push(...(await checkHealth(fetchImpl, origin, options.expectedSha, origins)));
 	failures.push(...(await checkScheduled({ ...options, origin, fetchImpl })));
 	return failures;
@@ -228,7 +248,7 @@ async function main(): Promise<void> {
 		process.exit(1);
 	}
 	console.info(
-		`Local Worker check passed: ${PAGE_EXPECTATIONS.length} pages, /api/health, ` +
+		`Local Worker check passed: ${PAGE_EXPECTATIONS.length} pages, video ranges, /api/health, ` +
 			`${Object.keys(SCHEDULED_JOB_CRONS).length} crons.`,
 	);
 }

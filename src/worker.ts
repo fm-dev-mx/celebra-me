@@ -12,6 +12,7 @@ import { installInvitationMediaBinding } from './lib/intake/services/r2-invitati
 import { installMemoriesWorkerBindings } from './lib/memories/server/worker-bindings';
 import { installRateLimitBindings } from './lib/rsvp/security/rate-limit-provider';
 import { runScheduledJob } from './lib/server/scheduled-jobs';
+import { serveStaticVideo } from './lib/server/static-video';
 import { installWhatsAppMediaBinding } from './lib/whatsapp/media-storage';
 
 // Minimal shapes of the Workers runtime types; the repository does not load the
@@ -61,7 +62,11 @@ export default {
 				redirectApexToCanonical(inner) ??
 				handle(inner, env as never, loopbackContext(context) as never),
 		);
-		return redirectApexToCanonical(request) ?? handle(request, env as never, context as never);
+		return (
+			redirectApexToCanonical(request) ??
+			(await serveStaticVideo(request, env.ASSETS)) ??
+			handle(request, env as never, context as never)
+		);
 	},
 
 	async scheduled(
