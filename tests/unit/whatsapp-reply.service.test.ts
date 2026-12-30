@@ -1,4 +1,5 @@
 jest.mock('@/lib/whatsapp/inbox.repository', () => ({
+	deleteWhatsAppConversationWithoutInbound: jest.fn(),
 	deleteWhatsAppMessage: jest.fn(),
 	findOutboundMessageByClientRequestId: jest.fn(),
 	getWhatsAppConversationById: jest.fn(),
@@ -251,6 +252,45 @@ describe('sendWhatsAppReply', () => {
 		const send = jest.fn();
 		await expect(reply(send)).rejects.toThrow('database down');
 		expect(send).not.toHaveBeenCalled();
+	});
+
+	it('forgets the reply when the check that follows the reservation fails', async () => {
+		const send = jest.fn(async () => ({ wamid: 'wamid.out.1' }));
+		db.findOutboundMessageByClientRequestId
+			.mockResolvedValueOnce(null)
+			.mockRejectedValueOnce(new Error('blip'));
+		await expect(reply(send)).rejects.toThrow('blip');
+		expect(send).not.toHaveBeenCalled();
+		expect(rows).toEqual([]);
+
+		await expect(reply(send)).resolves.toMatchObject({ ok: true, duplicate: false });
+		expect(send).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps the reply of another Worker when that check fails', async () => {
+		await reply(async () => {
+			throw new WhatsAppCloudError('timeout');
+		});
+		db.findOutboundMessageByClientRequestId
+			.mockResolvedValueOnce(null)
+			.mockRejectedValueOnce(new Error('blip'));
+		await expect(reply(jest.fn())).rejects.toThrow('blip');
+		expect(rows).toHaveLength(1);
+	});
+
+	it('leaves nothing behind when the chat was deleted before the reply was stored', async () => {
+		db.storeWhatsAppMessage.mockResolvedValueOnce({
+			conversationId: 'chat-created-again',
+			messageId: 'message-new',
+			inserted: true,
+		});
+		const send = jest.fn();
+		await expect(reply(send)).resolves.toEqual({ ok: false, code: 'conversation_not_found' });
+		expect(send).not.toHaveBeenCalled();
+		expect(db.deleteWhatsAppMessage).toHaveBeenCalledWith('message-new');
+		expect(db.deleteWhatsAppConversationWithoutInbound).toHaveBeenCalledWith(
+			'chat-created-again',
+		);
 	});
 
 	it('retries once the write that follows an accepted send', async () => {

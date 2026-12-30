@@ -173,7 +173,10 @@ export async function getWhatsAppConversationById(
 	return rows[0] ? mapConversationRow(rows[0]) : null;
 }
 
-/** Finds the outbound message stored for `clientRequestId`, other than `exceptMessageId`. */
+/**
+ * Finds the outbound message stored for `clientRequestId`, other than `exceptMessageId`. The order
+ * puts a reply that Meta accepted (`wamid.…`) before the placeholder of an attempt (`local:…`).
+ */
 export async function findOutboundMessageByClientRequestId(
 	conversationId: string,
 	clientRequestId: string,
@@ -181,7 +184,7 @@ export async function findOutboundMessageByClientRequestId(
 ): Promise<WhatsAppMessage | null> {
 	const except = exceptMessageId ? `&id=neq.${encodeURIComponent(exceptMessageId)}` : '';
 	const rows = await supabaseRestRequest<MessageRow[]>({
-		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.outbound&content->>client_request_id=eq.${encodeURIComponent(clientRequestId)}${except}&select=${MESSAGE_SELECT}&limit=1`,
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.outbound&content->>client_request_id=eq.${encodeURIComponent(clientRequestId)}${except}&select=${MESSAGE_SELECT}&order=wamid.desc&limit=1`,
 		useServiceRole: true,
 	});
 	const row = rows[0];
@@ -226,6 +229,17 @@ export async function updateWhatsAppMessage(
 export async function deleteWhatsAppMessage(messageId: string): Promise<void> {
 	await supabaseRestRequest<unknown>({
 		pathWithQuery: `whatsapp_messages?id=eq.${encodeURIComponent(messageId)}`,
+		method: 'DELETE',
+		useServiceRole: true,
+	});
+}
+
+/** Deletes a chat only while the person has not written in it. */
+export async function deleteWhatsAppConversationWithoutInbound(
+	conversationId: string,
+): Promise<void> {
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `whatsapp_conversations?id=eq.${encodeURIComponent(conversationId)}&last_inbound_at=is.null`,
 		method: 'DELETE',
 		useServiceRole: true,
 	});
@@ -380,7 +394,12 @@ export async function deleteWhatsAppChats(person: WhatsAppPerson): Promise<Whats
 	// A file archived between both steps lost its chat: nothing else would delete it for 12 months.
 	const bucket = getWhatsAppMediaBucket();
 	if (bucket) {
-		for (const id of ids) await deleteWhatsAppMediaForConversation(bucket, id);
+		for (const id of ids) {
+			// Repeating the request finds no chat to start from, so this sweep gets its own retry.
+			await deleteWhatsAppMediaForConversation(bucket, id).catch(() =>
+				deleteWhatsAppMediaForConversation(bucket, id),
+			);
+		}
 	}
 	return deletion;
 }

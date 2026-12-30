@@ -6,6 +6,7 @@ import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
 	attachWhatsAppMediaReference,
 	deleteWhatsAppChats,
+	deleteWhatsAppConversationWithoutInbound,
 	deleteWhatsAppMessage,
 	exportWhatsAppChats,
 	findOutboundMessageByClientRequestId,
@@ -291,6 +292,15 @@ describe('WhatsApp inbox repository', () => {
 			);
 		});
 
+		it('retries the second sweep once, because the request cannot be repeated', async () => {
+			installWhatsAppMediaBinding({ WHATSAPP_MEDIA: bucket });
+			list.mockResolvedValueOnce({ objects: [], truncated: false });
+			list.mockRejectedValueOnce(new Error('R2 blip'));
+			list.mockResolvedValueOnce({ objects: [{ key: 'late' }], truncated: false });
+			await deleteWhatsAppChats({ userId: 'wa-1' });
+			expect(steps.at(-1)).toBe('delete late');
+		});
+
 		it('keeps the chat when its files cannot be deleted', async () => {
 			installWhatsAppMediaBinding({ WHATSAPP_MEDIA: bucket });
 			list.mockRejectedValueOnce(new Error('R2 down'));
@@ -363,6 +373,7 @@ describe('WhatsApp inbox repository', () => {
 			findOutboundMessageByClientRequestId('c1', 'req-12345678', 'm1'),
 		).resolves.toBeNull();
 		expect(request.mock.calls[0]![0].pathWithQuery).toContain('&id=neq.m1&');
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('&order=wamid.desc&limit=1');
 
 		request.mockResolvedValueOnce([{ id: 'm1' }]).mockResolvedValueOnce([]);
 		await expect(updateWhatsAppMessage('m1', { wamid: 'wamid.out' })).resolves.toBe(true);
@@ -376,6 +387,12 @@ describe('WhatsApp inbox repository', () => {
 		await deleteWhatsAppMessage('m1');
 		expect(request.mock.calls.at(-1)![0]).toMatchObject({
 			pathWithQuery: 'whatsapp_messages?id=eq.m1',
+			method: 'DELETE',
+		});
+
+		await deleteWhatsAppConversationWithoutInbound('c1');
+		expect(request.mock.calls.at(-1)![0]).toMatchObject({
+			pathWithQuery: 'whatsapp_conversations?id=eq.c1&last_inbound_at=is.null',
 			method: 'DELETE',
 		});
 	});
