@@ -404,6 +404,9 @@ invitation profiles.
 - rsvp `flow: 'steps'` (any variant): the same form one question per step — answer, then who comes
   (name, phone and party size when they apply), then the message and send. Same hook, payload and
   API as the form. `--rsvp-steps-*`.
+- rsvp `holdPosition: true` (any variant or flow): choosing, focusing and submitting leave the page
+  where it is, except when the thank-you is not fully visible. For replies that fill one screen in
+  every state and clear the fixed menu with their own top padding.
 - itinerary.stacked-cards hooks: besides tone and size, `--stacked-cards-align`, `-padding`,
   `-numeral` (for example `counter(moment, upper-roman) ' · ' / ''`), `-rule`, `-motif`,
   `-ornament`, `-header-gap` and `-shade(-strength)` compose a card without new markup; every

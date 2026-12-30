@@ -694,6 +694,38 @@ describe('RSVP Component', () => {
 			});
 		});
 
+		it('keeps the page where it is with holdPosition, and still closes the menu', async () => {
+			const user = userEvent.setup();
+			const closeNavigation = jest.fn();
+			window.addEventListener('celebrame:close-navigation', closeNavigation);
+			render(<RSVP {...defaultProps} holdPosition />);
+
+			await user.type(screen.getByLabelText(/Tu nombre/i), 'Test User');
+			await user.click(screen.getByLabelText(/Sí, asistiré/i));
+			await user.click(screen.getByRole('button', { name: /Confirmar/i }));
+
+			await waitFor(() => expect(screen.getByRole('status')).toHaveFocus());
+			expect(closeNavigation).toHaveBeenCalled();
+			expect(window.scrollTo).not.toHaveBeenCalled();
+			window.removeEventListener('celebrame:close-navigation', closeNavigation);
+		});
+
+		it('scrolls to a thank-you that is not fully visible, even with holdPosition', async () => {
+			const user = userEvent.setup();
+			render(<RSVP {...defaultProps} holdPosition />);
+
+			await user.type(screen.getByLabelText(/Tu nombre/i), 'Test User');
+			await user.click(screen.getByLabelText(/Sí, asistiré/i));
+			const rect = jest
+				.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+				.mockReturnValue({ top: 500, bottom: 1100, height: 600 } as DOMRect);
+			await user.click(screen.getByRole('button', { name: /Confirmar/i }));
+
+			await screen.findByRole('status');
+			await waitFor(() => expect(window.scrollTo).toHaveBeenCalledTimes(1));
+			rect.mockRestore();
+		});
+
 		it('scrolls validation error field into view with center block when it fits', async () => {
 			const user = userEvent.setup();
 			render(<RSVP {...defaultProps} />);
