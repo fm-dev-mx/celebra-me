@@ -1,6 +1,10 @@
 import { resolveDbUrl } from '../../scripts/db/db-target-config.ts';
 import { runCommand } from '../../scripts/db/db-workflow-lib.ts';
 import {
+	buildSampleChats,
+	SAMPLE_CHAT_IDS,
+} from '../../scripts/provision/whatsapp-sample-chats.ts';
+import {
 	linkInboxChatToClient,
 	loadInboxChats,
 	loadInboxThread,
@@ -46,7 +50,8 @@ describe('WhatsApp inbox screen (real DB + PostgREST)', () => {
 	}
 
 	const cleanUp = () =>
-		runSql(`delete from public.whatsapp_conversations where id in ('${ANA}', '${LUIS}');
+		runSql(`delete from public.whatsapp_conversations where id in ('${ANA}', '${LUIS}',
+				${SAMPLE_CHAT_IDS.map((id) => `'${id}'`).join(', ')});
 			delete from public.leads where phone_e164 = '${ANA_PHONE}';`);
 
 	beforeAll(() => {
@@ -111,5 +116,20 @@ describe('WhatsApp inbox screen (real DB + PostgREST)', () => {
 		expect(runSql(`select count(*) from public.leads where phone_e164 = '${ANA_PHONE}';`)).toBe(
 			'1',
 		);
+	});
+
+	it('shows the sample chats of Preview, however often they are written', async () => {
+		const { sql } = buildSampleChats();
+		runSql(sql);
+		runSql(sql);
+		const { items } = await loadInboxChats(null);
+		const samples = items.filter(({ id }) => SAMPLE_CHAT_IDS.includes(id));
+		expect(samples.map(({ id }) => id)).toEqual(SAMPLE_CHAT_IDS);
+		const open = samples.map(({ replyUntil }) => Date.parse(replyUntil ?? '') > Date.now());
+		expect(open).toEqual([true, true, false]);
+		const [ana, luis] = SAMPLE_CHAT_IDS;
+		const media = (await loadInboxThread(ana, null)).items.map((item) => item.media);
+		expect(media).toEqual(['audio', 'photo', null, null]);
+		expect((await loadInboxThread(luis, null)).items[1].delivery).toBe('failed');
 	});
 });
