@@ -230,6 +230,9 @@
 
 	&__message {
 		display: grid;
+
+		// A fixed-width photo must shrink with the bubble, not stick out of it.
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--spacing-xs);
 		justify-self: start;
 		box-sizing: border-box;

@@ -115,6 +115,11 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await expect
 			.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
 			.toBe(1);
+		const photoFits = await photo.evaluate((image) => {
+			const bubble = image.closest('.inbox__message')!.getBoundingClientRect();
+			return image.getBoundingClientRect().right <= bubble.right;
+		});
+		expect(photoFits).toBe(true);
 		await page.getByRole('button', { name: /Escuchar audio/ }).click();
 		await expect(page.locator('audio')).toBeFocused();
 		await expectUsable(page);
