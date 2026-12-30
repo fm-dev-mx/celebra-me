@@ -30,17 +30,23 @@ function coverOffset(value: string | undefined, free: number): number {
 	return value.endsWith('%') ? (free * amount) / 100 : amount;
 }
 
-function groundColor(hero: HTMLElement): [number, number, number] {
-	const [red = 0, green = 0, blue = 0] = (
-		getComputedStyle(hero).backgroundColor.match(/[\d.]+/gu) ?? []
-	).map((channel) => Number(channel) / 255);
-	return [red, green, blue];
+type Colour = [number, number, number];
+
+function readColour(value: string): Colour | undefined {
+	const [red, green, blue] = (value.match(/[\d.]+/gu) ?? []).map(
+		(channel) => Number(channel) / 255,
+	);
+	return blue === undefined ? undefined : [red, green, blue];
 }
+
+/** Sea grey of the first veil; another cover names its own in `--veil-shade`. */
+const DEFAULT_SHADE: Colour = [0.55, 0.655, 0.64];
 
 function frame(
 	hero: HTMLElement,
 	image: HTMLImageElement,
 	photo: HTMLImageElement,
+	layer: HTMLElement,
 	sunInPhoto: [number, number],
 ): VeilFraming {
 	const width = window.innerWidth;
@@ -72,7 +78,9 @@ function frame(
 			picture.bottom < height - 1
 				? [toPhotoY(picture.top + picture.height * FADE_START), toPhotoY(picture.bottom)]
 				: NO_FADE,
-		ground: groundColor(hero),
+		ground: readColour(getComputedStyle(hero).backgroundColor) ?? [0, 0, 0],
+		shade:
+			readColour(getComputedStyle(layer).getPropertyValue('--veil-shade')) ?? DEFAULT_SHADE,
 		sun: [(sunInPhoto[0] - offset[0]) / scale[0], (sunInPhoto[1] - offset[1]) / scale[1]],
 	};
 }
@@ -93,7 +101,13 @@ export async function buildScene(
 		document.fonts.ready,
 	]);
 
-	const framing = frame(hero, image, photo, (wide ? config.sunWide : config.sun) ?? DEFAULT_SUN);
+	const framing = frame(
+		hero,
+		image,
+		photo,
+		layer,
+		(wide ? config.sunWide : config.sun) ?? DEFAULT_SUN,
+	);
 	renderer.setFraming(framing);
 	renderer.setPhotograph(
 		photo,

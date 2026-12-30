@@ -14,7 +14,7 @@ void main(){
 
 export const CLOTH_FRAGMENT = `#extension GL_OES_standard_derivatives : enable
 precision highp float;
-varying vec3 N; varying vec2 R, U, G; varying float Z; uniform vec2 S, sol, W; uniform float A, EM, B, DE; uniform sampler2D tx;
+varying vec3 N; varying vec2 R, U, G; varying float Z; uniform vec2 S, sol, W; uniform vec3 sh; uniform float A, EM, B, DE; uniform sampler2D tx;
 float hex(vec2 p){vec2 s=vec2(1.,1.732);vec2 a=mod(p,s)-s*.5,b=mod(p-s*.5,s)-s*.5;vec2 g=dot(a,a)<dot(b,b)?a:b;g=abs(g);return max(dot(g,vec2(.5,.866)),g.x);}
 void main(){
  vec3 n=normalize(N); float z=abs(n.z);
@@ -31,7 +31,7 @@ void main(){
  vec2 g=(G-sol)*vec2(S.x/S.y,1.); float r2=dot(g,g);
  float sun=exp(-r2*7.)*.75+exp(-r2*1.5)*.45;
  vec3 nn=vec3(n.xy*n.z/sqrt(n.z*n.z+.05),z); float l=clamp(dot(nn,normalize(vec3(-g.x*1.6,.45+g.y,.75))),0.,1.);
- vec3 sh=vec3(.55,.655,.64),lt=vec3(.975,.96,.915);
+ vec3 lt=vec3(.975,.96,.915);
  vec3 c=mix(sh,lt,smoothstep(.15,.98,l));
  c=1.-(1.-c)*(1.-vec3(1.,.80,.55)*sun*(.30+.45*(1.-z)));
  c=mix(c,vec3(.93,.95,.92),.55*smoothstep(.45,.1,z)); c+=.14*pow(l,18.);

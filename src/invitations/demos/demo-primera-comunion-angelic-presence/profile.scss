@@ -8,6 +8,9 @@
 .event--demo-primera-comunion-angelic-presence.theme-preset--eucharistic-grace {
 	// The openings this demo borrows, in its own colours.
 	--demo-entry-ground: var(--color-grace-ink);
+	--demo-entry-magazine-ground: rgb(84 68 40);
+	--demo-entry-sender-weight: 600;
+	--demo-entry-veil-shade: rgb(186 173 146);
 	--demo-entry-ink: var(--color-grace-pearl);
 	--demo-entry-metal: rgb(208 186 132);
 	--demo-entry-paper: var(--color-grace-pearl);
@@ -47,9 +50,9 @@
 		--filmed-letter-ground: rgb(132 104 61);
 		--filmed-letter-foil: linear-gradient(
 			105deg,
-			rgb(92 68 22) 10%,
-			rgb(134 102 40) 45%,
-			rgb(92 68 22) 80%
+			rgb(76 55 16) 10%,
+			rgb(106 79 28) 45%,
+			rgb(76 55 16) 80%
 		);
 		--filmed-letter-ink: rgb(50 52 42);
 		--filmed-letter-ink-soft: rgb(88 80 60);

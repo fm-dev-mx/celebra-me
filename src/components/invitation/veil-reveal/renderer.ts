@@ -25,6 +25,8 @@ export interface VeilFraming {
 	fadeY: Vec2;
 	/** Colour of the cover beyond the photograph, from 0 to 1. */
 	ground: [number, number, number];
+	/** Colour of the tulle where the light does not reach it. */
+	shade: [number, number, number];
 }
 
 interface Program {
@@ -357,6 +359,7 @@ export class VeilRenderer {
 		gl.uniform1f(cloth('C'), clock);
 		gl.uniform1f(cloth('I'), closed ? 1 : 1 - at(0, 0.4));
 		gl.uniform2f(cloth('sol'), ...sun);
+		gl.uniform3f(cloth('sh'), ...framing.shade);
 		gl.uniform2f(cloth('W'), this.sheet.width, this.sheet.length);
 		gl.uniform1f(cloth('A'), closed ? 1 : 1 - at(1.52, CLOTH_END));
 		gl.uniform1f(cloth('EM'), closed ? 1 : 1 - at(0.02, 0.34));
