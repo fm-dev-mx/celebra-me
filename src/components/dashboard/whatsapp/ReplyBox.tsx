@@ -1,7 +1,14 @@
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type FormEvent,
+	type KeyboardEvent,
+} from 'react';
 import { InboxApiError, messageOf, sendReply } from '@/components/dashboard/whatsapp/inbox-api';
+import { SendIcon } from '@/components/dashboard/whatsapp/InboxIcons';
 import ReadyReplies from '@/components/dashboard/whatsapp/ReadyReplies';
-import ReplyTime from '@/components/dashboard/whatsapp/ReplyTime';
 import {
 	REPLY_MAX_LENGTH,
 	replyTimeLeft,
@@ -49,11 +56,23 @@ function lockedReason(chat: InboxChat): string {
 	return `Pasaron más de 24 horas desde el último mensaje de ${chat.name}. Podrá contestar cuando vuelva a escribir.`;
 }
 
+/** Shows the whole text where the browser cannot grow the field by itself. */
+function useGrowingField(text: string) {
+	const field = useRef<HTMLTextAreaElement>(null);
+	useLayoutEffect(() => {
+		const element = field.current;
+		if (!element || 'fieldSizing' in document.documentElement.style) return;
+		element.style.height = 'auto';
+		element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
+	}, [text]);
+	return field;
+}
+
 export default function ReplyBox(props: Props) {
 	const { chat, now, draft = EMPTY, onDraft, onSent } = props;
 	const id = useId();
-	const field = useRef<HTMLTextAreaElement>(null);
 	const [{ text, requestId }, setDraft] = useState(draft);
+	const field = useGrowingField(text);
 	const [isSending, setIsSending] = useState(false);
 	const [result, setResult] = useState<{ text: string; isError: boolean } | null>(null);
 	const isLocked = !replyTimeLeft(chat.replyUntil, now);
@@ -119,10 +138,6 @@ export default function ReplyBox(props: Props) {
 
 	return (
 		<form className="inbox__reply" onSubmit={(event) => void submit(event)}>
-			<div className="inbox__reply-top">
-				<label htmlFor={id}>Su respuesta</label>
-				<ReplyTime replyUntil={chat.replyUntil} now={now} />
-			</div>
 			{isLocked && (
 				<p className="inbox__locked" id={`${id}-locked`}>
 					{lockedReason(chat)}
@@ -135,35 +150,40 @@ export default function ReplyBox(props: Props) {
 					onPick={writeReady}
 				/>
 			)}
-			<textarea
-				ref={field}
-				id={id}
-				rows={2}
-				maxLength={REPLY_MAX_LENGTH}
-				value={text}
-				readOnly={isLocked || isSending}
-				aria-describedby={isLocked ? `${id}-locked` : `${id}-result`}
-				onChange={(event) => {
-					setResult(null);
-					change({ text: event.target.value, requestId: null });
-				}}
-				onKeyDown={onKeyDown}
-			/>
-			<div className="inbox__reply-bottom">
-				<p
-					id={`${id}-result`}
-					role={result?.isError ? 'alert' : 'status'}
-					className={result?.isError ? 'inbox__failure' : 'inbox__hint'}
-				>
-					{result?.text}
-				</p>
+			<p
+				id={`${id}-result`}
+				role={result?.isError ? 'alert' : 'status'}
+				className={result?.isError ? 'inbox__failure' : 'inbox__hint'}
+			>
+				{result?.text}
+			</p>
+			<label htmlFor={id} className="sr-only">
+				Su respuesta
+			</label>
+			<div className="inbox__compose">
+				<textarea
+					ref={field}
+					id={id}
+					rows={1}
+					placeholder={isLocked ? undefined : 'Escriba su respuesta'}
+					maxLength={REPLY_MAX_LENGTH}
+					value={text}
+					readOnly={isLocked || isSending}
+					aria-describedby={isLocked ? `${id}-locked` : `${id}-result`}
+					onChange={(event) => {
+						setResult(null);
+						change({ text: event.target.value, requestId: null });
+					}}
+					onKeyDown={onKeyDown}
+				/>
 				<button
 					type="submit"
-					className="btn-primary"
+					className="inbox__send"
 					aria-disabled={isSending}
 					disabled={isLocked}
 				>
-					{isSending ? 'Enviando…' : 'Enviar'}
+					<span className="sr-only">{isSending ? 'Enviando…' : 'Enviar'}</span>
+					<SendIcon />
 				</button>
 			</div>
 		</form>

@@ -1,5 +1,5 @@
 import type { InboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
-import ReplyTime from '@/components/dashboard/whatsapp/ReplyTime';
+import ReplyTime, { ReplyRing } from '@/components/dashboard/whatsapp/ReplyTime';
 import {
 	formatChatMoment,
 	REPLY_SOON_HOURS,
@@ -69,6 +69,7 @@ export default function ChatList(props: Props) {
 							aria-current={chat.id === selectedId || undefined}
 							onClick={() => onOpen(chat.id)}
 						>
+							<ReplyRing name={chat.name} replyUntil={chat.replyUntil} now={now} />
 							<strong>
 								{chat.name}
 								{chat.awaitsReply && (
@@ -80,12 +81,18 @@ export default function ChatList(props: Props) {
 							</time>
 							<span className="inbox__preview">{chat.preview}</span>
 							<span className="inbox__tags">
+								<ReplyTime
+									replyUntil={chat.replyUntil}
+									now={now}
+									isBrief
+									awaitsReply={chat.awaitsReply}
+								/>
 								{chat.unreadCount > 0 && (
 									<span className="inbox__unread">
-										{chat.unreadCount} sin leer
+										{chat.unreadCount}
+										<span className="sr-only"> sin leer</span>
 									</span>
 								)}
-								<ReplyTime replyUntil={chat.replyUntil} now={now} />
 							</span>
 						</button>
 					</li>

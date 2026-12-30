@@ -52,7 +52,11 @@ beforeEach(() => {
 	backend = createInboxBackend();
 	mockReplyGate = undefined;
 	mockHandle = (...request) => backend.handle(...request);
-	window.matchMedia = jest.fn(() => ({ matches: true })) as never;
+	window.matchMedia = jest.fn(() => ({
+		matches: true,
+		addEventListener: jest.fn(),
+		removeEventListener: jest.fn(),
+	})) as never;
 	Element.prototype.scrollIntoView = jest.fn();
 	window.scrollTo = jest.fn() as never;
 	let count = 0;
@@ -130,6 +134,7 @@ describe('the ready replies', () => {
 		fireEvent.click(ready.getByRole('button', { name: 'Precio' }));
 		expect(field.value).toBe('Cuesta $999 MXN.');
 		expect(document.activeElement).toBe(field);
+		fireEvent.click(ready.getByRole('button', { name: 'Demos' }));
 		fireEvent.click(ready.getByRole('button', { name: 'Demo XV' }));
 		expect(field.value).toBe(
 			'Cuesta $999 MXN.\n\nMira este ejemplo:\nhttps://www.celebra-me.com/celestial',

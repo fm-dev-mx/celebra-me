@@ -1,22 +1,61 @@
 @use '../global/mixins' as mixins;
 @use '../tokens/type-scale';
 
-// On a phone an open chat takes the screen: the title of the page would push the reply out of it.
+// The inbox is a tool, not a page: it fills the screen and only its own parts scroll.
+html:has(.inbox) {
+	scrollbar-gutter: auto;
+}
+
+.dashboard-shell__content:has(.inbox) {
+	position: sticky;
+	top: 0;
+	align-self: start;
+	height: var(--inbox-height, 100dvh);
+
+	> .dashboard-topbar {
+		flex: none;
+	}
+
+	> .dashboard-main {
+		display: grid;
+		min-height: 0;
+		padding: 0;
+	}
+}
+
+// On a phone an open chat takes the whole screen; its own title leads back to the list.
 @include mixins.respond-below(lg) {
-	.inbox-page-header:has(~ astro-island .inbox[data-view='chat']) {
+	.dashboard-shell__content:has(.inbox[data-view='chat']) > .dashboard-topbar {
 		display: none;
 	}
 }
 
 .inbox {
-	/* The bar of the dashboard, which stays over the page. */
-	--inbox-top: 5rem;
+	--inbox-gutter: 1rem;
+	--inbox-ring: 3.125rem;
 
+	// Gold means a message of Celebra-me, and also the time left.
+	--inbox-mine: var(--dashboard-button-primary-accent);
+
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	min-width: 0;
-	scroll-margin-top: var(--inbox-top);
+	min-height: 0;
+	color: var(--color-text-primary);
 
-	:is(h3, h4, p, ul, ol) {
+	@include type-scale.text(body-small);
+
+	font-family: var(--font-ui);
+	font-weight: 500;
+	line-height: 1.4;
+
+	:is(h2, h3, p, ul, ol, dl, dd) {
 		margin: 0;
+	}
+
+	// Text only for screen readers is placed by its scrolling part, not by the page it would stretch.
+	:is(.inbox__rows, .inbox__messages, .inbox__record, .inbox__origin) {
+		position: relative;
 	}
 
 	:is(ul, ol) {
@@ -24,14 +63,23 @@
 		list-style: none;
 	}
 
-	:is(h3, h4) {
-		font-family: var(--font-label);
+	[hidden] {
+		display: none;
 	}
 
 	:is(button, a[class^='btn-']) {
 		@include mixins.touch-target;
 
 		max-width: 100%;
+		font-family: inherit;
+	}
+
+	[class^='btn-'] {
+		padding-inline: 1.125rem;
+		border-radius: var(--radius-pill);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
 	}
 
 	button:is(:disabled, [aria-disabled='true']) {
@@ -39,448 +87,643 @@
 		cursor: not-allowed;
 	}
 
-	a[class^='btn-'] {
-		text-decoration: none;
-	}
-
-	:is(textarea, input, button, a, h3, li, audio, video, [role='region']):focus-visible {
+	:is(textarea, input, button, a, h2, li, audio, video, [role='region']):focus-visible {
 		@include mixins.focus-ring;
 	}
 
 	&__list {
-		display: grid;
-		gap: var(--spacing-sm);
-		align-content: start;
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
+		min-height: 0;
+		background: var(--color-surface-secondary);
+	}
 
-		/* Present for screen readers, without the gap of an empty row. */
-		> [role='status']:empty {
-			position: absolute;
-		}
+	&__list-head {
+		display: grid;
+		flex: none;
+		gap: 0.75rem;
+		padding: 1rem var(--inbox-gutter) 0.625rem;
 	}
 
 	&__search {
-		display: grid;
-		gap: var(--spacing-xs);
+		display: flex;
+		position: relative;
+		align-items: center;
 
-		label {
-			font-weight: 600;
+		svg {
+			position: absolute;
+			left: 1rem;
+			color: var(--color-text-muted);
+			pointer-events: none;
 		}
 
 		input {
-			@include mixins.touch-target;
-
 			box-sizing: border-box;
 			width: 100%;
-			padding: var(--spacing-xs) var(--spacing-sm);
-			border: 1px solid var(--color-border-control);
-			border-radius: var(--spacing-xs);
+			min-height: 2.875rem;
+			padding: 0 1rem 0 2.875rem;
+			border: 1px solid transparent;
+			border-radius: var(--radius-pill);
 			color: var(--color-text-primary);
-			background: var(--color-surface-elevated);
-			font: inherit;
+			background: var(--color-surface-soft);
+
+			// Under 16 px a phone zooms into the field.
+			font: 500 1rem var(--font-ui);
+
+			&::placeholder {
+				color: var(--color-text-muted);
+				opacity: 100%;
+			}
 		}
 	}
 
-	&__filters,
-	&__ready {
+	&__filters {
 		display: flex;
-		gap: var(--spacing-xs);
-
-		// One row that slides sideways, so the chat keeps its height on a phone.
+		gap: 0.125rem;
 		overflow-x: auto;
-		overscroll-behavior-x: contain;
 		scrollbar-width: none;
 	}
 
 	&__filter,
 	&__ready-reply {
 		display: inline-flex;
-		flex: none;
-		gap: var(--spacing-xs);
 		align-items: center;
-		padding: 0 var(--spacing-md);
-		border: 1px solid var(--color-border-control);
+		justify-content: center;
+		border: 0;
 		border-radius: var(--radius-pill);
-		color: var(--color-text-primary);
-		background: var(--color-surface-elevated);
-		font: inherit;
-		font-size: 0.875em;
+		font-size: 0.92em;
+		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
 	}
 
-	&__filter[aria-pressed='true'] {
-		border-color: var(--color-text-primary);
-		color: var(--color-surface-primary);
-		background: var(--color-text-primary);
-		font-weight: 600;
+	&__filter {
+		flex: 1 0 auto;
+		gap: 0.375rem;
+		padding: 0 0.5rem;
+		color: var(--color-text-muted);
+		background: transparent;
+
+		// The row scrolls when it must, which would cut a ring drawn outside.
+		&:focus-visible {
+			box-shadow: inset 0 0 0 3px var(--dashboard-focus-ring);
+		}
+
+		&:hover:not([aria-pressed='true']) {
+			color: var(--color-text-primary);
+			background: var(--color-surface-soft);
+		}
+
+		&[aria-pressed='true'] {
+			color: var(--color-text-on-dark);
+			background: var(--color-surface-dark);
+		}
+
+		&:not([aria-pressed='true']) .inbox__count {
+			color: var(--color-text-emphasis);
+		}
+
+		&[data-urgent='true']:not([aria-pressed='true']) .inbox__count {
+			color: var(--color-state-danger-text);
+		}
 	}
 
-	&__count {
-		min-width: 1.5em;
-		padding: 0 0.25em;
-		border-radius: var(--radius-pill);
-		background: color-mix(in srgb, currentcolor 14%, transparent);
-		font-weight: 600;
-		text-align: center;
-	}
+	&__rows {
+		flex: 1;
+		min-height: 0;
+		padding-bottom: 1rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
 
-	&__filter[data-urgent='true']:not([aria-pressed='true']) &__count {
-		@include mixins.status-badge(warning);
-	}
+		> .btn-secondary {
+			display: flex;
+			margin: 1rem auto 0;
+		}
 
-	&__ready-reply {
-		border-color: var(--color-border-subtle);
-		background: var(--color-surface-primary);
-	}
-
-	&__chats {
-		display: grid;
-		gap: var(--spacing-xs);
+		:is(.inbox__hint, .inbox__error) {
+			padding: 1rem var(--inbox-gutter);
+		}
 	}
 
 	&__chat {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: var(--spacing-xs) var(--spacing-sm);
-		align-items: baseline;
+		position: relative;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-rows: auto minmax(1.375rem, auto);
+		gap: 0.125rem 0.5rem;
+		align-items: center;
 		width: 100%;
-		padding: var(--spacing-sm) var(--spacing-md);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--spacing-sm);
-		color: var(--color-text-primary);
-		background: var(--color-surface-elevated);
+		padding: 0.6875rem var(--inbox-gutter);
+		border: 0;
+		color: inherit;
+		background: transparent;
 		font: inherit;
 		text-align: start;
 		cursor: pointer;
 
+		&:focus-visible {
+			z-index: 1;
+			box-shadow: inset 0 0 0 3px var(--dashboard-focus-ring);
+		}
+
+		&:hover {
+			background: color-mix(in srgb, var(--color-surface-soft) 50%, transparent);
+		}
+
 		&[aria-current='true'] {
-			border-color: var(--color-action-accent);
-			box-shadow: 0 0 0 1px var(--color-action-accent);
+			background: var(--color-surface-soft);
 		}
 
-		// A chat that waits for an answer stands out before its text is read.
-		&[data-awaits='true'] {
-			border-inline-start: 4px solid var(--color-action-accent);
+		.inbox__ring {
+			grid-row: 1 / 3;
+			margin-inline-end: 0.3125rem;
 		}
 
-		&:not([data-awaits='true']) strong {
-			font-weight: 500;
+		strong,
+		.inbox__preview {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 
 		strong {
-			overflow-wrap: anywhere;
+			align-self: end;
+			font-weight: 600;
 		}
 
 		time {
-			color: var(--color-text-secondary);
-			font-size: 0.8125em;
+			align-self: end;
+			color: var(--color-text-muted);
+			font-size: 0.82em;
+			text-align: end;
 		}
-	}
 
-	&__preview,
-	&__tags {
-		grid-column: 1 / -1;
-		min-width: 0;
-	}
+		&[data-awaits='true'] {
+			strong {
+				font-weight: 700;
+			}
 
-	&__preview {
-		overflow: hidden;
-		color: var(--color-text-secondary);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	&__tags,
-	&__record-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-xs);
-	}
-
-	&__tag,
-	&__unread {
-		padding: 0.125rem var(--spacing-xs);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--radius-pill);
-		color: var(--color-text-secondary);
-		font-size: 0.8125em;
-		white-space: nowrap;
-
-		@each $tone in (success, warning) {
-			&[data-tone='#{$tone}'] {
-				@include mixins.status-badge($tone);
+			.inbox__preview {
+				color: var(--color-text-primary);
+				font-weight: 600;
 			}
 		}
 	}
 
-	&__unread {
-		border-color: var(--color-text-primary);
-		color: var(--color-surface-primary);
-		background: var(--color-text-primary);
+	// A hairline between people, starting where their names start.
+	&__chats li + li .inbox__chat::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: calc(var(--inbox-gutter) + var(--inbox-ring) + 0.8125rem);
+		border-top: 1px solid var(--color-border-subtle);
+	}
+
+	&__chats li:has([aria-current='true']) .inbox__chat::before,
+	&__chats li:has([aria-current='true']) + li .inbox__chat::before {
+		display: none;
+	}
+
+	&__preview {
+		color: var(--color-text-muted);
+		font-size: 0.92em;
+	}
+
+	&__tags {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		justify-content: flex-end;
+	}
+
+	&__left {
+		color: var(--color-text-emphasis);
+		font-size: 0.82em;
 		font-weight: 600;
+		white-space: nowrap;
+
+		&[data-tone='urgent'] {
+			color: var(--color-state-danger-text);
+		}
+
+		&[data-tone='closed'] {
+			color: var(--color-text-muted);
+			font-weight: 500;
+		}
+	}
+
+	&__unread {
+		min-width: 1.375rem;
+		padding: 0 0.375rem;
+		border-radius: var(--radius-pill);
+		color: var(--dashboard-button-primary-accent);
+		background: var(--color-surface-dark);
+		font-size: 0.79em;
+		font-weight: 700;
+		line-height: 1.375rem;
+		text-align: center;
+	}
+
+	// The person inside the 24 hours that WhatsApp gives to answer.
+	&__ring {
+		display: grid;
+		position: relative;
+		flex: none;
+		place-items: center;
+		width: var(--inbox-ring);
+		height: var(--inbox-ring);
+		color: var(--color-text-emphasis);
+		font: 600 1rem var(--font-display-elegant);
+
+		> svg {
+			position: absolute;
+			inset: 0;
+			transform: rotate(-90deg);
+		}
+
+		> span {
+			display: grid;
+			position: relative;
+		}
+
+		circle {
+			fill: color-mix(in srgb, var(--inbox-mine) 32%, var(--color-surface-elevated));
+			stroke: var(--color-border-subtle);
+			stroke-width: 2.5;
+		}
+
+		.inbox__ring-left {
+			fill: none;
+			stroke: var(--color-action-accent);
+			stroke-width: 3;
+			stroke-linecap: round;
+		}
+
+		&[data-urgent='true'] .inbox__ring-left {
+			stroke: var(--color-state-danger);
+		}
 	}
 
 	&__hint {
-		@include type-scale.text(body-small);
-
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
+		font-size: 0.92em;
 
 		&:empty {
 			display: none;
 		}
 	}
 
-	&__error,
-	&__locked {
-		padding: var(--spacing-sm) var(--spacing-md);
-		border-radius: var(--spacing-xs);
-	}
-
 	&__error {
-		@include mixins.status-badge(danger);
-
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-sm);
-		align-items: center;
-	}
-
-	&__locked {
-		@include mixins.status-badge(warning);
-		@include type-scale.text(body-small);
-	}
-
-	&__failure {
-		@include type-scale.text(body-small);
-
+		display: grid;
+		gap: 0.5rem;
+		justify-items: start;
 		color: var(--color-state-danger-text);
 		font-weight: 600;
 	}
 
+	&__failure {
+		color: var(--color-state-danger-text);
+		font-size: 0.92em;
+		font-weight: 600;
+	}
+
+	&__none {
+		display: grid;
+		grid-row: 1 / -1;
+		gap: 0.5rem;
+		place-self: center;
+		max-width: 26rem;
+		padding: 2rem;
+		text-align: center;
+		text-wrap: balance;
+
+		> :first-child {
+			font: 600 1.375rem/1.25 var(--font-display-elegant);
+		}
+	}
+
 	&__thread {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-sm);
-		box-sizing: border-box;
+		display: grid;
+		grid-template:
+			'head' auto
+			'record' minmax(0, auto)
+			'error' auto
+			'messages' minmax(5rem, 1fr)
+			'news' auto
+			'reply' auto
+			/ minmax(0, 1fr);
 		min-width: 0;
-		padding: var(--spacing-md);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--spacing-sm);
-		background: var(--color-surface-elevated);
+		min-height: 0;
+		background: var(--color-surface-primary);
+
+		> .inbox__error {
+			grid-area: error;
+			padding: 1rem var(--inbox-gutter);
+		}
 	}
 
 	&__head {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-sm);
+		grid-area: head;
+		gap: 0.75rem;
 		align-items: center;
+		min-width: 0;
+		padding: 0.625rem var(--inbox-gutter);
+		border-bottom: 1px solid var(--color-border-subtle);
+		background: var(--color-surface-elevated);
+
+		.inbox__ring {
+			--inbox-ring: 2.875rem;
+		}
+	}
+
+	&__back {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2.75rem;
+		margin-inline: -0.625rem -0.375rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: inherit;
+		background: transparent;
+		cursor: pointer;
 	}
 
 	&__who {
 		flex: 1;
-		min-width: 8rem;
-		overflow-wrap: anywhere;
+		min-width: 0;
 
-		h3 {
-			@include type-scale.text(h4);
+		h2 {
+			overflow: hidden;
+			border-radius: var(--radius-xs);
+			font: 700 1.25rem/1.25 var(--font-display-elegant);
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 	}
 
-	&__origin {
-		@include type-scale.text(body-small);
+	&__who-line {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+		align-items: center;
+		min-width: 0;
 
-		color: var(--color-text-primary);
-		font-weight: 600;
+		.inbox__left {
+			font-size: 0.89em;
+		}
+	}
+
+	&__about {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+		min-width: 0;
+		color: var(--color-text-muted);
+		font-size: 0.89em;
 
 		a {
-			display: inline-flex;
-			align-items: center;
-			min-height: 2.75rem;
-			color: inherit;
+			color: var(--color-text-emphasis);
+			font-weight: 600;
+			text-underline-offset: 0.2em;
 		}
 	}
 
-	&__talk {
-		display: contents;
+	&__origin a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
 	}
 
 	&__record {
-		display: grid;
-		gap: var(--spacing-sm);
-		align-content: start;
-		order: -1;
+		grid-area: record;
 		min-width: 0;
-		padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
-		border-radius: var(--spacing-xs);
-		background: var(--color-surface-primary);
+		max-height: 50svh;
+		padding: 0.25rem var(--inbox-gutter);
+		border-bottom: 1px solid var(--color-border-subtle);
+		background: var(--color-surface-elevated);
+		overflow-y: auto;
+		overscroll-behavior: contain;
 
 		.clients__tags {
-			display: flex;
-			flex: 1;
-			flex-wrap: wrap;
-			gap: var(--spacing-xs);
+			margin: 0;
 		}
 	}
 
 	&__record-top {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-xs) var(--spacing-sm);
+		gap: 0.75rem;
 		align-items: center;
-
-		h4 {
-			@include type-scale.text(body-small);
-
-			color: var(--color-text-secondary);
-
-			// On a phone the tags say it; the name stays for screen readers.
-			@include mixins.respond-below(xl) {
-				@include mixins.visually-hidden;
-			}
-		}
-
-		.inbox__hint {
-			flex: 1;
-		}
+		justify-content: space-between;
 
 		button {
 			flex: none;
 			margin-inline-start: auto;
 		}
+	}
 
-		@include mixins.respond-below(xl) {
-			flex-wrap: nowrap;
+	&__record-about {
+		min-width: 0;
+		color: var(--color-text-muted);
+		font-size: 0.89em;
+
+		.inbox__about {
+			font-size: inherit;
 		}
+	}
+
+	// Where the person came from says more than what is still missing.
+	&__record-about:has(.inbox__origin) &__record-none {
+		display: none;
 	}
 
 	&__record-body {
 		display: grid;
-		gap: var(--spacing-sm);
+		gap: 1.125rem;
+		padding-block: 0.75rem;
+	}
 
-		&[data-open='false'] {
-			display: none;
+	&__due {
+		color: var(--color-text-muted);
+		font-size: 0.86em;
+
+		strong {
+			display: block;
+			margin-top: 0.25rem;
+			color: var(--color-text-primary);
+			font: 700 2.125rem/1 var(--font-display-elegant);
+			font-variant-numeric: lining-nums;
 		}
 	}
 
-	&__record-event {
-		font-weight: 600;
+	&__progress {
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	&__steps {
+		display: flex;
+		gap: 0.25rem;
+
+		span {
+			flex: 1;
+			height: 5px;
+			border-radius: var(--radius-pill);
+			background: var(--color-border-subtle);
+
+			&[data-state='done'] {
+				background: var(--color-action-accent);
+			}
+		}
 	}
 
 	&__facts {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-		gap: var(--spacing-xs) var(--spacing-sm);
-		margin: 0;
+		gap: 0.5625rem;
+
+		div {
+			display: flex;
+			gap: 1rem;
+			justify-content: space-between;
+		}
 
 		dt {
-			color: var(--color-text-secondary);
-			font-size: 0.8125em;
+			color: var(--color-text-muted);
 		}
 
 		dd {
-			margin: 0;
 			font-weight: 600;
-			overflow-wrap: anywhere;
+			font-variant-numeric: lining-nums;
+			text-align: end;
 		}
 	}
 
-	&__messages {
-		flex: 1;
-		min-height: 8rem;
-		padding: var(--spacing-sm);
-		border-radius: var(--spacing-xs);
-		background: var(--color-surface-primary);
-		overflow-y: auto;
-		overscroll-behavior: contain;
+	&__record-links {
+		display: grid;
+		gap: 0.5rem;
+	}
 
-		:is(section, ol) {
-			display: grid;
-			gap: var(--spacing-xs);
+	&__messages {
+		display: flex;
+		grid-area: messages;
+		flex-direction: column;
+		gap: 0.375rem;
+		min-height: 0;
+		padding: 1rem var(--inbox-gutter);
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+
+		// A short chat rests on the reply, like a longer one.
+		&::before {
+			content: '';
+			margin-top: auto;
 		}
 
-		h4 {
-			@include type-scale.text(body-small);
+		&:focus-visible {
+			box-shadow: inset 0 0 0 3px var(--dashboard-focus-ring);
+		}
 
-			padding: var(--spacing-sm) 0 0;
-			color: var(--color-text-secondary);
+		> .inbox__hint {
+			text-align: center;
+		}
+
+		h3 {
+			padding: 0.5rem;
+			color: var(--color-text-muted);
+			font: 600 0.75rem var(--font-ui);
 			text-align: center;
 
 			&::first-letter {
 				text-transform: uppercase;
 			}
 		}
+
+		ol {
+			display: grid;
+			gap: 0.375rem;
+		}
 	}
 
 	&__older {
-		display: block;
-		margin: 0 auto;
+		align-self: center;
 	}
 
 	&__message {
 		display: grid;
-
-		// A fixed-width photo must shrink with the bubble, not stick out of it.
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--spacing-xs);
+		gap: 0.25rem;
 		justify-self: start;
 		box-sizing: border-box;
-		max-width: min(85%, 34rem);
-		padding: var(--spacing-xs) var(--spacing-sm);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--spacing-sm);
+		max-width: 78%;
+		padding: 0.625rem 0.875rem;
+		border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-xs);
 		background: var(--color-surface-elevated);
+		box-shadow: 0 1px 2px rgb(var(--color-surface-dark-rgb) / 5%);
 		overflow-wrap: anywhere;
 
 		&[data-mine='true'] {
 			justify-self: end;
-			border-color: color-mix(in srgb, var(--color-action-accent) 35%, transparent);
-			background: color-mix(
-				in srgb,
-				var(--color-action-accent) 10%,
-				var(--color-surface-elevated)
-			);
+			border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs);
+			background: var(--inbox-mine);
+
+			// A reply that did not arrive keeps its red.
+			:is(
+				.inbox__foot:not([data-delivery='failed'], [data-delivery='unconfirmed']),
+				.inbox__note,
+				.inbox__quote
+			) {
+				color: var(--color-text-secondary);
+			}
 		}
 
-		// Reached from the message that quotes it, which is a tap and not a key.
-		&:focus {
-			@include mixins.focus-ring;
+		// The photo reaches the edge of its message; what is written keeps the margin.
+		&:has(.inbox__photo) {
+			padding: 0.3125rem;
+
+			> :not(.inbox__photo) {
+				margin-inline: 0.5625rem;
+			}
+
+			> .inbox__foot {
+				padding-bottom: 0.25rem;
+			}
 		}
 
-		a:not([class]) {
-			@include mixins.touch-target;
+		a {
+			color: var(--color-text-emphasis);
+			font-weight: 600;
+		}
 
+		> a:not(.inbox__photo) {
 			display: inline-flex;
 			align-items: center;
-			color: var(--color-text-primary);
-		}
-
-		audio {
-			width: 16rem;
-			max-width: 100%;
-		}
-
-		> [role='status']:empty {
-			display: none;
+			min-height: 2.75rem;
 		}
 	}
 
-	// The message this one answers: a line of its own color leads the eye to who said it.
 	&__quote {
 		display: grid;
 		gap: 0.125rem;
 		justify-items: start;
 		box-sizing: border-box;
 		width: 100%;
-		padding: var(--spacing-xs) var(--spacing-sm);
+		padding: 0.125rem 0 0.125rem 0.625rem;
 		border: 0;
-		border-inline-start: 3px solid var(--color-border-control);
-		border-radius: var(--spacing-xs);
-		color: var(--color-text-secondary);
-		background: var(--color-surface-primary);
+		border-inline-start: 2px solid var(--color-action-accent);
+		color: var(--color-text-muted);
+		background: none;
 		font: inherit;
-		font-size: 0.875em;
+		font-size: 0.86em;
 		text-align: start;
+	}
+
+	&__message[data-mine='true'] &__quote {
+		border-color: var(--color-text-emphasis);
 	}
 
 	button#{&}__quote {
@@ -488,7 +731,6 @@
 	}
 
 	&__quote-author {
-		color: var(--color-text-primary);
 		font-weight: 600;
 	}
 
@@ -500,27 +742,18 @@
 		line-clamp: 2;
 	}
 
-	&__video {
-		display: block;
-		width: 16rem;
-		max-width: 100%;
-		max-height: 24rem;
-		border-radius: var(--spacing-xs);
-		background: var(--color-surface-primary);
-	}
-
 	&__text {
 		white-space: pre-wrap;
 	}
 
 	&__note {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 		font-style: italic;
 	}
 
 	&__foot {
-		color: var(--color-text-secondary);
-		font-size: 0.8125em;
+		color: var(--color-text-muted);
+		font-size: 0.79em;
 		text-align: end;
 
 		&:is([data-delivery='failed'], [data-delivery='unconfirmed']) {
@@ -532,11 +765,11 @@
 	// The size is fixed, so photos that load late do not move the messages.
 	&__photo {
 		display: block;
-		width: 14rem;
+		width: 14.5rem;
 		max-width: 100%;
-		aspect-ratio: 1;
-		border-radius: var(--spacing-xs);
-		background: var(--color-surface-primary);
+		aspect-ratio: 9 / 8;
+		border-radius: var(--radius-lg);
+		background: var(--color-surface-soft);
 		overflow: hidden;
 
 		img {
@@ -547,19 +780,66 @@
 		}
 	}
 
+	&__play {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		min-width: 12rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-pill);
+		color: inherit;
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	&__play-mark,
+	&__send {
+		display: grid;
+		flex: none;
+		place-items: center;
+		border-radius: 50%;
+		color: var(--dashboard-button-primary-accent);
+		background: var(--color-surface-dark);
+	}
+
+	&__play-mark {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+
+	audio {
+		width: 17rem;
+		max-width: 100%;
+	}
+
+	&__video {
+		display: block;
+		width: 16rem;
+		max-width: 100%;
+		max-height: 24rem;
+		border-radius: var(--radius-lg);
+		background: var(--color-surface-soft);
+	}
+
 	&__media-error {
 		display: grid;
-		gap: var(--spacing-xs);
+		gap: 0.5rem;
 		justify-items: start;
 	}
 
 	&__news {
 		display: flex;
+		grid-area: news;
 		flex-wrap: wrap;
-		gap: var(--spacing-xs);
+		gap: 0.5rem;
 		align-items: center;
 		justify-content: center;
-		color: var(--color-text-secondary);
+		padding: 0 var(--inbox-gutter) 0.5rem;
+		color: var(--color-text-muted);
+		font-size: 0.92em;
 
 		&:empty {
 			display: none;
@@ -568,52 +848,97 @@
 
 	&__reply {
 		display: grid;
-		gap: var(--spacing-xs);
+		grid-area: reply;
+		gap: 0.625rem;
+		min-width: 0;
+		padding: 0.625rem var(--inbox-gutter) max(0.875rem, env(safe-area-inset-bottom));
+	}
 
-		label {
-			font-weight: 600;
+	&__ready,
+	&__demos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	// The six demos open over the first row, so the field never moves away from the thumb.
+	&__demos {
+		order: -1;
+		width: 100%;
+	}
+
+	&__ready-reply {
+		gap: 0.375rem;
+		padding: 0 1rem;
+		color: inherit;
+		background: var(--color-surface-soft);
+
+		&:hover:not(:disabled) {
+			background: var(--color-border-subtle);
 		}
 
-		textarea {
-			box-sizing: border-box;
-			width: 100%;
-			min-height: 4.5rem;
+		svg {
+			margin-inline-end: -0.25rem;
+			transition: transform 0.15s ease;
+		}
 
-			// Where the browser can, the field grows with a ready reply so it is read whole.
-			max-height: 40svh;
+		&[aria-expanded='true'] svg {
+			transform: rotate(180deg);
+		}
+	}
+
+	// «Demos» already says what they are; a screen reader hears each one whole.
+	&__demo-event {
+		display: inline-block;
+
+		&::first-letter {
+			text-transform: uppercase;
+		}
+	}
+
+	&__compose {
+		display: flex;
+		gap: 0.5rem;
+		align-items: flex-end;
+
+		textarea {
+			flex: 1;
+			box-sizing: border-box;
+			min-width: 0;
+			min-height: 3rem;
+
+			// The field grows with a ready reply, so it is read whole before it goes out.
+			max-height: 34svh;
 			field-sizing: content;
-			padding: var(--spacing-sm);
+			padding: 0.75rem 1.125rem;
 			border: 1px solid var(--color-border-control);
-			border-radius: var(--spacing-xs);
+			border-radius: calc(var(--radius-xl) * 1.5);
 			color: var(--color-text-primary);
-			background: var(--color-surface-primary);
-			font: inherit;
-			resize: vertical;
+			background: var(--color-surface-elevated);
+			font: 500 1rem/1.4 var(--font-ui);
+			resize: none;
+			scrollbar-width: thin;
+
+			&::placeholder {
+				color: var(--color-text-muted);
+				opacity: 100%;
+			}
 
 			&:read-only {
 				border-color: var(--color-border-subtle);
-				color: var(--color-text-secondary);
+				color: var(--color-text-muted);
+				background: transparent;
 				cursor: not-allowed;
 			}
 		}
 	}
 
-	&__reply-top,
-	&__reply-bottom {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-xs) var(--spacing-sm);
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	&__reply-bottom {
-		flex-wrap: nowrap;
-
-		button {
-			flex: none;
-			margin-inline-start: auto;
-		}
+	&__send {
+		width: 3rem;
+		height: 3rem;
+		padding: 0;
+		border: 0;
+		cursor: pointer;
 	}
 
 	@include mixins.respond-below(lg) {
@@ -621,87 +946,110 @@
 		&[data-view='chat'] &__list {
 			display: none;
 		}
-
-		&__thread {
-			height: calc(100dvh - var(--inbox-top) - var(--spacing-sm));
-			min-height: 28rem;
-			padding: var(--spacing-sm);
-		}
-
-		&__head {
-			order: -2;
-		}
 	}
 
 	@include mixins.respond-to(lg) {
-		display: grid;
-		grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
-		gap: var(--spacing-lg);
-		align-items: start;
+		grid-template-columns: 20rem minmax(0, 1fr);
+
+		&__list {
+			border-inline-end: 1px solid var(--color-border-subtle);
+		}
 
 		&__thread {
-			position: sticky;
-			top: var(--inbox-top);
-
-			/* Leaves room for the title of the page, so the reply shows without scrolling. */
-			height: calc(100dvh - var(--inbox-top) - 11rem);
-			min-height: 30rem;
+			--inbox-gutter: 1.5rem;
 		}
 
 		&__back {
 			display: none;
 		}
 
-		&__head {
-			order: -2;
+		&__message {
+			max-width: 66%;
+		}
+
+		&__reply {
+			padding-bottom: 1.375rem;
 		}
 	}
 
-	// With room for three columns the record stays open beside the chat.
+	// With room for three columns, the record of a client stays open beside the chat.
 	@include mixins.respond-to(xl) {
-		grid-template-columns: minmax(17rem, 1fr) minmax(0, 3fr);
+		grid-template-columns: clamp(20rem, 24.5vw, 22rem) minmax(0, 1fr);
 
-		&__thread:has(&__record) {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) 17rem;
-			gap: var(--spacing-md);
-		}
+		&__thread {
+			--inbox-gutter: 2rem;
 
-		&__talk {
-			display: flex;
-			flex-direction: column;
-			gap: var(--spacing-sm);
-			min-width: 0;
-			min-height: 0;
-		}
+			grid-template:
+				'head record' auto
+				'error error' auto
+				'messages messages' minmax(0, 1fr)
+				'news news' auto
+				'reply reply' auto
+				/ minmax(0, 1fr) auto;
 
-		&__filters {
-			flex-wrap: wrap;
-		}
-
-		&__record {
-			order: 0;
-			padding: var(--spacing-md);
-			border: 1px solid var(--color-border-subtle);
-			border-radius: var(--spacing-sm);
-			overflow-y: auto;
-		}
-
-		&__record-top {
-			flex-direction: column;
-			align-items: flex-start;
-
-			button {
-				margin-inline-start: 0;
+			&:has(> .inbox__record[data-client='true']) {
+				grid-template:
+					'head record' auto
+					'error record' auto
+					'messages record' minmax(0, 1fr)
+					'news record' auto
+					'reply record' auto
+					/ minmax(0, 1fr) clamp(15.5rem, 20.3vw, 18.25rem);
 			}
 		}
 
-		&__record-toggle {
-			display: none;
+		&__head {
+			padding-block: 0.75rem;
 		}
 
-		&__record-body[data-open='false'] {
-			display: grid;
+		// The phone and the ad follow the time left, and only what does not fit goes below.
+		&__about {
+			display: contents;
+			white-space: nowrap;
+		}
+
+		// The link keeps the height of a control without making the title taller.
+		&__origin {
+			max-width: 100%;
+			margin-block: -0.75rem;
+
+			a {
+				display: block;
+				position: relative;
+				overflow: hidden;
+				line-height: 2.75rem;
+				text-overflow: ellipsis;
+			}
+		}
+
+		// The button already says it; a screen reader still hears why.
+		&__record-none {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		&__record {
+			max-height: none;
+			padding-inline-start: 0;
+
+			&[data-client='false'] {
+				display: grid;
+				align-content: center;
+			}
+
+			&[data-client='true'] {
+				padding: 1.5rem 1.375rem;
+				border-bottom: 0;
+				border-inline-start: 1px solid var(--color-border-subtle);
+				background: var(--color-surface-secondary);
+			}
+		}
+
+		&__record-body {
+			padding-block: 1.125rem 0;
 		}
 	}
 }

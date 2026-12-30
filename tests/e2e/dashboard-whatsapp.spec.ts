@@ -74,11 +74,13 @@ const chat = (page: Page, name: string) => chats(page).getByRole('button', { nam
 const thread = (page: Page) => page.getByRole('region', { name: 'Chat', exact: true });
 const reply = (page: Page) => page.getByRole('textbox', { name: 'Su respuesta' });
 
-/** Nothing overflows sideways, and every control on screen can be tapped. */
+/** The page itself never scrolls, and every control on screen can be tapped. */
 async function expectUsable(page: Page): Promise<void> {
-	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-		true,
-	);
+	const overflow = await page.evaluate(() => {
+		const { scrollWidth, scrollHeight } = document.documentElement;
+		return [scrollWidth - innerWidth, scrollHeight - innerHeight];
+	});
+	expect(Math.max(...overflow)).toBeLessThanOrEqual(0);
 	const small = await page
 		.locator('.inbox :is(button, a, textarea, input):visible')
 		.evaluateAll((controls) =>
@@ -131,6 +133,12 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await expect(thread(page).getByRole('link', { name: /Llegó del anuncio/ })).toContainText(
 			'«XV años: invitación con pase QR»',
 		);
+		await page.getByRole('button', { name: 'Demos', exact: true }).click();
+		await expect(page.getByRole('button', { name: 'Demo graduación' })).toBeInViewport({
+			ratio: 1,
+		});
+		await expect(page.locator('.inbox__message').last()).toBeInViewport({ ratio: 1 });
+		await expectUsable(page);
 		await page.getByRole('button', { name: 'Precio', exact: true }).click();
 		await expect(reply(page)).toHaveValue(/Invitación Completa/);
 		await expect(reply(page)).toBeFocused();

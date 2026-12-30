@@ -125,19 +125,43 @@ export const DELIVERY_LABELS: Record<InboxDelivery, string> = {
 };
 
 const MINUTE_MS = 60_000;
+/** How long WhatsApp accepts free replies after the last message of a person. */
+export const REPLY_WINDOW_HOURS = 24;
+
+export interface ReplyTimeLeft {
+	label: string;
+	/** Fits beside the last message: the minutes only count when few hours are left. */
+	shortLabel: string;
+	hours: number;
+	isShort: boolean;
+}
 
 /** Time left to reply, or null when WhatsApp no longer accepts a free reply. */
-export function replyTimeLeft(
-	replyUntil: string | null,
-	now: number,
-): { label: string; isShort: boolean } | null {
+export function replyTimeLeft(replyUntil: string | null, now: number): ReplyTimeLeft | null {
 	const left = replyUntil ? Date.parse(replyUntil) - now : 0;
 	if (!(left > 0)) return null;
 	const minutes = Math.floor(left / MINUTE_MS);
 	const hours = Math.floor(minutes / 60);
 	const parts = [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean);
-	return { label: parts.join(' ') || 'menos de 1 min', isShort: hours < REPLY_SOON_HOURS };
+	const label = parts.join(' ') || 'menos de 1 min';
+	const isShort = hours < REPLY_SOON_HOURS;
+	return {
+		label,
+		shortLabel: isShort ? label : `${hours} h`,
+		hours: Math.min(minutes / 60, REPLY_WINDOW_HOURS),
+		isShort,
+	};
 }
+
+/** Up to two letters for a person; empty when the name is only a phone number or symbols. */
+export const chatInitials = (name: string): string =>
+	name
+		.split(/\s+/)
+		.map((word) => word.match(/\p{L}/u)?.[0] ?? '')
+		.filter(Boolean)
+		.slice(0, 2)
+		.join('')
+		.toLocaleUpperCase('es-MX');
 
 /** An unanswered chat that WhatsApp closes within REPLY_SOON_HOURS. */
 export function isReplyDueSoon(

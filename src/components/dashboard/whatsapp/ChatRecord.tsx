@@ -1,13 +1,18 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import ClientTags, { eventLine } from '@/components/dashboard/clients/ClientTags';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import ClientTags, { formatDay } from '@/components/dashboard/clients/ClientTags';
 import { fetchClient } from '@/components/dashboard/clients/clients-api';
 import { linkClient, messageOf } from '@/components/dashboard/whatsapp/inbox-api';
 import { clientHref, newOrderHref, type ClientDetail } from '@/lib/commercial/client-view';
 import { formatMxn } from '@/lib/shared/dashboard-format';
+import { labelCommercialEventType } from '@/lib/tracking/commercial-presentation';
 import type { InboxChat } from '@/lib/whatsapp/inbox-view';
 
 interface Props {
 	chat: InboxChat;
+	/** With its own column the record is always open; without it, it is a band over the messages. */
+	isWide: boolean;
+	/** The phone and the origin of the person, when the title of the chat has no room for them. */
+	about: ReactNode;
 	onLinked: (clientKey: string) => void;
 }
 
@@ -41,31 +46,103 @@ function useClientDetail(clientKey: string | null) {
 	};
 }
 
-function OrderFacts({ detail }: { detail: ClientDetail }) {
+const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
+	<div>
+		<dt>{label}</dt>
+		<dd>{children}</dd>
+	</div>
+);
+
+/** What is still owed, or nothing while there is nothing to charge. */
+function BalanceDue({ detail }: { detail: ClientDetail }) {
+	const balance = detail.orders[0]?.balanceDue ?? 0;
+	if (!(balance > 0)) return null;
+	return (
+		<p className="inbox__due">
+			Le falta pagar <strong>{formatMxn(balance)}</strong>
+		</p>
+	);
+}
+
+/** The open record already says the amount in large, so its tag would only repeat it. */
+const withoutDebt = ({ client, orders }: ClientDetail): ClientDetail['client'] =>
+	(orders[0]?.balanceDue ?? 0) > 0 ? { ...client, payment: null } : client;
+
+/** How far the client has come, and the step that follows. */
+function ClientProgress({ detail }: { detail: ClientDetail }) {
+	const current = detail.steps.find(({ state }) => state === 'current');
+	const done = detail.steps.filter(({ state }) => state === 'done').length;
+	return (
+		<div className="inbox__progress">
+			<div className="inbox__steps" aria-hidden="true">
+				{detail.steps.map(({ key, state }) => (
+					<span key={key} data-state={state} />
+				))}
+			</div>
+			<p className="inbox__hint">
+				{done} de {detail.steps.length} pasos{current && ` · Sigue: ${current.label}`}
+			</p>
+		</div>
+	);
+}
+
+function ClientFacts({ detail }: { detail: ClientDetail }) {
+	const { eventType, eventDate } = detail.client;
 	const order = detail.orders[0];
-	if (!order) return <p className="inbox__hint">Aún no tiene pedido.</p>;
 	return (
 		<dl className="inbox__facts">
-			<div>
-				<dt>Pedido</dt>
-				<dd>
-					{order.orderNumber}
-					{order.packageName && ` · ${order.packageName}`}
-				</dd>
-			</div>
-			<div>
-				<dt>Total</dt>
-				<dd>{order.totalAmount > 0 ? formatMxn(order.totalAmount) : 'Desconocido'}</dd>
-			</div>
-			<div>
-				<dt>Pagado</dt>
-				<dd>{formatMxn(order.amountPaid)}</dd>
-			</div>
-			<div>
-				<dt>Saldo</dt>
-				<dd>{order.totalAmount > 0 ? formatMxn(order.balanceDue) : 'Desconocido'}</dd>
-			</div>
+			<Fact label="Evento">
+				{eventType ? labelCommercialEventType(eventType) : 'Por definir'}
+			</Fact>
+			<Fact label="Fecha">{eventDate ? formatDay(eventDate) : 'Sin fecha'}</Fact>
+			{order && (
+				<>
+					<Fact label="Pedido">
+						{order.orderNumber}
+						{order.packageName && ` · ${order.packageName}`}
+					</Fact>
+					<Fact label="Total">
+						{order.totalAmount > 0 ? formatMxn(order.totalAmount) : 'Desconocido'}
+					</Fact>
+					<Fact label="Pagado">{formatMxn(order.amountPaid)}</Fact>
+					{!(order.balanceDue > 0) && (
+						<Fact label="Saldo">
+							{order.totalAmount > 0 ? formatMxn(order.balanceDue) : 'Desconocido'}
+						</Fact>
+					)}
+				</>
+			)}
 		</dl>
+	);
+}
+
+function ClientFile({ detail, hasOrigin }: { detail: ClientDetail; hasOrigin: boolean }) {
+	const { action } = detail.client;
+	return (
+		<>
+			<BalanceDue detail={detail} />
+			{action && (
+				<a className="btn-primary" href={action.href}>
+					{action.label}
+				</a>
+			)}
+			<ClientProgress detail={detail} />
+			<ClientFacts detail={detail} />
+			{!detail.orders.length && <p className="inbox__hint">Aún no tiene pedido.</p>}
+			{!hasOrigin && detail.source && <p className="inbox__hint">Origen: {detail.source}</p>}
+		</>
+	);
+}
+
+function FileStatus({ hasFailed, onRetry }: { hasFailed: boolean; onRetry: () => void }) {
+	if (!hasFailed) return <p className="inbox__hint">Cargando la ficha…</p>;
+	return (
+		<div className="inbox__error" role="alert">
+			<p>No se pudo cargar la ficha.</p>
+			<button type="button" className="btn-secondary" onClick={onRetry}>
+				Reintentar
+			</button>
+		</div>
 	);
 }
 
@@ -74,7 +151,7 @@ const lacksOrderAction = (detail: ClientDetail | null): boolean =>
 	detail?.orders.length === 0 && detail.client.action?.kind !== 'register_order';
 
 /** The person of the chat as «Ventas» knows them, beside the chat; or the way to create the record. */
-export default function ChatRecord({ chat, onLinked }: Props) {
+export default function ChatRecord({ chat, isWide, about, onLinked }: Props) {
 	const id = useId();
 	const { clientKey } = chat;
 	const { detail, hasFailed, retry } = useClientDetail(clientKey);
@@ -102,14 +179,30 @@ export default function ChatRecord({ chat, onLinked }: Props) {
 		}
 	}
 
-	const action = detail?.client.action;
 	return (
-		<aside className="inbox__record" aria-labelledby={`${id}-title`}>
+		<aside className="inbox__record" data-client={!!clientKey} aria-labelledby={`${id}-title`}>
+			<h3 id={`${id}-title`} className="sr-only">
+				Ficha en Ventas
+			</h3>
 			<div className="inbox__record-top">
-				<h4 id={`${id}-title`}>Ficha en Ventas</h4>
-				{detail && <ClientTags client={detail.client} />}
-				{!clientKey && <p className="inbox__hint">Aún no está en Ventas.</p>}
-				{clientKey ? (
+				{detail && <ClientTags client={isWide ? withoutDebt(detail) : detail.client} />}
+				{!clientKey && (
+					<div className="inbox__record-about">
+						<p className="inbox__record-none">Aún no está en Ventas.</p>
+						{about}
+					</div>
+				)}
+				{!clientKey && (
+					<button
+						type="button"
+						className={isWide ? 'btn-primary' : 'btn-secondary'}
+						aria-disabled={phase === 'saving'}
+						onClick={() => void create()}
+					>
+						{phase === 'saving' ? 'Creando la ficha…' : 'Crear la ficha'}
+					</button>
+				)}
+				{clientKey && !isWide && (
 					<button
 						type="button"
 						className="btn-secondary inbox__record-toggle"
@@ -119,43 +212,17 @@ export default function ChatRecord({ chat, onLinked }: Props) {
 					>
 						{isOpen ? 'Ocultar' : 'Ver ficha'}
 					</button>
-				) : (
-					<button
-						type="button"
-						className="btn-secondary"
-						aria-disabled={phase === 'saving'}
-						onClick={() => void create()}
-					>
-						{phase === 'saving' ? 'Creando la ficha…' : 'Crear la ficha'}
-					</button>
 				)}
 			</div>
 			{clientKey && (
-				<div id={`${id}-body`} className="inbox__record-body" data-open={isOpen}>
-					{!detail && !hasFailed && <p className="inbox__hint">Cargando la ficha…</p>}
-					{hasFailed && (
-						<div className="inbox__error" role="alert">
-							<p>No se pudo cargar la ficha.</p>
-							<button type="button" className="btn-secondary" onClick={retry}>
-								Reintentar
-							</button>
-						</div>
+				<div id={`${id}-body`} className="inbox__record-body" hidden={!isWide && !isOpen}>
+					{detail ? (
+						<ClientFile detail={detail} hasOrigin={!!chat.origin} />
+					) : (
+						<FileStatus hasFailed={hasFailed} onRetry={retry} />
 					)}
-					{detail && (
-						<>
-							<p className="inbox__record-event">{eventLine(detail.client)}</p>
-							<OrderFacts detail={detail} />
-							{!chat.origin && detail.source && (
-								<p className="inbox__hint">Origen: {detail.source}</p>
-							)}
-						</>
-					)}
+					{about}
 					<div className="inbox__record-links">
-						{action && (
-							<a className="btn-primary" href={action.href}>
-								{action.label}
-							</a>
-						)}
 						<a ref={record} className="btn-secondary" href={clientHref(clientKey)}>
 							Abrir la ficha
 						</a>
