@@ -671,7 +671,12 @@ html:has(.inbox) {
 			border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs);
 			background: var(--inbox-mine);
 
-			:is(.inbox__foot, .inbox__note, .inbox__quote) {
+			// A reply that did not arrive keeps its red.
+			:is(
+				.inbox__foot:not([data-delivery='failed'], [data-delivery='unconfirmed']),
+				.inbox__note,
+				.inbox__quote
+			) {
 				color: var(--color-text-secondary);
 			}
 		}
