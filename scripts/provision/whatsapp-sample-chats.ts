@@ -20,6 +20,7 @@ export interface SampleFile {
 export interface SampleFiles {
 	photo?: SampleFile;
 	audio?: SampleFile;
+	video?: SampleFile;
 }
 
 const conversationId = (number: number) => `d5000000-0000-4000-8000-00000000000${number}`;
@@ -35,12 +36,12 @@ interface SampleMessage {
 	status?: 'delivered' | 'read' | 'failed';
 }
 
-function attachment(type: 'image' | 'audio', file: SampleFile | undefined) {
+function attachment(type: 'image' | 'audio' | 'video', file: SampleFile | undefined, chat = 1) {
 	const mediaId = `sample-${type}`;
 	const objectKey =
 		file &&
 		buildWhatsAppMediaObjectKey({
-			conversationId: conversationId(1),
+			conversationId: conversationId(chat),
 			mediaId,
 			sha256: sha256Hex(file.bytes),
 			mimeType: file.mimeType,
@@ -58,6 +59,7 @@ function attachment(type: 'image' | 'audio', file: SampleFile | undefined) {
 export function buildSampleChats(files: SampleFiles = {}): { sql: string; objectKeys: string[] } {
 	const photo = attachment('image', files.photo);
 	const audio = attachment('audio', files.audio);
+	const video = attachment('video', files.video, 2);
 	const chats: Array<{ name: string; unread: number; messages: SampleMessage[] }> = [
 		{
 			name: 'Ana López (ejemplo)',
@@ -89,12 +91,23 @@ export function buildSampleChats(files: SampleFiles = {}): { sql: string; object
 						},
 					},
 				},
-				{ minutesAgo: 1365, type: 'video', content: { video: { id: 'sample-video' } } },
+				{ minutesAgo: 1365, type: 'video', content: video.content },
+				{
+					minutesAgo: 1364,
+					type: 'document',
+					content: { document: { id: 'sample-document', filename: 'Lista.pdf' } },
+				},
 				{ minutesAgo: 1360, body: 'Le comparto el enlace', status: 'failed' },
 				{
 					minutesAgo: 1355,
 					body: 'Con gusto le mando el catálogo de demos',
 					status: 'delivered',
+				},
+				{
+					minutesAgo: 1353,
+					body: '¿Ese catálogo trae las de XV?',
+					// Answers the catalog message, the fifth of this chat.
+					content: { context: { id: 'sample-inbox-2-5' } },
 				},
 			],
 		},
@@ -148,7 +161,9 @@ export function buildSampleChats(files: SampleFiles = {}): { sql: string; object
 			delete from public.whatsapp_conversations where user_id in (${userIds});
 			${statements.join('\n')}
 			commit;`,
-		objectKeys: [photo.objectKey, audio.objectKey].filter((key) => key !== undefined),
+		objectKeys: [photo.objectKey, audio.objectKey, video.objectKey].filter(
+			(key) => key !== undefined,
+		),
 	};
 }
 

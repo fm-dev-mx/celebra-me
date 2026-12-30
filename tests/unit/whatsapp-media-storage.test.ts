@@ -295,7 +295,7 @@ describe('WhatsApp private media storage', () => {
 	});
 });
 
-describe('photo or audio of a message', () => {
+describe('photo, audio or video of a message', () => {
 	it.each([
 		['image', { image: { id: 'm1' } }, { kind: 'photo', mediaId: 'm1', objectKey: null }],
 		['sticker', { sticker: { id: 'm2' } }, { kind: 'photo', mediaId: 'm2', objectKey: null }],
@@ -304,7 +304,8 @@ describe('photo or audio of a message', () => {
 			{ audio: { id: 'm3' }, stored_media: { object_key: 'key' } },
 			{ kind: 'audio', mediaId: 'm3', objectKey: 'key' },
 		],
-		['video', { video: { id: 'm4' } }, null],
+		['video', { video: { id: 'm4' } }, { kind: 'video', mediaId: 'm4', objectKey: null }],
+		['document', { document: { id: 'm5' } }, null],
 		['image', { image: {} }, null],
 		['text', undefined, null],
 	])('reads %s %j', (type, content, expected) => {

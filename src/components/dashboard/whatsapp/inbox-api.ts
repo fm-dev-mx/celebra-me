@@ -48,8 +48,8 @@ const read = async <T>(path: string, params: Record<string, string | null>): Pro
 const write = async <T>(path: string, body: unknown): Promise<T> =>
 	dataOf(await api.post<{ data: T }>(`${API}/${path}`, body));
 
-export const fetchChats = (cursor: string | null) =>
-	read<InboxPageOf<InboxChat>>('chats', { desde: cursor });
+export const fetchChats = (cursor: string | null, search: string | null = null) =>
+	read<InboxPageOf<InboxChat>>('chats', { desde: cursor, buscar: search });
 
 export const fetchThread = (chatId: string, cursor: string | null) =>
 	read<InboxThread>('thread', { chat: chatId, desde: cursor });

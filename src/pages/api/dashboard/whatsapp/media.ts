@@ -4,7 +4,7 @@ import { requireAdminStrongSession } from '@/lib/server/authorization';
 import { errorResponse, withPrivateCache } from '@/lib/server/http';
 import { openInboxMedia } from '@/lib/whatsapp/inbox.service';
 
-/** The photo or audio of a message, from the private bucket. */
+/** The photo, audio or video of a message, from the private bucket. */
 export const GET: APIRoute = async ({ request }) => {
 	try {
 		await requireAdminRateLimit(request, 'whatsapp:media:read');

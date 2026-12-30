@@ -100,3 +100,47 @@ export function AudioMessage({ messageId, label }: { messageId: string; label: s
 		</button>
 	);
 }
+
+export function VideoMessage({ messageId, label }: { messageId: string; label: string }) {
+	const { url, isLoading, error, open } = useMediaFile(messageId);
+	const [isUnplayable, setIsUnplayable] = useState(false);
+	const player = useRef<HTMLVideoElement>(null);
+
+	useEffect(() => {
+		if (url) player.current?.focus();
+	}, [url]);
+
+	if (error) return <MediaError message={error} onRetry={() => void open()} />;
+	if (url && isUnplayable)
+		return (
+			<p>
+				Este navegador no puede reproducirlo.{' '}
+				<a href={url} download="video-whatsapp.mp4">
+					Descargar el video
+				</a>
+			</p>
+		);
+	if (url)
+		return (
+			<video
+				ref={player}
+				className="inbox__video"
+				controls
+				playsInline
+				src={url}
+				aria-label={label}
+				onError={() => setIsUnplayable(true)}
+			/>
+		);
+	return (
+		<button
+			type="button"
+			className="btn-secondary"
+			aria-label={`Ver ${label}`}
+			disabled={isLoading}
+			onClick={() => void open()}
+		>
+			{isLoading ? 'Cargando…' : 'Ver video'}
+		</button>
+	);
+}

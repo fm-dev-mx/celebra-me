@@ -18,7 +18,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const MEDIA_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
 const SHA256_RE = /^[a-f0-9]{64}$/;
 const OBJECT_KEY_RE =
-	/^whatsapp-media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-zA-Z0-9_-]{1,128}-[a-f0-9]{64}\.(?:jpg|png|webp|ogg|mp3|m4a|aac|amr|opus)$/;
+	/^whatsapp-media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-zA-Z0-9_-]{1,128}-[a-f0-9]{64}\.(?:jpg|png|webp|ogg|mp3|m4a|aac|amr|opus|mp4|3gp)$/;
 
 interface WhatsAppMediaObject {
 	body: ReadableStream<Uint8Array> | null;

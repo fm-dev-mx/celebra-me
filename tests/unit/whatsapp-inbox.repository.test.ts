@@ -11,6 +11,7 @@ import {
 	exportWhatsAppChats,
 	findOutboundMessageByClientRequestId,
 	findWhatsAppMessageAttachment,
+	findWhatsAppMessagesByWamid,
 	getWhatsAppConversationById,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
@@ -162,6 +163,50 @@ describe('WhatsApp inbox repository', () => {
 		expect(path).not.toContain('+');
 		expect(decodeURIComponent(path)).toContain(
 			'or=(last_message_at.lt."2026-12-29T10:00:00+00:00",and(last_message_at.eq."2026-12-29T10:00:00+00:00",id.lt."c1"))',
+		);
+	});
+
+	it.each([
+		['Ana López', 'and=(or(profile_name.ilike."*Ana López*"))'],
+		['614 123', 'and=(or(profile_name.ilike."*614 123*",phone_e164.ilike.*614123*))'],
+		['a*b%c_d\\e,f)"g', 'and=(or(profile_name.ilike."*a b c d e,f)\\"g*"))'],
+	])('looks for %s by name and by phone', async (search, filter) => {
+		request.mockResolvedValue([]);
+		await listWhatsAppConversations(undefined, search);
+		const path = request.mock.calls[0]![0].pathWithQuery;
+		expect(path).not.toContain('+');
+		expect(decodeURIComponent(path)).toContain(`&${filter}`);
+	});
+
+	it('finds nothing, instead of every chat, when only wildcards are searched', async () => {
+		request.mockResolvedValue([]);
+		await listWhatsAppConversations(undefined, '%_*');
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('&id=is.null');
+	});
+
+	it('reads the quoted messages of one chat only, and asks nothing for none', async () => {
+		expect(await findWhatsAppMessagesByWamid('c1', [])).toEqual([]);
+		expect(request).not.toHaveBeenCalled();
+		request.mockResolvedValue([
+			{
+				id: 'm1',
+				wamid: 'wamid.a==',
+				direction: 'outbound',
+				message_type: 'text',
+				body: 'Hola',
+			},
+		]);
+		expect(await findWhatsAppMessagesByWamid('c1', ['wamid.a==', 'wamid.b'])).toEqual([
+			{
+				id: 'm1',
+				wamid: 'wamid.a==',
+				direction: 'outbound',
+				messageType: 'text',
+				body: 'Hola',
+			},
+		]);
+		expect(decodeURIComponent(request.mock.calls[0]![0].pathWithQuery)).toContain(
+			'conversation_id=eq.c1&wamid=in.("wamid.a==","wamid.b")&select=',
 		);
 	});
 

@@ -1,8 +1,8 @@
 /**
- * pnpm whatsapp:sample-chats [--photo=<file>] [--audio=<file>] [--apply]
+ * pnpm whatsapp:sample-chats [--photo=<file>] [--audio=<file>] [--video=<file>] [--apply]
  *
  * Replaces the made-up chats of the Preview WhatsApp inbox. Without --apply nothing is written.
- * With --photo or --audio it prints the key each file must have in the private bucket.
+ * With --photo, --audio or --video it prints the key each file must have in the private bucket.
  */
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
@@ -13,25 +13,30 @@ const MIME_TYPES: Record<string, string> = {
 	'.png': 'image/png',
 	'.mp3': 'audio/mpeg',
 	'.ogg': 'audio/ogg',
+	'.mp4': 'video/mp4',
 };
 
 function readSample(args: string[], option: string): SampleFile | undefined {
 	const path = args.find((arg) => arg.startsWith(`${option}=`))?.slice(option.length + 1);
 	if (!path) return undefined;
 	const mimeType = MIME_TYPES[extname(path).toLowerCase()];
-	if (!mimeType) throw new Error(`${option}: use a .jpg, .png, .mp3 or .ogg file.`);
+	if (!mimeType) throw new Error(`${option}: use a .jpg, .png, .mp3, .ogg or .mp4 file.`);
 	return { bytes: readFileSync(path), mimeType };
 }
 
 try {
 	const args = process.argv.slice(2).filter((arg) => arg !== '--');
-	const unknown = args.find((arg) => !/^--(apply$|photo=|audio=)/.test(arg));
+	const unknown = args.find((arg) => !/^--(apply$|photo=|audio=|video=)/.test(arg));
 	if (unknown) throw new Error(`Unknown option: ${unknown}`);
 	const apply = args.includes('--apply');
 	const result = writeSampleChats({
 		apply,
 		isInteractive: process.stdin.isTTY === true && !process.env.CI,
-		files: { photo: readSample(args, '--photo'), audio: readSample(args, '--audio') },
+		files: {
+			photo: readSample(args, '--photo'),
+			audio: readSample(args, '--audio'),
+			video: readSample(args, '--video'),
+		},
 	});
 	console.log(`Sample chats: ${apply ? 'written' : 'nothing written (add --apply)'}`);
 	console.log(`  target: ${result.target}`);

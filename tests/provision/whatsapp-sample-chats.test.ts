@@ -69,8 +69,9 @@ describe('sample WhatsApp chats', () => {
 		const { objectKeys, sql } = buildSampleChats({
 			photo: { bytes: Buffer.from('photo'), mimeType: 'image/jpeg' },
 			audio: { bytes: Buffer.from('audio'), mimeType: 'audio/mpeg' },
+			video: { bytes: Buffer.from('video'), mimeType: 'video/mp4' },
 		});
-		expect(objectKeys).toHaveLength(2);
+		expect(objectKeys).toHaveLength(3);
 		for (const key of objectKeys) {
 			expect(isWhatsAppMediaObjectKey(key)).toBe(true);
 			expect(sql).toContain(key);

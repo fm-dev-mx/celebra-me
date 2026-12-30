@@ -29,8 +29,8 @@ function mergeNewest<T extends { id: string }>(
 }
 
 /**
- * A list with the newest first that keeps itself up to date while the page is visible. `source`
- * must not change between renders.
+ * A list with the newest first that keeps itself up to date while the page is visible. A `source`
+ * that changes starts another list, so it must be the same between renders of the same list.
  */
 export function useInboxFeed<T extends { id: string }>(source: FeedSource<T>) {
 	const { load, momentOf } = source;
@@ -61,6 +61,7 @@ export function useInboxFeed<T extends { id: string }>(source: FeedSource<T>) {
 	}, [refresh]);
 
 	useEffect(() => {
+		setPage(null);
 		void reload();
 		const refreshIfVisible = () => {
 			if (document.visibilityState === 'visible') void refresh();

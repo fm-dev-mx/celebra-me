@@ -77,7 +77,7 @@ async function expectUsable(page: Page): Promise<void> {
 		true,
 	);
 	const small = await page
-		.locator('.inbox :is(button, a, textarea):visible')
+		.locator('.inbox :is(button, a, textarea, input):visible')
 		.evaluateAll((controls) =>
 			controls
 				.filter((control) => control.getBoundingClientRect().height < 44)
@@ -134,6 +134,13 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await page.getByRole('button', { name: 'Volver' }).click();
 		await expect(chat(page, 'Ana López')).toBeFocused();
 		await expect(chat(page, 'Ana López')).not.toContainText('sin leer');
+
+		await page.getByRole('searchbox', { name: 'Buscar chat' }).fill('614 000 0002');
+		await expect(chats(page).getByRole('listitem')).toHaveCount(1);
+		await expect(chat(page, 'Luis Ortega')).toBeVisible();
+		await expectUsable(page);
+		await page.getByRole('searchbox', { name: 'Buscar chat' }).fill('nadie');
+		await expect(chats(page).getByText(/Ningún chat coincide con «nadie»/)).toBeVisible();
 	});
 
 	test('keeps list and chat side by side, and locks the reply after 24 hours', async ({
@@ -147,6 +154,11 @@ test.describe('dashboard WhatsApp inbox', () => {
 			'href',
 			'/dashboard/ventas?cliente=lead-luis',
 		);
+		await expect(thread(page).getByRole('button', { name: /Ver video de Luis/ })).toBeVisible();
+		const quote = thread(page).getByRole('button', { name: /En respuesta a usted/ });
+		await expect(quote).toContainText('Con gusto le mando el catálogo de demos');
+		await quote.click();
+		await expect(thread(page).locator('.inbox__message:focus')).toContainText('Entregado');
 		await expectUsable(page);
 		await page.screenshot({ path: testInfo.outputPath('inbox-desktop.png') });
 

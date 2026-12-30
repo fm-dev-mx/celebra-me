@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/shared/data-utils';
 
-type WhatsAppMediaKind = 'photo' | 'audio';
+type WhatsAppMediaKind = 'photo' | 'audio' | 'video';
 
 export interface WhatsAppMessageMedia {
 	kind: WhatsAppMediaKind;
@@ -10,17 +10,18 @@ export interface WhatsAppMessageMedia {
 	objectKey: string | null;
 }
 
-/** The inbox keeps photos and audios. A sticker is a small photo. */
+/** The inbox keeps photos, audios and videos. A sticker is a small photo. */
 const MEDIA_KINDS: ReadonlyMap<string, WhatsAppMediaKind> = new Map([
 	['image', 'photo'],
 	['sticker', 'photo'],
 	['audio', 'audio'],
+	['video', 'video'],
 ]);
 
 const nonEmpty = (value: unknown): string | null =>
 	typeof value === 'string' && value.trim() ? value : null;
 
-/** The photo or audio of a stored message, or null when it has none. */
+/** The photo, audio or video of a stored message, or null when it has none. */
 export function readWhatsAppMessageMedia(
 	messageType: string,
 	content: Record<string, unknown> | undefined,

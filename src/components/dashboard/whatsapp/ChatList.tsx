@@ -4,19 +4,28 @@ import { formatChatMoment, type InboxChat } from '@/lib/whatsapp/inbox-view';
 
 interface Props {
 	feed: InboxFeed<InboxChat>;
+	/** What the list was searched for; empty when it shows every chat. */
+	search: string;
 	selectedId: string | null;
 	now: number;
 	onOpen: (chatId: string) => void;
 	onMore: () => void;
 }
 
-export default function ChatList({ feed, selectedId, now, onOpen, onMore }: Props) {
+export default function ChatList({ feed, search, selectedId, now, onOpen, onMore }: Props) {
 	const { items, phase, isStale, hasMore } = feed;
 	return (
 		<>
 			<div role="status">
-				{phase === 'loading' && <p className="inbox__hint">Cargando los chats…</p>}
-				{phase === 'ready' && items?.length === 0 && (
+				{phase === 'loading' && (
+					<p className="inbox__hint">{search ? 'Buscando…' : 'Cargando los chats…'}</p>
+				)}
+				{phase === 'ready' && items?.length === 0 && search && (
+					<p className="inbox__hint">
+						Ningún chat coincide con «{search}». Revise el nombre o escriba el teléfono.
+					</p>
+				)}
+				{phase === 'ready' && items?.length === 0 && !search && (
 					<p className="inbox__hint">
 						Todavía no hay chats. Aquí aparecen cuando alguien escribe al número de
 						Celebra-me.

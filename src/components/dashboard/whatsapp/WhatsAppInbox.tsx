@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ChatList from '@/components/dashboard/whatsapp/ChatList';
 import ChatThread from '@/components/dashboard/whatsapp/ChatThread';
 import { fetchChats } from '@/components/dashboard/whatsapp/inbox-api';
 import type { ReplyDraft, SaveDraft } from '@/components/dashboard/whatsapp/ReplyBox';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import { useNow } from '@/components/dashboard/whatsapp/use-now';
-import type { InboxChat } from '@/lib/whatsapp/inbox-view';
+import { SEARCH_MAX_LENGTH, type InboxChat } from '@/lib/whatsapp/inbox-view';
 
-const CHATS = { load: fetchChats, momentOf: (chat: InboxChat) => chat.lastMessageAt };
+const momentOf = (chat: InboxChat) => chat.lastMessageAt;
+
+/** How long after the last key the list is searched. */
+const SEARCH_WAIT_MS = 300;
 
 const readChatId = () => new URLSearchParams(window.location.search).get('chat');
 const addressOf = (chatId: string | null) =>
@@ -20,8 +23,15 @@ const showsBoth = () => window.matchMedia('(min-width: 992px)').matches;
 export default function WhatsAppInbox() {
 	/** Undefined until the address is read, which only the browser can do. */
 	const [chatId, setChatId] = useState<string | null | undefined>(undefined);
+	const [search, setSearch] = useState('');
+	/** What the list is searched for, which follows what is typed after a pause. */
+	const [sought, setSought] = useState('');
 	const now = useNow();
-	const chats = useInboxFeed(CHATS);
+	const source = useMemo(
+		() => ({ load: (cursor: string | null) => fetchChats(cursor, sought || null), momentOf }),
+		[sought],
+	);
+	const chats = useInboxFeed(source);
 	const { update, refresh } = chats;
 	const root = useRef<HTMLDivElement>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -39,6 +49,11 @@ export default function WhatsAppInbox() {
 		window.addEventListener('popstate', onPopState);
 		return () => window.removeEventListener('popstate', onPopState);
 	}, []);
+
+	useEffect(() => {
+		const timer = setTimeout(() => setSought(search.trim()), SEARCH_WAIT_MS);
+		return () => clearTimeout(timer);
+	}, [search]);
 
 	const focusChat = (id: string) =>
 		root.current
@@ -92,8 +107,25 @@ export default function WhatsAppInbox() {
 			data-view={chatId ? 'chat' : 'list'}
 		>
 			<section className="inbox__list" aria-label="Lista de chats">
+				<form
+					role="search"
+					className="inbox__search"
+					onSubmit={(event) => event.preventDefault()}
+				>
+					<label htmlFor="inbox-search">Buscar chat</label>
+					<input
+						id="inbox-search"
+						type="search"
+						autoComplete="off"
+						maxLength={SEARCH_MAX_LENGTH}
+						placeholder="Nombre o teléfono"
+						value={search}
+						onChange={(event) => setSearch(event.target.value)}
+					/>
+				</form>
 				<ChatList
 					feed={chats}
+					search={sought}
 					selectedId={chatId ?? null}
 					now={now}
 					onOpen={openChat}

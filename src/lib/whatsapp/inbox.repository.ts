@@ -12,6 +12,7 @@ import type {
 	WhatsAppMessageAttachment,
 	WhatsAppMessageDirection,
 	WhatsAppPerson,
+	WhatsAppQuotedMessage,
 	WhatsAppStoredMediaRef,
 } from '@/lib/whatsapp/inbox.types';
 import {
@@ -147,11 +148,34 @@ export async function storeWhatsAppStatus(
 	return { inserted: rows.length > 0 };
 }
 
-/** One page of chats, the most recent first. Pass the last chat of a page to read the next one. */
+/**
+ * Chats whose name holds the words, or whose phone holds their digits. A phone is stored with its
+ * country code, so «614 000 0001» and «+52 614 000 0001» find the same chat.
+ */
+function matching(search: string): string {
+	// `*` is the wildcard of the filter, and the others are the wildcards of ILIKE itself.
+	const words = search.replace(/[*%_\\]/g, ' ').trim();
+	const digits = search.replace(/\D/g, '');
+	const conditions = [
+		words && `profile_name.ilike.${quoted(`*${words}*`)}`,
+		digits.length >= 3 && `phone_e164.ilike.*${digits}*`,
+	].filter(Boolean);
+	// Nothing to look for finds nothing, instead of every chat.
+	if (!conditions.length) return '&id=is.null';
+	return `&and=${encodeURIComponent(`(or(${conditions.join(',')}))`)}`;
+}
+
+/**
+ * One page of chats, the most recent first. Pass the last chat of a page to read the next one, and
+ * `search` to keep only the chats of a name or a phone.
+ */
 export async function listWhatsAppConversations(
 	after?: Pick<WhatsAppConversation, 'lastMessageAt' | 'id'>,
+	search?: string,
 ): Promise<WhatsAppConversationSummary[]> {
-	const page = after ? olderThan(['last_message_at', 'id'], [after.lastMessageAt, after.id]) : '';
+	const page =
+		(after ? olderThan(['last_message_at', 'id'], [after.lastMessageAt, after.id]) : '') +
+		(search ? matching(search) : '');
 	const rows = await supabaseRestRequest<ConversationSummaryRow[]>({
 		pathWithQuery: `whatsapp_conversations?select=${CONVERSATION_SELECT},${LAST_MESSAGE_SELECT}&${LAST_MESSAGE_ONLY}&order=last_message_at.desc,id.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
 		useServiceRole: true,
@@ -385,6 +409,29 @@ export async function readWhatsAppThread(
 				errorCode: status.error_code,
 				errorTitle: status.error_title,
 			})),
+	}));
+}
+
+/** The messages of a chat with these wamids: the ones that later messages quote. */
+export async function findWhatsAppMessagesByWamid(
+	conversationId: string,
+	wamids: string[],
+): Promise<WhatsAppQuotedMessage[]> {
+	if (!wamids.length) return [];
+	const rows = await supabaseRestRequest<
+		Pick<MessageRow, 'id' | 'wamid' | 'direction' | 'message_type' | 'body'>[]
+	>({
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&wamid=${encodeURIComponent(
+			`in.(${wamids.map(quoted).join(',')})`,
+		)}&select=id,wamid,direction,message_type,body`,
+		useServiceRole: true,
+	});
+	return rows.map((row) => ({
+		id: row.id,
+		wamid: row.wamid,
+		direction: row.direction,
+		messageType: row.message_type,
+		body: row.body,
 	}));
 }
 
