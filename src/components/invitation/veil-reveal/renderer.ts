@@ -20,6 +20,11 @@ export interface VeilFraming {
 	offset: Vec2;
 	/** Sun position in screen uv. */
 	sun: Vec2;
+	/** Where the right and lower edges start and finish fading into `ground`, in photograph uv. */
+	fadeX: Vec2;
+	fadeY: Vec2;
+	/** Colour of the cover beyond the photograph, from 0 to 1. */
+	ground: [number, number, number];
 }
 
 interface Program {
@@ -311,6 +316,9 @@ export class VeilRenderer {
 		gl.uniform2f(photo('sol'), ...sun);
 		gl.uniform2f(photo('O'), ...framing.offset);
 		gl.uniform2f(photo('K'), ...framing.scale);
+		gl.uniform2f(photo('FX'), ...framing.fadeX);
+		gl.uniform2f(photo('FY'), ...framing.fadeY);
+		gl.uniform3f(photo('P'), ...framing.ground);
 		const progress = closed ? 0 : Math.min(1, Math.max(0, (t - 1) / 1.98));
 		const settled = 1 - Math.pow(1 - progress, 4);
 		const flare = closed ? 0 : at(0.55, 1) * (1 - at(1.3, 2.5));

@@ -4,7 +4,11 @@ export default defineDemoInvitation({
 	slug: 'demo-brisa',
 	eventType: 'boda',
 	routeSlug: 'brisa',
-	entries: ['velo', 'foto', 'carta', 'rosas'],
+	entries: ['velo', 'carta', 'hilo'],
+	entryContent: {
+		carta: { cardTagline: 'Jardín Haramara', teaserDetails: '13 de noviembre · Punta de Mita' },
+		hilo: { guestPlacement: 'outside-envelope' },
+	},
 	conversionPhotos: {
 		gallery: { key: 'interlude03', alt: 'Ximena y Diego juntos en una terraza costera.' },
 		closing: {

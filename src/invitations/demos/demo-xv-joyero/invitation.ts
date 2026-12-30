@@ -1,3 +1,4 @@
+import { buildDemoFilm } from '@/lib/invitation/demo-entry-catalog';
 import { defineDemoInvitation } from '@/lib/invitation/demo-invitation';
 
 const THUMBNAIL_ALT = 'Ivanna de espaldas con vestido champaña, abriendo unas puertas de hierro';
@@ -6,12 +7,12 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-joyero',
 	eventType: 'xv',
 	routeSlug: 'joyero',
-	entries: ['estuche', 'rosas', 'carta', 'revista', 'pista'],
+	entries: ['estuche', 'carta', 'revista', 'pista'],
 	entryContent: {
-		rosas: { cardTagline: 'Una noche en marfil y oro' },
+		// Its wine roses suit the ivory and gold of this demo, so the two share one film.
 		carta: {
-			cardTagline: 'Una noche en marfil y oro',
-			sealIcon: 'monogram',
+			openingVideo: buildDemoFilm('demo-xv-enchanted-rose', 'opening'),
+			cardTagline: 'Salón La Vitrina',
 		},
 		revista: {
 			coverEdition: 'XV',

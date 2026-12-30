@@ -47,20 +47,30 @@
     },
     "envelope": {
         "disabled": false,
-        "revealVariant": "night-envelope",
-        "cardLabel": "MIS XV AÑOS",
-        "envelopeName": "Constanza Arriaga",
-        "teaserDetails": "23 · OCT · 2027 · DURANGO",
-        "cardName": "Constanza",
-        "guestPlacement": "outside-envelope",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-xv-western/opening.webm",
+            "mp4": "/videos/demo-xv-western/opening.mp4",
+            "poster": "/videos/demo-xv-western/opening-closed.webp",
+            "lastFrame": "/videos/demo-xv-western/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-xv-western/opening-wide.webm",
+                "mp4": "/videos/demo-xv-western/opening-wide.mp4",
+                "poster": "/videos/demo-xv-western/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-xv-western/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealIcon": "monogram",
-        "sealInitials": "C",
-        "documentLabel": "C · XV",
-        "stampText": "XV",
-        "stampYear": "2027",
-        "microcopy": "Toque la hebilla para abrir",
-        "tooltipText": "Toque la hebilla para abrir"
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "Mis XV años",
+        "envelopeName": "Constanza Arriaga",
+        "cardName": "Constanza",
+        "teaserDetails": "23 de octubre · Durango",
+        "cardTagline": "Hacienda El Mezquital",
+        "sealInitials": "C"
     },
     "quote": {
         "text": "De mis papás aprendí a caminar con la frente en alto y el corazón agradecido.",

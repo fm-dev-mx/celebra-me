@@ -1,0 +1,172 @@
+// Mirror ball: a filmed ball in a dim room (see `MirrorBallGate.astro` and
+// `src/lib/invitation/mirror-ball-reveal.ts`). The ball hangs in the upper half of the frame, so
+// the live words keep the lower part. An invitation sets:
+//   --mirror-ball-ground    Colour of the room, around and behind the film
+//   --mirror-ball-ink       Words
+//   --mirror-ball-metal     Occasion, rule and action line
+//   --mirror-ball-light     Light that clears onto the cover
+.envelope-wrapper[data-variant='mirror-ball'] {
+	--mirror-ball-ground: var(--color-surface-dark);
+	--mirror-ball-ink: rgb(250 245 236);
+	--mirror-ball-metal: var(--mirror-ball-ink);
+	--mirror-ball-light: rgb(255 244 222);
+	--mirror-ball-name-size: clamp(2.5rem, 12vw, 4rem);
+
+	padding: 0;
+	overflow: hidden;
+	background: var(--mirror-ball-ground);
+	perspective: none;
+
+	.mirror-ball,
+	.mirror-ball__still,
+	.mirror-ball__film,
+	.mirror-ball__light,
+	.mirror-ball__trigger {
+		position: absolute;
+		inset: 0;
+	}
+
+	.mirror-ball__still,
+	.mirror-ball__film {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	// The film shows from its first moving frame, which is the still it covers.
+	.mirror-ball__film,
+	.mirror-ball__light {
+		opacity: 0%;
+	}
+
+	&.is-film-playing .mirror-ball__film {
+		opacity: 100%;
+	}
+
+	.mirror-ball__light {
+		background: radial-gradient(
+			circle at 50% 46%,
+			var(--mirror-ball-light),
+			rgb(from var(--mirror-ball-light) r g b / 72%) 34%,
+			transparent 78%
+		);
+	}
+
+	.mirror-ball__words {
+		position: absolute;
+		inset: auto 0 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 0 1.5rem max(8svh, env(safe-area-inset-bottom));
+		color: var(--mirror-ball-ink);
+		text-align: center;
+		text-shadow: 0 1px 1.25rem rgb(from var(--mirror-ball-ground) r g b / 80%);
+		transition:
+			opacity 420ms ease-out,
+			translate 900ms ease-in;
+
+		p {
+			margin: 0;
+			color: inherit;
+		}
+	}
+
+	.mirror-ball__words .mirror-ball__occasion {
+		color: var(--mirror-ball-metal);
+		font: 500 0.8125rem / 1.4 var(--font-body);
+		letter-spacing: 0.2em;
+		text-indent: 0.2em;
+		text-transform: uppercase;
+	}
+
+	.mirror-ball__name {
+		max-width: 12em;
+		margin-top: 0.75rem;
+		font: 500 var(--mirror-ball-name-size) / 1.02 var(--font-display);
+		text-wrap: balance;
+	}
+
+	.mirror-ball__guest {
+		display: grid;
+		padding-top: 1.25rem;
+	}
+
+	.mirror-ball__guest-label {
+		font: 400 0.875rem / 1.4 var(--font-body);
+	}
+
+	.mirror-ball__guest-name {
+		font: 500 1.375rem / 1.3 var(--font-display);
+	}
+
+	.mirror-ball__words .mirror-ball__cue {
+		padding-top: 1.75rem;
+		color: var(--mirror-ball-metal);
+		font: 500 0.9375rem / 1.4 var(--font-body);
+	}
+
+	.mirror-ball__trigger {
+		border: 0;
+		background: none;
+		cursor: pointer;
+
+		&:disabled {
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--mirror-ball-metal);
+			outline-offset: -0.75rem;
+		}
+	}
+
+	&.is-opening .mirror-ball__words {
+		opacity: 0%;
+		translate: 0 1rem;
+	}
+
+	@media (height <= 560px) {
+		--mirror-ball-name-size: 2.25rem;
+
+		.mirror-ball__words {
+			padding-bottom: 1rem;
+		}
+
+		.mirror-ball__guest,
+		.mirror-ball__words .mirror-ball__cue {
+			padding-top: 0.5rem;
+		}
+
+		.mirror-ball__name {
+			margin-top: 0.25rem;
+		}
+	}
+}
+
+// Open: the ball fills the view and its light clears onto the cover.
+.event-theme-wrapper[data-reveal-state='revealed']
+	.envelope-wrapper[data-variant='mirror-ball'].is-opening {
+	animation: mirror-ball-clear 1100ms cubic-bezier(0.4, 0, 0.6, 1) both;
+
+	.mirror-ball__light {
+		animation: mirror-ball-flare 420ms ease-in both;
+	}
+}
+
+@keyframes mirror-ball-flare {
+	to {
+		opacity: 100%;
+	}
+}
+
+@keyframes mirror-ball-clear {
+	0%,
+	34% {
+		opacity: 100%;
+	}
+
+	100% {
+		opacity: 0%;
+	}
+}

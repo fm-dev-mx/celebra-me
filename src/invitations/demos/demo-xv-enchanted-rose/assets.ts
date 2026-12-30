@@ -13,6 +13,9 @@ import interlude04 from './assets/interlude-04.webp';
 import portrait from './assets/portrait.webp';
 import reception from './assets/reception.webp';
 import thankYouPortrait from './assets/thank-you-portrait.webp';
+import jewelCaseScene from './assets/estuche-caja.webp';
+import jewelCaseLid from './assets/estuche-tapa.webp';
+import jewelCaseLidInside from './assets/estuche-tapa-interior.webp';
 
 export const assets = {
 	ceremony,
@@ -26,4 +29,7 @@ export const assets = {
 	portrait,
 	reception,
 	thankYouPortrait,
+	jewelCaseScene,
+	jewelCaseLid,
+	jewelCaseLidInside,
 };

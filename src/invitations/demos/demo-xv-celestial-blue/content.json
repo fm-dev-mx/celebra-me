@@ -384,17 +384,30 @@
         }
     ],
     "envelope": {
-        "revealVariant": "celestial-letter",
+        "disabled": false,
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-xv-celestial-blue/opening.webm",
+            "mp4": "/videos/demo-xv-celestial-blue/opening.mp4",
+            "poster": "/videos/demo-xv-celestial-blue/opening-closed.webp",
+            "lastFrame": "/videos/demo-xv-celestial-blue/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-xv-celestial-blue/opening-wide.webm",
+                "mp4": "/videos/demo-xv-celestial-blue/opening-wide.mp4",
+                "poster": "/videos/demo-xv-celestial-blue/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-xv-celestial-blue/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealIcon": "wax-monogram",
-        "sealInitials": "C·T",
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
         "cardLabel": "Mis XV años",
-        "cardTagline": "Una noche bajo las estrellas",
-        "documentLabel": "Mis XV años",
-        "stampText": "12 de septiembre",
-        "stampYear": "2027",
-        "teaserDetails": "Hacienda Los Claustros · Cuernavaca",
-        "microcopy": "Abra su invitación",
+        "envelopeName": "Camila Torres",
+        "teaserDetails": "12 de septiembre · Cuernavaca",
+        "cardTagline": "Hacienda Los Claustros",
+        "sealInitials": "C·T",
         "closedPalette": {
             "primary": "surfacePrimary",
             "accent": "actionAccent",

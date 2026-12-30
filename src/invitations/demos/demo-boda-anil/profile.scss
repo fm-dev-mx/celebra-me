@@ -11,7 +11,6 @@
 	--demo-entry-metal: var(--indigo-silver);
 	--demo-entry-paper: var(--indigo-ivory);
 	--demo-entry-paper-ink: var(--indigo-indigo-deep);
-	--demo-entry-paper-accent: var(--indigo-champagne-ink);
 	--indigo-indigo: rgb(44 56 124);
 	--indigo-indigo-rgb: 44 56 124;
 	--indigo-indigo-deep: rgb(22 28 70);
@@ -259,5 +258,20 @@
 		--env-text-primary: var(--indigo-ivory);
 		--env-text-secondary: rgb(var(--indigo-ivory-rgb) / 86%);
 		--env-instruction-color: rgb(222 225 234);
+	}
+
+	// White cotton paper stamped in indigo.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(24 58 129);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(39 71 168) 10%,
+			rgb(74 108 204) 45%,
+			rgb(39 71 168) 80%
+		);
+		--filmed-letter-ink: rgb(18 36 104);
+		--filmed-letter-ink-soft: rgb(62 72 112);
+		--filmed-letter-accent: rgb(39 71 168);
+		--filmed-letter-rule: rgb(142 160 210);
 	}
 }

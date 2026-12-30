@@ -121,8 +121,10 @@
 	}
 
 	.filmed-letter__sender {
-		font: 500 0.105em / 1.2 var(--filmed-letter-serif);
+		max-width: var(--filmed-letter-sender-width, none);
+		font: var(--filmed-letter-sender-font, 500 0.105em / 1.2 var(--filmed-letter-serif));
 		letter-spacing: 0.01em;
+		text-wrap: balance;
 	}
 
 	.filmed-letter__event {
@@ -170,9 +172,10 @@
 	}
 
 	.filmed-letter__occasion {
-		padding: 0.1em 0.25em;
+		padding: var(--filmed-letter-occasion-padding, 0.1em 0.25em);
 		color: var(--filmed-letter-accent);
-		font: 400 0.128em / 1.05 var(--filmed-letter-script);
+		font: var(--filmed-letter-occasion-font, 400 0.128em / 1.05 var(--filmed-letter-script));
+		letter-spacing: var(--filmed-letter-occasion-spacing, normal);
 		white-space: nowrap;
 	}
 

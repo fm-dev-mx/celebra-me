@@ -7,10 +7,9 @@
 
 .event--demo-xv-enchanted-rose.theme-preset--enchanted-rose {
 	// The openings this demo borrows, in its own colours.
-	--demo-entry-cover-light: 0.86;
-	--demo-entry-cover-strip: 50% 30%;
-	--demo-entry-cover-words: end;
 	--demo-entry-metal: rgb(var(--color-candle-gold-rgb));
+	--demo-entry-case-ground: linear-gradient(90deg, rgb(39 12 20), rgb(40 13 21));
+	--demo-entry-case-ink: rgb(236 222 196);
 
 	// Velvet and gold for the quiet equalizer control.
 	--music-player-button-bg: rgb(var(--color-velvet-burgundy-rgb) / 94%);
@@ -207,6 +206,11 @@
 	// words on it are the same foil, and the letter's are velvet inks on ivory.
 	.envelope-wrapper[data-variant='filmed-letter'] {
 		--storybook-send-off: butterflies;
+		--filmed-letter-sender-width: initial;
+		--filmed-letter-sender-font: initial;
+		--filmed-letter-occasion-padding: initial;
+		--filmed-letter-occasion-font: initial;
+		--filmed-letter-occasion-spacing: initial;
 		--filmed-letter-ground: rgb(47 27 25);
 		--filmed-letter-foil: linear-gradient(
 			105deg,

@@ -53,20 +53,30 @@
     },
     "envelope": {
         "disabled": false,
-        "revealVariant": "night-envelope",
-        "cardLabel": "MIS XV AÑOS",
-        "envelopeName": "Regina Sofía",
-        "teaserDetails": "20 · NOV · 2027 · QUERÉTARO",
-        "cardName": "Regina",
-        "guestPlacement": "outside-envelope",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-xv-serenata/opening.webm",
+            "mp4": "/videos/demo-xv-serenata/opening.mp4",
+            "poster": "/videos/demo-xv-serenata/opening-closed.webp",
+            "lastFrame": "/videos/demo-xv-serenata/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-xv-serenata/opening-wide.webm",
+                "mp4": "/videos/demo-xv-serenata/opening-wide.mp4",
+                "poster": "/videos/demo-xv-serenata/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-xv-serenata/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealIcon": "monogram",
-        "sealInitials": "R",
-        "documentLabel": "R · XV",
-        "stampText": "XV",
-        "stampYear": "2027",
-        "microcopy": "Le guardé un lugar en mi noche",
-        "tooltipText": "Toque el sello para escuchar"
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "Mis XV años",
+        "envelopeName": "Regina Sofía",
+        "cardName": "Regina",
+        "teaserDetails": "20 de noviembre · Querétaro",
+        "cardTagline": "Quinta Los Olivos",
+        "sealInitials": "R"
     },
     "quote": {
         "text": "Hay canciones que se dedican una sola vez en la vida.",

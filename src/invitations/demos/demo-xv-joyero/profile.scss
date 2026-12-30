@@ -305,4 +305,19 @@
 		var(--color-surface-secondary) 72%,
 		var(--color-surface-primary) 100%
 	);
+
+	// The letter of the roses: wine paper and gold foil, the colours of the jewels.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(52 28 24);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(230 184 92) 10%,
+			rgb(255 231 190) 45%,
+			rgb(230 184 92) 80%
+		);
+		--filmed-letter-ink: rgb(75 21 34);
+		--filmed-letter-ink-soft: rgb(74 42 25);
+		--filmed-letter-accent: rgb(142 31 47);
+		--filmed-letter-rule: rgb(230 184 92);
+	}
 }

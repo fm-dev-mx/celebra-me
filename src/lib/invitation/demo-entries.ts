@@ -8,7 +8,7 @@ import {
 import { getDemoRouteSlug } from '@/lib/invitation/demo-routes';
 import type { EventType } from '@/lib/theme/theme-contract';
 
-export const DEMO_ENTRY_PARAM = 'entrada';
+const DEMO_ENTRY_PARAM = 'entrada';
 
 /** Capture and gate switches: a new opening always starts closed. */
 const DROPPED_PARAMS = [
@@ -20,9 +20,10 @@ const DROPPED_PARAMS = [
 	'skipEnvelope',
 ];
 
-export interface DemoEntryOption {
+interface DemoEntryOption {
 	id: DemoEntryId;
 	name: string;
+	description: string;
 	href: string;
 	isCurrent: boolean;
 	isOriginal: boolean;
@@ -64,6 +65,7 @@ export function resolveDemoEntrySelection(
 	const options = demo.entries.map((id) => ({
 		id,
 		name: DEMO_ENTRY_CATALOG[id].name,
+		description: DEMO_ENTRY_CATALOG[id].description,
 		href: buildEntryHref(path, search, id === original ? undefined : id),
 		isCurrent: id === currentId,
 		isOriginal: id === original,

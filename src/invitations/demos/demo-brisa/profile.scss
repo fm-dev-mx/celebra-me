@@ -10,7 +10,6 @@
 	--demo-entry-metal: var(--brisa-sand-light);
 	--demo-entry-paper: var(--brisa-ivory);
 	--demo-entry-paper-ink: var(--brisa-sea-deep);
-	--demo-entry-paper-accent: var(--brisa-sand-ink);
 	--demo-conversion-photo-position: 50% 25%;
 	--brisa-sea: rgb(49 95 90);
 	--brisa-sea-rgb: 49 95 90;
@@ -498,31 +497,6 @@
 		}
 	}
 
-	.envelope-wrapper[data-variant='night-envelope'] {
-		--night-envelope-field: var(--brisa-sea);
-		--night-envelope-field-deep: var(--brisa-sea-deep);
-		--night-envelope-ink: var(--brisa-sand);
-		--night-envelope-star: var(--brisa-ivory);
-		--night-envelope-spark: transparent;
-		--night-envelope-paper: rgb(43 83 79);
-		--night-envelope-liner: rgb(63 104 100);
-		--night-envelope-card-bg: var(--brisa-ivory);
-		--night-envelope-card-ink: var(--brisa-sea);
-		--night-envelope-card-label-ink: var(--brisa-sand-ink);
-		--env-seal-hint-display: block;
-		--env-seal-hint-color: var(--brisa-ivory);
-		--env-seal-hint-size: 0.8125rem;
-		--env-open-label-opacity: 100%;
-		--env-open-label-spacing: 0.12em;
-		--env-open-label-spacing-compact: 0.12em;
-
-		@media (orientation: landscape) and (height <= 500px) {
-			--env-seal-size-min: 48px;
-			--env-seal-size-max: 48px;
-			--env-title-size: 2.25rem;
-		}
-	}
-
 	ds-veil-reveal {
 		--veil-ink: rgb(11 41 40);
 		--veil-button: var(--brisa-sea-deep);
@@ -780,5 +754,20 @@
 	// The arch over the venue rises in the tone of its own sky.
 	.invitation-section-wrapper[data-section-kind='location'] {
 		--intersection-surface: var(--brisa-sea);
+	}
+
+	// Ivory paper stamped in sea green, on the colour of deep water.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(43 84 76);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(38 94 85) 10%,
+			rgb(72 136 124) 45%,
+			rgb(38 94 85) 80%
+		);
+		--filmed-letter-ink: rgb(24 66 60);
+		--filmed-letter-ink-soft: rgb(78 92 82);
+		--filmed-letter-accent: rgb(47 107 97);
+		--filmed-letter-rule: rgb(160 186 172);
 	}
 }

@@ -341,15 +341,29 @@
     },
     "envelope": {
         "disabled": false,
-        "revealVariant": "night-envelope",
-        "sealStyle": "monogram",
-        "sealIcon": "monogram",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-cumple-luxury-hacienda/opening.webm",
+            "mp4": "/videos/demo-cumple-luxury-hacienda/opening.mp4",
+            "poster": "/videos/demo-cumple-luxury-hacienda/opening-closed.webp",
+            "lastFrame": "/videos/demo-cumple-luxury-hacienda/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-cumple-luxury-hacienda/opening-wide.webm",
+                "mp4": "/videos/demo-cumple-luxury-hacienda/opening-wide.mp4",
+                "poster": "/videos/demo-cumple-luxury-hacienda/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-cumple-luxury-hacienda/opening-wide-letter.webp"
+            }
+        },
+        "sealStyle": "wax",
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "60 años",
+        "envelopeName": "Alberto Valenzuela",
+        "teaserDetails": "19 de febrero · Tepatitlán",
+        "cardTagline": "Hacienda San Ignacio",
         "sealInitials": "AV",
-        "documentLabel": "RESERVACIÓN DE GALA",
-        "stampText": "EST. 1968",
-        "stampYear": "2028",
-        "microcopy": "Toque el sello para abrir la invitación",
-        "tooltipText": "Acceder a la invitación",
         "closedPalette": {
             "primary": "surfacePrimary",
             "accent": "actionAccent",

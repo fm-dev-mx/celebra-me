@@ -4,7 +4,7 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-enchanted-rose',
 	eventType: 'xv',
 	routeSlug: 'rose',
-	entries: ['rosas', 'estuche', 'revista', 'cuento'],
+	entries: ['carta', 'estuche', 'revista'],
 	entryContent: {
 		revista: {
 			coverEdition: 'XV',

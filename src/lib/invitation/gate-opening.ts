@@ -1,5 +1,6 @@
 /** Openings that draw or film their own gate instead of moving the shared envelope. */
 import { mountFilmedLetter } from '@/lib/invitation/filmed-letter-reveal';
+import { MIRROR_BALL_EXIT_MS, mountMirrorBall } from '@/lib/invitation/mirror-ball-reveal';
 import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
 
 export interface GateOpening {
@@ -25,6 +26,11 @@ export function mountGateOpening(
 			return mountFilmedLetter(host, {
 				reducedMotion: reducedMotion || skipped || Boolean(host.dataset.previewState),
 			});
+		case 'mirror-ball':
+			return {
+				...mountMirrorBall(host, { still: skipped || Boolean(host.dataset.previewState) }),
+				exitMs: MIRROR_BALL_EXIT_MS,
+			};
 		default:
 			return null;
 	}

@@ -55,7 +55,7 @@ test.describe('shared envelope reveal interaction', () => {
 	});
 	for (const trigger of ['CTA', 'seal'] as const) {
 		test(`uses the same closed-state transition from the ${trigger}`, async ({ page }) => {
-			const route = '/cumple/demo-cumple-luxury-hacienda';
+			const route = '/xv/allison-scarlett';
 			await page.goto(trigger === 'seal' ? `${route}?forceEnvelope=true` : route, {
 				waitUntil: 'domcontentloaded',
 			});
@@ -133,7 +133,7 @@ test.describe('shared envelope reveal interaction', () => {
 	test('@extended keeps presentation-only letter card in preview and uses an accessible focus ring', async ({
 		page,
 	}) => {
-		await page.goto('/cumple/demo-cumple-luxury-hacienda?screenshot=1&reveal=letter', {
+		await page.goto('/xv/allison-scarlett?screenshot=1&reveal=letter', {
 			waitUntil: 'domcontentloaded',
 		});
 
@@ -142,7 +142,7 @@ test.describe('shared envelope reveal interaction', () => {
 			page.locator('[data-screenshot="reveal-letter"] [data-envelope-open]'),
 		).toHaveCount(0);
 
-		await page.goto('/cumple/demo-cumple-luxury-hacienda?forceEnvelope=true', {
+		await page.goto('/xv/allison-scarlett?forceEnvelope=true', {
 			waitUntil: 'domcontentloaded',
 		});
 		const seal = page.getByRole('button', { name: 'Abrir sobre de la invitación' });
@@ -342,7 +342,10 @@ test.describe('shared envelope reveal interaction', () => {
 	for (const route of representativeRoutes) {
 		test(`@extended reveals representative shared invitation ${route}`, async ({ page }) => {
 			await page.goto(route, { waitUntil: 'domcontentloaded' });
-			await page.getByRole('button', { name: 'Abrir la invitación' }).click();
+			await page
+				.getByRole('button', { name: /^Abrir (?:sobre de )?la invitación/ })
+				.first()
+				.click();
 			await expectRevealed(page);
 		});
 	}

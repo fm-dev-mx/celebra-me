@@ -243,6 +243,10 @@ export const TIMELINE = {
 	spread: 800,
 	/** Live hold on the spread, long enough to read the contents page, with a slow push-in. */
 	hold: 2400,
+	/** The same hold in a demo that borrows the magazine: a glance, not a reading. */
+	borrowedHold: 700,
+	/** How long the landed photograph takes to give way to a borrowed demo's own cover. */
+	borrowedFade: 520,
 	/** Push-in scale reached across the hold and the flight. */
 	holdPush: 1.03,
 	/** First-page photograph flying into the hero photograph. */
@@ -417,6 +421,11 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 	const flap = root.querySelector<HTMLElement>('[data-collector-flap]');
 	const fold = root.querySelector<HTMLElement>('[data-collector-fold]');
 	if (!book || !front || !flap || !fold) return;
+	// A demo that borrows the magazine only shows the gesture: on a phone the open spread is too small
+	// to read, so the photograph leaves for the cover straight from the turned page.
+	const borrowed = root.closest('[data-demo-entry-tried]') !== null;
+	const skipsSpread = borrowed && window.innerWidth < window.innerHeight;
+	const hold = borrowed ? TIMELINE.borrowedHold : TIMELINE.hold;
 
 	let corner: Point = { x: 0, y: 0 };
 	let point: Point = { x: 0, y: 0 };
@@ -492,7 +501,10 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 			const leaving = clone;
 			clone = null;
 			leaving
-				.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out' })
+				.animate([{ opacity: 1 }, { opacity: 0 }], {
+					duration: borrowed ? TIMELINE.borrowedFade : 180,
+					easing: 'ease-out',
+				})
 				.finished.finally(() => leaving.remove());
 		}
 	};
@@ -514,7 +526,7 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 	let spreadDone: Promise<void> = Promise.resolve();
 	/** Camera move: recentre the open spread, then keep a slow push-in so it never freezes. */
 	const startSpread = (): Promise<void> => {
-		if (spreadStarted) return spreadDone;
+		if (spreadStarted || skipsSpread) return spreadDone;
 		spreadStarted = true;
 		const box = book.getBoundingClientRect();
 		const spread = spreadTransform(
@@ -531,7 +543,7 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 			})
 			.finished.then(() => {
 				book.animate([{ transform: settled }, { transform: pushed }], {
-					duration: TIMELINE.hold + TIMELINE.morph + 200,
+					duration: hold + TIMELINE.morph + 200,
 					easing: 'cubic-bezier(0.33, 0, 0.67, 1)',
 					fill: 'forwards',
 				});
@@ -623,8 +635,11 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 			.finished.catch(() => undefined);
 		// Keep the landed photo in place until the hero copy has finished entering, then hand off.
 		await heroCue;
-		await wait(60);
-		await heroEntranceSettled(TIMELINE.heroEntrance + 600);
+		// A borrowed demo's cover shows itself at once: the photograph dissolves into it.
+		if (!borrowed) {
+			await wait(60);
+			await heroEntranceSettled(TIMELINE.heroEntrance + 600);
+		}
 		complete();
 	};
 
@@ -634,11 +649,11 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 		window.clearTimeout(fallbackTimer);
 		fallbackTimer = window.setTimeout(
 			complete,
-			TIMELINE.spread + TIMELINE.hold + TIMELINE.morph + TIMELINE.heroEntrance + 1200,
+			TIMELINE.spread + hold + TIMELINE.morph + TIMELINE.heroEntrance + 1200,
 		);
 		land();
 		await startSpread();
-		await wait(TIMELINE.hold);
+		await wait(skipsSpread ? TIMELINE.borrowedHold / 2 : hold);
 		await flyPhotoIntoHero();
 	};
 

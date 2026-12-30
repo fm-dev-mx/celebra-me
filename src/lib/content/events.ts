@@ -4,14 +4,12 @@ export type EventContentEntry = CollectionEntry<'event-demos'>;
 
 /**
  * Invitation content as the adapter reads it: a published database row or a bundled demo.
- * `assetSlug` overrides where images are looked up (draft previews of a renamed invitation);
- * `openingAssetSlug` does the same for the pictures of the opening alone (a demo that borrows one).
+ * `assetSlug` overrides where images are looked up (draft previews of a renamed invitation).
  */
 export interface InvitationContentDocument {
 	slug: string;
 	content: Record<string, unknown>;
 	assetSlug?: string;
-	openingAssetSlug?: string;
 }
 
 export function getContentEntrySlug(id: string): string {

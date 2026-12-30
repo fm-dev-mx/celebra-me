@@ -1,9 +1,7 @@
-@use '../../../styles/tools/celestial-envelope';
 @use '../../../styles/tools/celestial-program';
 @use '../../../styles/tools/celestial-sections';
-@use '../../../styles/tools/motion';
 
-// Celestial Blue demo: gold gleam on the envelope name and the night-glass music button.
+// Celestial Blue demo: the night-glass music button and the scenes of its sections.
 
 // The music button frosts the photo behind it and slims its bars so the medallion reads light.
 .event--demo-xv-celestial-blue .music-player__button--play {
@@ -136,87 +134,6 @@
 			.event-location__reference-slide
 			.event-location__reference-image {
 			max-height: none;
-		}
-	}
-}
-
-// The refined envelope: paper relief, a star chart on the lining and an opening with real weight.
-.event--demo-xv-celestial-blue.theme-preset--celestial-blue
-	.envelope-wrapper[data-variant='celestial-letter'] {
-	@include celestial-envelope.starlit-envelope(
-		$paper: url('./assets/decor/envelope-paper.webp'),
-		$chart: url('./assets/decor/envelope-star-chart.svg')
-	);
-}
-
-@include celestial-envelope.starlit-envelope-keyframes;
-
-// The letter scales with the envelope; on a phone its small capitals stop shrinking at 12px.
-.event--demo-xv-celestial-blue.theme-preset--celestial-blue .envelope-wrapper {
-	--cl-meta-size: clamp(0.75rem, 2.5cqi, 0.85rem);
-
-	.envelope-manifest-label,
-	.envelope-stamp span,
-	.envelope-stamp small {
-		letter-spacing: 0.16em;
-	}
-
-	.personalized-label {
-		font-size: 0.75rem;
-		letter-spacing: 0.16em;
-	}
-
-	.celestial-fold {
-		--cf-label-size: max(0.75rem, 9.5 * var(--u));
-	}
-
-	.celestial-fold__label,
-	.celestial-fold__last,
-	.celestial-fold__pass-text > span,
-	.celestial-fold__date span,
-	.celestial-fold__place span {
-		font-size: var(--cf-label-size);
-		letter-spacing: 0.18em;
-	}
-
-	.celestial-fold__last {
-		font-size: max(0.75rem, 11 * var(--u));
-		letter-spacing: 0.3em;
-	}
-}
-
-// After the emblem draws, one gold gleam crosses the name; drop shadow, as text shadow hides it.
-.event--demo-xv-celestial-blue.theme-preset--celestial-blue .envelope-wrapper .envelope-name {
-	width: fit-content;
-	padding-right: 0.5rem;
-	background: linear-gradient(
-			105deg,
-			var(--demo-celestial-name-ink) 36%,
-			var(--celestial-letter-fold-mark) 44%,
-			color-mix(in srgb, var(--celestial-letter-fold-mark) 30%, white) 50%,
-			var(--celestial-letter-fold-mark) 56%,
-			var(--demo-celestial-name-ink) 64%
-		)
-		100% 0 / 300% 100% no-repeat;
-	background-clip: text;
-	color: transparent;
-	text-shadow: none;
-	filter: drop-shadow(0 0 1.25rem var(--demo-celestial-name-glow));
-	animation: demo-celestial-name-gleam 2200ms ease-in-out 4800ms both;
-
-	@include motion.reduced-motion {
-		animation: none;
-	}
-
-	@keyframes demo-celestial-name-gleam {
-		50% {
-			filter: drop-shadow(
-				0 0 0.6rem color-mix(in srgb, var(--celestial-letter-fold-mark) 75%, transparent)
-			);
-		}
-
-		100% {
-			background-position: 0 0;
 		}
 	}
 }

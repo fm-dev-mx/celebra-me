@@ -15,6 +15,9 @@ import interlude02 from './assets/interlude-02.webp';
 import interlude03 from './assets/interlude-03.webp';
 import interlude04 from './assets/interlude-04.webp';
 import thankYouPortrait from './assets/thank-you-portrait.webp';
+import jewelCaseScene from './assets/estuche-caja.webp';
+import jewelCaseLid from './assets/estuche-tapa.webp';
+import jewelCaseLidInside from './assets/estuche-tapa-interior.webp';
 
 export const assets = {
 	hero,
@@ -36,4 +39,7 @@ export const assets = {
 	interlude03,
 	interlude04,
 	thankYouPortrait,
+	jewelCaseScene,
+	jewelCaseLid,
+	jewelCaseLidInside,
 };
