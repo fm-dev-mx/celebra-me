@@ -190,6 +190,15 @@ describe('showcase playback', () => {
 			expect(clip.currentTime).toBe(1.5);
 		});
 
+		it('shows a clip whose seek landed a hair before the second asked for', () => {
+			mountShowcase(panel).open();
+			const [, clip] = clips();
+			at(clip, 1.499);
+			clip.dispatchEvent(new Event('playing'));
+			expect(clip.currentTime).toBe(1.499);
+			expect(clip.closest<HTMLElement>('[data-showcase-slide]')!.dataset.playing).toBe('');
+		});
+
 		it('rests on the still of a clip that always shows the name', () => {
 			mountShowcase(panel).open();
 			panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));

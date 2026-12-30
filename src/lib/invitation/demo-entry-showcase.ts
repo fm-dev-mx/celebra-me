@@ -8,6 +8,9 @@
 /** Rest between the end of a clip and its next run. */
 export const SHOWCASE_REPLAY_MS = 900;
 
+/** A browser may land a seek just short of the second asked for: less than a frame is on time. */
+const SEEK_SLACK_S = 0.03;
+
 /** How far each slide stands from the centre, in slides and never over one, and the nearest to it. */
 export function resolveSlideOffsets(
 	scrollLeft: number,
@@ -134,7 +137,7 @@ export function mountShowcase(panel: HTMLElement): Showcase {
 			rest(index);
 			return;
 		}
-		if (clip.currentTime < from) clip.currentTime = from;
+		if (clip.currentTime < from - SEEK_SLACK_S) clip.currentTime = from;
 		else if (!clip.seeking) slides[index].dataset.playing = '';
 		window.requestAnimationFrame(() => watch(clip, index));
 	};

@@ -31,7 +31,7 @@ describe('calendar link with the typed name', () => {
 });
 
 describe('links that leave the demo', () => {
-	const CHAT = 'https://wa.me/5216681234567?text=Hola%20(Ref.%20XV-JOYERO-CIERRE)';
+	const CHAT = `https://wa.me/5216681234567?text=${encodeURIComponent('Quiero una invitación así. Ref. XV-JOYERO-CIERRE')}`;
 	const page = `<a class="demo-conversion__primary" data-track-event="whatsapp_contact_clicked" href="${CHAT}">WhatsApp</a>
 		<a class="rsvp__calendar-option" href="https://calendar.google.com/calendar/render?text=XV+de+Ivanna">Google</a>`;
 	const tap = (selector: string) => {
@@ -70,8 +70,9 @@ describe('links that leave the demo', () => {
 		expect(tap('.demo-conversion__primary')).toBe(true);
 		expect(tap('.rsvp__calendar-option')).toBe(true);
 		const [chat, calendar] = opened.map((url) => new URL(url).searchParams.get('text'));
-		expect(chat).toContain('María Fernanda');
-		expect(chat).toContain('XV-JOYERO-CIERRE');
+		expect(chat).toBe(
+			'Quiero una invitación así a nombre de María Fernanda. Ref. XV-JOYERO-CIERRE',
+		);
 		expect(calendar).toBe('XV de María Fernanda');
 		expect(document.body.innerHTML).toBe(page);
 	});
