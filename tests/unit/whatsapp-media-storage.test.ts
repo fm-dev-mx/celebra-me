@@ -1,8 +1,13 @@
 jest.mock('@/lib/whatsapp/inbox.repository', () => ({
 	attachWhatsAppMediaReference: jest.fn(),
+	findWhatsAppMessageAttachment: jest.fn(),
 }));
+jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn(() => '') }));
 
-import { attachWhatsAppMediaReference } from '@/lib/whatsapp/inbox.repository';
+import {
+	attachWhatsAppMediaReference,
+	findWhatsAppMessageAttachment,
+} from '@/lib/whatsapp/inbox.repository';
 import {
 	buildWhatsAppMediaObjectKey,
 	computeWhatsAppMediaExpiresAt,
@@ -17,10 +22,15 @@ import {
 	WHATSAPP_MEDIA_CACHE_CONTROL,
 	type WhatsAppMediaBucket,
 } from '@/lib/whatsapp/media-storage';
-import { archiveWhatsAppMedia } from '@/lib/whatsapp/media.service';
+import { archiveReceivedWhatsAppMedia, archiveWhatsAppMedia } from '@/lib/whatsapp/media.service';
+import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
 
 const attachMediaRef = attachWhatsAppMediaReference as jest.MockedFunction<
 	typeof attachWhatsAppMediaReference
+>;
+
+const findAttachment = findWhatsAppMessageAttachment as jest.MockedFunction<
+	typeof findWhatsAppMessageAttachment
 >;
 
 const CONVERSATION_ID = '11111111-1111-4111-8111-111111111111';
@@ -282,5 +292,69 @@ describe('WhatsApp private media storage', () => {
 			}),
 		).resolves.toBeNull();
 		expect(bucket.store.size).toBe(0);
+	});
+});
+
+describe('photo or audio of a message', () => {
+	it.each([
+		['image', { image: { id: 'm1' } }, { kind: 'photo', mediaId: 'm1', objectKey: null }],
+		['sticker', { sticker: { id: 'm2' } }, { kind: 'photo', mediaId: 'm2', objectKey: null }],
+		[
+			'audio',
+			{ audio: { id: 'm3' }, stored_media: { object_key: 'key' } },
+			{ kind: 'audio', mediaId: 'm3', objectKey: 'key' },
+		],
+		['video', { video: { id: 'm4' } }, null],
+		['image', { image: {} }, null],
+		['text', undefined, null],
+	])('reads %s %j', (type, content, expected) => {
+		expect(readWhatsAppMessageMedia(type, content)).toEqual(expected);
+	});
+});
+
+describe('archiving the files of a webhook', () => {
+	const attachment = (objectKey: string | null) => ({
+		conversationId: CONVERSATION_ID,
+		wamid: 'wamid.secret',
+		media: { kind: 'photo' as const, mediaId: 'photo-1', objectKey },
+	});
+	let logs: jest.SpyInstance[];
+
+	beforeEach(() => {
+		findAttachment.mockReset();
+		logs = (['warn', 'error'] as const).map((level) =>
+			jest.spyOn(console, level).mockImplementation(() => undefined),
+		);
+	});
+	afterEach(() => {
+		expect(JSON.stringify(logs.flatMap((spy) => spy.mock.calls))).not.toContain('wamid');
+		for (const spy of logs) spy.mockRestore();
+		resetWhatsAppMediaBindingForTests();
+	});
+
+	it('does nothing without files, and only warns without a bucket', async () => {
+		await archiveReceivedWhatsAppMedia([]);
+		expect(logs[0]).not.toHaveBeenCalled();
+		await archiveReceivedWhatsAppMedia(['wamid.secret']);
+		expect(logs[0]).toHaveBeenCalledTimes(1);
+		expect(findAttachment).not.toHaveBeenCalled();
+	});
+
+	it('skips what is archived or gone, and goes on after a failure', async () => {
+		installWhatsAppMediaBinding({ WHATSAPP_MEDIA: createMemoryBucket() });
+		findAttachment
+			.mockResolvedValueOnce(attachment('already-there'))
+			.mockResolvedValueOnce(null)
+			// The access token is missing in this environment.
+			.mockResolvedValueOnce(attachment(null))
+			.mockRejectedValueOnce(new Error('row of wamid.secret'));
+		await expect(
+			archiveReceivedWhatsAppMedia(['wamid.1', 'wamid.2', 'wamid.3', 'wamid.4']),
+		).resolves.toBeUndefined();
+		expect(findAttachment).toHaveBeenCalledTimes(4);
+		expect(logs[1]!.mock.calls).toEqual([
+			['[whatsapp-media] A received file was not archived (configuration).'],
+			['[whatsapp-media] A received file was not archived (storage).'],
+		]);
 	});
 });

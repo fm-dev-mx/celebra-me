@@ -1,0 +1,182 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import {
+	CANONICAL_ADMIN_ACCESS_TOKEN,
+	CANONICAL_HOST_ACCESS_TOKEN,
+} from '../../scripts/playwright/canonical-host-fixture';
+import { ANA, createInboxBackend, INBOX_NOW, LUIS, SOFIA } from '../helpers/whatsapp-inbox';
+
+const PAGE = '/dashboard/whatsapp';
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1440, height: 900 };
+
+const PIXEL = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+	'base64',
+);
+
+/** A tenth of a second of silence. */
+function silence(): Buffer {
+	const samples = 800;
+	const file = Buffer.alloc(44 + samples, 128);
+	file.write('RIFF', 0);
+	file.writeUInt32LE(36 + samples, 4);
+	file.write('WAVEfmt ', 8);
+	file.writeUInt32LE(16, 16);
+	file.writeUInt16LE(1, 20);
+	file.writeUInt16LE(1, 22);
+	file.writeUInt32LE(8000, 24);
+	file.writeUInt32LE(8000, 28);
+	file.writeUInt16LE(1, 32);
+	file.writeUInt16LE(8, 34);
+	file.write('data', 36);
+	file.writeUInt32LE(samples, 40);
+	return file;
+}
+
+/** Stands in for the inbox, so no test reads a real chat or sends a message. */
+async function mockInbox(page: Page) {
+	const backend = createInboxBackend();
+	const files = { areStored: true };
+	await page.route('**/api/dashboard/whatsapp/**', async (route) => {
+		const request = route.request();
+		const url = new URL(request.url());
+		if (url.pathname.endsWith('/media') && files.areStored) {
+			const isPhoto = request.resourceType() === 'image';
+			return route.fulfill({
+				contentType: isPhoto ? 'image/png' : 'audio/wav',
+				body: isPhoto ? PIXEL : silence(),
+			});
+		}
+		const body = request.method() === 'POST' ? request.postDataJSON() : undefined;
+		return route.fulfill(backend.handle(request.method(), request.url(), body));
+	});
+	return { backend, files };
+}
+
+async function signIn(context: BrowserContext, baseURL: string, token: string): Promise<void> {
+	await context.addCookies([
+		{ name: 'sb-access-token', value: token, url: baseURL },
+		{ name: 'sb-idle-seen', value: String(Math.floor(Date.now() / 1000)), url: baseURL },
+	]);
+}
+
+async function openPage(page: Page, query = ''): Promise<void> {
+	await page.clock.setFixedTime(INBOX_NOW);
+	await page.goto(PAGE + query);
+	await expect(page.locator('.inbox[data-ready="true"]')).toBeVisible();
+}
+
+const chats = (page: Page) => page.getByRole('region', { name: 'Lista de chats' });
+const chat = (page: Page, name: string) => chats(page).getByRole('button', { name });
+const thread = (page: Page) => page.getByRole('region', { name: 'Chat', exact: true });
+const reply = (page: Page) => page.getByRole('textbox', { name: 'Su respuesta' });
+
+/** Nothing overflows sideways, and every control on screen can be tapped. */
+async function expectUsable(page: Page): Promise<void> {
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+		true,
+	);
+	const small = await page
+		.locator('.inbox :is(button, a, textarea):visible')
+		.evaluateAll((controls) =>
+			controls
+				.filter((control) => control.getBoundingClientRect().height < 44)
+				.map((control) => control.textContent),
+		);
+	expect(small).toEqual([]);
+}
+
+test.describe('dashboard WhatsApp inbox', () => {
+	test.beforeEach(async ({ context, baseURL }) => {
+		test.skip(
+			process.env.PLAYWRIGHT_USE_CANONICAL_FIXTURES !== 'true',
+			'Requires isolated synthetic authentication; never uses a real account.',
+		);
+		await signIn(context, baseURL!, CANONICAL_ADMIN_ACCESS_TOKEN);
+	});
+
+	test('reads a chat, opens its files, replies and goes back on a phone', async ({
+		page,
+	}, testInfo) => {
+		await page.setViewportSize(PHONE);
+		const { backend } = await mockInbox(page);
+		await openPage(page);
+		await expect(chat(page, 'Ana López')).toContainText('3 sin leer');
+		await expect(chat(page, 'Ana López')).toContainText('Quedan 23 h 30 min');
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('inbox-list-phone.png') });
+
+		await chat(page, 'Ana López').click();
+		await expect(thread(page).getByRole('heading', { name: 'Ana López' })).toBeFocused();
+		await expect(chats(page)).toBeHidden();
+		await expect(page.getByRole('button', { name: 'Volver' })).toBeInViewport({ ratio: 1 });
+		await expect(page.getByRole('button', { name: 'Enviar' })).toBeInViewport({ ratio: 1 });
+		const photo = page.getByRole('img', { name: /Foto de Ana López/ });
+		await expect
+			.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+			.toBe(1);
+		await page.getByRole('button', { name: /Escuchar audio/ }).click();
+		await expect(page.locator('audio')).toBeFocused();
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('inbox-chat-phone.png') });
+
+		await reply(page).fill('Claro que sí, le ayudo.');
+		await page.getByRole('button', { name: 'Enviar' }).click();
+		await expect(page.getByText('Mensaje enviado.')).toBeVisible();
+		await expect(thread(page).getByText('Claro que sí, le ayudo.')).toBeInViewport();
+		expect(backend.replies).toHaveLength(1);
+
+		await page.getByRole('button', { name: 'Volver' }).click();
+		await expect(chat(page, 'Ana López')).toBeFocused();
+		await expect(chat(page, 'Ana López')).not.toContainText('sin leer');
+	});
+
+	test('keeps list and chat side by side, and locks the reply after 24 hours', async ({
+		page,
+	}, testInfo) => {
+		await page.setViewportSize(DESKTOP);
+		await mockInbox(page);
+		await openPage(page, `?chat=${LUIS}`);
+		await expect(page.getByRole('button', { name: 'Enviar' })).toBeInViewport({ ratio: 1 });
+		await expect(thread(page).getByRole('link', { name: 'Abrir la ficha' })).toHaveAttribute(
+			'href',
+			'/dashboard/ventas?cliente=lead-luis',
+		);
+		await expectUsable(page);
+		await page.screenshot({ path: testInfo.outputPath('inbox-desktop.png') });
+
+		await chat(page, 'Sofía Martínez').click();
+		await expect(page).toHaveURL(new RegExp(SOFIA));
+		await expect(thread(page).getByText(/Pasaron más de 24 horas/)).toBeVisible();
+		await expect(reply(page)).not.toBeEditable();
+		await expect(page.getByRole('button', { name: 'Enviar' })).toBeDisabled();
+		await page.screenshot({ path: testInfo.outputPath('inbox-closed-desktop.png') });
+	});
+
+	test('says why a file or a reply failed, and creates the record', async ({ page }) => {
+		await page.setViewportSize(DESKTOP);
+		const { backend, files } = await mockInbox(page);
+		files.areStored = false;
+		backend.replyWith.push({ outcome: 'failed', message: 'La clave de WhatsApp venció.' });
+		await openPage(page, `?chat=${ANA}`);
+		await expect(thread(page).getByText(/Falta crear el almacén/)).toBeVisible();
+
+		await reply(page).fill('Hola');
+		await page.keyboard.press('Control+Enter');
+		await expect(page.getByRole('alert')).toContainText('La clave de WhatsApp venció.');
+		await expect(reply(page)).toHaveValue('Hola');
+
+		await page.getByRole('button', { name: 'Crear la ficha' }).click();
+		await expect(page.getByRole('link', { name: 'Abrir la ficha' })).toBeFocused();
+	});
+
+	test('answers nobody but an administrator', async ({ page, context, baseURL }) => {
+		await context.clearCookies();
+		const read = () => context.request.get(`${baseURL}/api/dashboard/whatsapp/chats`);
+		expect((await read()).status()).toBe(401);
+		await signIn(context, baseURL!, CANONICAL_HOST_ACCESS_TOKEN);
+		expect((await read()).status()).toBe(403);
+		await page.goto(PAGE);
+		await expect(page).toHaveURL(/\/dashboard\/invitados/);
+	});
+});

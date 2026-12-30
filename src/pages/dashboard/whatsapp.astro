@@ -1,0 +1,15 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro';
+import WhatsAppInbox from '@/components/dashboard/whatsapp/WhatsAppInbox';
+
+const { session } = Astro.locals;
+if (!session?.isSuperAdmin) return Astro.redirect('/dashboard/invitados');
+---
+
+<DashboardLayout title="WhatsApp">
+	<header class="dashboard-page-header">
+		<h2>WhatsApp</h2>
+		<p>Los chats del número de Celebra-me. Cada uno se contesta aquí durante 24 horas.</p>
+	</header>
+	<WhatsAppInbox client:load />
+</DashboardLayout>

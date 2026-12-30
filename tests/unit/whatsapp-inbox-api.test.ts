@@ -1,0 +1,418 @@
+/** @jest-environment node */
+jest.mock('@/lib/rsvp/security/admin-rate-limit', () => ({
+	requireAdminRateLimit: jest.fn(async () => undefined),
+}));
+jest.mock('@/lib/server/authorization', () => ({
+	requireAdminStrongSession: jest.fn(async () => undefined),
+	requireAdminMutationAccess: jest.fn(async () => undefined),
+}));
+jest.mock('@/lib/commercial/customer.repository', () => ({
+	findCommercialCustomerByPhone: jest.fn(async () => null),
+	findCommercialLeadsByPhone: jest.fn(async () => []),
+}));
+jest.mock('@/lib/tracking/lead.repository', () => ({
+	upsertLead: jest.fn(async () => ({ id: 'lead-new' })),
+	deleteUnusedLead: jest.fn(async () => undefined),
+}));
+jest.mock('@/lib/whatsapp/inbox.repository', () => ({
+	WHATSAPP_PAGE_SIZE: 2,
+	findWhatsAppMessageAttachment: jest.fn(),
+	getWhatsAppConversationById: jest.fn(),
+	linkWhatsAppConversationToClient: jest.fn(async () => true),
+	listWhatsAppConversations: jest.fn(),
+	markWhatsAppConversationRead: jest.fn(),
+	readWhatsAppThread: jest.fn(),
+}));
+jest.mock('@/lib/whatsapp/media-storage', () => ({
+	getWhatsAppMediaBucket: jest.fn(),
+	readPrivateWhatsAppMedia: jest.fn(),
+}));
+jest.mock('@/lib/whatsapp/media.service', () => ({ archiveWhatsAppMedia: jest.fn() }));
+jest.mock('@/lib/whatsapp/reply.service', () => ({
+	...jest.requireActual('@/lib/whatsapp/reply.service'),
+	sendWhatsAppReply: jest.fn(),
+}));
+
+import {
+	findCommercialCustomerByPhone,
+	findCommercialLeadsByPhone,
+} from '@/lib/commercial/customer.repository';
+import { ApiError } from '@/lib/rsvp/core/errors';
+import { requireAdminMutationAccess, requireAdminStrongSession } from '@/lib/server/authorization';
+import { deleteUnusedLead, upsertLead } from '@/lib/tracking/lead.repository';
+import { WhatsAppCloudError } from '@/lib/whatsapp/cloud-client';
+import * as repository from '@/lib/whatsapp/inbox.repository';
+import type { WhatsAppConversation, WhatsAppMessage } from '@/lib/whatsapp/inbox.types';
+import { getWhatsAppMediaBucket, readPrivateWhatsAppMedia } from '@/lib/whatsapp/media-storage';
+import { archiveWhatsAppMedia } from '@/lib/whatsapp/media.service';
+import { sendWhatsAppReply } from '@/lib/whatsapp/reply.service';
+import { GET as getChats } from '@/pages/api/dashboard/whatsapp/chats';
+import { POST as postClient } from '@/pages/api/dashboard/whatsapp/client';
+import { GET as getMedia } from '@/pages/api/dashboard/whatsapp/media';
+import { POST as postRead } from '@/pages/api/dashboard/whatsapp/read';
+import { POST as postReply } from '@/pages/api/dashboard/whatsapp/reply';
+import { GET as getThread } from '@/pages/api/dashboard/whatsapp/thread';
+import { createApiContext, createMockRequest } from '../helpers/api-mocks';
+
+const repo = jest.mocked(repository);
+const send = jest.mocked(sendWhatsAppReply);
+const archive = jest.mocked(archiveWhatsAppMedia);
+const bucket = jest.mocked(getWhatsAppMediaBucket);
+
+const CHAT = '11111111-1111-4111-8111-111111111111';
+const MESSAGE = '22222222-2222-4222-8222-222222222222';
+const REQUEST = '33333333-3333-4333-8333-333333333333';
+const SENT_AT = '2026-12-29T10:00:00+00:00';
+const STORED_AT = '2026-12-29T10:00:01.123456+00:00';
+
+const conversation = (changes: Partial<WhatsAppConversation> = {}): WhatsAppConversation => ({
+	id: CHAT,
+	userId: 'meta-user-1',
+	phoneE164: '+526141234567',
+	profileName: 'Ana López',
+	customerId: null,
+	leadId: null,
+	lastMessageAt: SENT_AT,
+	lastInboundAt: SENT_AT,
+	unreadCount: 2,
+	...changes,
+});
+
+const message = (changes: Partial<WhatsAppMessage> = {}): WhatsAppMessage => ({
+	id: MESSAGE,
+	wamid: 'wamid.secret',
+	direction: 'inbound',
+	messageType: 'text',
+	body: 'Hola',
+	content: {},
+	sentAt: SENT_AT,
+	createdAt: STORED_AT,
+	statuses: [],
+	...changes,
+});
+
+const API = 'http://localhost/api/dashboard/whatsapp';
+const get = (path: string) =>
+	createApiContext(createMockRequest(undefined, undefined, API + path)) as never;
+const post = (body: unknown) => createApiContext(createMockRequest(body, undefined, API)) as never;
+
+async function readThread(messages: WhatsAppMessage[]) {
+	repo.getWhatsAppConversationById.mockResolvedValue(conversation());
+	repo.readWhatsAppThread.mockResolvedValue(messages);
+	const response = await getThread(get(`/thread?chat=${CHAT}`));
+	expect(response.status).toBe(200);
+	return (await response.json()).data;
+}
+
+beforeEach(() => {
+	jest.clearAllMocks();
+	repo.linkWhatsAppConversationToClient.mockResolvedValue(true);
+});
+
+describe('access to the WhatsApp inbox', () => {
+	it('reads nothing without a strong admin session', async () => {
+		jest.mocked(requireAdminStrongSession).mockImplementation(async () => {
+			throw new ApiError(403, 'forbidden', 'No');
+		});
+		for (const response of await Promise.all([
+			getChats(get('/chats')),
+			getThread(get(`/thread?chat=${CHAT}`)),
+			getMedia(get(`/media?mensaje=${MESSAGE}`)),
+		]))
+			expect(response.status).toBe(403);
+		jest.mocked(requireAdminStrongSession).mockReset();
+		for (const read of [
+			repo.listWhatsAppConversations,
+			repo.getWhatsAppConversationById,
+			repo.readWhatsAppThread,
+			repo.findWhatsAppMessageAttachment,
+		])
+			expect(read).not.toHaveBeenCalled();
+	});
+
+	it('changes nothing without admin mutation access', async () => {
+		jest.mocked(requireAdminMutationAccess).mockImplementation(async () => {
+			throw new ApiError(401, 'unauthorized', 'No');
+		});
+		for (const response of await Promise.all([
+			postReply(post({ chatId: CHAT, text: 'Hola', requestId: REQUEST })),
+			postRead(post({ chatId: CHAT, through: STORED_AT })),
+			postClient(post({ chatId: CHAT })),
+		]))
+			expect(response.status).toBe(401);
+		jest.mocked(requireAdminMutationAccess).mockReset();
+		expect(send).not.toHaveBeenCalled();
+		expect(repo.markWhatsAppConversationRead).not.toHaveBeenCalled();
+		expect(repo.getWhatsAppConversationById).not.toHaveBeenCalled();
+	});
+});
+
+describe('the list of chats', () => {
+	it('shows the last message, the unread count and the time left, without Meta ids', async () => {
+		repo.listWhatsAppConversations.mockResolvedValue([
+			{
+				...conversation({ leadId: 'lead-1' }),
+				lastMessage: { direction: 'outbound', messageType: 'text', body: 'Con\n  gusto' },
+			},
+			{
+				...conversation({ id: MESSAGE, profileName: null, lastInboundAt: null }),
+				lastMessage: { direction: 'inbound', messageType: 'image', body: null },
+			},
+		]);
+		const response = await getChats(get('/chats'));
+		const text = await response.text();
+		expect(text).not.toContain('meta-user-1');
+		expect(response.headers.get('Cache-Control')).toContain('no-store');
+		const { items: chats, nextCursor } = JSON.parse(text).data;
+		expect(chats[0]).toEqual({
+			id: CHAT,
+			name: 'Ana López',
+			phone: '+52 614 123 4567',
+			clientKey: 'lead-1',
+			lastMessageAt: SENT_AT,
+			preview: 'Usted: Con gusto',
+			replyUntil: '2026-12-30T10:00:00.000Z',
+			unreadCount: 2,
+		});
+		expect(chats[1]).toMatchObject({
+			name: '+526141234567',
+			preview: 'Foto',
+			replyUntil: null,
+		});
+
+		await getChats(get(`/chats?desde=${encodeURIComponent(nextCursor)}`));
+		expect(repo.listWhatsAppConversations).toHaveBeenLastCalledWith({
+			lastMessageAt: SENT_AT,
+			id: MESSAGE,
+		});
+	});
+
+	it('rejects a next page that was not given by the list', async () => {
+		const response = await getChats(get('/chats?desde=ayer~1'));
+		expect(response.status).toBe(400);
+		expect(repo.listWhatsAppConversations).not.toHaveBeenCalled();
+	});
+});
+
+describe('a thread', () => {
+	it('tells how far each reply got and why one failed', async () => {
+		const status = (name: 'sent' | 'delivered' | 'read' | 'failed', errorCode?: number) => ({
+			status: name,
+			occurredAt: SENT_AT,
+			errorCode: errorCode ?? null,
+			errorTitle: null,
+		});
+		const mine = (changes: Partial<WhatsAppMessage>) =>
+			message({ direction: 'outbound', ...changes });
+		const { items: messages } = await readThread([
+			mine({ statuses: [status('sent'), status('read'), status('delivered')] }),
+			mine({ statuses: [status('sent'), status('failed', 131047)] }),
+			mine({ wamid: 'local:chat:request' }),
+			mine({}),
+			message(),
+		]);
+		expect(messages.map((item: { delivery: string | null }) => item.delivery)).toEqual([
+			'read',
+			'failed',
+			'unconfirmed',
+			'sent',
+			null,
+		]);
+		expect(messages[1].failure).toContain('24 horas');
+		expect(JSON.stringify(messages)).not.toContain('wamid');
+	});
+
+	it('shows photos and audios, and names what it cannot open', async () => {
+		const { items: messages } = await readThread([
+			message({ messageType: 'image', body: null, content: { image: { id: '123' } } }),
+			message({ messageType: 'audio', body: null, content: { audio: { id: '456' } } }),
+			message({ messageType: 'video', body: null, content: { video: { id: '789' } } }),
+			message({
+				messageType: 'location',
+				body: null,
+				content: { location: { latitude: 28.6, longitude: -106.1, name: 'Salón' } },
+			}),
+		]);
+		expect(messages.map((item: { media: string | null }) => item.media)).toEqual([
+			'photo',
+			'audio',
+			null,
+			null,
+		]);
+		expect(messages[0].note).toBeNull();
+		expect(messages[2].note).toContain('Video');
+		expect(messages[3]).toMatchObject({
+			note: 'Ubicación: Salón',
+			mapHref: 'https://www.google.com/maps?q=28.6,-106.1',
+		});
+	});
+
+	it('answers 404 for a chat that does not exist', async () => {
+		repo.getWhatsAppConversationById.mockResolvedValue(null);
+		repo.readWhatsAppThread.mockResolvedValue([]);
+		expect((await getThread(get(`/thread?chat=${CHAT}`))).status).toBe(404);
+		expect((await getThread(get('/thread?chat=1'))).status).toBe(404);
+		expect(repo.getWhatsAppConversationById).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('replying', () => {
+	const reply = async () => {
+		const response = await postReply(
+			post({ chatId: CHAT, text: '  Con gusto  ', requestId: REQUEST }),
+		);
+		return { status: response.status, body: await response.json() };
+	};
+
+	it('sends the trimmed text once per request id', async () => {
+		send.mockResolvedValue({ ok: true } as Awaited<ReturnType<typeof sendWhatsAppReply>>);
+		expect(await reply()).toMatchObject({ status: 200, body: { data: { outcome: 'sent' } } });
+		expect(send).toHaveBeenCalledWith({
+			conversationId: CHAT,
+			body: 'Con gusto',
+			clientRequestId: REQUEST,
+		});
+	});
+
+	it.each([
+		[{ ok: false, code: 'send_unconfirmed' }, 'unconfirmed', undefined],
+		[{ ok: false, code: 'window_closed' }, 'closed', '24 horas'],
+		[
+			{ ok: false, code: 'meta_send_failed', errorKind: 'response', errorCode: 131026 },
+			'failed',
+			'no pudo entregarlo',
+		],
+	])('answers %o as %s', async (result, outcome, text) => {
+		send.mockResolvedValue(result as Awaited<ReturnType<typeof sendWhatsAppReply>>);
+		const { body } = await reply();
+		expect(body.data.outcome).toBe(outcome);
+		if (text) expect(body.data.message).toContain(text);
+	});
+
+	it('says that the keys are missing instead of failing', async () => {
+		send.mockRejectedValue(new WhatsAppCloudError('configuration'));
+		const { status, body } = await reply();
+		expect(status).toBe(200);
+		expect(body.data).toMatchObject({ outcome: 'failed' });
+		expect(body.data.message).toContain('faltan sus claves');
+	});
+
+	it('does not send an empty text', async () => {
+		const response = await postReply(post({ chatId: CHAT, text: '   ', requestId: REQUEST }));
+		expect(response.status).toBe(400);
+		expect(send).not.toHaveBeenCalled();
+	});
+});
+
+describe('marking as read', () => {
+	it('answers what is still unread', async () => {
+		repo.markWhatsAppConversationRead.mockResolvedValue(1);
+		const response = await postRead(post({ chatId: CHAT, through: STORED_AT }));
+		expect((await response.json()).data).toEqual({ unreadCount: 1 });
+		expect(repo.markWhatsAppConversationRead).toHaveBeenCalledWith(CHAT, STORED_AT);
+	});
+});
+
+describe('photos and audios', () => {
+	type Bucket = NonNullable<ReturnType<typeof getWhatsAppMediaBucket>>;
+	const file = { body: 'bytes', contentType: 'image/jpeg', size: 5 } as unknown as Awaited<
+		ReturnType<typeof readPrivateWhatsAppMedia>
+	>;
+	const attachment = (objectKey: string | null) => ({
+		id: MESSAGE,
+		conversationId: CHAT,
+		wamid: 'wamid.1',
+		media: { kind: 'photo' as const, mediaId: '123', objectKey },
+	});
+	const open = () => getMedia(get(`/media?mensaje=${MESSAGE}`));
+
+	it('serves an archived file privately', async () => {
+		bucket.mockReturnValue({} as Bucket);
+		repo.findWhatsAppMessageAttachment.mockResolvedValue(attachment('key'));
+		jest.mocked(readPrivateWhatsAppMedia).mockResolvedValue(file);
+		const response = await open();
+		expect(response.status).toBe(200);
+		expect(response.headers.get('Content-Type')).toBe('image/jpeg');
+		expect(response.headers.get('Cache-Control')).toContain('no-store');
+		expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+		expect(archive).not.toHaveBeenCalled();
+	});
+
+	it('archives now a file that was not archived on arrival', async () => {
+		bucket.mockReturnValue({} as Bucket);
+		repo.findWhatsAppMessageAttachment.mockResolvedValue(attachment(null));
+		archive.mockResolvedValue({ objectKey: 'new-key' } as Awaited<
+			ReturnType<typeof archiveWhatsAppMedia>
+		>);
+		jest.mocked(readPrivateWhatsAppMedia).mockResolvedValue(file);
+		expect((await open()).status).toBe(200);
+		expect(readPrivateWhatsAppMedia).toHaveBeenCalledWith(expect.anything(), 'new-key');
+	});
+
+	it('says why a file cannot be opened', async () => {
+		repo.findWhatsAppMessageAttachment.mockResolvedValue(attachment(null));
+		bucket.mockReturnValue(null as unknown as Bucket);
+		const withoutBucket = await open();
+		expect(withoutBucket.status).toBe(503);
+		expect(JSON.stringify(await withoutBucket.json())).toContain('almacén privado');
+
+		bucket.mockReturnValue({} as Bucket);
+		archive.mockRejectedValue(new WhatsAppCloudError('response', 404));
+		const expired = await open();
+		expect(expired.status).toBe(404);
+		expect(JSON.stringify(await expired.json())).toContain('7 días');
+	});
+});
+
+describe('the client of a chat', () => {
+	const link = async () => {
+		const response = await postClient(post({ chatId: CHAT }));
+		return (await response.json()).data;
+	};
+
+	it('answers the one already linked', async () => {
+		repo.getWhatsAppConversationById.mockResolvedValue(conversation({ customerId: 'c-1' }));
+		expect(await link()).toEqual({ clientKey: 'c-1' });
+		expect(repo.linkWhatsAppConversationToClient).not.toHaveBeenCalled();
+	});
+
+	it('links who already has the same phone', async () => {
+		repo.getWhatsAppConversationById.mockResolvedValue(conversation());
+		jest.mocked(findCommercialLeadsByPhone).mockResolvedValueOnce([
+			{ id: 'lead-known' },
+		] as Awaited<ReturnType<typeof findCommercialLeadsByPhone>>);
+		expect(await link()).toEqual({ clientKey: 'lead-known' });
+		jest.mocked(findCommercialCustomerByPhone).mockResolvedValueOnce({
+			id: 'c-known',
+		} as Awaited<ReturnType<typeof findCommercialCustomerByPhone>>);
+		expect(await link()).toEqual({ clientKey: 'c-known' });
+		expect(upsertLead).not.toHaveBeenCalled();
+	});
+
+	it('creates a lead without permission for advertising', async () => {
+		repo.getWhatsAppConversationById.mockResolvedValue(conversation());
+		expect(await link()).toEqual({ clientKey: 'lead-new' });
+		expect(upsertLead).toHaveBeenCalledWith(
+			expect.objectContaining({
+				leadCode: expect.stringMatching(/^CM-/),
+				channel: 'whatsapp',
+				name: 'Ana López',
+				phoneE164: '+526141234567',
+				phoneNational: '6141234567',
+				consentMarketing: false,
+			}),
+		);
+		expect(repo.linkWhatsAppConversationToClient).toHaveBeenCalledWith(CHAT, {
+			leadId: 'lead-new',
+		});
+	});
+
+	it('leaves a single lead after two clicks at once', async () => {
+		repo.getWhatsAppConversationById
+			.mockResolvedValueOnce(conversation())
+			.mockResolvedValueOnce(conversation({ leadId: 'lead-first' }));
+		repo.linkWhatsAppConversationToClient.mockResolvedValue(false);
+		expect(await link()).toEqual({ clientKey: 'lead-first' });
+		expect(deleteUnusedLead).toHaveBeenCalledWith('lead-new');
+	});
+});

@@ -6,10 +6,13 @@ import { supabaseRestRequest } from '@/lib/server/supabase';
 import {
 	attachWhatsAppMediaReference,
 	deleteWhatsAppChats,
+	deleteWhatsAppConversationWithoutInbound,
 	deleteWhatsAppMessage,
 	exportWhatsAppChats,
 	findOutboundMessageByClientRequestId,
+	findWhatsAppMessageAttachment,
 	getWhatsAppConversationById,
+	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
@@ -132,6 +135,7 @@ describe('WhatsApp inbox repository', () => {
 				last_message_at: '2026-12-29T10:00:00+00:00',
 				last_inbound_at: null,
 				unread_count: 2,
+				whatsapp_messages: [{ direction: 'inbound', message_type: 'text', body: 'Hola' }],
 			},
 		]);
 
@@ -146,8 +150,10 @@ describe('WhatsApp inbox repository', () => {
 			lastMessageAt: '2026-12-29T10:00:00+00:00',
 			lastInboundAt: null,
 			unreadCount: 2,
+			lastMessage: { direction: 'inbound', messageType: 'text', body: 'Hola' },
 		});
 		expect(request.mock.calls[0]![0].pathWithQuery).not.toContain('&or=');
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('whatsapp_messages.limit=1');
 
 		await listWhatsAppConversations(chat);
 		const path = request.mock.calls[1]![0].pathWithQuery;
@@ -157,6 +163,20 @@ describe('WhatsApp inbox repository', () => {
 		expect(decodeURIComponent(path)).toContain(
 			'or=(last_message_at.lt."2026-12-29T10:00:00+00:00",and(last_message_at.eq."2026-12-29T10:00:00+00:00",id.lt."c1"))',
 		);
+	});
+
+	it('links a client only to a chat that has none', async () => {
+		request.mockResolvedValueOnce([{ id: 'c1' }]).mockResolvedValueOnce([]);
+		await expect(linkWhatsAppConversationToClient('c1', { leadId: 'l1' })).resolves.toBe(true);
+		await expect(linkWhatsAppConversationToClient('c1', { customerId: 'p1' })).resolves.toBe(
+			false,
+		);
+		expect(request.mock.calls[0]![0]).toMatchObject({
+			method: 'PATCH',
+			body: { lead_id: 'l1' },
+			pathWithQuery: expect.stringContaining('customer_id=is.null&lead_id=is.null'),
+		});
+		expect(request.mock.calls[1]![0].body).toEqual({ customer_id: 'p1' });
 	});
 
 	it('reads a thread and attaches statuses only to the messages Celebra-me sent', async () => {
@@ -291,6 +311,15 @@ describe('WhatsApp inbox repository', () => {
 			);
 		});
 
+		it('retries the second sweep once, because the request cannot be repeated', async () => {
+			installWhatsAppMediaBinding({ WHATSAPP_MEDIA: bucket });
+			list.mockResolvedValueOnce({ objects: [], truncated: false });
+			list.mockRejectedValueOnce(new Error('R2 blip'));
+			list.mockResolvedValueOnce({ objects: [{ key: 'late' }], truncated: false });
+			await deleteWhatsAppChats({ userId: 'wa-1' });
+			expect(steps.at(-1)).toBe('delete late');
+		});
+
 		it('keeps the chat when its files cannot be deleted', async () => {
 			installWhatsAppMediaBinding({ WHATSAPP_MEDIA: bucket });
 			list.mockRejectedValueOnce(new Error('R2 down'));
@@ -363,6 +392,7 @@ describe('WhatsApp inbox repository', () => {
 			findOutboundMessageByClientRequestId('c1', 'req-12345678', 'm1'),
 		).resolves.toBeNull();
 		expect(request.mock.calls[0]![0].pathWithQuery).toContain('&id=neq.m1&');
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('&order=wamid.desc&limit=1');
 
 		request.mockResolvedValueOnce([{ id: 'm1' }]).mockResolvedValueOnce([]);
 		await expect(updateWhatsAppMessage('m1', { wamid: 'wamid.out' })).resolves.toBe(true);
@@ -378,6 +408,34 @@ describe('WhatsApp inbox repository', () => {
 			pathWithQuery: 'whatsapp_messages?id=eq.m1',
 			method: 'DELETE',
 		});
+
+		await deleteWhatsAppConversationWithoutInbound('c1');
+		expect(request.mock.calls.at(-1)![0]).toMatchObject({
+			pathWithQuery: 'whatsapp_conversations?id=eq.c1&last_inbound_at=is.null',
+			method: 'DELETE',
+		});
+	});
+
+	it('finds the attachment of a message by id or by wamid', async () => {
+		request.mockResolvedValueOnce([
+			{
+				conversation_id: 'c1',
+				wamid: 'wamid.in.1',
+				message_type: 'image',
+				content: { image: { id: 'photo-1' } },
+			},
+		]);
+		await expect(findWhatsAppMessageAttachment({ id: 'm1' })).resolves.toEqual({
+			conversationId: 'c1',
+			wamid: 'wamid.in.1',
+			media: { kind: 'photo', mediaId: 'photo-1', objectKey: null },
+		});
+		request.mockResolvedValueOnce([]);
+		await expect(findWhatsAppMessageAttachment({ wamid: 'wamid.a==' })).resolves.toBeNull();
+		expect(request.mock.calls.map(([{ pathWithQuery }]) => pathWithQuery)).toEqual([
+			expect.stringContaining('whatsapp_messages?id=eq.m1&'),
+			expect.stringContaining('whatsapp_messages?wamid=eq.wamid.a%3D%3D&'),
+		]);
 	});
 
 	it('merges private media metadata into an existing message content object', async () => {

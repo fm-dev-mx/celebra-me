@@ -14,6 +14,7 @@ import {
 	type WhatsAppCloudFailureKind,
 } from '@/lib/whatsapp/cloud-client';
 import {
+	deleteWhatsAppConversationWithoutInbound,
 	deleteWhatsAppMessage,
 	findOutboundMessageByClientRequestId,
 	getWhatsAppConversationById,
@@ -186,7 +187,7 @@ function toDuplicateReplyResult(
 }
 
 /**
- * Runs a write that follows Meta's answer, with one retry. Its failure must not change the outcome
+ * Runs a write that settles a stored reply, with one retry. Its failure must not change the outcome
  * already known: without the write, the stored reply simply stays unconfirmed.
  */
 async function recordOutcome(write: () => Promise<unknown>): Promise<void> {
@@ -196,7 +197,7 @@ async function recordOutcome(write: () => Promise<unknown>): Promise<void> {
 		try {
 			await write();
 		} catch {
-			console.error('[whatsapp-reply] The outcome of a sent reply could not be stored.');
+			console.error('[whatsapp-reply] A stored reply could not be brought up to date.');
 		}
 	}
 }
@@ -218,7 +219,7 @@ async function reserveReply(
 ): Promise<{ reserved: ReservedReply } | { earlier: SendWhatsAppReplyResult }> {
 	const wamid = `${LOCAL_WAMID_PREFIX}${conversation.id}:${clientRequestId}`;
 	const content = { client_request_id: clientRequestId };
-	const { messageId, inserted } = await storeWhatsAppMessage({
+	const { conversationId, messageId, inserted } = await storeWhatsAppMessage({
 		userId: conversation.userId,
 		wamid,
 		direction: 'outbound',
@@ -228,13 +229,27 @@ async function reserveReply(
 		content,
 		phone: conversation.phoneE164 ?? undefined,
 	});
+	// The chat was deleted meanwhile and storing the reply created it again: that person asked to
+	// leave nothing behind, unless they have written since.
+	if (conversationId !== conversation.id) {
+		await recordOutcome(() => deleteWhatsAppMessage(messageId));
+		await recordOutcome(() => deleteWhatsAppConversationWithoutInbound(conversationId));
+		return { earlier: { ok: false, code: 'conversation_not_found' } };
+	}
 	// A sent reply gives up its placeholder for the real wamid, so a slower Worker can still take
 	// the placeholder afterwards. The other row, always stored before its send, gives it away.
-	const earlier = await findOutboundMessageByClientRequestId(
-		conversation.id,
-		clientRequestId,
-		inserted ? messageId : undefined,
-	);
+	let earlier: WhatsAppMessage | null;
+	try {
+		earlier = await findOutboundMessageByClientRequestId(
+			conversation.id,
+			clientRequestId,
+			inserted ? messageId : undefined,
+		);
+	} catch (error) {
+		// Nothing was sent: a row left here would answer every retry with «unconfirmed».
+		if (inserted) await recordOutcome(() => deleteWhatsAppMessage(messageId));
+		throw error;
+	}
 	if (inserted && !earlier) {
 		return { reserved: { conversation, messageId, wamid, content, sentAt } };
 	}

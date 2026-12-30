@@ -26,6 +26,7 @@ Use `pnpm dbs` and `pnpm invitation:*` for invitation operations.
 | `pnpm invitation:reconcile`          | Human / agent | `scripts/provision/invitation-reconcile-cli.ts`               | Guided Local/Preview managed divergence reconciliation                               |
 | `pnpm invitation:content-parity`     | Human / agent | `scripts/provision/content-parity-cli.ts`                     | Read-only semantic content parity (excludes RSVP/PII)                                |
 | `pnpm invitation:preview-fixture`    | Human / agent | `scripts/provision/preview-e2e-fixture-cli.ts`                | Preview-only E2E fixture bootstrap (not Dashboard create)                            |
+| `pnpm whatsapp:sample-chats`         | Human / agent | `scripts/provision/whatsapp-sample-chats-cli.ts`              | Preview-only: replaces the made-up WhatsApp inbox chats                              |
 | `pnpm invitation:purge-by-id`        | Human / agent | `scripts/provision/invitation-id-purge-cli.ts`                | Preview-only UUID purge with dry-run audit                                           |
 | `pnpm invitation:cross-db-reconcile` | Human / agent | `scripts/provision/cross-db-invitation-reconciliation-cli.ts` | Read-only cross-DB invitation inventory parity                                       |
 | `pnpm invitation:inventory-audit`    | Human / agent | `scripts/provision/inventory-audit-cli.ts`                    | Tabular/JSON inventory matrix (distinct from `dbs` summary)                          |

@@ -1,3 +1,5 @@
+import type { WhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
+
 export type WhatsAppMessageDirection = 'inbound' | 'outbound';
 export type WhatsAppDeliveryStatus = 'sent' | 'delivered' | 'read' | 'failed';
 
@@ -47,6 +49,17 @@ export interface WhatsAppConversation {
 	unreadCount: number;
 }
 
+export interface WhatsAppLastMessage {
+	direction: WhatsAppMessageDirection;
+	messageType: string;
+	body: string | null;
+}
+
+/** A chat in the list, with its newest message. */
+export interface WhatsAppConversationSummary extends WhatsAppConversation {
+	lastMessage: WhatsAppLastMessage | null;
+}
+
 interface WhatsAppMessageStatus {
 	status: WhatsAppDeliveryStatus;
 	occurredAt: string;
@@ -73,6 +86,13 @@ export interface WhatsAppChatsExport {
 	conversations: Record<string, unknown>[];
 	messages: Record<string, unknown>[];
 	statuses: Record<string, unknown>[];
+}
+
+export interface WhatsAppMessageAttachment {
+	conversationId: string;
+	wamid: string;
+	/** Null when the message carries no photo or audio. */
+	media: WhatsAppMessageMedia | null;
 }
 
 export interface WhatsAppStoredMediaRef {

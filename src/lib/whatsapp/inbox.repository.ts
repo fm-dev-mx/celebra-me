@@ -6,8 +6,10 @@ import type {
 	WhatsAppChatsDeletion,
 	WhatsAppChatsExport,
 	WhatsAppConversation,
+	WhatsAppConversationSummary,
 	WhatsAppDeliveryStatus,
 	WhatsAppMessage,
+	WhatsAppMessageAttachment,
 	WhatsAppMessageDirection,
 	WhatsAppPerson,
 	WhatsAppStoredMediaRef,
@@ -16,6 +18,7 @@ import {
 	deleteWhatsAppMediaForConversation,
 	getWhatsAppMediaBucket,
 } from '@/lib/whatsapp/media-storage';
+import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
 
 /**
  * Server-only storage of the WhatsApp inbox. The tables accept only the service role, so every
@@ -23,7 +26,7 @@ import {
  */
 
 /** Also bounds the statuses request: 50 wamids stay well under the 8 KB URL limit. */
-const WHATSAPP_PAGE_SIZE = 50;
+export const WHATSAPP_PAGE_SIZE = 50;
 
 interface ConversationRow {
 	id: string;
@@ -35,6 +38,10 @@ interface ConversationRow {
 	last_message_at: string;
 	last_inbound_at: string | null;
 	unread_count: number;
+}
+
+interface ConversationSummaryRow extends ConversationRow {
+	whatsapp_messages: Array<Pick<MessageRow, 'direction' | 'message_type' | 'body'>>;
 }
 
 interface MessageRow {
@@ -59,6 +66,10 @@ interface StatusRow {
 const CONVERSATION_SELECT =
 	'id,user_id,phone_e164,profile_name,customer_id,lead_id,last_message_at,last_inbound_at,unread_count';
 const MESSAGE_SELECT = 'id,wamid,direction,message_type,body,content,sent_at,created_at';
+/** The newest message of each chat of the list, read in the same request. */
+const LAST_MESSAGE_SELECT = 'whatsapp_messages(direction,message_type,body)';
+const LAST_MESSAGE_ONLY =
+	'whatsapp_messages.order=sent_at.desc,created_at.desc&whatsapp_messages.limit=1';
 const STATUS_SELECT = 'wamid,status,occurred_at,error_code,error_title';
 
 const quoted = (value: string): string => `"${value.replace(/["\\]/g, '\\$&')}"`;
@@ -139,13 +150,21 @@ export async function storeWhatsAppStatus(
 /** One page of chats, the most recent first. Pass the last chat of a page to read the next one. */
 export async function listWhatsAppConversations(
 	after?: Pick<WhatsAppConversation, 'lastMessageAt' | 'id'>,
-): Promise<WhatsAppConversation[]> {
+): Promise<WhatsAppConversationSummary[]> {
 	const page = after ? olderThan(['last_message_at', 'id'], [after.lastMessageAt, after.id]) : '';
-	const rows = await supabaseRestRequest<ConversationRow[]>({
-		pathWithQuery: `whatsapp_conversations?select=${CONVERSATION_SELECT}&order=last_message_at.desc,id.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
+	const rows = await supabaseRestRequest<ConversationSummaryRow[]>({
+		pathWithQuery: `whatsapp_conversations?select=${CONVERSATION_SELECT},${LAST_MESSAGE_SELECT}&${LAST_MESSAGE_ONLY}&order=last_message_at.desc,id.desc&limit=${WHATSAPP_PAGE_SIZE}${page}`,
 		useServiceRole: true,
 	});
-	return rows.map(mapConversationRow);
+	return rows.map((row) => {
+		const [last] = row.whatsapp_messages;
+		return {
+			...mapConversationRow(row),
+			lastMessage: last
+				? { direction: last.direction, messageType: last.message_type, body: last.body }
+				: null,
+		};
+	});
 }
 
 function mapConversationRow(row: ConversationRow): WhatsAppConversation {
@@ -173,7 +192,25 @@ export async function getWhatsAppConversationById(
 	return rows[0] ? mapConversationRow(rows[0]) : null;
 }
 
-/** Finds the outbound message stored for `clientRequestId`, other than `exceptMessageId`. */
+/** Links a chat to a person of «Ventas» only while it has none. False when nothing changed. */
+export async function linkWhatsAppConversationToClient(
+	conversationId: string,
+	client: { customerId?: string; leadId?: string },
+): Promise<boolean> {
+	const linked = await supabaseRestRequest<Array<{ id: string }>>({
+		pathWithQuery: `whatsapp_conversations?id=eq.${encodeURIComponent(conversationId)}&customer_id=is.null&lead_id=is.null&select=id`,
+		method: 'PATCH',
+		useServiceRole: true,
+		prefer: 'return=representation',
+		body: client.customerId ? { customer_id: client.customerId } : { lead_id: client.leadId },
+	});
+	return linked.length > 0;
+}
+
+/**
+ * Finds the outbound message stored for `clientRequestId`, other than `exceptMessageId`. The order
+ * puts a reply that Meta accepted (`wamid.…`) before the placeholder of an attempt (`local:…`).
+ */
 export async function findOutboundMessageByClientRequestId(
 	conversationId: string,
 	clientRequestId: string,
@@ -181,7 +218,7 @@ export async function findOutboundMessageByClientRequestId(
 ): Promise<WhatsAppMessage | null> {
 	const except = exceptMessageId ? `&id=neq.${encodeURIComponent(exceptMessageId)}` : '';
 	const rows = await supabaseRestRequest<MessageRow[]>({
-		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.outbound&content->>client_request_id=eq.${encodeURIComponent(clientRequestId)}${except}&select=${MESSAGE_SELECT}&limit=1`,
+		pathWithQuery: `whatsapp_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&direction=eq.outbound&content->>client_request_id=eq.${encodeURIComponent(clientRequestId)}${except}&select=${MESSAGE_SELECT}&order=wamid.desc&limit=1`,
 		useServiceRole: true,
 	});
 	const row = rows[0];
@@ -229,6 +266,45 @@ export async function deleteWhatsAppMessage(messageId: string): Promise<void> {
 		method: 'DELETE',
 		useServiceRole: true,
 	});
+}
+
+/** Deletes a chat only while the person has not written in it. */
+export async function deleteWhatsAppConversationWithoutInbound(
+	conversationId: string,
+): Promise<void> {
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `whatsapp_conversations?id=eq.${encodeURIComponent(conversationId)}&last_inbound_at=is.null`,
+		method: 'DELETE',
+		useServiceRole: true,
+	});
+}
+
+/** What serving or archiving the attachment of a message needs, or null when it does not exist. */
+export async function findWhatsAppMessageAttachment(
+	message: { id: string } | { wamid: string },
+): Promise<WhatsAppMessageAttachment | null> {
+	const filter =
+		'id' in message
+			? `id=eq.${encodeURIComponent(message.id)}`
+			: `wamid=eq.${encodeURIComponent(message.wamid)}`;
+	const rows = await supabaseRestRequest<
+		Array<{
+			conversation_id: string;
+			wamid: string;
+			message_type: string;
+			content: Record<string, unknown>;
+		}>
+	>({
+		pathWithQuery: `whatsapp_messages?${filter}&select=conversation_id,wamid,message_type,content&limit=1`,
+		useServiceRole: true,
+	});
+	const row = rows[0];
+	if (!row) return null;
+	return {
+		conversationId: row.conversation_id,
+		wamid: row.wamid,
+		media: readWhatsAppMessageMedia(row.message_type, row.content),
+	};
 }
 
 /** Merges private attachment metadata into an already stored message's `content` JSON object. */
@@ -380,7 +456,12 @@ export async function deleteWhatsAppChats(person: WhatsAppPerson): Promise<Whats
 	// A file archived between both steps lost its chat: nothing else would delete it for 12 months.
 	const bucket = getWhatsAppMediaBucket();
 	if (bucket) {
-		for (const id of ids) await deleteWhatsAppMediaForConversation(bucket, id);
+		for (const id of ids) {
+			// Repeating the request finds no chat to start from, so this sweep gets its own retry.
+			await deleteWhatsAppMediaForConversation(bucket, id).catch(() =>
+				deleteWhatsAppMediaForConversation(bucket, id),
+			);
+		}
 	}
 	return deletion;
 }
