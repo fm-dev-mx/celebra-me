@@ -9,13 +9,7 @@ import {
 
 describe('showcase positions', () => {
 	it('centres the slide the track rests on', () => {
-		const { centred, offsets } = resolveSlideOffsets(390, 390, 3);
-		expect(centred).toBe(1);
-		expect(offsets).toEqual([
-			{ shift: -1, away: 1 },
-			{ shift: 0, away: 0 },
-			{ shift: 1, away: 1 },
-		]);
+		expect(resolveSlideOffsets(276, 276, 3)).toEqual({ centred: 1, away: [1, 0, 1] });
 	});
 
 	it('changes slide past the middle of a swipe and never leaves the list', () => {
@@ -31,7 +25,7 @@ describe('showcase positions', () => {
 });
 
 describe('showcase playback', () => {
-	const WIDTH = 390;
+	const PITCH = 276;
 	let panel: HTMLElement;
 	let calm: boolean;
 	const play = jest.fn(() => Promise.resolve());
@@ -48,6 +42,8 @@ describe('showcase playback', () => {
 		window.matchMedia = jest.fn().mockImplementation(() => ({ matches: calm }));
 		jest.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(play);
 		jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+		// jsdom has no animations; the progress line needs only one it can cancel.
+		Element.prototype.animate = jest.fn().mockReturnValue({ cancel: jest.fn() });
 		const ids = ['carta', 'estuche', 'revista'];
 		document.body.innerHTML = `<div id="panel">
 			<div data-showcase-track>${ids
@@ -56,13 +52,17 @@ describe('showcase playback', () => {
 						`<section data-showcase-slide><video data-src="/${id}.mp4"></video></section>`,
 				)
 				.join('')}</div>
-			${ids.map(() => '<button data-showcase-to><i></i></button>').join('')}
-			${ids.map((id, at) => `<a href="#${id}" data-showcase-choice ${at ? '' : 'aria-current="true"'}>${id}</a>`).join('')}
+			${ids.map(() => '<button data-showcase-to><i data-showcase-progress></i></button>').join('')}
+			${ids.map((id, at) => `<div data-showcase-choice><a href="#${id}" ${at ? '' : 'aria-current="true"'}>${id}</a></div>`).join('')}
 			<button data-showcase-step="-1"></button><button data-showcase-step="1"></button>
 		</div>`;
 		panel = document.querySelector('#panel') as HTMLElement;
 		const track = panel.querySelector('[data-showcase-track]') as HTMLElement;
-		Object.defineProperty(track, 'clientWidth', { value: WIDTH });
+		// Narrower than the track, so its neighbours peek in at both sides.
+		Object.defineProperty(track, 'clientWidth', { value: 390 });
+		panel.querySelectorAll('[data-showcase-slide]').forEach((slide, at) => {
+			Object.defineProperty(slide, 'offsetLeft', { value: 57 + at * PITCH });
+		});
 		track.scrollTo = ((options: ScrollToOptions) => {
 			track.scrollLeft = options.left ?? 0;
 			track.dispatchEvent(new Event('scroll'));
@@ -99,7 +99,7 @@ describe('showcase playback', () => {
 
 	it('keeps the keyboard inside when what it was on goes away', () => {
 		mountShowcase(panel).open();
-		const choices = [...panel.querySelectorAll<HTMLElement>('[data-showcase-choice]')];
+		const choices = [...panel.querySelectorAll<HTMLElement>('[data-showcase-choice] a')];
 		const [back, next] = panel.querySelectorAll<HTMLButtonElement>('[data-showcase-step]');
 		const press = (key: string) => {
 			document.activeElement?.dispatchEvent(
@@ -129,6 +129,20 @@ describe('showcase playback', () => {
 		showcase.close();
 		jest.advanceTimersByTime(SHOWCASE_REPLAY_MS * 2);
 		expect(play).toHaveBeenCalledTimes(2);
+	});
+
+	it('goes to the opening whose name or neighbour is tapped, and leaves the last one on its still', () => {
+		mountShowcase(panel).open();
+		const slides = [...panel.querySelectorAll<HTMLElement>('[data-showcase-slide]')];
+		clips()[1].dispatchEvent(new Event('playing'));
+		expect(slides[1].dataset.playing).toBe('');
+		slides[2].click();
+		jest.runOnlyPendingTimers();
+		expect(shown()).toBe(2);
+		expect(slides[1].dataset.playing).toBeUndefined();
+		panel.querySelectorAll<HTMLElement>('[data-showcase-to]')[0].click();
+		jest.runOnlyPendingTimers();
+		expect(shown()).toBe(0);
 	});
 
 	it('keeps to the stills for a visitor who asked for less motion', () => {

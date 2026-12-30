@@ -244,7 +244,7 @@ export const TIMELINE = {
 	/** Live hold on the spread, long enough to read the contents page, with a slow push-in. */
 	hold: 2400,
 	/** The same hold in a demo that borrows the magazine: a glance, not a reading. */
-	borrowedHold: 700,
+	borrowedHold: 600,
 	/** How long the landed photograph takes to give way to a borrowed demo's own cover. */
 	borrowedFade: 520,
 	/** Push-in scale reached across the hold and the flight. */
@@ -590,6 +590,12 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 			objectFit: 'cover',
 			pointerEvents: 'none',
 		});
+		// A cover whose photograph ends inside the screen takes it in without a hard lower edge.
+		if (borrowed && to.bottom < window.innerHeight - 8) {
+			const fade = 'linear-gradient(to bottom, #000 72%, transparent)';
+			clone.style.maskImage = fade;
+			clone.style.setProperty('-webkit-mask-image', fade);
+		}
 		document.body.append(clone);
 		photo.style.visibility = 'hidden';
 		// The hero photographs appear as the clone lands; hide them meanwhile so nothing doubles.
@@ -653,7 +659,7 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 		);
 		land();
 		await startSpread();
-		await wait(skipsSpread ? TIMELINE.borrowedHold / 2 : hold);
+		if (!skipsSpread) await wait(hold);
 		await flyPhotoIntoHero();
 	};
 
@@ -710,6 +716,7 @@ export function setupCollectorReveal(options: CollectorRevealOptions): void {
 			render();
 			if (t >= TIMELINE.spreadOverlap && !spreadStarted) void startSpread();
 			if (t < 1) frame = window.requestAnimationFrame(step);
+			else if (skipsSpread) void finish();
 			else settleBounce(() => void finish());
 		};
 		frame = window.requestAnimationFrame(step);

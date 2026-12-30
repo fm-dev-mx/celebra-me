@@ -45,6 +45,21 @@ function readWord(name: HTMLElement): EmbroideredWord | null {
 	};
 }
 
+/** A cover may write the joining letter in place of its ampersand, which no range can measure. */
+function readWritten(name: HTMLElement): EmbroideredWord | null {
+	const written = getComputedStyle(name, '::before');
+	const text = /^"([^"]+)"/u.exec(written.content)?.[1];
+	if (!text) return readWord(name);
+	const letter = document.createElement('span');
+	letter.textContent = text;
+	const { position, margin, font, letterSpacing, color } = written;
+	Object.assign(letter.style, { position, margin, font, letterSpacing, color });
+	name.prepend(letter);
+	const word = readWord(letter);
+	letter.remove();
+	return word;
+}
+
 export function copyCover(hero: HTMLElement): CoverCopy {
 	const element = hero.cloneNode(true) as HTMLElement;
 	for (const node of [element, ...element.querySelectorAll<HTMLElement>('*')]) {
@@ -69,7 +84,7 @@ export function copyCover(hero: HTMLElement): CoverCopy {
 		element,
 		words: () =>
 			[...element.querySelectorAll<HTMLElement>(NAME_SELECTOR)].flatMap(
-				(name) => readWord(name) ?? [],
+				(name) => readWritten(name) ?? [],
 			),
 		paint: (t) => {
 			if (shade) shade.style.opacity = String(smooth(1.2, 2.2, t));

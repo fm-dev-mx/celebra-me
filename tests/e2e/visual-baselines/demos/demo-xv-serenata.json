@@ -12,7 +12,7 @@
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "sha256": "3c171cde95e8d298eec2047fbb5bd1e51fbee395469ee20b0d55356c2779dcbd",
             "contentHash": "7a490d791351fd64983f0c609788c1ec99971cd8ed4e237c486db8d372da1195",
-            "assetHash": "f337356115d9072f9c6084e4dce8f67edcbd7a7ba15bf50b665669e1ba01b11a",
+            "assetHash": "60ebe8dc8c21025ce8075943c2d4b7453f6c145866257d282789ba50fbc0ca7b",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -24,7 +24,7 @@
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "sha256": "9d4bfc3ced9f5ee8e6130564b5451938e2c2f256ef25fece88d641aaa086a5a8",
             "contentHash": "7a490d791351fd64983f0c609788c1ec99971cd8ed4e237c486db8d372da1195",
-            "assetHash": "f337356115d9072f9c6084e4dce8f67edcbd7a7ba15bf50b665669e1ba01b11a",
+            "assetHash": "60ebe8dc8c21025ce8075943c2d4b7453f6c145866257d282789ba50fbc0ca7b",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -38,7 +38,7 @@
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "sha256": "3c171cde95e8d298eec2047fbb5bd1e51fbee395469ee20b0d55356c2779dcbd",
             "contentHash": "7a490d791351fd64983f0c609788c1ec99971cd8ed4e237c486db8d372da1195",
-            "assetHash": "f337356115d9072f9c6084e4dce8f67edcbd7a7ba15bf50b665669e1ba01b11a",
+            "assetHash": "60ebe8dc8c21025ce8075943c2d4b7453f6c145866257d282789ba50fbc0ca7b",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -50,7 +50,7 @@
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "sha256": "9d4bfc3ced9f5ee8e6130564b5451938e2c2f256ef25fece88d641aaa086a5a8",
             "contentHash": "7a490d791351fd64983f0c609788c1ec99971cd8ed4e237c486db8d372da1195",
-            "assetHash": "f337356115d9072f9c6084e4dce8f67edcbd7a7ba15bf50b665669e1ba01b11a",
+            "assetHash": "60ebe8dc8c21025ce8075943c2d4b7453f6c145866257d282789ba50fbc0ca7b",
             "comparisonResult": "CANDIDATE"
         }
     ]

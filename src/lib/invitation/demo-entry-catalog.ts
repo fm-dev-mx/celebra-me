@@ -10,6 +10,8 @@ export type DemoEntryId = (typeof DEMO_ENTRY_IDS)[number];
 
 interface DemoEntryRecipe {
 	name: string;
+	/** The name in one word, for its tab in the showcase. */
+	label: string;
 	/** What the visitor will see happen, in one line. */
 	description: string;
 	revealVariant: EnvelopeRevealVariant;
@@ -24,6 +26,7 @@ const TAP_TO_OPEN = 'Toque para abrir la invitación';
 export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 	carta: {
 		name: 'Carta lacrada',
+		label: 'Carta',
 		description: 'Se rompe el sello y la carta sale entre pétalos',
 		revealVariant: 'filmed-letter',
 		film: 'opening',
@@ -31,6 +34,7 @@ export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 	},
 	estuche: {
 		name: 'Estuche de joyas',
+		label: 'Estuche',
 		description: 'Se levanta la tapa y aparece la corona',
 		revealVariant: 'jewel-case',
 		envelope: {
@@ -43,23 +47,27 @@ export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 	},
 	hilo: {
 		name: 'Hilo de plata',
+		label: 'Hilo',
 		description: 'Un hilo escribe sus iniciales y corre hasta la portada',
 		revealVariant: 'silver-thread',
 	},
 	pista: {
 		name: 'Bola de espejos',
+		label: 'Bola',
 		description: 'Gira y llena de luz el salón',
 		revealVariant: 'mirror-ball',
 		film: 'ball',
 	},
 	revista: {
 		name: 'Portada de revista',
+		label: 'Revista',
 		description: 'Su foto es la portada y la hoja se dobla',
 		revealVariant: 'editorial-cover',
 		envelope: { coverExperience: 'collector' },
 	},
 	velo: {
 		name: 'Velo al viento',
+		label: 'Velo',
 		description: 'El velo se levanta y descubre la invitación',
 		revealVariant: 'veil',
 	},

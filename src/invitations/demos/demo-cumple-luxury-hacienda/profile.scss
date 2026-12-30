@@ -8,6 +8,7 @@
 .event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda {
 	// The openings this demo borrows, in its own colours.
 	--demo-entry-cover-focus: 50% 100%;
+	--demo-entry-sender-weight: 600;
 	--demo-entry-ground: var(--hacienda-night);
 	--demo-entry-ink: var(--hacienda-cream);
 	--demo-entry-metal: var(--hacienda-gold);
@@ -164,9 +165,9 @@
 		--filmed-letter-ground: rgb(45 25 12);
 		--filmed-letter-foil: linear-gradient(
 			105deg,
-			rgb(44 22 8) 10%,
-			rgb(74 40 14) 45%,
-			rgb(44 22 8) 80%
+			rgb(34 15 4) 10%,
+			rgb(52 26 8) 45%,
+			rgb(34 15 4) 80%
 		);
 		--filmed-letter-ink: rgb(58 34 16);
 		--filmed-letter-ink-soft: rgb(92 62 34);
