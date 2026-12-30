@@ -41,6 +41,7 @@ const message = (
 	storedAt: at(hoursAgo),
 	text: null,
 	media: null,
+	quote: null,
 	note: null,
 	mapHref: null,
 	delivery: null,
@@ -64,8 +65,8 @@ export function createInboxBackend() {
 			unreadCount: 3,
 		}),
 		chat(2, 'Luis Ortega', {
-			lastMessageAt: at(22.6),
-			preview: 'Usted: Con gusto le mando el catálogo de demos para que elija la suya',
+			lastMessageAt: at(22.55),
+			preview: '¿Ese catálogo trae las de XV?',
 			replyUntil: at(-1.25),
 			clientKey: 'lead-luis',
 		}),
@@ -84,12 +85,23 @@ export function createInboxBackend() {
 			message(1, 1, 24, mine('Hola, Ana. Con gusto le ayudamos.', 'read')),
 		],
 		[LUIS]: [
+			message(2, 6, 22.55, {
+				text: '¿Ese catálogo trae las de XV?',
+				quote: {
+					messageId: uuid(2, 4),
+					isMine: true,
+					text: 'Con gusto le mando el catálogo de demos',
+				},
+			}),
 			message(2, 4, 22.6, mine('Con gusto le mando el catálogo de demos', 'delivered')),
 			message(2, 3, 22.7, {
 				...mine('Le comparto el enlace', 'failed'),
 				failure: 'WhatsApp no pudo entregarlo a esta persona.',
 			}),
-			message(2, 2, 22.75, { note: 'Video. El panel solo abre fotos y audios.' }),
+			message(2, 5, 22.72, {
+				note: 'Lista.pdf. Documento. El panel solo abre fotos, audios y videos.',
+			}),
+			message(2, 2, 22.75, { media: 'video' }),
 			message(2, 1, 22.75, {
 				note: 'Ubicación: Salón Las Palmas',
 				mapHref: 'https://www.google.com/maps?q=28.6,-106.1',
@@ -140,9 +152,18 @@ export function createInboxBackend() {
 			const target = chats.find(
 				({ id }) => id === (searchParams.get('chat') ?? input.chatId),
 			);
-			if (name === 'chats') return ok({ items: [...chats], nextCursor: null });
+			if (name === 'chats') {
+				const search = searchParams.get('buscar')?.toLowerCase() ?? '';
+				const digits = search.replace(/\D/g, '');
+				const items = chats.filter(
+					({ name: person, phone }) =>
+						person.toLowerCase().includes(search) ||
+						(digits.length >= 3 && phone?.replace(/\D/g, '').includes(digits)),
+				);
+				return ok({ items, nextCursor: null });
+			}
 			if (name === 'media')
-				return fail(503, 'Falta crear el almacén privado de fotos y audios.');
+				return fail(503, 'Falta crear el almacén privado de fotos, audios y videos.');
 			if (!target) return fail(404, 'Este chat ya no existe.');
 			if (name === 'thread') {
 				const start = Number(searchParams.get('desde') ?? 0);

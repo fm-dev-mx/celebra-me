@@ -17,6 +17,7 @@ jest.mock('@/lib/tracking/lead.repository', () => ({
 jest.mock('@/lib/whatsapp/inbox.repository', () => ({
 	WHATSAPP_PAGE_SIZE: 2,
 	findWhatsAppMessageAttachment: jest.fn(),
+	findWhatsAppMessagesByWamid: jest.fn(async () => []),
 	getWhatsAppConversationById: jest.fn(),
 	linkWhatsAppConversationToClient: jest.fn(async () => true),
 	listWhatsAppConversations: jest.fn(),
@@ -181,10 +182,21 @@ describe('the list of chats', () => {
 		});
 
 		await getChats(get(`/chats?desde=${encodeURIComponent(nextCursor)}`));
-		expect(repo.listWhatsAppConversations).toHaveBeenLastCalledWith({
-			lastMessageAt: SENT_AT,
-			id: MESSAGE,
-		});
+		expect(repo.listWhatsAppConversations).toHaveBeenLastCalledWith(
+			{ lastMessageAt: SENT_AT, id: MESSAGE },
+			undefined,
+		);
+	});
+
+	it('looks for a name or a phone, cut to what the field accepts', async () => {
+		repo.listWhatsAppConversations.mockResolvedValue([]);
+		await getChats(get(`/chats?buscar=${encodeURIComponent('  Ana  ')}`));
+		const sought = () => repo.listWhatsAppConversations.mock.lastCall?.[1];
+		expect(sought()).toBe('Ana');
+		await getChats(get(`/chats?buscar=${'a'.repeat(200)}`));
+		expect(sought()).toBe('a'.repeat(60));
+		await getChats(get('/chats?buscar=%20'));
+		expect(sought()).toBeUndefined();
 	});
 
 	it('rejects a next page that was not given by the list', async () => {
@@ -222,7 +234,7 @@ describe('a thread', () => {
 		expect(JSON.stringify(messages)).not.toContain('wamid');
 	});
 
-	it('shows photos and audios, and names what it cannot open', async () => {
+	it('shows photos, audios and videos, and names what it cannot open', async () => {
 		const { items: messages } = await readThread([
 			message({ messageType: 'image', body: null, content: { image: { id: '123' } } }),
 			message({ messageType: 'audio', body: null, content: { audio: { id: '456' } } }),
@@ -232,19 +244,67 @@ describe('a thread', () => {
 				body: null,
 				content: { location: { latitude: 28.6, longitude: -106.1, name: 'Salón' } },
 			}),
+			message({ messageType: 'video', body: null, content: { video: {} } }),
+			message({ messageType: 'document', body: null, content: { document: { id: '1' } } }),
 		]);
 		expect(messages.map((item: { media: string | null }) => item.media)).toEqual([
 			'photo',
 			'audio',
+			'video',
+			null,
 			null,
 			null,
 		]);
 		expect(messages[0].note).toBeNull();
-		expect(messages[2].note).toContain('Video');
+		expect(messages[2].note).toBeNull();
 		expect(messages[3]).toMatchObject({
 			note: 'Ubicación: Salón',
 			mapHref: 'https://www.google.com/maps?q=28.6,-106.1',
 		});
+		expect(messages[4].note).toBe('Video que no se puede abrir');
+		expect(messages[5].note).toContain('solo abre fotos, audios y videos');
+	});
+
+	it('shows the message each one answers, also when it is on an older page', async () => {
+		const OLDER = '44444444-4444-4444-8444-444444444444';
+		repo.findWhatsAppMessagesByWamid.mockResolvedValue([
+			{
+				id: OLDER,
+				wamid: 'wamid.older',
+				direction: 'outbound',
+				messageType: 'image',
+				body: null,
+			},
+		]);
+		const answering = (id: string, wamid: string) =>
+			message({
+				id: `reply-${id}`,
+				wamid: `wamid.reply-${id}`,
+				content: { context: { id: wamid } },
+			});
+		const { items: messages } = await readThread([
+			message({ body: '  ¿Cuánto\n cuesta?  ' }),
+			answering('1', 'wamid.secret'),
+			answering('2', 'wamid.older'),
+			answering('3', 'wamid.gone'),
+			message({
+				id: 'forwarded',
+				wamid: 'wamid.forwarded',
+				content: { context: { forwarded: true } },
+			}),
+		]);
+		expect(repo.findWhatsAppMessagesByWamid).toHaveBeenCalledWith(CHAT, [
+			'wamid.older',
+			'wamid.gone',
+		]);
+		expect(messages.map((item: { quote: unknown }) => item.quote)).toEqual([
+			null,
+			{ messageId: MESSAGE, isMine: false, text: '¿Cuánto cuesta?' },
+			{ messageId: OLDER, isMine: true, text: 'Foto' },
+			{ messageId: null, isMine: false, text: 'Un mensaje anterior' },
+			null,
+		]);
+		expect(JSON.stringify(messages)).not.toContain('wamid');
 	});
 
 	it('answers 404 for a chat that does not exist', async () => {

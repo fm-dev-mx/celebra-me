@@ -36,7 +36,7 @@
 		text-decoration: none;
 	}
 
-	:is(textarea, button, a, h3, li, audio, [role='region']):focus-visible {
+	:is(textarea, input, button, a, h3, li, audio, video, [role='region']):focus-visible {
 		@include mixins.focus-ring;
 	}
 
@@ -49,6 +49,28 @@
 		/* Present for screen readers, without the gap of an empty row. */
 		> [role='status']:empty {
 			position: absolute;
+		}
+	}
+
+	&__search {
+		display: grid;
+		gap: var(--spacing-xs);
+
+		label {
+			font-weight: 600;
+		}
+
+		input {
+			@include mixins.touch-target;
+
+			box-sizing: border-box;
+			width: 100%;
+			padding: var(--spacing-xs) var(--spacing-sm);
+			border: 1px solid var(--color-border-control);
+			border-radius: var(--spacing-xs);
+			color: var(--color-text-primary);
+			background: var(--color-surface-elevated);
+			font: inherit;
 		}
 	}
 
@@ -260,6 +282,54 @@
 			width: 16rem;
 			max-width: 100%;
 		}
+
+		> [role='status']:empty {
+			display: none;
+		}
+	}
+
+	// The message this one answers: a line of its own color leads the eye to who said it.
+	&__quote {
+		display: grid;
+		gap: 0.125rem;
+		justify-items: start;
+		box-sizing: border-box;
+		width: 100%;
+		padding: var(--spacing-xs) var(--spacing-sm);
+		border: 0;
+		border-inline-start: 3px solid var(--color-border-control);
+		border-radius: var(--spacing-xs);
+		color: var(--color-text-secondary);
+		background: var(--color-surface-primary);
+		font: inherit;
+		font-size: 0.875em;
+		text-align: start;
+	}
+
+	button#{&}__quote {
+		cursor: pointer;
+	}
+
+	&__quote-author {
+		color: var(--color-text-primary);
+		font-weight: 600;
+	}
+
+	&__quote-text {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	&__video {
+		display: block;
+		width: 16rem;
+		max-width: 100%;
+		max-height: 24rem;
+		border-radius: var(--spacing-xs);
+		background: var(--color-surface-primary);
 	}
 
 	&__text {

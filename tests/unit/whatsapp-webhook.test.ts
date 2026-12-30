@@ -307,7 +307,7 @@ describe('WhatsApp webhook storage', () => {
 		expect(messages.get('wamid.2')).toMatchObject({ p_body: 'Sí' });
 	});
 
-	it('archives photos and audios after the response, and only once they are stored', async () => {
+	it('archives photos, audios and videos after the response, and only once they are stored', async () => {
 		const media = (id: string, type: string) =>
 			textMessage(id, undefined, { type, text: undefined, [type]: { id: `file-${id}` } });
 		const value = {
@@ -315,6 +315,7 @@ describe('WhatsApp webhook storage', () => {
 				media('wamid.1', 'image'),
 				media('wamid.2', 'audio'),
 				media('wamid.3', 'video'),
+				media('wamid.5', 'document'),
 				textMessage('wamid.4'),
 			],
 		};
@@ -323,7 +324,7 @@ describe('WhatsApp webhook storage', () => {
 		expect(archive).not.toHaveBeenCalled();
 
 		expect((await send(value)).status).toBe(200);
-		expect(archive).toHaveBeenCalledWith(['wamid.1', 'wamid.2']);
+		expect(archive).toHaveBeenCalledWith(['wamid.1', 'wamid.2', 'wamid.3']);
 		expect(waitUntil).toHaveBeenCalledTimes(1);
 	});
 

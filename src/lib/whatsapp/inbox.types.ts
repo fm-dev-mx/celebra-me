@@ -79,6 +79,12 @@ export interface WhatsAppMessage {
 	statuses: WhatsAppMessageStatus[];
 }
 
+/** What the inbox shows of a message that another one quotes. */
+export type WhatsAppQuotedMessage = Pick<
+	WhatsAppMessage,
+	'id' | 'wamid' | 'direction' | 'messageType' | 'body'
+>;
+
 /** One person, by Meta user_id or by phone: a person who changed number has several user ids. */
 export type WhatsAppPerson = { userId: string } | { phone: string };
 
@@ -91,7 +97,7 @@ export interface WhatsAppChatsExport {
 export interface WhatsAppMessageAttachment {
 	conversationId: string;
 	wamid: string;
-	/** Null when the message carries no photo or audio. */
+	/** Null when the message carries no photo, audio or video. */
 	media: WhatsAppMessageMedia | null;
 }
 

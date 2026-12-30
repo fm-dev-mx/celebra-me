@@ -18,6 +18,8 @@ export const WHATSAPP_ALLOWED_MEDIA_MIMES: Readonly<Record<string, string>> = {
 	'audio/aac': 'aac',
 	'audio/amr': 'amr',
 	'audio/opus': 'opus',
+	'video/mp4': 'mp4',
+	'video/3gpp': '3gp',
 };
 
 const GRAPH_ORIGIN = 'https://graph.facebook.com';
@@ -375,7 +377,7 @@ export class WhatsAppCloudClient {
 		return { url: downloadUrl, mimeType, sha256, fileSize };
 	}
 
-	/** Downloads an inbound photo or audio attachment and verifies its size and SHA-256 digest. */
+	/** Downloads an inbound photo, audio or video attachment and verifies its size and SHA-256 digest. */
 	async downloadMedia(mediaId: string): Promise<DownloadedWhatsAppMedia> {
 		const metadata = await this.getMediaMetadata(mediaId);
 		if (!(metadata.mimeType in WHATSAPP_ALLOWED_MEDIA_MIMES)) {

@@ -89,6 +89,28 @@ describe('the list', () => {
 	});
 });
 
+describe('the search', () => {
+	const field = () => screen.getByRole('searchbox', { name: 'Buscar chat' });
+
+	it('keeps the chats of a name or a phone, and brings all back when emptied', async () => {
+		await openScreen();
+		fireEvent.change(field(), { target: { value: 'luis' } });
+		await pass(300);
+		await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
+		expect(chatButton(/Luis/)).toBeTruthy();
+		fireEvent.change(field(), { target: { value: '' } });
+		await pass(300);
+		await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(3));
+	});
+
+	it('says that nothing matches, and how to look again', async () => {
+		await openScreen();
+		fireEvent.change(field(), { target: { value: 'zzz' } });
+		await pass(300);
+		expect(await screen.findByText(/Ningún chat coincide con «zzz»/)).toBeTruthy();
+	});
+});
+
 describe('a chat', () => {
 	it('opens in the address, takes the focus and marks what it shows as read', async () => {
 		await openScreen();
@@ -104,9 +126,24 @@ describe('a chat', () => {
 
 	it('names what it cannot open and why a reply was not sent', async () => {
 		await openScreen(`?chat=${LUIS}`);
-		expect(await screen.findByText(/El panel solo abre fotos y audios/)).toBeTruthy();
+		expect(await screen.findByText(/El panel solo abre fotos, audios y videos/)).toBeTruthy();
 		expect(screen.getByText('WhatsApp no pudo entregarlo a esta persona.')).toBeTruthy();
 		expect(screen.getByRole('link', { name: 'Ver en el mapa' })).toBeTruthy();
+	});
+
+	it('shows the message a reply answers and goes to it', async () => {
+		await openScreen(`?chat=${LUIS}`);
+		const quote = await screen.findByRole('button', { name: /En respuesta a usted/ });
+		expect(quote.textContent).toContain('Con gusto le mando el catálogo de demos');
+		fireEvent.click(quote);
+		expect(document.activeElement?.textContent).toContain('Con gusto le mando el catálogo');
+		expect(document.activeElement?.contains(quote)).toBe(false);
+	});
+
+	it('opens a video only when asked', async () => {
+		await openScreen(`?chat=${LUIS}`);
+		expect(await screen.findByRole('button', { name: /Ver video de Luis/ })).toBeTruthy();
+		expect(backend.calls.filter((call) => call.includes('media'))).toEqual([]);
 	});
 
 	it('reads the older messages', async () => {

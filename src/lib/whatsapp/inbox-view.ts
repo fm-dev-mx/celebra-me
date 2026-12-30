@@ -4,6 +4,7 @@ import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 
 export const INBOX_PAGE = '/dashboard/whatsapp';
 export const REPLY_MAX_LENGTH = 4096;
+export const SEARCH_MAX_LENGTH = 60;
 
 export interface InboxChat {
 	id: string;
@@ -27,6 +28,14 @@ export interface InboxPageOf<T> {
 
 export type InboxDelivery = 'sent' | 'delivered' | 'read' | 'failed' | 'unconfirmed';
 
+/** The earlier message a person answered in particular. */
+export interface InboxQuote {
+	/** Null when the inbox never stored that message. */
+	messageId: string | null;
+	isMine: boolean;
+	text: string;
+}
+
 export interface InboxMessage {
 	id: string;
 	isMine: boolean;
@@ -34,8 +43,9 @@ export interface InboxMessage {
 	/** When it was stored, which is what «read up to here» compares. */
 	storedAt: string;
 	text: string | null;
-	media: 'photo' | 'audio' | null;
-	/** Names what the inbox cannot show, such as a video. */
+	media: 'photo' | 'audio' | 'video' | null;
+	quote: InboxQuote | null;
+	/** Names what the inbox cannot show, such as a document. */
 	note: string | null;
 	mapHref: string | null;
 	/** Only for the messages Celebra-me sent. */

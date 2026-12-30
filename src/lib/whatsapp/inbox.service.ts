@@ -9,17 +9,20 @@ import { isRecord } from '@/lib/shared/data-utils';
 import { createLeadCode } from '@/lib/tracking/lead-code';
 import { deleteUnusedLead, upsertLead } from '@/lib/tracking/lead.repository';
 import { WhatsAppCloudError, type WhatsAppCloudFailureKind } from '@/lib/whatsapp/cloud-client';
-import type {
-	InboxChat,
-	InboxDelivery,
-	InboxMessage,
-	InboxPageOf,
-	InboxReplyInput,
-	InboxReplyResult,
-	InboxThread,
+import {
+	SEARCH_MAX_LENGTH,
+	type InboxChat,
+	type InboxDelivery,
+	type InboxMessage,
+	type InboxPageOf,
+	type InboxQuote,
+	type InboxReplyInput,
+	type InboxReplyResult,
+	type InboxThread,
 } from '@/lib/whatsapp/inbox-view';
 import {
 	findWhatsAppMessageAttachment,
+	findWhatsAppMessagesByWamid,
 	getWhatsAppConversationById,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
@@ -31,6 +34,7 @@ import type {
 	WhatsAppConversation,
 	WhatsAppLastMessage,
 	WhatsAppMessage,
+	WhatsAppQuotedMessage,
 } from '@/lib/whatsapp/inbox.types';
 import { getWhatsAppMediaBucket, readPrivateWhatsAppMedia } from '@/lib/whatsapp/media-storage';
 import { archiveWhatsAppMedia } from '@/lib/whatsapp/media.service';
@@ -74,8 +78,8 @@ const textOf = (value: unknown): string | null =>
 
 /** What a message is, when the inbox can neither show its text nor play it. */
 const NOTES: Record<string, string> = {
-	video: 'Video. El panel solo abre fotos y audios.',
-	document: 'Documento. El panel solo abre fotos y audios.',
+	video: 'Video que no se puede abrir',
+	document: 'Documento. El panel solo abre fotos, audios y videos.',
 	location: 'Ubicación',
 	contacts: 'Contacto',
 	order: 'Pedido del catálogo de WhatsApp',
@@ -148,21 +152,6 @@ function deliveryOf(message: WhatsAppMessage): Pick<InboxMessage, 'delivery' | '
 	return { delivery: reached ?? accepted, failure: null };
 }
 
-function toMessage(message: WhatsAppMessage): InboxMessage {
-	const media = readWhatsAppMessageMedia(message.messageType, message.content)?.kind ?? null;
-	return {
-		id: message.id,
-		isMine: message.direction === 'outbound',
-		sentAt: message.sentAt,
-		storedAt: message.createdAt,
-		text: message.body,
-		media,
-		note: message.body || media ? null : noteOf(message.messageType, message.content),
-		mapHref: mapHrefOf(message),
-		...deliveryOf(message),
-	};
-}
-
 const PREVIEW_LABELS: Record<string, string> = {
 	image: 'Foto',
 	sticker: 'Sticker',
@@ -172,12 +161,64 @@ const PREVIEW_LABELS: Record<string, string> = {
 	reaction: 'Reacción',
 };
 
+/** A message in one line, for the list and for a quote. */
+const shortTextOf = (body: string | null, messageType: string): string =>
+	body?.replace(/\s+/g, ' ').trim().slice(0, PREVIEW_LENGTH) ||
+	(PREVIEW_LABELS[messageType] ?? NOTES[messageType] ?? UNKNOWN_NOTE);
+
+/** The wamid of the message this one answers in particular. A forwarded message has none. */
+function quotedWamidOf(message: WhatsAppMessage): string | null {
+	const { context } = message.content;
+	return isRecord(context) ? textOf(context.id) : null;
+}
+
+type QuotedMessages = ReadonlyMap<string, WhatsAppQuotedMessage>;
+
+/** The quoted messages of a page: the ones on it, and the older ones read from the chat. */
+async function readQuoted(chatId: string, messages: WhatsAppMessage[]): Promise<QuotedMessages> {
+	const known = new Map<string, WhatsAppQuotedMessage>(
+		messages.map((item) => [item.wamid, item]),
+	);
+	const wanted = new Set(messages.map(quotedWamidOf).filter((wamid) => wamid !== null));
+	const missing = [...wanted].filter((wamid) => !known.has(wamid));
+	for (const item of await findWhatsAppMessagesByWamid(chatId, missing))
+		known.set(item.wamid, item);
+	return known;
+}
+
+function quoteOf(message: WhatsAppMessage, quoted: QuotedMessages): InboxQuote | null {
+	const wamid = quotedWamidOf(message);
+	if (!wamid) return null;
+	const source = quoted.get(wamid);
+	// Meta names the quoted message even when it is older than the inbox.
+	if (!source) return { messageId: null, isMine: false, text: 'Un mensaje anterior' };
+	return {
+		messageId: source.id,
+		isMine: source.direction === 'outbound',
+		text: shortTextOf(source.body, source.messageType),
+	};
+}
+
+function toMessage(message: WhatsAppMessage, quoted: QuotedMessages): InboxMessage {
+	const media = readWhatsAppMessageMedia(message.messageType, message.content)?.kind ?? null;
+	return {
+		id: message.id,
+		isMine: message.direction === 'outbound',
+		sentAt: message.sentAt,
+		storedAt: message.createdAt,
+		text: message.body,
+		media,
+		quote: quoteOf(message, quoted),
+		note: message.body || media ? null : noteOf(message.messageType, message.content),
+		mapHref: mapHrefOf(message),
+		...deliveryOf(message),
+	};
+}
+
 function previewOf(message: WhatsAppLastMessage | null): string | null {
 	if (!message) return null;
 	const { body, messageType, direction } = message;
-	const text =
-		body?.replace(/\s+/g, ' ').trim().slice(0, PREVIEW_LENGTH) ||
-		(PREVIEW_LABELS[messageType] ?? NOTES[messageType] ?? UNKNOWN_NOTE);
+	const text = shortTextOf(body, messageType);
 	return direction === 'outbound' ? `Usted: ${text}` : text;
 }
 
@@ -197,10 +238,16 @@ function toChat(chat: WhatsAppConversation, last: WhatsAppLastMessage | null = n
 	};
 }
 
-export async function loadInboxChats(cursor: string | null): Promise<InboxPageOf<InboxChat>> {
+/** `search` keeps only the chats of a name or a phone. */
+export async function loadInboxChats(
+	cursor: string | null,
+	search: string | null = null,
+): Promise<InboxPageOf<InboxChat>> {
 	const after = readCursor(cursor, (tie) => UUID_RE.test(tie));
+	const words = search?.trim().slice(0, SEARCH_MAX_LENGTH);
 	const chats = await listWhatsAppConversations(
 		after && { lastMessageAt: after[0], id: after[1] },
+		words || undefined,
 	);
 	return {
 		items: chats.map((chat) => toChat(chat, chat.lastMessage)),
@@ -216,9 +263,10 @@ export async function loadInboxThread(chatId: string, cursor: string | null): Pr
 		readWhatsAppThread(chatId, after && { sentAt: after[0], createdAt: after[1] }),
 	]);
 	if (!chat) throw chatNotFound();
+	const quoted = await readQuoted(chatId, messages);
 	return {
 		chat: toChat(chat),
-		items: messages.map(toMessage),
+		items: messages.map((message) => toMessage(message, quoted)),
 		nextCursor: cursorAfter(messages, (message) => [message.sentAt, message.createdAt]),
 	};
 }
@@ -280,12 +328,13 @@ function toMediaError(error: unknown): unknown {
 
 /** The private file of a message. One that was not archived on arrival is archived now. */
 export async function openInboxMedia(messageId: string) {
-	const missing = 'Este mensaje no tiene foto ni audio.';
+	const missing = 'Este mensaje no tiene foto, audio ni video.';
 	if (!UUID_RE.test(messageId)) throw mediaNotFound(missing);
 	const message = await findWhatsAppMessageAttachment({ id: messageId });
 	if (!message?.media) throw mediaNotFound(missing);
 	const bucket = getWhatsAppMediaBucket();
-	if (!bucket) throw mediaUnavailable('Falta crear el almacén privado de fotos y audios.');
+	if (!bucket)
+		throw mediaUnavailable('Falta crear el almacén privado de fotos, audios y videos.');
 
 	let { objectKey } = message.media;
 	if (!objectKey) {
