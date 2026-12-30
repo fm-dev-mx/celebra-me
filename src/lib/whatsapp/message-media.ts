@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/shared/data-utils';
 
-export type WhatsAppMediaKind = 'photo' | 'audio';
+type WhatsAppMediaKind = 'photo' | 'audio';
 
 export interface WhatsAppMessageMedia {
 	kind: WhatsAppMediaKind;
