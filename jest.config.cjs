@@ -28,6 +28,7 @@ const dbContractSuites = {
 		'/tests/db/invitation-event-date-db\\.test\\.ts$',
 		'/tests/db/prueba-celebra-reset-db\\.test\\.ts$',
 		'/tests/db/cancel-referral-credit-db\\.test\\.ts$',
+		'/tests/db/whatsapp-inbox-screen-db\\.test\\.ts$',
 	],
 	managed: [
 		'/tests/provision/identity-rekey-disposable-integration\\.test\\.ts$',
