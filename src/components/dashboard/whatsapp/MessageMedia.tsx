@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchMedia, messageOf } from '@/components/dashboard/whatsapp/inbox-api';
+import { PlayIcon } from '@/components/dashboard/whatsapp/InboxIcons';
 import { mediaHref } from '@/lib/whatsapp/inbox-view';
 
 /** Downloads the file on request, and says why when it cannot be opened. */
@@ -91,11 +92,14 @@ export function AudioMessage({ messageId, label }: { messageId: string; label: s
 	return (
 		<button
 			type="button"
-			className="btn-secondary"
+			className="inbox__play"
 			aria-label={`Escuchar ${label}`}
 			disabled={isLoading}
 			onClick={() => void open()}
 		>
+			<span className="inbox__play-mark">
+				<PlayIcon />
+			</span>
 			{isLoading ? 'Cargando…' : 'Escuchar audio'}
 		</button>
 	);
@@ -135,11 +139,14 @@ export function VideoMessage({ messageId, label }: { messageId: string; label: s
 	return (
 		<button
 			type="button"
-			className="btn-secondary"
+			className="inbox__play"
 			aria-label={`Ver ${label}`}
 			disabled={isLoading}
 			onClick={() => void open()}
 		>
+			<span className="inbox__play-mark">
+				<PlayIcon />
+			</span>
 			{isLoading ? 'Cargando…' : 'Ver video'}
 		</button>
 	);

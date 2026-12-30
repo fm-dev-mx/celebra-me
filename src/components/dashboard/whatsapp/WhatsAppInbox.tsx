@@ -3,10 +3,13 @@ import ChatFilters from '@/components/dashboard/whatsapp/ChatFilters';
 import ChatList from '@/components/dashboard/whatsapp/ChatList';
 import ChatThread from '@/components/dashboard/whatsapp/ChatThread';
 import { fetchChats } from '@/components/dashboard/whatsapp/inbox-api';
+import { SearchIcon } from '@/components/dashboard/whatsapp/InboxIcons';
 import type { ReplyDraft, SaveDraft } from '@/components/dashboard/whatsapp/ReplyBox';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import { useNow } from '@/components/dashboard/whatsapp/use-now';
+import { useKeyboardRoom } from '@/components/dashboard/whatsapp/use-screen';
 import {
+	REPLY_SOON_HOURS,
 	SEARCH_MAX_LENGTH,
 	type ChatFilter,
 	type InboxChat,
@@ -49,7 +52,9 @@ export default function WhatsAppInbox({ readyReplies }: { readyReplies: readonly
 	);
 	const chats = useInboxFeed(source);
 	const { update, refresh } = chats;
+	useKeyboardRoom();
 	const root = useRef<HTMLDivElement>(null);
+	const rows = useRef<HTMLDivElement>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
 	const drafts = useRef(new Map<string, ReplyDraft>());
 	/** Where the list was when a chat was opened from it. */
@@ -81,20 +86,20 @@ export default function WhatsAppInbox({ readyReplies }: { readyReplies: readonly
 		focusHeading.current = false;
 		if (chatId) {
 			if (!focuses) return;
-			// On a phone the chat takes the screen, from its title to the reply.
-			if (!showsBoth()) root.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
 			heading.current?.focus({ preventScroll: true });
 		} else if (leftAt.current) {
 			const { scroll, chatId: last } = leftAt.current;
 			leftAt.current = null;
-			if (!showsBoth()) window.scrollTo({ top: scroll, left: 0, behavior: 'instant' });
+			// On a phone the list was gone while the chat was open, and its place with it.
+			if (rows.current && !showsBoth()) rows.current.scrollTop = scroll;
 			focusChat(last);
 		}
 	}, [chatId]);
 
 	function openChat(next: string) {
 		if (next === chatId) return heading.current?.focus();
-		if (!chatId || showsBoth()) leftAt.current = { scroll: window.scrollY, chatId: next };
+		if (!chatId || showsBoth())
+			leftAt.current = { scroll: rows.current?.scrollTop ?? 0, chatId: next };
 		focusHeading.current = true;
 		window.history.pushState({ fromList: !chatId }, '', addressOf(next));
 		setChatId(next);
@@ -123,32 +128,39 @@ export default function WhatsAppInbox({ readyReplies }: { readyReplies: readonly
 			data-view={chatId ? 'chat' : 'list'}
 		>
 			<section className="inbox__list" aria-label="Lista de chats">
-				<form
-					role="search"
-					className="inbox__search"
-					onSubmit={(event) => event.preventDefault()}
-				>
-					<label htmlFor="inbox-search">Buscar chat</label>
-					<input
-						id="inbox-search"
-						type="search"
-						autoComplete="off"
-						maxLength={SEARCH_MAX_LENGTH}
-						placeholder="Nombre o teléfono"
-						value={search}
-						onChange={(event) => setSearch(event.target.value)}
+				<div className="inbox__list-head">
+					<form
+						role="search"
+						className="inbox__search"
+						onSubmit={(event) => event.preventDefault()}
+					>
+						<label htmlFor="inbox-search" className="sr-only">
+							Buscar chat
+						</label>
+						<SearchIcon />
+						<input
+							id="inbox-search"
+							type="search"
+							autoComplete="off"
+							maxLength={SEARCH_MAX_LENGTH}
+							placeholder="Nombre o teléfono"
+							value={search}
+							onChange={(event) => setSearch(event.target.value)}
+						/>
+					</form>
+					<ChatFilters filter={filter} counts={counts} onChange={setFilter} />
+				</div>
+				<div ref={rows} className="inbox__rows">
+					<ChatList
+						feed={chats}
+						search={sought}
+						filter={filter}
+						selectedId={chatId ?? null}
+						now={now}
+						onOpen={openChat}
+						onMore={() => void showMore()}
 					/>
-				</form>
-				<ChatFilters filter={filter} counts={counts} onChange={setFilter} />
-				<ChatList
-					feed={chats}
-					search={sought}
-					filter={filter}
-					selectedId={chatId ?? null}
-					now={now}
-					onOpen={openChat}
-					onMore={() => void showMore()}
-				/>
+				</div>
 			</section>
 			<section className="inbox__thread" aria-label="Chat">
 				{chatId ? (
@@ -166,7 +178,13 @@ export default function WhatsAppInbox({ readyReplies }: { readyReplies: readonly
 						readyReplies={readyReplies}
 					/>
 				) : (
-					<p className="inbox__hint">Seleccione un chat para leerlo y contestar.</p>
+					<div className="inbox__none">
+						<p>Seleccione un chat para leerlo y contestar.</p>
+						<p className="inbox__hint">
+							El aro de cada persona es el tiempo que queda para contestarle. En rojo,
+							menos de {REPLY_SOON_HOURS} horas.
+						</p>
+					</div>
 				)}
 			</section>
 		</div>
