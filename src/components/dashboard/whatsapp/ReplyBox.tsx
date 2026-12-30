@@ -24,9 +24,12 @@ const MAYBE_SENT =
 const UNCONFIRMED =
 	'WhatsApp no confirmó el envío. Pregúntele a la persona si le llegó antes de escribirlo de nuevo.';
 
-/** A rejection says that this attempt sent nothing; an earlier one may have, so its id stays. */
+/** Only an answer that rejects the request says that this attempt sent nothing; a 408 is no answer. */
 const wasRejected = (error: unknown) =>
-	error instanceof InboxApiError && error.status >= 400 && error.status < 500;
+	error instanceof InboxApiError &&
+	error.status >= 400 &&
+	error.status < 500 &&
+	error.status !== 408;
 
 function lockedReason(chat: InboxChat): string {
 	if (!chat.replyUntil)
@@ -67,12 +70,14 @@ export default function ReplyBox({ chat, now, draft = EMPTY, onDraft, onSent }: 
 			}
 			onSent();
 		} catch (error) {
-			setResult({
-				text: wasRejected(error)
-					? messageOf(error, 'No se envió. Intente de nuevo.')
-					: MAYBE_SENT,
-				isError: true,
-			});
+			const notices: string[] = [];
+			if (wasRejected(error)) {
+				notices.push(messageOf(error, 'No se envió. Intente de nuevo.'));
+				// Back to the id it had: the one of an earlier attempt that may have gone out.
+				change({ text, requestId });
+			}
+			if (requestId || !wasRejected(error)) notices.push(MAYBE_SENT);
+			setResult({ text: notices.join(' '), isError: true });
 		} finally {
 			setIsSending(false);
 		}

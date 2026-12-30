@@ -163,10 +163,28 @@ describe('replying', () => {
 		await writeReply('Hola');
 		await screen.findByText(/No se supo/);
 		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
-		expect(await screen.findByText(/demasiadas solicitudes/)).toBeTruthy();
+		expect((await screen.findByText(/demasiadas solicitudes/)).textContent).toContain(
+			'No se supo si el mensaje salió',
+		);
 		fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
 		expect(await screen.findByText('Mensaje enviado.')).toBeTruthy();
 		expect(new Set(backend.replies.map(({ requestId }) => requestId)).size).toBe(1);
+	});
+
+	it('does not take a timeout for a rejection', async () => {
+		backend.replyWith.push(408);
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		expect((await screen.findByRole('alert')).textContent).toMatch(/^No se supo/);
+	});
+
+	it('says how to get the access back, and nothing about a message that never left', async () => {
+		backend.replyWith.push(403);
+		await openScreen(`?chat=${ANA}`);
+		await writeReply('Hola');
+		const notice = (await screen.findByRole('alert')).textContent;
+		expect(notice).toContain('recargue la página');
+		expect(notice).not.toContain('No se supo');
 	});
 
 	it('says what to do when WhatsApp does not confirm', async () => {
