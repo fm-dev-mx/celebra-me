@@ -119,6 +119,7 @@ export const rsvpDraftSchema = z.object({
 	confirmationMessage: optionalText(1000),
 	confirmationMode: optionalText(20),
 	flow: z.enum(RSVP_FLOWS).optional(),
+	holdPosition: z.boolean().optional(),
 	whatsappPhone: optionalText(30),
 	subcopy: optionalText(1000),
 	confirmationDeadline: optionalText(60),

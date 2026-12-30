@@ -54,11 +54,11 @@
 			display: block;
 			margin-top: -13.5rem;
 
-			// The pergola holds for a moment while the satin rises over it.
+			// The dress code pulls itself up by $hold; the rest is how long the pergola stays clear.
 			&::after {
 				content: '';
 				display: block;
-				height: $hold;
+				height: calc($hold + 60svh);
 			}
 		}
 
@@ -327,6 +327,15 @@
 		}
 	}
 
+	// The reception needs less height than the chapel: on short phones its hour clears the menu.
+	@media (width < 62rem) {
+		.event-location:not(.event-location--dress-code)
+			.event-location__program-entry[data-venue-type='reception'] {
+			top: min(0px, 100svh - 40rem);
+			min-height: max(100svh, 40rem);
+		}
+	}
+
 	// A tablet keeps the phone's scenes, with the chapel raised to the middle of the screen.
 	@media (width >= 48rem) {
 		.event-location:not(.event-location--dress-code)
@@ -417,6 +426,7 @@
 			}
 
 			.event-location__program-entry[data-venue-type='reception'] {
+				top: auto;
 				margin-top: 0;
 
 				&::before {

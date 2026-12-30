@@ -20,6 +20,9 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
   its five openings.
 - Demos: Joyero is about two phone screens shorter, the reply comes earlier and the shared album is
   a button under the signature.
+- Demos: Serenata is easier to follow on a phone: plainer texts, the reception stays in view longer,
+  the pass shows its QR, the reply fits one screen without moving the page and the shared album is a
+  button in the farewell.
 
 ### Removed
 

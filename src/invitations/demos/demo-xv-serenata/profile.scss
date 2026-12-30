@@ -185,16 +185,6 @@ $serenata-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 		--rsvp-error-field: rgb(255 170 150);
 	}
 
-	.memories-section {
-		--memories-card-bg: transparent;
-		--memories-card-rule: transparent;
-		--memories-card-ink: var(--color-ivory);
-		--memories-card-muted: var(--color-night-sage);
-		--memories-action-bg: var(--color-champagne-light);
-		--memories-action-ink: var(--color-forest-midnight);
-		--memories-action-radius: 999px;
-	}
-
 	.thank-you-section {
 		--thank-you-section-background: transparent;
 		--thank-you-keepsake-image-radius: 50vw 50vw 0 0;
