@@ -310,6 +310,43 @@
 		}
 	}
 
+	// Changing a sent answer adds «Cancelar» beside «Atrás»: on a phone both take their own line, and
+	// the message gives up that height so the step stays one screen tall.
+	@media (width < 30rem) {
+		.rsvp[data-variant='reply-card'] {
+			.rsvp-steps__actions:has(.rsvp__cancel-link + .rsvp__cancel-link) {
+				flex-wrap: wrap;
+				justify-content: space-between;
+				row-gap: 0;
+
+				.rsvp__button {
+					flex-basis: 100%;
+				}
+			}
+
+			.rsvp__form:has(.rsvp__cancel-link + .rsvp__cancel-link) textarea {
+				min-height: 0;
+				height: 3.25rem;
+			}
+
+			// The guest count has no field to shorten, so its buttons sit closer to the hint.
+			.rsvp__form[data-step='details']
+				.rsvp-steps__actions:has(.rsvp__cancel-link + .rsvp__cancel-link) {
+				margin-top: -1rem;
+			}
+		}
+	}
+
+	// Taller phones have room for the tallest step of a change, so the progress line stays put.
+	@media (width < 30rem) and (height >= 700px) {
+		.rsvp[data-variant='reply-card'] .rsvp__form {
+			&:has(.rsvp__cancel-link + .rsvp__cancel-link),
+			&[data-step='attendance']:has(.rsvp__cancel-link) {
+				min-height: 22.5rem;
+			}
+		}
+	}
+
 	@media (width < 48rem) and (height < 700px) {
 		.rsvp[data-variant='reply-card'] .rsvp__title {
 			font-size: type.$title-short;
@@ -390,6 +427,11 @@
 
 			.rsvp__radio-card {
 				padding: 0.7rem 1rem;
+			}
+
+			// The first step of a change carries «Cancelar» alone under the answers.
+			.rsvp-steps__actions:not(:has(.rsvp__button)) {
+				margin-top: -0.5rem;
 			}
 
 			.rsvp__status {
