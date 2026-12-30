@@ -23,6 +23,8 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 - Demos: Serenata is easier to follow on a phone: plainer texts, the reception stays in view longer,
   the pass shows its QR, the reply fits one screen without moving the page and the shared album is a
   button in the farewell.
+- Demos: every demo opens in its own colors and «Ver otra entrada» shows its three or four openings
+  by name, one per screen, with a single button to try the one in view.
 
 ### Removed
 
