@@ -130,6 +130,14 @@ describe('WhatsApp inbox screen (real DB + PostgREST)', () => {
 		const [ana, luis] = SAMPLE_CHAT_IDS;
 		const media = (await loadInboxThread(ana, null)).items.map((item) => item.media);
 		expect(media).toEqual(['audio', 'photo', null, null]);
-		expect((await loadInboxThread(luis, null)).items[1].delivery).toBe('failed');
+		const thread = (await loadInboxThread(luis, null)).items;
+		expect(thread.map((item) => item.delivery)).toContain('failed');
+		expect(thread.map((item) => item.media)).toContain('video');
+		const quote = thread.find((item) => item.quote)?.quote;
+		expect(quote).toMatchObject({
+			isMine: true,
+			text: 'Con gusto le mando el catálogo de demos',
+		});
+		expect(thread.some((item) => item.id === quote?.messageId)).toBe(true);
 	});
 });
