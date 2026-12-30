@@ -1,13 +1,17 @@
 /**
- * WhatsApp quote with the name a visitor typed on a sales page. The name is personal data: it lives
- * in memory and in the chat address handed to WhatsApp, and never reaches a link of the page, our
- * own requests or the tracking events.
+ * WhatsApp quote with the name a visitor typed on a sales page. The name is personal data: it stays
+ * in the visitor's browser, in memory and in the session storage of the tab, and in the chat address
+ * handed to WhatsApp. It never reaches a link of the page, our own requests or the tracking events.
  */
+
+/** Name the page shows until the visitor types one; it never goes into a message. */
+export const SAMPLE_NAME = 'Sofía';
 
 /** Long enough for «María Guadalupe Isabel»; the name shrinks to fit the letter. */
 export const NAME_MAX_LENGTH = 24;
 
 const WA_ME_HOST = 'wa.me';
+const KEPT_NAME_KEY = 'celebra-me:event-name';
 
 export function cleanName(raw: string): string {
 	return raw
@@ -16,6 +20,24 @@ export function cleanName(raw: string): string {
 		.trim()
 		.slice(0, NAME_MAX_LENGTH)
 		.trim();
+}
+
+/** Keeps the name for the way back from a demo; the browser forgets it when the tab closes. */
+export function keepName(name: string): void {
+	try {
+		if (name) window.sessionStorage.setItem(KEPT_NAME_KEY, name);
+		else window.sessionStorage.removeItem(KEPT_NAME_KEY);
+	} catch {
+		// Storage can be blocked: the name then lasts as long as the page.
+	}
+}
+
+export function readKeptName(): string {
+	try {
+		return cleanName(window.sessionStorage.getItem(KEPT_NAME_KEY) ?? '');
+	} catch {
+		return '';
+	}
 }
 
 /** The name goes before the campaign reference, which stays as the page wrote it. */

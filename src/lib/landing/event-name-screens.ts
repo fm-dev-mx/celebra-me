@@ -1,8 +1,15 @@
 /**
  * The two name screens of a sales page (`EventNameScreens.astro`): the envelope that opens on the
- * typed name, and the demos shown full screen with that same name.
+ * typed name, and the covers of the demos with that same name (`EventNameStyles.astro`).
  */
-import { buildNamedChatUrl, cleanName, readChatPhone } from '@/lib/landing/named-quote';
+import {
+	buildNamedChatUrl,
+	cleanName,
+	keepName,
+	readChatPhone,
+	readKeptName,
+	SAMPLE_NAME,
+} from '@/lib/landing/named-quote';
 
 /** Film time at which the sheet rests in front of the camera. */
 const LETTER_AT_S = 3.6;
@@ -13,8 +20,14 @@ const LETTER_DEADLINE_MS = 6500;
 /** Codec named so a phone without AV1 goes straight to the MP4. */
 const WEBM_TYPE = 'video/webm; codecs="av01.0.08M.08"';
 const SWIPE_PX = 45;
-const WIPE = { duration: 950, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
-const SCRIPT_FONT = '"Pinyon Script"';
+const WIPE = { duration: 520, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
+const WRITE = { duration: 900, easing: 'cubic-bezier(0.45, 0.05, 0.4, 1)' };
+const SHEEN = { duration: 1300, easing: 'ease-in-out' };
+/** The name starts once the new cover has mostly arrived. */
+const WRITE_AFTER_WIPE_MS = 320;
+/** Share of the phone on screen before its name is written for the first time. */
+const SEEN = 0.45;
+const NAME_FACES = ['400 100px "Pinyon Script"', '500 100px "Cormorant Garamond Variable"'];
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -24,17 +37,18 @@ function find<T extends HTMLElement>(root: ParentNode, selector: string): T {
 	return element;
 }
 
-/** Width of a name in ems of the script face; CSS turns it into the largest size that fits. */
-function measureEms(text: string): number {
+/** Width of a name in ems of the face of its element; CSS turns it into the largest size that fits. */
+function measureEms(element: HTMLElement, text: string): number {
 	const context = document.createElement('canvas').getContext('2d');
 	if (!context) return text.length * 0.5;
-	context.font = `100px ${SCRIPT_FONT}`;
+	const { fontFamily, fontWeight } = getComputedStyle(element);
+	context.font = `${fontWeight} 100px ${fontFamily}`;
 	const box = context.measureText(text);
 	return Math.max(box.width, box.actualBoundingBoxLeft + box.actualBoundingBoxRight) / 100;
 }
 
 const setEms = (element: HTMLElement, text: string) =>
-	element.style.setProperty('--name-ems', Math.max(measureEms(text), 1).toFixed(2));
+	element.style.setProperty('--name-ems', Math.max(measureEms(element, text), 1).toFixed(2));
 
 function mountEnvelope(
 	stage: HTMLElement,
@@ -46,7 +60,6 @@ function mountEnvelope(
 	const still = find<HTMLImageElement>(stage, '[data-letter-still] img');
 	const letter = find(stage, '[data-letter]');
 	const written = find(letter, '[data-letter-name]');
-	const sample = written.textContent ?? '';
 	const wide = window.matchMedia(film.dataset.wideMedia ?? '');
 	let deadline = 0;
 
@@ -87,7 +100,7 @@ function mountEnvelope(
 	};
 
 	const show = (name: string) => {
-		const text = name || sample;
+		const text = name || SAMPLE_NAME;
 		written.textContent = text;
 		setEms(written, text);
 	};
@@ -155,50 +168,70 @@ function mountStyles(
 	const status = find(stage, '[data-style-status]');
 	const styles = [...stage.querySelectorAll<HTMLElement>('[data-style]')];
 	const picks = [...stage.querySelectorAll<HTMLButtonElement>('[data-style-pick]')];
+	const names = styles.map((style) => find(style, '[data-style-written]'));
+	const sheen = find(stage, '[data-sheen]');
 	let current = 0;
-	let shown = '';
-	let wipe: Animation | undefined;
+	let running: Animation[] = [];
 
-	const write = () => {
-		const text = shown || (styles[current]?.dataset.person ?? '');
-		if (document.activeElement !== input) input.value = text;
-		setEms(input, input.value || text);
-	};
+	/** Uncovers the name from left to right, as a pen would. */
+	const writeName = (delay = 0) =>
+		names[current]?.animate(
+			[{ clipPath: 'inset(-40% 100% -40% -20%)' }, { clipPath: 'inset(-40% -20%)' }],
+			{ ...WRITE, delay, fill: 'backwards' },
+		);
 
 	const go = (next: number) => {
 		const target = (next + styles.length) % styles.length;
 		const entering = styles[target];
 		if (target === current || !entering) return;
-		wipe?.cancel();
+		running.forEach((animation) => {
+			animation.cancel();
+		});
+		running = [];
 		const moving = !reducedMotion.matches;
 		styles.forEach((style, index) => {
 			style.classList.toggle('is-current', index === target);
-			// Only a wipe needs the previous style behind it; left visible, its links take the focus.
+			// Only a wipe needs the previous cover behind the new one.
 			style.classList.toggle('is-leaving', moving && index === current);
 		});
 		picks.forEach((pick, index) => pick.setAttribute('aria-pressed', String(index === target)));
-		if (moving) {
-			const from = next > current ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
-			const run = entering.animate([{ clipPath: from }, { clipPath: 'inset(0)' }], WIPE);
-			wipe = run;
-			run.onfinish = () =>
-				styles.forEach((style) => {
-					style.classList.remove('is-leaving');
-				});
-		}
+		stage.dataset.tone = entering.dataset.style;
+		const previous = current;
 		current = target;
 		status.textContent = `Estilo ${entering.dataset.styleName}`;
-		write();
+		if (!moving) return;
+		const wipe = find(entering, '[data-style-screen]').animate(
+			[
+				{ clipPath: next > previous ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' },
+				{ clipPath: 'inset(0)' },
+			],
+			WIPE,
+		);
+		wipe.onfinish = () =>
+			styles.forEach((style) => {
+				style.classList.remove('is-leaving');
+			});
+		running = [
+			wipe,
+			writeName(WRITE_AFTER_WIPE_MS),
+			sheen.animate(
+				[
+					{ opacity: 0, transform: 'translateX(-100%)' },
+					{ opacity: 1, offset: 0.4 },
+					{ opacity: 0, transform: 'translateX(240%)' },
+				],
+				SHEEN,
+			),
+		].filter((animation) => animation !== undefined);
 	};
 
 	picks.forEach((pick, index) => pick.addEventListener('click', () => go(index)));
-
-	input.addEventListener('focus', () => {
-		onFocus();
-		input.select();
+	stage.querySelectorAll<HTMLButtonElement>('[data-style-step]').forEach((button) => {
+		button.addEventListener('click', () => go(current + Number(button.dataset.styleStep)));
 	});
+
+	input.addEventListener('focus', onFocus);
 	input.addEventListener('input', () => onName(cleanName(input.value)));
-	input.addEventListener('blur', write);
 	input.addEventListener('keydown', (event) => {
 		if (event.key === 'Enter') input.blur();
 	});
@@ -236,23 +269,43 @@ function mountStyles(
 		if (box.top < middle && box.bottom > middle) go(current + step);
 	});
 
+	// The first cover arrives with its name still to be written.
+	if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+		stage.dataset.waiting = '';
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				observer.disconnect();
+				delete stage.dataset.waiting;
+				const writing = writeName(250);
+				if (writing) running.push(writing);
+			},
+			{ threshold: SEEN },
+		);
+		observer.observe(find(stage, '.is-current [data-style-screen]'));
+	}
+
 	return {
 		show: (name: string) => {
-			shown = name;
-			write();
+			const text = name || SAMPLE_NAME;
+			if (cleanName(input.value) !== name) input.value = name;
+			names.forEach((element) => {
+				element.textContent = text;
+				setEms(element, text);
+			});
 		},
 	};
 }
 
 export function mountEventNameScreens(root: HTMLElement): void {
-	let name = '';
+	let name = readKeptName();
 	let phone: string | null = null;
 	let asking = false;
 
 	/** The prerendered page does not know the number, so it asks once a name is being written. */
 	const askPhone = async () => {
 		if (phone || asking) return;
-		const link = root.querySelector<HTMLAnchorElement>('a.whatsapp-button');
+		const link = document.querySelector<HTMLAnchorElement>('a.whatsapp-button');
 		phone = link && readChatPhone(link.href);
 		if (phone) return;
 		asking = true;
@@ -271,8 +324,8 @@ export function mountEventNameScreens(root: HTMLElement): void {
 
 	const onName = (next: string) => {
 		name = next;
-		envelope.show(name);
-		styles.show(name);
+		keepName(name);
+		draw();
 	};
 	const envelope = mountEnvelope(find(root, '[data-envelope]'), {
 		onName,
@@ -287,15 +340,17 @@ export function mountEventNameScreens(root: HTMLElement): void {
 		styles.show(name);
 	};
 	draw();
-	// The first measure may use the fallback face.
-	void document.fonts.load(`100px ${SCRIPT_FONT}`).then(draw);
+	// The first measure may use the fallback faces.
+	void Promise.all(NAME_FACES.map((face) => document.fonts.load(face))).then(draw);
+	if (name) void askPhone();
 
-	// On `document`, after the tracking listener of `body` has added its folio to the link. The name
-	// goes straight to the new tab: a link of the page would show it to any analytics listener.
+	// Every chat link of the page carries the name, also those of the sections below. On `document`,
+	// after the tracking listener of `body` has added its folio to the link. The name goes straight to
+	// the new tab: a link of the page would show it to any analytics listener.
 	document.addEventListener('click', (event) => {
 		if (!name || !phone || !(event.target instanceof Element)) return;
 		const link = event.target.closest<HTMLAnchorElement>('a.whatsapp-button');
-		if (!link || !root.contains(link)) return;
+		if (!link) return;
 		event.preventDefault();
 		window.open(buildNamedChatUrl(link.href, phone, name), '_blank', 'noopener,noreferrer');
 	});

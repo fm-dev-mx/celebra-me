@@ -1,0 +1,15 @@
+// Conditions shared by the two name screens of an event page (EventNameScreens.astro).
+
+// Keep in step with `wideMedia` in EventNameScreens.astro.
+@mixin wide {
+	@media (width >= 860px) and (aspect-ratio >= 1) {
+		@content;
+	}
+}
+
+// The page without JavaScript: closed envelope and a plain list of demos.
+@mixin unscripted {
+	@media (scripting: none) {
+		@content;
+	}
+}

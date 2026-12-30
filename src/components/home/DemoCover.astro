@@ -12,8 +12,12 @@ import '@/styles/home/_demo-cover.scss';
 
 interface Props {
 	demo: VitrinaDemo;
-	/** `phone`: the whole screen; `card`: the screen without the demo's header; `thumb`: photo only. */
-	view: 'phone' | 'card' | 'thumb';
+	/**
+	 * `phone`: the whole screen; `card`: the screen without the demo's header; `nameless`: the first
+	 * 390 × 780 px without the name nor the scroll cue, for the page that writes another name on it
+	 * (`_event-name-styles.scss`); `thumb`: photo only.
+	 */
+	view: 'phone' | 'card' | 'nameless' | 'thumb';
 	sizes: string;
 	widths: number[];
 	/** First-screen covers load at once: a tilted side phone can be the LCP element on mobile. */

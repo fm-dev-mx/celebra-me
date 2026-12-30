@@ -9,7 +9,6 @@ import {
 	type VitrinaDemo,
 	type VitrinaEvent,
 } from '@/data/landing-vitrina.data';
-import type { EventAssetKey } from '@/lib/assets/asset-keys';
 import { CLIENT_TESTIMONIALS } from '@/data/testimonials.data';
 import type {
 	FAQData,
@@ -28,17 +27,11 @@ export interface PhoneOpening {
 	demosLead: string;
 }
 
-/** Photos of a demo that fill a tall screen and a wide one. */
-interface DemoStylePhotos {
-	slug: string;
-	tall: EventAssetKey;
-	wide: EventAssetKey;
-}
-
-/** Envelope that opens on the typed name, and the demos full screen with that name. */
+/** Envelope that opens on the typed name, and the cover of each demo with that name. */
 export interface NameOpening {
 	kind: 'name';
-	photos: readonly DemoStylePhotos[];
+	/** In the order of the page; the note says in a few words what the style looks like. */
+	styles: readonly { slug: string; note: string }[];
 }
 
 export interface EventPageData<Opening = PhoneOpening | NameOpening> {
@@ -102,7 +95,7 @@ function buildEventPage<Opening extends PhoneOpening | NameOpening>(
 		opening,
 		demos:
 			opening.kind === 'name'
-				? opening.photos.map(({ slug }) => pickDemo(id, slug))
+				? opening.styles.map(({ slug }) => pickDemo(id, slug))
 				: demosOf(id),
 		testimonials: {
 			title: landingData.testimonials.title,
@@ -120,15 +113,15 @@ export const XV_PAGE = buildEventPage<NameOpening>('xv', {
 		description:
 			'Mira demos de invitaciones digitales para XV años y elige tu estilo. Sin anticipo: pagas al aprobar tu invitación terminada.',
 	},
-	title: 'Mira cómo se ve su invitación de XV años',
+	title: 'Invitación digital de XV años',
 	opening: {
 		kind: 'name',
-		photos: [
-			{ slug: 'demo-xv-serenata', tall: 'hero', wide: 'gallery05' },
-			{ slug: 'demo-xv-celestial-blue', tall: 'hero', wide: 'gallery06' },
-			{ slug: 'demo-xv-western', tall: 'hero', wide: 'heroDesktop' },
-			{ slug: 'demo-xv-enchanted-rose', tall: 'hero', wide: 'heroDesktop' },
-			{ slug: 'demo-xv-joyero', tall: 'gallery02', wide: 'gallery04' },
+		styles: [
+			{ slug: 'demo-xv-serenata', note: 'Noche de música en el jardín' },
+			{ slug: 'demo-xv-celestial-blue', note: 'Azul de noche, bajo las estrellas' },
+			{ slug: 'demo-xv-western', note: 'Vino y oro, con piel repujada' },
+			{ slug: 'demo-xv-enchanted-rose', note: 'Floral y romántica' },
+			{ slug: 'demo-xv-joyero', note: 'Terciopelo y oro champaña' },
 		],
 	},
 	testimonials: [

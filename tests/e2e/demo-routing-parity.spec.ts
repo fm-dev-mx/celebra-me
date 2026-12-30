@@ -300,13 +300,20 @@ test.describe('Demo Routing Parity', () => {
 			expect(top).toBeGreaterThanOrEqual(Math.max(70, header));
 		});
 
-		for (const { id, label, title, demos, quotes } of [
+		for (const { id, label, title, demos, quotes, extra } of [
 			{
 				id: 'xv',
 				label: 'XV años',
-				title: 'Mira cómo se ve su invitación de XV años',
-				demos: ['Serenata', 'Celestial', 'Western', 'Rosa encantada', 'Joyero'],
+				title: 'Invitación digital de XV años',
+				demos: [
+					'Estilo Serenata',
+					'Estilo Celestial',
+					'Estilo Western',
+					'Estilo Rosa encantada',
+					'Estilo Joyero',
+				],
 				quotes: 3,
+				extra: ['how-it-works', 'party-day'],
 			},
 			{
 				id: 'boda',
@@ -314,6 +321,7 @@ test.describe('Demo Routing Parity', () => {
 				title: 'Invitaciones digitales para boda',
 				demos: ['Brisa', 'Añil'],
 				quotes: 1,
+				extra: [],
 			},
 		]) {
 			const path = `/demos/${id}`;
@@ -349,7 +357,7 @@ test.describe('Demo Routing Parity', () => {
 					.locator('section[data-track-section]')
 					.evaluateAll((all) => all.map((one) => one.getAttribute('data-track-section')));
 				expect(sections).toEqual(
-					['hero', 'demos', 'testimonials', 'pricing', 'faq', 'contact'].map(
+					['hero', 'demos', ...extra, 'testimonials', 'pricing', 'faq', 'contact'].map(
 						(name) => `${id}-${name}`,
 					),
 				);
@@ -404,6 +412,8 @@ test.describe('Demo Routing Parity', () => {
 			const quotes = page.locator('#demos a.whatsapp-button');
 			await expect(quotes).toHaveCount(5);
 			for (const quote of await quotes.all()) await expect(quote).toBeVisible();
+			for (const cover of await page.locator('[data-style-screen]').all())
+				expect((await cover.boundingBox())?.height ?? 0).toBeGreaterThan(300);
 			await page.goto('/demos/boda');
 			await expect(page.locator('#demos .event-demo__cta')).toHaveCount(2);
 			await expect(page.locator('#demos .event-demo__cta').last()).toBeVisible();
@@ -512,6 +522,12 @@ test.describe('Demo Routing Parity', () => {
 				expect(style.text).toContain('Joyero');
 				expect(style.text).toMatch(/ a nombre de María Fernanda\. Ref\. XV-[A-Z]+-PAGINA/u);
 
+				// The buttons of the sections below carry it too.
+				for (const section of ['#pricing', '#contacto']) {
+					await page.locator(`${section} a.whatsapp-button`).first().click();
+					expect((await lastChat(page)).text).toContain(' a nombre de María Fernanda');
+				}
+
 				expect(leaks).toEqual([]);
 				expect(page.url()).not.toMatch(/fernanda/iu);
 				const links = await page
@@ -531,6 +547,74 @@ test.describe('Demo Routing Parity', () => {
 				await expect(field(page)).toHaveValue('Zoe');
 			});
 		}
+
+		test('the name is still there after visiting a demo', async ({ page }) => {
+			await openPage(page);
+			await field(page).fill('Regina');
+			await field(page).press('Enter');
+			await page.goto('/demos/boda');
+			await page.goBack();
+			await expect(field(page)).toHaveValue('Regina');
+			await expect(page.locator('[data-style-written]').first()).toHaveText('Regina');
+			await expect
+				.poll(async () => {
+					await page.locator('#contacto a.whatsapp-button').click();
+					return (await lastChat(page)).text;
+				})
+				.toContain(' a nombre de Regina');
+		});
+
+		for (const width of [320, 390, 1440]) {
+			test(`the longest name fits on every cover @ ${width}`, async ({ page }) => {
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				await page.setViewportSize({ width, height: 844 });
+				await openPage(page);
+				await page
+					.getByLabel('Nombre de la quinceañera', { exact: true })
+					.fill('María Guadalupe Isabella');
+				for (let index = 0; index < 5; index += 1) {
+					await page.locator('[data-style-pick]').nth(index).click();
+					const fits = await page.locator('[data-style].is-current').evaluate((style) => {
+						const range = document.createRange();
+						range.selectNodeContents(style.querySelector('[data-style-written]')!);
+						const text = range.getBoundingClientRect();
+						const screen = style
+							.querySelector('[data-style-screen]')!
+							.getBoundingClientRect();
+						return (
+							range.getClientRects().length === 1 &&
+							text.left >= screen.left &&
+							text.right <= screen.right
+						);
+					});
+					expect(fits).toBe(true);
+				}
+			});
+		}
+
+		test('the arrows beside the phone go around the five styles', async ({ page }) => {
+			await openPage(page);
+			const current = page.locator('[data-style].is-current');
+			await page.getByRole('button', { name: 'Estilo anterior' }).click();
+			await expect(current).toHaveAttribute('data-style-name', 'Joyero');
+			await page.getByRole('button', { name: 'Estilo siguiente' }).click();
+			await expect(current).toHaveAttribute('data-style-name', 'Serenata');
+		});
+
+		test('the sticky bar waits until the styles are behind', async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await openPage(page);
+			const bar = page.locator('[data-sticky-cta]');
+			await page.evaluate(() =>
+				document.querySelector('#demos')!.scrollIntoView({ behavior: 'instant' }),
+			);
+			await expect(bar).not.toHaveClass(/sticky-cta--visible/u);
+			await page.evaluate(() =>
+				document.querySelector('#pricing')!.scrollIntoView({ behavior: 'instant' }),
+			);
+			await expect(bar).toHaveClass(/sticky-cta--visible/u);
+			await expect(bar.locator('a')).toHaveAttribute('href', /XV-PAGINA$/u);
+		});
 
 		test('the five thumbnails fit on a 320 px phone', async ({ page }) => {
 			await page.setViewportSize({ width: 320, height: 640 });
@@ -573,6 +657,8 @@ test.describe('Demo Routing Parity', () => {
 			await expect(envelope(page)).toHaveAttribute('data-state', 'open');
 			await expect(page.locator('[data-letter]')).toBeFocused();
 			await expect(page.locator('[data-letter-name]')).toHaveText('Sofía');
+			// The same sample on every cover.
+			await expect(page.locator('[data-style-written]')).toHaveText(Array(5).fill('Sofía'));
 			// Without a name the plain link opens, untouched.
 			await expect(page.locator('#inicio a.whatsapp-button')).toHaveAttribute(
 				'href',
