@@ -1,0 +1,58 @@
+---
+// Mirror ball gate: a dim room with a still ball and the name under it, and a full-screen open
+// control. The film (one cut for tall screens, one for wide ones) is started and followed by
+// `src/lib/invitation/mirror-ball-reveal.ts`.
+import type { RevealCardData } from '@/lib/invitation/reveal-card';
+import { GATE_FILM_WIDE_QUERY as wideMedia } from '@/lib/invitation/gate-film';
+import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
+
+interface Props {
+	film: EnvelopeOpeningVideo;
+	name: string;
+	card: RevealCardData;
+	microcopy?: string;
+}
+
+const { film, name, card, microcopy } = Astro.props;
+const { wide } = film;
+---
+
+<div class="mirror-ball">
+	<picture>
+		{wide && <source media={wideMedia} srcset={wide.poster} />}
+		<img class="mirror-ball__still" src={film.poster} alt="" decoding="async" fetchpriority="high" />
+	</picture>
+	<video
+		class="mirror-ball__film"
+		muted
+		playsinline
+		preload="none"
+		tabindex="-1"
+		aria-hidden="true"
+		data-gate-film
+		data-webm={film.webm}
+		data-mp4={film.mp4}
+		data-wide-webm={wide?.webm}
+		data-wide-mp4={wide?.mp4}></video>
+	<div class="mirror-ball__light" aria-hidden="true"></div>
+	<div class="mirror-ball__words">
+		<p class="mirror-ball__occasion">{card.label}</p>
+		<p class="mirror-ball__name">{name}</p>
+		{
+			card.guestName && (
+				<p class="mirror-ball__guest">
+					<span class="mirror-ball__guest-label">{card.guestLabel}</span>
+					<span class="mirror-ball__guest-name">{card.guestName}</span>
+				</p>
+			)
+		}
+		{microcopy && <p class="mirror-ball__cue">{microcopy}</p>}
+	</div>
+	<button
+		type="button"
+		class="mirror-ball__trigger"
+		data-envelope-open
+		data-screenshot="reveal-trigger"
+		disabled
+		aria-label="Abrir la invitación"></button>
+</div>

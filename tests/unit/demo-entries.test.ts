@@ -15,6 +15,7 @@ import type { InvitationContentDocument } from '@/lib/content/events';
 
 const DEMOS_DIR = join(process.cwd(), 'src/invitations/demos');
 const visibleDemos = DEMO_INVITATIONS.filter(({ showroom }) => showroom.visibility !== 'hidden');
+const isPublished = (path: string) => existsSync(join(process.cwd(), 'public', path));
 const search = (query = '') => new URLSearchParams(query);
 const readContent = (slug: string) =>
 	eventContentSchema.parse(
@@ -32,18 +33,18 @@ const combinations = visibleDemos.flatMap(({ slug, eventType, entries = [] }) =>
 );
 
 const EXPECTED: Record<string, DemoEntryId[]> = {
-	'demo-xv-celestial-blue': ['carta', 'estuche', 'rosas', 'revista', 'cuento'],
-	'demo-xv-editorial': ['revista', 'estuche', 'rosas', 'pista'],
-	'demo-xv-enchanted-rose': ['rosas', 'estuche', 'revista', 'cuento'],
-	'demo-xv-joyero': ['estuche', 'rosas', 'carta', 'revista', 'pista'],
-	'demo-xv-serenata': ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
-	'demo-xv-western': ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
-	'demo-boda-anil': ['hilo', 'foto', 'carta', 'rosas'],
-	'demo-brisa': ['velo', 'foto', 'carta', 'rosas'],
-	'demo-cumple-luxury-hacienda': ['foto', 'pista', 'revista'],
-	'demo-bautizo-angelic-presence': ['carta', 'cuento', 'revista'],
-	'demo-primera-comunion-angelic-presence': ['carta', 'cuento', 'revista'],
-	'demo-graduacion-siguiente-capitulo': ['directo', 'revista', 'foto', 'pista'],
+	'demo-xv-celestial-blue': ['carta', 'estuche', 'revista'],
+	'demo-xv-editorial': ['revista', 'estuche', 'pista'],
+	'demo-xv-enchanted-rose': ['carta', 'estuche', 'revista'],
+	'demo-xv-joyero': ['estuche', 'carta', 'revista', 'pista'],
+	'demo-xv-serenata': ['carta', 'estuche', 'revista'],
+	'demo-xv-western': ['carta', 'estuche', 'revista'],
+	'demo-boda-anil': ['hilo', 'carta', 'velo'],
+	'demo-brisa': ['velo', 'carta', 'hilo'],
+	'demo-cumple-luxury-hacienda': ['carta', 'pista', 'revista'],
+	'demo-bautizo-angelic-presence': ['carta', 'velo', 'revista'],
+	'demo-primera-comunion-angelic-presence': ['carta', 'velo', 'revista'],
+	'demo-graduacion-siguiente-capitulo': ['carta', 'pista', 'revista'],
 };
 
 describe('demo openings', () => {
@@ -63,9 +64,36 @@ describe('demo openings', () => {
 		},
 	);
 
-	it.each(combinations)('$slug shows a still of $entry', ({ slug, entry }) => {
+	it.each(combinations)('$slug shows $entry still and moving', ({ slug, entry }) => {
 		expect(existsSync(join(DEMOS_DIR, slug, 'entries', `${entry}.webp`))).toBe(true);
+		expect(isPublished(`/videos/${slug}/preview-${entry}.mp4`)).toBe(true);
 	});
+
+	it.each(combinations)(
+		'$slug has the pictures and films of $entry',
+		({ slug, eventType, entry }) => {
+			const { borrowed } = resolveDemoEntrySelection(slug, search(`entrada=${entry}`))!;
+			const document = documentOf(slug, eventType);
+			const { envelope } = adaptEvent(
+				borrowed ? applyDemoEntry(document, borrowed) : document,
+			);
+			const film = envelope.enabled ? envelope.data?.openingVideo : undefined;
+			const cuts = film ? [film, film.wide!] : [];
+			for (const { webm, mp4, poster, lastFrame } of cuts) {
+				for (const file of [webm, mp4, poster]) expect(isPublished(file!)).toBe(true);
+				if (entry === 'carta') expect(isPublished(lastFrame!)).toBe(true);
+			}
+			if (entry === 'estuche') {
+				for (const key of [
+					'jewelCaseScene',
+					'jewelCaseLid',
+					'jewelCaseLidInside',
+				] as const) {
+					expect(getEventAsset(slug, key)).toBeDefined();
+				}
+			}
+		},
+	);
 
 	it.each(visibleDemos.map(({ slug }) => slug))('%s opens with the entry asked for', (slug) => {
 		const [original, ...others] = EXPECTED[slug];
@@ -84,8 +112,19 @@ describe('demo openings', () => {
 
 	it('shows the original when the opening belongs to another demo', () => {
 		const selection = resolveDemoEntrySelection('demo-xv-serenata', search('entrada=hilo'))!;
-		expect(selection.current.id).toBe('foto');
+		expect(selection.current.id).toBe('carta');
 		expect(selection.borrowed).toBeUndefined();
+	});
+
+	it('shows the original on an address shared with an opening no longer offered', () => {
+		for (const retired of ['rosas', 'cuento', 'foto', 'directo']) {
+			const selection = resolveDemoEntrySelection(
+				'demo-xv-joyero',
+				search(`entrada=${retired}`),
+			)!;
+			expect(selection.current.id).toBe('estuche');
+			expect(selection.borrowed).toBeUndefined();
+		}
 	});
 
 	it('ignores the parameter outside the demos that declare openings', () => {
@@ -97,14 +136,12 @@ describe('demo openings', () => {
 	it('links each option closed, on the short address and with the rest of the query', () => {
 		const { options } = resolveDemoEntrySelection(
 			'demo-xv-serenata',
-			search('entrada=rosas&skipEnvelope=true&utm_source=ig'),
+			search('entrada=revista&skipEnvelope=true&utm_source=ig'),
 		)!;
 		expect(options.map(({ href }) => href)).toEqual([
 			'/serenata?utm_source=ig',
 			'/serenata?utm_source=ig&entrada=estuche',
-			'/serenata?utm_source=ig&entrada=rosas',
 			'/serenata?utm_source=ig&entrada=revista',
-			'/serenata?utm_source=ig&entrada=cuento',
 		]);
 	});
 
@@ -126,7 +163,7 @@ describe('demo openings', () => {
 		expect(envelope?.revealVariant).toBe(DEMO_ENTRY_CATALOG[entry].revealVariant);
 		if (borrowed) {
 			expect(envelope?.backdropImage).toBeFalsy();
-			expect(Boolean(envelope?.openingVideo)).toBe(entry === 'rosas');
+			expect(Boolean(envelope?.openingVideo)).toBe(Boolean(DEMO_ENTRY_CATALOG[entry].film));
 			expect(Boolean(envelope?.jewelCase)).toBe(entry === 'estuche');
 			expect(envelope?.veil).toBeUndefined();
 		}
@@ -135,21 +172,16 @@ describe('demo openings', () => {
 	it('leaves the document it receives untouched', () => {
 		const document = documentOf('demo-xv-joyero', 'xv');
 		const before = structuredClone(document);
-		applyDemoEntry(document, { id: 'rosas' });
+		applyDemoEntry(document, { id: 'pista' });
 		expect(document).toEqual(before);
 	});
 
-	it('shares the pictures of the demos that own the case and the roses', () => {
-		const caseEntry = DEMO_ENTRY_CATALOG.estuche;
+	it('gives each demo its own case, and lends the wine roses to one more', () => {
 		const own = readContent('demo-xv-joyero').envelope!;
-		expect(caseEntry.envelope?.jewelCase).toEqual(own.jewelCase);
-		for (const { key } of Object.values(
-			caseEntry.envelope!.jewelCase as Record<string, { key: string }>,
-		)) {
-			expect(getEventAsset(caseEntry.assetSlug!, key as never)).toBeDefined();
-		}
+		expect(DEMO_ENTRY_CATALOG.estuche.envelope?.jewelCase).toEqual(own.jewelCase);
 		const roses = readContent('demo-xv-enchanted-rose').envelope!;
-		expect(DEMO_ENTRY_CATALOG.rosas.envelope?.openingVideo).toEqual(roses.openingVideo);
+		const { borrowed } = resolveDemoEntrySelection('demo-xv-joyero', search('entrada=carta'))!;
+		expect(borrowed?.envelope?.openingVideo).toEqual(roses.openingVideo);
 	});
 
 	it.each(visibleDemos.map(({ slug }) => slug))(
@@ -178,5 +210,6 @@ describe('demo openings tracking', () => {
 		const panel = read('DemoEntryPanel.astro');
 		expect(panel).toContain('data-track-cta="demo_entry_choose"');
 		expect(panel).toContain('data-track-destination={option.id}');
+		expect(panel).toContain('data-track-label={option.name}');
 	});
 });

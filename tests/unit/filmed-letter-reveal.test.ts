@@ -2,12 +2,12 @@
  * @jest-environment jsdom
  */
 import {
-	FILMED_LETTER_START_DEADLINE_MS,
 	FILMED_LETTER_WRITE_AT_S,
 	mountFilmedLetter,
 	resolveLineTravel,
 	resolveSheetTravel,
 } from '../../src/lib/invitation/filmed-letter-reveal';
+import { FILM_START_DEADLINE_MS } from '../../src/lib/invitation/gate-film';
 import { adaptEvent } from '../../src/lib/adapters/event';
 import { envelopeOpeningVideoSchema } from '../../src/lib/schemas/content/envelope.schema';
 import { loadFixture } from '../helpers/json-fixture';
@@ -73,7 +73,7 @@ describe('filmed-letter playback', () => {
 			removeEventListener: jest.fn(),
 		});
 		document.body.innerHTML = `<div id="host">
-			<video data-filmed-letter-film data-webm="/a.webm" data-mp4="/a.mp4"
+			<video data-gate-film data-webm="/a.webm" data-mp4="/a.mp4"
 				data-wide-webm="/w.webm" data-wide-mp4="/w.mp4"></video></div>`;
 		host = document.querySelector('#host') as HTMLElement;
 		film = document.querySelector('video') as HTMLVideoElement;
@@ -136,11 +136,7 @@ describe('filmed-letter playback', () => {
 
 	it.each([
 		['refuses to play', async () => undefined, true],
-		[
-			'never starts',
-			async () => jest.advanceTimersByTime(FILMED_LETTER_START_DEADLINE_MS),
-			false,
-		],
+		['never starts', async () => jest.advanceTimersByTime(FILM_START_DEADLINE_MS), false],
 		['fails to load', async () => void film.dispatchEvent(new Event('error')), false],
 	])('shows the still letter when the film %s', async (_case, act, refused) => {
 		if (refused) play.mockRejectedValue(new Error('NotAllowedError'));

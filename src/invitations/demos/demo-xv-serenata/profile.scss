@@ -6,18 +6,18 @@ $serenata-icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 $serenata-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5'/%3E%3C/svg%3E");
 
 // Serenata: the sage-champagne preset as a garden letter. Tokens only; layout stays with the
-// variants and the composition (the full-bleed cover). The opening is a forest-night envelope whose
-// window flies onto the cover, the only scroll-linked accents are the cover leaving and the album, and the reply progress is a
-// plain champagne mark.
+// variants and the composition (the full-bleed cover). The only scroll-linked accents are the cover
+// leaving and the album, and the reply progress is a plain champagne mark.
 .event--demo-xv-serenata.theme-preset--sage-champagne {
 	// The openings this demo borrows, in its own colours.
-	--demo-entry-cover-strip: 88% 50%;
+	--demo-entry-cover-focus: 88% 50%;
+	--demo-entry-case-ground: linear-gradient(90deg, rgb(17 35 26), rgb(18 38 28));
+	--demo-entry-case-ink: rgb(236 222 196);
 	--demo-entry-ground: var(--color-forest-night);
 	--demo-entry-ink: var(--color-cream);
 	--demo-entry-metal: var(--color-champagne-light);
 	--demo-entry-paper: var(--color-cream);
 	--demo-entry-paper-ink: var(--color-forest-ink);
-	--demo-entry-paper-accent: var(--color-champagne-ink);
 
 	// The pass and its reply half share one width.
 	--reply-card-max-width: 30rem;
@@ -79,27 +79,6 @@ $serenata-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 		--hero-heading-paint: none;
 		--hero-heading-fill: currentcolor;
 		--hero-divider-fill: var(--color-champagne-light);
-	}
-
-	// The opening: an envelope of the same forest night, champagne wax and an ivory letter.
-	.envelope-wrapper[data-variant='night-envelope'] {
-		--night-envelope-field: var(--color-forest-night);
-		--night-envelope-field-deep: var(--color-forest-midnight);
-		--night-envelope-ink: var(--color-champagne-light);
-		--night-envelope-star: var(--color-cream);
-		--night-envelope-spark: rgb(var(--color-champagne-light-rgb) / 80%);
-		--night-envelope-paper: var(--color-forest-dusk);
-		--night-envelope-liner: var(--color-sage-deep);
-		--night-envelope-wax: var(--color-champagne);
-		--night-envelope-wax-deep: var(--color-champagne-ink);
-		--night-envelope-card-bg: var(--color-cream);
-		--night-envelope-card-ink: var(--color-forest-ink);
-		--night-envelope-card-label-ink: var(--color-champagne-ink);
-		--env-seal-hint-display: block;
-		--env-seal-hint-size: 1.0625rem;
-		--env-seal-hint-color: var(--color-champagne-light);
-		--env-open-label-spacing: 0.02em;
-		--env-open-label-spacing-compact: 0.02em;
 	}
 
 	// The days left: one number as wide as the paper, in day ink.
@@ -216,5 +195,20 @@ $serenata-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 		--rsvp-steps-track: rgb(222 229 215 / 25%);
 		--rsvp-steps-lantern: var(--color-champagne);
 		--rsvp-steps-glow: transparent;
+	}
+
+	// Green paper and orange blossom, on the table of the garden dinner.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(42 41 29);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(238 193 115) 10%,
+			rgb(255 236 200) 45%,
+			rgb(238 193 115) 80%
+		);
+		--filmed-letter-ink: rgb(23 58 44);
+		--filmed-letter-ink-soft: rgb(60 66 48);
+		--filmed-letter-accent: rgb(122 86 30);
+		--filmed-letter-rule: rgb(196 158 92);
 	}
 }

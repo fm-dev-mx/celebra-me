@@ -4,8 +4,9 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-western',
 	eventType: 'xv',
 	routeSlug: 'western',
-	entries: ['foto', 'estuche', 'rosas', 'revista', 'cuento'],
+	entries: ['carta', 'estuche', 'revista'],
 	entryContent: {
+		estuche: { teaserDetails: '23 de octubre de 2027' },
 		revista: {
 			coverEdition: 'XV',
 			coverLines: ['Una tarde de hacienda', 'Retrato de una quinceañera de Durango'],
@@ -26,8 +27,7 @@ export default defineDemoInvitation({
 	showroom: {
 		title: 'Western',
 		styleName: 'Western',
-		description:
-			'Hacienda de cantera en vino y oro viejo, con detalles de cinto piteado y hebilla.',
+		description: 'Hacienda de cantera en vino y oro viejo, con una carta de piel repujada.',
 		styleTags: ['Elegante', 'Clásica'],
 		visibility: 'featured',
 		reviewStatus: 'approved',

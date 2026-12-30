@@ -1,11 +1,9 @@
 @use '../../../styles/tools/a11y' as motion;
-@use '../../../styles/tools/garland-letter' as garland;
 @use '../../../styles/tools/hero-bleed-cover' as bleed;
 @use '../../../styles/tools/night-programme' as programme;
 @use '../../../styles/tools/night-table-scenes' as table;
 @use '../../../styles/tools/photo-album' as album;
 @use '../../../styles/tools/photo-places' as places;
-@use '../../../styles/tools/pocket-letter' as pocket;
 @use '../../../styles/tools/quiet-cover' as quiet;
 @use '../../../styles/tools/sunset-scenes' as sunset;
 
@@ -419,55 +417,4 @@ $venue-floor: 48rem;
 		url('./assets/decor/programme-head.svg'),
 		url('./assets/decor/serenade-guitar.svg')
 	);
-}
-
-// What the wax does, written under it. Out of the flow, so the seal keeps its place.
-.event--demo-xv-serenata .envelope-wrapper[data-variant='night-envelope'] .envelope-seal-hint {
-	position: absolute;
-	top: 100%;
-	left: 50%;
-	width: max-content;
-	max-width: none;
-	font-family: var(--font-display);
-	font-style: italic;
-	text-transform: none;
-	opacity: 100%;
-	translate: -50% 0;
-
-	// A phone on its side leaves no room under the seal: the line stands beside it.
-	@media (orientation: landscape) and (height <= 500px) {
-		top: 50%;
-		left: 100%;
-		margin: 0 0 0 1rem;
-		translate: 0 -50%;
-	}
-}
-
-// The letter inside: her name on cream paper that ends on the garden's string of lights, and the
-// cover photograph hanging from it.
-@include garland.keyframes;
-@include pocket.keyframes;
-
-.event--demo-xv-serenata .envelope-wrapper[data-variant='night-envelope'] {
-	@include garland.letter(
-		url('./assets/decor/letter-garland.svg'),
-		url('./assets/decor/letter-garland-wide.svg')
-	);
-	@include garland.hand-over;
-	@include pocket.letter($ratio: var(--letter-height), $low-fit: 0.94);
-
-	@media (width >= 62rem) {
-		--night-envelope-card-width: min(30rem, 54svh);
-		--letter-height: 1.2;
-		--letter-paper: 0.4;
-		--letter-name: 0.155;
-	}
-}
-
-// The photograph lands on a shortened frame already fading at its foot, so it never shows a hard
-// lower edge over the dusk.
-@media (width < 62rem) {
-	.event--demo-xv-serenata .night-envelope-flight {
-		mask-image: linear-gradient(180deg, rgb(0 0 0) 56%, rgb(0 0 0 / 45%) 80%, transparent 99%);
-	}
 }

@@ -1,7 +1,6 @@
 @use '../../../styles/fonts/cinzel';
 @use '../../../styles/fonts/cormorant-garamond';
 @use '../../../styles/fonts/pinyon-script';
-@use '../../../styles/tools/pocket-letter' as pocket;
 @use '../../../styles/tools/tooled-leather-sections';
 
 $wine: rgb(34 6 11);
@@ -243,150 +242,8 @@ $gold-light: rgb(236 217 168);
 	}
 }
 
-// The opening: leather closed by the same engraved buckle that signs the cover.
+// The grain of the leather pieces below.
 $grain: url('./assets/decor/grain.webp') center / 130px;
-
-// A gold running stitch drawn in a 100×100 box stretched over its piece.
-@function stitch($path) {
-	@return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='#{$path}' fill='none' stroke='%23c9a35c' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='7 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-}
-
-@include pocket.keyframes;
-
-.event--demo-xv-western .envelope-wrapper.envelope-wrapper[data-variant='night-envelope'] {
-	@include pocket.letter;
-
-	// Low screens: the letter rests lower, so its top stays on screen.
-	@media (height <= 700px) {
-		--night-envelope-card-rest-y: -10%;
-	}
-
-	--night-envelope-field: rgb(46 8 17);
-	--night-envelope-field-deep: rgb(22 3 7);
-	--night-envelope-ink: #{$gold-light};
-	--night-envelope-star: rgb(246 239 228);
-	--night-envelope-spark: transparent;
-	--night-envelope-paper: rgb(92 18 36);
-	--night-envelope-liner: rgb(226 203 158);
-	--night-envelope-card-bg: rgb(250 245 236);
-	--night-envelope-card-ink: rgb(46 8 17);
-	--night-envelope-card-label-ink: rgb(116 82 32);
-	--buckle-width: 10.4rem;
-	--env-title-size: clamp(2.6rem, 15cqw, 4rem);
-
-	.envelope-name {
-		font-family: var(--font-calligraphy);
-		line-height: 1.1;
-	}
-
-	// The buckle is the button.
-	.envelope-seal-button__visual {
-		width: var(--buckle-width);
-		height: auto;
-		aspect-ratio: 184 / 132;
-		background: url('./assets/decor/buckle-relief.webp') center / contain no-repeat;
-		box-shadow: none;
-		filter: drop-shadow(0 6px 8px rgb(0 0 0 / 45%));
-
-		> * {
-			display: none;
-		}
-	}
-
-	.envelope-seal-button {
-		position: relative;
-		z-index: 1;
-
-		&::before {
-			display: none;
-		}
-	}
-
-	&::before {
-		background:
-			radial-gradient(120% 45% at 50% 0%, rgb(84 16 33 / 75%), transparent 70%),
-			linear-gradient(180deg, rgb(46 8 17), rgb(22 3 7));
-	}
-
-	.envelope-guest-external {
-		text-align: center;
-	}
-
-	.personalized-label,
-	.envelope-external-instruction__button {
-		letter-spacing: 0.12em;
-		color: $gold-light;
-		opacity: 100%;
-	}
-
-	// This cover has no arch to land on, so the letter carries the buckle instead of a window.
-	.night-envelope-window {
-		width: 62%;
-		aspect-ratio: 184 / 132;
-		margin: 8% 0 1rem;
-		border-radius: 0;
-		background: url('./assets/decor/buckle-relief.webp') center / contain no-repeat;
-		box-shadow: none;
-	}
-
-	.invitation-reveal-card__name {
-		font-family: var(--font-calligraphy);
-		font-size: clamp(2.6rem, 13vw, 3.6rem);
-		line-height: 1.15;
-	}
-
-	.invitation-reveal-card__label,
-	.invitation-reveal-card__date {
-		letter-spacing: 0.12em;
-	}
-
-	// Tooled flowers on the flap, over the same grained leather as the pocket.
-	.envelope-flap {
-		background:
-			url('./assets/decor/crest.webp') 50% 12% / auto 38% no-repeat,
-			$grain,
-			linear-gradient(180deg, rgb(108 25 45), rgb(82 15 31));
-
-		&::after {
-			background: stitch('M3 -1L50 92L97 -1') center / 100% 100% no-repeat;
-		}
-	}
-
-	.envelope-pocket {
-		background: $grain, linear-gradient(170deg, rgb(86 16 33), rgb(58 9 22));
-
-		&::after {
-			opacity: 22%;
-		}
-	}
-
-	// The belt runs a little past both edges, as if it went around.
-	.envelope-zone--seal {
-		position: relative;
-		width: 100%;
-
-		&::before {
-			content: '';
-			position: absolute;
-			inset: 50% -2.4% auto;
-			height: calc(var(--buckle-width) * 0.42);
-			translate: 0 -50%;
-			background: url('./assets/decor/belt-honey.webp') center / auto 100% repeat-x;
-			filter: drop-shadow(0 5px 6px rgb(0 0 0 / 50%));
-		}
-	}
-
-	// A phone on its side leaves about 230px of envelope.
-	@media (height <= 30rem) {
-		--buckle-width: 6.6rem;
-		--night-envelope-card-rest-y: 20%;
-		--env-title-size: 2.2rem;
-
-		.envelope-zone--seal::before {
-			inset-inline: -3.8%;
-		}
-	}
-}
 
 // Her words in the reading face; only the promise to the guest is handwritten.
 .event--demo-xv-western.theme-preset--jewelry-box .quote-section {

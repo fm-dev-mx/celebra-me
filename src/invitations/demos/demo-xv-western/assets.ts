@@ -10,6 +10,9 @@ import dressCodeReference from './assets/look-him.webp';
 import dressCodeGallery01 from './assets/look-her.webp';
 import thankYouPortrait from './assets/closing.webp';
 import ogShare from './assets/og.jpg';
+import jewelCaseScene from './assets/estuche-caja.webp';
+import jewelCaseLid from './assets/estuche-tapa.webp';
+import jewelCaseLidInside from './assets/estuche-tapa-interior.webp';
 
 export const assets = {
 	hero,
@@ -24,4 +27,7 @@ export const assets = {
 	dressCodeGallery01,
 	thankYouPortrait,
 	ogShare,
+	jewelCaseScene,
+	jewelCaseLid,
+	jewelCaseLidInside,
 };

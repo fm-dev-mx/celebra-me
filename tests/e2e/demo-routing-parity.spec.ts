@@ -96,19 +96,25 @@ test.describe('Demo Routing Parity', () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/serenata');
 		const button = page.locator('.demo-entry-gate');
-		const panel = page.getByRole('dialog', { name: 'Elija cómo se abre su invitación' });
+		const panel = page.getByRole('dialog', { name: '¿Cómo se abre su invitación?' });
 		await expect(button).toHaveText('Ver otra entrada');
 		expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
 		await button.click();
 		await expect(panel).toBeVisible();
-		await expect(panel.locator('[aria-current="true"]')).toContainText('Sobre con foto');
+		// The first opening it shows is not the one on the page.
+		const choice = panel.locator('[data-showcase-choice]:visible');
+		await expect(choice).toHaveCount(1);
+		await expect(choice).toHaveAttribute('href', /entrada=estuche/);
+		await panel.getByRole('button', { name: 'Portada de revista' }).click();
+		await expect(choice).toHaveAttribute('href', /entrada=revista/);
 		await page.keyboard.press('Escape');
 		await expect(panel).toBeHidden();
 		await expect(button).toBeFocused();
 
 		await button.click();
-		await panel.getByRole('link', { name: 'Estuche de joyas' }).click();
+		await expect(choice).toHaveAttribute('href', /entrada=estuche/);
+		await choice.click();
 		await expect(page).toHaveURL(/\/serenata\?entrada=estuche$/);
 		await expect(page.locator('.envelope-wrapper')).toHaveAttribute(
 			'data-variant',
@@ -125,7 +131,7 @@ test.describe('Demo Routing Parity', () => {
 		await page.goto('/serenata?entrada=xyz');
 		await expect(page.locator('.envelope-wrapper')).toHaveAttribute(
 			'data-variant',
-			'night-envelope',
+			'filmed-letter',
 		);
 		await expect(page.locator('[data-demo-entry-tried]')).toHaveCount(0);
 	});

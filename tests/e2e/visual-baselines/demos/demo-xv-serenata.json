@@ -11,8 +11,8 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "sha256": "da99fecf79aeb2e7c0d90ce539b20d44e4b7f08cc90af0575232661f1ae25eae",
-            "contentHash": "db4833c6e3abb6533bd0d103071bcc07e266a0249503ab00ba82bb1979600e28",
-            "assetHash": "5b5b899401e51fbfdee134de7c1bbecbb4182510be1ba5b25f97847f107df295",
+            "contentHash": "b4a15216d6386bac6bc9f109118ef3e34b81281ae4f9c9305d691fbc3c0b47f2",
+            "assetHash": "e74bf1460a7b56fbe0dd64a214c5d53b4a976c84c311d2826fa828d9efccf205",
             "comparisonResult": "ACCEPTED"
         },
         {
@@ -23,8 +23,8 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "sha256": "69f649a525620390c6166272b22ba3b5372819f5a132a23fe8bdbb71f170df82",
-            "contentHash": "db4833c6e3abb6533bd0d103071bcc07e266a0249503ab00ba82bb1979600e28",
-            "assetHash": "5b5b899401e51fbfdee134de7c1bbecbb4182510be1ba5b25f97847f107df295",
+            "contentHash": "b4a15216d6386bac6bc9f109118ef3e34b81281ae4f9c9305d691fbc3c0b47f2",
+            "assetHash": "e74bf1460a7b56fbe0dd64a214c5d53b4a976c84c311d2826fa828d9efccf205",
             "comparisonResult": "ACCEPTED"
         }
     ],
@@ -37,8 +37,8 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-serenata-mobile.png",
             "sha256": "da99fecf79aeb2e7c0d90ce539b20d44e4b7f08cc90af0575232661f1ae25eae",
-            "contentHash": "db4833c6e3abb6533bd0d103071bcc07e266a0249503ab00ba82bb1979600e28",
-            "assetHash": "5b5b899401e51fbfdee134de7c1bbecbb4182510be1ba5b25f97847f107df295",
+            "contentHash": "b4a15216d6386bac6bc9f109118ef3e34b81281ae4f9c9305d691fbc3c0b47f2",
+            "assetHash": "e74bf1460a7b56fbe0dd64a214c5d53b4a976c84c311d2826fa828d9efccf205",
             "comparisonResult": "CANDIDATE"
         },
         {
@@ -49,8 +49,8 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-serenata-desktop.png",
             "sha256": "69f649a525620390c6166272b22ba3b5372819f5a132a23fe8bdbb71f170df82",
-            "contentHash": "db4833c6e3abb6533bd0d103071bcc07e266a0249503ab00ba82bb1979600e28",
-            "assetHash": "5b5b899401e51fbfdee134de7c1bbecbb4182510be1ba5b25f97847f107df295",
+            "contentHash": "b4a15216d6386bac6bc9f109118ef3e34b81281ae4f9c9305d691fbc3c0b47f2",
+            "assetHash": "e74bf1460a7b56fbe0dd64a214c5d53b4a976c84c311d2826fa828d9efccf205",
             "comparisonResult": "CANDIDATE"
         }
     ]

@@ -272,9 +272,28 @@
     ],
     "envelope": {
         "disabled": false,
-        "revealVariant": "celestial-letter",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-primera-comunion-angelic-presence/opening.webm",
+            "mp4": "/videos/demo-primera-comunion-angelic-presence/opening.mp4",
+            "poster": "/videos/demo-primera-comunion-angelic-presence/opening-closed.webp",
+            "lastFrame": "/videos/demo-primera-comunion-angelic-presence/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-primera-comunion-angelic-presence/opening-wide.webm",
+                "mp4": "/videos/demo-primera-comunion-angelic-presence/opening-wide.mp4",
+                "poster": "/videos/demo-primera-comunion-angelic-presence/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-primera-comunion-angelic-presence/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealInitials": "C·A",
-        "microcopy": "Primera Comunión de Camila Aurora"
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "Mi primera comunión",
+        "envelopeName": "Camila Aurora",
+        "teaserDetails": "9 de septiembre · Ciudad de México",
+        "cardTagline": "Parroquia Nuestra Señora de la Luz",
+        "sealInitials": "C·A"
     }
 }

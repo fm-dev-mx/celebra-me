@@ -439,10 +439,10 @@ Every managed digital invitation must define:
   their contract migration.
 - **Envelope reveal** (`envelope`, optional): `revealVariant: editorial-cover` replaces the envelope
   with the editorial cover reveal. A standalone reveal skin (`celestial-letter`, `filmed-letter`,
-  `jewel-case`, `satin-filigree`, `seaside-lineart`, `silver-thread`, `storybook-lanterns`,
-  `storybook-butterflies`) replaces the preset-driven `data-variant` and its stylesheet. Otherwise
-  `envelope.variant` (a theme preset name) selects the skin, falling back to `theme.preset` when
-  omitted; `revealVariant: celestial-blue` layers on top of it
+  `jewel-case`, `mirror-ball`, `satin-filigree`, `seaside-lineart`, `silver-thread`,
+  `storybook-lanterns`, `storybook-butterflies`) replaces the preset-driven `data-variant` and its
+  stylesheet. Otherwise `envelope.variant` (a theme preset name) selects the skin, falling back to
+  `theme.preset` when omitted; `revealVariant: celestial-blue` layers on top of it
   (`src/lib/invitation/reveal-card.ts`). For new invitations a modern `revealVariant` is required
   and the base `storybook-blush` envelope skin is not used; the fallback above remains for existing
   definitions. No validator enforces this yet, so review checks it.
