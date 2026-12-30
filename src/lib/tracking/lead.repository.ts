@@ -204,6 +204,15 @@ export async function upsertLead(input: LeadInput): Promise<StoredLead> {
 	return toStoredLead(row);
 }
 
+/** Deletes a lead just created that nothing uses yet. */
+export async function deleteUnusedLead(leadId: string): Promise<void> {
+	await supabaseRestRequest<unknown>({
+		pathWithQuery: `leads?id=eq.${encodeURIComponent(leadId)}&stage=eq.new&customer_id=is.null`,
+		method: 'DELETE',
+		useServiceRole: true,
+	});
+}
+
 export interface LeadReferralAttribution {
 	referredByCustomerId: string;
 	referralCodeUsed: string;

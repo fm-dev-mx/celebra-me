@@ -49,6 +49,17 @@ export interface WhatsAppConversation {
 	unreadCount: number;
 }
 
+export interface WhatsAppLastMessage {
+	direction: WhatsAppMessageDirection;
+	messageType: string;
+	body: string | null;
+}
+
+/** A chat in the list, with its newest message. */
+export interface WhatsAppConversationSummary extends WhatsAppConversation {
+	lastMessage: WhatsAppLastMessage | null;
+}
+
 interface WhatsAppMessageStatus {
 	status: WhatsAppDeliveryStatus;
 	occurredAt: string;

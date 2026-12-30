@@ -1,0 +1,367 @@
+/** Server-only: what the WhatsApp inbox screen reads and does. Every route authorizes first. */
+import {
+	findCommercialCustomerByPhone,
+	findCommercialLeadsByPhone,
+} from '@/lib/commercial/customer.repository';
+import { normalizeCommercialPhone } from '@/lib/commercial/phone';
+import { ApiError } from '@/lib/rsvp/core/errors';
+import { isRecord } from '@/lib/shared/data-utils';
+import { createLeadCode } from '@/lib/tracking/lead-code';
+import { deleteUnusedLead, upsertLead } from '@/lib/tracking/lead.repository';
+import { WhatsAppCloudError, type WhatsAppCloudFailureKind } from '@/lib/whatsapp/cloud-client';
+import type {
+	InboxChat,
+	InboxChatPage,
+	InboxDelivery,
+	InboxMessage,
+	InboxReplyInput,
+	InboxReplyResult,
+	InboxThread,
+} from '@/lib/whatsapp/inbox-view';
+import {
+	findWhatsAppMessageAttachment,
+	getWhatsAppConversationById,
+	linkWhatsAppConversationToClient,
+	listWhatsAppConversations,
+	markWhatsAppConversationRead,
+	readWhatsAppThread,
+	WHATSAPP_PAGE_SIZE,
+} from '@/lib/whatsapp/inbox.repository';
+import type {
+	WhatsAppConversation,
+	WhatsAppLastMessage,
+	WhatsAppMessage,
+} from '@/lib/whatsapp/inbox.types';
+import { getWhatsAppMediaBucket, readPrivateWhatsAppMedia } from '@/lib/whatsapp/media-storage';
+import { archiveWhatsAppMedia } from '@/lib/whatsapp/media.service';
+import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
+import { evaluateWhatsAppReplyWindow, sendWhatsAppReply } from '@/lib/whatsapp/reply.service';
+
+const UUID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const CURSOR_SEPARATOR = '~';
+const PREVIEW_LENGTH = 120;
+
+const chatNotFound = () => new ApiError(404, 'not_found', 'Este chat ya no existe.');
+
+/** An id that is not a UUID would make the database answer with an error instead of no rows. */
+function assertId(id: string): void {
+	if (!UUID_RE.test(id)) throw chatNotFound();
+}
+
+const isInstant = (value: string): boolean =>
+	/^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+	!Number.isNaN(Date.parse(value));
+
+function readCursor(
+	cursor: string | null,
+	isTie: (value: string) => boolean,
+): [string, string] | undefined {
+	if (!cursor) return undefined;
+	const [value = '', tie = '', ...rest] = cursor.split(CURSOR_SEPARATOR);
+	if (rest.length || !isInstant(value) || !isTie(tie))
+		throw new ApiError(400, 'bad_request', 'No se pudo leer la página siguiente.');
+	return [value, tie];
+}
+
+/** Only a full page can have another one after it. */
+const cursorAfter = <T>(rows: T[], position: (row: T) => [string, string]): string | null =>
+	rows.length === WHATSAPP_PAGE_SIZE
+		? position(rows[rows.length - 1]).join(CURSOR_SEPARATOR)
+		: null;
+
+const textOf = (value: unknown): string | null =>
+	typeof value === 'string' && value.trim() ? value.trim() : null;
+
+/** What a message is, when the inbox can neither show its text nor play it. */
+const NOTES: Record<string, string> = {
+	video: 'Video. El panel solo abre fotos y audios.',
+	document: 'Documento. El panel solo abre fotos y audios.',
+	location: 'Ubicación',
+	contacts: 'Contacto',
+	order: 'Pedido del catálogo de WhatsApp',
+	interactive: 'Respuesta a un botón',
+	button: 'Respuesta a un botón',
+	system: 'Aviso de WhatsApp',
+	image: 'Foto que no se puede abrir',
+	sticker: 'Sticker que no se puede abrir',
+	audio: 'Audio que no se puede abrir',
+};
+const UNKNOWN_NOTE = 'Mensaje que WhatsApp no entrega al panel';
+
+function noteOf(type: string, content: Record<string, unknown>): string {
+	const part = content[type];
+	const note = NOTES[type] ?? UNKNOWN_NOTE;
+	if (type === 'reaction') {
+		const emoji = isRecord(part) ? textOf(part.emoji) : null;
+		return emoji ? `Reaccionó con ${emoji}` : 'Quitó su reacción';
+	}
+	if (type === 'document' && isRecord(part) && textOf(part.filename))
+		return `${textOf(part.filename)}. ${note}`;
+	if (type === 'location' && isRecord(part)) {
+		const place = [textOf(part.name), textOf(part.address)].filter(Boolean).join(', ');
+		return place ? `${note}: ${place}` : note;
+	}
+	if (type === 'contacts' && Array.isArray(part)) {
+		const names = part
+			.map((contact) => isRecord(contact) && isRecord(contact.name) && contact.name)
+			.map((name) => (name ? textOf(name.formatted_name) : null))
+			.filter(Boolean);
+		return names.length ? `${note}: ${names.join(', ')}` : note;
+	}
+	return note;
+}
+
+function mapHrefOf(message: WhatsAppMessage): string | null {
+	const place = message.content.location;
+	if (message.messageType !== 'location' || !isRecord(place)) return null;
+	const [latitude, longitude] = [Number(place.latitude), Number(place.longitude)];
+	if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+	return `https://www.google.com/maps?q=${latitude},${longitude}`;
+}
+
+/** Why a reply was not sent, in words that say what to do. */
+function describeFailure(kind: WhatsAppCloudFailureKind | 'unknown', code?: number | null): string {
+	if (kind === 'configuration')
+		return 'El panel todavía no está conectado al número de WhatsApp: faltan sus claves.';
+	if (code === 190) return 'La clave de WhatsApp venció. Hay que renovarla.';
+	if (code === 131047) return 'Pasaron más de 24 horas desde el último mensaje de la persona.';
+	if (code === 131026) return 'WhatsApp no pudo entregarlo a esta persona.';
+	if (kind === 'rate_limit') return 'WhatsApp pide esperar unos minutos antes de enviar más.';
+	return `WhatsApp no aceptó el mensaje${code ? ` (código ${code})` : ''}.`;
+}
+
+const DELIVERY_ORDER = ['failed', 'read', 'delivered', 'sent'] as const;
+
+function deliveryOf(message: WhatsAppMessage): Pick<InboxMessage, 'delivery' | 'failure'> {
+	if (message.direction === 'inbound') return { delivery: null, failure: null };
+	const reached = DELIVERY_ORDER.find((status) =>
+		message.statuses.some((item) => item.status === status),
+	);
+	if (reached === 'failed') {
+		const status = message.statuses.find((item) => item.status === 'failed');
+		const error = message.content.delivery_error;
+		const kind = isRecord(error) ? (error.kind as WhatsAppCloudFailureKind) : 'response';
+		return { delivery: 'failed', failure: describeFailure(kind, status?.errorCode) };
+	}
+	// Without a status, only a real wamid says that Meta took the message.
+	const accepted: InboxDelivery = message.wamid.startsWith('local:') ? 'unconfirmed' : 'sent';
+	return { delivery: reached ?? accepted, failure: null };
+}
+
+function toMessage(message: WhatsAppMessage): InboxMessage {
+	const media = readWhatsAppMessageMedia(message.messageType, message.content)?.kind ?? null;
+	return {
+		id: message.id,
+		isMine: message.direction === 'outbound',
+		sentAt: message.sentAt,
+		storedAt: message.createdAt,
+		text: message.body,
+		media,
+		note: message.body || media ? null : noteOf(message.messageType, message.content),
+		mapHref: mapHrefOf(message),
+		...deliveryOf(message),
+	};
+}
+
+const PREVIEW_LABELS: Record<string, string> = {
+	image: 'Foto',
+	sticker: 'Sticker',
+	audio: 'Audio',
+	video: 'Video',
+	document: 'Documento',
+	reaction: 'Reacción',
+};
+
+function previewOf(message: WhatsAppLastMessage | null): string | null {
+	if (!message) return null;
+	const { body, messageType, direction } = message;
+	const text =
+		body?.replace(/\s+/g, ' ').trim().slice(0, PREVIEW_LENGTH) ||
+		(PREVIEW_LABELS[messageType] ?? NOTES[messageType] ?? UNKNOWN_NOTE);
+	return direction === 'outbound' ? `Usted: ${text}` : text;
+}
+
+function toChat(chat: WhatsAppConversation, last: WhatsAppLastMessage | null = null): InboxChat {
+	const phone = normalizeCommercialPhone(chat.phoneE164 ?? undefined);
+	return {
+		id: chat.id,
+		name: chat.profileName ?? chat.phoneE164 ?? 'Sin nombre',
+		phone:
+			phone?.national.replace(/^(\d{3})(\d{3})(\d{4})$/, `${phone.countryCode} $1 $2 $3`) ??
+			chat.phoneE164,
+		clientKey: chat.customerId ?? chat.leadId,
+		lastMessageAt: chat.lastMessageAt,
+		preview: previewOf(last),
+		replyUntil: evaluateWhatsAppReplyWindow(chat.lastInboundAt).expiresAt,
+		unreadCount: chat.unreadCount,
+	};
+}
+
+export async function loadInboxChats(cursor: string | null): Promise<InboxChatPage> {
+	const after = readCursor(cursor, (tie) => UUID_RE.test(tie));
+	const chats = await listWhatsAppConversations(
+		after && { lastMessageAt: after[0], id: after[1] },
+	);
+	return {
+		chats: chats.map((chat) => toChat(chat, chat.lastMessage)),
+		nextCursor: cursorAfter(chats, (chat) => [chat.lastMessageAt, chat.id]),
+	};
+}
+
+export async function loadInboxThread(chatId: string, cursor: string | null): Promise<InboxThread> {
+	assertId(chatId);
+	const after = readCursor(cursor, isInstant);
+	const [chat, messages] = await Promise.all([
+		getWhatsAppConversationById(chatId),
+		readWhatsAppThread(chatId, after && { sentAt: after[0], createdAt: after[1] }),
+	]);
+	if (!chat) throw chatNotFound();
+	return {
+		chat: toChat(chat),
+		messages: messages.map(toMessage),
+		nextCursor: cursorAfter(messages, (message) => [message.sentAt, message.createdAt]),
+	};
+}
+
+export async function markInboxChatRead(
+	chatId: string,
+	through: string,
+): Promise<{ unreadCount: number }> {
+	const unreadCount = await markWhatsAppConversationRead(chatId, through);
+	if (unreadCount === null) throw chatNotFound();
+	return { unreadCount };
+}
+
+export async function replyToInboxChat(input: InboxReplyInput): Promise<InboxReplyResult> {
+	let result;
+	try {
+		result = await sendWhatsAppReply({
+			conversationId: input.chatId,
+			body: input.text,
+			clientRequestId: input.requestId,
+		});
+	} catch (error) {
+		// Without its keys the panel stops before it stores or sends anything.
+		if (error instanceof WhatsAppCloudError && error.kind === 'configuration')
+			return { outcome: 'failed', message: describeFailure('configuration') };
+		throw error;
+	}
+	if (result.ok) return { outcome: 'sent' };
+	switch (result.code) {
+		case 'send_unconfirmed':
+			return { outcome: 'unconfirmed' };
+		case 'window_closed':
+			return { outcome: 'closed', message: 'Ya pasaron las 24 horas para contestar.' };
+		case 'meta_send_failed':
+			return {
+				outcome: 'failed',
+				message: describeFailure(result.errorKind, result.errorCode),
+			};
+		case 'conversation_not_found':
+			throw chatNotFound();
+		case 'invalid_input':
+			throw new ApiError(400, 'bad_request', 'El mensaje no se puede enviar así.');
+	}
+}
+
+const mediaNotFound = (message: string) => new ApiError(404, 'not_found', message);
+const mediaUnavailable = (message: string) => new ApiError(503, 'service_unavailable', message);
+
+function toMediaError(error: unknown): unknown {
+	if (!(error instanceof WhatsAppCloudError)) return error;
+	if (error.kind === 'configuration')
+		return mediaUnavailable('Faltan las claves de WhatsApp para descargar este archivo.');
+	if (error.kind === 'media_too_large' || error.kind === 'unsupported_media')
+		return mediaNotFound('El panel no puede abrir este tipo de archivo.');
+	if (error.kind === 'response' && (error.status === 400 || error.status === 404))
+		return mediaNotFound('WhatsApp ya no tiene este archivo: solo lo conserva 7 días.');
+	return mediaUnavailable('WhatsApp no respondió. Intente de nuevo en unos minutos.');
+}
+
+/** The private file of a message. One that was not archived on arrival is archived now. */
+export async function openInboxMedia(messageId: string) {
+	const missing = 'Este mensaje no tiene foto ni audio.';
+	if (!UUID_RE.test(messageId)) throw mediaNotFound(missing);
+	const message = await findWhatsAppMessageAttachment({ id: messageId });
+	if (!message?.media) throw mediaNotFound(missing);
+	const bucket = getWhatsAppMediaBucket();
+	if (!bucket) throw mediaUnavailable('Falta crear el almacén privado de fotos y audios.');
+
+	let { objectKey } = message.media;
+	if (!objectKey) {
+		try {
+			const stored = await archiveWhatsAppMedia({
+				conversationId: message.conversationId,
+				wamid: message.wamid,
+				mediaId: message.media.mediaId,
+			});
+			objectKey = stored?.objectKey ?? null;
+		} catch (error) {
+			throw toMediaError(error);
+		}
+	}
+	const file = objectKey ? await readPrivateWhatsAppMedia(bucket, objectKey) : null;
+	if (!file) throw mediaNotFound('Este archivo ya no está guardado.');
+	return file;
+}
+
+type ClientLink = { customerId: string } | { leadId: string };
+
+const clientKeyOf = (chat: WhatsAppConversation | null): string | null =>
+	chat?.customerId ?? chat?.leadId ?? null;
+
+/** Who already has this phone in «Ventas»: a customer before a lead, and the newest lead. */
+async function findClientByPhone(phone: string | null): Promise<ClientLink | null> {
+	if (!phone) return null;
+	const customer = await findCommercialCustomerByPhone(phone);
+	if (customer) return { customerId: customer.id };
+	const [lead] = await findCommercialLeadsByPhone(phone);
+	return lead ? { leadId: lead.id } : null;
+}
+
+/**
+ * The person of a chat in «Ventas». Without one, it links who already has the same phone there, and
+ * otherwise creates a lead. Two clicks at once leave a single lead.
+ */
+export async function linkInboxChatToClient(chatId: string): Promise<{ clientKey: string }> {
+	const chat = await getWhatsAppConversationById(chatId);
+	if (!chat) throw chatNotFound();
+	const linked = clientKeyOf(chat);
+	if (linked) return { clientKey: linked };
+
+	const known = await findClientByPhone(chat.phoneE164);
+	if (known && (await linkWhatsAppConversationToClient(chatId, known)))
+		return { clientKey: 'customerId' in known ? known.customerId : known.leadId };
+	if (!known) {
+		const { id: leadId } = await createLeadFromChat(chat);
+		let isLinked = false;
+		try {
+			isLinked = await linkWhatsAppConversationToClient(chatId, { leadId });
+		} finally {
+			// A lead that no chat uses would show up in «Ventas» as someone else.
+			if (!isLinked) await deleteUnusedLead(leadId);
+		}
+		if (isLinked) return { clientKey: leadId };
+	}
+	// Another click linked the chat first, or the chat was deleted.
+	const winner = clientKeyOf(await getWhatsAppConversationById(chatId));
+	if (!winner) throw chatNotFound();
+	return { clientKey: winner };
+}
+
+function createLeadFromChat(chat: WhatsAppConversation) {
+	const phone = normalizeCommercialPhone(chat.phoneE164 ?? undefined);
+	return upsertLead({
+		leadCode: createLeadCode(),
+		channel: 'whatsapp',
+		route: 'chat',
+		name: chat.profileName ?? undefined,
+		phone: phone?.national ?? chat.phoneE164 ?? undefined,
+		phoneCountryCode: phone?.countryCode,
+		phoneNational: phone?.national,
+		phoneE164: chat.phoneE164 ?? undefined,
+		// The person opened the chat, which allows answering but not advertising.
+		consentContact: true,
+		consentMarketing: false,
+	});
+}

@@ -55,6 +55,13 @@ const RATE_LIMITS = {
 	'intake:publish': { maxHits: 5, windowSec: 60 },
 	'intake:delete': { maxHits: 10, windowSec: 60 }, // 10 req/min
 
+	// WhatsApp inbox: the screen reads the list and the open chat again every few seconds.
+	'whatsapp:inbox:read': { maxHits: 60, windowSec: 60 },
+	'whatsapp:inbox:mark-read': { maxHits: 60, windowSec: 60 },
+	'whatsapp:inbox:reply': { maxHits: 30, windowSec: 60 },
+	'whatsapp:inbox:client': { maxHits: 20, windowSec: 60 },
+	'whatsapp:media:read': { maxHits: 60, windowSec: 60 },
+
 	// Commercial / Sales Workspace
 	'commercial:customers:create': { maxHits: 20, windowSec: 60 }, // 20 req/min
 	'commercial:clients:read': { maxHits: 60, windowSec: 60 },

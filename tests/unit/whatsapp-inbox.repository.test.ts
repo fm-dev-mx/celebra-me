@@ -12,6 +12,7 @@ import {
 	findOutboundMessageByClientRequestId,
 	findWhatsAppMessageAttachment,
 	getWhatsAppConversationById,
+	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
 	markWhatsAppConversationRead,
 	readWhatsAppThread,
@@ -134,6 +135,7 @@ describe('WhatsApp inbox repository', () => {
 				last_message_at: '2026-12-29T10:00:00+00:00',
 				last_inbound_at: null,
 				unread_count: 2,
+				whatsapp_messages: [{ direction: 'inbound', message_type: 'text', body: 'Hola' }],
 			},
 		]);
 
@@ -148,8 +150,10 @@ describe('WhatsApp inbox repository', () => {
 			lastMessageAt: '2026-12-29T10:00:00+00:00',
 			lastInboundAt: null,
 			unreadCount: 2,
+			lastMessage: { direction: 'inbound', messageType: 'text', body: 'Hola' },
 		});
 		expect(request.mock.calls[0]![0].pathWithQuery).not.toContain('&or=');
+		expect(request.mock.calls[0]![0].pathWithQuery).toContain('whatsapp_messages.limit=1');
 
 		await listWhatsAppConversations(chat);
 		const path = request.mock.calls[1]![0].pathWithQuery;
@@ -159,6 +163,20 @@ describe('WhatsApp inbox repository', () => {
 		expect(decodeURIComponent(path)).toContain(
 			'or=(last_message_at.lt."2026-12-29T10:00:00+00:00",and(last_message_at.eq."2026-12-29T10:00:00+00:00",id.lt."c1"))',
 		);
+	});
+
+	it('links a client only to a chat that has none', async () => {
+		request.mockResolvedValueOnce([{ id: 'c1' }]).mockResolvedValueOnce([]);
+		await expect(linkWhatsAppConversationToClient('c1', { leadId: 'l1' })).resolves.toBe(true);
+		await expect(linkWhatsAppConversationToClient('c1', { customerId: 'p1' })).resolves.toBe(
+			false,
+		);
+		expect(request.mock.calls[0]![0]).toMatchObject({
+			method: 'PATCH',
+			body: { lead_id: 'l1' },
+			pathWithQuery: expect.stringContaining('customer_id=is.null&lead_id=is.null'),
+		});
+		expect(request.mock.calls[1]![0].body).toEqual({ customer_id: 'p1' });
 	});
 
 	it('reads a thread and attaches statuses only to the messages Celebra-me sent', async () => {
