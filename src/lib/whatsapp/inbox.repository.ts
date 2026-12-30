@@ -8,6 +8,7 @@ import type {
 	WhatsAppConversation,
 	WhatsAppDeliveryStatus,
 	WhatsAppMessage,
+	WhatsAppMessageAttachment,
 	WhatsAppMessageDirection,
 	WhatsAppPerson,
 	WhatsAppStoredMediaRef,
@@ -16,6 +17,7 @@ import {
 	deleteWhatsAppMediaForConversation,
 	getWhatsAppMediaBucket,
 } from '@/lib/whatsapp/media-storage';
+import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
 
 /**
  * Server-only storage of the WhatsApp inbox. The tables accept only the service role, so every
@@ -243,6 +245,34 @@ export async function deleteWhatsAppConversationWithoutInbound(
 		method: 'DELETE',
 		useServiceRole: true,
 	});
+}
+
+/** What serving or archiving the attachment of a message needs, or null when it does not exist. */
+export async function findWhatsAppMessageAttachment(
+	message: { id: string } | { wamid: string },
+): Promise<WhatsAppMessageAttachment | null> {
+	const filter =
+		'id' in message
+			? `id=eq.${encodeURIComponent(message.id)}`
+			: `wamid=eq.${encodeURIComponent(message.wamid)}`;
+	const rows = await supabaseRestRequest<
+		Array<{
+			conversation_id: string;
+			wamid: string;
+			message_type: string;
+			content: Record<string, unknown>;
+		}>
+	>({
+		pathWithQuery: `whatsapp_messages?${filter}&select=conversation_id,wamid,message_type,content&limit=1`,
+		useServiceRole: true,
+	});
+	const row = rows[0];
+	if (!row) return null;
+	return {
+		conversationId: row.conversation_id,
+		wamid: row.wamid,
+		media: readWhatsAppMessageMedia(row.message_type, row.content),
+	};
 }
 
 /** Merges private attachment metadata into an already stored message's `content` JSON object. */

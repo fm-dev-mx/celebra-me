@@ -4,10 +4,18 @@ import type { APIContext } from 'astro';
 
 jest.mock('@/lib/server/env', () => ({ getEnv: jest.fn() }));
 jest.mock('@/lib/server/supabase', () => ({ supabaseRestRequest: jest.fn() }));
+jest.mock('@/lib/whatsapp/media.service', () => ({
+	archiveReceivedWhatsAppMedia: jest.fn(async () => undefined),
+}));
 
 import { getEnv } from '@/lib/server/env';
 import { supabaseRestRequest, type SupabaseRequestOptions } from '@/lib/server/supabase';
+import { archiveReceivedWhatsAppMedia } from '@/lib/whatsapp/media.service';
 import { GET, POST } from '@/pages/api/webhooks/whatsapp';
+
+const archive = archiveReceivedWhatsAppMedia as jest.MockedFunction<
+	typeof archiveReceivedWhatsAppMedia
+>;
 
 const APP_SECRET = 'app-secret-for-tests';
 const VERIFY_TOKEN = 'verify-token-for-tests';
@@ -108,6 +116,7 @@ beforeEach(() => {
 	statuses = new Map();
 	request.mockReset().mockImplementation(fakeDatabase as typeof supabaseRestRequest);
 	waitUntil.mockReset();
+	archive.mockClear();
 	logs = (['info', 'warn', 'error', 'log'] as const).map((level) =>
 		jest.spyOn(console, level).mockImplementation(() => undefined),
 	);
@@ -296,6 +305,26 @@ describe('WhatsApp webhook storage', () => {
 			p_content: { image: { id: 'media-1' }, referral: { source_id: 'ad-1' } },
 		});
 		expect(messages.get('wamid.2')).toMatchObject({ p_body: 'Sí' });
+	});
+
+	it('archives photos and audios after the response, and only once they are stored', async () => {
+		const media = (id: string, type: string) =>
+			textMessage(id, undefined, { type, text: undefined, [type]: { id: `file-${id}` } });
+		const value = {
+			messages: [
+				media('wamid.1', 'image'),
+				media('wamid.2', 'audio'),
+				media('wamid.3', 'video'),
+				textMessage('wamid.4'),
+			],
+		};
+		request.mockRejectedValueOnce(new Error('database down'));
+		expect((await send(value)).status).toBe(500);
+		expect(archive).not.toHaveBeenCalled();
+
+		expect((await send(value)).status).toBe(200);
+		expect(archive).toHaveBeenCalledWith(['wamid.1', 'wamid.2']);
+		expect(waitUntil).toHaveBeenCalledTimes(1);
 	});
 
 	it('removes characters Postgres rejects', async () => {

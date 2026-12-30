@@ -8,7 +8,10 @@ import {
 	WhatsAppCloudClient,
 	WhatsAppCloudError,
 } from '@/lib/whatsapp/cloud-client';
-import { attachWhatsAppMediaReference } from '@/lib/whatsapp/inbox.repository';
+import {
+	attachWhatsAppMediaReference,
+	findWhatsAppMessageAttachment,
+} from '@/lib/whatsapp/inbox.repository';
 import {
 	getWhatsAppMediaBucket,
 	putPrivateWhatsAppMedia,
@@ -61,4 +64,32 @@ export async function archiveWhatsAppMedia(
 	}
 
 	return stored;
+}
+
+/**
+ * Archives the photos and audios of a webhook, one at a time because each may take 16 MB of
+ * memory. It never fails: opening the message in the inbox archives what is missing while Meta
+ * still has the file. Logs only counts and error kinds.
+ */
+export async function archiveReceivedWhatsAppMedia(wamids: readonly string[]): Promise<void> {
+	if (!wamids.length) return;
+	if (!getWhatsAppMediaBucket()) {
+		console.warn(`[whatsapp-media] No private bucket: ${wamids.length} files not archived.`);
+		return;
+	}
+	for (const wamid of wamids) {
+		try {
+			// Read again, because Meta may deliver the same webhook more than once.
+			const message = await findWhatsAppMessageAttachment({ wamid });
+			if (!message?.media || message.media.objectKey) continue;
+			await archiveWhatsAppMedia({
+				conversationId: message.conversationId,
+				wamid,
+				mediaId: message.media.mediaId,
+			});
+		} catch (error) {
+			const kind = error instanceof WhatsAppCloudError ? error.kind : 'storage';
+			console.error(`[whatsapp-media] A received file was not archived (${kind}).`);
+		}
+	}
 }

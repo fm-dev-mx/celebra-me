@@ -10,6 +10,7 @@ import {
 	deleteWhatsAppMessage,
 	exportWhatsAppChats,
 	findOutboundMessageByClientRequestId,
+	findWhatsAppMessageAttachment,
 	getWhatsAppConversationById,
 	listWhatsAppConversations,
 	markWhatsAppConversationRead,
@@ -395,6 +396,28 @@ describe('WhatsApp inbox repository', () => {
 			pathWithQuery: 'whatsapp_conversations?id=eq.c1&last_inbound_at=is.null',
 			method: 'DELETE',
 		});
+	});
+
+	it('finds the attachment of a message by id or by wamid', async () => {
+		request.mockResolvedValueOnce([
+			{
+				conversation_id: 'c1',
+				wamid: 'wamid.in.1',
+				message_type: 'image',
+				content: { image: { id: 'photo-1' } },
+			},
+		]);
+		await expect(findWhatsAppMessageAttachment({ id: 'm1' })).resolves.toEqual({
+			conversationId: 'c1',
+			wamid: 'wamid.in.1',
+			media: { kind: 'photo', mediaId: 'photo-1', objectKey: null },
+		});
+		request.mockResolvedValueOnce([]);
+		await expect(findWhatsAppMessageAttachment({ wamid: 'wamid.a==' })).resolves.toBeNull();
+		expect(request.mock.calls.map(([{ pathWithQuery }]) => pathWithQuery)).toEqual([
+			expect.stringContaining('whatsapp_messages?id=eq.m1&'),
+			expect.stringContaining('whatsapp_messages?wamid=eq.wamid.a%3D%3D&'),
+		]);
 	});
 
 	it('merges private media metadata into an existing message content object', async () => {

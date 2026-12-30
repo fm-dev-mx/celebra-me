@@ -10,6 +10,8 @@ import {
 	withPrivateCache,
 } from '@/lib/server/http';
 import { resolveAfterResponseContext, runAfterResponse } from '@/lib/server/platform-request';
+import { archiveReceivedWhatsAppMedia } from '@/lib/whatsapp/media.service';
+import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
 import {
 	getWhatsAppWebhookConfig,
 	isWhatsAppSignatureValid,
@@ -52,21 +54,33 @@ export const GET: APIRoute = ({ url }) => {
  * Only stored events are acknowledged: a failure or a slow database answers 5xx, so Meta delivers
  * the webhook again and no message is lost. Past the deadline the attempt under way goes on after the
  * response; if it ends well, the second delivery finds the rows and adds nothing.
+ *
+ * Photos and audios are archived after the response, once their messages are stored.
  */
 async function storeWithinDeadline(events: WhatsAppWebhookEvents, locals: unknown): Promise<void> {
 	const storing = storeWhatsAppWebhook(events);
+	const context = resolveAfterResponseContext(locals);
+	const archive = () =>
+		archiveReceivedWhatsAppMedia(
+			events.messages
+				.filter(({ messageType, content }) =>
+					readWhatsAppMessageMedia(messageType, content),
+				)
+				.map(({ wamid }) => wamid),
+		);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const deadline = new Promise<'slow'>((resolve) => {
 		timer = setTimeout(() => resolve('slow'), STORE_DEADLINE_MS);
 	});
 	try {
-		if ((await Promise.race([storing, deadline])) !== 'slow') return;
+		if ((await Promise.race([storing, deadline])) !== 'slow') {
+			runAfterResponse(context, archive, { label: 'whatsapp-media' });
+			return;
+		}
 	} finally {
 		clearTimeout(timer);
 	}
-	runAfterResponse(resolveAfterResponseContext(locals), () => storing, {
-		label: 'whatsapp-webhook',
-	});
+	runAfterResponse(context, () => storing.then(archive), { label: 'whatsapp-webhook' });
 	throw new ApiError(503, 'service_unavailable', 'Storage is slow. Deliver the webhook again.');
 }
 
