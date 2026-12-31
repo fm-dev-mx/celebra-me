@@ -23,6 +23,16 @@ jest.mock('@/lib/commercial/commercial-retention.service', () => ({
 		complete: true,
 	})),
 }));
+jest.mock('@/lib/whatsapp/retention.service', () => ({
+	runWhatsAppRetention: jest.fn(async () => ({
+		conversationsDeleted: 0,
+		orphanStatusesDeleted: 0,
+		mediaObjectsDeleted: 0,
+		mediaPurge: 'skipped',
+		batches: 1,
+		complete: true,
+	})),
+}));
 jest.mock('@/lib/commercial/meta-capi/estimated-lead-value', () => ({
 	runMetaEstimatedLeadValueRecalculation: jest.fn(async () => 'completed'),
 }));
@@ -127,6 +137,23 @@ describe('Worker entry', () => {
 		expect(inner.status).toBe(307);
 		expect(handle).not.toHaveBeenCalled();
 		resetAppLoopbackForTests();
+	});
+
+	it('answers a video range itself instead of the Astro handler', async () => {
+		const assets = { fetch: jest.fn(async () => new Response('0123456789')) };
+		const request = new Request('https://www.celebra-me.com/videos/demo/opening.mp4', {
+			headers: { range: 'bytes=0-1' },
+		});
+
+		const response = await worker.fetch(
+			request,
+			{ ...env, ASSETS: assets },
+			executionContext(),
+		);
+
+		expect(response.status).toBe(206);
+		expect(await response.text()).toBe('01');
+		expect(handle).not.toHaveBeenCalled();
 	});
 
 	it('routes self-requests to the Astro handler in process', async () => {

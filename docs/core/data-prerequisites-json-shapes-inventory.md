@@ -54,8 +54,7 @@ schema defaults; no runtime code assumes an internal JSON shape).
   - **Confidence:** partial
 - **#:** 4
   - **Table.column:** `tracking_events.event_properties`
-  - **Reader (file):** `src/lib/commercial/quote-reminders.service.ts`,
-    `src/lib/tracking/demo-engagement.server.ts`, `demo-conversion-report.server.ts`;
+  - **Reader (file):** `src/lib/tracking/demo-conversion-report.server.ts`;
     `scripts/manual/data-prerequisites/20261111_tracking_event_lead_code.sql:9`,
     `scripts/manual/production-patches/20261112_tracking_events_blank_lead_code.sql:11`;
     `supabase/functions/`: none
@@ -177,8 +176,8 @@ schema defaults; no runtime code assumes an internal JSON shape).
 - **#:** 15
   - **Table.column:** `audit_logs.old_data`/`new_data`, `guest_invitation_audit.payload`,
     `guest_engagement_events.properties`
-  - **Reader (file):** Written by RPCs and triggers; `quote-reminders.service.ts` reads `audit_logs`
-    rows without the JSON; `scripts/`: none (only row counts/integrity); `supabase/functions/`: none
+  - **Reader (file):** Written by RPCs and triggers; `scripts/`: none (only row counts/integrity);
+    `supabase/functions/`: none
   - **Assumed shape:** Write-only audit trail; no code assumes their shape.
   - **Risk:** Low
   - **Confidence:** traced (no shape read)

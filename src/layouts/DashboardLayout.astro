@@ -3,6 +3,7 @@ import '@/styles/dashboard.scss';
 import DashboardSidebar from '@/components/dashboard/shell/DashboardSidebar.astro';
 import BrandIcons from '@/components/common/BrandIcons.astro';
 import { CLIENTS_PAGE } from '@/lib/commercial/client-view';
+import { INBOX_PAGE } from '@/lib/whatsapp/inbox-view';
 import { toDisplayRole } from '@/lib/rsvp/auth/roles';
 import type { DashboardNavItem } from '@/interfaces/dashboard/admin.interface';
 import { resolveDashboardEnvBanner } from '@/lib/server/dashboard-env-banner';
@@ -52,6 +53,7 @@ const navItems: DashboardNavItem[] = [
 	{ label: 'Plataforma', href: '/dashboard/admin/plataforma', adminOnly: true },
 	{ label: 'Producción de invitaciones', href: '/dashboard/invitaciones', adminOnly: true },
 	{ label: 'Ventas', href: CLIENTS_PAGE, adminOnly: true },
+	{ label: 'WhatsApp', href: INBOX_PAGE, adminOnly: true },
 	{ label: 'Números', href: '/dashboard/commercial', adminOnly: true },
 	{ label: 'Usuarios', href: '/dashboard/usuarios', adminOnly: true },
 ];

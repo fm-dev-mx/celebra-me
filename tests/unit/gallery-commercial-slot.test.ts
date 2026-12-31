@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { transpileModule, ScriptTarget } from 'typescript';
 import { getDemoConversion, hasDemoConversion } from '@/lib/invitation/demo-conversion';
+import { groupVenues } from '@/lib/invitation/location-helper';
 import { DEMO_INVITATIONS } from '@/invitations/demos';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
@@ -27,13 +28,65 @@ it('preserves all Brisa gallery photos and supplies independent commercial image
 	expect(metadata?.conversionPhotos?.gallery.key).not.toBe(
 		metadata?.conversionPhotos?.closing.key,
 	);
-	expect(getDemoConversion('demo-xv-celestial-blue')?.galleryImage).toBeUndefined();
-	// Celestial keeps all its photos; its commercial card lives only at the close.
-	expect(getDemoConversion('demo-xv-celestial-blue')?.showGalleryConversion).toBe(false);
-	expect(getDemoConversion('demo-xv-enchanted-rose')?.showGalleryConversion).toBe(true);
 	expect(read('src/components/invitation/Gallery.astro')).toContain(
 		'<slot name="after-gallery" />',
 	);
+});
+
+it.each(['demo-xv-celestial-blue', 'demo-boda-anil', 'demo-xv-western'])(
+	'sells after the gallery of %s with a photograph that is not one of the album',
+	(slug) => {
+		expect(getDemoConversion(slug)?.galleryImage?.image).toBeDefined();
+		const cardKey = DEMO_INVITATIONS.find((item) => item.slug === slug)?.conversionPhotos
+			?.gallery.key;
+		expect(cardKey).toBeDefined();
+		const content = JSON.parse(read(`src/invitations/demos/${slug}/content.json`));
+		expect(JSON.stringify(content)).not.toContain(`"${cardKey}"`);
+	},
+);
+
+it('draws the Serenata commercial card after the pinned album and keeps its five photos', () => {
+	const gallery = read('src/components/invitation/Gallery.astro');
+	const [, unpinned] = gallery.split('<SceneWrapper {...sceneProps}>');
+	const [scene, afterScene] = unpinned.split('</SceneWrapper>');
+	expect(scene).not.toContain('after-gallery');
+	expect(afterScene).toContain('<slot name="after-gallery" />');
+
+	const demo = getDemoConversion('demo-xv-serenata');
+	expect(demo?.galleryImage?.image).toBeDefined();
+	expect(demo?.closingImage).toBeDefined();
+	const content = JSON.parse(read('src/invitations/demos/demo-xv-serenata/content.json'));
+	expect(content.gallery.items).toHaveLength(5);
+	const metadata = DEMO_INVITATIONS.find((item) => item.slug === 'demo-xv-serenata');
+	const cardKey = metadata?.conversionPhotos?.gallery.key;
+	expect(cardKey).toBeDefined();
+	expect(cardKey).not.toBe(metadata?.conversionPhotos?.closing.key);
+	expect(JSON.stringify(content)).not.toContain(`"${cardKey}"`);
+});
+
+it('gives the Joyero commercial cards two photographs of their own', () => {
+	const demo = getDemoConversion('demo-xv-joyero');
+	expect(demo?.galleryImage?.image).toBeDefined();
+	expect(demo?.closingImage).toBeDefined();
+	const content = read('src/invitations/demos/demo-xv-joyero/content.json');
+	const photos = DEMO_INVITATIONS.find(
+		(item) => item.slug === 'demo-xv-joyero',
+	)?.conversionPhotos;
+	const keys = [photos?.gallery.key, photos?.closing.key];
+	expect(new Set(keys).size).toBe(2);
+	for (const key of keys) expect(content).not.toContain(`"${key}"`);
+});
+
+it('sends both Serenata venues to one map point without merging their cards', () => {
+	const { location } = JSON.parse(read('src/invitations/demos/demo-xv-serenata/content.json'));
+	const points = location.venues.map((venue: { googleMapsUrl: string }) =>
+		new URL(venue.googleMapsUrl).searchParams.get('query'),
+	);
+	expect(points).toHaveLength(2);
+	expect(points[0]).toBe(points[1]);
+	// Identical URL strings collapse into one card and drop the second venue name, so the two
+	// links write the same query with different space encodings.
+	expect(groupVenues(location.venues)).toHaveLength(2);
 });
 
 it('keeps commercial closing after the invitation farewell and retains tracking contracts', () => {
@@ -115,17 +168,11 @@ it('isolates native enlargement and commercial navigation while preserving legac
 it('quotes each demo position with its own reference and a distinct tracked cta', () => {
 	const demo = getDemoConversion('demo-xv-celestial-blue')!;
 	const text = (link: string) => new URL(link).searchParams.get('text');
-	expect(text(demo.quoteLinks.floating)).toMatch(/Ref\. XV-CELESTIAL-FLOTANTE$/);
 	expect(text(demo.quoteLinks.gallery)).toMatch(/Ref\. XV-CELESTIAL-GALERIA$/);
 	expect(text(demo.quoteLinks.closing)).toMatch(/Ref\. XV-CELESTIAL-CIERRE$/);
-	const floating = read('src/components/invitation/DemoFloatingQuote.astro');
-	expect(floating).toContain('href={demo.quoteLinks.floating}');
-	expect(floating).toContain('data-track-cta="demo_quote_floating"');
-	expect(floating).not.toContain('data-preserve-message');
-	expect(floating).not.toContain('data-lead-capture');
-	expect(read('src/pages/[eventType]/[slug].astro')).toContain(
-		'<DemoFloatingQuote demo={demoConversion} />',
-	);
+	expect(Object.keys(demo.quoteLinks)).toEqual(['gallery', 'closing']);
+	// Nothing floats over the invitation: a demo sells only from its two panels.
+	expect(read('src/pages/[eventType]/[slug].astro')).not.toMatch(/FloatingQuote/);
 });
 
 it('links every demo to the next one of its event, wrapping to the first, and back home', () => {
@@ -134,6 +181,7 @@ it('links every demo to the next one of its event, wrapping to the first, and ba
 		'demo-xv-enchanted-rose',
 		'demo-xv-editorial',
 		'demo-xv-joyero',
+		'demo-xv-western',
 	].map((slug) => getDemoConversion(slug)!);
 	const hrefs = xv.map((demo) => demo.nextDemo?.href);
 	expect(new Set(hrefs).size).toBe(xv.length);
@@ -143,6 +191,10 @@ it('links every demo to the next one of its event, wrapping to the first, and ba
 		name: 'Joyero',
 	});
 	expect(getDemoConversion('demo-xv-joyero')?.nextDemo).toEqual({
+		href: '/western',
+		name: 'Western',
+	});
+	expect(getDemoConversion('demo-xv-western')?.nextDemo).toEqual({
 		href: '/serenata',
 		name: 'Serenata',
 	});

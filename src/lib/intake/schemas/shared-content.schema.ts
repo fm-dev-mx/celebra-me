@@ -12,6 +12,7 @@ import { ENVELOPE_SEAL_COLORS } from '@/lib/invitation/reveal-card';
 import {
 	envelopeOpeningVideoSchema,
 	envelopeRevealVariantSchema,
+	envelopeVeilSchema,
 } from '@/lib/schemas/content/envelope.schema';
 import {
 	COUNTDOWN_CALENDAR_MARKS,
@@ -86,6 +87,8 @@ export const venueEntrySchema = venueSchema
 		type: z.enum(['ceremony', 'reception', 'custom']),
 		label: optionalText(200),
 		venueEvent: optionalText(200),
+		/** Same bounds as the published venue; the editor keeps it but does not edit it. */
+		durationMinutes: z.number().int().min(15).max(1440).optional(),
 		isVisible: z.boolean().optional().default(true),
 		sortOrder: z.number().int().min(0).optional(),
 	})
@@ -301,6 +304,15 @@ export const envelopeSchema = z
 		sealVariant: z.enum(['wax-organic', 'wax-medallion', 'premium-rose']).optional(),
 		sealImage: editableAssetSchema.optional(),
 		backdropImage: editableAssetSchema.optional(),
+		jewelCase: z
+			.object({
+				scene: editableAssetSchema,
+				lid: editableAssetSchema,
+				lidInside: editableAssetSchema,
+			})
+			.strict()
+			.optional(),
+		veil: envelopeVeilSchema.optional(),
 		microcopy: z.string().max(100).optional(),
 		documentLabel: z.string().max(60).optional(),
 		stampText: z.string().max(60).optional(),

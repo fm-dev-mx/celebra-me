@@ -28,9 +28,7 @@ const TILES: Array<[label: string, value: string, notes: string[]]> = [
 ];
 
 const ATTENTION: Array<[title: string, href: string]> = [
-	['2 pedidos con saldo', '/dashboard/ventas?filtro=por-cobrar'],
-	['1 lead sin etapa', '/dashboard/ventas?filtro=prospectos'],
-	['1 pedido sin origen', '/dashboard/ventas'],
+	['1 pedido sin origen', '/dashboard/ventas?cliente=funnel-order-3&editar=funnel-order-3'],
 	['1 envío a Meta sin confirmar', '/dashboard/commercial?vista=tecnico'],
 ];
 
@@ -114,9 +112,10 @@ test('each view has its own address and works from the keyboard', async ({ page 
 		'page',
 	);
 	await expect(views.getByRole('link', { name: 'Ventas' })).toHaveCount(0);
+	// «Técnico» is reached from the delivery notice, not from a tab.
+	await expect(views.getByRole('link', { name: 'Técnico' })).toHaveCount(0);
 	for (const [name, id] of [
 		['Demos', 'demos'],
-		['Técnico', 'tecnico'],
 		['Números', 'numeros'],
 	]) {
 		await views.getByRole('link', { name }).focus();

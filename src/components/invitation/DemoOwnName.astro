@@ -1,0 +1,23 @@
+---
+import ownNameScript from '@/lib/invitation/demo-own-name.inline.js?raw';
+import { KEPT_NAME_KEY } from '@/lib/landing/named-quote';
+
+/**
+ * A demo with the name its visitor typed on a sales page. It goes before the content it renames, and
+ * without a kept name it changes nothing.
+ */
+interface Props {
+	/** The sample name as the demo writes it, the longest form first. */
+	forms: readonly string[];
+}
+const { forms } = Astro.props;
+---
+
+<script is:inline data-demo-own-name data-key={KEPT_NAME_KEY} data-forms={JSON.stringify(forms)} set:html={ownNameScript} />
+
+<script>
+	import { mountDemoOwnName } from '@/lib/invitation/demo-own-name';
+
+	const source = document.querySelector<HTMLElement>('[data-demo-own-name]');
+	if (source?.dataset.forms) mountDemoOwnName(JSON.parse(source.dataset.forms));
+</script>

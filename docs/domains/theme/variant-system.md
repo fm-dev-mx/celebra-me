@@ -180,8 +180,34 @@ invitation profiles.
 - envelope.revealVariant silver-thread: no envelope and no letter. A monogram drawn in one stroke
   waits on a plain ground with the guest name and one instruction; on open the same stroke runs on
   to the cover and the ground clears under it. When `--silver-thread-traces-arch: true` the stroke
-  traces the hero arch on its way. Reduced motion keeps a static monogram and a plain fade. Profiles
-  tune it only through `--silver-thread-*` tokens; `adriana-e-israel` is its first consumer.
+  traces the hero arch on its way. When `--silver-thread-reaches-names: true` it turns
+  `--silver-thread-accent`, runs down the side and lands as the underline of the names, which the
+  invitation paints with the `$underline` of `quiet.name-layout` (first consumer: the Añil demo).
+  Reduced motion keeps a static monogram and a plain fade. Profiles tune it only through
+  `--silver-thread-*` tokens; `adriana-e-israel` is its first consumer.
+- envelope.revealVariant filmed-letter: a pre-rendered film of a photographic envelope
+  (`envelope.openingVideo`, with a `wide` cut) under live words. The envelope carries the sender,
+  the occasion and the guest; the film opens it and brings the letter to the camera, the words are
+  written on the sheet by the film's own clock, and on a framed-portrait cover the sheet then
+  becomes the title card while the portrait slides out from behind it. The envelope and the finished
+  letter must be centred in the film, with their width as a fixed share of the frame
+  (`--filmed-letter-*-share`). A film that is refused, late or stalled shows the `lastFrame` letter;
+  reduced motion opens on it (`reducedMotionLetter`). Profiles tune it only through
+  `--filmed-letter-*` tokens and `--env-letter-hold`; the Rosa encantada demo is its first consumer.
+  Each demo with its own film sets the inks of its paper in its profile.
+- envelope.revealVariant mirror-ball: a pre-rendered film of a mirror ball (`envelope.openingVideo`,
+  with a `wide` cut) that turns, spills its light over the room and clears onto the cover, under
+  live words. It shares the player of `filmed-letter` (`src/lib/invitation/gate-film.ts`), but it
+  has no letter to rest on: a film that is refused, late or stalled clears onto the cover, and
+  reduced motion goes straight to it. Profiles tune it only through `--mirror-ball-*` tokens; the
+  demos are its first consumers.
+- envelope.revealVariant jewel-case: no envelope and no letter. A closed case seen from above
+  carries the names, the date and the guest on its lid; on open the lid turns back, the view travels
+  into the stone of the crown and its light clears onto the cover (3.2 s). Reduced motion clears the
+  lid without turning and rests on the open case (1.8 s). The three pictures come from
+  `envelope.jewelCase`; new artwork must keep the case geometry noted in `_jewel-case.scss`.
+  Profiles tune it only through `--jewel-case-*` tokens; the Joyero demo is its first consumer, and
+  every demo that offers the case ships the three pictures in its own colour.
 - envelope.revealVariant seaside-lineart: a shoreline letter. Flat sky field with a fine grain, a
   clean envelope front (name, recipient, pearl wax `shell` seal), one instruction, a wave liner
   shown while the flap opens, and a deckle-edged card with a single shell over a hand-drawn
@@ -210,6 +236,12 @@ invitation profiles.
   holds the cover photograph; when the hero is `night-arch`, that window flies onto the cover arch
   before the page opens. Profiles tune it only through optional `--night-envelope-*` tokens. Proven
   on the Olivia y Antonio invitation (`/boda/olivia-y-antonio`).
+- envelope.revealVariant veil: no envelope. A sea veil in the wind covers the real cover; a tap
+  sends it off in 3 s while the hero words are written, and the page opens on that same cover. The
+  cloth motion is baked by `scripts/veil/bake-veil-cloth.mjs` (phone, landscape and wide), so the
+  phone only draws it. `envelope.veil` places it on each cover photo. Under reduced motion or
+  without WebGL it fades in 0.6 s. Profiles tune it only through optional `--veil-*` tokens. Proven
+  on the Brisa XV demo (`/brisa`).
 - envelope.revealVariant disco-night: the night-envelope letter under a disco ceiling. It loads the
   night-envelope sheet and adds a faceted mirror-ball seal, sequin sparks and a lit frame on the
   card window; the colors still come from `--night-envelope-*`, and `--disco-night-*` (deep,
@@ -219,7 +251,8 @@ invitation profiles.
   its hinge and shows a star-chart liner, the pocket sinks while a pearl letter with a crescent
   emblem and a double silver rule slides out of it, then the letter comes forward and settles where
   the envelope was. Curved flap and pocket edges, no circles. Profiles tune it only through optional
-  `--celestial-letter-*` tokens. Proven on the Celestial XV demo (`/celestial`).
+  `--celestial-letter-*` tokens. Drawn for the Celestial XV demo, which opens today with its own
+  `filmed-letter`; no demo uses this one.
 - composition.ornaments storybook-lanterns: the tale told with light — a single gold-leaf thread at
   the quote opening, family close and location close and under the closing signature; lantern-light
   fields in three depths behind the countdown and the closing that kindle as they scroll in and
@@ -380,6 +413,9 @@ invitation profiles.
 - rsvp `flow: 'steps'` (any variant): the same form one question per step — answer, then who comes
   (name, phone and party size when they apply), then the message and send. Same hook, payload and
   API as the form. `--rsvp-steps-*`.
+- rsvp `holdPosition: true` (any variant or flow): choosing, focusing and submitting leave the page
+  where it is, except when the thank-you is not fully visible. For replies that fill one screen in
+  every state and clear the fixed menu with their own top padding.
 - itinerary.stacked-cards hooks: besides tone and size, `--stacked-cards-align`, `-padding`,
   `-numeral` (for example `counter(moment, upper-roman) ' · ' / ''`), `-rule`, `-motif`,
   `-ornament`, `-header-gap` and `-shade(-strength)` compose a card without new markup; every

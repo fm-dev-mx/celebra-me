@@ -355,3 +355,31 @@
 		}
 	}
 }
+
+// Step-by-step register without a focus box around its titles, and with one button shape.
+@mixin quiet-register-steps {
+	.rsvp-section > .rsvp[data-variant='framed-register'] {
+		// Each step moves focus to its heading so it is announced; it is not a control, so it draws no
+		// focus box around the title.
+		.rsvp-steps .rsvp-steps__heading:focus-visible {
+			outline: none;
+		}
+
+		// The note belongs to the adults above it; the children's field starts after its own air.
+		.rsvp__guest-hint {
+			margin-bottom: 1.75rem;
+		}
+
+		// After the answer, the second action keeps the pill and the lettering of the first.
+		.rsvp__secondary-button {
+			min-height: 3.4rem;
+			border-radius: var(--radius-pill);
+			font-family: var(--indigo-font-serif);
+			font-size: var(--indigo-action-size);
+			font-style: italic;
+			font-weight: 500;
+			letter-spacing: 0.02em;
+			text-transform: none;
+		}
+	}
+}

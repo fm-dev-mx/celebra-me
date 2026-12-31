@@ -57,7 +57,7 @@ $wet-sand: rgb(24 40 42);
 		font-size: 1em;
 		font-style: italic;
 		line-height: inherit;
-		color: rgb(150 114 60);
+		color: rgb(90 62 23);
 	}
 
 	.invitation-hero__secondary-name {
@@ -65,10 +65,54 @@ $wet-sand: rgb(24 40 42);
 		line-height: inherit;
 	}
 
+	// On a short phone the date sits higher over lighter sand, so the shade climbs with it.
+	@media (orientation: portrait) and (width < 40rem) and (height <= 44rem) {
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, $wet-sand 78%, transparent) 0%,
+				color-mix(in srgb, $wet-sand 50%, transparent) 16%,
+				transparent 32%
+			);
+		}
+	}
+
 	// Tablets crop the tall photograph: lower it so the sky still holds the names.
 	@media (40rem <= width < 62rem) {
 		.invitation-hero__background img {
 			object-position: 58% 36%;
+		}
+
+		// The lowered photograph leaves lighter sand under the place, so the shade climbs with it.
+		.invitation-hero__background::after {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, $wet-sand 82%, transparent) 0%,
+				color-mix(in srgb, $wet-sand 58%, transparent) 14%,
+				transparent 32%
+			);
+		}
+	}
+
+	// A phone on its side: the names start under the menu, and the date and the
+	// place join them on the clear sky, in the same ink, off the veil and the foam.
+	@media (orientation: landscape) and (height <= 500px) and (width < 62rem) {
+		.invitation-hero__title-wrapper {
+			top: 4.25rem;
+		}
+
+		.invitation-hero__details {
+			inset: calc(5rem + 21.6svh) auto auto 1.5rem;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.1rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			max-width: none;
+			text-align: left;
+			color: $sea-ink;
 		}
 	}
 
@@ -87,6 +131,24 @@ $wet-sand: rgb(24 40 42);
 .event--demo-brisa {
 	@include quiet.sound-wave(rgb(236 222 194));
 
+	// The scrolled bar and the open menu are pale paper: the icon keeps the ink of the names.
+	.header-base {
+		--hamburger-color: #{$sea-ink};
+		--hamburger-color-menu-open: #{$sea-ink};
+		--mobile-drawer-footer-copy: rgb(var(--brisa-sea-rgb) / 92%);
+	}
+
+	// Quiet lines of the bar and the open menu, over the pale paper.
+	.header-base .event-header__action-btn:not(.event-header__action-btn--cta),
+	.header-base .mobile-nav-return .mobile-nav-return__btn {
+		opacity: 100%;
+	}
+
+	// The shared menu prints only the bride's name; the couple's names are completed here.
+	#event-header .mobile-nav-header__name::after {
+		content: ' & Diego';
+	}
+
 	// Over the pale sky the menu writes in the same ink as the names, with no shade behind it.
 	&:not(:has(.header-base--scrolled)) .header-base {
 		--nav-transparent-scrim: none;
@@ -95,36 +157,274 @@ $wet-sand: rgb(24 40 42);
 		--header-nav-color-transparent: #{$sea-ink};
 		--header-nav-shadow-transparent: none;
 		--header-nav-filter-transparent: none;
-		--hamburger-color: #{$sea-ink};
-		--hamburger-color-menu-open: var(--color-text-primary);
 	}
 }
 
-// The card in the envelope frames the same photograph. Phones narrow the frame so both names fit
-// under it, without the date that the cover already gives; wide screens give the landscape the full
-// card and shorten the card to it.
-.event--demo-brisa.theme-preset--jewelry-box-wedding .envelope-reveal-stage {
-	--night-envelope-window-width: 41%;
-
-	.invitation-reveal-card__date {
-		display: none;
-	}
-
-	// The guest's name steps out before the photograph lands over it.
-	&.is-handing-off .envelope-guest-external {
-		opacity: 0%;
-		transition: opacity 200ms ease-out;
-	}
-
-	@media (width >= 62rem) {
-		--night-envelope-window-width: 100%;
-
-		.invitation-reveal-card {
-			aspect-ratio: 0.88;
+.event--demo-brisa.theme-preset--jewelry-box-wedding {
+	// Six photographs in one sheet: phones keep the two mirrored blocks, wider screens set them side
+	// by side, so the two principal photographs close the row and the four small ones meet inside.
+	.gallery-section[data-variant='mirrored-mosaic'] {
+		.gallery-section__eyebrow {
+			display: block;
+			font-family: var(--font-label);
+			font-size: var(--brisa-label-size);
+			font-weight: 600;
+			letter-spacing: var(--brisa-label-tracking);
+			text-transform: uppercase;
+			color: var(--brisa-sand-ink);
 		}
 
-		.night-envelope-window {
-			border-radius: 0.3rem;
+		.gallery-section__header {
+			margin-bottom: 2rem;
 		}
+
+		// The preset gives its own spans and ratios by position; the sheet needs its own.
+		.gallery-grid__item:nth-child(n) {
+			grid-row: auto;
+			aspect-ratio: 2 / 3;
+		}
+
+		.gallery-grid__item:nth-child(1),
+		.gallery-grid__item:nth-child(6) {
+			grid-row: span 2;
+			aspect-ratio: auto;
+		}
+
+		.gallery-grid__item:nth-child(1) {
+			grid-column: 1 / span 2;
+		}
+
+		.gallery-grid__item:nth-child(2),
+		.gallery-grid__item:nth-child(3) {
+			grid-column: 3;
+		}
+
+		.gallery-grid__item:nth-child(4),
+		.gallery-grid__item:nth-child(5) {
+			grid-column: 1;
+		}
+
+		.gallery-grid__item:nth-child(6) {
+			grid-column: 2 / span 2;
+		}
+
+		@media (width >= 48rem) {
+			.gallery-grid {
+				grid-template-columns: repeat(6, minmax(0, 1fr));
+
+				// The sheet is half as tall as it is wide, so the height of the screen caps its width.
+				width: min(100% - 3rem, 75rem, 130svh);
+			}
+
+			.gallery-grid__item:nth-child(4),
+			.gallery-grid__item:nth-child(5) {
+				grid-column: 4;
+			}
+
+			.gallery-grid__item:nth-child(6) {
+				grid-column: 5 / span 2;
+			}
+		}
+	}
+
+	// The sales card keeps the photograph clear: the words stand on their own sea panel, under the
+	// photograph on phones and beside it on wide or landscape screens.
+	.demo-conversion[data-placement='gallery'] {
+		background: var(--brisa-sea-deep);
+
+		&::before {
+			content: none;
+		}
+
+		.demo-conversion__photo,
+		.demo-conversion__zoom {
+			bottom: auto;
+			height: auto;
+			aspect-ratio: 4 / 5;
+		}
+
+		// A percentage padding follows the width of the card, like the ratio of the photograph.
+		.demo-conversion__content {
+			padding: calc(125% + 1.75rem) 1.5rem 1.75rem;
+		}
+
+		@media (width >= 48rem), (orientation: landscape) {
+			align-items: center;
+			min-height: min(44rem, 56vw, 100svh);
+
+			.demo-conversion__photo,
+			.demo-conversion__zoom {
+				left: auto;
+				width: 50%;
+				height: 100%;
+				aspect-ratio: auto;
+			}
+
+			.demo-conversion__content {
+				width: 50%;
+				padding: 2.5rem clamp(1.5rem, 6vw, 6rem);
+			}
+		}
+	}
+
+	// On an upright tablet the closing title runs further over the photograph, so the shade that
+	// comes from the left holds a little longer behind it.
+	@media (orientation: portrait) and (width >= 48rem) {
+		.demo-conversion[data-placement='closing']::before {
+			background: linear-gradient(
+				to right,
+				var(--color-surface-dark) 32%,
+				rgb(var(--color-surface-dark-rgb) / 94%) 44%,
+				rgb(var(--color-surface-dark-rgb) / 55%) 66%,
+				rgb(var(--color-surface-dark-rgb) / 6%) 100%
+			);
+		}
+	}
+
+	.countdown-invitation-text {
+		opacity: 100%;
+	}
+
+	// Small lettering on the reply sheet: the sheet is a gradient, so each tone clears its lightest part.
+	.rsvp[data-variant='formal-register'] {
+		--rsvp-placeholder-color: rgb(var(--brisa-ivory-rgb) / 80%);
+
+		.rsvp__eyebrow,
+		.rsvp__attendance-change,
+		.rsvp__field--notes .rsvp__notes-label {
+			color: var(--brisa-sand-light);
+		}
+
+		.rsvp__guest-hint,
+		.rsvp__attendance-summary-label,
+		.rsvp__demo-footer {
+			color: rgb(var(--brisa-ivory-rgb) / 88%);
+		}
+	}
+
+	// The pass prints its place names and seat breakdown in a deeper sage. Its height is 1.72 times
+	// its width, so on wide or landscape screens the height of the screen caps the unit and the name
+	// and the seats are seen together; the floor keeps the small lettering readable.
+	.kp[data-keepsake-style='brisa'] {
+		--kp-soft: rgb(82 102 93);
+
+		@media (width >= 48rem), (orientation: landscape) {
+			--kp-u: calc(min(100cqi, 640px, max(22rem, 48.5svh)) / var(--kp-w));
+		}
+	}
+
+	@media (width >= 48rem), (orientation: landscape) {
+		.personalized-access[data-variant='keepsake-pass'] {
+			padding-block: 3.5rem;
+		}
+
+		// The first portrait is upright. Wide frames show its upper part, so the faces and the sea
+		// fit in one screen; the ratio is 3:2, and the height of the screen caps the width.
+		.invitation-interlude[data-presentation='framed'] {
+			--interlude-framed-padding: 3.5rem 1.5rem;
+			--interlude-framed-max-width: min(64rem, 118svh);
+
+			.invitation-interlude__image.invitation-interlude__image {
+				aspect-ratio: 3 / 2;
+				object-fit: cover;
+				object-position: 50% 30%;
+			}
+		}
+	}
+
+	// The godparents hang from the same left edge as the parents.
+	.family[data-variant='asymmetric-groups'] .family__group--godparents {
+		&,
+		.family__group-title,
+		.family__meta,
+		.family__name {
+			text-align: left;
+		}
+
+		.family__list,
+		.family__item {
+			align-items: flex-start;
+		}
+
+		.family__name {
+			justify-content: flex-start;
+		}
+	}
+
+	.thank-you-section[data-variant='full-bleed-photo'] {
+		// A low screen would push the message up over the faces, above the veil: the photograph
+		// grows past the screen and the message waits under the couple.
+		min-height: max(46rem, 100svh);
+
+		// Tablets and phones on their side center the message by default, over the faces.
+		.thank-you-content {
+			align-self: end;
+		}
+
+		// The first letter belongs to the message, and the signature hangs from its same edge.
+		.thank-you-message .drop-cap {
+			color: inherit;
+		}
+
+		.message-container,
+		.signature-block {
+			padding-inline: clamp(1rem, 3.5vw, 2.4rem);
+		}
+
+		// The narrowest phones break the message and the signature into more lines.
+		@media (orientation: portrait) and (width < 360px) {
+			min-height: max(53rem, 100svh);
+		}
+
+		// On a wide screen the message keeps to the sea beside the bride, clear of her face.
+		@media (orientation: landscape) and (height > 500px) {
+			.thank-you-message {
+				max-width: clamp(13rem, 20.5vw, 22rem);
+			}
+
+			// The sheet is cropped to a band here: keep both heads whole under the top edge.
+			.photo-frame {
+				--thank-you-focal-point: 88% 33%;
+			}
+		}
+	}
+
+	// The couple marries by the sea at sunset: each stop opens with its own photograph instead of
+	// the shared night drawing.
+	.event-location__vignette {
+		background: var(--brisa-venue-photo) center / cover no-repeat;
+
+		&[data-venue-vignette='church'] {
+			--brisa-venue-photo: var(--brisa-venue-ceremony);
+		}
+
+		&[data-venue-vignette='hall'] {
+			--brisa-venue-photo: var(--brisa-venue-reception);
+		}
+
+		> * {
+			display: none;
+		}
+	}
+
+	// The dress code follows as its own section, so this one ends flush with its cards and clips
+	// their lower border. A hair of room keeps the line whole.
+	.event-location[data-variant='night-route'] .event-location__container {
+		padding-block-end: 2px;
+	}
+
+	// Side by side on tablets nothing covers the first stop, so it does not fade.
+	@media (width >= 48rem) and (width < 62rem) {
+		.event-location[data-variant='night-route']
+			.event-location__container:has(> .event-location__card-wrapper:nth-child(2):last-child)
+			.event-location__card-wrapper:first-child {
+			animation: none;
+		}
+	}
+
+	.footer__music-credit a {
+		display: inline-block;
+		padding: 0.75rem 0.5rem;
+		font-size: 0.8125rem;
 	}
 }

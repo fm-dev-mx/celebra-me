@@ -12,6 +12,22 @@ export default defineDemoInvitation({
 	slug: 'demo-boda-anil',
 	eventType: 'boda',
 	routeSlug: 'anil',
+	entries: ['hilo', 'carta', 'velo'],
+	entryContent: {
+		carta: {
+			cardTagline: 'Jardín Casa de los Azulejos',
+			teaserDetails: '13 de noviembre · Puebla',
+		},
+		velo: { microcopy: 'Tenemos el honor de invitarle' },
+	},
+	// The album fills one fixed screen, so its sales panel stands after it, with its own photograph.
+	conversionPhotos: {
+		gallery: {
+			key: 'interlude01',
+			alt: 'Natalia y Emilio bailan de noche en una plaza empedrada, bajo guirnaldas de luces.',
+		},
+		closing: { key: 'hero', alt: THUMBNAIL_ALT },
+	},
 	showroom: {
 		title: 'Añil',
 		styleName: 'Añil',

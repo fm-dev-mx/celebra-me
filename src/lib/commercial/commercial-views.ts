@@ -1,9 +1,12 @@
 /** The views of `/dashboard/commercial`. Each one has its own link and loads only its own data. */
-export const COMMERCIAL_VIEWS = [
+const COMMERCIAL_VIEWS = [
 	{ id: 'numeros', label: 'Números' },
 	{ id: 'demos', label: 'Demos' },
 	{ id: 'tecnico', label: 'Técnico' },
 ] as const;
+
+/** «Técnico» has no tab: it is opened from a notice in Números or from the weekly review. */
+export const COMMERCIAL_TABS = COMMERCIAL_VIEWS.filter(({ id }) => id !== 'tecnico');
 
 export type CommercialViewId = (typeof COMMERCIAL_VIEWS)[number]['id'];
 

@@ -482,6 +482,18 @@ describe('personalized access passStyle', () => {
 		expect(view.sections.rsvp?.personalizedAccess.passStyle).toBe('race-credential');
 	});
 
+	it('carries showAllVenues to the pass only when the content sets it', () => {
+		const withOption = (presentationOptions: Record<string, unknown>) =>
+			adapt(
+				synthetic('personalizedAccess', 'formal-pass', (data) => {
+					(data.rsvp as RsvpPatch).personalizedAccess.presentationOptions =
+						presentationOptions;
+				}),
+			).sections.rsvp?.personalizedAccess.showAllVenues;
+		expect(withOption({ passStyle: 'race-credential' })).toBeUndefined();
+		expect(withOption({ passStyle: 'race-credential', showAllVenues: true })).toBe(true);
+	});
+
 	it('rejects race-credential on a variant that does not implement it', () => {
 		const candidate = synthetic('personalizedAccess', 'standard', (data) => {
 			(data.rsvp as RsvpPatch).personalizedAccess.presentationOptions = {

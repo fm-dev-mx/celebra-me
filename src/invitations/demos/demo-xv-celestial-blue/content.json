@@ -51,7 +51,7 @@
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
                 "title": "Vestimenta formal",
-                "text": "<strong>Azul cielo</strong> Solo la quinceañera lo llevará esa noche."
+                "text": "<strong>Azul cielo</strong> Reservado para la quinceañera.<br>Le pedimos elegir otro tono."
             },
             {
                 "iconName": "Calendar",
@@ -71,7 +71,7 @@
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Catedral+de+la+Asuncion+Cuernavaca",
                 "city": "Cuernavaca",
                 "date": "12 de septiembre de 2027",
-                "time": "5:00 PM",
+                "time": "5:00 p. m.",
                 "image": "ceremony",
                 "type": "ceremony",
                 "isVisible": true
@@ -79,11 +79,11 @@
             {
                 "venueEvent": "Recepción",
                 "venueName": "Hacienda Los Claustros",
-                "address": "Carretera Federal Cuernavaca-Tepoztlán Km 4.5, 62574 Cuernavaca, Mor.",
+                "address": "Carretera Federal Cuernavaca-Tepoztlán Km\u00a04.5, 62574 Cuernavaca, Mor.",
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Hacienda+Los+Claustros+Cuernavaca",
                 "city": "Cuernavaca",
                 "date": "12 de septiembre de 2027",
-                "time": "7:00 PM",
+                "time": "7:00 p. m.",
                 "image": "reception",
                 "type": "reception",
                 "isVisible": true
@@ -92,8 +92,32 @@
         "mapStyle": "dark",
         "indicationsHeading": "Antes de llegar",
         "indicationsReference": {
+            "showcase": {
+                "lead": "Una noche de gala: vestido largo o de cóctel, traje oscuro.",
+                "fabric": "interlude04",
+                "looks": [
+                    {
+                        "image": "dressCodeGallery01",
+                        "alt": "Dama con vestido largo de satén plateado.",
+                        "title": "Plata",
+                        "audience": "Para ella"
+                    },
+                    {
+                        "image": "dressCodeReference",
+                        "alt": "Caballero con traje azul medianoche y corbata plateada.",
+                        "title": "Azul noche",
+                        "audience": "Para él"
+                    },
+                    {
+                        "image": "dressCodeGallery03",
+                        "alt": "Pareja de gala: él con traje grafito, ella con vestido champaña.",
+                        "title": "Champaña y grafito",
+                        "audience": "En pareja"
+                    }
+                ]
+            },
             "image": "dressCodeReference",
-            "label": "Ver inspiración",
+            "label": "Ver los 8 ejemplos",
             "alt": "Caballero con traje azul medianoche y corbata plateada en un patio de hacienda iluminado con faroles.",
             "heading": "Ideas para su look",
             "eyebrow": "Una idea para él",
@@ -124,7 +148,7 @@
                 },
                 {
                     "image": "dressCodeGallery04",
-                    "alt": "Corbata plateada, mancuernillas, aretes de perla y bolso champaña sobre terciopelo azul.",
+                    "alt": "Corbata plateada, dos mancuernillas, dos aretes de perla y un bolso de noche champaña sobre terciopelo azul.",
                     "eyebrow": "Los detalles",
                     "caption": "Perlas, plata y champaña completan cualquier look."
                 },
@@ -161,23 +185,23 @@
         },
         "featuredImageAlt": "Retrato ilustrativo de Camila con vestido azul, acompañada de su madre y su padre.",
         "parents": {
-            "father": "Alejandro Torres Mendoza",
-            "mother": "Mariana Fernanda Rivas"
+            "father": "Alejandro Torres\u00a0Mendoza",
+            "mother": "Mariana Fernanda Rivas\u00a0Hernández"
         },
         "labels": {
-            "sectionTitle": "Mi familia",
-            "sectionSubtitle": "Con amor y gratitud",
+            "sectionTitle": "Gracias a ellos llego a esta noche con el corazón lleno.",
+            "sectionSubtitle": "Mi familia",
             "parentsTitle": "Quienes me dieron la vida, me enseñaron a soñar y hoy caminan a mi lado",
             "godparentsTitle": "Quienes eligieron acompañarme en la fe y guiar cada uno de mis pasos",
-            "sectionMessage": "Gracias a ellos llego a esta noche con el corazón lleno."
+            "sectionMessage": ""
         },
         "godparents": [
             {
-                "name": "Ricardo Torres Mendoza",
+                "name": "Ricardo Torres\u00a0Mendoza",
                 "role": "Padrino"
             },
             {
-                "name": "Daniela Rivas Hernández",
+                "name": "Daniela Rivas\u00a0Hernández",
                 "role": "Madrina"
             }
         ],
@@ -190,7 +214,7 @@
         "items": [
             {
                 "image": "gallery05",
-                "alt": "Camila en una terraza de piedra al anochecer, con vestido azul de tul.",
+                "alt": "Camila sonríe en una terraza de piedra al anochecer, con vestido azul bordado y tiara.",
                 "caption": "La noche en la terraza",
                 "aspectRatio": "4 / 5",
                 "layoutRole": "feature"
@@ -213,7 +237,7 @@
             },
             {
                 "image": "gallery08",
-                "alt": "La tiara de Camila sobre su peinado recogido.",
+                "alt": "La mamá de Camila le acomoda la tiara sobre el peinado recogido.",
                 "caption": "La tiara",
                 "aspectRatio": "3 / 4"
             },
@@ -251,13 +275,15 @@
             "noteText": "Su pase incluye a {count} {personWord}.",
             "footerText": "Confirme a continuación para apartar sus lugares",
             "presentationOptions": {
-                "passStyle": "celestial"
+                "passStyle": "celestial",
+                "showAllVenues": true
             }
         },
         "variant": "standard",
         "subcopy": "Me encantaría contar con usted. Su respuesta me ayuda a preparar cada detalle.",
         "labels": {
             "name": "Su nombre",
+            "notesLabel": "Mensaje para Camila",
             "notesPlaceholder": "Escriba un mensaje para Camila…",
             "guestHint": "Hemos reservado {count} lugares para su invitación. Puede ajustar el número si asistirán menos personas."
         },
@@ -342,34 +368,47 @@
         {
             "image": {
                 "type": "internal",
-                "key": "gallery05",
+                "key": "gallery06",
                 "delivery": {
                     "mode": "original",
-                    "width": 1080,
-                    "height": 1350
+                    "width": 2400,
+                    "height": 1342
                 }
             },
             "afterSection": "family",
-            "alt": "Camila con vestido azul en un balcón al anochecer.",
+            "alt": "Camila sonríe mientras gira en una terraza iluminada por faroles; la falda de su vestido azul se abre con el giro.",
             "height": "medium",
-            "focalPoint": "50% 30%",
-            "focalPointDesktop": "50% 12%",
-            "lightX": "54%",
-            "lightY": "34%"
+            "focalPoint": "54% 30%",
+            "focalPointDesktop": "50% 10%",
+            "lightX": "49%",
+            "lightY": "25%"
         }
     ],
     "envelope": {
-        "revealVariant": "celestial-letter",
+        "disabled": false,
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-xv-celestial-blue/opening.webm",
+            "mp4": "/videos/demo-xv-celestial-blue/opening.mp4",
+            "poster": "/videos/demo-xv-celestial-blue/opening-closed.webp",
+            "lastFrame": "/videos/demo-xv-celestial-blue/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-xv-celestial-blue/opening-wide.webm",
+                "mp4": "/videos/demo-xv-celestial-blue/opening-wide.mp4",
+                "poster": "/videos/demo-xv-celestial-blue/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-xv-celestial-blue/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealIcon": "wax-monogram",
-        "sealInitials": "C·T",
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
         "cardLabel": "Mis XV años",
-        "cardTagline": "Una noche bajo las estrellas",
-        "documentLabel": "Mis XV años",
-        "stampText": "12 de septiembre",
-        "stampYear": "2027",
-        "teaserDetails": "Hacienda Los Claustros · Cuernavaca",
-        "microcopy": "Abra su invitación",
+        "envelopeName": "Camila Torres",
+        "teaserDetails": "12 de septiembre · Cuernavaca",
+        "cardTagline": "Hacienda Los Claustros",
+        "sealInitials": "C·T",
         "closedPalette": {
             "primary": "surfacePrimary",
             "accent": "actionAccent",
@@ -403,18 +442,6 @@
             "location": {
                 "family": "arch",
                 "source": "interlude-after-family"
-            },
-            "itinerary": {
-                "family": "atmospheric-blend",
-                "source": "dress-code"
-            },
-            "gallery": {
-                "family": "arch",
-                "source": "itinerary"
-            },
-            "gifts": {
-                "family": "folio",
-                "source": "gallery"
             },
             "personalized-access": {
                 "family": "stack",

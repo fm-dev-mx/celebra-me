@@ -28,10 +28,11 @@ interface HaciendaDemoContent {
 			address?: string;
 			date: string;
 			time: string;
+			durationMinutes?: number;
 			googleMapsUrl?: string;
 		}>;
 	};
-	envelope: { stampText: string; stampYear: string };
+	envelope: { cardLabel: string; teaserDetails: string };
 	interludes: Array<{ afterSection: string }>;
 }
 
@@ -76,11 +77,13 @@ describe('demo-cumple-luxury-hacienda composition', () => {
 		expect(links).not.toBeNull();
 		expect(links?.googleUrl).toContain('20280220T020000Z');
 		expect(decodeURIComponent(links?.icsHref ?? '')).toContain('DTSTART:20280220T020000Z');
+		// The party has an end, so the saved event does not last zero minutes.
+		expect(links?.googleUrl).toContain('20280220T080000Z');
+		expect(decodeURIComponent(links?.icsHref ?? '')).toContain('DTEND:20280220T080000Z');
 
-		const ageMatch = content.hero.label.match(/\d+/);
-		const stampBirthYear = Number(content.envelope.stampText.match(/\d{4}/)?.[0]);
-		expect(content.envelope.stampYear).toBe(localDate.slice(0, 4));
-		expect(Number(content.envelope.stampYear) - stampBirthYear).toBe(Number(ageMatch?.[0]));
+		// The letter of the opening says the same age and the same day.
+		expect(content.envelope.cardLabel).toBe(content.hero.label.toLowerCase());
+		expect(content.envelope.teaserDetails).toMatch(/^19 de febrero ·/);
 
 		const vitrinaDemo = findVitrinaDemo('demo-cumple-luxury-hacienda');
 		expect(vitrinaDemo?.date).toBe(localDate);

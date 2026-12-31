@@ -887,7 +887,7 @@
 		font-family: var(--font-body);
 		font-size: 0.78rem;
 		line-height: 1.4;
-		color: rgb(var(--color-text-on-dark-rgb) / 50%);
+		color: var(--rsvp-guest-hint-color, rgb(var(--color-text-on-dark-rgb) / 50%));
 		margin: 0 0 1.2rem;
 		padding: 0 0.5rem;
 	}
@@ -989,7 +989,7 @@
 		font-weight: 700;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
-		color: rgb(var(--color-text-on-dark-rgb) / 70%);
+		color: var(--rsvp-attendance-summary-label-color, rgb(var(--color-text-on-dark-rgb) / 70%));
 		flex: 0 0 auto;
 	}
 

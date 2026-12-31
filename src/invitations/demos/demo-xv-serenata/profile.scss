@@ -1,12 +1,42 @@
 @use './composition';
 
+// Icons of the place links.
+$serenata-icon-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E");
+$serenata-icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='14.5' rx='2'/%3E%3Cpath d='M4 10h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/svg%3E");
+$serenata-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5'/%3E%3C/svg%3E");
+
 // Serenata: the sage-champagne preset as a garden letter. Tokens only; layout stays with the
-// variants and the composition (the full-bleed cover). The opening is a forest-night envelope whose
-// window flies onto the cover, the only scroll-linked accents are the cover leaving and the album, and the reply progress is a
-// plain champagne mark.
+// variants and the composition (the full-bleed cover). The only scroll-linked accents are the cover
+// leaving and the album, and the reply progress is a plain champagne mark.
 .event--demo-xv-serenata.theme-preset--sage-champagne {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-cover-focus: 88% 50%;
+	--demo-entry-case-ground: linear-gradient(90deg, rgb(17 35 26), rgb(18 38 28));
+	--demo-entry-case-ink: rgb(236 222 196);
+	--demo-entry-ground: var(--color-forest-night);
+	--demo-entry-ink: var(--color-cream);
+	--demo-entry-metal: var(--color-champagne-light);
+	--demo-entry-paper: var(--color-cream);
+	--demo-entry-paper-ink: var(--color-forest-ink);
+
 	// The pass and its reply half share one width.
 	--reply-card-max-width: 30rem;
+
+	// One night for the whole demo: the album's. It takes the place of the preset's forest green.
+	--color-forest-night: rgb(27 38 38);
+	--color-forest-night-rgb: 27 38 38;
+	--color-forest-midnight: rgb(15 23 32);
+	--color-forest-midnight-rgb: 15 23 32;
+	--sage-night-grain: linear-gradient(transparent, transparent);
+
+	// The envelope and the cover keep the green they were approved with.
+	.envelope-wrapper,
+	.invitation-hero {
+		--color-forest-night: rgb(31 46 38);
+		--color-forest-night-rgb: 31 46 38;
+		--color-forest-midnight: rgb(21 32 26);
+		--color-forest-midnight-rgb: 21 32 26;
+	}
 
 	// The cover: forest-night tokens under her photograph, which the composition runs edge to edge.
 	.invitation-hero[data-variant='night-arch'] {
@@ -51,23 +81,58 @@
 		--hero-divider-fill: var(--color-champagne-light);
 	}
 
-	// The opening: an envelope of the same forest night, champagne wax and an ivory letter.
-	.envelope-wrapper[data-variant='night-envelope'] {
-		--night-envelope-field: var(--color-forest-night);
-		--night-envelope-field-deep: var(--color-forest-midnight);
-		--night-envelope-ink: var(--color-champagne-light);
-		--night-envelope-star: var(--color-cream);
-		--night-envelope-spark: rgb(var(--color-champagne-light-rgb) / 80%);
-		--night-envelope-paper: var(--color-forest-dusk);
-		--night-envelope-liner: var(--color-sage-deep);
-		--night-envelope-wax: var(--color-champagne);
-		--night-envelope-wax-deep: var(--color-champagne-ink);
-		--night-envelope-card-bg: var(--color-cream);
-		--night-envelope-card-ink: var(--color-forest-ink);
-		--night-envelope-card-label-ink: var(--color-champagne-ink);
+	// The days left: one number as wide as the paper, in day ink.
+	.countdown-section[data-variant='written-days'] {
+		--countdown-written-bg: transparent;
+		--countdown-written-ink: var(--color-forest-ink);
+		--countdown-written-muted: var(--color-forest-ink);
+		--countdown-written-title-caps: normal;
+		--countdown-written-title-tracking: 0;
+		--countdown-written-numeral: min(75vw, 58svh, 34rem);
+		--countdown-written-date-display: none;
+		--countdown-written-padding-block: 4.5rem 3rem;
+		--countdown-written-rule-display: none;
 	}
 
-	// The program as a card of the same letter: cream sheet, champagne hairline, sage rules.
+	// Place and dress code: words on the paper, without cards or rules.
+	.event-location {
+		--location-program-rule: transparent;
+		--location-program-entry-border-top: 0;
+		--location-program-entry-padding: 0;
+		--location-program-margin-top: 0;
+		--location-program-max-width: none;
+		--location-shared-date-display: block;
+		--location-program-links-gap: 0.6rem;
+		--location-program-link-icon: '';
+		--location-program-map-icon: #{$serenata-icon-pin};
+		--location-program-calendar-icon: #{$serenata-icon-calendar};
+		--location-program-copy-icon: #{$serenata-icon-copy};
+		--location-program-link: rgb(255 255 255);
+		--location-program-link-decoration: none;
+		--location-program-link-padding: 0 1.15rem;
+		--location-program-link-radius: 999px;
+		--location-program-link-border: 1px solid rgb(255 255 255 / 58%);
+		--location-program-link-bg: rgb(30 34 24 / 26%);
+		--location-program-link-primary-bg: rgb(251 248 240);
+		--location-program-link-primary-color: var(--color-forest-ink);
+		--location-enclosure-bg: none;
+		--location-enclosure-shadow: none;
+		--location-enclosure-outline: none;
+		--location-enclosure-frame-display: none;
+	}
+
+	.family {
+		--family-divider: none;
+		--family-divider-margin: 0;
+		--family-title-size: clamp(4.6rem, 19vw, 6.5rem);
+		--family-title-line-height: 0.86;
+		--family-title-letter-spacing: -0.02em;
+		--family-message-size: 1.2rem;
+		--family-message-line-height: 1.5;
+		--family-message-color: var(--color-forest-ink);
+	}
+
+	// The program is the only gold-edged sheet: cream paper, champagne hairline, sage rules.
 	.itinerary[data-variant='editorial-ledger'] {
 		--editorial-ledger-rule: rgb(var(--color-sage-deep-rgb) / 22%);
 		--editorial-ledger-spine: rgb(var(--color-champagne-rgb) / 45%);
@@ -77,6 +142,7 @@
 		--editorial-ledger-panel-outline: 1px solid rgb(var(--color-champagne-rgb) / 55%);
 		--editorial-ledger-panel-shadow: 0 18px 40px -28px rgb(var(--color-forest-ink-rgb) / 45%);
 		--editorial-ledger-icon-display: none;
+		--editorial-ledger-time-width: 11.5rem;
 		--editorial-ledger-row-space: 0.35rem;
 		--itinerary-title-tracking: 0.02em;
 		--itinerary-item-time-color: var(--color-champagne-ink);
@@ -84,19 +150,65 @@
 		--itinerary-item-desc-color: var(--color-forest-ink-soft);
 	}
 
-	// The album: the first print lands while the page scrolls in, so it never arrives empty.
 	.gallery-section[data-variant='album-assemble'] {
 		--gallery-album-accent: var(--color-champagne-ink);
 		--gallery-album-hint-font: var(--font-display);
 		--gallery-album-hint-style: italic;
 		--gallery-album-hint-size: 1rem;
-		--gallery-album-lead: 1;
+	}
+
+	// The reply is written on the night itself, in light ink.
+	.rsvp-section {
+		--reply-card-bg: transparent;
+		--reply-card-rule: transparent;
+		--reply-card-ink: rgb(250 246 236);
+		--reply-card-muted: rgb(222 229 215);
+		--reply-card-accent: var(--color-champagne-light);
+		--reply-card-gutter: 0;
+		--reply-card-padding-block: 0;
+		--reply-card-max-width: none;
+		--reply-card-shadow-lower: none;
+		--reply-card-option-rule: rgb(222 229 215 / 45%);
+		--reply-card-option-checked-rule: rgb(232 209 156);
+		--reply-card-option-bg: rgb(14 22 22 / 55%);
+	}
+
+	.rsvp {
+		--rsvp-radio-bg-hover: rgb(40 53 57 / 70%);
+		--rsvp-radio-label-color: rgb(250 246 236);
+		--rsvp-radio-label-color-selected: rgb(250 246 236);
+		--rsvp-field-bg: rgb(14 22 22 / 70%);
+		--rsvp-field-bg-focus: rgb(14 22 22 / 90%);
+		--rsvp-field-border: rgb(222 229 215 / 55%);
+		--rsvp-placeholder-color: rgb(222 229 215 / 75%);
+		--rsvp-error-text: rgb(255 196 180);
+		--rsvp-error-field: rgb(255 170 150);
+	}
+
+	.thank-you-section {
+		--thank-you-section-background: transparent;
+		--thank-you-keepsake-image-radius: 50vw 50vw 0 0;
 	}
 
 	// One step at a time, marked in champagne without a glow.
 	[data-rsvp-flow='steps'] {
-		--rsvp-steps-track: rgb(var(--color-forest-ink-rgb) / 14%);
+		--rsvp-steps-track: rgb(222 229 215 / 25%);
 		--rsvp-steps-lantern: var(--color-champagne);
 		--rsvp-steps-glow: transparent;
+	}
+
+	// Green paper and orange blossom, on the table of the garden dinner.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(42 41 29);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(238 193 115) 10%,
+			rgb(255 236 200) 45%,
+			rgb(238 193 115) 80%
+		);
+		--filmed-letter-ink: rgb(23 58 44);
+		--filmed-letter-ink-soft: rgb(60 66 48);
+		--filmed-letter-accent: rgb(122 86 30);
+		--filmed-letter-rule: rgb(196 158 92);
 	}
 }

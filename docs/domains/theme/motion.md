@@ -119,7 +119,8 @@ The `editorial` recipe is the documented exception to rules 3, 5 and 6; its cont
   - Smooth wheel scrolling (`src/lib/invitation/smooth-scroll.ts`, the `lenis` package) runs an
     animation-frame loop. It is loaded with a dynamic import after the reveal, only on
     `pointer: fine`, so phones never download it. Native touch scrolling is unchanged, and `#` links
-    scroll to their target below the fixed header.
+    stop where a native jump would: Lenis already subtracts the page's `scroll-padding-top` and the
+    section's `scroll-margin-top`, so the glide passes no header offset of its own.
   - Scroll scenes (next section).
   - The `bleed-portrait` hero may opt in (`--hero-bleed-photo-settle`, `--hero-bleed-scroll-grow`)
     to a view timeline on the hero, inside `@supports (animation-timeline: view())`: while the cover

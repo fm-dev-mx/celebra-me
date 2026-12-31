@@ -30,6 +30,9 @@ import thankYouPortrait from './assets/thank-you-portrait.webp';
 
 // Retain the previous portrait as a reference without adding it to the active asset registry.
 export { default as previousFamilyPortrait } from './assets/family.webp';
+import jewelCaseScene from './assets/estuche-caja.webp';
+import jewelCaseLid from './assets/estuche-tapa.webp';
+import jewelCaseLidInside from './assets/estuche-tapa-interior.webp';
 
 export const assets = {
 	ceremony,
@@ -61,4 +64,7 @@ export const assets = {
 	portrait,
 	reception,
 	thankYouPortrait,
+	jewelCaseScene,
+	jewelCaseLid,
+	jewelCaseLidInside,
 };

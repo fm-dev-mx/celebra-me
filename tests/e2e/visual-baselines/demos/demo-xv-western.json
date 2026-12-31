@@ -1,0 +1,57 @@
+{
+    "version": 1,
+    "slug": "demo-xv-western",
+    "eventType": "xv",
+    "captures": [
+        {
+            "kind": "demo",
+            "slug": "demo-xv-western",
+            "eventType": "xv",
+            "preset": "jewelry-box",
+            "viewport": "mobile",
+            "file": "pages/demo-xv-demo-xv-western-mobile.png",
+            "sha256": "5688cb2574611c2c6472e81d121f9e7894cc64a383dbec974078ebb9bb9ede0f",
+            "contentHash": "a1423497b4845f3a2ab0e10a987963c28e92e37b3d9067c235b6ce38fb05fcb4",
+            "assetHash": "b07ac9fab5f3c67cf40161bc9b75a91947bbb9d593db94320b60eea56105cc1b",
+            "comparisonResult": "ACCEPTED"
+        },
+        {
+            "kind": "demo",
+            "slug": "demo-xv-western",
+            "eventType": "xv",
+            "preset": "jewelry-box",
+            "viewport": "desktop",
+            "file": "pages/demo-xv-demo-xv-western-desktop.png",
+            "sha256": "d8acdeee0fc3b8e14165787fe9ba12a0addb911d991a62bbbebf0751200af06a",
+            "contentHash": "a1423497b4845f3a2ab0e10a987963c28e92e37b3d9067c235b6ce38fb05fcb4",
+            "assetHash": "b07ac9fab5f3c67cf40161bc9b75a91947bbb9d593db94320b60eea56105cc1b",
+            "comparisonResult": "ACCEPTED"
+        }
+    ],
+    "pageCaptures": [
+        {
+            "kind": "demo",
+            "slug": "demo-xv-western",
+            "eventType": "xv",
+            "preset": "jewelry-box",
+            "viewport": "mobile",
+            "file": "pages/demo-xv-demo-xv-western-mobile.png",
+            "sha256": "5688cb2574611c2c6472e81d121f9e7894cc64a383dbec974078ebb9bb9ede0f",
+            "contentHash": "a1423497b4845f3a2ab0e10a987963c28e92e37b3d9067c235b6ce38fb05fcb4",
+            "assetHash": "b07ac9fab5f3c67cf40161bc9b75a91947bbb9d593db94320b60eea56105cc1b",
+            "comparisonResult": "CANDIDATE"
+        },
+        {
+            "kind": "demo",
+            "slug": "demo-xv-western",
+            "eventType": "xv",
+            "preset": "jewelry-box",
+            "viewport": "desktop",
+            "file": "pages/demo-xv-demo-xv-western-desktop.png",
+            "sha256": "d8acdeee0fc3b8e14165787fe9ba12a0addb911d991a62bbbebf0751200af06a",
+            "contentHash": "a1423497b4845f3a2ab0e10a987963c28e92e37b3d9067c235b6ce38fb05fcb4",
+            "assetHash": "b07ac9fab5f3c67cf40161bc9b75a91947bbb9d593db94320b60eea56105cc1b",
+            "comparisonResult": "CANDIDATE"
+        }
+    ]
+}

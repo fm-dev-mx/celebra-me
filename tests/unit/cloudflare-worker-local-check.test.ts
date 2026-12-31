@@ -2,6 +2,7 @@ import {
 	PAGE_EXPECTATIONS,
 	SCHEDULED_HANDLER_PATH,
 	SCHEDULED_JOB_LOG_MARKERS,
+	VIDEO_RANGE_PATH,
 	WORKERD_CONTACT_WHATSAPP,
 	expectedUploadOrigin,
 	runLocalWorkerChecks,
@@ -16,6 +17,8 @@ interface FakeWorkerOptions {
 	dropHeader?: string;
 	healthStatus?: number;
 	scheduledBody?: string;
+	/** Answers a video range with the whole file, as Workers static assets do. */
+	ignoresRange?: boolean;
 	contactLocation?: string;
 	localSupabaseOrigin?: string;
 	memoriesUploadOrigin?: string;
@@ -29,11 +32,12 @@ function fakeWorker(options: FakeWorkerOptions = {}) {
 	const fetchImpl = jest.fn(async (input: string | URL | Request) => {
 		const url = new URL(String(input));
 		requested.push(`${url.pathname}${url.search}`);
+		const isStaticAsset = url.pathname === '/' || url.pathname === VIDEO_RANGE_PATH;
 		const headers = new Headers(
 			resolveSecurityHeaders(url.pathname, {
-				localSupabaseOrigin: url.pathname === '/' ? undefined : options.localSupabaseOrigin,
+				localSupabaseOrigin: isStaticAsset ? undefined : options.localSupabaseOrigin,
 				memoriesUploadOrigin:
-					url.pathname === '/' && !options.originsOnStaticAsset
+					isStaticAsset && !options.originsOnStaticAsset
 						? undefined
 						: options.memoriesUploadOrigin,
 			})
@@ -42,6 +46,11 @@ function fakeWorker(options: FakeWorkerOptions = {}) {
 		);
 		if (url.pathname === SCHEDULED_HANDLER_PATH) {
 			return new Response(options.scheduledBody ?? 'ok', { status: 200 });
+		}
+		if (url.pathname === VIDEO_RANGE_PATH) {
+			if (options.ignoresRange) return new Response('0123456789', { status: 200, headers });
+			headers.set('content-range', 'bytes 0-1/10');
+			return new Response('01', { status: 206, headers });
 		}
 		if (url.pathname === '/api/whatsapp') {
 			headers.set(
@@ -158,7 +167,10 @@ describe('cloudflare-worker-local-check', () => {
 			memoriesUploadOrigin,
 		});
 
-		expect(failures).toEqual([expect.stringMatching(/^\/: header Content-Security-Policy /)]);
+		expect(failures).toEqual([
+			expect.stringMatching(/^\/: header Content-Security-Policy /),
+			expect.stringMatching(/opening\.mp4: header Content-Security-Policy /),
+		]);
 	});
 
 	it('takes the upload origin from the option, then from the variable', () => {
@@ -213,6 +225,15 @@ describe('cloudflare-worker-local-check', () => {
 		expect(failures).toContain(
 			`/api/whatsapp?text=Hola: status 302 to https://wa.me/521000000000?text=Hola, expected 302 to https://wa.me/${WORKERD_CONTACT_WHATSAPP}?text=Hola`,
 		);
+	});
+
+	it('reports a video served whole when a range was asked', async () => {
+		const { fetchImpl } = fakeWorker({ ignoresRange: true });
+
+		await expect(runLocalWorkerChecks({ origin: ORIGIN, fetchImpl })).resolves.toEqual([
+			`${VIDEO_RANGE_PATH}: range answered 200 with 10 bytes ` +
+				'(content-range none), expected 206 with 2',
+		]);
 	});
 
 	it('reports a cron whose job never logs, as when scheduled() drops the job', async () => {

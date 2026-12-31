@@ -1,25 +1,14 @@
 import {
 	buildLeadStageUpdate,
-	parseLeadRecordQuery,
-	type ChatLeadInput,
-	type LeadAdCodeInput,
-	type LeadAdPlatform,
 	type LeadLostReason,
 	type LeadRoute,
 	type LeadStage,
 	type LeadStageUpdateInput,
 } from '@/lib/commercial/lead-record';
 import { enqueueMetaCrmLeadSalesStageEvents } from '@/lib/commercial/meta-capi/lead-stage-events';
-import { normalizeCommercialPhone } from '@/lib/commercial/phone';
 import { ApiError } from '@/lib/rsvp/core/errors';
 import { safeErr } from '@/lib/server/safe-error';
 import { supabaseRestRequest } from '@/lib/server/supabase';
-import { createLeadCode } from '@/lib/tracking/lead-code';
-import { findLeadByCode, upsertLead } from '@/lib/tracking/lead.repository';
-
-/** Attempts to find a free lead code for a chat lead. */
-const LEAD_CODE_ATTEMPTS = 3;
-const SEARCH_LIMIT = 20;
 
 const LEAD_RECORD_COLUMNS = [
 	'id',
@@ -52,8 +41,6 @@ const LEAD_RECORD_COLUMNS = [
 	'paid_delivered_at',
 	'lost_at',
 ].join(',');
-
-const AD_CODE_COLUMNS = 'code,label,platform,campaign,ad_name,active,created_at,updated_at';
 
 interface LeadRecordRow {
 	id: string;
@@ -114,26 +101,6 @@ export interface LeadRecord {
 	stageDates: Partial<Record<Exclude<LeadStage, 'new'>, string>>;
 }
 
-interface LeadAdCodeRow {
-	code: string;
-	label: string;
-	platform: LeadAdPlatform;
-	campaign: string | null;
-	ad_name: string | null;
-	active: boolean;
-	created_at: string;
-	updated_at: string;
-}
-
-export interface LeadAdCode {
-	code: string;
-	label: string;
-	platform: LeadAdPlatform;
-	campaign: string | null;
-	adName: string | null;
-	active: boolean;
-}
-
 function toLeadRecord(row: LeadRecordRow): LeadRecord {
 	const stageDates: LeadRecord['stageDates'] = {};
 	if (row.qualified_at) stageDates.qualified = row.qualified_at;
@@ -167,43 +134,6 @@ function toLeadRecord(row: LeadRecordRow): LeadRecord {
 		stageChangedAt: row.stage_changed_at,
 		stageDates,
 	};
-}
-
-function toLeadAdCode(row: LeadAdCodeRow): LeadAdCode {
-	return {
-		code: row.code,
-		label: row.label,
-		platform: row.platform,
-		campaign: row.campaign,
-		adName: row.ad_name,
-		active: row.active,
-	};
-}
-
-async function fetchLeadRecords(filter: string): Promise<LeadRecord[]> {
-	const rows = await supabaseRestRequest<LeadRecordRow[]>({
-		pathWithQuery: `leads?${filter}&select=${LEAD_RECORD_COLUMNS}&order=created_at.desc&limit=${SEARCH_LIMIT}`,
-		method: 'GET',
-		useServiceRole: true,
-	});
-	return rows.map(toLeadRecord);
-}
-
-/** Lead records matching a CM- code, a phone number or a name; the latest ones when empty. */
-export async function searchLeadRecords(raw: string): Promise<LeadRecord[]> {
-	if (!raw.trim()) return fetchLeadRecords('stage=neq.lost');
-	const query = parseLeadRecordQuery(raw);
-	if (!query) {
-		throw new ApiError(400, 'bad_request', 'Escriba un código CM-, un teléfono o un nombre.');
-	}
-	switch (query.kind) {
-		case 'code':
-			return fetchLeadRecords(`lead_code=eq.${encodeURIComponent(query.leadCode)}`);
-		case 'phone':
-			return fetchLeadRecords(`phone_e164=like.${encodeURIComponent(`*${query.digits}`)}`);
-		case 'name':
-			return fetchLeadRecords(`name=ilike.${encodeURIComponent(`*${query.text}*`)}`);
-	}
 }
 
 export interface LeadStageUpdateOptions {
@@ -254,85 +184,4 @@ export async function updateLeadStage(
 		console.error('[lead-record] Could not queue the Meta stage event:', safeErr(error));
 	}
 	return record;
-}
-
-async function findActiveAdCode(code: string): Promise<LeadAdCodeRow | null> {
-	const rows = await supabaseRestRequest<LeadAdCodeRow[]>({
-		pathWithQuery: `lead_ad_codes?code=eq.${encodeURIComponent(code)}&active=is.true&select=${AD_CODE_COLUMNS}&limit=1`,
-		method: 'GET',
-		useServiceRole: true,
-	});
-	return rows[0] ?? null;
-}
-
-async function allocateLeadCode(): Promise<string> {
-	for (let attempt = 0; attempt < LEAD_CODE_ATTEMPTS; attempt += 1) {
-		const leadCode = createLeadCode();
-		if (!(await findLeadByCode(leadCode))) return leadCode;
-	}
-	throw new Error('Could not allocate a free lead code.');
-}
-
-/**
- * Chat route: the owner captures a WhatsApp chat that opened with a per-ad code. The ad's
- * platform, campaign and name become the lead's UTM source, campaign and content.
- */
-export async function createChatLead(input: ChatLeadInput): Promise<LeadRecord> {
-	const adCode = await findActiveAdCode(input.adCode);
-	if (!adCode) {
-		throw new ApiError(400, 'bad_request', `El código ${input.adCode} no está en el catálogo.`);
-	}
-	const phone = normalizeCommercialPhone(input.phone);
-	const leadCode = await allocateLeadCode();
-	const lead = await upsertLead({
-		leadCode,
-		channel: 'whatsapp',
-		route: 'chat',
-		adCode: adCode.code,
-		name: input.name,
-		phone: input.phone,
-		phoneCountryCode: phone?.countryCode,
-		phoneNational: phone?.national,
-		phoneE164: phone?.e164,
-		eventType: input.eventType,
-		eventDate: input.eventDate,
-		utmSource: adCode.platform,
-		utmCampaign: adCode.campaign ?? undefined,
-		utmContent: adCode.ad_name ?? undefined,
-		consentContact: true,
-		consentMarketing: false,
-	});
-	const [record] = await fetchLeadRecords(`id=eq.${encodeURIComponent(lead.id)}`);
-	if (!record) throw new Error('The chat lead was not stored.');
-	return record;
-}
-
-export async function listAdCodes(): Promise<LeadAdCode[]> {
-	const rows = await supabaseRestRequest<LeadAdCodeRow[]>({
-		pathWithQuery: `lead_ad_codes?select=${AD_CODE_COLUMNS}&order=active.desc,code.asc`,
-		method: 'GET',
-		useServiceRole: true,
-	});
-	return rows.map(toLeadAdCode);
-}
-
-/** Creates or edits a per-ad code; the code itself is the key. */
-export async function upsertAdCode(input: LeadAdCodeInput): Promise<LeadAdCode> {
-	const rows = await supabaseRestRequest<LeadAdCodeRow[]>({
-		pathWithQuery: `lead_ad_codes?on_conflict=code&select=${AD_CODE_COLUMNS}`,
-		method: 'POST',
-		useServiceRole: true,
-		prefer: 'resolution=merge-duplicates,return=representation',
-		body: {
-			code: input.code,
-			label: input.label,
-			platform: input.platform,
-			campaign: input.campaign ?? null,
-			ad_name: input.adName ?? null,
-			active: input.active,
-			updated_at: new Date().toISOString(),
-		},
-	});
-	if (rows.length === 0) throw new Error('The ad code was not stored.');
-	return toLeadAdCode(rows[0]);
 }

@@ -1,0 +1,499 @@
+@use '../../../styles/fonts/cinzel';
+@use '../../../styles/fonts/cormorant-garamond';
+@use '../../../styles/fonts/pinyon-script';
+@use '../../../styles/tools/own-name';
+@use '../../../styles/tools/tooled-leather-sections';
+
+$wine: rgb(34 6 11);
+$gold-light: rgb(236 217 168);
+
+.event--demo-xv-western.theme-preset--jewelry-box #event-header {
+	--header-control-min-height: 2.75rem;
+	--header-action-size: 0.92rem;
+
+	// Over the photograph and over the open wine menu.
+	&.header-base--transparent,
+	&:has([aria-expanded='true']) {
+		--hamburger-color: #{$gold-light};
+		--header-nav-title-color: #{$gold-light};
+	}
+
+	&.header-base--transparent {
+		--header-nav-cta-color: #{$gold-light};
+		--header-nav-cta-border: #{$gold-light};
+	}
+
+	// Over the lime page.
+	&.header-base--scrolled:not(:has([aria-expanded='true'])) {
+		--hamburger-color: var(--color-text-primary);
+		--header-nav-title-color: var(--color-action-primary);
+		--header-nav-color: var(--color-text-primary);
+		--header-nav-cta-color: var(--color-action-primary);
+		--header-nav-cta-border: rgb(var(--color-action-primary-rgb) / 45%);
+	}
+
+	.header-base__mobile-toggle {
+		color: var(--hamburger-color);
+	}
+}
+
+.event--demo-xv-western.theme-preset--jewelry-box .invitation-hero {
+	--hero-heading-paint: none;
+	--hero-heading-fill: #{$gold-light};
+	--hero-label-color: #{$gold-light};
+	--hero-scroll-indicator-color: #{$gold-light};
+
+	background: $wine;
+	text-align: left;
+
+	.invitation-hero__content {
+		position: absolute;
+		inset: 0;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.invitation-hero__title.invitation-hero__title {
+		margin: 0;
+		color: $gold-light;
+		text-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+		background: none;
+		padding: 0.1em 0.12em 0.16em 0;
+		font-family: var(--font-calligraphy);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.invitation-hero__time {
+		display: none;
+	}
+
+	.invitation-hero__date,
+	.invitation-hero__venue {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.2rem;
+		font-style: normal;
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(246 239 228);
+		opacity: 100%;
+	}
+
+	// The venue stands on its own line, so the linking word is not needed.
+	.invitation-hero__venue .calligraphy-accent {
+		display: none;
+	}
+
+	.invitation-hero__details {
+		gap: 0.15rem;
+	}
+}
+
+// The cover: the engraved buckle, and her name signed across the foot of her skirt.
+.event--demo-xv-western.theme-preset--jewelry-box .invitation-hero.invitation-hero {
+	text-align: right;
+
+	// The photograph rises behind the menu so the bodice and the gold hem stay clear of the text.
+	.invitation-hero__background {
+		top: -9svh;
+		height: 100%;
+
+		&::after {
+			background: linear-gradient(
+				0deg,
+				$wine 0%,
+				rgb(34 6 11 / 90%) 16%,
+				rgb(34 6 11 / 55%) 28%,
+				transparent 42%
+			);
+		}
+	}
+
+	// The engraved XV replaces these words on screen; screen readers still announce them.
+	.invitation-hero__label {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.invitation-hero__content {
+		inset: auto 1.5rem 5.75rem auto;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+	}
+
+	.invitation-hero__divider {
+		order: -1;
+		width: min(7rem, 14svh);
+		height: auto;
+		aspect-ratio: 184 / 132;
+		margin: 0 0 0.4rem;
+		background: url('./assets/decor/buckle-relief.webp') center / contain no-repeat;
+		filter: drop-shadow(0 5px 8px rgb(0 0 0 / 50%));
+	}
+
+	.invitation-hero__title {
+		font-size: min(20vw, 11svh, #{own-name.fit(calc(100vw - 3rem), 'word')});
+	}
+
+	.invitation-hero__details {
+		order: 2;
+		align-items: flex-end;
+		margin-top: 0.5rem;
+	}
+
+	@media (width >= 48rem) and (orientation: portrait) {
+		.invitation-hero__divider {
+			width: 10rem;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			font-size: 1.6rem;
+		}
+	}
+
+	// A phone on its side: she keeps the left half and the text takes the right.
+	@media (width < 62rem) and (orientation: landscape) {
+		.invitation-hero__background {
+			top: 0;
+
+			&::after {
+				background:
+					linear-gradient(
+						270deg,
+						rgb(34 6 11 / 94%) 0%,
+						rgb(34 6 11 / 84%) 34%,
+						transparent 58%
+					),
+					linear-gradient(
+						0deg,
+						rgb(34 6 11 / 92%) 0%,
+						rgb(34 6 11 / 70%) 26%,
+						transparent 52%
+					);
+			}
+		}
+
+		.invitation-hero__content {
+			inset: 4rem 5.5rem 1rem auto;
+			justify-content: center;
+		}
+
+		.invitation-hero__divider {
+			width: min(7rem, 24svh);
+		}
+
+		.invitation-hero__title {
+			font-size: min(9vw, 20svh);
+		}
+	}
+
+	@media (width >= 62rem) {
+		text-align: left;
+
+		.invitation-hero__background {
+			top: 0;
+
+			&::after {
+				background: linear-gradient(
+					90deg,
+					rgb(34 6 11 / 94%) 0%,
+					rgb(34 6 11 / 82%) 32%,
+					rgb(34 6 11 / 45%) 42%,
+					transparent 54%
+				);
+			}
+		}
+
+		.invitation-hero__content {
+			inset: 0 auto 0 6vw;
+			align-items: flex-start;
+			justify-content: center;
+		}
+
+		.invitation-hero__divider {
+			width: 11rem;
+			margin-bottom: 1rem;
+		}
+
+		.invitation-hero__title {
+			font-size: min(8.4vw, 17svh, #{own-name.fit(34vw)});
+		}
+
+		.invitation-hero__details {
+			align-items: flex-start;
+		}
+
+		.invitation-hero__date,
+		.invitation-hero__venue {
+			font-size: 1.5rem;
+		}
+	}
+}
+
+// The grain of the leather pieces below.
+$grain: url('./assets/decor/grain.webp') center / 130px;
+
+// Her words in the reading face; only the promise to the guest is handwritten.
+.event--demo-xv-western.theme-preset--jewelry-box .quote-section {
+	--quote-bg: rgb(var(--piteado-lime-rgb));
+	--quote-divider-display: none;
+	--quote-min-height: 0;
+	--quote-padding-block: clamp(5rem, 14vw, 8rem) clamp(2.5rem, 6vw, 4rem);
+	--quote-padding-inline: 1.75rem;
+	--quote-container-max-width: 40rem;
+	--quote-content-font: var(--font-display);
+	--quote-content-size: clamp(1.75rem, 6.6vw, 2.6rem);
+	--quote-content-weight: 500;
+	--quote-content-line-height: 1.28;
+	--quote-content-letter-spacing: 0;
+	--quote-content-shadow: none;
+	--quote-content-wrap: balance;
+	--quote-text-color: rgb(var(--piteado-ink-rgb));
+	--quote-closing-line-color: rgb(var(--piteado-wine-bright-rgb));
+
+	.quote-texture {
+		display: none;
+	}
+
+	.quote-closing-line {
+		margin-top: 1.6rem;
+		font-family: var(--font-calligraphy);
+		font-size: 1.08em;
+		font-weight: 400;
+		text-wrap: balance;
+	}
+}
+
+// The day count is engraved in the buckle, and the belt crosses the whole page behind it.
+.event--demo-xv-western.theme-preset--jewelry-box
+	#countdown.countdown-section[data-variant='written-days'] {
+	--countdown-written-bg: rgb(var(--piteado-lime-rgb));
+	--countdown-written-padding-block: clamp(2.5rem, 6vw, 4rem) clamp(5rem, 14vw, 8rem);
+	--countdown-written-title-size: 0.95rem;
+	--countdown-written-title-caps: normal;
+	--countdown-written-title-transform: uppercase;
+	--countdown-written-title-color: rgb(var(--piteado-gold-ink-rgb));
+	--countdown-written-numeral: 5rem;
+	--countdown-written-numeral-weight: 500;
+	--countdown-written-numeral-color: #{$gold-light};
+	--countdown-written-unit-gap: 0.45rem;
+
+	padding-inline: 0;
+	overflow: hidden;
+
+	&::before,
+	&::after,
+	.lantern-ambient,
+	.countdown-title::after,
+	.countdown-container::after {
+		content: none;
+		display: none;
+	}
+
+	.countdown-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.9rem;
+		width: 100%;
+		max-width: none;
+		padding-inline: 0;
+		text-align: center;
+
+		> * {
+			place-self: center;
+			margin: 0;
+		}
+	}
+
+	.countdown-timer-wrapper {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		padding-block: 0.4rem;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 50% 0 auto;
+			height: 6.2rem;
+			translate: 0 -50%;
+			background: url('./assets/decor/belt-honey.webp') center / auto 100% repeat-x;
+			filter: drop-shadow(0 8px 8px rgb(var(--piteado-wine-rgb) / 35%));
+		}
+	}
+
+	.countdown__timer {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: min(19rem, 78vw);
+		aspect-ratio: 184 / 132;
+		background: url('./assets/decor/buckle-plain.webp') center / 100% 100% no-repeat;
+		filter: drop-shadow(0 10px 10px rgb(20 2 6 / 45%));
+	}
+
+	.countdown__value {
+		line-height: 1;
+	}
+
+	.countdown__label {
+		font-size: 1.9rem;
+		color: $gold-light;
+	}
+
+	.countdown-footer {
+		order: 1;
+	}
+
+	.countdown-invitation-text {
+		margin: 0;
+		font-size: 1.45rem;
+		font-weight: 500;
+		color: rgb(var(--piteado-ink-rgb));
+	}
+
+	.countdown-written-date {
+		order: 2;
+		font-size: 1.2rem;
+		font-weight: 500;
+		color: rgb(var(--piteado-muted-rgb));
+	}
+}
+
+// Each venue photograph sits in a frame cut from the same embroidered belt leather.
+.event--demo-xv-western.theme-preset--jewelry-box
+	#event-location.event-location[data-variant='program-sheet'] {
+	--location-bg: rgb(var(--piteado-lime-rgb));
+	--location-intro-heading-size: clamp(2.7rem, 11vw, 4rem);
+	--location-intro-heading-line-height: 1.15;
+	--location-program-ink: rgb(var(--piteado-ink-rgb));
+	--location-program-muted: rgb(var(--piteado-muted-rgb));
+	--location-program-lede-font: var(--font-body);
+	--location-program-lede-size: 1.25rem;
+	--location-program-lede-line-height: 1.4;
+	--location-program-max-width: 62rem;
+	--location-program-margin-top: 2.6rem;
+	--location-program-entry-align: center;
+	--location-program-entry-text-align: center;
+	--location-program-entry-border-top: 0;
+	--location-program-entry-padding: 0;
+	--location-program-entry-gap: 0;
+	--location-program-label-size: 0.92rem;
+	--location-program-label-caps: normal;
+	--location-program-label-transform: uppercase;
+	--location-program-label-color: rgb(var(--piteado-gold-ink-rgb));
+	--location-program-place-size: 1.85rem;
+	--location-program-place-weight: 600;
+	--location-program-time-size: 1.55rem;
+	--location-program-time-weight: 600;
+	--location-program-time-color: rgb(var(--piteado-wine-bright-rgb));
+	--location-program-time-margin: 0.35rem 0 0;
+	--location-program-address-margin: 0.5rem 0 0;
+	--location-program-address-size: 1.12rem;
+	--location-program-link: rgb(var(--piteado-wine-bright-rgb));
+	--location-program-link-size: 1.12rem;
+	--location-program-link-tracking: 0;
+	--location-program-link-primary-bg: rgb(92 18 36);
+	--location-program-link-primary-color: rgb(var(--piteado-lime-rgb));
+	--location-calendar-menu-bg: rgb(255 252 246);
+
+	@include tooled-leather-sections.belt-framed-venues(
+		$frame: url('./assets/decor/frame-piteado.webp'),
+		$ceremony: url('./assets/decor/venue-ceremony.webp'),
+		$reception: url('./assets/decor/venue-reception.webp')
+	);
+}
+
+// The clothes themselves explain the dress code; her satin marks the colour kept for her.
+.event--demo-xv-western.theme-preset--jewelry-box
+	#codigo-vestimenta.event-location.event-location--dress-code {
+	@include tooled-leather-sections.laid-out-clothes-dress-code(
+		$photo: url('./assets/decor/laid-out-clothes.webp'),
+		$satin: url('./assets/decor/satin-wine.webp')
+	);
+}
+
+// The Arriaga iron: an A on a rocker, burned into the same honey leather as the belt.
+.event--demo-xv-western.theme-preset--jewelry-box #family-section.family {
+	@include tooled-leather-sections.branded-leather-family(
+		$brand: url('./assets/decor/family-brand.webp'),
+		$grain: $grain
+	);
+}
+
+// Six moments, six gold buttons on a strip of wine wool.
+.event--demo-xv-western.theme-preset--jewelry-box #itinerary.itinerary {
+	@include tooled-leather-sections.charro-button-itinerary(
+		$button: url('./assets/decor/charro-button.webp')
+	);
+}
+
+// The approved photographs, edge to edge.
+.event--demo-xv-western.theme-preset--jewelry-box #galeria.gallery-section {
+	@include tooled-leather-sections.magazine-gallery;
+}
+
+// The small lines of the sales panel, in the serif of the page, need the size of its labels.
+.event--demo-xv-western .demo-conversion[data-placement='gallery'] {
+	.demo-conversion__eyebrow,
+	.demo-conversion__channel {
+		font-size: var(--piteado-label-size);
+	}
+
+	.demo-conversion__primary {
+		font-size: var(--piteado-button-size);
+	}
+}
+
+// One wrapped present on the hacienda stone, with the words on the empty half of the table.
+.event--demo-xv-western.theme-preset--jewelry-box #regalos.gifts-section {
+	@include tooled-leather-sections.wrapped-present(
+		$photo: url('./assets/decor/present.webp'),
+		$photo-wide: url('./assets/decor/present-wide.webp')
+	);
+}
+
+// Her guest's pass hangs from the same leather as the belt.
+.event--demo-xv-western.theme-preset--jewelry-box .personalized-access {
+	@include tooled-leather-sections.leather-tag-pass($grain: $grain);
+}
+
+// She asks in person: the candle photograph above the question, the form below it.
+.event--demo-xv-western.theme-preset--jewelry-box .rsvp-section {
+	@include tooled-leather-sections.candlelit-reply(
+		$photo: url('./assets/decor/candle-portrait.webp')
+	);
+}
+
+// A guest's phone among the candles, with the dance on its screen.
+.event--demo-xv-western.theme-preset--jewelry-box .memories-section[data-variant='card'] {
+	@include tooled-leather-sections.guest-phone-memories(
+		$photo: url('./assets/decor/guest-phone.webp')
+	);
+}
+
+// Her thanks written on the evening sky of the photograph; its courtyard floor becomes the footer.
+.event--demo-xv-western.theme-preset--jewelry-box {
+	.thank-you-section[data-variant='portrait-letter'] {
+		@include tooled-leather-sections.dusk-farewell;
+	}
+
+	.invitation-footer {
+		@include tooled-leather-sections.courtyard-footer;
+	}
+}

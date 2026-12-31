@@ -43,7 +43,11 @@ import type {
 } from '@/lib/invitation/location-presentation';
 import type { HeroTimeFormat } from '@/lib/invitation/hero-presentation';
 import type { z } from 'zod';
-import type { EnvelopeRevealVariant } from '@/lib/schemas/content/envelope.schema';
+import type {
+	EnvelopeOpeningVideo,
+	EnvelopeRevealVariant,
+	EnvelopeVeil,
+} from '@/lib/schemas/content/envelope.schema';
 import type { giftItemSchema } from '@/lib/schemas/content/gifts.schema';
 import type {
 	FamilyVariant,
@@ -208,7 +212,11 @@ export interface EnvelopeViewModel {
 		sealColor?: string;
 		sealImage?: ImageAsset;
 		backdropImage?: ImageAsset;
-		openingVideo?: { webm: string; mp4?: string; poster: string };
+		/** Pictures of the `jewel-case` opening; all three or none. */
+		jewelCase?: { scene: ImageAsset; lid: ImageAsset; lidInside: ImageAsset };
+		openingVideo?: EnvelopeOpeningVideo;
+		/** Sun and waving region of the `veil` opening. */
+		veil?: EnvelopeVeil;
 		microcopy: string;
 		documentLabel?: string;
 		stampText?: string;
@@ -309,6 +317,12 @@ export interface LocationSection {
 		caption?: string;
 		gallery?: (ImageAsset & { eyebrow?: string; caption?: string })[];
 		avoid?: { label: string; color: string; note?: string };
+		/** Star route only: three looks and the reserved fabric in place of the note rows. */
+		showcase?: {
+			lead: string;
+			fabric: ImageAsset;
+			looks: (ImageAsset & { title: string; audience: string })[];
+		};
 	};
 	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
@@ -418,6 +432,7 @@ export interface InvitationViewModel {
 			confirmationMessage: string;
 			confirmationMode: 'api' | 'whatsapp' | 'both';
 			flow?: RsvpFlow;
+			holdPosition?: boolean;
 			whatsappConfig?: WhatsAppConfig;
 			responseMessages?: RsvpResponseMessages;
 			variant: RsvpVariant;
@@ -431,6 +446,7 @@ export interface InvitationViewModel {
 			 */
 			allowResponseEditing?: boolean;
 			eventStartsAt?: string;
+			eventEndsAt?: string;
 			eventTimeZone?: string;
 			labels?: {
 				name?: string;
@@ -452,6 +468,7 @@ export interface InvitationViewModel {
 				passStyle: PersonalizedAccessPassStyle;
 				checkInQr: boolean;
 				celebrantLeadWords?: number;
+				showAllVenues?: boolean;
 			};
 		};
 		gifts?: {
@@ -485,6 +502,13 @@ export interface InvitationViewModel {
 				y: number;
 				width: number;
 				height: number;
+			};
+			/** Quiet button to the memory space, below the signature. */
+			memoriesLink?: {
+				publicSlug: string;
+				prompt: string;
+				actionLabel: string;
+				note?: string;
 			};
 			variant: ThankYouVariant;
 		};

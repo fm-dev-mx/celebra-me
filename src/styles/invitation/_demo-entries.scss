@@ -1,0 +1,707 @@
+@use '../global/a11y' as a11y;
+
+// «Ver otra entrada»: a demo lets the visitor try other openings. Everything here hangs from
+// `data-demo-entry`, which only demos with declared openings carry; `data-demo-entry-tried` names an
+// opening other than the demo's own, which keeps its look untouched.
+
+.demo-entry-icon {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+}
+
+[data-demo-entry] {
+	// Height the button takes from the closed gate, and how far the cookie notice pushes it up.
+	--demo-entry-reserve: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+	--demo-entry-lift: calc(0px);
+
+	// Type of the button and the showcase.
+	--demo-entry-text-size: 0.875rem;
+	--demo-entry-label-size: 0.75rem;
+	--demo-entry-title-size: 1.0625rem;
+	--demo-entry-tab-size: 0.9375rem;
+	--demo-entry-choice-size: 1rem;
+	--demo-entry-frame-radius: 2rem;
+	--demo-entry-slide-radius: 1.125rem;
+
+	// The demo's palette, read by the button, the showcase and every opening it borrows. A profile
+	// names its own where the theme's roles do not say it: night, light on night, metal on night,
+	// letter paper and its ink.
+	--demo-entry-ground: var(--color-surface-dark);
+	--demo-entry-ink: var(--color-text-on-dark);
+	--demo-entry-metal: var(--color-action-accent);
+	--demo-entry-paper: var(--color-surface-elevated);
+	--demo-entry-paper-ink: var(--color-text-primary);
+
+	// The part of the cover photo that shows her face on the magazine.
+	--demo-entry-cover-focus: 50% 20%;
+	--demo-entry-cover-zoom: 1;
+	--demo-entry-cover-zoom-from: 50% 0%;
+}
+
+.demo-entry-gate {
+	@include a11y.touch-target;
+
+	position: fixed;
+	bottom: calc(max(var(--demo-entry-lift), env(safe-area-inset-bottom, 0px)) + 0.625rem);
+	left: 50%;
+	z-index: 9999;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.5rem 1.15rem;
+	border: 1px solid color-mix(in srgb, var(--demo-entry-ink) 34%, transparent);
+	border-radius: var(--radius-pill);
+	background: var(--demo-entry-ground);
+	color: var(--demo-entry-ink);
+	font-family: var(--font-body);
+	font-size: var(--demo-entry-text-size);
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+	cursor: pointer;
+	transform: translateX(-50%);
+
+	@include a11y.motion-safe {
+		transition:
+			bottom 300ms ease,
+			opacity 300ms ease,
+			visibility 0s 300ms;
+	}
+
+	&:hover {
+		border-color: currentcolor;
+	}
+
+	&:focus-visible {
+		outline: 3px solid var(--demo-entry-ink);
+		outline-offset: 3px;
+	}
+
+	&[data-state='leaving'] {
+		visibility: hidden;
+		opacity: 0%;
+	}
+}
+
+:is(ds-envelope-reveal, ds-editorial-cover, ds-veil-reveal)[hidden] ~ .demo-entry-gate {
+	display: none;
+}
+
+html:has(.demo-entry-panel[open]) {
+	overflow: hidden;
+
+	// It would show beside the showcase of wide screens.
+	.demo-entry-gate {
+		opacity: 0%;
+	}
+}
+
+// The closed gate leaves the button its place under everything it shows.
+[data-demo-entry]
+	.envelope-wrapper:not([data-variant='filmed-letter'], [data-variant='mirror-ball']) {
+	padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift));
+
+	@include a11y.motion-safe {
+		&:not(.is-opening) {
+			transition:
+				padding 300ms ease,
+				gap 300ms ease;
+		}
+	}
+}
+
+// The veil fills the screen, so only its greeting and its cue make room for the button.
+[data-demo-entry] ds-veil-reveal .veil__ui {
+	padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift) + 0.75rem);
+}
+
+// Borrowed openings wear the demo's palette.
+// The bending magazine prints each demo's own photo, so its words keep to the top and the foot, over
+// the demo's night, and the face stays free.
+[data-demo-entry-tried='revista'] .editorial-cover-wrapper[data-cover-experience='collector'] {
+	// A demo of pale papers lays its magazine on something warmer than its darkest ink.
+	--magazine-night: var(--demo-entry-magazine-ground, var(--demo-entry-ground));
+	--ec-bg:
+		radial-gradient(
+			ellipse at 14% 18%,
+			color-mix(in srgb, var(--demo-entry-metal) 16%, transparent),
+			transparent 40%
+		),
+		var(--magazine-night);
+	--ec-text-primary: var(--demo-entry-ink);
+	--ec-text-secondary: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
+	--ec-text-muted: color-mix(in srgb, var(--demo-entry-ink) 92%, transparent);
+	--ec-accent: var(--demo-entry-metal);
+	--ec-accent-strong: color-mix(in srgb, var(--demo-entry-metal) 70%, var(--demo-entry-ink));
+	--ec-rule: color-mix(in srgb, var(--demo-entry-metal) 42%, transparent);
+	--ec-rule-soft: color-mix(in srgb, var(--demo-entry-ink) 16%, transparent);
+	--ec-face-ink: var(--demo-entry-ink);
+	--ec-face-ink-soft: color-mix(in srgb, var(--demo-entry-ink) 88%, transparent);
+	--ec-face-rule: color-mix(in srgb, var(--demo-entry-ink) 42%, transparent);
+	--ec-gold: var(--demo-entry-metal);
+	--ec-gold-light: color-mix(in srgb, var(--demo-entry-metal) 55%, white);
+	--ec-gold-dark: color-mix(in srgb, var(--demo-entry-metal) 62%, black);
+	--ec-paper: var(--demo-entry-paper);
+	--ec-paper-edge: color-mix(in srgb, var(--demo-entry-paper) 84%, black);
+	--ec-inside-ink: var(--demo-entry-paper-ink);
+
+	.ec-face__image,
+	.ec-page__photo {
+		object-position: var(--demo-entry-cover-focus);
+	}
+
+	// A closer portrait brings a face that stands high in the photo under the masthead.
+	.ec-face__image {
+		scale: var(--demo-entry-cover-zoom);
+		transform-origin: var(--demo-entry-cover-zoom-from);
+	}
+
+	.ec-face__gloss::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(
+				to bottom,
+				color-mix(in srgb, var(--magazine-night) 78%, transparent),
+				color-mix(in srgb, var(--magazine-night) 46%, transparent) 12%,
+				transparent 21%
+			),
+			linear-gradient(
+				to top,
+				color-mix(in srgb, var(--magazine-night) 94%, transparent) 16%,
+				transparent 50%
+			);
+	}
+
+	.ec-face__kicker,
+	.ec-face__teasers {
+		display: none;
+	}
+
+	// Dark on the gold, whatever the ink of the cover.
+	.ec-face__seal,
+	.editorial-cover__cta.ec-ribbon {
+		color: color-mix(in srgb, var(--demo-entry-metal) 26%, black);
+	}
+
+	.ec-face__star {
+		--demo-entry-star-size: calc(var(--ec-book-w) * 0.15);
+
+		top: auto;
+		bottom: 15.5%;
+		left: 8%;
+		width: 84%;
+		font-size: var(--demo-entry-star-size);
+		font-style: normal;
+		line-height: 0.98;
+		text-align: left;
+		white-space: normal;
+	}
+}
+
+[data-demo-entry] .envelope-wrapper[data-variant='jewel-case'] {
+	// The light of the stone, in the demo's metal: a glow with a centre, never a blank screen.
+	--jewel-case-light: radial-gradient(
+		circle at 50% 38%,
+		color-mix(in srgb, var(--demo-entry-metal) 14%, white),
+		color-mix(in srgb, var(--demo-entry-metal) 58%, white) 42%,
+		color-mix(in srgb, var(--demo-entry-metal) 88%, transparent) 115%
+	);
+}
+
+// Old-style faces draw these lines too thin for the velvet and the brass.
+[data-demo-entry-tried='estuche'] .envelope-wrapper[data-variant='jewel-case'] {
+	--jewel-case-lettering: rgb(252 242 224);
+	--jewel-case-engraving: rgb(52 33 10);
+	--jewel-case-ground: var(
+		--demo-entry-case-ground,
+		linear-gradient(90deg, rgb(206 200 192), rgb(222 216 210))
+	);
+	--jewel-case-ink: var(--demo-entry-case-ink, rgb(74 50 45));
+}
+
+// A typed name of three words takes two lines, clear of the rim of the case and of the foil lines of
+// the flap, which close in downwards: there the first line fills up and the last one is the short one.
+:root[data-own-name] [data-demo-entry] {
+	.filmed-letter__sender {
+		--own-name-flap: clamp(0.072em, 1.4em / var(--own-name-length), 0.105em);
+
+		max-width: 8.4em;
+		font-size: var(--own-name-flap);
+		text-wrap: wrap;
+	}
+
+	.jewel-case__name {
+		max-width: 8em;
+		margin-inline: auto;
+	}
+}
+
+// Names run longer than the one the flap was drawn for, and must stay inside its foil lines; some
+// demos write the occasion in capitals, which a script face makes unreadable.
+[data-demo-entry] .envelope-wrapper[data-variant='filmed-letter'] {
+	--filmed-letter-sender-width: 7.6em;
+	--filmed-letter-sender-font: var(--demo-entry-sender-weight, 500)
+		var(--demo-entry-sender-size, 0.082em) / 1.1 var(--filmed-letter-serif);
+	--filmed-letter-occasion-padding: 0.1em 0;
+	--filmed-letter-occasion-font: 500 0.075em / 1.2 var(--filmed-letter-serif);
+	--filmed-letter-occasion-spacing: 0.06em;
+
+	// Clear of the foil lines at both sides.
+	.filmed-letter__cue {
+		top: 67.5%;
+		letter-spacing: 0.04em;
+	}
+
+	.filmed-letter__recipient-name {
+		--demo-entry-recipient-size: 0.066em;
+
+		font-size: var(--demo-entry-recipient-size);
+	}
+}
+
+// Every ball hangs in a room of the demo's own colours, its own opening or a borrowed one.
+[data-demo-entry] .envelope-wrapper[data-variant='mirror-ball'] {
+	--mirror-ball-ground: var(--demo-entry-ground);
+	--mirror-ball-ink: var(--demo-entry-ink);
+	--mirror-ball-metal: var(--demo-entry-metal);
+
+	// The button takes the foot of the screen, under the words.
+	.mirror-ball__words {
+		padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift) + 0.75rem);
+	}
+
+	// A name of three lines leaves the ball its place on a short phone.
+	@media (560px < height <= 720px) and (orientation: portrait) {
+		--mirror-ball-name-size: clamp(2.25rem, 10vw, 3rem);
+
+		.mirror-ball__words .mirror-ball__cue {
+			padding-top: 1.125rem;
+		}
+	}
+}
+
+// White tulle over any cover: words and cue in the ink of the demo's paper.
+[data-demo-entry-tried='velo'] ds-veil-reveal {
+	--veil-ink: var(--demo-entry-paper-ink);
+	--veil-button: var(--demo-entry-paper-ink);
+	--veil-button-text: var(--demo-entry-paper);
+	--veil-shade: var(--demo-entry-veil-shade);
+}
+
+[data-demo-entry-tried='hilo'] .envelope-wrapper[data-variant='silver-thread'] {
+	--silver-thread-ground: var(--demo-entry-ground);
+	--silver-thread-ink: var(--demo-entry-metal);
+	--silver-thread-weight: 1.75px;
+	--silver-thread-reaches-names: true;
+	--silver-thread-accent: var(--demo-entry-metal);
+	--env-text-primary: var(--demo-entry-ink);
+	--env-text-secondary: color-mix(in srgb, var(--demo-entry-ink) 90%, transparent);
+	--env-instruction-color: var(--demo-entry-ink);
+}
+
+// The line that introduces the guest is small type on a dark ground: it keeps its full ink.
+[data-demo-entry].event-theme-wrapper
+	.envelope-wrapper[data-variant='silver-thread']
+	.personalized-label {
+	font-size: var(--demo-entry-label-size);
+	opacity: 100%;
+}
+
+// The collector's magazine shrinks just enough for its hanging ribbon to end above the button.
+[data-demo-entry].event-theme-wrapper .editorial-cover-wrapper[data-cover-experience='collector'] {
+	--demo-entry-ribbon-room: calc(var(--demo-entry-reserve) + var(--demo-entry-lift) + 6.1rem);
+	--ec-book-h: min(
+		calc(100svh - var(--ec-actions-h) - 2.5rem),
+		calc(100svh - var(--demo-entry-ribbon-room) - 1.25rem),
+		calc((100vw - 2.5rem) * 1.5)
+	);
+	--ec-book-top: clamp(
+		1.25rem,
+		calc((100svh - var(--ec-actions-h) - var(--ec-book-h)) / 2),
+		calc(100svh - var(--demo-entry-ribbon-room) - var(--ec-book-h))
+	);
+
+	@media (orientation: landscape) and (width >= 640px) {
+		--ec-book-h: min(
+			calc(100svh - var(--demo-entry-ribbon-room) - 1.5rem),
+			calc((100vw - 21rem) * 1.5)
+		);
+		--ec-book-top: 1.5rem;
+	}
+
+	// Its three lines stay inside the disc.
+	.ec-face__seal {
+		--demo-entry-seal-size: max(0.34rem, calc(var(--ec-book-w) * 0.0145));
+
+		top: 15.5%;
+		width: calc(var(--ec-book-w) * 0.205);
+		font-size: var(--demo-entry-seal-size);
+		letter-spacing: 0.03em;
+	}
+
+	.ec-hint {
+		color: color-mix(in srgb, var(--demo-entry-ink) 94%, transparent);
+		font-size: var(--demo-entry-choice-size);
+	}
+}
+
+// Short screens leave no room under the filmed envelope, so the film rises with the notice; it
+// covers more than the screen's height there.
+@media (height <= 760px) and (orientation: portrait) {
+	[data-demo-entry] .envelope-wrapper[data-variant='filmed-letter'] .filmed-letter__stage {
+		top: calc(50% - min(var(--demo-entry-lift) * 0.3, 2.25rem));
+	}
+}
+
+// A phone on its side has no strip to spare: the button waits in the corner and the opening takes
+// the height back. The magazine keeps its button in the middle, under its own words.
+@media (orientation: landscape) and (height < 30rem) {
+	[data-demo-entry]:has(.envelope-wrapper, ds-veil-reveal) {
+		--demo-entry-reserve: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+
+		.demo-entry-gate {
+			right: calc(1rem + env(safe-area-inset-right, 0px));
+			left: auto;
+			transform: none;
+		}
+	}
+}
+
+// The showcase: the whole phone, or a window of its own on a wide screen. Each opening plays on a
+// small phone of real proportions, whole and with nothing over it.
+.demo-entry-panel {
+	width: 100%;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	background: var(--demo-entry-ground);
+	color: var(--demo-entry-ink);
+	font-family: var(--font-body);
+
+	&::backdrop {
+		background: color-mix(in srgb, var(--demo-entry-ground) 55%, rgb(0 0 0 / 88%));
+	}
+
+	@include a11y.motion-safe {
+		&[open] {
+			animation: demo-entry-panel-enter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+		}
+	}
+
+	:where(button) {
+		border: 0;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	:is(a, button):focus-visible {
+		outline: 3px solid var(--demo-entry-ink);
+		outline-offset: 3px;
+	}
+
+	&__screen {
+		display: grid;
+		grid-template:
+			'header' auto
+			'tabs' auto
+			'stage' minmax(0, 1fr)
+			'foot' auto / minmax(0, 1fr);
+		width: 100%;
+		height: 100%;
+		padding-block: env(safe-area-inset-top, 0) env(safe-area-inset-bottom, 0);
+	}
+
+	&__header {
+		grid-area: header;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.5rem 0.375rem 0 1.25rem;
+	}
+
+	// Nested once more than the rest: a theme may style every heading of its page.
+	& &__title {
+		margin: 0;
+		color: inherit;
+		font-family: var(--font-body);
+		font-size: var(--demo-entry-title-size);
+		font-weight: 600;
+		line-height: 1.25;
+		letter-spacing: 0;
+		text-align: start;
+		text-transform: none;
+
+		&:focus {
+			outline: none;
+		}
+	}
+
+	&__note {
+		margin: 0.125rem 0 0;
+		color: inherit;
+		font-size: var(--demo-entry-text-size);
+		line-height: 1.35;
+	}
+
+	&__close {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		padding: 0;
+		border-radius: 50%;
+
+		svg {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+	}
+
+	// The names stand together, so how many openings there are shows at once.
+	&__tabs {
+		grid-area: tabs;
+		display: flex;
+		justify-content: center;
+		padding: 0.25rem 0.75rem 0;
+	}
+
+	&__tab {
+		position: relative;
+		flex: 0 1 6.5rem;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0 0.25rem;
+		font-family: inherit;
+		font-size: var(--demo-entry-tab-size);
+		font-weight: 500;
+		line-height: 1.2;
+
+		&::after,
+		span {
+			content: '';
+			position: absolute;
+			inset: auto 0.5rem 0.25rem;
+			height: 2px;
+			border-radius: var(--radius-pill);
+			background: var(--demo-entry-ink);
+			opacity: 26%;
+		}
+
+		// Full until the clip runs, and for good where it does not play.
+		span {
+			z-index: 1;
+			background: var(--demo-entry-metal);
+			opacity: 100%;
+			transform: scaleX(0);
+			transform-origin: 0 50%;
+		}
+
+		&[aria-current] {
+			color: color-mix(in srgb, var(--demo-entry-metal) 60%, var(--demo-entry-ink));
+			font-weight: 700;
+
+			span {
+				transform: none;
+			}
+		}
+	}
+
+	&__stage {
+		grid-area: stage;
+		position: relative;
+		margin-block: 0.75rem;
+		container-type: size;
+	}
+
+	&__track {
+		--slide-width: min(calc(100cqh * 390 / 664), calc(100cqw - 4rem));
+
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		overflow: auto hidden;
+		overscroll-behavior: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		list-style: none;
+
+		// What the first and the last need beside them to reach the centre.
+		&::before,
+		&::after {
+			content: '';
+			flex: 0 0 calc((100cqw - var(--slide-width)) / 2);
+		}
+	}
+
+	// A finger swipes; a mouse needs something to press.
+	&__step {
+		display: none;
+	}
+
+	&__foot {
+		grid-area: foot;
+		padding: 0 1.25rem 0.875rem;
+		text-align: center;
+	}
+}
+
+.demo-entry-slide {
+	--away: 0;
+
+	position: relative;
+	flex: 0 0 var(--slide-width);
+	aspect-ratio: 390 / 664;
+	border-radius: var(--demo-entry-slide-radius);
+	overflow: hidden;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--demo-entry-ink) 26%, transparent);
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+	opacity: calc(100% - var(--away) * 50%);
+	scale: calc(1 - var(--away) * 0.08);
+	cursor: pointer;
+
+	&__still,
+	&__clip {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	// The openings carry the sample name in their pixels: whoever typed another sees them without any.
+	&__still--unnamed,
+	:root[data-own-name] &__still:not(&__still--unnamed) {
+		display: none;
+	}
+
+	:root[data-own-name] &__still--unnamed {
+		display: block;
+	}
+
+	&__clip {
+		opacity: 0%;
+	}
+
+	&[data-playing] &__clip {
+		opacity: 100%;
+	}
+}
+
+.demo-entry-choice {
+	&[hidden] {
+		display: none;
+	}
+
+	// Two lines for every opening, so the phone above keeps its size from one to the next.
+	&__description {
+		display: grid;
+		place-content: center;
+		min-height: 2lh;
+		max-width: 24rem;
+		margin: 0 auto 0.625rem;
+		color: inherit;
+		font-size: var(--demo-entry-tab-size);
+		line-height: 1.35;
+		text-wrap: balance;
+	}
+}
+
+.demo-entry-option {
+	display: grid;
+	place-items: center;
+	width: min(100%, 24rem);
+	min-height: 3.125rem;
+	margin-inline: auto;
+	padding: 0.5rem 1.5rem;
+	border-radius: var(--radius-pill);
+	background: var(--demo-entry-metal);
+	color: color-mix(in srgb, var(--demo-entry-metal) 14%, black);
+	font-size: var(--demo-entry-choice-size);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+
+	&[data-state='loading'] {
+		opacity: 70%;
+	}
+}
+
+// A phone on its side: the opening takes the whole height and everything else stands beside it.
+@media (orientation: landscape) and (height < 34rem) {
+	.demo-entry-panel {
+		&__screen {
+			grid-template:
+				'stage header' auto
+				'stage tabs' auto
+				'stage foot' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+			padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
+		}
+
+		&__foot {
+			align-self: center;
+		}
+	}
+}
+
+@media (width >= 48rem) and (height >= 34rem) {
+	.demo-entry-panel {
+		width: min(calc(100vw - 4rem), 52rem);
+		height: min(calc(100dvh - 4rem), 56rem);
+		margin: auto;
+		border-radius: var(--demo-entry-frame-radius);
+		box-shadow: 0 2.5rem 6rem rgb(0 0 0 / 55%);
+
+		&__foot {
+			padding-bottom: 1.5rem;
+		}
+
+		&__step {
+			position: absolute;
+			top: 50%;
+			left: 1.25rem;
+			display: grid;
+			place-items: center;
+			width: 3rem;
+			height: 3rem;
+			padding: 0;
+			border: 1px solid color-mix(in srgb, var(--demo-entry-ink) 34%, transparent);
+			border-radius: 50%;
+			background: var(--demo-entry-ground);
+			translate: 0 -50%;
+
+			& + & {
+				right: 1.25rem;
+				left: auto;
+			}
+
+			svg {
+				width: 1.5rem;
+				height: 1.5rem;
+			}
+
+			&:disabled {
+				visibility: hidden;
+			}
+		}
+	}
+}
+
+@keyframes demo-entry-panel-enter {
+	from {
+		opacity: 0%;
+		scale: 1.03;
+	}
+}

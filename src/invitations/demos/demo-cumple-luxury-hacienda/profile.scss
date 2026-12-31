@@ -6,14 +6,19 @@
 // variants.
 
 .event--demo-cumple-luxury-hacienda.theme-preset--luxury-hacienda {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-cover-focus: 50% 100%;
+	--demo-entry-sender-weight: 600;
+	--demo-entry-ground: var(--hacienda-night);
+	--demo-entry-ink: var(--hacienda-cream);
+	--demo-entry-metal: var(--hacienda-gold);
+	--demo-entry-paper: var(--hacienda-cantera);
+	--demo-entry-paper-ink: var(--hacienda-night);
 	--hacienda-night: rgb(36 26 18);
 	--hacienda-night-deep: rgb(20 15 11);
 	--hacienda-cantera: rgb(251 249 244);
 	--hacienda-gold: rgb(226 190 122);
 	--hacienda-cream: rgb(248 235 205);
-
-	// Room under the last block so the floating «Quiero una invitación así» pill never rests on text.
-	--demo-floating-quote-clearance: calc(4.5rem + env(safe-area-inset-bottom));
 
 	// Vertical grounds, so each portal arch meets a flat top edge of its own color.
 	--countdown-section-background:
@@ -91,28 +96,6 @@
 		--color-surface-dark: var(--hacienda-night-deep);
 	}
 
-	// The envelope is the same coffee night: hacienda-gold ink and stars, gold wax, and a cream
-	// card that flies into the cover's arched window as it opens.
-	.envelope-wrapper[data-variant='night-envelope'] {
-		--night-envelope-field: color-mix(in srgb, var(--hacienda-gold) 10%, var(--hacienda-night));
-		--night-envelope-field-deep: var(--hacienda-night-deep);
-		--night-envelope-ink: var(--hacienda-gold);
-		--night-envelope-star: var(--hacienda-cream);
-		--night-envelope-wax-light: color-mix(
-			in srgb,
-			var(--hacienda-gold) 55%,
-			var(--hacienda-cream)
-		);
-		--night-envelope-wax: var(--hacienda-gold);
-		--night-envelope-wax-deep: color-mix(
-			in srgb,
-			var(--hacienda-gold) 55%,
-			var(--hacienda-night-deep)
-		);
-		--night-envelope-card-bg: var(--hacienda-cream);
-		--night-envelope-card-ink: var(--hacienda-night);
-	}
-
 	// Scroll scenes drawn by the composition: the pass stacked on the gifts, the RSVP shell that
 	// hugs its card and the portrait-wall gallery.
 	.invitation-section-wrapper[data-intersection-anchor='stack'] {
@@ -175,5 +158,20 @@
 		--memories-card-rule: color-mix(in srgb, var(--hacienda-gold) 65%, transparent);
 		--memories-action-bg: var(--hacienda-gold);
 		--memories-action-ink: var(--hacienda-night);
+	}
+
+	// Amate paper on dark wood: its words are burned in brown ink.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(45 25 12);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(34 15 4) 10%,
+			rgb(52 26 8) 45%,
+			rgb(34 15 4) 80%
+		);
+		--filmed-letter-ink: rgb(58 34 16);
+		--filmed-letter-ink-soft: rgb(92 62 34);
+		--filmed-letter-accent: rgb(138 66 22);
+		--filmed-letter-rule: rgb(190 146 72);
 	}
 }

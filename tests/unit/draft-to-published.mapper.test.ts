@@ -741,6 +741,7 @@ describe('mapDraftToPublished', () => {
 					closingName: 'Prior Name',
 					closingPhrase: 'Con cariño',
 					date: '12 de septiembre de 2026',
+					memoriesLink: { prompt: '¿Tomó fotos?', actionLabel: 'Compartir fotos' },
 				},
 			},
 			draftContent: {
@@ -757,6 +758,7 @@ describe('mapDraftToPublished', () => {
 			closingName: 'Ana Sofia',
 			date: '12 de septiembre de 2026',
 			closingPhrase: 'Con cariño',
+			memoriesLink: { prompt: '¿Tomó fotos?', actionLabel: 'Compartir fotos' },
 		});
 	});
 

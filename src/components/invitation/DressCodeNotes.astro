@@ -8,6 +8,7 @@
  */
 import Icon from '@/components/common/icons/Icon.astro';
 import SectionNavButton from '@/components/invitation/components/SectionNavButton.astro';
+import type { ImageMetadata } from 'astro';
 import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
 import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
 import type { DressCodeProps } from '@/lib/invitation/section-render-data';
@@ -27,11 +28,9 @@ const {
 	footnote,
 } = Astro.props;
 
-const referenceImage = indicationsReference?.image.src;
-const referenceSize =
-	referenceImage && typeof referenceImage !== 'string'
-		? { width: referenceImage.width, height: referenceImage.height }
-		: {};
+const imageSize = (src: string | ImageMetadata) =>
+	typeof src === 'string' ? {} : { width: src.width, height: src.height };
+const referenceSize = indicationsReference ? imageSize(indicationsReference.image.src) : {};
 // With a gallery the dialog swipes through the first picture and the gallery pictures.
 const referenceSlides = indicationsReference?.gallery?.length
 	? [
@@ -45,10 +44,7 @@ const referenceSlides = indicationsReference?.gallery?.length
 			picture,
 			eyebrow,
 			caption,
-			size:
-				typeof picture.src === 'string'
-					? {}
-					: { width: picture.src.width, height: picture.src.height },
+			size: imageSize(picture.src),
 		}))
 	: undefined;
 const isIndicationsBand = indicationsLayout === 'band';
@@ -56,6 +52,8 @@ const isIndicationsBand = indicationsLayout === 'band';
 const isIndicationsEnclosure = indicationsLayout === 'enclosure';
 // Star route notes are light editorial rows.
 const isStarRoute = variant === 'star-route';
+const showcase = isStarRoute ? indicationsReference?.showcase : undefined;
+const [reservedNote, ...closingNotes] = indications ?? [];
 // A printed program owns its rhythm and carries no cue unless it runs a route scene.
 const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant !== 'pinned-program');
 ---
@@ -68,7 +66,62 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 	data-presentation={presentation}
 	aria-label={indicationsHeading || 'Código de vestimenta'}
 >
-	{indications && indications.length > 0 && isStarRoute && (
+	{showcase && reservedNote && (
+		<div class="event-location__showcase">
+			<header class="event-location__showcase-head" data-reveal-item>
+				{indicationsHeading && <p class="event-location__showcase-eyebrow">{indicationsHeading}</p>}
+				{reservedNote.title && <h2 class="event-location__showcase-title">{reservedNote.title}</h2>}
+				<p class="event-location__showcase-lead">{showcase.lead}</p>
+			</header>
+			<ul class="event-location__showcase-looks" role="list" data-reveal-item>
+				{showcase.looks.map((look) => (
+					<li class="event-location__showcase-look">
+						<span class="event-location__showcase-frame">
+							<img
+								src={plainImgSrc(look.src)}
+								alt={look.alt}
+								loading="lazy"
+								decoding="async"
+								{...imageSize(look.src)}
+							/>
+						</span>
+						<span class="event-location__showcase-look-title">{look.title}</span>
+						<span class="event-location__showcase-look-audience">{look.audience}</span>
+					</li>
+				))}
+			</ul>
+			<button
+				type="button"
+				class="event-location__reference-trigger"
+				aria-haspopup="dialog"
+				aria-controls="event-location-reference"
+				data-location-reference-open
+			>
+				{indicationsReference?.label}
+			</button>
+			<figure class="event-location__showcase-fabric">
+				<img
+					src={plainImgSrc(showcase.fabric.src)}
+					alt=""
+					loading="lazy"
+					decoding="async"
+					{...imageSize(showcase.fabric.src)}
+				/>
+				<figcaption
+					class="event-location__showcase-reserved"
+					set:html={sanitizeIndicationHtml(reservedNote.text)}
+				/>
+			</figure>
+			{closingNotes.map((note) => (
+				<p
+					class="event-location__showcase-note"
+					data-reveal-item
+					set:html={sanitizeIndicationHtml(note.text)}
+				/>
+			))}
+		</div>
+	)}
+	{indications && indications.length > 0 && isStarRoute && !showcase && (
 		<div class="event-location__star-notes" data-reveal-item>
 			{indicationsHeading && <h2 class="event-location__star-notes-heading">{indicationsHeading}</h2>}
 			<ul class="event-location__star-notes-list">

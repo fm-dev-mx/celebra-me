@@ -19,9 +19,10 @@ export const VITRINA_LEAD_DEMO_SLUG = 'demo-xv-serenata';
 
 /**
  * Where a quote starts: the showroom detail, the mobile sticky bar or the header button on the
- * landing; inside a demo, its floating button, gallery panel or closing panel.
+ * landing; a demo card on an event page (`/demos/xv`); inside a demo, its gallery panel or closing
+ * panel.
  */
-export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'FLOTANTE' | 'GALERIA' | 'CIERRE';
+export type VitrinaEntry = 'VITRINA' | 'BARRA' | 'HEADER' | 'PAGINA' | 'GALERIA' | 'CIERRE';
 
 export interface VitrinaEventConfig {
 	publicSlug: DemoShowroomPublicSlug;
@@ -107,7 +108,7 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		ref: 'ROSE',
 		person: 'Isabella',
 		date: '2027-11-20',
-		focal: '62% 38%',
+		focal: '30% 10%',
 		cover: 'portrait',
 	},
 	'demo-xv-editorial': {
@@ -123,8 +124,16 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		ref: 'JOYERO',
 		person: 'Ivanna',
 		date: '2027-10-16',
-		focal: '50% 18%',
+		focal: '50% 4%',
 		cover: 'gallery02',
+	},
+	'demo-xv-western': {
+		name: 'Western',
+		ref: 'WESTERN',
+		person: 'Constanza',
+		date: '2027-10-23',
+		focal: '50% 14%',
+		cover: 'gallery04',
 	},
 	'demo-brisa': {
 		name: 'Brisa',
@@ -220,7 +229,13 @@ const DEMO_GROUPS = [
 	{
 		id: 'xv',
 		label: 'XV años',
-		slugs: ['demo-xv-serenata', 'demo-xv-celestial-blue', 'demo-xv-joyero'],
+		slugs: [
+			'demo-xv-serenata',
+			'demo-xv-celestial-blue',
+			'demo-xv-joyero',
+			'demo-xv-western',
+			'demo-xv-enchanted-rose',
+		],
 	},
 	{ id: 'boda', label: 'Boda', slugs: ['demo-brisa', 'demo-boda-anil'] },
 	{
@@ -271,6 +286,8 @@ export function buildVitrinaMessage(
 	event: VitrinaEventConfig,
 	demo: VitrinaDemo,
 	entry: VitrinaEntry,
+	openingName?: string,
 ): string {
-	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
+	const opening = openingName ? `, con la entrada «${openingName}»,` : '';
+	return `Hola, vi la demo ${demo.name} de ${event.messageLabel} en la página${opening} y quiero una invitación así. Ref. ${buildVitrinaRef(event, demo, entry)}`;
 }

@@ -106,6 +106,11 @@ Workers plan fails any SSR request above 10 ms of CPU, so Paid is mandatory for 
 Prerendered pages never invoke the Worker (Workers Assets serves them with 0 CPU), so moving a
 static page to `prerender` is free of CPU.
 
+Workers Assets answers a `Range` request with `200` and the whole file, and Safari may refuse to
+play such a video. `assets.run_worker_first` in `wrangler.jsonc` therefore sends `/videos/*.mp4` and
+`/videos/*.webm` through the Worker, where `src/lib/server/static-video.ts` answers `206` with the
+requested bytes. Each of those requests counts as a Worker request; posters stay on Workers Assets.
+
 ## 5. Operating notes
 
 - **Latency is wall time, not CPU.** Each Supabase round trip from a US colo costs about 100 ms. The

@@ -645,6 +645,8 @@ describe('post-deploy smoke', () => {
 			'utf8',
 		);
 		expect(workflow).toContain("- cron: '*/15 * * * *'");
+		// The catalog must be the released one: develop lists demos Production does not serve yet.
+		expect(workflow).toMatch(/uses: actions\/checkout@v\d+\s+with:\s+ref: main\s/u);
 		expect(workflow).toContain(
 			'node scripts/ops/post-deploy-smoke.ts check --base-url=https://www.celebra-me.com',
 		);

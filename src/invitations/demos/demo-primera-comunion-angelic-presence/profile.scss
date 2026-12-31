@@ -6,6 +6,17 @@
 // ==========================================================================
 
 .event--demo-primera-comunion-angelic-presence.theme-preset--eucharistic-grace {
+	// The openings this demo borrows, in its own colours.
+	--demo-entry-ground: var(--color-grace-ink);
+	--demo-entry-magazine-ground: rgb(84 68 40);
+	--demo-entry-sender-weight: 600;
+	--demo-entry-veil-shade: rgb(186 173 146);
+	--demo-entry-ink: var(--color-grace-pearl);
+	--demo-entry-metal: rgb(208 186 132);
+	--demo-entry-paper: var(--color-grace-pearl);
+	--demo-entry-paper-ink: var(--color-grace-ink);
+	--demo-conversion-closing-accent: rgb(204 185 140);
+
 	// ---- Intersection tokens ----
 
 	// Arch into family: pearl fill rising from the interlude
@@ -25,29 +36,27 @@
 		--intersection-depth: clamp(3.5rem, 7vw, 6.5rem);
 	}
 
-	// ---- Envelope ----
-	// A letter of grace: a dusk sky where the preset's ink meets a whisper of sage, ink-and-gold
-	// paper with a grace-gold hairline and stars, and the card inside on pearl with grace ink.
-	.envelope-wrapper[data-variant='celestial-letter'] {
-		--celestial-letter-field: color-mix(
-			in srgb,
-			rgb(var(--color-grace-sage-rgb)) 16%,
-			var(--color-grace-ink)
+	// ---- Reply card ----
+	// The shared card writes its notes for a dark ground; on pearl they take the grace ink.
+	.rsvp {
+		--rsvp-guest-hint-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-attendance-summary-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-demo-footer-color: rgb(var(--color-grace-ink-rgb) / 82%);
+		--rsvp-label-color: rgb(var(--color-grace-ink-rgb) / 82%);
+	}
+
+	// Ivory paper among wheat ears, written in brown gold.
+	.envelope-wrapper[data-variant='filmed-letter'] {
+		--filmed-letter-ground: rgb(132 104 61);
+		--filmed-letter-foil: linear-gradient(
+			105deg,
+			rgb(76 55 16) 10%,
+			rgb(106 79 28) 45%,
+			rgb(76 55 16) 80%
 		);
-		--celestial-letter-paper: color-mix(
-			in srgb,
-			var(--color-grace-ink) 78%,
-			var(--color-grace-gold)
-		);
-		--celestial-letter-liner: color-mix(
-			in srgb,
-			var(--color-grace-ink) 90%,
-			var(--color-grace-gold)
-		);
-		--celestial-letter-ink: var(--color-grace-gold);
-		--celestial-letter-star: var(--color-grace-pearl);
-		--celestial-letter-card: var(--color-grace-pearl);
-		--celestial-letter-card-ink: var(--color-grace-ink);
-		--celestial-letter-card-accent: var(--color-grace-gold-readable);
+		--filmed-letter-ink: rgb(50 52 42);
+		--filmed-letter-ink-soft: rgb(88 80 60);
+		--filmed-letter-accent: rgb(122 90 32);
+		--filmed-letter-rule: rgb(207 162 78);
 	}
 }

@@ -91,6 +91,48 @@ describe('memories content schema', () => {
 	});
 });
 
+describe('album button in the farewell', () => {
+	const memoriesLink = { prompt: '¿Tomó fotos?', actionLabel: 'Compartir fotos' };
+	const thankYou = {
+		variant: 'inked-letter',
+		message: 'Gracias.',
+		closingName: 'Ivanna',
+		image: 'hero',
+		memoriesLink,
+	};
+	const hidden = { sectionOrder: ['quote', 'thankYou'], thankYou };
+
+	it.each(['inked-letter', 'portrait-keepsake'])(
+		'opens the hidden memory space from %s',
+		(variant) => {
+			const data = memoriesEvent({ ...hidden, thankYou: { ...thankYou, variant } }).data;
+			const sections = adapt(data).sections;
+
+			expect(sections.memories).toBeUndefined();
+			expect(sections.thankYou?.memoriesLink).toEqual({
+				...memoriesLink,
+				publicSlug: CANONICAL_MEMORIES_SLUG,
+			});
+		},
+	);
+
+	it('requires the memories data and a variant that draws the button', () => {
+		const { memories: _, ...withoutMemories } = memoriesEvent(hidden).data;
+		const otherVariant = memoriesEvent({
+			...hidden,
+			thankYou: { ...thankYou, variant: 'standard' },
+		}).data;
+
+		for (const [data, path] of [
+			[withoutMemories, ['memories']],
+			[otherVariant, ['thankYou', 'memoriesLink']],
+		] as const) {
+			const result = eventContentSchema.safeParse(data);
+			expect(result.error?.issues).toEqual([expect.objectContaining({ path })]);
+		}
+	});
+});
+
 describe('memories render data', () => {
 	it('fills neutral defaults and keeps overrides', () => {
 		const defaults = adapt(memoriesEvent().data).sections.memories;

@@ -4,6 +4,13 @@ export default defineDemoInvitation({
 	slug: 'demo-cumple-luxury-hacienda',
 	eventType: 'cumple',
 	routeSlug: 'hacienda',
+	entries: ['carta', 'pista', 'revista'],
+	entryContent: {
+		revista: {
+			coverEdition: '60 años',
+			coverLines: ['Seis décadas de historia', 'Retrato de una vida en la hacienda'],
+		},
+	},
 	showroom: {
 		title: 'Cumpleaños estilo Hacienda',
 		description: 'Atardecer entre agaves y cena de gala en la hacienda.',

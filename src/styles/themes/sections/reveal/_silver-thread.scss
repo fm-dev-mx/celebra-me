@@ -1,7 +1,9 @@
 // Silver thread: no envelope. A monogram drawn in one stroke waits on a plain ground; on open the
 // same stroke runs on to the cover (see `src/lib/invitation/silver-thread-reveal.ts`).
 // An invitation sets the palette and, when its cover has an arch the stroke should trace,
-// `--silver-thread-traces-arch: true` with `--silver-thread-arch-outset` in pixels.
+// `--silver-thread-traces-arch: true` with `--silver-thread-arch-outset` in pixels. A cover with its
+// names on the photograph can set `--silver-thread-reaches-names: true` instead: the stroke turns
+// `--silver-thread-accent` and lands on the underline that cover paints under them.
 
 .envelope-wrapper[data-variant='silver-thread'] {
 	--silver-thread-ground: var(--color-surface-dark);
@@ -128,6 +130,11 @@
 		margin-top: 0.4rem;
 		color: var(--env-text-primary);
 		letter-spacing: 0.06em;
+	}
+
+	&[data-silver-thread-reaches='names'] .silver-thread__path {
+		stroke: var(--silver-thread-accent, var(--silver-thread-ink));
+		transition: stroke 700ms var(--ease-standard) 700ms;
 	}
 
 	&.is-opening {

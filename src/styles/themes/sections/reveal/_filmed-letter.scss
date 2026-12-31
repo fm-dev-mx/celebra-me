@@ -1,0 +1,329 @@
+// Filmed letter: a pre-rendered film of a real-looking envelope, with every word set live over it
+// (see `FilmedLetterGate.astro` and `src/lib/invitation/filmed-letter-reveal.ts`).
+// The film's own geometry is the contract: the envelope and the finished letter are centred, and
+// their width is a fixed share of the frame. A film with other shares sets the four `-share` tokens:
+//   --filmed-letter-ground            Colour around and behind the film
+//   --filmed-letter-foil              Words on the envelope (any background image or colour)
+//   --filmed-letter-ink               Words on the letter
+//   --filmed-letter-ink-soft          Place and labels on the letter
+//   --filmed-letter-accent            Occasion on the letter
+//   --filmed-letter-rule              Rule over the date
+//   --filmed-letter-script            Script face (occasion and handwritten guest name)
+//   --filmed-letter-serif             Name face
+//   --filmed-letter-sans              Small capitals face
+@use '../../../tools/a11y';
+
+.envelope-wrapper[data-variant='filmed-letter'] {
+	--filmed-letter-ground: var(--color-surface-dark);
+	--filmed-letter-foil: currentcolor;
+	--filmed-letter-ink: var(--color-text-primary);
+	--filmed-letter-ink-soft: var(--filmed-letter-ink);
+	--filmed-letter-accent: var(--filmed-letter-ink);
+	--filmed-letter-rule: var(--filmed-letter-accent);
+	--filmed-letter-script: var(--font-calligraphy, var(--font-display));
+	--filmed-letter-serif: var(--font-display);
+	--filmed-letter-sans: var(--font-body);
+	--filmed-letter-envelope-share: 72cqw;
+	--filmed-letter-sheet-share: 80cqw;
+	--filmed-letter-envelope-share-wide: 32.2cqw;
+	--filmed-letter-sheet-share-wide: 35.9cqw;
+	--env-letter-hold: 1700ms;
+
+	padding: 0;
+	overflow: hidden;
+	background: var(--filmed-letter-ground);
+	perspective: none;
+
+	.filmed-letter {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	// The stage keeps the film's proportions and covers the screen; both share one centre.
+	.filmed-letter__stage {
+		--envelope: var(--filmed-letter-envelope-share);
+		--sheet: var(--filmed-letter-sheet-share);
+
+		container-type: inline-size;
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100vw, 50svh);
+		aspect-ratio: 1 / 2;
+		translate: -50% -50%;
+
+		@media (aspect-ratio >= 4/5) {
+			--envelope: var(--filmed-letter-envelope-share-wide);
+			--sheet: var(--filmed-letter-sheet-share-wide);
+
+			width: max(100vw, 160svh);
+			aspect-ratio: 16 / 10;
+		}
+	}
+
+	.filmed-letter__still,
+	.filmed-letter__film {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	// The film shows from its first moving frame, which is the still it covers.
+	.filmed-letter__film,
+	.filmed-letter__still--open {
+		opacity: 0%;
+	}
+
+	&.is-film-playing .filmed-letter__film {
+		opacity: 100%;
+	}
+
+	.filmed-letter__envelope,
+	.filmed-letter__letter {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		translate: -50% -50%;
+		text-align: center;
+
+		:where(p) {
+			margin: 0;
+		}
+	}
+
+	.filmed-letter__envelope {
+		width: var(--envelope);
+		aspect-ratio: 1 / 1.36;
+		font-size: var(--envelope);
+		transition: opacity 280ms ease-out;
+	}
+
+	.filmed-letter__addressee,
+	.filmed-letter__recipient,
+	.filmed-letter__cue {
+		position: absolute;
+		left: 50%;
+		display: grid;
+		justify-items: center;
+		width: max-content;
+		background: var(--filmed-letter-foil);
+		background-clip: text;
+		color: transparent;
+		translate: -50% 0;
+	}
+
+	// The flap narrows towards the seal, so the words sit high on it.
+	.filmed-letter__addressee {
+		top: 7.5%;
+	}
+
+	.filmed-letter__sender {
+		max-width: var(--filmed-letter-sender-width, none);
+		font: var(--filmed-letter-sender-font, 500 0.105em / 1.2 var(--filmed-letter-serif));
+		letter-spacing: 0.01em;
+		text-wrap: balance;
+	}
+
+	.filmed-letter__event {
+		margin-top: 0.5em;
+		font: 500 0.036em / 1.4 var(--filmed-letter-sans);
+		letter-spacing: 0.22em;
+		text-indent: 0.22em;
+		text-transform: uppercase;
+	}
+
+	.filmed-letter__cue {
+		top: 66%;
+		font: 500 max(0.036em, 0.6875rem) / 1.4 var(--filmed-letter-sans);
+		letter-spacing: 0.08em;
+	}
+
+	// The fold widens towards its foot, so the recipient sits low; a long name takes two lines.
+	.filmed-letter__recipient {
+		bottom: 4%;
+		max-width: 68%;
+	}
+
+	.filmed-letter__recipient-label {
+		font: italic 400 0.046em / 1.2 var(--filmed-letter-serif);
+	}
+
+	.filmed-letter__recipient-name {
+		padding-inline: 0.2em;
+		font: 400 0.078em / 1.25 var(--filmed-letter-script);
+		text-wrap: balance;
+	}
+
+	.filmed-letter__letter {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		width: var(--sheet);
+		aspect-ratio: 1 / 1.377;
+		padding: 0.05em 0.1em;
+		box-sizing: border-box;
+		color: var(--filmed-letter-ink);
+		font-size: var(--sheet);
+		visibility: hidden;
+	}
+
+	.filmed-letter__occasion {
+		padding: var(--filmed-letter-occasion-padding, 0.1em 0.25em);
+		color: var(--filmed-letter-accent);
+		font: var(--filmed-letter-occasion-font, 400 0.128em / 1.05 var(--filmed-letter-script));
+		letter-spacing: var(--filmed-letter-occasion-spacing, normal);
+		white-space: nowrap;
+	}
+
+	.filmed-letter__name {
+		margin-top: 0.08em;
+		font: 500 0.113em / 1 var(--filmed-letter-serif);
+		text-wrap: balance;
+	}
+
+	.filmed-letter__details {
+		font: 500 max(0.0345em, 0.6875rem) / 1.6 var(--filmed-letter-sans);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+
+		&::before {
+			content: '';
+			display: block;
+			width: 6em;
+			height: 1px;
+			margin: 1.4em auto 1.1em;
+			background: var(--filmed-letter-rule);
+		}
+	}
+
+	.filmed-letter__place {
+		color: var(--filmed-letter-ink-soft);
+	}
+
+	.filmed-letter__guest {
+		display: grid;
+		justify-items: center;
+		margin-top: 0.07em;
+		color: var(--filmed-letter-ink-soft);
+	}
+
+	.filmed-letter__guest-label {
+		font: italic 400 max(0.046em, 0.8125rem) / 1.3 var(--filmed-letter-serif);
+	}
+
+	.filmed-letter__guest-name {
+		color: var(--filmed-letter-ink);
+		font: 400 0.09em / 1.25 var(--filmed-letter-script);
+		white-space: nowrap;
+	}
+
+	.filmed-letter__trigger {
+		position: absolute;
+		inset: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		outline: none;
+
+		&:disabled {
+			cursor: default;
+		}
+
+		// The whole screen opens the envelope; the ring marks its seal.
+		&::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 9rem;
+			aspect-ratio: 1;
+			border: 2px solid var(--filmed-letter-rule);
+			border-radius: 50%;
+			opacity: 0%;
+			translate: -50% -50%;
+		}
+
+		&:focus-visible::after {
+			opacity: 100%;
+		}
+	}
+
+	&:is(.is-opening, .is-letter-held) .filmed-letter__envelope {
+		opacity: 0%;
+	}
+
+	&.is-letter-written .filmed-letter__letter,
+	&.is-letter-held .filmed-letter__letter {
+		visibility: visible;
+	}
+
+	&.is-letter-held .filmed-letter__still--open {
+		opacity: 100%;
+	}
+
+	// The film could not play: the finished letter fades in over the closed envelope.
+	&.is-film-still .filmed-letter__still--open {
+		opacity: 100%;
+		transition: opacity 700ms ease-out;
+	}
+
+	&.is-film-still.is-letter-written {
+		--letter-wait: 500ms;
+	}
+
+	// The words arrive as if written: the script and the name from their first letter, the rest up.
+	&.is-letter-written {
+		--letter-wait: 0ms;
+
+		.filmed-letter__occasion {
+			animation: filmed-letter-write 900ms var(--letter-wait) cubic-bezier(0.45, 0.1, 0.35, 1)
+				both;
+		}
+
+		.filmed-letter__name {
+			animation: filmed-letter-write 850ms calc(var(--letter-wait) + 380ms)
+				cubic-bezier(0.45, 0.1, 0.35, 1) both;
+		}
+
+		.filmed-letter__details {
+			animation: filmed-letter-settle 600ms calc(var(--letter-wait) + 950ms) ease-out both;
+		}
+
+		.filmed-letter__guest {
+			animation: filmed-letter-settle 600ms calc(var(--letter-wait) + 1200ms) ease-out both;
+		}
+	}
+}
+
+// Open: the film clears over the cover, whose own paper lies exactly under the filmed letter.
+.event-theme-wrapper[data-reveal-state='revealed']
+	.envelope-wrapper[data-variant='filmed-letter'].is-opening {
+	opacity: 0%;
+	transition: opacity 360ms ease-out;
+}
+
+@keyframes filmed-letter-write {
+	from {
+		clip-path: inset(-20% 100% -20% -5%);
+	}
+
+	to {
+		clip-path: inset(-20% -5%);
+	}
+}
+
+@keyframes filmed-letter-settle {
+	from {
+		opacity: 0%;
+		transform: translateY(0.4rem);
+	}
+
+	to {
+		opacity: 100%;
+		transform: none;
+	}
+}

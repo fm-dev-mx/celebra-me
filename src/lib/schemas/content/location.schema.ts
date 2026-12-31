@@ -131,6 +131,27 @@ const locationBaseSchema = z.object({
 				})
 				.strict()
 				.optional(),
+			// Star route only: three looks and the reserved fabric replace the note rows. The first
+			// indication captions the fabric; the invitation's own composition styles the scene.
+			showcase: z
+				.object({
+					lead: z.string().min(1),
+					fabric: AssetSchema,
+					looks: z
+						.array(
+							z
+								.object({
+									image: AssetSchema,
+									alt: z.string().min(1),
+									title: z.string().min(1),
+									audience: z.string().min(1),
+								})
+								.strict(),
+						)
+						.length(3),
+				})
+				.strict()
+				.optional(),
 		})
 		.strict()
 		.optional(),

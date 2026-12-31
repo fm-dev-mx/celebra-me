@@ -1,7 +1,6 @@
 import hero from './assets/hero.webp';
 import heroDesktop from './assets/hero-desktop.webp';
 import thankYouPortrait from './assets/thank-you.webp';
-import signature from './assets/signature.webp';
 import jardin from './assets/jardin.webp';
 import family from './assets/family.webp';
 import gallery01 from './assets/gallery-01.webp';
@@ -25,7 +24,6 @@ export const assets = {
 	// The closing demo banner picks `interlude02` first; pointing it at the garden keeps
 	// the farewell photograph from showing twice in a row.
 	interlude02: jardin,
-	signature,
 	family,
 	dressCodeReference,
 	dressCodeGallery01,

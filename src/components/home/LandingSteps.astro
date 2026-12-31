@@ -14,6 +14,16 @@ import panelScreen from '@/assets/images/product/paso-panel.webp';
 
 import '@/styles/home/_landing-steps.scss';
 
+interface Props {
+	trackSection?: string;
+	/** Quote of the page; the general one when left out. */
+	message?: string;
+	eventType?: string;
+	eventLabel?: string;
+}
+
+const { trackSection = 'how-it-works', ...quote } = Astro.props;
+
 const STEPS = [
 	{
 		title: 'Tu invitado ve su pase',
@@ -40,7 +50,7 @@ const STEPS = [
 	class="landing-steps"
 	id="como-funciona"
 	aria-labelledby="steps-title"
-	data-track-section="how-it-works"
+	data-track-section={trackSection}
 	data-screenshot="landing-process"
 >
 	<div class="landing-steps__panel">
@@ -71,9 +81,10 @@ const STEPS = [
 		<WhatsAppButton
 			className="landing-button landing-steps__cta"
 			label="Quiero mi invitación"
-			trackSection="how-it-works"
+			trackSection={trackSection}
 			trackCta="whatsapp-steps"
 			campaignSection="PROCESS"
+			{...quote}
 		/>
 	</div>
 </section>

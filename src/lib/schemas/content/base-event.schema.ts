@@ -56,6 +56,13 @@ export const eventContentSchema = baseEventFieldsSchema
 				message: 'sectionOrder includes memories, so memories is required',
 			});
 		}
+		if (content.thankYou?.memoriesLink && !content.memories) {
+			context.addIssue({
+				code: 'custom',
+				path: ['memories'],
+				message: 'thankYou.memoriesLink opens the memory space, so memories is required',
+			});
+		}
 	});
 
 export type CanonicalEventContent = z.infer<typeof eventContentSchema>;

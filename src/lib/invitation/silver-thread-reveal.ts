@@ -49,6 +49,12 @@ export const SILVER_THREAD_MONOGRAMS: Record<string, ThreadMonogram> = {
 		d: 'M 110 46 C 106 80 102 116 98 150 C 84 118 66 82 52 46 C 46 80 40 118 34 150 C 38 172 112 174 124 122 C 140 112 168 122 200 116 C 210 114 210 126 198 128 C 180 132 154 160 144 142 C 136 126 154 108 168 92 C 180 78 176 62 166 64 C 156 66 158 80 164 90 C 174 108 190 136 204 152 C 212 116 226 56 260 50 C 272 48 276 58 270 64 C 260 54 238 60 238 80 C 238 94 250 98 260 98 C 248 98 234 104 234 124 C 234 146 256 154 278 140',
 		end: { x: 278, y: 140 },
 	},
+	// «X & D»: the X runs back over itself to its crossing, the same swash and ampersand, and a D
+	// closed from the stem.
+	'X·D': {
+		d: 'M 32 54 C 42 40 54 74 67 98 C 80 122 92 154 108 140 C 92 154 80 122 67 98 C 78 78 90 52 106 44 C 90 52 78 78 67 98 C 56 118 46 140 30 150 C 38 174 112 174 124 122 C 140 112 168 122 200 116 C 210 114 210 126 198 128 C 180 132 154 160 144 142 C 136 126 154 108 168 92 C 180 78 176 62 166 64 C 156 66 158 80 164 90 C 174 108 190 136 204 152 C 214 130 224 88 232 56 C 228 88 224 118 218 148 C 262 158 290 122 284 84 C 278 48 238 38 212 58',
+		end: { x: 212, y: 58 },
+	},
 };
 
 export const resolveThreadMonogram = (initials?: string): ThreadMonogram =>
@@ -142,6 +148,74 @@ export const buildThreadPath = ({
 	return { d: parts.monogram + parts.link + parts.arch + parts.exit, parts };
 };
 
+/**
+ * Underline the stroke leaves under the names, right to left in a 240×12 box. A cover that opts in
+ * paints this same curve as its own static rule, in the box `resolveUnderlineBox` returns.
+ */
+const UNDERLINE_BOX = { width: 240, height: 12 };
+const UNDERLINE = { from: [239, 4], curve: [170, 0, 90, 15, 1, 4] } as const;
+
+/** Where the underline sits, from the layout box of the names: 56 % of their width, just below. */
+export const resolveUnderlineBox = (names: ThreadBox): ThreadBox => {
+	const width = names.width * 0.56;
+	return {
+		left: names.left,
+		top: names.top + names.height * 1.01,
+		width,
+		height: (width * UNDERLINE_BOX.height) / UNDERLINE_BOX.width,
+	};
+};
+
+/**
+ * Stroke that leaves the monogram, runs down (or up) the right side and ends as the underline of
+ * the names. `link` is everything between the monogram and the underline.
+ */
+export const buildNamesPath = ({
+	viewport,
+	names,
+	monogram: stroke,
+}: {
+	viewport: { width: number; height: number };
+	names: ThreadBox;
+	monogram: ThreadMonogram;
+}): { d: string; parts: { monogram: string; link: string; underline: string } } => {
+	const monogram = placeMonogram(resolveMonogramBox(viewport), stroke);
+	const box = resolveUnderlineBox(names);
+	const scale = box.width / UNDERLINE_BOX.width;
+	const place = (points: readonly number[]) =>
+		points
+			.map((value, index) => round((index % 2 === 0 ? box.left : box.top) + value * scale))
+			.join(' ');
+	const point = (x: number, y: number) => `${round(x)} ${round(y)}`;
+
+	const { x, y } = monogram.end;
+	const startX = box.left + UNDERLINE.from[0] * scale;
+	const startY = box.top + UNDERLINE.from[1] * scale;
+	// The stroke turns beside whichever reaches further right, and never leaves the screen.
+	const side = Math.min(viewport.width - 20, Math.max(x, names.left + names.width) + 60);
+	const rise = y - startY;
+	const landing = `${point(startX + (side - startX) * 0.35, startY + scale)} ${point(startX, startY)}`;
+	let link: string;
+	if (rise > 40) {
+		// Names above the monogram: one small loop, then up the side.
+		const loop = Math.min(1, rise / 104);
+		link =
+			` C ${point(x + 24 * loop, y - 15 * loop)} ${point(side + 4 * loop, y - 20 * loop)} ${point(side, y - 48 * loop)}` +
+			` C ${point(side - 4 * loop, y - 76 * loop)} ${point(side - 40 * loop, y - 68 * loop)} ${point(side - 32 * loop, y - 44 * loop)}` +
+			` C ${point(side - 24 * loop, y - 20 * loop)} ${point(side + 10 * loop, y - 50 * loop)} ${point(side + 8 * loop, startY + rise * 0.24)}` +
+			` C ${point(side + 6 * loop, startY + rise * 0.02)} ${landing}`;
+	} else {
+		// Names beside or below it: one wide turn that comes back under them.
+		const middle = y - rise * 0.45;
+		link =
+			` C ${point(x + (side - x) * 0.6, y - (side - x) * 0.38)} ${point(side, y - (side - x) * 0.3)} ${point(side, middle)}` +
+			` C ${point(side, startY)} ${landing}`;
+	}
+
+	const parts = { monogram: monogram.d, link, underline: ` C ${place(UNDERLINE.curve)}` };
+	return { d: parts.monogram + parts.link + parts.underline, parts };
+};
+
 /** Layout box of an element, ignoring transforms (the sealed cover is scaled and its rule collapsed). */
 const layoutBox = (element: HTMLElement): ThreadBox => {
 	let left = 0;
@@ -189,6 +263,16 @@ const SILVER_THREAD_HANDOVER_MS = 1500;
 /** Time the gate must stay mounted after the hand-over so the stroke can finish. */
 export const SILVER_THREAD_EXIT_MS =
 	THREAD_FADE_FROM_MS + THREAD_FADE_MS - SILVER_THREAD_HANDOVER_MS + 100;
+
+// Opening that ends as the underline of the names (`--silver-thread-reaches-names: true`). The
+// letters are gone before the ground clears, and the cover is complete 2.1 s after the tap.
+const NAMES_LETTERS_GONE_MS = 850;
+const NAMES_GROUND_FROM_MS = 800;
+const NAMES_GROUND_TO_MS = 1600;
+const NAMES_HANDOVER_MS = 850;
+const NAMES_WIPE_MS = 950;
+const NAMES_DRAWN_MS = 1500;
+const NAMES_LANDED_MS = 2100;
 
 export interface SilverThread {
 	/** Run the opening. `onHandover` fires when the cover's own entrance should begin. */
@@ -251,6 +335,71 @@ export const mountSilverThread = (
 	};
 	window.addEventListener('resize', onResize);
 
+	const measure = (d: string) => {
+		const probe = path.cloneNode() as SVGPathElement;
+		probe.setAttribute('d', d);
+		return probe.getTotalLength();
+	};
+
+	const openToNames = (names: HTMLElement, onHandover: () => void) => {
+		const startHead = introHead(performance.now());
+		const thread = buildNamesPath({ viewport: viewport(), names: layoutBox(names), monogram });
+		path.setAttribute('d', thread.d);
+		const total = path.getTotalLength();
+		const underlineStart = measure(thread.parts.monogram + thread.parts.link);
+		host.dataset.silverThreadReaches = 'names';
+		// The cover holds its own underline back until the stroke has landed on it.
+		names.dataset.silverThreadUnderline = 'drawing';
+
+		const start = performance.now();
+		let handedOver = false;
+		const handOver = () => {
+			if (handedOver) return;
+			handedOver = true;
+			onHandover();
+			names.animate?.(
+				[
+					{ clipPath: 'inset(-20% 110% -20% -10%)' },
+					{ clipPath: 'inset(-20% -10% -20% -10%)' },
+				],
+				{ duration: NAMES_WIPE_MS, easing: 'cubic-bezier(0.37, 0, 0.63, 1)' },
+			);
+		};
+		let landed = false;
+		const land = () => {
+			if (landed) return;
+			landed = true;
+			delete names.dataset.silverThreadUnderline;
+			path.style.opacity = '0';
+			if (ground) ground.style.opacity = '0';
+		};
+		const frame = (now: number) => {
+			const elapsed = now - start;
+			const head =
+				startHead +
+				(total - startHead) * easeInOutSine(progress(elapsed, 0, NAMES_DRAWN_MS));
+			const tail =
+				monogramLength * easeInOutSine(progress(elapsed, 0, NAMES_LETTERS_GONE_MS)) +
+				(underlineStart - monogramLength) *
+					easeInOutSine(progress(elapsed, NAMES_LETTERS_GONE_MS, NAMES_LANDED_MS));
+			setWindow(Math.min(tail, head), head, total);
+			// The gate is fixed and the cover is not: a guest who scrolls takes the stroke along.
+			path.style.transform = `translateY(${-window.scrollY}px)`;
+			if (ground) {
+				ground.style.opacity = String(
+					1 - easeInOutSine(progress(elapsed, NAMES_GROUND_FROM_MS, NAMES_GROUND_TO_MS)),
+				);
+			}
+			if (elapsed >= NAMES_HANDOVER_MS) handOver();
+			if (elapsed >= NAMES_LANDED_MS) land();
+			else window.requestAnimationFrame(frame);
+		};
+		window.requestAnimationFrame(frame);
+		// rAF is paused in background tabs; the cover must still be handed over complete.
+		window.setTimeout(handOver, NAMES_HANDOVER_MS + 400);
+		window.setTimeout(land, NAMES_LANDED_MS + 400);
+	};
+
 	const open = (onHandover: () => void) => {
 		if (opened) return;
 		opened = true;
@@ -264,6 +413,13 @@ export const mountSilverThread = (
 			'.invitation-hero .invitation-hero__divider',
 		);
 		const styles = getComputedStyle(host);
+		const names = document.querySelector<HTMLElement>(
+			'.invitation-hero .invitation-hero__title-wrapper',
+		);
+		if (names && styles.getPropertyValue('--silver-thread-reaches-names').trim() === 'true') {
+			openToNames(names, onHandover);
+			return;
+		}
 		const outset =
 			Number.parseFloat(styles.getPropertyValue('--silver-thread-arch-outset')) || 0;
 		const hasArch =
@@ -290,11 +446,6 @@ export const mountSilverThread = (
 		path.setAttribute('d', thread.d);
 		const total = path.getTotalLength();
 
-		const measure = (d: string) => {
-			const probe = path.cloneNode() as SVGPathElement;
-			probe.setAttribute('d', d);
-			return probe.getTotalLength();
-		};
 		const archStart = arch
 			? measure(thread.parts.monogram + thread.parts.link)
 			: monogramLength;

@@ -1,0 +1,13 @@
+---
+/** Price of the cheapest package. PromoStatus.astro switches promo and regular price for the visitor's date. */
+import {
+	formatMxn,
+	getRenderCampaign,
+	getStartingPrice,
+	getStartingRegularPrice,
+} from '@/data/promo-campaign.data';
+
+const campaign = getRenderCampaign();
+---
+
+{campaign && <span data-promo-only data-promo-field="starting-price">{formatMxn(getStartingPrice(campaign))}</span>}<span data-promo-fallback={campaign ? '' : undefined}>{formatMxn(getStartingRegularPrice())}</span>

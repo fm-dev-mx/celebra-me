@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ErrorBoundary } from '@/components/dashboard/ErrorBoundary';
-import DemoEngagementPanel from '@/components/dashboard/engagement/DemoEngagementPanel';
 import HistoricalEstimatesPanel from '@/components/dashboard/engagement/HistoricalEstimatesPanel';
 import RankingToolbar from '@/components/dashboard/engagement/RankingToolbar';
 import { DesignsTable, InvitationsTable } from '@/components/dashboard/engagement/RankingTables';
@@ -122,12 +121,11 @@ function RankingContent() {
 	);
 }
 
-type RankingTab = 'invitations' | 'historical' | 'demos';
+type RankingTab = 'invitations' | 'historical';
 
 const TABS: ReadonlyArray<{ id: RankingTab; label: string }> = [
 	{ id: 'invitations', label: rankingCopy.invitationsTitle },
 	{ id: 'historical', label: 'Histórico (estimado)' },
-	{ id: 'demos', label: 'Demos' },
 ];
 
 function initialTab(): RankingTab {
@@ -169,7 +167,6 @@ export default function EngagementRankingPanel() {
 				))}
 			</div>
 			<div role="tabpanel" id={`ranking-panel-${tab}`} aria-labelledby={`ranking-tab-${tab}`}>
-				{tab === 'demos' ? <DemoEngagementPanel /> : null}
 				{tab === 'historical' ? <HistoricalEstimatesPanel /> : null}
 				{tab === 'invitations' ? <RankingContent /> : null}
 			</div>

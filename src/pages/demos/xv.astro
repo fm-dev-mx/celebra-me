@@ -1,0 +1,21 @@
+---
+export const prerender = true;
+import EventNameScreens from '@/components/home/EventNameScreens.astro';
+import EventPage from '@/components/home/EventPage.astro';
+import LandingPartyDay from '@/components/home/LandingPartyDay.astro';
+import LandingSteps from '@/components/home/LandingSteps.astro';
+import StickyWhatsAppBar from '@/components/home/StickyWhatsAppBar.astro';
+import { XV_PAGE } from '@/data/event-pages.data';
+
+const { id, event, message } = XV_PAGE;
+const quote = { message, eventType: event.eventType, eventLabel: event.label };
+---
+
+<EventPage page={XV_PAGE}>
+	<EventNameScreens slot="opening" page={XV_PAGE} />
+	<Fragment slot="after-demos">
+		<LandingSteps trackSection={`${id}-how-it-works`} {...quote} />
+		<LandingPartyDay trackSection={`${id}-party-day`} />
+	</Fragment>
+	<StickyWhatsAppBar slot="floating" trackSection={`${id}-sticky`} {...quote} />
+</EventPage>

@@ -1,0 +1,7 @@
+// The largest size of the script face at which the name a visitor typed fits `$room` in one line, or
+// its longest word does (`$of: 'word'`) where the name takes several. `demo-own-name.inline.js`
+// counts the letters; with none typed the size has no practical limit, so
+// `min(<own size>, own-name.fit(<room>))` leaves the demo as it was drawn.
+@function fit($room, $of: 'length') {
+	@return calc(#{$room} / (var(--own-name-#{$of}, 0) * 0.36 + 0.4));
+}

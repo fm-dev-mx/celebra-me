@@ -150,30 +150,27 @@ describe('loadCommercialNumbers', () => {
 	});
 	afterEach(() => jest.restoreAllMocks());
 
-	it('adds what is left to collect and the failed deliveries, without QA records', async () => {
+	it('adds the sales of the month and the failed deliveries, without QA records', async () => {
 		answer();
 		const numbers = await loadCommercialNumbers(NOW);
-		expect(numbers.openBalances).toEqual({ count: 1, amount: 750 });
+		expect(numbers.month).not.toBeNull();
 		expect(numbers.failedDeliveries).toBe(1);
-		expect(
-			queries().filter((query) => query.includes('status=in.(confirmed,deposit_paid)&')),
-		).toHaveLength(1);
 		expect(queryFor('meta_conversion_events')).toContain(
 			'status=in.(failed,ambiguous)&updated_at=gte.2026-12-16T18:00:00.000Z',
 		);
 	});
 
-	it('answers in seven reads and never touches the site events', async () => {
+	it('answers in eight reads and never touches the site events', async () => {
 		answer();
 		await loadCommercialNumbers(NOW);
-		expect(queries()).toHaveLength(7);
+		expect(queries()).toHaveLength(8);
 		expect(queries().join(' ')).not.toMatch(/tracking_events|visitor_sessions/);
 	});
 
 	it.each([
-		['meta_conversion_events', { failedDeliveries: null, openBalances: { count: 1 } }],
-		['sales_orders', { failedDeliveries: 1, openBalances: null }],
-		['commercial_record_classifications', { failedDeliveries: null, openBalances: null }],
+		['meta_conversion_events', { failedDeliveries: null, month: expect.any(Object) }],
+		['sales_orders', { failedDeliveries: 1, month: null }],
+		['commercial_record_classifications', { failedDeliveries: null, month: null }],
 	])('keeps the rest when %s is down', async (table, expected) => {
 		answer(table);
 		expect(await loadCommercialNumbers(NOW)).toMatchObject(expected);

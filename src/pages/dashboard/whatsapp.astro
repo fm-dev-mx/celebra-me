@@ -1,0 +1,12 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro';
+import WhatsAppInbox from '@/components/dashboard/whatsapp/WhatsAppInbox';
+import { buildReadyReplies } from '@/lib/whatsapp/ready-replies';
+
+const { session } = Astro.locals;
+if (!session?.isSuperAdmin) return Astro.redirect('/dashboard/invitados');
+---
+
+<DashboardLayout title="WhatsApp">
+	<WhatsAppInbox client:load readyReplies={buildReadyReplies()} />
+</DashboardLayout>

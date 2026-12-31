@@ -3,36 +3,38 @@
  * src/components/home/StickyWhatsAppBar.astro
  *
  * Floating mobile CTA (not a content section): the starting price and the general WhatsApp button.
- * It appears once the hero leaves the viewport, hides over the closing section and the footer, and
- * yields to the cookie consent bar while that bar is open.
+ * It appears once the hero leaves the viewport, hides over the closing section, the footer and any
+ * section marked `data-sticky-cta-hidden` (it has its own buttons), and yields to the cookie consent
+ * bar while that bar is open.
  */
+import StartingPrice from '@/components/home/StartingPrice.astro';
 import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
-import {
-	formatMxn,
-	getRenderCampaign,
-	getStartingPrice,
-	getStartingRegularPrice,
-} from '@/data/promo-campaign.data';
 
 import '@/styles/home/_sticky-cta.scss';
 
-// PromoStatus.astro switches the price for the visitor's date.
-const campaign = getRenderCampaign();
+interface Props {
+	trackSection?: string;
+	/** Quote of the page; the general one when left out. */
+	message?: string;
+	eventType?: string;
+	eventLabel?: string;
+}
+
+const { trackSection = 'sticky', ...quote } = Astro.props;
 ---
 
 <div class="sticky-cta" data-sticky-cta inert>
 	<p class="sticky-cta__text">
-		<strong>
-			{campaign && <span data-promo-only data-promo-field="starting-price">{formatMxn(getStartingPrice(campaign))}</span>}<span data-promo-fallback={campaign ? '' : undefined}>{formatMxn(getStartingRegularPrice())}</span>
-		</strong>
+		<strong><StartingPrice /></strong>
 		<span>Sin anticipo</span>
 	</p>
 	<WhatsAppButton
 		className="landing-button sticky-cta__button"
 		label="Quiero mi invitación"
-		trackSection="sticky"
+		trackSection={trackSection}
 		trackCta="whatsapp-sticky"
 		campaignSection="STICKY"
+		{...quote}
 	/>
 </div>
 
@@ -43,6 +45,7 @@ const campaign = getRenderCampaign();
 	const hideZones = [
 		document.getElementById('contacto'),
 		document.querySelector('.footer-section'),
+		...document.querySelectorAll('[data-sticky-cta-hidden]'),
 	];
 
 	if (bar && hero && 'IntersectionObserver' in window) {

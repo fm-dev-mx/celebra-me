@@ -108,7 +108,7 @@
     },
     "countdown": {
         "variant": "framed-scene",
-        "title": "Falta muy poco",
+        "title": "Faltan",
         "footerText": ""
     },
     "location": {
@@ -137,6 +137,7 @@
                 "city": "Puebla de Zaragoza, Puebla",
                 "date": "2027-11-13",
                 "time": "17:00",
+                "durationMinutes": 60,
                 "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Hist%C3%B3rico%2C+Puebla%2C+Puebla",
                 "isVisible": true
             },
@@ -190,7 +191,7 @@
     "gifts": {
         "variant": "framed-card",
         "title": "Regalos",
-        "subtitle": "Su presencia es nuestro mejor regalo. Si desea tener un detalle con nosotros:",
+        "subtitle": "Si desea tener un detalle con nosotros:",
         "items": [
             {
                 "type": "cash",

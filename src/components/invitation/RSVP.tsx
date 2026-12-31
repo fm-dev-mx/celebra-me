@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRsvpSubmission } from '@/hooks/use-rsvp-submission';
 import { useGatedLocation } from '@/hooks/use-gated-location';
-import { getCardAwareScrollTop, doubleRaf } from '@/lib/dom/viewport';
+import { getCardAwareScrollTop, getVisibleViewportBounds, doubleRaf } from '@/lib/dom/viewport';
 import { isVisualCaptureMode } from '@/lib/invitation/visual-capture-mode';
 import '@/styles/invitation/_rsvp.scss';
 
@@ -68,6 +68,8 @@ interface RSVPProps {
 	variant?: RsvpVariant;
 	confirmationMode?: 'api' | 'whatsapp' | 'both';
 	flow?: RsvpFlow;
+	/** Choosing, focusing and submitting leave the page where it is; for replies that fill one screen. */
+	holdPosition?: boolean;
 	whatsappConfig?: WhatsAppConfig;
 	initialGuestData?: {
 		fullName?: string;
@@ -83,6 +85,7 @@ interface RSVPProps {
 	revealedLocation?: RevealedLocation;
 	allowResponseEditing?: boolean;
 	eventStartsAt?: string;
+	eventEndsAt?: string;
 	eventTimeZone?: string;
 	calendarTitle?: string;
 	calendarDescription?: string;
@@ -133,11 +136,27 @@ function getFixedRsvpOffsets(): {
 	};
 }
 
-function scrollRsvpCardIntoView(target: HTMLElement, behavior: ScrollBehavior = 'smooth'): void {
+function isFullyVisible(element: HTMLElement): boolean {
+	const { headerHeight } = getFixedRsvpOffsets();
+	const bounds = getVisibleViewportBounds({ headerHeight });
+	const rect = element.getBoundingClientRect();
+	return rect.top >= bounds.top && rect.bottom <= bounds.bottom;
+}
+
+function scrollRsvpCardIntoView(
+	target: HTMLElement,
+	behavior: ScrollBehavior = 'smooth',
+	fillsScreen = false,
+): void {
 	const section = target.closest('.rsvp-section') as HTMLElement | null;
 	const card = section?.querySelector<HTMLElement>('.rsvp');
 	const scrollTarget = card ?? section ?? target;
-	const top = getCardAwareScrollTop(scrollTarget, getFixedRsvpOffsets());
+	const offsets = getFixedRsvpOffsets();
+	// A reply that fills the screen clears the fixed header with its own padding.
+	const top = getCardAwareScrollTop(
+		scrollTarget,
+		fillsScreen ? { ...offsets, headerHeight: 0 } : offsets,
+	);
 
 	window.scrollTo({ top: Math.max(0, top), behavior });
 }
@@ -164,6 +183,7 @@ const RSVP: React.FC<RSVPProps> = ({
 	variant,
 	confirmationMode = 'api',
 	flow = 'form',
+	holdPosition = false,
 	whatsappConfig,
 	initialGuestData,
 	isDemoPreview,
@@ -171,6 +191,7 @@ const RSVP: React.FC<RSVPProps> = ({
 	locationVisibility,
 	allowResponseEditing = ALLOW_RESPONSE_EDITING_BY_DEFAULT,
 	eventStartsAt,
+	eventEndsAt,
 	eventTimeZone,
 	calendarTitle,
 	calendarDescription,
@@ -245,6 +266,7 @@ const RSVP: React.FC<RSVPProps> = ({
 
 	const scheduleRsvpRecenter = useCallback(() => {
 		window.dispatchEvent(new CustomEvent('celebrame:close-navigation'));
+		if (holdPosition) return;
 
 		if (recenterRef.current !== null) {
 			cancelAnimationFrame(recenterRef.current);
@@ -257,7 +279,7 @@ const RSVP: React.FC<RSVPProps> = ({
 			}
 			recenterRef.current = null;
 		});
-	}, [prefersReducedMotion]);
+	}, [holdPosition, prefersReducedMotion]);
 
 	/* ----- post-hydration hash correction + post-load recheck + hash change listener ----- */
 	useEffect(() => {
@@ -269,7 +291,11 @@ const RSVP: React.FC<RSVPProps> = ({
 			if (!section) return;
 
 			requestAnimationFrame(() => {
-				scrollRsvpCardIntoView(section, prefersReducedMotion ? 'auto' : 'smooth');
+				scrollRsvpCardIntoView(
+					section,
+					prefersReducedMotion ? 'auto' : 'smooth',
+					holdPosition,
+				);
 			});
 		};
 
@@ -296,7 +322,7 @@ const RSVP: React.FC<RSVPProps> = ({
 				cancelAnimationFrame(recenterRef.current);
 			}
 		};
-	}, [prefersReducedMotion]);
+	}, [holdPosition, prefersReducedMotion]);
 
 	/* ----- success scroll ----- */
 	useEffect(() => {
@@ -304,8 +330,13 @@ const RSVP: React.FC<RSVPProps> = ({
 
 		setIsEditingResponse(false);
 		successRef.current.focus({ preventScroll: true });
-		scrollRsvpCardIntoView(successRef.current, prefersReducedMotion ? 'auto' : 'smooth');
-	}, [submitted, prefersReducedMotion]);
+		if (holdPosition && isFullyVisible(successRef.current)) return;
+		scrollRsvpCardIntoView(
+			successRef.current,
+			prefersReducedMotion ? 'auto' : 'smooth',
+			holdPosition,
+		);
+	}, [submitted, holdPosition, prefersReducedMotion]);
 
 	const { location: resolvedLocation, error: locationError } = useGatedLocation({
 		inviteId: locationInviteId,
@@ -443,6 +474,7 @@ const RSVP: React.FC<RSVPProps> = ({
 								title,
 							})}
 							eventStartsAt={eventStartsAt}
+							eventEndsAt={eventEndsAt}
 							eventTimeZone={eventTimeZone}
 							eventSlug={eventSlug}
 							calendarTitle={calendarTitle}

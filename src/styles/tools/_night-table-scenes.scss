@@ -1,0 +1,605 @@
+@use '../global/a11y' as a11y;
+@use './photo-type' as type;
+
+// ==========================================================================
+// NIGHT TABLE SCENES — gifts, access pass, reply and farewell on one continuous night.
+// Mixins only: nothing here emits CSS until a composition includes it. Include them inside the
+// sections container; every photograph is a `url()` that the composition passes in.
+// ==========================================================================
+
+// --------------------------------------------------------------------------
+// A few words about gifts over lanterns on the grass.
+//   $night      Ground of the page, which every photograph dissolves into.
+//   $view       Portrait photograph.
+//   $view-wide  Landscape photograph from 48rem.
+// --------------------------------------------------------------------------
+@mixin lantern-gifts($night, $view, $view-wide) {
+	// Real lanterns on the grass, a whole screen for the few words about gifts.
+	.gifts-section {
+		display: block;
+		min-height: clamp(38rem, 100svh, 56rem);
+		padding: 0;
+		background:
+			linear-gradient($night, transparent 22%, transparent 88%, $night),
+			$view 50% 100% / cover;
+	}
+
+	@media (width >= 48rem) {
+		.gifts-section {
+			background:
+				linear-gradient($night, transparent 24%, transparent 86%, $night),
+				$view-wide 60% 100% / cover;
+		}
+	}
+
+	.gifts-section__container {
+		max-width: none;
+		padding: 7rem max(1.75rem, 50vw - 27rem) 0;
+	}
+
+	.gifts-section__header,
+	.gifts-section__title,
+	.gifts-section__subtitle {
+		margin-inline: 0;
+		text-align: left;
+	}
+
+	.gifts-section__title {
+		font-size: type.$title;
+		line-height: 0.9;
+		letter-spacing: -0.02em;
+		color: rgb(250 246 236);
+	}
+
+	.gifts-section__subtitle {
+		max-width: 17.5rem;
+		margin-top: 1.4rem;
+		font-size: type.$text;
+		color: rgb(222 229 215);
+	}
+}
+
+// --------------------------------------------------------------------------
+// The access pass written on a photographed sheet of paper.
+//   $night      Ground of the page, which every photograph dissolves into.
+//   $view       Portrait photograph.
+//   $view-wide  Landscape photograph from 48rem.
+// --------------------------------------------------------------------------
+@mixin pass-on-paper($night, $view, $view-wide) {
+	// The pass is written on a real sheet, over its envelope, by candlelight. The photo and the words
+	// share one unit (a 390-wide stage), so they stay together at every width.
+	.personalized-access {
+		--kp-stage-unit: calc(min(100vw, 30rem) / 390);
+
+		padding: calc(189 * var(--kp-stage-unit)) 0 calc(130 * var(--kp-stage-unit));
+		background:
+			linear-gradient($night 5%, transparent 15%, transparent 84%, $night 92%),
+			linear-gradient(
+				90deg,
+				$night calc(50% - 233 * var(--kp-stage-unit)),
+				transparent calc(50% - 195 * var(--kp-stage-unit)),
+				transparent calc(50% + 195 * var(--kp-stage-unit)),
+				$night calc(50% + 240 * var(--kp-stage-unit))
+			),
+			$view calc(50% + 4 * var(--kp-stage-unit)) calc(40 * var(--kp-stage-unit)) /
+				calc(476 * var(--kp-stage-unit)) auto no-repeat;
+	}
+
+	.personalized-access__container {
+		width: 100%;
+		max-width: none;
+		padding: 0;
+	}
+
+	// Wider screens show the whole table; the sheet sits a little lower and further from the candle.
+	@media (width >= 48rem) {
+		.personalized-access {
+			--table: clamp(90rem, 100vw, 110rem);
+			--kp-stage-unit: calc(var(--table) / 1225);
+
+			box-sizing: border-box;
+			min-height: calc(var(--table) * 0.74);
+			padding: calc(var(--table) * 0.225) 0 0;
+			background:
+				linear-gradient($night 5%, transparent 20%, transparent 85.5%, $night 94%),
+				linear-gradient(
+					90deg,
+					$night calc(50% - 55rem),
+					transparent calc(50% - 44rem),
+					transparent calc(50% + 44rem),
+					$night calc(50% + 55rem)
+				),
+				$view-wide 50% 50% / var(--table) auto no-repeat;
+		}
+	}
+}
+
+// --------------------------------------------------------------------------
+// The reply form beside an empty chair.
+//   $night      Ground of the page, which every photograph dissolves into.
+//   $view       Portrait photograph.
+//   $view-wide  Landscape photograph from 48rem.
+// --------------------------------------------------------------------------
+@mixin empty-chair-reply($night, $view, $view-wide) {
+	// The reply fills the screen from its first pixel, so the menu link lands on its edge.
+	.rsvp-section {
+		scroll-margin-top: calc(-1 * var(--invitation-header-offset, 0px));
+	}
+
+	// The question, and the chair that waits for the answer.
+	.rsvp[data-variant='reply-card'] {
+		--chair: min(100vw, 34rem, 52svh);
+
+		// How high the night rises behind the words, from the foot of the section.
+		--veil: 26rem;
+
+		// One screen in every step and in the thank-you, so an answer never moves the page. The top
+		// padding clears the fixed menu.
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		min-height: 100svh;
+		padding: 4.75rem max(1.75rem, 50vw - 15rem) 1rem;
+		overflow-anchor: none;
+		background:
+			linear-gradient($night, transparent 12rem),
+			linear-gradient(
+				0deg,
+				$night 6rem,
+				rgb(from $night r g b / 84%) calc(var(--veil) - 4rem),
+				transparent var(--veil)
+			),
+			linear-gradient(
+				90deg,
+				$night calc(50% - var(--chair) * 0.56),
+				transparent calc(50% - var(--chair) * 0.4),
+				transparent calc(50% + var(--chair) * 0.4),
+				$night calc(50% + var(--chair) * 0.56)
+			),
+			$view 50% -7rem / calc(var(--chair) * 1.12) auto no-repeat;
+
+		&::before,
+		&::after {
+			content: none;
+		}
+
+		&[data-state='confirmed'] {
+			--veil: 36rem;
+		}
+
+		.rsvp__header {
+			margin: 0;
+			text-align: left;
+		}
+
+		.rsvp__title {
+			font-size: type.$title;
+			line-height: 0.84;
+			letter-spacing: -0.03em;
+			text-align: left;
+		}
+
+		.rsvp__subcopy {
+			max-width: 15.5rem;
+			margin: 1.4rem 0 0;
+			font-size: type.$text;
+			line-height: 1.4;
+		}
+
+		// Every step is as tall as the longest one.
+		.rsvp__form {
+			min-height: 21.25rem;
+			margin-top: auto;
+		}
+
+		.rsvp-steps__actions {
+			flex-flow: row nowrap;
+		}
+
+		.rsvp-steps__actions .rsvp__button {
+			flex: 1 1 0;
+			min-width: 0;
+			padding-inline: 0.75rem;
+			letter-spacing: 0.06em;
+			white-space: nowrap;
+		}
+
+		.rsvp-steps__actions .rsvp__cancel-link {
+			flex: none;
+		}
+
+		.rsvp-steps__heading {
+			font-size: type.$question;
+			font-style: italic;
+			line-height: 1;
+			text-align: left;
+			color: rgb(232 209 156);
+		}
+
+		.rsvp__radio-group {
+			gap: 0.75rem;
+		}
+
+		.rsvp__radio-card {
+			flex-direction: row-reverse;
+			justify-content: space-between;
+			padding: 1.25rem 1.3rem;
+			border-radius: var(--radius-xl);
+
+			&:has(input:checked) {
+				background: linear-gradient(
+					270deg,
+					rgb(255 196 104 / 22%),
+					rgb(255 196 104 / 3%) 60%
+				);
+			}
+		}
+
+		.rsvp__radio-label {
+			font: 500 1.36rem / 1.1 var(--font-display);
+			letter-spacing: -0.01em;
+			white-space: nowrap;
+		}
+
+		// Each answer carries a small bulb; the chosen one is lit.
+		.rsvp__radio-indicator {
+			position: relative;
+			flex: none;
+			width: 13px;
+			height: 18px;
+			border: 0;
+			border-radius: 50%;
+			background: radial-gradient(
+				circle at 40% 35%,
+				rgb(255 236 190 / 45%),
+				rgb(232 209 156 / 14%) 70%
+			);
+			box-shadow:
+				inset 0 0 0 1px rgb(232 209 156 / 85%),
+				0 -4px 0 -1px rgb(150 122 68);
+
+			&::before,
+			&::after {
+				content: none;
+			}
+		}
+
+		input:not([type='radio']),
+		textarea {
+			border-radius: var(--radius-lg);
+			color: rgb(250 246 236);
+		}
+
+		.rsvp__button {
+			--rsvp-button-color-hover: var(--color-forest-midnight);
+			--rsvp-button-bg-hover: rgb(250 246 236);
+
+			border-radius: var(--radius-pill);
+			background: var(--color-champagne-light);
+			color: var(--color-forest-midnight);
+		}
+
+		.rsvp__guest-hint,
+		.rsvp__field-error {
+			margin-inline: 0;
+			padding-inline: 0;
+			font-size: type.$note;
+		}
+
+		// The music button floats over the right end of the line.
+		.rsvp__demo-footer {
+			margin-top: 1rem;
+			padding-right: 4rem;
+			text-align: left;
+		}
+
+		.rsvp-state,
+		.rsvp__status {
+			margin-block: auto;
+		}
+
+		.rsvp__greeting-message-body,
+		.rsvp__greeting-submessage,
+		.rsvp__secondary-button {
+			color: rgb(222 229 215);
+		}
+
+		.rsvp__secondary-button {
+			background: transparent;
+			border-color: rgb(232 209 156 / 45%);
+		}
+	}
+
+	// Changing a sent answer adds «Cancelar» beside «Atrás»: on a phone both take their own line, and
+	// the message gives up that height so the step stays one screen tall.
+	@media (width < 30rem) {
+		.rsvp[data-variant='reply-card'] {
+			.rsvp-steps__actions:has(.rsvp__cancel-link + .rsvp__cancel-link) {
+				flex-wrap: wrap;
+				justify-content: space-between;
+				row-gap: 0;
+
+				.rsvp__button {
+					flex-basis: 100%;
+				}
+			}
+
+			.rsvp__form:has(.rsvp__cancel-link + .rsvp__cancel-link) textarea {
+				min-height: 0;
+				height: 3.25rem;
+			}
+
+			// The guest count has no field to shorten, so its buttons sit closer to the hint.
+			.rsvp__form[data-step='details']
+				.rsvp-steps__actions:has(.rsvp__cancel-link + .rsvp__cancel-link) {
+				margin-top: -1rem;
+			}
+		}
+	}
+
+	// Taller phones have room for the tallest step of a change, so the progress line stays put.
+	@media (width < 30rem) and (height >= 700px) {
+		.rsvp[data-variant='reply-card'] .rsvp__form {
+			&:has(.rsvp__cancel-link + .rsvp__cancel-link),
+			&[data-step='attendance']:has(.rsvp__cancel-link) {
+				min-height: 22.5rem;
+			}
+		}
+	}
+
+	@media (width < 48rem) and (height < 700px) {
+		.rsvp[data-variant='reply-card'] .rsvp__title {
+			font-size: type.$title-short;
+			white-space: nowrap;
+		}
+	}
+
+	// Wider screens: the chair waits on the left and the question stands beside it.
+	@media (width >= 48rem) {
+		.rsvp[data-variant='reply-card'] {
+			--grove: max(72rem, 100vw);
+			--words: calc(50vw + 1.5rem);
+
+			justify-content: center;
+			padding: 4.75rem max(2rem, 50vw - 31rem) 1rem var(--words);
+			background:
+				linear-gradient(
+					$night 2%,
+					transparent 18%,
+					transparent calc(var(--grove) * 0.5),
+					$night calc(var(--grove) * 0.64)
+				),
+				linear-gradient(
+					90deg,
+					transparent calc(var(--words) + var(--grove) * 0.1),
+					$night calc(var(--words) + var(--grove) * 0.36)
+				),
+				$view-wide calc(var(--words) - var(--grove) * 0.61) 0 / var(--grove) auto no-repeat;
+
+			.rsvp__title {
+				font-size: type.$title-wide;
+			}
+
+			.rsvp__form {
+				margin-top: 1.5rem;
+			}
+		}
+	}
+
+	@media (width >= 48rem) and (height < 760px) {
+		.rsvp[data-variant='reply-card'] .rsvp__title {
+			font-size: type.$title-short-wide;
+			white-space: nowrap;
+		}
+	}
+
+	// A phone on its side: the question at the left, the answer at the right.
+	@media (orientation: landscape) and (height < 500px) {
+		.rsvp[data-variant='reply-card'] {
+			display: grid;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			column-gap: 2rem;
+			align-content: center;
+			align-items: center;
+
+			// The right edge stays clear of the music button.
+			padding-inline: max(1.75rem, 50vw - 26rem) max(5.5rem, 50vw - 26rem);
+			background:
+				linear-gradient(90deg, rgb(from $night r g b / 82%) 45%, $night 62%),
+				$view-wide 0 40% / 74vw auto no-repeat,
+				$night;
+
+			.rsvp__title {
+				font-size: type.$title-short;
+				white-space: normal;
+			}
+
+			.rsvp__form {
+				grid-row: 1 / span 2;
+				grid-column: 2;
+				min-height: 18.6rem;
+				margin-top: 0;
+			}
+
+			.rsvp-steps__heading {
+				font-size: type.$lead;
+			}
+
+			.rsvp__radio-card {
+				padding: 0.7rem 1rem;
+			}
+
+			// The first step of a change carries «Cancelar» alone under the answers.
+			.rsvp-steps__actions:not(:has(.rsvp__button)) {
+				margin-top: -0.5rem;
+			}
+
+			.rsvp__status {
+				display: grid;
+				grid-column: 1 / -1;
+				grid-template-columns: subgrid;
+				align-items: center;
+				margin-block: 0;
+			}
+
+			.rsvp__greeting-icon {
+				display: none;
+			}
+
+			.rsvp__greeting-message {
+				grid-row: 1 / span 5;
+			}
+
+			.rsvp__status > :not(.rsvp__greeting-message) {
+				grid-column: 2;
+			}
+		}
+	}
+
+	.rsvp__radio-card:has(input:checked) .rsvp__radio-indicator {
+		background: radial-gradient(rgb(255 250 230), rgb(255 214 130));
+		box-shadow:
+			0 0 10px 3px rgb(255 206 120 / 70%),
+			0 0 34px 12px rgb(255 190 96 / 38%);
+	}
+}
+
+// --------------------------------------------------------------------------
+// The closing portrait in an arch without a lower edge.
+// --------------------------------------------------------------------------
+@mixin arch-farewell {
+	// The last photograph has no lower edge: the words rise out of its dark.
+	.thank-you-section {
+		min-height: 0;
+		padding: 1rem 0 5rem;
+
+		.thank-you-editorial {
+			gap: 0;
+			width: 100%;
+			max-width: 76rem;
+		}
+
+		.thank-you-editorial__media {
+			width: min(86vw, 28rem);
+		}
+
+		.thank-you-editorial__image-shell {
+			aspect-ratio: 4 / 5;
+			mask: linear-gradient(rgb(0 0 0) 62%, transparent);
+		}
+
+		.thank-you-editorial__copy {
+			position: relative;
+			align-items: center;
+			margin-top: -3.5rem;
+			padding: 0 1.75rem;
+			text-align: center;
+		}
+
+		.thank-you-message {
+			font-size: type.$sentence;
+			font-style: italic;
+			line-height: 1.15;
+			text-wrap: balance;
+		}
+
+		.closing-name {
+			font-size: type.$signature;
+		}
+
+		.thank-you__memories {
+			display: grid;
+			justify-items: center;
+			width: min(100%, 15rem);
+			margin: 1.6rem auto 0;
+			padding-top: 1.4rem;
+			border-top: 1px solid rgb(232 209 156 / 40%);
+			text-align: center;
+			color: rgb(250 246 236);
+		}
+
+		.thank-you__memories-prompt,
+		.thank-you__memories-note {
+			margin: 0;
+			font-style: italic;
+		}
+
+		.thank-you__memories-prompt {
+			font-family: var(--font-display);
+			font-size: type.$lead;
+			line-height: 1.35;
+		}
+
+		.thank-you__memories-action {
+			@include a11y.touch-target;
+
+			display: inline-flex;
+			align-items: center;
+			box-sizing: border-box;
+			margin-top: 0.9rem;
+			padding: 0.75rem 1.4rem;
+			border: 1px solid rgb(232 209 156 / 70%);
+			border-radius: var(--radius-pill);
+			font: 500 0.8rem/1.2 var(--font-label);
+			letter-spacing: 0.12em;
+			text-decoration: none;
+			text-transform: uppercase;
+			color: rgb(232 209 156);
+
+			&:hover {
+				background: rgb(232 209 156 / 12%);
+			}
+
+			&:focus-visible {
+				@include a11y.focus-ring(rgb(232 209 156));
+			}
+		}
+
+		.thank-you__memories-note {
+			margin-top: 0.8rem;
+			font-size: type.$fine;
+			line-height: 1.4;
+			text-wrap: balance;
+			color: rgb(222 229 215);
+		}
+	}
+
+	@media (width >= 62rem) {
+		.thank-you-section {
+			padding: 4rem 0 6rem;
+
+			.thank-you-editorial {
+				grid-template-columns: 1fr 1fr;
+				gap: 4rem;
+				min-height: 0;
+			}
+
+			.thank-you-editorial__media {
+				justify-self: end;
+				width: min(100%, 34rem);
+				transform: none;
+			}
+
+			.thank-you-editorial__copy {
+				align-items: flex-start;
+				max-width: 32rem;
+				margin: 0;
+				padding: 0 2rem 0 0;
+				text-align: left;
+				transform: none;
+			}
+
+			.thank-you-message {
+				font-size: type.$sentence-wide;
+			}
+
+			.closing-name {
+				font-size: type.$signature-wide;
+			}
+
+			.thank-you__memories {
+				margin-left: 0;
+			}
+		}
+	}
+}

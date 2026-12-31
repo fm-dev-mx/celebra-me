@@ -4,6 +4,28 @@ export default defineDemoInvitation({
 	slug: 'demo-xv-enchanted-rose',
 	eventType: 'xv',
 	routeSlug: 'rose',
+	entries: ['carta', 'estuche', 'revista'],
+	sampleName: {
+		forms: ['Isabella Rose Valenzuela', 'Isabella Rose', 'Isabella'],
+		// The magazine names her on every page it turns, so it stays on its still.
+		unnamedClips: { carta: [0.75, 2.7], estuche: [1.57, 3.1] },
+	},
+	entryContent: {
+		revista: {
+			coverEdition: 'XV',
+			coverLines: ['Un jardín en palo de rosa', 'Retrato de sus quince años'],
+		},
+	},
+	conversionPhotos: {
+		gallery: {
+			key: 'heroDesktop',
+			alt: 'Isabella Rose sonríe con su vestido palo de rosa junto a la capilla',
+		},
+		closing: {
+			key: 'hero',
+			alt: 'Isabella Rose abre la falda de su vestido palo de rosa frente a la capilla',
+		},
+	},
 	showroom: {
 		title: 'Rosa encantada',
 		description: 'Floral y romántica.',

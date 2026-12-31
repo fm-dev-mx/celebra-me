@@ -68,13 +68,13 @@
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
                 "title": "Etiqueta rigurosa",
-                "text": "Vestido largo o esmoquin, en negro, champán o acentos metálicos. Le pedimos evitar el blanco."
+                "text": "Vestido largo o esmoquin, en negro, champán o acentos metálicos. Le pido evitar el blanco."
             },
             {
                 "iconName": "Reception",
                 "styleVariant": "default",
                 "title": "Llegada",
-                "text": "La recepción abre a las 20:00. A las 21:00 Valentina baila el vals; le sugerimos llegar antes."
+                "text": "La recepción abre a las 8:00 p. m. A las 9:00 p. m. bailo el vals; le sugiero llegar antes."
             },
             {
                 "iconName": "MapLocation",
@@ -86,7 +86,7 @@
                 "iconName": "Enveloped",
                 "styleVariant": "default",
                 "title": "Confirmación",
-                "text": "Le agradeceremos confirmar antes del viernes 3 de septiembre de 2027."
+                "text": "Le agradeceré confirmar antes del viernes 3 de septiembre de 2027."
             }
         ],
         "variant": "standard",
@@ -98,13 +98,14 @@
             {
                 "venueEvent": "Celebración",
                 "venueName": "Maison Lumière",
-                "address": "Polanco, Ciudad de México",
+                "address": "Frente al Parque Lincoln, Polanco, Ciudad de México",
                 "city": "Ciudad de México",
                 "date": "2027-09-18",
                 "time": "20:00",
-                "mapUrl": "https://www.google.com/maps/search/?api=1&query=Polanco+Ciudad+de+Mexico",
-                "appleMapsUrl": "https://maps.apple.com/?q=Polanco+Ciudad+de+Mexico",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Polanco+Ciudad+de+Mexico",
+                "durationMinutes": 360,
+                "mapUrl": "https://www.google.com/maps/search/?api=1&query=Parque+Lincoln%2C+Polanco%2C+Ciudad+de+M%C3%A9xico",
+                "appleMapsUrl": "https://maps.apple.com/?q=Parque+Lincoln%2C+Polanco%2C+Ciudad+de+M%C3%A9xico",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Parque+Lincoln%2C+Polanco%2C+Ciudad+de+M%C3%A9xico",
                 "image": "jardin",
                 "type": "reception",
                 "isVisible": true
@@ -117,7 +118,7 @@
         "variant": "standard",
         "presentation": "with-photo",
         "featuredImage": "family",
-        "featuredImageAlt": "Valentina abrazada por sus padres frente a las cortinas del salón.",
+        "featuredImageAlt": "Valentina sentada, con sus padres de pie detrás de ella.",
         "parentsOrder": "father-first",
         "parents": {
             "father": "Alejandro Noir",
@@ -127,6 +128,7 @@
             "sectionTitle": "Mi familia",
             "sectionSubtitle": "",
             "parentsTitle": "Con la bendición de mis padres",
+            "godparentsTitle": "Madrina",
             "sectionMessage": "Gracias por cada paso que me trajo hasta esta noche."
         },
         "godparents": [
@@ -140,43 +142,42 @@
         "variant": "pinned-track",
         "eyebrow": "Portafolio",
         "title": "Antes de la noche",
-        "subtitle": "Seis fotografías de los días previos.",
+        "subtitle": "Cinco fotografías de los días previos.",
         "items": [
             {
                 "image": "gallery01",
-                "alt": "Valentina sentada junto al ventanal, en blanco y negro.",
+                "alt": "Valentina se acomoda la tiara frente al tocador iluminado.",
                 "layoutRole": "feature",
-                "caption": "Junto al ventanal, antes de la noche."
+                "focalPoint": "50% 0%",
+                "caption": "La tiara, frente al tocador."
             },
             {
                 "image": "gallery02",
-                "alt": "Valentina gira en el salón y la falda se abre.",
+                "alt": "Valentina en la escalera del salón, con vestido negro bordado en oro.",
                 "layoutRole": "feature",
-                "caption": "Primer ensayo del vals."
+                "focalPoint": "50% 0%",
+                "caption": "La escalera del salón."
             },
             {
                 "image": "gallery05",
-                "alt": "Valentina camina por el salón frente a las cortinas, en blanco y negro.",
+                "alt": "Valentina gira en el salón y la falda se abre.",
                 "layoutRole": "wide",
-                "caption": "La caminata por el salón."
+                "focalPoint": "50% 0%",
+                "caption": "Primer ensayo del vals."
             },
             {
                 "image": "gallery07",
-                "alt": "Perfil de Valentina a contraluz, en blanco y negro.",
+                "alt": "Perfil de Valentina con tiara y guantes, en blanco y negro.",
                 "layoutRole": "feature",
-                "caption": "Contraluz en el estudio."
+                "focalPoint": "50% 0%",
+                "caption": "Perfil en el estudio."
             },
             {
                 "image": "gallery04",
-                "alt": "Valentina ríe junto a una lámpara cálida.",
+                "alt": "Manos con guantes de terciopelo sobre el bordado dorado del vestido.",
                 "layoutRole": "feature",
-                "caption": "La risa que no estaba en el guion."
-            },
-            {
-                "image": "gallery09",
-                "alt": "Una mano sostiene el sobre negro de la invitación con sello dorado.",
-                "layoutRole": "standard",
-                "caption": "La invitación, cerrada con sello."
+                "focalPoint": "50% 0%",
+                "caption": "El bordado, hilo por hilo."
             }
         ]
     },
@@ -253,7 +254,8 @@
         "message": "Gracias por leer hasta aquí. Lo que sigue lo escribiremos juntos el 18 de septiembre.",
         "closingName": "Valentina Noir",
         "closingNameLeadWords": 1,
-        "image": "thankYouPortrait"
+        "image": "thankYouPortrait",
+        "imageAspect": "portrait"
     },
     "itinerary": {
         "title": "Programa de la noche",
@@ -268,7 +270,7 @@
                 "iconName": "Waltz",
                 "label": "Vals",
                 "time": "21:00",
-                "description": "Valentina abre la pista con su padre."
+                "description": "Abro la pista con mi padre."
             },
             {
                 "iconName": "Dinner",
@@ -307,7 +309,7 @@
         {
             "image": "interlude03",
             "afterSection": "quote",
-            "alt": "Una tiara de cristal sobre terciopelo negro.",
+            "alt": "Una tiara dorada con cristales sobre terciopelo negro, entre velas encendidas.",
             "height": "medium",
             "presentation": "framed"
         }
@@ -330,7 +332,7 @@
         "coverExperience": "collector",
         "backdropImage": "hero",
         "coverEditionLabel": "Edición",
-        "coverLines": ["Retrato en blanco y negro", "Una noche, quince años"],
+        "coverLines": ["Retrato en negro y oro", "Una noche, quince años"],
         "coverNote": "Esta edición lleva su nombre porque esa noche no estaría completa sin usted. Le guardo un lugar el 18 de septiembre."
     },
     "sharing": {

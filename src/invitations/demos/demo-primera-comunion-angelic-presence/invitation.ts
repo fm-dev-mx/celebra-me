@@ -4,9 +4,17 @@ export default defineDemoInvitation({
 	slug: 'demo-primera-comunion-angelic-presence',
 	eventType: 'primera-comunion',
 	routeSlug: 'comunion-angelical',
+	entries: ['carta', 'velo', 'revista'],
+	entryContent: {
+		revista: {
+			coverEdition: 'especial',
+			coverLines: ['Un día de fe y alegría', 'Retrato de su Primera Comunión'],
+		},
+		velo: { microcopy: 'Con alegría le invitamos' },
+	},
 	showroom: {
 		title: 'Comunión Angelical',
-		description: 'En perla, oro y salvia, con familia y padrinos.',
+		description: 'Entre rosas, perla y oro, con familia y padrinos.',
 		styleTags: ['sacra', 'editorial'],
 		visibility: 'featured',
 		reviewStatus: 'approved',

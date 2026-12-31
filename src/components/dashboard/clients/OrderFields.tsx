@@ -8,13 +8,11 @@ import {
 	parseMoney,
 	type PaymentChoice,
 } from '@/components/dashboard/sales/quick-sale-form';
-import type { LeadReferral } from '@/lib/commercial/quick-sale/sale-lead';
 import {
 	packagePriceOn,
 	quickSalePackageOptions,
 	type CustomerChoice,
 } from '@/lib/commercial/quick-sale/sale-sources';
-import { REFERRAL_REWARD_MXN } from '@/lib/commercial/referrals';
 
 function lookupText(lookup: ContactLookup): string {
 	if (lookup.status === 'loading') return 'Buscando…';
@@ -64,64 +62,6 @@ export function ContactField({
 			{lookup.status === 'offline' && (
 				<button type="button" className="btn-secondary" onClick={onRetry}>
 					Buscar de nuevo
-				</button>
-			)}
-		</>
-	);
-}
-
-function referralHint(value: string, referral: LeadReferral | null): string {
-	if (!referral) return 'Del cliente que lo recomendó. Descuenta 10 % del precio al guardar.';
-	const { name, code } = referral;
-	const written = value.trim().toUpperCase();
-	const effect =
-		written === code
-			? `El cliente paga 10 % menos y ${name} recibe $${REFERRAL_REWARD_MXN} de saldo con el primer pago.`
-			: written
-				? `Con otro código, los $${REFERRAL_REWARD_MXN} de saldo son para su dueño y no para ${name}.`
-				: `Sin código no hay descuento ni saldo para ${name}.`;
-	return `Recomendó: ${name} (${code}). ${effect}`;
-}
-
-/** The code decides the discount and who is rewarded, also for a client who came from a link. */
-export function ReferralField({
-	value,
-	error,
-	referral,
-	onChange,
-}: {
-	value: string;
-	error?: string;
-	/** Who shared the link the client came from. */
-	referral: LeadReferral | null;
-	onChange: (code: string) => void;
-}) {
-	return (
-		<>
-			<Field
-				id="order-referral"
-				label="Código de recomendación (opcional)"
-				error={error}
-				hint={referralHint(value, referral)}
-				live={Boolean(referral)}
-			>
-				{(control) => (
-					<input
-						{...control}
-						autoComplete="off"
-						maxLength={16}
-						value={value}
-						onChange={(event) => onChange(event.target.value)}
-					/>
-				)}
-			</Field>
-			{referral && value.trim().toUpperCase() !== referral.code && (
-				<button
-					type="button"
-					className="btn-secondary"
-					onClick={() => onChange(referral.code)}
-				>
-					Usar {referral.code}
 				</button>
 			)}
 		</>
@@ -196,7 +136,7 @@ export function PriceFields({
 			</Field>
 			<Field
 				id="order-price"
-				label={form.isRetroactive ? 'Precio (opcional)' : 'Precio'}
+				label="Precio"
 				error={errors.chargedAmount}
 				hint={discountHint(form.packageId, form.chargedAmount)}
 			>

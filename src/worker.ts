@@ -12,6 +12,8 @@ import { installInvitationMediaBinding } from './lib/intake/services/r2-invitati
 import { installMemoriesWorkerBindings } from './lib/memories/server/worker-bindings';
 import { installRateLimitBindings } from './lib/rsvp/security/rate-limit-provider';
 import { runScheduledJob } from './lib/server/scheduled-jobs';
+import { serveStaticVideo } from './lib/server/static-video';
+import { installWhatsAppMediaBinding } from './lib/whatsapp/media-storage';
 
 // Minimal shapes of the Workers runtime types; the repository does not load the
 // `@cloudflare/workers-types` globals for the application sources.
@@ -53,13 +55,18 @@ export default {
 		installRateLimitBindings(env);
 		installImagesBinding(env);
 		installInvitationMediaBinding(env);
+		installWhatsAppMediaBinding(env);
 		installMemoriesWorkerBindings(env);
 		installAppLoopback(
 			async (inner) =>
 				redirectApexToCanonical(inner) ??
 				handle(inner, env as never, loopbackContext(context) as never),
 		);
-		return redirectApexToCanonical(request) ?? handle(request, env as never, context as never);
+		return (
+			redirectApexToCanonical(request) ??
+			(await serveStaticVideo(request, env.ASSETS)) ??
+			handle(request, env as never, context as never)
+		);
 	},
 
 	async scheduled(
@@ -70,6 +77,7 @@ export default {
 		installRateLimitBindings(env);
 		installImagesBinding(env);
 		installInvitationMediaBinding(env);
+		installWhatsAppMediaBinding(env);
 		installMemoriesWorkerBindings(env);
 		context.waitUntil(runScheduledJob(controller.cron));
 	},

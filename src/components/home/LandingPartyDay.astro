@@ -16,6 +16,12 @@ import doorWelcome from '@/assets/images/product/fiesta-puerta.webp';
 
 import '@/styles/home/_landing-party-day.scss';
 
+interface Props {
+	trackSection?: string;
+}
+
+const { trackSection = 'party-day' } = Astro.props;
+
 const tableQr = await QRCode.toString('https://www.celebra-me.com/album-qr', {
 	type: 'svg',
 	margin: 0,
@@ -74,7 +80,7 @@ const TOOLS = [
 	class="landing-party"
 	id="dia-de-la-fiesta"
 	aria-labelledby="party-title"
-	data-track-section="party-day"
+	data-track-section={trackSection}
 	data-screenshot="landing-party-day"
 >
 	<div class="landing-wrap">

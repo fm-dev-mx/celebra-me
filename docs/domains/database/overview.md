@@ -310,6 +310,46 @@ Behavior: [`payment-access-and-preview.md`](../invitations/payment-access-and-pr
   `meta_conversion_recoveries`) are documented in
   [`commercial-attribution.md`](../tracking/commercial-attribution.md).
 
+### WhatsApp Inbox
+
+`20261229170000_whatsapp_inbox.sql` adds the storage of the WhatsApp Cloud API inbox, used only
+through `src/lib/whatsapp/inbox.repository.ts`:
+
+- `whatsapp_conversations`: one row per Meta `user_id`. `phone_e164` is optional and not unique
+  (Meta omits it for people with a username, and the `user_id` changes with the number). The phone
+  links the chat to `customers` and `leads` while those links are empty.
+- `whatsapp_messages`: one row per `wamid`, so a webhook Meta delivers twice is stored once.
+- `whatsapp_message_statuses`: one row per (`wamid`, `status`), without a foreign key because a
+  status may arrive before its message.
+
+Meta delivers to the public route `/api/webhooks/whatsapp`, which accepts only bodies signed with
+`WHATSAPP_APP_SECRET` and answers 503 while its secrets are missing. A storage failure answers 5xx
+so Meta sends the webhook again; storage slower than 3 seconds also answers 5xx while the attempt
+under way finishes in the background. Logs carry counts and error codes, never texts, phones or
+`wamid`s.
+
+`src/lib/whatsapp/reply.service.ts` stores a reply before it calls Meta, with a `local:` placeholder
+instead of a `wamid`. The row takes the real `wamid` when Meta accepts it, gets a `failed` status
+when Meta refuses it, and keeps the placeholder without a status when the outcome is unknown: Meta
+may have delivered it, so it is never sent again.
+
+Photos and audios are copied to the private R2 bucket bound as `WHATSAPP_MEDIA`, under
+`whatsapp-media/<conversation id>/`, after each webhook and again when someone opens one that is not
+there yet (Meta keeps them 7 days). The daily cron deletes them after 12 months. Privacy deletions
+must go through `deleteWhatsAppChats()`, never the RPC alone, because it also deletes those files.
+Preview binds `celebra-me-whatsapp-media-staging`; Production has no bucket yet. The bucket must
+exist before its binding reaches `wrangler.jsonc`, or the deployment fails.
+
+Privacy requests use `export_whatsapp_chats()` and `delete_whatsapp_chats()`, by `user_id` or by
+phone. The daily `engagement_maintenance` cron calls `purge_whatsapp_chats()`, which deletes in
+batches every chat without messages for 12 months. Neither writes customers, leads or orders.
+
+Administrators read and answer the chats in `/dashboard/whatsapp`, through
+`/api/dashboard/whatsapp/*` (`chats`, `thread`, `media`, `read`, `reply` and `client`). Reading
+needs a strong admin session, and writing also needs the CSRF token. «Crear la ficha» (`client`) is
+the only action that creates a lead, and only when the phone of the chat matches no customer or
+lead.
+
 ### Archive / Restore
 
 Admin clicks "Archivar" → `archive_invitation()` RPC:
@@ -363,8 +403,8 @@ Admin clicks "Restaurar" → `restore_invitation()` RPC:
   `20261012200000_retire_claim_codes_and_intake_capture.sql`).
 - **Service-role only**: `audit_logs`, `deleted_*` views, archive/restore RPCs,
   `invitation_access_controls` (read), `set_invitation_access_control()` (the only write path),
-  `platform_usage_snapshots`, `meta_ads_insights_daily`, `meta_organic_insights_daily`, and
-  `trusted_devices` (RLS forced, no browser policies).
+  `platform_usage_snapshots`, `meta_ads_insights_daily`, `meta_organic_insights_daily`,
+  `trusted_devices` and `whatsapp_*` (RLS forced, no browser policies).
 - **Asset metadata**: `invitation_assets` is managed by service-role API routes; binaries live in
   Supabase Storage locally and on R2 in Preview/Production (see Asset Library above).
 

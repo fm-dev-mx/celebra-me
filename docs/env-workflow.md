@@ -516,6 +516,7 @@ These are present in `.env.example` and the lane bootstrap allowlist
 | Contact        | `CONTACT_WHATSAPP`                                                                                               | `src/utils/whatsapp.ts`                                      |
 | Admin security | `REQUIRE_FRESH_MFA_FOR_ADMIN`, `TRUST_DEVICE_SECRET`, `TRUST_DEVICE_MAX_AGE_DAYS`                                | `src/lib/rsvp/auth/`, `src/lib/rsvp/security/`               |
 | Meta CAPI      | `META_PIXEL_ID`, `META_CAPI_ACCESS_TOKEN`, `META_CAPI_DELIVERY_MODE`, `META_TEST_EVENT_CODE`                     | `src/lib/commercial/meta-capi/service.ts`                    |
+| WhatsApp API   | `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`              | `src/lib/whatsapp/`                                          |
 | Browser tags   | `PUBLIC_GA_MEASUREMENT_ID`, `PUBLIC_META_PIXEL_ENABLED`, `PUBLIC_META_PIXEL_ID`, `PUBLIC_CF_WEB_ANALYTICS_TOKEN` | `src/lib/tracking/`                                          |
 
 ### Build and local server
@@ -556,10 +557,11 @@ These are present in `.env.example` and the lane bootstrap allowlist
 Production domain, its subdomains and `*.workers.dev`. Example for a Cloudflare Worker:
 `pnpm ops:post-deploy -- check --base-url=https://celebra-me.example.workers.dev`.
 
-`.github/workflows/production-uptime.yml` runs that check against Production every 15 minutes (from
-`main`, as GitHub runs schedules only on the default branch). After two consecutive failed runs it
-opens one issue titled "Monitor de Producción: el smoke falló dos veces seguidas" (later failures
-comment on it) and closes it on the next passing run. It needs no secrets.
+`.github/workflows/production-uptime.yml` runs that check against Production every 15 minutes.
+GitHub takes the schedule from the default branch (`develop`), but the job checks out `main`, so it
+expects only released invitations and demos. After two consecutive failed runs it opens one issue
+titled "Monitor de Producción: el smoke falló dos veces seguidas" (later failures comment on it) and
+closes it on the next passing run. It needs no secrets.
 
 ### Cloudflare Preview deploy (`.github/workflows/deploy.yml`)
 

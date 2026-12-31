@@ -8,7 +8,7 @@ interface Props {
 const { variant } = Astro.props;
 ---
 
-<div class="gallery-lightbox" data-gallery-lightbox data-variant={variant} hidden role="dialog" aria-modal="true" aria-label="Vista ampliada de la imagen">
+<div class="gallery-lightbox" data-gallery-lightbox data-variant={variant} hidden popover="manual" role="dialog" aria-modal="true" aria-label="Vista ampliada de la imagen">
 	<button type="button" class="gallery-lightbox__close" data-gallery-close aria-label="Cerrar galería">
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
@@ -79,11 +79,23 @@ const { variant } = Astro.props;
 		const isOpen = () => lightbox.classList.contains('is-open');
 		let closeTimer: number | undefined;
 
+		// The dialog sits inside the gallery wrapper, whose stacking context can end up under the
+		// header. The browser's top layer paints it above the whole page from the same place in the
+		// tree, so it keeps the wrapper's tokens. Without support it stays a plain fixed overlay.
+		const hasTopLayer = typeof lightbox.showPopover === 'function';
+		const enterTopLayer = () => {
+			if (hasTopLayer && !lightbox.matches(':popover-open')) lightbox.showPopover();
+		};
+		const leaveTopLayer = () => {
+			if (hasTopLayer && lightbox.matches(':popover-open')) lightbox.hidePopover();
+		};
+
 		// Open and close animate `opacity` and `transform` through the `is-open` class (styles in
 		// `_gallery.scss`); the element is only hidden once the closing fade has ended.
 		const finishClose = () => {
 			window.clearTimeout(closeTimer);
 			lightbox.removeEventListener('transitionend', onCloseTransitionEnd);
+			leaveTopLayer();
 			lightbox.hidden = true;
 		};
 		const onCloseTransitionEnd = (event: TransitionEvent) => {
@@ -109,6 +121,7 @@ const { variant } = Astro.props;
 			window.clearTimeout(closeTimer);
 			lightbox.removeEventListener('transitionend', onCloseTransitionEnd);
 			lightbox.hidden = false;
+			enterTopLayer();
 			document.body.style.overflow = 'hidden';
 			lightbox.addEventListener('keydown', trapFocus);
 			if (animate && !prefersReducedMotion()) {

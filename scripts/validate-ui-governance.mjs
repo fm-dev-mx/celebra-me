@@ -34,12 +34,12 @@ const allowedHydratedComponents = new Set([
 	// dashboard API client; imports only catalog prices, labels and pure summary helpers.
 	'QuickSaleWorkspace',
 	'CapiOutboxPanel',
-	// Lead records: search and stage changes through the browser-safe dashboard API client;
-	// imports only labels, zod schemas and types. No server-only modules.
-	'LeadRecordsWorkspace',
 	// Clients in one list: reads people and payments, saves interest and lost reason, through the
 	// browser-safe dashboard API client; imports only labels, formats and types.
 	'ClientsWorkspace',
+	// WhatsApp inbox: reads chats and sends replies through the browser-safe dashboard API client;
+	// imports only labels, formats and types — Meta tokens and media storage stay on the server.
+	'WhatsAppInbox',
 	// Demo table — clipboard copy feedback only; receives serialized demo rows as props
 	// and imports pure labels/types. No fetch, no server-only modules.
 	'DemoTable',

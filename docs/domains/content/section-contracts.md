@@ -59,12 +59,32 @@ Footer remains a visual theme surface and has no independent section variant.
   `coverOrnament`, `spreadOrnaments` 1–2).
 - **Variant precedence**: `envelope.variant` falls back to `theme.preset` when omitted
   (`buildEnvelope` in `src/lib/adapters/event.ts`). `envelope.revealVariant` then decides the
-  experience: `editorial-cover` replaces the envelope with the editorial cover reveal;
-  `celestial-letter`, `satin-filigree`, `seaside-lineart`, `silver-thread`, `storybook-lanterns` and
-  `storybook-butterflies` are standalone reveal skins that replace the preset-driven `data-variant`
+  experience: `editorial-cover` replaces the envelope with the editorial cover reveal; `veil`
+  replaces it with a wind-blown veil over the real cover photo, which needs `envelope.veil` to place
+  it on that photo (`sun`, `sunWide`, `ripple`, `rippleWide`, as fractions of the picture);
+  `celestial-letter`, `filmed-letter` and `mirror-ball` (need `envelope.openingVideo`), `jewel-case`
+  (needs the three pictures of `envelope.jewelCase`: `scene`, `lid`, `lidInside`), `satin-filigree`,
+  `seaside-lineart`, `silver-thread`, `storybook-lanterns` and `storybook-butterflies` are
+  standalone reveal skins that replace the preset-driven `data-variant`
   (`resolveEnvelopeDataVariant` in `src/lib/invitation/reveal-card.ts`); `celestial-blue` keeps the
   preset-driven `data-variant` and layers on top of it. See also
   [`invitation-creation-contract.md`](../../core/invitation-creation-contract.md).
+- **`openingVideo`**: `webm`, `mp4` and `poster` (the closed envelope or the still ball); for
+  `filmed-letter` also `lastFrame` (the blank finished letter); and for `filmed-letter` and
+  `mirror-ball` a `wide` cut with the same fields for screens from 4:5 up. Films live in
+  `public/videos/<slug>/` and never carry words. Their WebM is AV1 Main at level 4.0 or lower, and
+  always ships with its H.264 `mp4`; without `openingVideo` the theme's own opening stays.
+- **Demo openings** («Ver otra entrada», demos only): `entries` in the demo's `invitation.ts` lists
+  its own opening first and then the ones a visitor may try with `?entrada=<id>`
+  (`src/lib/invitation/demo-entry-catalog.ts`). Each one needs, in the demo's own colours, what the
+  opening shows (its films in `public/videos/<slug>/`, its case pictures in `assets/`, its
+  `--demo-entry-*` tokens), a still in `entries/<id>.webp` and a moving preview in
+  `public/videos/<slug>/preview-<id>.mp4` for the menu, both recorded at a phone's 390 × 664 so the
+  menu shows the opening whole. The one-word `label` names it on the menu's tabs and the full `name`
+  in the quote. A demo tunes a borrowed opening through optional `--demo-entry-*` tokens
+  (`src/styles/invitation/_demo-entries.scss`): how close the magazine comes to its cover photo, the
+  magazine's ground, the letter's type, the shade in the veil's folds. A filmed letter also takes
+  its `--filmed-letter-*` tokens. An id no longer offered shows the original.
 - **Seal Renderer Model**:
   - `wax-organic` (default for new invitations): Organic melted-wax geometry with shape-conforming
     die relief.
@@ -215,8 +235,10 @@ Footer remains a visual theme surface and has no independent section variant.
   `race-credential` | `celestial` | `brisa` | `editorial` | `rose` | `hacienda` | `angelical` |
   `comunion` | `serenata`; `race-credential` requires the `formal-pass` variant and the eight
   keepsake styles require `keepsake-pass`, which in turn requires one of them),
-  `presentationOptions.checkInQr` (the pass carries the QR that the door page scans, on any variant;
-  demos draw a decorative one that encodes nothing). Every new invitation sets it; see
+  `presentationOptions.showAllVenues` (a keepsake pass that prints its date inline lists every venue
+  with its time; off by default, which keeps only the first one), `presentationOptions.checkInQr`
+  (the pass carries the QR that the door page scans, on any variant; demos draw a decorative one
+  that encodes nothing). Every new invitation sets it; see
   [the creation contract](../../core/invitation-creation-contract.md#3-invitation-identity--requirements).
 - **Variant Contract**: `formal-register` keeps the shared RSVP renderer and owns the underline
   confirmation-register presentation. Values for `rsvp.variant` and
@@ -258,9 +280,12 @@ Footer remains a visual theme surface and has no independent section variant.
 - **Required Inputs**: `variant`, `message`, `closingName`.
 - **Optional Inputs**: `closingNameLeadWords` (1–4), `closingPhrase`, `date` (editorial closing-date
   display string; not derived from `eventTiming`), `image`, `ornament`, `focalPoint`,
-  `overlayAnchor`, `overlaySafeArea`.
-- **Validation Rules**: `full-bleed-photo`, `portrait-letter`, `portrait-keepsake`, `last-song`, and
-  `veiled-photo` require `image`.
+  `overlayAnchor`, `overlaySafeArea`, `memoriesLink` (`prompt`, `actionLabel` and optional `note`: a
+  quiet button to `/r/<memories.publicSlug>` below the signature, for invitations that hide the
+  `memories` section).
+- **Validation Rules**: `memoriesLink` requires `variant` `inked-letter` and the `memories` data.
+  `full-bleed-photo`, `portrait-letter`, `portrait-keepsake`, `last-song`, and `veiled-photo`
+  require `image`.
 - **Rendering & Omission**: Optional closing fold. `closingPhrase` is consumed by the invitation
   footer; `date` renders as the Thank You closing-date line when present.
 - **Editing**: Managed invitations own `date` / `closingPhrase` / section variant via the provision
@@ -378,8 +403,10 @@ validated by the schemas; the second table is **authoring guidance, not validate
 
 Demo catalog metadata may declare `conversionPhotos.gallery` and `conversionPhotos.closing` using
 registered asset keys and Spanish alternative text. An explicit gallery conversion photo uses the
-`after-gallery` slot and preserves every authored gallery item. Demos without that metadata retain
-the legacy `last-item` replacement behavior.
+`after-gallery` slot and preserves every authored gallery item. That slot renders after the
+gallery's scroll scene in every variant, so the card never shares the pinned stage of `pinned-track`
+or `album-assemble` with the photos. Demos without that metadata retain the legacy `last-item`
+replacement behavior.
 
 The bank details card supports opt-in `--gifts-bank-chip-display`, `--gifts-bank-number-align` and
 `--gifts-bank-number-inset` hooks. The chip is decorative; account data and copying remain semantic

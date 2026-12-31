@@ -11,8 +11,8 @@ html {
 }
 
 // Vertical rhythm only: each section keeps its own inline padding so content is not squeezed
-// on narrow screens.
-.landing-sections-wrapper section:not(.landing-hero) {
+// on narrow screens. The name screens of the event pages set their own height.
+.landing-sections-wrapper section:not(.landing-hero, .event-screen) {
 	min-height: auto;
 	display: flex;
 	flex-direction: column;

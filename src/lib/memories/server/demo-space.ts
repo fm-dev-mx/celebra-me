@@ -33,7 +33,9 @@ export async function resolveDemoMemorySpace(
 	if (!isMemoriesPublicSlug(publicSlug) || !publicSlug.startsWith(DEMO_SLUG_PREFIX)) return null;
 	const resolution = await resolveInvitationContent(publicSlug);
 	if (resolution?.source !== 'static') return null;
-	if (resolution.viewModel.sections.memories?.publicSlug !== publicSlug) return null;
+	// The album opens from its own section or from the button in the farewell.
+	const { memories, thankYou } = resolution.viewModel.sections;
+	if ((memories ?? thankYou?.memoriesLink)?.publicSlug !== publicSlug) return null;
 
 	const { data } = resolution.eventEntry;
 	const identity = buildMemoriesEventIdentity(

@@ -1,0 +1,97 @@
+---
+// Filmed letter gate: a pre-rendered envelope film (one cut for tall screens, one for wide ones)
+// with every word set live over it, so the names stay sharp, translatable and per invitation.
+// The film is started and followed by `src/lib/invitation/filmed-letter-reveal.ts`.
+import StorybookLanternSky from './StorybookLanternSky.astro';
+import type { RevealCardData } from '@/lib/invitation/reveal-card';
+import { GATE_FILM_WIDE_QUERY as wideMedia } from '@/lib/invitation/gate-film';
+import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
+
+interface Props {
+	film: EnvelopeOpeningVideo;
+	/** Name written on the closed envelope. */
+	name: string;
+	card: RevealCardData;
+	microcopy?: string;
+}
+
+const { film, name, card, microcopy } = Astro.props;
+const { wide } = film;
+---
+
+{/* Opt-in: it flies only when the profile sets `--storybook-send-off`. */}
+<StorybookLanternSky scene="send-off" motif="butterflies" />
+<div class="filmed-letter">
+	<div class="filmed-letter__stage">
+		<picture>
+			{wide && <source media={wideMedia} srcset={wide.poster} />}
+			<img class="filmed-letter__still" src={film.poster} alt="" decoding="async" fetchpriority="high" />
+		</picture>
+		<video
+			class="filmed-letter__film"
+			muted
+			playsinline
+			preload="none"
+			tabindex="-1"
+			aria-hidden="true"
+			data-gate-film
+			data-webm={film.webm}
+			data-mp4={film.mp4}
+			data-wide-webm={wide?.webm}
+			data-wide-mp4={wide?.mp4}></video>
+		{
+			film.lastFrame && (
+				<picture>
+					{wide?.lastFrame && <source media={wideMedia} srcset={wide.lastFrame} />}
+					<img
+						class="filmed-letter__still filmed-letter__still--open"
+						src={film.lastFrame}
+						alt=""
+						decoding="async"
+						fetchpriority="low"
+					/>
+				</picture>
+			)
+		}
+		<div class="filmed-letter__envelope">
+			<p class="filmed-letter__addressee">
+				<span class="filmed-letter__sender">{name}</span>
+				<span class="filmed-letter__event">{card.label}</span>
+			</p>
+			{microcopy && <p class="filmed-letter__cue">{microcopy}</p>}
+			{
+				card.guestName && (
+					<p class="filmed-letter__recipient">
+						<span class="filmed-letter__recipient-label">{card.guestLabel}</span>
+						<span class="filmed-letter__recipient-name">{card.guestName}</span>
+					</p>
+				)
+			}
+		</div>
+		<div class="filmed-letter__letter" data-envelope-card data-filmed-letter-sheet aria-hidden="true">
+			<p class="filmed-letter__occasion" data-filmed-letter-part="occasion">{card.label}</p>
+			<p class="filmed-letter__name" data-filmed-letter-part="name">
+				{card.primaryName}{card.secondaryName && ` & ${card.secondaryName}`}
+			</p>
+			<div class="filmed-letter__details" data-filmed-letter-part="details">
+				<p>{card.date}</p>
+				{card.tagline && <p class="filmed-letter__place">{card.tagline}</p>}
+			</div>
+			{
+				card.guestName && (
+					<p class="filmed-letter__guest">
+						<span class="filmed-letter__guest-label">{card.guestLabel}</span>
+						<span class="filmed-letter__guest-name">{card.guestName}</span>
+					</p>
+				)
+			}
+		</div>
+	</div>
+	<button
+		type="button"
+		class="filmed-letter__trigger"
+		data-envelope-open
+		data-screenshot="reveal-trigger"
+		disabled
+		aria-label="Abrir sobre de la invitación"></button>
+</div>

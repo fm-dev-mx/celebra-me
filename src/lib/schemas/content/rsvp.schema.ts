@@ -43,6 +43,8 @@ export const rsvpSchema = z
 		confirmationMode: z.enum(['api', 'whatsapp', 'both']).default('api'),
 		/** `steps` asks one question per step; see RSVP_FLOWS. */
 		flow: z.enum(RSVP_FLOWS).optional(),
+		/** Choosing, focusing and submitting leave the page where it is; for replies that fill one screen. */
+		holdPosition: z.boolean().optional(),
 		responseMessages: rsvpResponseMessagesSchema,
 		whatsappConfig: z
 			.object({
@@ -73,6 +75,8 @@ export const rsvpSchema = z
 						checkInQr: z.boolean().optional(),
 						/** Keepsake passes: show only the first N words of the celebrant's name. */
 						celebrantLeadWords: z.number().int().positive().optional(),
+						/** Keepsake styles that print one venue under the date: print both of them. */
+						showAllVenues: z.boolean().optional(),
 					})
 					.strict()
 					.optional(),

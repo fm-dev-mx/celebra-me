@@ -40,6 +40,7 @@ const customer = (id: string, overrides: Partial<DirectoryCustomer> = {}): Direc
 	email: null,
 	phoneE164: null,
 	createdFromLeadId: null,
+	referralCredit: 0,
 	createdAt: '2026-12-01T18:00:00Z',
 	...overrides,
 });
@@ -195,13 +196,8 @@ describe('filters', () => {
 		const rows = { leads: [lead('x'), lead('a', { name: 'Ana' })] };
 		const result = list(rows, 'por-atender');
 		expect(keys(result)).toEqual(['a']);
-		expect(result.counts).toMatchObject({
-			'por-atender': 1,
-			prospectos: 1,
-			todas: 1,
-			'sin-identificar': 1,
-		});
-		expect(keys(list(rows, 'sin-identificar'))).toEqual(['x']);
+		expect(result.counts).toMatchObject({ 'por-atender': 1, prospectos: 1, todas: 1 });
+		expect(keys(list(rows, 'todas'))).toEqual(['a']);
 		expect(keys(list(rows, 'por-atender', 'cm-x00000'))).toEqual(['x']);
 	});
 

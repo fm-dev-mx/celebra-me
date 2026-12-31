@@ -1,0 +1,254 @@
+@use '../global/a11y' as a11y;
+@use './photo-type' as type;
+
+// The sheet is wider than the screen's type scale: its moments grow with it.
+$sheet-title: 7rem;
+$sheet-moment: 4.6rem;
+$night-moment: 6.4rem;
+
+// ==========================================================================
+// NIGHT PROGRAMME — one sheet of paper that ends on a string of lights, where the night begins.
+// Mixins only: nothing here emits CSS until a composition includes it. Include it on the
+// `editorial-ledger` itinerary; every photograph is a `url()` that the composition passes in.
+// ==========================================================================
+
+// --------------------------------------------------------------------------
+// Six moments: four on paper, the fifth and sixth at night.
+//   $night      Ground of the page.
+//   $path       Portrait photograph of the fifth moment.
+//   $path-wide  Landscape photograph from 1100px.
+//   $bulbs      Repeating light strip.
+//   $cable      Repeating cable strip.
+//   $head       Repeating upper edge of the sheet.
+//   $guitar     Drawing beside the fifth moment.
+// --------------------------------------------------------------------------
+@mixin sheet-to-night($night, $path, $path-wide, $bulbs, $cable, $head, $guitar) {
+	--sheet-inset: max(1.75rem, 50vw - 27rem);
+
+	// The paper rises out of the night like a low hill, never as a straight band.
+	--sheet-brow: 50% 50% 0 0 / 3.4rem 3.4rem 0 0;
+
+	padding: 4rem 0 0;
+
+	.itinerary__container {
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 5.4rem var(--sheet-inset) 0;
+		border-radius: var(--sheet-brow);
+	}
+
+	.itinerary__header {
+		margin: 0 0 2.6rem;
+	}
+
+	.itinerary__header-flourish {
+		display: none;
+	}
+
+	.itinerary__title {
+		max-width: none;
+		margin: 0;
+		font-size: type.$title;
+		line-height: 0.86;
+		letter-spacing: -0.02em;
+		text-align: left;
+	}
+
+	// Two lines: «Así será» over «mi noche».
+	.itinerary__title .word:nth-of-type(2)::after {
+		content: '\A';
+		white-space: pre;
+	}
+
+	.itinerary__items {
+		display: block;
+		width: auto;
+		max-width: none;
+		margin: 0;
+	}
+
+	.itinerary__item {
+		margin: 0;
+		padding: 0;
+		border-left: 0;
+	}
+
+	.itinerary__item-content {
+		display: block;
+		width: auto;
+		max-width: none;
+		padding: 1.15rem 0 1.25rem;
+		border: 0;
+	}
+
+	.itinerary__item-time {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font: italic 500 1.35rem/1 var(--font-display);
+		letter-spacing: 0;
+		text-align: left;
+		text-transform: none;
+		color: rgb(125 95 34);
+	}
+
+	.itinerary__item-label {
+		margin: 0.25rem 0 0.3rem;
+		font: 500 min(13.4vw, 3.6rem) / 0.95 var(--font-display);
+		letter-spacing: -0.02em;
+		overflow-wrap: normal;
+	}
+
+	.itinerary__item-description {
+		max-width: none;
+		margin: 0;
+		font-size: type.$text;
+	}
+
+	.itinerary__item:is(:nth-child(2), :nth-child(4)) .itinerary__item-content,
+	.itinerary__item:is(:nth-child(2), :nth-child(4)) .itinerary__item-content > * {
+		width: auto;
+		margin-left: auto;
+		text-align: right;
+	}
+
+	// Light ink for the two moments that belong to the night. They carry their own ground, so they
+	// never fade in: the paper would show through them.
+	.itinerary__item:nth-child(n + 5) {
+		opacity: 100%;
+		transform: none;
+		translate: none;
+		animation: none;
+
+		@include a11y.reduced-motion {
+			/* stylelint-disable-next-line declaration-no-important -- outranks the shared fade */
+			animation: none !important;
+		}
+
+		.itinerary__item-time {
+			color: rgb(232 209 156);
+		}
+
+		.itinerary__item-label {
+			font-style: italic;
+			color: rgb(250 246 236);
+		}
+
+		.itinerary__item-description {
+			max-width: 15rem;
+			color: rgb(222 229 215);
+		}
+	}
+
+	.itinerary__item:nth-child(5) {
+		position: relative;
+		isolation: isolate;
+
+		.itinerary__item-content {
+			position: relative;
+			margin: -0.6rem calc(-1 * var(--sheet-inset)) 0;
+			padding: 9.4rem var(--sheet-inset) 17rem;
+
+			// Mask: the cable's curve, then the solid night.
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				background:
+					$bulbs 0 0 / 390px 100px round no-repeat,
+					$cable 0 0 / 390px 100px round no-repeat,
+					linear-gradient(
+						$night 34%,
+						rgb(27 38 38 / 88%) 46%,
+						transparent 66%,
+						transparent 80%,
+						$night 97%
+					),
+					var(--path-photo, #{$path}) 50% 100% / cover;
+				mask:
+					$head 0 0 / 390px 100px round no-repeat,
+					linear-gradient(rgb(0 0 0) 0 0) 0 99px / 100% calc(100% - 99px) no-repeat;
+
+				// Drops the hairline the tiled mask leaves on top.
+				clip-path: inset(3px 0 0);
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				top: 15rem;
+				right: -13.6rem;
+				width: 30rem;
+				aspect-ratio: 1050 / 410;
+				background: $guitar center / contain no-repeat;
+				filter: drop-shadow(0 6px 10px rgb(8 12 16 / 45%));
+				transform: rotate(72deg);
+			}
+		}
+
+		.itinerary__item-content > * {
+			position: relative;
+			z-index: 1;
+		}
+
+		.itinerary__item-label {
+			font-size: type.$title-item;
+		}
+
+		// The line stays clear of the ribbon.
+		.itinerary__item-description {
+			max-width: min(11rem, 75vw - 7.3rem);
+			margin-top: 0.8rem;
+		}
+	}
+
+	.itinerary__item:nth-child(6) .itinerary__item-content {
+		position: relative;
+		margin: -2px calc(-1 * var(--sheet-inset)) 0;
+		padding: 0.5rem var(--sheet-inset) 3rem;
+		background: $night;
+	}
+
+	@media (width >= 48rem) {
+		.itinerary__title {
+			font-size: $sheet-title;
+		}
+
+		.itinerary__item-label {
+			font-size: $sheet-moment;
+		}
+
+		.itinerary__item:nth-child(5) {
+			.itinerary__item-label {
+				font-size: $night-moment;
+			}
+
+			.itinerary__item-description {
+				max-width: none;
+				font-size: type.$lead;
+			}
+
+			.itinerary__item-content::after {
+				right: -9rem;
+			}
+		}
+	}
+
+	// Wide screens: the guitar lies across the night, its body towards the edge.
+	@media (width >= 1100px) {
+		.itinerary__item:nth-child(5) .itinerary__item-content {
+			--path-photo: #{$path-wide};
+
+			padding-bottom: 24rem;
+
+			&::after {
+				top: 11rem;
+				right: auto;
+				left: calc(50% + 4rem);
+				width: 43rem;
+				transform: rotate(-16deg);
+			}
+		}
+	}
+}

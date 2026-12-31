@@ -20,35 +20,21 @@
         "location",
         "dressCode",
         "family",
-        "itinerary",
         "gallery",
+        "itinerary",
         "gifts",
         "personalizedAccess",
         "rsvp",
-        "memories",
         "thankYou"
     ],
     "composition": {
         "intersections": {
-            "thankYou": {
-                "family": "arch",
-                "source": "memories"
-            },
             "quote": {
                 "family": "atmospheric-blend",
                 "source": "hero"
             }
         }
     },
-    "interludes": [
-        {
-            "image": "interlude01",
-            "afterSection": "family",
-            "alt": "Una hilera de olivos al atardecer sobre el pasto dorado.",
-            "height": "medium",
-            "presentation": "framed"
-        }
-    ],
     "hero": {
         "variant": "night-arch",
         "name": "Regina",
@@ -58,7 +44,7 @@
         "backgroundImage": "gallery05",
         "backgroundImageMobile": "hero",
         "focalPoint": "100% 30%",
-        "focalPointMobile": "15% 0%",
+        "focalPointMobile": "90% 0%",
         "presentation": {
             "venueIndex": 0,
             "timeFormat": "12h"
@@ -66,24 +52,34 @@
     },
     "envelope": {
         "disabled": false,
-        "revealVariant": "night-envelope",
-        "cardLabel": "MIS XV AÑOS",
-        "envelopeName": "Regina Sofía",
-        "teaserDetails": "20 · NOV · 2027 · QUERÉTARO",
-        "cardName": "Regina",
-        "guestPlacement": "outside-envelope",
+        "revealVariant": "filmed-letter",
+        "openingVideo": {
+            "webm": "/videos/demo-xv-serenata/opening.webm",
+            "mp4": "/videos/demo-xv-serenata/opening.mp4",
+            "poster": "/videos/demo-xv-serenata/opening-closed.webp",
+            "lastFrame": "/videos/demo-xv-serenata/opening-letter.webp",
+            "wide": {
+                "webm": "/videos/demo-xv-serenata/opening-wide.webm",
+                "mp4": "/videos/demo-xv-serenata/opening-wide.mp4",
+                "poster": "/videos/demo-xv-serenata/opening-wide-closed.webp",
+                "lastFrame": "/videos/demo-xv-serenata/opening-wide-letter.webp"
+            }
+        },
         "sealStyle": "wax",
-        "sealIcon": "monogram",
-        "sealInitials": "R",
-        "documentLabel": "R · XV",
-        "stampText": "XV",
-        "stampYear": "2027",
-        "microcopy": "Le guardé un lugar en mi noche",
-        "tooltipText": "Abrir invitación"
+        "sealIcon": "wax-organic",
+        "guestLabel": "Para",
+        "reducedMotionLetter": true,
+        "microcopy": "Toque el sello",
+        "cardLabel": "Mis XV años",
+        "envelopeName": "Regina Sofía",
+        "cardName": "Regina",
+        "teaserDetails": "20 de noviembre · Querétaro",
+        "cardTagline": "Quinta Los Olivos",
+        "sealInitials": "R"
     },
     "quote": {
-        "text": "Hay canciones que se dedican una sola vez en la vida.",
-        "closingLine": "Esa noche quiero que usted la escuche conmigo."
+        "text": "Los quince se cumplen una sola vez.",
+        "closingLine": "Y quiero celebrarlos con usted."
     },
     "family": {
         "variant": "standard",
@@ -108,13 +104,13 @@
             "sectionSubtitle": "",
             "parentsTitle": "Mis papás",
             "godparentsTitle": "Mis padrinos",
-            "sectionMessage": "Me enseñaron que lo bonito se celebra con la gente que uno quiere. Por eso esa noche quiero que usted esté."
+            "sectionMessage": "Me enseñaron que lo bonito se celebra con la gente que uno quiere. Por eso quiero que usted esté ahí."
         }
     },
     "countdown": {
         "variant": "written-days",
         "title": "Faltan",
-        "footerText": "para la serenata"
+        "footerText": "para mis XV años"
     },
     "location": {
         "variant": "program-sheet",
@@ -123,30 +119,25 @@
         },
         "mapStyle": "minimal",
         "presentationOptions": {
-            "showCalendarLinks": false,
+            "showCalendarLinks": true,
             "indicationsLayout": "enclosure",
             "showNavigationButtons": true
         },
         "introHeading": "Apunte la fecha",
-        "introLede": "Misa a las seis y fiesta a las siete y media, en el mismo jardín.",
+        "introLede": "Misa a las seis de la tarde y fiesta a las siete y media, en el mismo lugar.",
         "indicationsHeading": "Código de vestimenta",
         "indications": [
             {
                 "iconName": "DressCode",
                 "styleVariant": "default",
                 "title": "Formal",
-                "text": "Le agradecemos acompañarnos con atuendo formal."
+                "text": "Venga de traje o vestido formal, por favor."
             },
             {
                 "iconName": "DressCode",
                 "styleVariant": "reserved",
                 "title": "Verde salvia",
-                "text": "Es el color de mi fajín esa noche; le pido que lo deje solo para mí."
-            },
-            {
-                "iconName": "Forbidden",
-                "styleVariant": "default",
-                "text": "Esta vez, solo adultos."
+                "text": "Mi vestido lleva este color; le pido que lo deje solo para mí."
             }
         ],
         "venues": [
@@ -157,8 +148,9 @@
                 "address": "Espacio ilustrativo · Querétaro, Qro.",
                 "date": "2027-11-20",
                 "time": "18:00",
+                "durationMinutes": 60,
                 "city": "Querétaro",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Hist%C3%B3rico%2C+Quer%C3%A9taro%2C+Quer%C3%A9taro",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines+de+Quer%C3%A9taro%2C+Quer%C3%A9taro",
                 "isVisible": true
             },
             {
@@ -168,8 +160,9 @@
                 "address": "Espacio ilustrativo · Querétaro, Qro.",
                 "date": "2027-11-20",
                 "time": "19:30",
+                "durationMinutes": 330,
                 "city": "Querétaro",
-                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines+de+Quer%C3%A9taro%2C+Quer%C3%A9taro",
+                "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardines%20de%20Quer%C3%A9taro%2C%20Quer%C3%A9taro",
                 "isVisible": true
             }
         ]
@@ -195,25 +188,25 @@
                 "time": "20:30",
                 "iconName": "Waltz",
                 "label": "Vals",
-                "description": "Con mi papá, como lo ensayamos."
+                "description": "Lo bailo con mi papá."
             },
             {
                 "time": "21:00",
                 "iconName": "Dinner",
                 "label": "Cena",
-                "description": "A la mesa, entre olivos."
+                "description": "Cenamos en el jardín, entre los olivos."
             },
             {
                 "time": "22:00",
                 "iconName": "Sparkles",
                 "label": "Serenata",
-                "description": "Una canción que no le voy a adelantar."
+                "description": "Con guitarra, bajo las luces del jardín."
             },
             {
                 "time": "01:00",
                 "iconName": "Party",
-                "label": "Cierre",
-                "description": "La última canción, ya el domingo 21 de noviembre."
+                "label": "Fin de la fiesta",
+                "description": "Ya en la madrugada del domingo 21."
             }
         ]
     },
@@ -221,11 +214,11 @@
         "variant": "album-assemble",
         "eyebrow": "",
         "title": "Antes de la noche",
-        "subtitle": "Olivos, salvia y la luz de la tarde.",
+        "subtitle": "Mis fotos de quince, entre los olivos.",
         "items": [
             {
                 "image": "gallery01",
-                "alt": "Regina sonríe junto a un muro de piedra clara con enredadera.",
+                "alt": "Regina se acomoda el adorno del cabello junto a un muro de piedra con la última luz.",
                 "focalPoint": "50% 30%"
             },
             {
@@ -235,18 +228,18 @@
             },
             {
                 "image": "gallery03",
-                "alt": "Regina camina por un sendero entre olivos sosteniendo su falda.",
-                "focalPoint": "60% 45%"
+                "alt": "Regina camina entre los olivos al atardecer.",
+                "focalPoint": "48% 45%"
             },
             {
                 "image": "gallery04",
-                "alt": "Regina sonríe con su ramo entre las manos.",
-                "focalPoint": "50% 35%"
+                "alt": "Regina camina con su ramo entre los olivos, con las primeras luces encendidas.",
+                "focalPoint": "50% 0%"
             },
             {
                 "image": "gallery05",
                 "alt": "Regina escucha su serenata a la luz de los faroles, junto al guitarrista.",
-                "focalPoint": "72% 35%"
+                "focalPoint": "100% 35%"
             }
         ]
     },
@@ -259,33 +252,35 @@
     "rsvp": {
         "variant": "reply-card",
         "title": "¿Me acompaña?",
-        "subcopy": "Confírmeme a más tardar el sábado 6 de noviembre de 2027.",
-        "lockedMessage": "Esta invitación es personal. Si le llegó directo de mí, abra su enlace para ver su lugar.",
+        "subcopy": "Avíseme a más tardar el sábado 6 de noviembre de 2027.",
+        "lockedMessage": "Esta invitación es personal. Para confirmar, abra el enlace que le mandé.",
         "guestCap": 4,
         "accessMode": "personalized-only",
         "confirmationMode": "api",
         "flow": "steps",
+        "holdPosition": true,
         "personalizedAccess": {
             "variant": "keepsake-pass",
             "title": "Su lugar ya está apartado",
             "subtitle": "Lleva su nombre.",
             "footerText": "Confírmelo abajo.",
             "presentationOptions": {
-                "passStyle": "serenata"
+                "passStyle": "serenata",
+                "checkInQr": true
             }
         },
         "labels": {
             "name": "Su nombre",
             "notesLabel": "Un mensaje para mí",
-            "notesPlaceholder": "Lo leeré cuando termine la serenata.",
-            "guestHint": "Tiene {count} lugares. Si vienen menos, ajústelo aquí.",
-            "stepAttendance": "Primero lo importante",
+            "notesPlaceholder": "Escríbame lo que quiera decirme.",
+            "guestHint": "Tiene {count} lugares. Si vienen menos, cámbielo aquí.",
+            "stepAttendance": "Elija su respuesta",
             "stepDetails": "¿Cuántas personas vienen?"
         },
         "confirmationMessage": "Respuesta de prueba completada. Esta demo no registra asistencia.",
         "responseMessages": {
             "confirmed": {
-                "title": "Ya le espero, {guestName}.",
+                "title": "¡Gracias, {guestName}! Allá nos vemos.",
                 "subtitle": "Si algo cambia, puede modificar su respuesta aquí mismo."
             },
             "declined": {
@@ -298,7 +293,7 @@
         "variant": "card",
         "publicSlug": "demo-xv-serenata",
         "title": "Comparta sus fotos de mi noche",
-        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
+        "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos: usted verá los suyos; mi familia y yo, los de todos.",
         "actionLabel": "Subir fotos y videos",
         "footerText": "Álbum QR · servicio adicional opcional"
     },
@@ -306,9 +301,14 @@
         "variant": "portrait-keepsake",
         "image": "thankYouPortrait",
         "focalPoint": "50% 35%",
-        "message": "Gracias por ser parte de mi historia. Esa noche la canción también será para usted.",
+        "message": "Gracias por acompañarme todos estos años. Quiero celebrar esta noche con usted.",
         "closingName": "Regina",
-        "closingPhrase": "Regina Sofía · XV años · Querétaro · MMXXVII"
+        "closingPhrase": "Regina Sofía · XV años · Querétaro · 2027",
+        "memoriesLink": {
+            "prompt": "¿Tomó fotos en la fiesta?",
+            "actionLabel": "Compartir fotos",
+            "note": "Álbum QR · servicio adicional opcional"
+        }
     },
     "navigation": [
         {
@@ -320,12 +320,12 @@
             "href": "#family-section"
         },
         {
-            "label": "Programa",
-            "href": "#itinerary"
-        },
-        {
             "label": "Galería",
             "href": "#galeria"
+        },
+        {
+            "label": "Programa",
+            "href": "#itinerary"
         },
         {
             "label": "Confirmar",
@@ -336,17 +336,16 @@
         "ogImage": "ogShare",
         "ogDescription": "Sábado 20 de noviembre de 2027 · Querétaro. Misa a las 18:00 y recepción a las 19:30.",
         "shareMessages": {
-            "invitation": "Hola, {{invitado}}: cumplo quince y usted está en mi lista. Aquí va su invitación, con su pase y la opción para confirmar:\n\n{{enlace}}",
-            "reminder": "Hola, {{invitado}}: {{hora_evento}} Ya casi es la serenata.\n\nSi aún no confirma, tiene hasta el sábado 6 de noviembre de 2027:\n{{enlace}}"
+            "invitation": "Hola, {{invitado}}: voy a cumplir quince años y quiero que me acompañe. Aquí está su invitación con su pase; ahí mismo puede confirmar:\n\n{{enlace}}",
+            "reminder": "Hola, {{invitado}}: {{hora_evento}} Ya casi son mis XV.\n\nSi aún no confirma, tiene hasta el sábado 6 de noviembre de 2027:\n{{enlace}}"
         }
     },
     "music": {
-        "url": "https://media.celebra-me.com/shared/music/journeys-2f77ffe1dedbc5a450cfc1867f33803fd9e687126f34021c3daef8ed53d6ca98.mp3",
+        "url": "https://media.celebra-me.com/shared/music/starlit-anticipation-c9b9af9765378097534ef4d8754241fabda66f5354b7143e474265bffa7567df.mp3",
         "autoPlay": true,
-        "title": "«Journeys», Scott Buckley",
+        "title": "Música de fondo",
         "control": "equalizer",
-        "fadeInSeconds": 2,
-        "creditsUrl": "/music/journeys-credits.html"
+        "fadeInSeconds": 2
     },
     "visualProfileId": "demo-xv-serenata",
     "_assetSlug": "demo-xv-serenata"

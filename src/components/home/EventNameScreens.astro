@@ -1,0 +1,157 @@
+---
+/**
+ * Opening of a sales page that sells with the name of the honoree: a full-screen envelope that opens
+ * on the typed name, then the demos with that same name (`EventNameStyles.astro`). The film is the
+ * one of the Rosa encantada demo and loads only when the visitor starts to write. Without JavaScript
+ * the envelope stays closed over the same two buttons and the demos become a plain list.
+ */
+import Icon from '@/components/common/icons/Icon.astro';
+import EventNameStyles from '@/components/home/EventNameStyles.astro';
+import StartingPrice from '@/components/home/StartingPrice.astro';
+import Logo from '@/components/ui/Logo.astro';
+import WhatsAppButton from '@/components/ui/WhatsAppButton.astro';
+import type { EventPageData, NameOpening } from '@/data/event-pages.data';
+import { landingData } from '@/data/landing-page.data';
+import { NAME_MAX_LENGTH, SAMPLE_NAME } from '@/lib/landing/named-quote';
+import '@/styles/home/_event-name-screens.scss';
+
+interface Props {
+	page: EventPageData<NameOpening>;
+}
+
+const { page } = Astro.props;
+const { event } = page;
+const heroSection = `${page.id}-hero`;
+const demosLink = {
+	href: '#demos',
+	'data-track-event': 'cta_clicked',
+	'data-track-section': heroSection,
+	'data-track-cta': 'event_page_demos',
+	'data-track-intent': 'demo_showroom',
+	'data-track-destination': 'demo',
+};
+const quote = { eventType: event.eventType, eventLabel: event.label };
+
+// Keep in step with the `wide` mixin of `_event-name-media.scss`.
+const wideMedia = '(min-width: 860px) and (min-aspect-ratio: 1/1)';
+const film = '/videos/demo-xv-enchanted-rose/opening';
+const nameField = {
+	maxlength: NAME_MAX_LENGTH,
+	autocomplete: 'off',
+	autocapitalize: 'words',
+	spellcheck: 'false',
+	enterkeyhint: 'go',
+} as const;
+---
+
+<div class="event-name-screens" data-name-screens>
+	<section
+		class="event-screen"
+		id="inicio"
+		aria-labelledby="event-title"
+		data-track-section={heroSection}
+	>
+		<div class="event-screen__stage event-envelope" data-envelope data-state="closed">
+			<picture>
+				<source media={wideMedia} srcset={`${film}-wide-closed.webp`} />
+				<img
+					class="event-screen__cover"
+					src={`${film}-closed.webp`}
+					alt=""
+					decoding="async"
+					fetchpriority="high"
+				/>
+			</picture>
+			<video
+				class="event-screen__cover event-envelope__film"
+				muted
+				playsinline
+				preload="none"
+				tabindex="-1"
+				aria-hidden="true"
+				data-wide-media={wideMedia}
+				data-tall-webm={`${film}.webm`}
+				data-tall-mp4={`${film}.mp4`}
+				data-wide-webm={`${film}-wide.webm`}
+				data-wide-mp4={`${film}-wide.mp4`}></video>
+			<picture class="event-envelope__still" data-letter-still>
+				<source media={wideMedia} srcset={`${film}-wide-letter.webp`} />
+				<img class="event-screen__cover" src={`${film}-letter.webp`} alt="" loading="lazy" />
+			</picture>
+			<div class="event-envelope__shade"></div>
+			<a class="event-envelope__home" href="/" aria-label="Celebra-me, ir al inicio">
+				<Logo version="compacto" tone="oscuro" width={124} />
+			</a>
+			<div class="event-envelope__copy">
+				<div class="event-envelope__head">
+					<h1 class="event-envelope__title" id="event-title">{page.title}</h1>
+					<p class="event-envelope__price">
+						<strong><StartingPrice /></strong>
+						{landingData.hero.priceSuffix}
+					</p>
+				</div>
+				{/* No `name` on the field: a plain submit must not put it in the address. */}
+				<form class="event-envelope__form" action="#demos">
+					<label for="event-name">Escribe el nombre de la quinceañera</label>
+					<input id="event-name" type="text" placeholder={SAMPLE_NAME} {...nameField} />
+					<button
+						class="landing-button"
+						data-track-event="cta_clicked"
+						data-track-section={heroSection}
+						data-track-cta="name_envelope_open"
+						data-track-label="Abrir su invitación"
+						data-track-intent="demo_showroom"
+						data-track-destination="demo"
+						data-event-type={event.eventType}
+					>
+						Abrir su invitación
+					</button>
+					<small>Sin anticipo: pagas al aprobarla terminada</small>
+					<a
+						class="landing-link event-envelope__down"
+						data-track-label="Ver los cinco estilos"
+						{...demosLink}
+					>
+						Ver los cinco estilos
+						<Icon name="ChevronDown" size={18} />
+					</a>
+				</form>
+			</div>
+			<div
+				class="event-envelope__letter"
+				role="group"
+				aria-label="Carta de la invitación"
+				tabindex="-1"
+				data-letter
+			>
+				<p>Mis XV años</p>
+				<p class="event-envelope__name" data-letter-name>{SAMPLE_NAME}</p>
+				<p>Acompáñame a celebrar</p>
+			</div>
+			<div class="event-envelope__next">
+				<WhatsAppButton
+					className="landing-button"
+					message={page.message}
+					trackSection={heroSection}
+					trackCta="whatsapp-hero"
+					campaignSection="HERO"
+					{...quote}
+				/>
+				<a class="landing-link" data-track-label="Verlo en cinco estilos" {...demosLink}>
+					Verlo en cinco estilos
+				</a>
+				<button type="button" class="landing-link event-screen__scripted" data-name-again>
+					Otro nombre
+				</button>
+			</div>
+		</div>
+	</section>
+
+	<EventNameStyles page={page} nameField={nameField} />
+</div>
+
+<script>
+	import { mountEventNameScreens } from '@/lib/landing/event-name-screens';
+
+	document.querySelectorAll<HTMLElement>('[data-name-screens]').forEach(mountEventNameScreens);
+</script>
