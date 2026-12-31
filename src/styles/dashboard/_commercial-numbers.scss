@@ -320,7 +320,7 @@
 
 			// The title and its buttons share the first line.
 			&--links tr {
-				grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+				grid-template-columns: minmax(3.25rem, max-content) minmax(0, 1fr) auto;
 			}
 
 			&--links th {

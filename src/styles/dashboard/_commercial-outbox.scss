@@ -60,7 +60,7 @@
 	}
 }
 
-/* Touch layouts: the only control of each record reaches the 44px target */
+/* Touch layouts: the detail toggle reaches the 44px target */
 @include mixins.respond-below(lg) {
 	.outbox-item-details summary {
 		padding-block: 0.9375rem;
