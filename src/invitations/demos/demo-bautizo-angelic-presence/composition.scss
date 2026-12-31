@@ -515,13 +515,16 @@ $wall: rgb(214 198 160);
 		--hamburger-color-menu-open: var(--color-text-primary);
 
 		// On wide covers the olive leaves hang behind the links: a pale veil keeps the words clear.
+		// The family header paints its own `::before`, so the scrim token does not reach it.
 		@media (width >= 62rem) {
-			--nav-transparent-scrim: linear-gradient(
-				to bottom,
-				color-mix(in srgb, var(--color-pure-ivory) 84%, transparent) 0%,
-				color-mix(in srgb, var(--color-pure-ivory) 74%, transparent) 60%,
-				transparent 100%
-			);
+			&::before {
+				background: linear-gradient(
+					to bottom,
+					rgb(var(--color-pure-ivory-rgb) / 84%) 0%,
+					rgb(var(--color-pure-ivory-rgb) / 74%) 60%,
+					transparent 100%
+				);
+			}
 		}
 	}
 }
