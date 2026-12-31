@@ -109,6 +109,13 @@ const currentSectionLabel =
 						<span class="dashboard-topbar__eyebrow">Celebra-me Panel</span>
 						<h1>{currentSectionLabel}</h1>
 					</div>
+					{session.isSuperAdmin && (
+						<div class="dashboard-topbar__notice" role="status" data-whatsapp-unread>
+							{Astro.url.pathname !== INBOX_PAGE && (
+								<a href={INBOX_PAGE} data-whatsapp-unread-link hidden></a>
+							)}
+						</div>
+					)}
 				</header>
 				{envBanner && (
 					<div class={`dashboard-env-banner ${envBanner.className}`}>{envBanner.label}</div>
@@ -121,6 +128,10 @@ const currentSectionLabel =
 	</body>
 </html>
 <script>
+	import { watchWhatsAppUnread } from '@/lib/client/whatsapp-unread';
+
+	if (document.querySelector('[data-whatsapp-unread]')) watchWhatsAppUnread();
+
 	const DESKTOP_BREAKPOINT = 992;
 	const SCROLL_SCROLLED_THRESHOLD = 20;
 	const SCROLL_HIDE_THRESHOLD = 50;

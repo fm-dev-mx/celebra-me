@@ -431,6 +431,8 @@ Celebra-me includes a dedicated RSVP and guest-management module for:
 - `POST /api/dashboard/guests/:guestId/toggle-branding`
 - `GET /api/dashboard/guests/export.csv?eventId=...`
 - `GET /api/dashboard/events`
+- `GET /api/dashboard/whatsapp/unread` (new-message notice of the panel; does not renew the idle
+  session)
 - `GET /api/dashboard/admin/events`
 - `PATCH /api/dashboard/admin/events/:eventId`
 - `GET /api/dashboard/admin/users`

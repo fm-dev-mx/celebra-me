@@ -16,6 +16,7 @@ jest.mock('@/lib/tracking/lead.repository', () => ({
 }));
 jest.mock('@/lib/whatsapp/inbox.repository', () => ({
 	WHATSAPP_PAGE_SIZE: 2,
+	countWhatsAppUnreadMessages: jest.fn(async () => 0),
 	findWhatsAppMessageAttachment: jest.fn(),
 	findWhatsAppMessagesByWamid: jest.fn(async () => []),
 	findWhatsAppReferral: jest.fn(async () => null),
@@ -56,6 +57,7 @@ import { GET as getMedia } from '@/pages/api/dashboard/whatsapp/media';
 import { POST as postRead } from '@/pages/api/dashboard/whatsapp/read';
 import { POST as postReply } from '@/pages/api/dashboard/whatsapp/reply';
 import { GET as getThread } from '@/pages/api/dashboard/whatsapp/thread';
+import { GET as getUnread } from '@/pages/api/dashboard/whatsapp/unread';
 import { createApiContext, createMockRequest } from '../helpers/api-mocks';
 
 const repo = jest.mocked(repository);
@@ -127,6 +129,7 @@ describe('access to the WhatsApp inbox', () => {
 			getChats(get('/chats')),
 			getThread(get(`/thread?chat=${CHAT}`)),
 			getMedia(get(`/media?mensaje=${MESSAGE}`)),
+			getUnread(get('/unread')),
 		]))
 			expect(response.status).toBe(403);
 		jest.mocked(requireAdminStrongSession).mockReset();
@@ -135,6 +138,7 @@ describe('access to the WhatsApp inbox', () => {
 			repo.getWhatsAppConversationById,
 			repo.readWhatsAppThread,
 			repo.findWhatsAppMessageAttachment,
+			repo.countWhatsAppUnreadMessages,
 		])
 			expect(read).not.toHaveBeenCalled();
 	});
@@ -153,6 +157,15 @@ describe('access to the WhatsApp inbox', () => {
 		expect(send).not.toHaveBeenCalled();
 		expect(repo.markWhatsAppConversationRead).not.toHaveBeenCalled();
 		expect(repo.getWhatsAppConversationById).not.toHaveBeenCalled();
+	});
+});
+
+describe('the notice of new messages', () => {
+	it('says how many messages wait and nothing about them', async () => {
+		repo.countWhatsAppUnreadMessages.mockResolvedValue(3);
+		const response = await getUnread(get('/unread'));
+		expect(response.headers.get('Cache-Control')).toContain('no-store');
+		expect((await response.json()).data).toEqual({ unread: 3 });
 	});
 });
 
@@ -228,10 +241,12 @@ describe('the list of chats', () => {
 			clock(EARLIER, 'outbound', 'rejected'),
 			// An older reply failed, whenever Meta said so, and a later one went out.
 			clock(EARLIER, 'outbound', 'second-try'),
+			// WhatsApp never said whether it took the last reply: closes in two hours.
+			clock(EARLIER, 'outbound', `local:${CHAT}:${REQUEST}`),
 		]);
 		repo.listWhatsAppFailedReplies.mockResolvedValue(['rejected', 'first-try']);
 		const first = await (await getChats(get('/chats'))).json();
-		expect(first.data.counts).toEqual({ 'sin-contestar': 4, 'por-vencer': 2 });
+		expect(first.data.counts).toEqual({ 'sin-contestar': 5, 'por-vencer': 3 });
 		jest.useRealTimers();
 	});
 
