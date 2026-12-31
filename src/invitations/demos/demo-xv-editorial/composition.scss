@@ -7,6 +7,10 @@ $resting-ink: 45%;
 // Editorial composition: how the issue is laid out on the page. Color and type tokens live in
 // `profile.scss`.
 .event--demo-xv-editorial.theme-preset--editorial {
+	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+	}
+
 	// A phone on its side has no room for a portrait over a masthead: they share one row, so the
 	// whole name and the date read on the first screen.
 	@media (orientation: landscape) and (height <= 500px) {

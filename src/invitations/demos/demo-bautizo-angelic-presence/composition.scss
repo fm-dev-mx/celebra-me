@@ -497,6 +497,10 @@ $wall: rgb(214 198 160);
 
 	@include quiet.sound-wave($moss);
 
+	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+	}
+
 	&:not(:has(.header-base--scrolled)) .music-player__button--play {
 		border-color: transparent;
 	}

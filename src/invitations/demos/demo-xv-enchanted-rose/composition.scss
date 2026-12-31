@@ -69,6 +69,10 @@
 		}
 	}
 
+	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+	}
+
 	.mobile-nav-links__link {
 		@include a11y.touch-target;
 

@@ -622,6 +622,7 @@ $quote-ranges: (
 
 	// The open menu lies on the night: the cross and the monogram turn gold.
 	.header-base--menu-open {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 		--hamburger-color: var(--hacienda-gold);
 		--header-nav-title-color: var(--hacienda-gold);
 	}

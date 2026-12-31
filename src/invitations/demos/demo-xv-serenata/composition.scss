@@ -368,6 +368,10 @@ $venue-floor: 48rem;
 	box-shadow: none;
 }
 
+.event--demo-xv-serenata .header-base {
+	--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+}
+
 .event--demo-xv-serenata .invitation-footer {
 	background: $album-night;
 	border-top: 0;

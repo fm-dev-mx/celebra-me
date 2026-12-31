@@ -91,6 +91,11 @@ $wall-shade: rgb(14 22 58);
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-scenes.veiled-photo-quote;
 
+	#event-header.header-base--menu-open {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+		--header-nav-title-color: var(--indigo-indigo-deep);
+	}
+
 	button,
 	a,
 	[role='button'] {
