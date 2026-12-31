@@ -112,12 +112,13 @@ $wall: rgb(214 198 160);
 		mask-image: linear-gradient(black 55%, transparent);
 	}
 
-	// The cake stands above the glass tile, not behind it.
+	// Lowers the crop towards the long table where the band is wider than the photograph; the glass
+	// tile still covers part of it.
 	.event-location__card-wrapper:last-child .event-location__card-image-container img {
-		object-position: 50% 100%;
+		object-position: 50% 60%;
 
 		@media (width >= 768px) {
-			object-position: 50% 78%;
+			object-position: 50% 55%;
 		}
 	}
 
@@ -267,6 +268,25 @@ $wall: rgb(214 198 160);
 
 	.gallery-section[data-variant='uniform-grid'] .gallery-grid__item {
 		aspect-ratio: 4 / 5;
+	}
+
+	// The sales card has its own photo, so it renders after the grid: it keeps the width of the gallery.
+	.gallery-section .demo-conversion[data-placement='gallery'] {
+		max-width: var(--gallery-container-max-width);
+		margin-inline: auto;
+	}
+
+	// Keep mamá, papá and María inside the gallery sales card, and María's full face in the closing panel.
+	.demo-conversion[data-placement='gallery'] .demo-conversion__photo {
+		object-position: 38% 35%;
+
+		@media (width >= 768px) {
+			object-position: 50% 26%;
+		}
+	}
+
+	.demo-conversion[data-placement='closing'] .demo-conversion__photo {
+		object-position: 50% 18%;
 	}
 
 	// The card opens with the word of the section; guests never read «RSVP».
@@ -431,13 +451,13 @@ $wall: rgb(214 198 160);
 			text-align: left;
 		}
 
-		// Phones held sideways see the two faces, and the light opens on the left for the words.
+		// Phones held sideways use the dedicated wide portrait; the light opens on the left for the words.
 		@media (width < 62rem) and (orientation: landscape) and (height <= 500px) {
 			--cover-top: 23svh;
 			--cover-name-size: 23svh;
 
 			.invitation-hero__background img {
-				object-position: 50% 59%;
+				object-position: 50% 50%;
 			}
 
 			.invitation-hero__background::after {
@@ -481,7 +501,7 @@ $wall: rgb(214 198 160);
 		border-color: transparent;
 	}
 
-	// Over the pale wall the menu writes in the same ink as the name, with no shade behind it.
+	// Over the pale wall the menu writes in the same ink as the name, with no dark shade behind it.
 	&:not(:has(.header-base--scrolled)) .header-base {
 		--nav-transparent-scrim: none;
 		--header-nav-title-color: #{$moss};
@@ -494,17 +514,20 @@ $wall: rgb(214 198 160);
 		--header-nav-cta-hover-color: #{$moss};
 		--hamburger-color: #{$moss};
 		--hamburger-color-menu-open: var(--color-text-primary);
-	}
 
-	// Wide covers end at the dark church column: what sits on it writes in ivory.
-	&:not(:has(.header-base--scrolled)) {
+		// On wide covers and on phones held sideways the olive leaves hang behind the menu: a pale
+		// veil keeps it clear.
+		// The family header paints its own `::before`, so the scrim token does not reach it.
+		// Behind the content: the monogram is not positioned and the veil would wash it out.
 		@media (width >= 62rem), ((orientation: landscape) and (height <= 500px)) {
-			.music-player {
-				--music-player-button-color: var(--color-pure-ivory);
-			}
-
-			.header-base:not(.header-base--menu-open) {
-				--hamburger-color: var(--color-pure-ivory);
+			&::before {
+				z-index: -1;
+				background: linear-gradient(
+					to bottom,
+					rgb(var(--color-pure-ivory-rgb) / 84%) 0%,
+					rgb(var(--color-pure-ivory-rgb) / 74%) 60%,
+					transparent 100%
+				);
 			}
 		}
 	}

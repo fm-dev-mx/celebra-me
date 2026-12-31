@@ -1,11 +1,31 @@
 {
-    "referenceSha": "19a77e8e31281b0ac94f89ed16ec04b1806c1cc7",
-    "acceptedAt": "2026-12-30T01:54:00.255Z",
+    "referenceSha": "9ec563d11dc61bde1f8b0cccab521d6e1ec18694",
+    "acceptedAt": "2026-12-31T10:55:33.754Z",
     "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
-    "candidateManifestSha256": "145f77aebf694d6f6aaed333d6eb0849234efe6f96894fcc7cd6369721f54d80",
-    "acceptedManifestSha256": "325767f33b0c18f4a21f48930c37c87f841d4559afdc9d8c45fdd666ae0702f5",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 150,
+    "candidateManifestSha256": "779a15c28f72dc3051d8f0ff0644224a3d3e83b894f5168ce405741f04670379",
+    "acceptedManifestSha256": "ffc1643105bb2828f0b5056732bae07706823e1ef7c35ecfb6d3886db6307bc2",
+    "reviewedPaths": [
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
+            "status": "changed",
+            "sha256": "13f14a5fe4d88f115d60c4b10d8919351696e65062615f5b1fc2455a15d548fb",
+            "previousSha256": "f0060e091a20b2ff7ebaf68a39016a06b6523782316299bad5368ebe5b94b0d1",
+            "differentPixels": 612596,
+            "pixelRatio": 0.1260944829701352
+        },
+        {
+            "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+            "status": "changed",
+            "sha256": "9d9fddecb1daf00d8afd4a56a2a02b84810b99cf01aed975dc3f5489581b420d",
+            "previousSha256": "6012819b425effdedd328a5b877d12f0a68e3538bda7958ee38e5d8eefbc16aa",
+            "differentPixels": 1849470,
+            "pixelRatio": 0.09874330488711207
+        }
+    ],
+    "renderNoise": 149,
     "removed": []
 }

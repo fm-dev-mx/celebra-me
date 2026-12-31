@@ -8,6 +8,8 @@ import { buildR2ResponsiveSrcset } from '@/lib/intake/services/r2-invitation-med
 export const NIGHT_ARCH_MOBILE_SIZES = 'min(74vw, 22rem)';
 export const NIGHT_ARCH_DESKTOP_SIZES = 'min(30vw, 26rem)';
 export const HERO_MOBILE_MEDIA = '(max-width: 991px)';
+export const HERO_MOBILE_LANDSCAPE_MEDIA =
+	'(max-width: 991px) and (orientation: landscape) and (max-height: 500px)';
 export const HERO_DESKTOP_MEDIA = '(min-width: 992px)';
 /** The framed and bleed portraits take the full phone width; `FramedPortraitHero` shares this. */
 export const PORTRAIT_HERO_SIZES = '100vw';

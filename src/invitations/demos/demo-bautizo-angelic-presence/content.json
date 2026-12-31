@@ -58,6 +58,7 @@
         "date": "2028-10-22T10:00:00.000Z",
         "backgroundImage": "hero",
         "backgroundImageDesktop": "heroDesktop",
+        "backgroundImageMobileLandscape": "heroMobileLandscape",
         "presentation": {
             "venueIndex": 0
         },
@@ -126,7 +127,7 @@
             }
         ],
         "featuredImage": "family",
-        "focalPoint": "50% 50%",
+        "focalPoint": "50% 14%",
         "labels": {
             "sectionTitle": "Los que hacen este momento sagrado",
             "sectionSubtitle": "Familia",
@@ -136,7 +137,7 @@
         },
         "variant": "standard",
         "presentation": "with-photo",
-        "featuredImageAlt": "María en brazos de su mamá, junto a su papá, en la capilla de la parroquia."
+        "featuredImageAlt": "Papá carga a María en brazos junto a mamá y la pila bautismal dentro de la capilla."
     },
     "gallery": {
         "eyebrow": "Galería",
@@ -145,23 +146,27 @@
         "items": [
             {
                 "image": "gallery01",
-                "caption": "Risas con mamá y papá"
-            },
-            {
-                "image": "gallery04",
-                "caption": "Sus primeros zapatitos"
+                "caption": "El agua del bautismo",
+                "focalPoint": "55% 45%",
+                "alt": "El sacerdote derrama agua con una concha sobre la cabeza de María mientras mamá y papá la sostienen junto a la pila."
             },
             {
                 "image": "gallery02",
-                "caption": "Su primera cruz"
-            },
-            {
-                "image": "gallery05",
-                "caption": "Mirando a mamá"
+                "caption": "Con sus padrinos",
+                "focalPoint": "50% 25%",
+                "alt": "La madrina carga a María y el padrino sostiene la vela encendida dentro de la capilla."
             },
             {
                 "image": "gallery03",
-                "caption": "Un instante de calma"
+                "caption": "Sonrisa con mamá",
+                "focalPoint": "50% 36%",
+                "alt": "Mamá seca con una toalla la frente de María, que sonríe mirando a la cámara."
+            },
+            {
+                "image": "gallery04",
+                "caption": "Sus primeros zapatitos",
+                "focalPoint": "50% 80%",
+                "alt": "Pies de María con zapatitos blancos de tela bajo el encaje del ropón sobre el piso de piedra."
             }
         ],
         "variant": "uniform-grid"
@@ -264,23 +269,24 @@
         "message": "Gracias por compartir con nosotros este momento sagrado. Su presencia y sus bendiciones quedarán guardadas con mucho cariño.",
         "closingName": "María Santos",
         "image": "thankYouPortrait",
-        "focalPoint": "50% 50%",
+        "focalPoint": "50% 22%",
         "variant": "standard"
     },
     "interludes": [
         {
             "image": "interlude01",
             "afterSection": "quote",
-            "alt": "Detalle de manos y encaje del bautismo",
+            "alt": "Mano del papá abriendo la puerta de madera de la capilla bajo el sol de la mañana.",
             "height": "tall",
-            "focalPoint": "50% 58%"
+            "focalPoint": "50% 50%"
         },
         {
             "image": "interlude02",
             "afterSection": "gallery",
-            "alt": "Detalle luminoso del bautismo",
+            "alt": "El ropón blanco de María colgado junto a la ventana de la capilla, con una rama de olivo.",
             "height": "screen",
-            "focalPoint": "53% 55%"
+            "focalPoint": "55% 45%",
+            "focalPointDesktop": "50% 50%"
         }
     ],
     "envelope": {

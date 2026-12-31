@@ -18,9 +18,9 @@ const compositions: Record<string, DemoPreviewComposition> = {
 	'demo-graduacion-siguiente-capitulo': { sourceKey: 'heroDesktop', verticalPosition: 0.3 },
 	'demo-bautizo-angelic-presence': {
 		sourceKey: 'heroDesktop',
-		verticalPosition: 0.3,
-		focusX: 0.45,
-		zoom: 1.4,
+		verticalPosition: 0.25,
+		focusX: 0.72,
+		zoom: 1.2,
 	},
 	'demo-boda-anil': { sourceKey: 'heroDesktop', verticalPosition: 0.35, focusX: 0.72, zoom: 1.2 },
 	'demo-brisa': { sourceKey: 'heroDesktop', verticalPosition: 0.45, focusX: 0.85, zoom: 1.3 },
