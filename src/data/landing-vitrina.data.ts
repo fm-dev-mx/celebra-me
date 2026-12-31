@@ -156,7 +156,7 @@ const PRESENTATION: Record<string, VitrinaDemoPresentation> = {
 		ref: 'ANGELICAL',
 		person: 'María',
 		date: '2028-10-22',
-		focal: '45% 62%',
+		focal: '50% 72%',
 		cover: 'hero',
 	},
 	'demo-primera-comunion-angelic-presence': {

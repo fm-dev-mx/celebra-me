@@ -4,6 +4,16 @@ export default defineDemoInvitation({
 	slug: 'demo-bautizo-angelic-presence',
 	eventType: 'bautizo',
 	routeSlug: 'angelical',
+	conversionPhotos: {
+		gallery: {
+			key: 'gallery05',
+			alt: 'Papá y mamá ríen mientras levantan a María frente a la capilla, bajo un olivo y bugambilias blancas',
+		},
+		closing: {
+			key: 'thankYouPortrait',
+			alt: 'María sonríe mirando a la cámara sobre el hombro de su mamá',
+		},
+	},
 	entries: ['carta', 'velo', 'revista'],
 	entryContent: {
 		revista: {
@@ -26,7 +36,7 @@ export default defineDemoInvitation({
 			'Hola, revisé la demo de bautizo Angelical y quisiera cotizar una invitación basada en este estilo.',
 		thumbnail: {
 			key: 'hero',
-			alt: 'María sonríe en brazos de su mamá junto al muro de la iglesia',
+			alt: 'María en brazos de su mamá frente al muro de cal bajo la sombra del olivo',
 		},
 	},
 });
