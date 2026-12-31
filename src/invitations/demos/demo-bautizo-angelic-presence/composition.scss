@@ -516,8 +516,10 @@ $wall: rgb(214 198 160);
 
 		// On wide covers the olive leaves hang behind the links: a pale veil keeps the words clear.
 		// The family header paints its own `::before`, so the scrim token does not reach it.
+		// Behind the content: the monogram is not positioned and the veil would wash it out.
 		@media (width >= 62rem) {
 			&::before {
+				z-index: -1;
 				background: linear-gradient(
 					to bottom,
 					rgb(var(--color-pure-ivory-rgb) / 84%) 0%,
