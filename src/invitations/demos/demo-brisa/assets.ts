@@ -13,6 +13,7 @@ import brisaGallery05 from './assets/brisa-gallery-05.webp';
 import farewell from './assets/farewell.webp';
 import commercialGallery from './assets/commercial-gallery.webp';
 import commercialClosing from './assets/commercial-closing.webp';
+import dressCode from './assets/dress-code.webp';
 
 export const assets = {
 	hero,
@@ -28,5 +29,6 @@ export const assets = {
 	interlude03: commercialGallery,
 	interlude04: commercialClosing,
 	thankYouPortrait: farewell,
+	dressCodeReference: dressCode,
 	gallery: [gallery02, brisaGallery02, brisaGallery03, brisaGallery04, brisaGallery05],
 };

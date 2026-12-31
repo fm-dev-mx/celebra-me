@@ -95,6 +95,10 @@
         "introHeading": "Dónde celebraremos",
         "introLede": "Sábado, 13 de noviembre de 2027. Le esperamos en la ceremonia en la playa y después en el jardín para celebrar juntos frente al Pacífico.",
         "indicationsHeading": "Consideraciones",
+        "indicationsScene": {
+            "image": "dressCodeReference",
+            "alt": "Dos atuendos de ejemplo en un perchero: saco cruzado color arena con camisa azul claro y vestido largo coral."
+        },
         "indications": [
             {
                 "title": "Vestimenta",

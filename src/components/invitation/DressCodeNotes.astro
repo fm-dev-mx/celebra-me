@@ -19,6 +19,7 @@ const {
 	heading: indicationsHeading,
 	indications,
 	reference: indicationsReference,
+	scene,
 	variant,
 	presentation,
 	style: indicationsStyle = 'list',
@@ -190,6 +191,17 @@ const showNextSectionCue = routeScene || (variant !== 'program-sheet' && variant
 			) : (
 				<p class="event-location__indications-heading">{indicationsHeading}</p>
 			))}
+			{scene && (
+				<div class="event-location__indications-scene">
+					<img
+						src={plainImgSrc(scene.src)}
+						alt={scene.alt}
+						loading="lazy"
+						decoding="async"
+						{...imageSize(scene.src)}
+					/>
+				</div>
+			)}
 			<div class="event-location__indications" data-indications-style={indicationsStyle}>
 				{indications.map((indication, index) => {
 					const isReserved = indication.styleVariant === 'reserved';
