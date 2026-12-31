@@ -42,15 +42,16 @@ function readColour(value: string): Colour | undefined {
 /** Sea grey of the first veil; another cover names its own in `--veil-shade`. */
 const DEFAULT_SHADE: Colour = [0.55, 0.655, 0.64];
 
-function frame(
+/** Places the photograph on the overlay; fades only the edges that end inside it. */
+export function frame(
 	hero: HTMLElement,
 	image: HTMLImageElement,
 	photo: HTMLImageElement,
 	layer: HTMLElement,
 	sunInPhoto: [number, number],
 ): VeilFraming {
-	const width = window.innerWidth;
-	const height = window.innerHeight;
+	// The overlay's own box: the window also counts the scrollbar gutter, which the cover leaves free.
+	const { width, height } = layer.getBoundingClientRect();
 	const box = image.getBoundingClientRect();
 	const zoom = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
 	const drawnWidth = photo.naturalWidth * zoom;
