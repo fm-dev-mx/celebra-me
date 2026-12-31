@@ -112,7 +112,8 @@ $wall: rgb(214 198 160);
 		mask-image: linear-gradient(black 55%, transparent);
 	}
 
-	// The long table under the olive tree stands above the glass tile, not behind it.
+	// Lowers the crop towards the long table where the band is wider than the photograph; the glass
+	// tile still covers part of it.
 	.event-location__card-wrapper:last-child .event-location__card-image-container img {
 		object-position: 50% 60%;
 
@@ -514,10 +515,11 @@ $wall: rgb(214 198 160);
 		--hamburger-color: #{$moss};
 		--hamburger-color-menu-open: var(--color-text-primary);
 
-		// On wide covers the olive leaves hang behind the links: a pale veil keeps the words clear.
+		// On wide covers and on phones held sideways the olive leaves hang behind the menu: a pale
+		// veil keeps it clear.
 		// The family header paints its own `::before`, so the scrim token does not reach it.
 		// Behind the content: the monogram is not positioned and the veil would wash it out.
-		@media (width >= 62rem) {
+		@media (width >= 62rem), ((orientation: landscape) and (height <= 500px)) {
 			&::before {
 				z-index: -1;
 				background: linear-gradient(
