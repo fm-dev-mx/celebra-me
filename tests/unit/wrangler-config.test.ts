@@ -17,6 +17,7 @@ interface WorkerEnvironment {
 	triggers?: { crons?: string[] };
 	vars?: Record<string, string>;
 	images?: { binding: string };
+	r2_buckets?: { binding: string; bucket_name: string }[];
 	ratelimits?: RateLimitBinding[];
 	services?: { binding: string; service: string }[];
 }
@@ -63,6 +64,17 @@ describe('wrangler.jsonc Production environment', () => {
 		expect(preview.services).toEqual([
 			{ binding: 'MEMORIES_SIGN', service: 'celebra-memories-sign-staging' },
 			{ binding: 'MEMORIES_RETRIEVE', service: 'celebra-memories-retrieve-staging' },
+		]);
+	});
+
+	it('stores invitation and WhatsApp media in the buckets of its own environment', () => {
+		expect(production.r2_buckets).toEqual([
+			{ binding: 'INVITATION_MEDIA', bucket_name: 'celebra-me-invitation-media' },
+			{ binding: 'WHATSAPP_MEDIA', bucket_name: 'celebra-me-whatsapp-media' },
+		]);
+		expect(preview.r2_buckets).toEqual([
+			{ binding: 'INVITATION_MEDIA', bucket_name: 'celebra-me-invitation-media-staging' },
+			{ binding: 'WHATSAPP_MEDIA', bucket_name: 'celebra-me-whatsapp-media-staging' },
 		]);
 	});
 
