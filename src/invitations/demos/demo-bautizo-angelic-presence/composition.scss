@@ -269,12 +269,18 @@ $wall: rgb(214 198 160);
 		aspect-ratio: 4 / 5;
 	}
 
+	// The sales card has its own photo, so it renders after the grid: it keeps the width of the gallery.
+	.gallery-section .demo-conversion[data-placement='gallery'] {
+		max-width: var(--gallery-container-max-width);
+		margin-inline: auto;
+	}
+
 	// Keep mamá, papá and María inside the gallery sales card, and María's full face in the closing panel.
 	.demo-conversion[data-placement='gallery'] .demo-conversion__photo {
 		object-position: 38% 35%;
 
 		@media (width >= 768px) {
-			object-position: 50% 34%;
+			object-position: 50% 26%;
 		}
 	}
 
@@ -494,7 +500,7 @@ $wall: rgb(214 198 160);
 		border-color: transparent;
 	}
 
-	// Over the pale wall the menu writes in the same ink as the name, with no shade behind it.
+	// Over the pale wall the menu writes in the same ink as the name, with no dark shade behind it.
 	&:not(:has(.header-base--scrolled)) .header-base {
 		--nav-transparent-scrim: none;
 		--header-nav-title-color: #{$moss};
@@ -507,5 +513,15 @@ $wall: rgb(214 198 160);
 		--header-nav-cta-hover-color: #{$moss};
 		--hamburger-color: #{$moss};
 		--hamburger-color-menu-open: var(--color-text-primary);
+
+		// On wide covers the olive leaves hang behind the links: a pale veil keeps the words clear.
+		@media (width >= 62rem) {
+			--nav-transparent-scrim: linear-gradient(
+				to bottom,
+				color-mix(in srgb, var(--color-pure-ivory) 84%, transparent) 0%,
+				color-mix(in srgb, var(--color-pure-ivory) 74%, transparent) 60%,
+				transparent 100%
+			);
+		}
 	}
 }
