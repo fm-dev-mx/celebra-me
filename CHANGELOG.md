@@ -13,8 +13,8 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 ## [0.97.0] - 2026-12-30
 
 Adds the Western quinceañera demo, the XV and wedding sales pages, a menu to try other openings
-inside each demo and the WhatsApp inbox, which stays closed in Production while its variables are
-empty. One database migration.
+inside each demo and the WhatsApp inbox, whose webhook and replies stay off in Production while its
+variables are empty. One database migration.
 
 ### Added
 
@@ -29,10 +29,10 @@ empty. One database migration.
   filmed opening for Rosa encantada (#1545).
 - Demos: Serenata has its own song (#1548).
 - WhatsApp inbox: tables that store chats and delete them after 12 months, created by the migration
-  `20261229170000_whatsapp_inbox.sql` (#1566); a signed Meta webhook (#1574); replies inside the
-  24-hour window with private media (#1575); and the inbox in the dashboard with search, quoted
-  messages, video and the time left to reply (#1581, #1583, #1585, #1587, #1588, #1591). The webhook
-  stays closed and nothing is sent while the `WHATSAPP_*` variables are empty.
+  `20261229170000_whatsapp_inbox.sql` (#1566); a signed Meta webhook (#1574); text replies inside
+  the 24-hour window and private storage of received media (#1575); and the inbox in the dashboard
+  with search, quoted messages, video and the time left to reply (#1581, #1583, #1585, #1587, #1588,
+  #1591). The webhook stays closed and nothing is sent while the `WHATSAPP_*` variables are empty.
 
 ### Changed
 
@@ -41,7 +41,7 @@ empty. One database migration.
 - Commercial: orders with more collected than their price are listed under «Por atender» in Ventas,
   Números adds the running month and Técnico is no longer a tab.
 - Demos: the Joyero celebrant is Ivanna Mondragón, so her initials read IM across the invitation and
-  its five openings (#1572).
+  its four openings (#1572).
 - Demos: Joyero is about two phone screens shorter, the reply comes earlier and the shared album is
   a button under the signature (#1576).
 - Demos: Serenata is easier to follow on a phone: plainer texts, the reception stays in view longer,
