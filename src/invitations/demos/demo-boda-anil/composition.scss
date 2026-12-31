@@ -91,6 +91,11 @@ $wall-shade: rgb(14 22 58);
 .event--demo-boda-anil.theme-preset--jewelry-box-wedding {
 	@include indigo-stationery-scenes.veiled-photo-quote;
 
+	// Past the cover the bar turns ivory, so the ivory hamburger needs ink.
+	#event-header.header-base--scrolled {
+		--hamburger-color: var(--indigo-indigo-deep);
+	}
+
 	#event-header.header-base--menu-open {
 		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 		--header-nav-title-color: var(--indigo-indigo-deep);
