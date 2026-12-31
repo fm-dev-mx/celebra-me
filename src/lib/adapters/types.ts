@@ -100,6 +100,10 @@ export interface HeroViewModel {
 		delivery?: import('@/lib/assets/image-delivery').ImageDelivery;
 	};
 	backgroundImageMobile?: ImageAsset;
+	backgroundImageMobileLandscape?: {
+		src: string;
+		delivery?: import('@/lib/assets/image-delivery').ImageDelivery;
+	};
 	portrait?: ImageAsset;
 	variant: HeroVariant;
 	focalPoint?: string;

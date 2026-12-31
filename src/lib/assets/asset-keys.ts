@@ -8,6 +8,7 @@
 export const EVENT_KEYS = [
 	'hero',
 	'heroDesktop',
+	'heroMobileLandscape',
 	'portrait',
 
 	'family',

@@ -15,6 +15,7 @@ import type { HeroVariant } from '@/lib/invitation/section-variants';
 import { buildR2ResponsiveSrcset } from '@/lib/intake/services/r2-invitation-media';
 import {
 	HERO_DESKTOP_MEDIA,
+	HERO_MOBILE_LANDSCAPE_MEDIA,
 	HERO_MOBILE_MEDIA,
 	NIGHT_ARCH_DESKTOP_SIZES,
 	NIGHT_ARCH_MOBILE_SIZES,
@@ -50,6 +51,7 @@ interface Props {
 	backgroundImage: ImageMetadata | ImageAsset;
 	backgroundImageDesktop?: { src: string; delivery?: ImageDelivery };
 	backgroundImageMobile?: ImageMetadata | ImageAsset;
+	backgroundImageMobileLandscape?: { src: string; delivery?: ImageDelivery };
 	portrait?: ImageMetadata | ImageAsset;
 	variant: HeroVariant;
 	scrollLabel?: string;
@@ -78,6 +80,7 @@ const {
 	backgroundImage,
 	backgroundImageDesktop,
 	backgroundImageMobile,
+	backgroundImageMobileLandscape,
 	portrait,
 	variant,
 	scrollLabel,
@@ -112,6 +115,7 @@ let displayLabel: string | undefined;
 let ageLockupMatch: RegExpMatchArray | null = null;
 let bgSrc: ImageMetadata | string | undefined;
 let mobileBgSrc: string | null = null;
+let mobileLandscapeBgSrc: string | null = null;
 let desktopBgSrc: string | null = null;
 let portraitSrc: ImageMetadata | string | null = null;
 let formattedDate = '';
@@ -171,10 +175,16 @@ if (!isFramedPortrait && !isCeremonialPortrait) {
 	if (backgroundImageDesktop?.delivery) {
 		desktopBgSrc = await resolveExplicitImageDelivery(backgroundImageDesktop.src, backgroundImageDesktop.delivery, { width: desktopDefaultWidth, quality: 84, format: 'webp' });
 	}
+	mobileLandscapeBgSrc = backgroundImageMobileLandscape ? backgroundImageMobileLandscape.src : null;
+	if (backgroundImageMobileLandscape?.delivery) {
+		mobileLandscapeBgSrc = await resolveExplicitImageDelivery(backgroundImageMobileLandscape.src, backgroundImageMobileLandscape.delivery, { width: desktopDefaultWidth, quality: 84, format: 'webp' });
+	}
 	portraitSrc = portrait ? resolveImage(portrait) : null;
 }
 
 const mobileSrcset = mobileBgSrc && isNightArch ? buildR2ResponsiveSrcset(mobileBgSrc) : undefined;
+const mobileLandscapeSrcset =
+	mobileLandscapeBgSrc && isNightArch ? buildR2ResponsiveSrcset(mobileLandscapeBgSrc) : undefined;
 const desktopSrcset =
 	desktopBgSrc && isNightArch ? buildR2ResponsiveSrcset(desktopBgSrc) : undefined;
 const imageAlt = isNightArch && secondaryName ? joinSpanishNames(name, secondaryName) : name;
@@ -221,6 +231,13 @@ if (!isEditorialCover && !isFramedPortrait && !isCeremonialPortrait) {
 	>
 			<div class="invitation-hero__background">
 				<picture>
+					{mobileLandscapeBgSrc && (
+						<source
+							media={HERO_MOBILE_LANDSCAPE_MEDIA}
+							srcset={mobileLandscapeSrcset ?? mobileLandscapeBgSrc}
+							sizes={mobileLandscapeSrcset ? NIGHT_ARCH_MOBILE_SIZES : undefined}
+						/>
+					)}
 					{mobileBgSrc && (
 						<source
 							media={HERO_MOBILE_MEDIA}

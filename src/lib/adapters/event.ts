@@ -195,6 +195,16 @@ function buildHero(context: AdaptationContext): HeroViewModel {
 				}
 			: undefined,
 		backgroundImageMobile: resolveAsset(eventSlug, data.hero.backgroundImageMobile, data.title),
+		backgroundImageMobileLandscape: data.hero.backgroundImageMobileLandscape
+			? {
+					src: resolveAssetSrc(eventSlug, data.hero.backgroundImageMobileLandscape),
+					delivery: resolveAsset(
+						eventSlug,
+						data.hero.backgroundImageMobileLandscape,
+						data.title,
+					)?.delivery,
+				}
+			: undefined,
 		portrait: resolvePortraitEnabled(data.hero.presentation, themeSupportsPortrait(preset))
 			? resolveAsset(eventSlug, data.hero.portrait, data.title)
 			: undefined,
