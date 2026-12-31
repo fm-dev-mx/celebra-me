@@ -66,7 +66,7 @@ describe('the notice of new WhatsApp messages', () => {
 		await pass(MINUTE);
 		expect(find('link').textContent).toBe('Sesión cerrada: entre de nuevo');
 		expect(find('badge').hidden).toBe(true);
-		expect(document.title).toBe('Invitados');
+		expect(document.title).toBe('(Sesión cerrada) Invitados');
 	});
 
 	it('works on the inbox page, which has no link of its own', async () => {

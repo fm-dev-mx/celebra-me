@@ -43,7 +43,9 @@ export function watchWhatsAppUnread(): void {
 		}
 		if (badge) badge.hidden = total === 0;
 		if (count) count.textContent = shown;
-		document.title = total ? `(${shown}) ${title}` : title;
+		// A hidden tab only shows its title, so it also says that nothing is being checked any more.
+		const mark = unread === 'signed-out' ? 'Sesión cerrada' : shown;
+		document.title = unread === 0 ? title : `(${mark}) ${title}`;
 	};
 
 	const refresh = async () => {
