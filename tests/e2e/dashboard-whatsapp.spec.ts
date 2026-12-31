@@ -177,6 +177,35 @@ test.describe('dashboard WhatsApp inbox', () => {
 		await expect(chats(page).getByText(/Ningún chat coincide con «nadie»/)).toBeVisible();
 	});
 
+	test('says on every page of the panel that someone wrote', async ({ page }, testInfo) => {
+		const { backend } = await mockInbox(page);
+		const notice = page.getByRole('link', { name: 'WhatsApp: 3 nuevos' });
+		const menu = page.getByRole('navigation').getByRole('link', { name: /WhatsApp.*sin leer/ });
+		for (const [name, size] of Object.entries({ phone: PHONE, desktop: DESKTOP })) {
+			await page.setViewportSize(size);
+			await page.goto('/dashboard/invitados');
+			await expect(notice).toBeInViewport({ ratio: 1 });
+			await expect(page).toHaveTitle(/^\(3\) /);
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+			).toBeLessThanOrEqual(0);
+			await page.screenshot({ path: testInfo.outputPath(`unread-notice-${name}.png`) });
+		}
+		await expect(menu).toContainText('3');
+
+		await notice.click();
+		await chat(page, 'Ana López').click();
+		await expect(menu).toHaveCount(0);
+		await expect(page).toHaveTitle(/^(?!\()/);
+
+		await page.goto('/dashboard/invitados');
+		await expect.poll(() => backend.calls.at(-1)).toBe('GET unread');
+		await expect(page.locator('[data-whatsapp-unread-link]')).toBeHidden();
+		backend.receive(LUIS, 'Hola, ¿siguen ahí?');
+		await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+		await expect(page.getByRole('link', { name: 'WhatsApp: 1 nuevo' })).toBeVisible();
+	});
+
 	test('keeps list and chat side by side, and locks the reply after 24 hours', async ({
 		page,
 	}, testInfo) => {

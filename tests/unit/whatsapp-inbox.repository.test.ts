@@ -14,6 +14,7 @@ import {
 	findWhatsAppMessagesByWamid,
 	findWhatsAppReferral,
 	getWhatsAppConversationById,
+	countWhatsAppUnreadMessages,
 	linkWhatsAppConversationToClient,
 	listWhatsAppConversations,
 	listWhatsAppFailedReplies,
@@ -545,6 +546,10 @@ describe('WhatsApp inbox repository', () => {
 		await expect(listWhatsAppFailedReplies()).resolves.toEqual(['wamid.b']);
 		expect(request.mock.calls[1]![0].pathWithQuery).toContain('status=eq.failed');
 
+		request.mockResolvedValueOnce([{ unread_count: 2 }, { unread_count: 1 }]);
+		await expect(countWhatsAppUnreadMessages()).resolves.toBe(3);
+		expect(request.mock.calls[2]![0].pathWithQuery).toContain('unread_count=gt.0');
+
 		request.mockResolvedValueOnce([{ referral: { source_type: 'ad', headline: 'XV' } }]);
 		await expect(findWhatsAppReferral('11111111-1111-4111-8111-111111111111')).resolves.toEqual(
 			{
@@ -552,7 +557,7 @@ describe('WhatsApp inbox repository', () => {
 				headline: 'XV',
 			},
 		);
-		const query = request.mock.calls[2]![0].pathWithQuery;
+		const query = request.mock.calls[3]![0].pathWithQuery;
 		expect(query).toContain('direction=eq.inbound');
 		expect(query).toContain('content->referral=not.is.null');
 		expect(query).toContain('limit=1');

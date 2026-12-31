@@ -18,6 +18,7 @@ import { isDevMfaBypassEnabled } from '@/lib/server/dev-mfa-bypass';
 import { isLocalProcess } from '@/lib/server/deploy-identity';
 import { isPreviewMfaBypassEnabled } from '@/lib/server/preview-mfa-bypass';
 import { setIgnoreTrackingCookie } from '@/lib/tracking/internal-exclusion';
+import { INBOX_UNREAD_API } from '@/lib/whatsapp/inbox-view';
 import {
 	isAdminOnlyPath,
 	isPreviewRoute,
@@ -210,6 +211,7 @@ function syncPostAuthCookies(
 	authContext: AuthContext,
 	trustCookie: string,
 	now: number,
+	isBackground: boolean,
 ) {
 	if (authContext.hasMfa && cookies.get('sb-mfa-session')) {
 		clearMfaSetupCookies(cookies);
@@ -223,7 +225,9 @@ function syncPostAuthCookies(
 		);
 	}
 
-	cookies.set('sb-idle-seen', String(now), buildCookieOptions(IDLE_TIMEOUT_SECONDS));
+	if (!isBackground) {
+		cookies.set('sb-idle-seen', String(now), buildCookieOptions(IDLE_TIMEOUT_SECONDS));
+	}
 
 	// Owner devices stop sending landing analytics and Meta events. The cookie is readable by
 	// the client tracker on purpose; the server ingestion reads the same flag.
@@ -433,7 +437,9 @@ export async function handleProtectedAuthRequest(
 		if (redirectTarget) return privateRedirect(redirect, redirectTarget);
 	}
 
-	syncPostAuthCookies(cookies, authContext, trustCookie, now);
+	// The panel asks for new messages by itself, so that request does not count as someone using it.
+	const isBackground = url.pathname === INBOX_UNREAD_API;
+	syncPostAuthCookies(cookies, authContext, trustCookie, now, isBackground);
 
 	locals.session = buildSessionFromUser(user, accessToken, authContext.role, mustChangePassword);
 	locals.hasAdminStrongAuth = effectiveAdminStrongAuth;

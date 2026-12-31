@@ -141,6 +141,22 @@ describe('Middleware: Authentication & Authorization', () => {
 		},
 	);
 
+	it('does not take the notice of new messages for someone using the panel', async () => {
+		mockSupabaseResponse({ app_metadata: { role: 'super_admin' }, amr: ['mfa'] });
+		const seen = String(Math.floor(Date.now() / 1000) - 60);
+		const seenAfter = async (path: string) => {
+			const fixture = createIsolatedContext(path, {
+				'sb-access-token': 'session-token',
+				'sb-idle-seen': seen,
+			});
+			await middleware(fixture.context as unknown as APIContext, fixture.next);
+			expect(fixture.next).toHaveBeenCalled();
+			return fixture.values.get('sb-idle-seen');
+		};
+		expect(await seenAfter('/api/dashboard/whatsapp/unread')).toBe(seen);
+		expect(await seenAfter('/api/dashboard/whatsapp/chats')).not.toBe(seen);
+	});
+
 	beforeEach(() => {
 		mockCookies = {
 			get: jest.fn(),

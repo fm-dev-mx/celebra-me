@@ -28,7 +28,7 @@ export const WHATSAPP_REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const CLIENT_REQUEST_ID_RE = /^[a-zA-Z0-9_-]{8,128}$/;
 /** Stands in for the wamid until Meta gives one. Meta wamids start with `wamid.`. */
-const LOCAL_WAMID_PREFIX = 'local:';
+export const LOCAL_WAMID_PREFIX = 'local:';
 
 export type WhatsAppReplyWindow =
 	| {

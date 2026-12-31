@@ -59,4 +59,14 @@ describe('landing copy register', () => {
 		expect(privacy).toContain('Los Mochis, Sinaloa');
 		expect(privacy).toContain('contacto@celebra-me.com');
 	});
+
+	it('says what is kept of a WhatsApp chat, for how long and how to have it deleted', () => {
+		const privacy = read('src/pages/privacidad.astro');
+		const about = privacy.split('<strong>Mensajes de WhatsApp.</strong>');
+		expect(about).toHaveLength(3);
+		expect(about[1]).toMatch(/número de teléfono.*nombre de tu perfil.*fotos, audios y videos/);
+		expect(about[2]).toContain('12 meses después de su último mensaje');
+		expect(about[2]).toContain('que la borremos');
+		expect(privacy).toContain('WhatsApp Business (Meta Platforms, Inc.)');
+	});
 });
