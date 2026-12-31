@@ -515,6 +515,14 @@ function resolveDressShowcase(eventSlug: string, showcase: DressShowcaseInput | 
 	return { lead: showcase.lead, fabric: { ...fabric, alt: '' }, looks };
 }
 
+function resolveIndicationsScene(
+	eventSlug: string,
+	scene: { image: AssetSource | string; alt: string } | undefined,
+): ImageAsset | undefined {
+	const image = resolveAsset(eventSlug, scene?.image, '');
+	return scene && image ? { ...image, alt: scene.alt } : undefined;
+}
+
 function resolveIndicationsReference(
 	eventSlug: string,
 	reference:
@@ -604,6 +612,7 @@ function buildLocationSectionData(context: AdaptationContext) {
 			eventSlug,
 			data.location.indicationsReference,
 		),
+		indicationsScene: resolveIndicationsScene(eventSlug, data.location.indicationsScene),
 		// No default: an explicit `list` selects the dress code card list, an unset layout does not.
 		indicationsLayout: data.location.presentationOptions?.indicationsLayout,
 		showCalendarLinks: data.location.presentationOptions?.showCalendarLinks ?? false,

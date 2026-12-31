@@ -414,6 +414,63 @@ $wet-sand: rgb(24 40 42);
 		padding-block-end: 2px;
 	}
 
+	// The outfits hang from a rail as wide as their panel. The skirt leaves the panel on the right,
+	// and its hem goes behind the notes. The rail takes 1093 of the 1349 px of the picture.
+	.event-location__indications-container:has(.event-location__indications-scene) {
+		--brisa-rail-share: calc(1349 / 1093 * 100%);
+
+		.event-location__indications-scene {
+			position: relative;
+			margin: 1.1rem calc(-1 * var(--location-route-panel-pad)) 0;
+			border-bottom: 1px solid var(--location-route-line);
+			pointer-events: none;
+		}
+
+		.event-location__indications-scene img {
+			display: block;
+			width: var(--brisa-rail-share);
+			max-width: none;
+			height: auto;
+		}
+
+		@media (width >= 48rem) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+			grid-template-rows: auto 1fr;
+			column-gap: var(--location-route-panel-pad);
+			padding-block: 0;
+
+			.event-location__indications-heading {
+				margin-block: 2.2rem 0;
+			}
+
+			.event-location__indications {
+				grid-row: 2;
+				grid-template-columns: minmax(0, 1fr);
+				align-content: center;
+				padding-block-end: 1.6rem;
+			}
+
+			.event-location__indication-item + .event-location__indication-item {
+				padding-left: 0;
+				border-top: var(--location-indication-item-divider);
+				border-left: 0;
+			}
+
+			.event-location__indications-scene {
+				grid-row: 1 / span 2;
+				grid-column: 2;
+				margin: 1.6rem calc(-1 * var(--location-route-panel-pad)) 0 0;
+				border-bottom: 0;
+			}
+		}
+
+		@media (width >= 62rem) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+			width: min(100% - 14rem, 58rem);
+		}
+	}
+
 	// Side by side on tablets nothing covers the first stop, so it does not fade.
 	@media (width >= 48rem) and (width < 62rem) {
 		.event-location[data-variant='night-route']

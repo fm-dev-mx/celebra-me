@@ -328,6 +328,8 @@ export interface LocationSection {
 			looks: (ImageAsset & { title: string; audience: string })[];
 		};
 	};
+	/** Cutout of the suggested outfits, shown with the list and band notes. */
+	indicationsScene?: ImageAsset;
 	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
 	scene?: LocationScene;
