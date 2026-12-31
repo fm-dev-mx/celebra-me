@@ -1,5 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { adaptEvent } from '@/lib/adapters/event';
 import { contentDocumentFromEntry, type EventContentEntry } from '@/lib/content/events';
+import {
+	HERO_DESKTOP_MEDIA,
+	HERO_MOBILE_LANDSCAPE_MEDIA,
+	HERO_MOBILE_MEDIA,
+} from '@/lib/invitation/hero-image-preload';
 import { loadFixture } from '../helpers/json-fixture';
 
 function makeMinimalEvent(location: Record<string, unknown>) {
@@ -959,6 +966,75 @@ describe('adaptEvent', () => {
 
 			expect(viewModel.envelope.enabled).toBe(true);
 			expect(viewModel.envelope.data?.teaserDetails).toBe('');
+		});
+	});
+
+	describe('hero backgroundImageMobileLandscape', () => {
+		it('resolves backgroundImageMobileLandscape src and delivery when configured', () => {
+			const fixture = loadFixture(
+				'src/invitations/demos/demo-bautizo-angelic-presence/content.json',
+			);
+			const viewModel = adaptEvent(
+				contentDocumentFromEntry({
+					id: 'event-demos/bautizo/demo-bautizo-angelic-presence',
+					data: fixture,
+				} as EventContentEntry),
+			);
+
+			expect(viewModel.hero.backgroundImageMobileLandscape).toBeDefined();
+			expect(viewModel.hero.backgroundImageMobileLandscape?.src).toBeTruthy();
+
+			const externalEvent = makeMinimalEvent({ venues: [] });
+			const withExternal = adaptEvent(
+				contentDocumentFromEntry({
+					...externalEvent,
+					data: {
+						...externalEvent.data,
+						hero: {
+							...externalEvent.data.hero,
+							backgroundImageMobileLandscape: {
+								type: 'external',
+								src: '/images/test-landscape.webp',
+								delivery: { mode: 'original', width: 1600, height: 900 },
+							},
+						},
+					},
+				} as EventContentEntry),
+			);
+
+			expect(withExternal.hero.backgroundImageMobileLandscape).toEqual({
+				src: '/images/test-landscape.webp',
+				delivery: { mode: 'original', width: 1600, height: 900 },
+			});
+		});
+
+		it('leaves backgroundImageMobileLandscape undefined when omitted', () => {
+			const viewModel = adaptEvent(
+				contentDocumentFromEntry(makeMinimalEvent({ venues: [] })),
+			);
+			expect(viewModel.hero.backgroundImageMobileLandscape).toBeUndefined();
+		});
+
+		it('orders the mobile-landscape <source> before mobile and desktop in Hero.astro', () => {
+			expect(HERO_MOBILE_LANDSCAPE_MEDIA).toContain('orientation: landscape');
+			expect(HERO_MOBILE_MEDIA).toBe('(max-width: 991px)');
+			expect(HERO_DESKTOP_MEDIA).toBe('(min-width: 992px)');
+
+			const heroSource = fs.readFileSync(
+				path.resolve('src/components/invitation/Hero.astro'),
+				'utf8',
+			);
+			const pictureMatch = heroSource.match(/<picture>[\s\S]*?<\/picture>/u);
+			expect(pictureMatch).not.toBeNull();
+			const pictureBlock = pictureMatch?.[0] ?? '';
+
+			const landscapeIndex = pictureBlock.indexOf('media={HERO_MOBILE_LANDSCAPE_MEDIA}');
+			const mobileIndex = pictureBlock.indexOf('media={HERO_MOBILE_MEDIA}');
+			const desktopIndex = pictureBlock.indexOf('media={HERO_DESKTOP_MEDIA}');
+
+			expect(landscapeIndex).toBeGreaterThan(-1);
+			expect(mobileIndex).toBeGreaterThan(landscapeIndex);
+			expect(desktopIndex).toBeGreaterThan(mobileIndex);
 		});
 	});
 });

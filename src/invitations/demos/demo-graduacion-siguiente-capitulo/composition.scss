@@ -181,6 +181,7 @@ $champagne: rgb(236 204 164);
 .event--demo-graduacion-siguiente-capitulo.theme-preset--editorial .header-base {
 	--header-bg-scrolled: rgb(var(--color-surface-dark-rgb) / 95%);
 	--mobile-drawer-bg: rgb(var(--color-surface-dark-rgb) / 98%);
+	--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 	--mobile-nav-subtitle-size: 0.75rem;
 	--mobile-nav-copy-size: 0.75rem;
 

@@ -133,6 +133,7 @@ $wet-sand: rgb(24 40 42);
 
 	// The scrolled bar and the open menu are pale paper: the icon keeps the ink of the names.
 	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 		--hamburger-color: #{$sea-ink};
 		--hamburger-color-menu-open: #{$sea-ink};
 		--mobile-drawer-footer-copy: rgb(var(--brisa-sea-rgb) / 92%);

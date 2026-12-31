@@ -34,10 +34,10 @@ Footer remains a visual theme surface and has no independent section variant.
 - **Optional Inputs**: `secondaryName`, `label`, `nickname`, `scrollLabel` (≤80), `scrollCue`
   (`chevron`, the default bouncing arrow, or `constellation`, a cue at the hero's right edge whose
   thread draws itself from star to star beside the vertical `scrollLabel`), `tagline` (≤160),
-  `photoCredit` (≤80), `backgroundImageDesktop`, `backgroundImageMobile`, `portrait`, `ornament`,
-  `accentOrnament`, `ambience`, `focalPoint`, `focalPointMobile`, `focalPointTablet`,
-  `focalPointDesktop`, `presentation` (`portraitEnabled`, `venueIndex`, `nameLeadWords` 1–4,
-  `coverMark`, `coverPage`, `designCredit`).
+  `photoCredit` (≤80), `backgroundImageDesktop`, `backgroundImageMobile`,
+  `backgroundImageMobileLandscape`, `portrait`, `ornament`, `accentOrnament`, `ambience`,
+  `focalPoint`, `focalPointMobile`, `focalPointTablet`, `focalPointDesktop`, `presentation`
+  (`portraitEnabled`, `venueIndex`, `nameLeadWords` 1–4, `coverMark`, `coverPage`, `designCredit`).
 - **Rendering & Omission**: Mandatory first fold; the only required section. The portrait renders
   only when the theme supports it and `presentation.portraitEnabled` allows it.
 
