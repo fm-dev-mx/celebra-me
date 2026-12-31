@@ -1,31 +1,93 @@
 {
-    "referenceSha": "9ec563d11dc61bde1f8b0cccab521d6e1ec18694",
-    "acceptedAt": "2026-12-31T10:55:33.754Z",
+    "referenceSha": "d9d4b6c5609e7c0053e033b4414bd27b1b6271b5",
+    "acceptedAt": "2026-12-31T11:57:49.305Z",
     "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
-    "candidateManifestSha256": "779a15c28f72dc3051d8f0ff0644224a3d3e83b894f5168ce405741f04670379",
-    "acceptedManifestSha256": "ffc1643105bb2828f0b5056732bae07706823e1ef7c35ecfb6d3886db6307bc2",
+    "candidateManifestSha256": "5bd48443db8c91c16a1362958de530e321932dd026df886004fd5d5679260d83",
+    "acceptedManifestSha256": "4a55a240337abe4e21040269f3559411d01a5121e656dbbada2476e24411da2e",
     "reviewedPaths": [
+        "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
         "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
-        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png"
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+        "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+        "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
+        "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+        "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+        "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png"
     ],
     "items": [
         {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-mobile.png",
+            "status": "changed",
+            "sha256": "244579ba986b91264d4dcee6b031ee1e9bc9d12f2712f109697f101c74466056",
+            "previousSha256": "5f2078ba25685d9ea20857942e854c61307b0812a4e6b3fd55516528aa992baa",
+            "differentPixels": 92864,
+            "pixelRatio": 0.01925388699869172,
+            "heightDelta": 23
+        },
+        {
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-mobile.png",
             "status": "changed",
-            "sha256": "13f14a5fe4d88f115d60c4b10d8919351696e65062615f5b1fc2455a15d548fb",
-            "previousSha256": "f0060e091a20b2ff7ebaf68a39016a06b6523782316299bad5368ebe5b94b0d1",
-            "differentPixels": 612596,
-            "pixelRatio": 0.1260944829701352
+            "sha256": "f7be359e34dfe56371709f76d8f267a0bd723564562cc773a7c8789da84fac3c",
+            "previousSha256": "13f14a5fe4d88f115d60c4b10d8919351696e65062615f5b1fc2455a15d548fb",
+            "differentPixels": 78523,
+            "pixelRatio": 0.016162882366623235,
+            "heightDelta": 23
+        },
+        {
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-mobile.png",
+            "status": "changed",
+            "sha256": "eeaeb21c06b327cb9b901e67bba5b9842d3706eaaf92c99bf23cd03f3b257165",
+            "previousSha256": "1fa551e6a937097cce3f04dace49d86c37dede56fcc442daf9dd8f97f58bac3d",
+            "differentPixels": 57577,
+            "pixelRatio": 0.0117955683391925,
+            "heightDelta": 23
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-enchanted-rose-desktop.png",
+            "status": "changed",
+            "sha256": "01e9e6cdcca5eb27061330d0103e5dd984aa176493d1db6053ecd4e6a30a3ac7",
+            "previousSha256": "da286b139c5844cd1ef7c9e607e6ec81022c67a5d4a03f70dacf69cf5360f96a",
+            "differentPixels": 184883,
+            "pixelRatio": 0.009678927419692592,
+            "heightDelta": 23
         },
         {
             "file": "pages/demo-bautizo-demo-bautizo-angelic-presence-desktop.png",
             "status": "changed",
-            "sha256": "9d9fddecb1daf00d8afd4a56a2a02b84810b99cf01aed975dc3f5489581b420d",
-            "previousSha256": "6012819b425effdedd328a5b877d12f0a68e3538bda7958ee38e5d8eefbc16aa",
-            "differentPixels": 1849470,
-            "pixelRatio": 0.09874330488711207
+            "sha256": "3caad3ae9130b02c328eeeeaa35fa46102c0a1e12cc0be93f35deb4f12b9e3c6",
+            "previousSha256": "9d9fddecb1daf00d8afd4a56a2a02b84810b99cf01aed975dc3f5489581b420d",
+            "differentPixels": 134789,
+            "pixelRatio": 0.0071963921136482065,
+            "heightDelta": 23
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-desktop.png",
+            "status": "changed",
+            "sha256": "bd39068f525fea8d70122e405d528811077913a968db29152f56ff79e3618634",
+            "previousSha256": "d8a4acd7eafec04d25d85ad822dd5e2c7aa69d15367922a28262ee60f8057dd8",
+            "differentPixels": 111038,
+            "pixelRatio": 0.004907071542714918,
+            "heightDelta": 23
+        },
+        {
+            "file": "pages/demo-xv-demo-xv-celestial-blue-mobile.png",
+            "status": "changed",
+            "sha256": "3ed99bb1d36d88b5e2b5228b18632f12301edc387f7d88b90d8b6691db59e606",
+            "previousSha256": "91947ed5dd5af28c8c751b178b643bfe4534819facff10a650763e662260445d",
+            "differentPixels": 64999,
+            "pixelRatio": 0.011540236986851029,
+            "heightDelta": 22
+        },
+        {
+            "file": "pages/demo-primera-comunion-demo-primera-comunion-angelic-presence-desktop.png",
+            "status": "changed",
+            "sha256": "ba2f4cbba2eaf09ffd19781c03c27c5be85e189452f3784438ce726f311c94b2",
+            "previousSha256": "d4d6463a40e926983b614b8044879ac16252b892a0e12c8cf452e19f1602853c",
+            "differentPixels": 112684,
+            "pixelRatio": 0.005260337306922411,
+            "heightDelta": 22
         }
     ],
-    "renderNoise": 149,
+    "renderNoise": 152,
     "removed": []
 }

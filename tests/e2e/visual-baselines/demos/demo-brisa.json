@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-brisa-mobile.png",
             "sha256": "eaef4df43d4fe37dbd88f32fb9a57f9a771f4d784a715dc9ce475f6c37f20fba",
-            "contentHash": "6cb4280132f4fa8fbaf012d4a796d728941bc5aef3eeaf8d03806acaee0c1307",
+            "contentHash": "b8dd68af6f439022a72d10b7ea08fc347283cdcdd1edc8438e3a5bfaf24389f8",
             "assetHash": "92f4c444b865e9a402310039b83aa51d72f22ca66259d4527c32dae5d3a18fea",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-brisa-desktop.png",
             "sha256": "cbb6e1b36d9ad8a46d66f6fa787b98823a9cdc68fe13822deb9e7e329582618b",
-            "contentHash": "6cb4280132f4fa8fbaf012d4a796d728941bc5aef3eeaf8d03806acaee0c1307",
+            "contentHash": "b8dd68af6f439022a72d10b7ea08fc347283cdcdd1edc8438e3a5bfaf24389f8",
             "assetHash": "92f4c444b865e9a402310039b83aa51d72f22ca66259d4527c32dae5d3a18fea",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-brisa-mobile.png",
             "sha256": "eaef4df43d4fe37dbd88f32fb9a57f9a771f4d784a715dc9ce475f6c37f20fba",
-            "contentHash": "6cb4280132f4fa8fbaf012d4a796d728941bc5aef3eeaf8d03806acaee0c1307",
+            "contentHash": "b8dd68af6f439022a72d10b7ea08fc347283cdcdd1edc8438e3a5bfaf24389f8",
             "assetHash": "92f4c444b865e9a402310039b83aa51d72f22ca66259d4527c32dae5d3a18fea",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-brisa-desktop.png",
             "sha256": "cbb6e1b36d9ad8a46d66f6fa787b98823a9cdc68fe13822deb9e7e329582618b",
-            "contentHash": "6cb4280132f4fa8fbaf012d4a796d728941bc5aef3eeaf8d03806acaee0c1307",
+            "contentHash": "b8dd68af6f439022a72d10b7ea08fc347283cdcdd1edc8438e3a5bfaf24389f8",
             "assetHash": "92f4c444b865e9a402310039b83aa51d72f22ca66259d4527c32dae5d3a18fea",
             "comparisonResult": "CANDIDATE"
         }
