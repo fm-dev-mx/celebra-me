@@ -270,6 +270,8 @@ export function createInboxBackend() {
 				};
 				return ok({ items, nextCursor: null, counts });
 			}
+			if (name === 'unread')
+				return ok({ unread: chats.reduce((sum, item) => sum + item.unreadCount, 0) });
 			if (name === 'media')
 				return fail(503, 'Falta crear el almacén privado de fotos, audios y videos.');
 			if (!target) return fail(404, 'Este chat ya no existe.');

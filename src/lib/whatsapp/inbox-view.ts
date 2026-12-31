@@ -3,6 +3,8 @@ import { COMMERCIAL_TIME_ZONE } from '@/lib/tracking/commercial-period';
 /** What the WhatsApp inbox screen shows. Safe for the browser: no Meta ids and no storage keys. */
 
 export const INBOX_PAGE = '/dashboard/whatsapp';
+/** What the panel asks on its own, on every page, to say that someone wrote. */
+export const INBOX_UNREAD_API = '/api/dashboard/whatsapp/unread';
 export const REPLY_MAX_LENGTH = 4096;
 export const SEARCH_MAX_LENGTH = 60;
 
