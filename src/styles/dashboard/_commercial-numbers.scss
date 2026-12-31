@@ -178,12 +178,13 @@
 		}
 	}
 
-	&__subheading {
+	// Two classes, so the reset on `h4` and `p` above does not win.
+	& &__subheading {
 		margin-top: 1rem;
 		font-weight: 600;
 	}
 
-	&__takeaway {
+	& &__takeaway {
 		color: var(--color-text-primary);
 		font-weight: 500;
 	}
@@ -319,7 +320,7 @@
 
 			// The title and its buttons share the first line.
 			&--links tr {
-				grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+				grid-template-columns: 4.75rem minmax(0, 1fr) auto;
 			}
 
 			&--links th {

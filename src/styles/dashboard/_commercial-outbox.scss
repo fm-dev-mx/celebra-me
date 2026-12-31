@@ -12,6 +12,7 @@
 	max-height: 32rem;
 	overflow-y: auto;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.45rem;
 }
 
@@ -56,6 +57,13 @@
 	p {
 		margin: 0.35rem 0 0;
 		overflow-wrap: anywhere;
+	}
+}
+
+/* Touch layouts: the only control of each record reaches the 44px target */
+@include mixins.respond-below(lg) {
+	.outbox-item-details summary {
+		padding-block: 0.9375rem;
 	}
 }
 
