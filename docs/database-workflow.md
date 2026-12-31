@@ -250,13 +250,14 @@ bucket named by `PROD_MEDIA_COPY_R2_BUCKET` (`scripts/db/media-backup-copy.ts`):
 | `celebra-memories`            | `events/` guest uploads, without `thumbs/` | `memories/`         |
 
 Width variants (`.w<width>.webp`), social cards (`.og.jpg`) and memories thumbnails are not copied:
-they are regenerated from the original. A key already in the backup is skipped, so each run copies
-only what is new. Uploads never overwrite (`If-None-Match: *`), keep the source content type and
-cache headers, record the sha256 as `x-amz-meta-sha256`, and re-read the stored size. A backup
-object whose size differs from its source is reported and left as it is. An invitation original
-whose bytes do not match the sha256 in its key is not copied. One failing object does not stop the
-others; the run fails at the end. An original deleted between listing and download is skipped. The
-code never deletes.
+they are regenerated from the original. WhatsApp photos and audios (`celebra-me-whatsapp-media`) are
+not copied either, so a privacy deletion leaves no second copy. A key already in the backup is
+skipped, so each run copies only what is new. Uploads never overwrite (`If-None-Match: *`), keep the
+source content type and cache headers, record the sha256 as `x-amz-meta-sha256`, and re-read the
+stored size. A backup object whose size differs from its source is reported and left as it is. An
+invitation original whose bytes do not match the sha256 in its key is not copied. One failing object
+does not stop the others; the run fails at the end. An original deleted between listing and download
+is skipped. The code never deletes.
 
 Two R2 API tokens keep Production read-only for the job; settings live in `.env.production.local`:
 
