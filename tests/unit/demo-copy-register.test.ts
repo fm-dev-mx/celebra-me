@@ -71,6 +71,12 @@ function resolvedRsvpCopy(content: DemoContent): Record<string, string> {
 	return copy;
 }
 
+/**
+ * Marketing notes in demo invitations speak to the prospective buyer in "tú"
+ * (matching the marketing site), rather than to event guests.
+ */
+const BUYER_MARKETING_PATHS = new Set(['memories.footerText', 'thankYou.memoriesLink.note']);
+
 describe('demo copy register', () => {
 	it('finds the demo content files', () => {
 		expect(demoSlugs.length).toBeGreaterThan(0);
@@ -78,7 +84,9 @@ describe('demo copy register', () => {
 
 	it.each(demoSlugs)('addresses guests with "usted" in the %s content', (slug) => {
 		const offenders = stringValues(readDemo(slug))
-			.filter(({ text }) => tuFormPattern.test(text))
+			.filter(
+				({ path, text }) => !BUYER_MARKETING_PATHS.has(path) && tuFormPattern.test(text),
+			)
 			.map(({ path, text }) => `${path}: ${text}`);
 		expect(offenders).toEqual([]);
 	});
