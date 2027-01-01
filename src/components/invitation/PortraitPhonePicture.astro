@@ -1,0 +1,22 @@
+---
+import { GALLERY_PORTRAIT_PHONE_MEDIA } from '@/lib/invitation/gallery-presentation';
+import { buildR2ResponsiveSrcset } from '@/lib/intake/services/r2-invitation-media';
+
+interface Props {
+	/** The frame for phones held upright; without it the slotted image renders alone. */
+	src?: string;
+}
+
+const { src } = Astro.props;
+---
+
+{
+	src ? (
+		<picture>
+			<source media={GALLERY_PORTRAIT_PHONE_MEDIA} srcset={buildR2ResponsiveSrcset(src) ?? src} />
+			<slot />
+		</picture>
+	) : (
+		<slot />
+	)
+}

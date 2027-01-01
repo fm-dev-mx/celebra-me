@@ -2,6 +2,7 @@ import {
 	getGalleryPreviewAspectRatio,
 	getGalleryPreviewRole,
 } from '@/lib/components/gallery/gallery-presentation';
+import { resolvePortraitPhoneSrc } from '@/lib/invitation/gallery-presentation';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -38,5 +39,26 @@ describe('gallery presentation', () => {
 		);
 
 		expect(component).toContain('--gallery-item-focal-point');
+	});
+});
+
+describe('resolvePortraitPhoneSrc', () => {
+	const bundled = {
+		src: '/_astro/gate.webp',
+		width: 1080,
+		height: 1920,
+		format: 'webp' as const,
+	};
+
+	it('reads a bundled import, a registry asset and a remote address', () => {
+		expect(resolvePortraitPhoneSrc(bundled)).toBe('/_astro/gate.webp');
+		expect(resolvePortraitPhoneSrc({ src: bundled, alt: '' })).toBe('/_astro/gate.webp');
+		expect(resolvePortraitPhoneSrc({ src: 'https://example.test/gate.webp', alt: '' })).toBe(
+			'https://example.test/gate.webp',
+		);
+	});
+
+	it('is empty for a photograph without its own upright frame', () => {
+		expect(resolvePortraitPhoneSrc()).toBeUndefined();
 	});
 });

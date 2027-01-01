@@ -1,11 +1,33 @@
 {
-    "referenceSha": "5de0552b34c3fcb157f042f6530a196db18e67c9",
-    "acceptedAt": "2027-01-01T02:29:05.685Z",
+    "referenceSha": "aca0c38c90d8ca3fa9039aa3fe57876f7751cf93",
+    "acceptedAt": "2027-01-01T15:08:29.871Z",
     "matrixHash": "7e4da5843ce8eba380edf4de54322b1af531cce6297e5e9e6be77314f10fd352",
-    "candidateManifestSha256": "4b1ce3261ae3bfd6b07af543c958579d4dd6ec55cfd8fca896e4c375bf1b07b6",
-    "acceptedManifestSha256": "25f45aad16151bafec95027648fa37f0160ee1845b6842675a72d98724749605",
-    "reviewedPaths": [],
-    "items": [],
-    "renderNoise": 157,
+    "candidateManifestSha256": "0060e8000fa4ca08469b03077509032f02648394da99e4accffb3824f9400382",
+    "acceptedManifestSha256": "5dd7530fbaa81caf45546b26ac6474c10c87399501c6c59646943a4fe37b3bbc",
+    "reviewedPaths": [
+        "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+        "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png"
+    ],
+    "items": [
+        {
+            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-desktop.png",
+            "status": "changed",
+            "sha256": "50a140490984fa5f15553a9777056510a1d2cd492c3d7ed39d6709e59a536018",
+            "previousSha256": "fb318a7aa782892f99b4b3f64d7a637ee17c4157c8adf66a7aa0ea58defd0020",
+            "differentPixels": 5320630,
+            "pixelRatio": 0.2645247669275805,
+            "heightDelta": 386
+        },
+        {
+            "file": "pages/demo-cumple-demo-cumple-luxury-hacienda-mobile.png",
+            "status": "changed",
+            "sha256": "77d707bf9d2b46d17e57b8698f6ea6535baddd5591bad6067b5ce8e1166f8824",
+            "previousSha256": "40e555121e11115647a00472297132cdbcbc4ed794969b0f230e5e5a927f3031",
+            "differentPixels": 756001,
+            "pixelRatio": 0.14487773561764594,
+            "heightDelta": 14
+        }
+    ],
+    "renderNoise": 154,
     "removed": []
 }

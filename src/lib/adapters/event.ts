@@ -646,6 +646,7 @@ function buildGallerySectionData(context: AdaptationContext) {
 		.map(
 			(item: {
 				image: string | AssetSource;
+				imageMobile?: string | AssetSource;
 				alt?: string;
 				caption?: string;
 				key?: string;
@@ -669,6 +670,7 @@ function buildGallerySectionData(context: AdaptationContext) {
 					...item,
 					key: stableKey,
 					image: resolved,
+					imageMobile: resolveAsset(eventSlug, item.imageMobile, data.title),
 				};
 			},
 		)
