@@ -1064,6 +1064,24 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 	}
 }
 
+// A phone lying down keeps the words under the enlarged photograph on screen.
+@mixin lightbox-words-on-screen {
+	@media (orientation: landscape) and (height <= 500px) {
+		.gallery-lightbox__content img {
+			display: block;
+			width: auto;
+			max-width: 100%;
+			max-height: calc(100svh - 7rem);
+			margin-inline: auto;
+		}
+
+		.gallery-lightbox__footer {
+			position: static;
+			margin-top: 0.5rem;
+		}
+	}
+}
+
 $plate-ink: rgb(36 26 18);
 $plate-shade: rgb(70 50 24);
 
