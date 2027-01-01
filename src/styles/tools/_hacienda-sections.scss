@@ -83,11 +83,29 @@ $brass-ink: rgb(116 80 34);
 // Family. Every name stays whole on one line, and the panel ends before the garden photograph
 // lays over it. Phones and tablets open the panel: the portrait bleeds edge to edge without a
 // mat or frame and the names rest on the cantera; phones read the names in one centred column,
-// tablets set a panoramic band above three columns of names. Desktop keeps its three columns:
-// portrait, partner and parents, children.
+// tablets set the portrait above three columns of names. Desktop keeps its three columns:
+// portrait, partner and parents, children. Six people share the portrait, so it keeps its 3:2
+// shape at every width and nobody is cut.
 @mixin bleed-family {
 	.family__member-name {
 		white-space: nowrap;
+	}
+
+	.family__media-frame.family__media-frame {
+		aspect-ratio: 3 / 2;
+		max-height: none;
+	}
+
+	.family__media img {
+		object-position: 50% 0;
+	}
+
+	// A phone lying down shows the whole group at once.
+	@media (orientation: landscape) and (height <= 500px) {
+		.family__media-frame.family__media-frame {
+			max-width: calc((100svh - 2rem) * 1.5);
+			margin-inline: auto;
+		}
 	}
 
 	.family__title {
@@ -154,14 +172,6 @@ $brass-ink: rgb(116 80 34);
 			padding-block: 0.75rem;
 		}
 
-		.family__media-frame {
-			aspect-ratio: 4 / 3;
-		}
-
-		.family__media img {
-			object-position: 50% 30%;
-		}
-
 		.family__groups {
 			row-gap: 0.4rem;
 		}
@@ -186,10 +196,6 @@ $brass-ink: rgb(116 80 34);
 			align-items: center;
 		}
 
-		.family__media-frame {
-			max-height: 62vh;
-		}
-
 		.family__groups {
 			row-gap: 0.5rem;
 		}
@@ -198,10 +204,6 @@ $brass-ink: rgb(116 80 34);
 	@media (768px <= width < 1024px) {
 		.family__panel {
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.family__media-frame {
-			aspect-ratio: 21 / 9;
 		}
 
 		.family__groups {
@@ -224,10 +226,6 @@ $brass-ink: rgb(116 80 34);
 		.family__header {
 			max-inline-size: 60rem;
 			margin-bottom: 1.5rem;
-		}
-
-		.family__media-frame {
-			max-height: 46vh;
 		}
 
 		.family__member-name {
@@ -959,7 +957,7 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 	}
 }
 
-// The gallery is a portrait wall: every print hangs in a night-leather mat with a double gold fillet and carries a brass plaque for its caption. The toast is the large print, full width on a phone over a two-by-two of the rest; from a tablet up it spans two columns and two rows beside the four smaller prints.
+// The gallery is a portrait wall: every print hangs in a night-leather mat with a double gold fillet and carries a brass plaque for its caption. The toast is the large 3:2 print on its own row, over the upright 4:5 prints: two by two on a phone, four in a row from a tablet up. Each frame keeps the shape its photograph was composed in, so no head or hand is cut.
 @mixin portrait-wall-gallery {
 	.gallery-section__header {
 		margin: 0 auto clamp(2rem, 4vw, 3rem);
@@ -1006,9 +1004,10 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 
 		img {
 			display: block;
+			flex: none;
 			width: 100%;
-			height: 100%;
-			aspect-ratio: 1;
+			height: auto;
+			aspect-ratio: 4 / 5;
 			border-radius: 0;
 			outline: none;
 			object-fit: cover;
@@ -1020,7 +1019,16 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		grid-column: 1 / -1;
 
 		img {
-			aspect-ratio: 4 / 3;
+			aspect-ratio: 3 / 2;
+		}
+	}
+
+	// A phone lying down shows the whole toast at once.
+	@media (orientation: landscape) and (height <= 500px) {
+		.gallery-grid__item--feature {
+			width: 100%;
+			max-width: calc((100svh - 5rem) * 1.5);
+			justify-self: center;
 		}
 	}
 
@@ -1052,17 +1060,6 @@ $family-brass-rule: linear-gradient(180deg, rgb(238 210 152), rgb(192 148 80));
 		.gallery-grid {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 1.4rem;
-		}
-
-		.gallery-grid__item.gallery-grid__item--feature {
-			grid-column: 1 / span 2;
-			grid-row: 1 / span 2;
-
-			img {
-				flex: 1;
-				min-height: 0;
-				aspect-ratio: auto;
-			}
 		}
 	}
 }

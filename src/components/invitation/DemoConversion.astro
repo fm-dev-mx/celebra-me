@@ -2,6 +2,11 @@
 import type { ImageMetadata } from 'astro';
 import OptimizedImage from '@/components/common/OptimizedImage.astro';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
+import PortraitPhonePicture from '@/components/invitation/PortraitPhonePicture.astro';
+import {
+	portraitPhoneData,
+	resolvePortraitPhoneSrc,
+} from '@/lib/invitation/gallery-presentation';
 import DemoEntryTrigger from '@/components/invitation/DemoEntryTrigger.astro';
 import type { DemoEntrySelection } from '@/lib/invitation/demo-entries';
 import type { DemoConversionContext } from '@/lib/invitation/demo-conversion';
@@ -13,7 +18,12 @@ interface Props {
 	demo: DemoConversionContext;
 	/** Openings the visitor can try, offered again next to the other demos. */
 	demoEntries?: DemoEntrySelection;
-	galleryItem?: { image: ImageMetadata | ImageAsset; alt?: string; caption?: string };
+	galleryItem?: {
+		image: ImageMetadata | ImageAsset;
+		imageMobile?: ImageMetadata | ImageAsset;
+		alt?: string;
+		caption?: string;
+	};
 }
 const { placement, demo, demoEntries, galleryItem } = Astro.props;
 const available = !isPlaceholderContactPhone(getContactPhone());
@@ -22,20 +32,23 @@ const image = isGallery ? galleryItem?.image : demo.closingImage;
 const rawSource = image?.src;
 const imageSource = typeof rawSource === 'string' ? rawSource : rawSource?.src;
 const imageAlt = isGallery ? (galleryItem?.alt || galleryItem?.caption || `Retrato de la demo ${demo.styleName}`) : (demo.closingImageAlt ?? '');
+const mobileSrc = isGallery ? resolvePortraitPhoneSrc(galleryItem?.imageMobile) : undefined;
 const headingId = `demo-conversion-${placement}-title`;
 const channelId = `demo-conversion-${placement}-channel`;
 ---
 
 <aside class="demo-conversion" aria-labelledby={headingId} data-placement={placement} data-screenshot-section={`demo-${placement}`}>
 	{image && (
-		<OptimizedImage imagePath={image} alt={imageAlt} width={isGallery ? 1080 : 1024} height={isGallery ? 1350 : 1536}
-			class="demo-conversion__photo" loading="lazy" decoding="async" />
+		<PortraitPhonePicture src={mobileSrc}>
+			<OptimizedImage imagePath={image} alt={imageAlt} width={isGallery ? 1080 : 1024} height={isGallery ? 1350 : 1536}
+				class="demo-conversion__photo" loading="lazy" decoding="async" />
+		</PortraitPhonePicture>
 	)}
 	{/* The photo itself opens the lightbox: a transparent button over it, with a small zoom hint
 	    in the corner for hover and focus (always faint on touch screens). */}
 	{isGallery && imageSource && (
 		<button type="button" class="demo-conversion__zoom" data-gallery-item
-			data-gallery-src={imageSource} data-gallery-caption={galleryItem?.caption ?? ''}
+			data-gallery-src={imageSource} {...portraitPhoneData(mobileSrc)} data-gallery-caption={galleryItem?.caption ?? ''}
 			data-gallery-alt={imageAlt} aria-label={`Ampliar fotografía de ${demo.styleName}`}>
 			<span class="demo-conversion__zoom-hint" aria-hidden="true">
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
