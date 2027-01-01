@@ -164,27 +164,34 @@
         "items": [
             {
                 "image": "gallery02",
+                "alt": "Don Alberto brinda con dos amigos en el patio iluminado",
                 "caption": "Brindis bajo la luz cálida de la Hacienda."
             },
             {
                 "image": "gallery03",
-                "caption": "Momentos de gratitud compartida."
+                "alt": "Don Alberto camina por el corredor de arcos con su sombrero en la mano",
+                "caption": "Seis décadas de camino andado."
             },
             {
                 "image": "gallery06",
+                "alt": "Retrato de Don Alberto sonriendo junto a una ventana",
                 "caption": "Celebrando la vida a plenitud."
             },
             {
                 "image": "gallery01",
-                "caption": "Raíces que sostienen un gran legado."
-            },
-            {
-                "image": "gallery05",
-                "caption": "Nuevas generaciones, misma historia."
+                "alt": "Don Alberto baila con su esposa en el patio, bajo las luces de la noche",
+                "caption": "El baile de siempre, con María Elena."
             },
             {
                 "image": "gallery04",
-                "caption": "La tierra y la Hacienda que vieron crecer la historia."
+                "alt": "Las manos de Don Alberto limpian con un paño una silla de montar",
+                "caption": "Las manos que cuidan lo heredado."
+            },
+            {
+                "image": "gallery05",
+                "imageMobile": "gallery05Mobile",
+                "alt": "El portón de la hacienda de noche, entreabierto y con los faroles encendidos",
+                "caption": "La Hacienda les espera."
             }
         ],
         "variant": "feature-mosaic"
@@ -261,6 +268,7 @@
             }
         ],
         "featuredImage": "family",
+        "featuredImageAlt": "Don Alberto con su esposa y sus cuatro hijos frente al portón de la hacienda",
         "variant": "standard"
     },
     "memories": {

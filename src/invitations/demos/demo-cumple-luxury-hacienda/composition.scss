@@ -195,6 +195,10 @@ $quote-ranges: (
 		@include sections.portrait-wall-gallery;
 	}
 
+	.gallery-lightbox {
+		@include sections.lightbox-words-on-screen;
+	}
+
 	.gifts-section.gifts-section {
 		@include sections.brass-plate-gifts;
 	}

@@ -1,3 +1,25 @@
+import type { ImageMetadata } from 'astro';
+import type { ImageAsset } from '@/lib/assets/asset-registry';
+
+/** Where a gallery item's `imageMobile` replaces its `image`, in the grid and enlarged. */
+export const GALLERY_PORTRAIT_PHONE_MEDIA = '(max-width: 767px) and (orientation: portrait)';
+
+/** Plain address of an `imageMobile`, whether it arrives as a registry asset or a bundled import. */
+export function resolvePortraitPhoneSrc(image?: ImageMetadata | ImageAsset): string | undefined {
+	if (!image) return undefined;
+	const source = 'width' in image ? image : image.src;
+	return typeof source === 'string' ? source : source.src;
+}
+
+/** What the lightbox reads to open the upright frame on the same screens as the grid. */
+export function portraitPhoneData(src?: string): Record<string, string> {
+	return src
+		? {
+				'data-gallery-src-mobile': src,
+				'data-gallery-media-mobile': GALLERY_PORTRAIT_PHONE_MEDIA,
+			}
+		: {};
+}
 export const GALLERY_PRESENTATIONS = ['standard', 'pet-keepsake'] as const;
 export const GALLERY_LAYOUT_ROLES = ['feature', 'wide', 'standard'] as const;
 export const GALLERY_MOBILE_BROWSE_MODES = ['stack', 'rail'] as const;
