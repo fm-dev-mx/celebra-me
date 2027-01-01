@@ -242,7 +242,7 @@ function resolveRevealVariant(
 	hasJewelCase: boolean,
 ) {
 	if (revealVariant === 'jewel-case' && !hasJewelCase) return undefined;
-	const isFilm = revealVariant === 'filmed-letter' || revealVariant === 'mirror-ball';
+	const isFilm = ['chapel-door', 'filmed-letter', 'mirror-ball'].includes(revealVariant ?? '');
 	if (isFilm && !openingVideo) return undefined;
 	return revealVariant;
 }

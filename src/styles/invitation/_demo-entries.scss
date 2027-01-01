@@ -99,7 +99,11 @@ html:has(.demo-entry-panel[open]) {
 
 // The closed gate leaves the button its place under everything it shows.
 [data-demo-entry]
-	.envelope-wrapper:not([data-variant='filmed-letter'], [data-variant='mirror-ball']) {
+	.envelope-wrapper:not(
+		[data-variant='filmed-letter'],
+		[data-variant='mirror-ball'],
+		[data-variant='chapel-door']
+	) {
 	padding-bottom: calc(var(--demo-entry-reserve) + var(--demo-entry-lift));
 
 	@include a11y.motion-safe {
@@ -308,6 +312,13 @@ html:has(.demo-entry-panel[open]) {
 	.personalized-label {
 	font-size: var(--demo-entry-label-size);
 	opacity: 100%;
+}
+
+// The action on the door stays above the button, which also rises with the cookie notice.
+[data-demo-entry] .envelope-wrapper[data-variant='chapel-door'] {
+	--chapel-door-foot: calc(
+		3.75rem + max(var(--demo-entry-lift), env(safe-area-inset-bottom, 0px))
+	);
 }
 
 // The collector's magazine shrinks just enough for its hanging ribbon to end above the button.

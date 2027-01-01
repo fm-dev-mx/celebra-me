@@ -291,24 +291,21 @@
     ],
     "envelope": {
         "disabled": false,
-        "revealVariant": "filmed-letter",
+        "revealVariant": "chapel-door",
         "openingVideo": {
-            "webm": "/videos/demo-bautizo-angelic-presence/opening.webm",
-            "mp4": "/videos/demo-bautizo-angelic-presence/opening.mp4",
-            "poster": "/videos/demo-bautizo-angelic-presence/opening-closed.webp",
-            "lastFrame": "/videos/demo-bautizo-angelic-presence/opening-letter.webp",
+            "webm": "/videos/demo-bautizo-angelic-presence/door.webm",
+            "mp4": "/videos/demo-bautizo-angelic-presence/door.mp4",
+            "poster": "/videos/demo-bautizo-angelic-presence/door-closed.webp",
             "wide": {
-                "webm": "/videos/demo-bautizo-angelic-presence/opening-wide.webm",
-                "mp4": "/videos/demo-bautizo-angelic-presence/opening-wide.mp4",
-                "poster": "/videos/demo-bautizo-angelic-presence/opening-wide-closed.webp",
-                "lastFrame": "/videos/demo-bautizo-angelic-presence/opening-wide-letter.webp"
+                "webm": "/videos/demo-bautizo-angelic-presence/door-wide.webm",
+                "mp4": "/videos/demo-bautizo-angelic-presence/door-wide.mp4",
+                "poster": "/videos/demo-bautizo-angelic-presence/door-wide-closed.webp"
             }
         },
         "sealStyle": "wax",
         "sealIcon": "wax-organic",
         "guestLabel": "Para",
-        "reducedMotionLetter": true,
-        "microcopy": "Toque el sello",
+        "microcopy": "Toque la puerta",
         "cardLabel": "Mi bautizo",
         "envelopeName": "María Santos",
         "teaserDetails": "22 de octubre · Ciudad de México",

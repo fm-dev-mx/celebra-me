@@ -9,6 +9,7 @@ import SeasideLineArt from './SeasideLineArt.astro';
 import StorybookLanternsArt from './StorybookLanternsArt.astro';
 import StorybookLanternSky from './StorybookLanternSky.astro';
 import JewelCaseGate from './JewelCaseGate.astro';
+import ChapelDoorGate from './ChapelDoorGate.astro';
 import MirrorBallGate from './MirrorBallGate.astro';
 import SilverThreadGate from './SilverThreadGate.astro';
 import FilmedLetterGate from './FilmedLetterGate.astro';
@@ -101,7 +102,11 @@ const isFilmedLetter = revealVariant === 'filmed-letter';
 const isJewelCase = revealVariant === 'jewel-case';
 // The mirror ball is a film too, with the name under it and no letter.
 const isMirrorBall = revealVariant === 'mirror-ball';
-const hasOwnGate = isSilverThread || isFilmedLetter || isJewelCase || isMirrorBall;
+// The chapel door is a film that walks through the door and ends on the cover photograph.
+const isChapelDoor = revealVariant === 'chapel-door';
+// The gates that place the instruction on their own film.
+const isFilmGate = isFilmedLetter || isMirrorBall || isChapelDoor;
+const hasOwnGate = isSilverThread || isJewelCase || isFilmGate;
 // Storybook, night, celestial and Enchanted Rose letters rise out of the envelope's pocket.
 // Resolve from the effective variant, so an explicit `revealVariant` override wins over the preset.
 const dataVariant = resolveEnvelopeDataVariant(revealVariant, variant);
@@ -154,6 +159,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	{isStorybook && <StorybookLanternSky scene="send-off" motif={skyMotif} />}
 	{isSilverThread && <SilverThreadGate details={teaserDetails} initials={sealInitials} />}
 	{isFilmedLetter && openingVideo && <FilmedLetterGate film={openingVideo} name={name} card={card} microcopy={microcopy} />}
+	{isChapelDoor && openingVideo && <ChapelDoorGate film={openingVideo} name={name} card={card} details={teaserDetails} microcopy={microcopy} />}
 	{isMirrorBall && openingVideo && <MirrorBallGate film={openingVideo} name={name} card={card} microcopy={microcopy} />}
 	{
 		isJewelCase && jewelCase && (
@@ -296,7 +302,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	}
 
 	{
-		microcopy && !isFilmedLetter && !isMirrorBall && (
+		microcopy && !isFilmGate && (
 			<div class="envelope-external-instruction">
 				<button
 					type="button"
