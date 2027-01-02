@@ -206,7 +206,7 @@ const content: CanonicalEventContentInput = {
 		},
 	},
 	thankYou: {
-		variant: 'standard',
+		variant: 'still-life',
 		message: 'Gracias por acompañarnos en el día en que unimos nuestras vidas.',
 		closingName: COUPLE_NAME,
 		date: EVENT_DATE_LONG,

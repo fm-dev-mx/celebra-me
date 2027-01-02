@@ -105,7 +105,13 @@ const imageConfig = IMAGE_CONFIGS[configKey];
 >
 	<StorybookLanternSky scene="closing" />
 	{
-		variant === 'ceremonial-closing' ? (
+		variant === 'still-life' ? (
+			<div class="thank-you-still">
+				<p class="thank-you-still__message" data-reveal-role="lede">{message}</p>
+				<p class="thank-you-still__name" data-reveal-role="item">{closingName}</p>
+				{date && <p class="thank-you-still__date" data-reveal-role="label">{date}</p>}
+			</div>
+		) : variant === 'ceremonial-closing' ? (
 			<div class="ceremonial-closing">
 				<p class="ceremonial-closing__message">{message}</p>
 				<p class="ceremonial-closing__name">{closingName}</p>

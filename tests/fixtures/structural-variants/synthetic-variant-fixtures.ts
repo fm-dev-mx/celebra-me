@@ -483,7 +483,8 @@ export function buildIncompatiblePrerequisiteEvent(
 				delete thankYou.image;
 			} else if (
 				entry.variant === 'editorial-back-cover' ||
-				entry.variant === 'ceremonial-closing'
+				entry.variant === 'ceremonial-closing' ||
+				entry.variant === 'still-life'
 			) {
 				const thankYou = data.thankYou as Record<string, unknown>;
 				delete thankYou.closingName;

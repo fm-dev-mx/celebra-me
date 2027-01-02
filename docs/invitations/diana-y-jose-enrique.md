@@ -149,7 +149,8 @@ None required.
 
 One ribbon per family: navy for hers, sky for his. They cross, hold the rings and stay in the cover;
 the quote lays her veil over his navy jacket, and the names of both families are printed on cotton
-place cards over navy linen. One light, from the upper left, on every picture.
+place cards over navy linen. The farewell goes over petals at rest on pale blue. One light, from the
+upper left, on every picture.
 
 ---
 
@@ -184,21 +185,25 @@ place cards over navy linen. One light, from the upper left, on every picture.
 Source label: `source:owner-art` (opaque). No client photographs: every picture is rendered or
 generated for this invitation.
 
-| source filename | dims      | format | orientation | weight | quality          | role         | duplicate | processing | derivative               |
-| --------------- | --------- | ------ | ----------- | ------ | ---------------- | ------------ | --------- | ---------- | ------------------------ |
-| ribbons tall    | 1440×2880 | WebP   | portrait    |        | production-ready | hero mobile  | no        | rendered   | `opening-open.webp`      |
-| ribbons wide    | 2560×1440 | WebP   | landscape   |        | production-ready | hero desktop | no        | rendered   | `opening-wide-open.webp` |
-| veil tall       | 1344×2688 | WebP   | portrait    |        | production-ready | quote mobile | no        | generated  | `quote-veil.webp`        |
-| veil wide       | 2560×1440 | WebP   | landscape   |        | production-ready | quote wide   | no        | generated  | `quote-veil-wide.webp`   |
+| source filename | dims      | format | orientation | weight | quality          | role         | duplicate | processing | derivative                   |
+| --------------- | --------- | ------ | ----------- | ------ | ---------------- | ------------ | --------- | ---------- | ---------------------------- |
+| ribbons tall    | 1440×2880 | WebP   | portrait    |        | production-ready | hero mobile  | no        | rendered   | `opening-open.webp`          |
+| ribbons wide    | 2560×1440 | WebP   | landscape   |        | production-ready | hero desktop | no        | rendered   | `opening-wide-open.webp`     |
+| veil tall       | 1344×2688 | WebP   | portrait    |        | production-ready | quote mobile | no        | generated  | `quote-veil.webp`            |
+| veil wide       | 2560×1440 | WebP   | landscape   |        | production-ready | quote wide   | no        | generated  | `quote-veil-wide.webp`       |
+| petals tall     | 1008×1888 | WebP   | portrait    |        | production-ready | thanks tall  | no        | generated  | `thank-you-petals.webp`      |
+| petals wide     | 1792×1008 | WebP   | landscape   |        | production-ready | thanks wide  | no        | generated  | `thank-you-petals-wide.webp` |
 
 ### Uniqueness table (required before READY\_\*)
 
-| role         | source       | derivative               | intentional multi-role?        |
-| ------------ | ------------ | ------------------------ | ------------------------------ |
-| hero mobile  | ribbons tall | `opening-open.webp`      | yes: last frame of the opening |
-| hero desktop | ribbons wide | `opening-wide-open.webp` | yes: last frame of the opening |
-| quote mobile | veil tall    | `quote-veil.webp`        | no                             |
-| quote wide   | veil wide    | `quote-veil-wide.webp`   | no                             |
+| role         | source       | derivative                   | intentional multi-role?        |
+| ------------ | ------------ | ---------------------------- | ------------------------------ |
+| hero mobile  | ribbons tall | `opening-open.webp`          | yes: last frame of the opening |
+| hero desktop | ribbons wide | `opening-wide-open.webp`     | yes: last frame of the opening |
+| quote mobile | veil tall    | `quote-veil.webp`            | no                             |
+| quote wide   | veil wide    | `quote-veil-wide.webp`       | no                             |
+| thanks tall  | petals tall  | `thank-you-petals.webp`      | no                             |
+| thanks wide  | petals wide  | `thank-you-petals-wide.webp` | no                             |
 
 ---
 

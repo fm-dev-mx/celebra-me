@@ -78,8 +78,9 @@ audit tooling (`pnpm invitation:published-audit`).
   `framed-pass`, `keepsake-pass` (one of eight printed keepsake styles, picked by
   `presentationOptions.passStyle`).
 - **Thank You:** `standard`, `editorial-back-cover`, `portrait-letter`, `full-bleed-photo`,
-  `portrait-keepsake`, `last-song`, `ceremonial-closing`, `veiled-photo`, `inked-letter`;
-  `full-bleed-photo` and `veiled-photo` require `thankYou.image`.
+  `portrait-keepsake`, `last-song`, `ceremonial-closing`, `veiled-photo`, `inked-letter`,
+  `still-life` (the words on one photograph); `full-bleed-photo` and `veiled-photo` require
+  `thankYou.image`.
 - **Countdown:** `standard`, `editorial-folio`, `magazine-folio`, `clock-face`, `written-days`,
   `mirror-ball`, `framed-scene`, `foil-calendar`, `ringed-day`.
 - **Quote:** `standard`, `neon-sign`, `veiled-photo`, `still-life`.
@@ -377,6 +378,10 @@ invitation profiles.
   text of each cash gift and `note` are printed on the ground it leaves free (the upper part of the
   tall picture, the right side of the wide one); item titles and icons are not shown.
   `--gifts-still-*` (image, image-wide, ground, ink).
+- thankYou.still-life: one photograph fills the last screen and the message, the names and the date
+  are printed on the ground it leaves free (the upper part of the tall picture, the right side of
+  the wide one); `image` and `ornament` are not shown. `--thank-you-still-*` (image, image-wide,
+  ground, ink).
 - hero.still-life: a picture of an object on paper fills the screen and the names go on the paper it
   leaves free. `--still-life-*` (paper, ink, accent, name-font, text-font, rest, rest-wide).
 - envelope.revealVariant tied-ribbons: a film in which two silk ribbons cross and hold a pair of

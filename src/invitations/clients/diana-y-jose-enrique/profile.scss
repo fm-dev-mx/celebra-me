@@ -111,6 +111,12 @@
 	--gifts-still-ground: rgb(27 52 83);
 	--gifts-still-ink: var(--ribbon-pearl);
 
+	// Thank you: petals at rest on pale blue, and the farewell on the bare ground
+	--thank-you-still-image: url('./assets/thank-you-petals.webp');
+	--thank-you-still-image-wide: url('./assets/thank-you-petals-wide.webp');
+	--thank-you-still-ground: rgb(169 183 196);
+	--thank-you-still-ink: var(--ribbon-navy); // 4.8:1 on the darkest ground under the words.
+
 	// The menu floats over plain paper: navy ink, no scrim, and a hairline where the bar would cast
 	// a shadow, which stayed on the sheet while the bar was hidden.
 	#event-header {

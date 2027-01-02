@@ -637,6 +637,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/thank-you/_veiled-photo.scss',
 	},
 	{
+		section: 'thankYou',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['thankYou.message', 'thankYou.closingName'],
+		cssOwner: 'src/styles/themes/sections/thank-you/_still-life.scss',
+	},
+	{
 		section: 'location',
 		variant: 'pinned-program',
 		default: false,
