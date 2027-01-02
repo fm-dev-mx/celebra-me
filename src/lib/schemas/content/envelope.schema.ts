@@ -19,6 +19,7 @@ export const envelopeRevealVariantSchema = z.enum([
 	'silver-thread',
 	'storybook-lanterns',
 	'storybook-butterflies',
+	'tied-ribbons',
 	'veil',
 ]);
 export type EnvelopeRevealVariant = z.infer<typeof envelopeRevealVariantSchema>;
@@ -31,13 +32,13 @@ const openingCutFields = {
 	webm: z.string().startsWith('/'),
 	mp4: z.string().startsWith('/').optional(),
 	poster: z.string().startsWith('/'),
-	// The finished letter as a still, for reduced motion and for a film that cannot play.
+	// The finished letter or tied ribbons as a still, for reduced motion and for a film that cannot play.
 	lastFrame: z.string().startsWith('/').optional(),
 };
 
 /**
  * A pre-rendered opening clip served from `public/`; the poster is its first frame. The
- * `filmed-letter` and `mirror-ball` reveals also take a second cut for wide screens.
+ * `filmed-letter`, `mirror-ball` and `tied-ribbons` reveals also take a second cut for wide screens.
  */
 export const envelopeOpeningVideoSchema = z
 	.object({ ...openingCutFields, wide: z.object(openingCutFields).strict().optional() })

@@ -2,6 +2,7 @@
 import { mountFilmedLetter } from '@/lib/invitation/filmed-letter-reveal';
 import { MIRROR_BALL_EXIT_MS, mountMirrorBall } from '@/lib/invitation/mirror-ball-reveal';
 import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
+import { TIED_RIBBONS_EXIT_MS, mountTiedRibbons } from '@/lib/invitation/tied-ribbons-reveal';
 
 export interface GateOpening {
 	open: (completeReveal: () => void) => void;
@@ -30,6 +31,11 @@ export function mountGateOpening(
 			return {
 				...mountMirrorBall(host, { still: skipped || Boolean(host.dataset.previewState) }),
 				exitMs: MIRROR_BALL_EXIT_MS,
+			};
+		case 'tied-ribbons':
+			return {
+				...mountTiedRibbons(host, { still: skipped || Boolean(host.dataset.previewState) }),
+				exitMs: TIED_RIBBONS_EXIT_MS,
 			};
 		default:
 			return null;

@@ -12,6 +12,7 @@ import JewelCaseGate from './JewelCaseGate.astro';
 import MirrorBallGate from './MirrorBallGate.astro';
 import SilverThreadGate from './SilverThreadGate.astro';
 import FilmedLetterGate from './FilmedLetterGate.astro';
+import TiedRibbonsGate from './TiedRibbonsGate.astro';
 import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
 import {
@@ -101,7 +102,10 @@ const isFilmedLetter = revealVariant === 'filmed-letter';
 const isJewelCase = revealVariant === 'jewel-case';
 // The mirror ball is a film too, with the name under it and no letter.
 const isMirrorBall = revealVariant === 'mirror-ball';
-const hasOwnGate = isSilverThread || isFilmedLetter || isJewelCase || isMirrorBall;
+// The tied ribbons film the cover itself, and the names are written on it.
+const isTiedRibbons = revealVariant === 'tied-ribbons';
+const hasOwnGate =
+	isSilverThread || isFilmedLetter || isJewelCase || isMirrorBall || isTiedRibbons;
 // Storybook, night, celestial and Enchanted Rose letters rise out of the envelope's pocket.
 // Resolve from the effective variant, so an explicit `revealVariant` override wins over the preset.
 const dataVariant = resolveEnvelopeDataVariant(revealVariant, variant);
@@ -155,6 +159,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	{isSilverThread && <SilverThreadGate details={teaserDetails} initials={sealInitials} />}
 	{isFilmedLetter && openingVideo && <FilmedLetterGate film={openingVideo} name={name} card={card} microcopy={microcopy} />}
 	{isMirrorBall && openingVideo && <MirrorBallGate film={openingVideo} name={name} card={card} microcopy={microcopy} />}
+	{isTiedRibbons && openingVideo && <TiedRibbonsGate film={openingVideo} card={card} date={letter?.date} microcopy={microcopy} />}
 	{
 		isJewelCase && jewelCase && (
 			<JewelCaseGate
@@ -296,7 +301,7 @@ const skipUrl = `${Astro.url.pathname}?${skipParams.toString()}`;
 	}
 
 	{
-		microcopy && !isFilmedLetter && !isMirrorBall && (
+		microcopy && !isFilmedLetter && !isMirrorBall && !isTiedRibbons && (
 			<div class="envelope-external-instruction">
 				<button
 					type="button"

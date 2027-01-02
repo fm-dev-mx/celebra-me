@@ -234,6 +234,8 @@ function resolveRevealVariant(
 	if (revealVariant === 'jewel-case' && !hasJewelCase) return undefined;
 	const isFilm = revealVariant === 'filmed-letter' || revealVariant === 'mirror-ball';
 	if (isFilm && !openingVideo) return undefined;
+	// The ribbons end on their open still, with or without the film.
+	if (revealVariant === 'tied-ribbons' && !openingVideo?.lastFrame) return undefined;
 	return revealVariant;
 }
 

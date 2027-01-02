@@ -61,6 +61,7 @@ const ENVELOPE_VARIANT_TO_ENTRYPOINT: Record<string, string> = {
 	'silver-thread': 'silver-thread',
 	'storybook-lanterns': 'storybook-lanterns',
 	'storybook-butterflies': 'storybook-lanterns',
+	'tied-ribbons': 'tied-ribbons',
 	'sage-champagne': 'sage-champagne',
 	'storybook-emerald': 'storybook-emerald',
 	'premiere-floral': 'premiere-floral',

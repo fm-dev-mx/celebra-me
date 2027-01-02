@@ -1,0 +1,66 @@
+---
+// Tied ribbons gate: two silk ribbons apart on the cover's paper, the guest under them, and a
+// full-screen open control. `src/lib/invitation/tied-ribbons-reveal.ts` runs the film; its last
+// frame and the names over it are the still-life cover, so the gate leaves without a cut.
+import type { RevealCardData } from '@/lib/invitation/reveal-card';
+import { STILL_LIFE_WIDE_QUERY } from '@/lib/invitation/gate-film';
+import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
+import { formatSpanishWeekdayDate } from '@/lib/invitation/venue-datetime';
+import StillLifeWords from './StillLifeWords.astro';
+
+interface Props {
+	film: EnvelopeOpeningVideo;
+	card: RevealCardData;
+	/** Event date, written the way the cover writes it. */
+	date?: string;
+	microcopy?: string;
+}
+
+const { film, card, date, microcopy } = Astro.props;
+const { wide } = film;
+---
+
+<div class="tied-ribbons">
+	<picture>
+		{wide && <source media={STILL_LIFE_WIDE_QUERY} srcset={wide.poster} />}
+		<img class="tied-ribbons__picture" src={film.poster} alt="" decoding="async" fetchpriority="high" />
+	</picture>
+	<video
+		class="tied-ribbons__picture tied-ribbons__film"
+		muted
+		playsinline
+		preload="none"
+		tabindex="-1"
+		aria-hidden="true"
+		data-gate-film
+		data-webm={film.webm}
+		data-mp4={film.mp4}
+		data-wide-webm={wide?.webm}
+		data-wide-mp4={wide?.mp4}></video>
+	{
+		film.lastFrame && (
+			<picture>
+				{wide?.lastFrame && <source media={STILL_LIFE_WIDE_QUERY} srcset={wide.lastFrame} />}
+				<img class="tied-ribbons__picture tied-ribbons__tied" src={film.lastFrame} alt="" decoding="async" />
+			</picture>
+		)
+	}
+	<div class="tied-ribbons__invite">
+		{
+			card.guestName && (
+				<p class="tied-ribbons__guest">
+					{card.guestLabel} <span class="tied-ribbons__guest-name">{card.guestName}</span>
+				</p>
+			)
+		}
+		{microcopy && <p class="tied-ribbons__cue">{microcopy}</p>}
+	</div>
+	{date && <StillLifeWords name={card.primaryName} secondaryName={card.secondaryName} date={formatSpanishWeekdayDate(date)} place={card.tagline} />}
+	<button
+		type="button"
+		class="tied-ribbons__trigger"
+		data-envelope-open
+		data-screenshot="reveal-trigger"
+		disabled
+		aria-label="Unir los listones y abrir la invitación"></button>
+</div>
