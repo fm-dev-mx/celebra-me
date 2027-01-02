@@ -30,6 +30,17 @@ describe('hero image preload', () => {
 		}
 	});
 
+	it('skips the portrait preload on a sideways phone that has its own crop', () => {
+		const [preload] = buildHeroImagePreloads({
+			variant: 'bleed-portrait',
+			backgroundImage: { src: hosted, alt: 'América' },
+			backgroundImageMobileLandscape: { src: '/_astro/wide.abc.webp' },
+		});
+		expect(preload?.media).toBe(
+			'not all and (max-width: 991px) and (orientation: landscape) and (max-height: 500px)',
+		);
+	});
+
 	it('preloads a Storage portrait without a srcset it does not have', () => {
 		const storage =
 			'http://127.0.0.1:54321/storage/v1/object/public/invitation-assets/managed/america/hero.webp';

@@ -4,7 +4,12 @@ import type { ImageMetadata } from 'astro';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
 import CacheSafeImage from '@/components/common/CacheSafeImage.astro';
 import { splitLeadWords } from '@/lib/invitation/name-split';
-import { PORTRAIT_HERO_SIZES } from '@/lib/invitation/hero-image-preload';
+import {
+	HERO_MOBILE_LANDSCAPE_MEDIA,
+	PORTRAIT_HERO_SIZES,
+} from '@/lib/invitation/hero-image-preload';
+import type { ImageDelivery } from '@/lib/assets/image-delivery';
+import { resolveExplicitImageDelivery } from '@/lib/assets/image-delivery.server';
 import ScrollConstellation from './ScrollConstellation.astro';
 
 interface Props {
@@ -15,6 +20,8 @@ interface Props {
 	nickname?: string;
 	date: string;
 	backgroundImage: ImageMetadata | ImageAsset;
+	/** A wide crop for phones held sideways; the portrait photograph serves every other screen. */
+	backgroundImageMobileLandscape?: { src: string; delivery?: ImageDelivery };
 	scrollLabel?: string;
 	highPriority?: boolean;
 	variant?: 'framed-portrait' | 'bleed-portrait' | 'cased-portrait' | 'passe-partout-portrait' | 'disco-stage';
@@ -25,7 +32,7 @@ interface Props {
 	ambientVideo?: { webm: string; mp4?: string; poster: string };
 }
 
-const { name, nameLeadWords, secondaryName, label, nickname, date, backgroundImage, scrollLabel: scrollLabelProp, highPriority = true, variant = 'framed-portrait', time, venueName, venueEvent, scrollCue, ambientVideo } = Astro.props;
+const { name, nameLeadWords, secondaryName, label, nickname, date, backgroundImage, backgroundImageMobileLandscape, scrollLabel: scrollLabelProp, highPriority = true, variant = 'framed-portrait', time, venueName, venueEvent, scrollCue, ambientVideo } = Astro.props;
 // bleed-portrait: the photograph runs to the edges and the letter states when and where in
 // written form; the scroll cue is a silver line instead of a phrase with an arrow.
 const isBleed = variant === 'bleed-portrait';
@@ -50,6 +57,9 @@ const source = backgroundImage.src;
 const delivery = 'delivery' in backgroundImage ? backgroundImage.delivery : undefined;
 const width = delivery?.width ?? ('width' in backgroundImage ? backgroundImage.width : 960);
 const height = delivery?.height ?? ('height' in backgroundImage ? backgroundImage.height : 1440);
+const landscapeSrc = backgroundImageMobileLandscape?.delivery
+	? await resolveExplicitImageDelivery(backgroundImageMobileLandscape.src, backgroundImageMobileLandscape.delivery, { width: 1920, quality: 84, format: 'webp' })
+	: backgroundImageMobileLandscape?.src;
 ---
 
 <section id="inicio" class="invitation-hero framed-portrait-hero" data-variant={variant} data-screenshot="invitation-open-hero" data-screenshot-section="hero">
@@ -61,7 +71,10 @@ const height = delivery?.height ?? ('height' in backgroundImage ? backgroundImag
 	)}
 	<div class="framed-portrait-hero__layout">
 		<figure class="framed-portrait-hero__photograph">
-			<CacheSafeImage src={source} delivery={delivery} alt={`Fotografía de ${name}`} width={width} height={height} sizes={PORTRAIT_HERO_SIZES} loading="eager" fetchpriority={highPriority ? 'high' : undefined} />
+			<picture class="framed-portrait-hero__picture">
+				{landscapeSrc && <source media={HERO_MOBILE_LANDSCAPE_MEDIA} srcset={landscapeSrc} />}
+				<CacheSafeImage src={source} delivery={delivery} alt={`Fotografía de ${name}`} width={width} height={height} sizes={PORTRAIT_HERO_SIZES} loading="eager" fetchpriority={highPriority ? 'high' : undefined} />
+			</picture>
 		</figure>
 		<div class="framed-portrait-hero__letter">
 			{label && <p class="framed-portrait-hero__occasion">{label}</p>}
@@ -108,6 +121,13 @@ const height = delivery?.height ?? ('height' in backgroundImage ? backgroundImag
 		<p class="framed-portrait-hero__invitation">{scrollLabel}<span aria-hidden="true"> ↓</span></p>
 	)}
 </section>
+
+<style>
+	/* The wrapper that picks the photograph never takes part in the figure's layout. */
+	.framed-portrait-hero__picture {
+		display: contents;
+	}
+</style>
 
 <script>
 	import { getMotionPreference } from '@/lib/invitation/reveal-manager';
