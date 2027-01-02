@@ -62,18 +62,19 @@ Footer remains a visual theme surface and has no independent section variant.
   experience: `editorial-cover` replaces the envelope with the editorial cover reveal; `veil`
   replaces it with a wind-blown veil over the real cover photo, which needs `envelope.veil` to place
   it on that photo (`sun`, `sunWide`, `ripple`, `rippleWide`, as fractions of the picture);
-  `celestial-letter`, `filmed-letter` and `mirror-ball` (need `envelope.openingVideo`), `jewel-case`
-  (needs the three pictures of `envelope.jewelCase`: `scene`, `lid`, `lidInside`), `satin-filigree`,
-  `seaside-lineart`, `silver-thread`, `storybook-lanterns` and `storybook-butterflies` are
-  standalone reveal skins that replace the preset-driven `data-variant`
-  (`resolveEnvelopeDataVariant` in `src/lib/invitation/reveal-card.ts`); `celestial-blue` keeps the
-  preset-driven `data-variant` and layers on top of it. See also
+  `celestial-letter`, `chapel-door`, `filmed-letter` and `mirror-ball` (need
+  `envelope.openingVideo`), `jewel-case` (needs the three pictures of `envelope.jewelCase`: `scene`,
+  `lid`, `lidInside`), `satin-filigree`, `seaside-lineart`, `silver-thread`, `storybook-lanterns`
+  and `storybook-butterflies` are standalone reveal skins that replace the preset-driven
+  `data-variant` (`resolveEnvelopeDataVariant` in `src/lib/invitation/reveal-card.ts`);
+  `celestial-blue` keeps the preset-driven `data-variant` and layers on top of it. See also
   [`invitation-creation-contract.md`](../../core/invitation-creation-contract.md).
-- **`openingVideo`**: `webm`, `mp4` and `poster` (the closed envelope or the still ball); for
-  `filmed-letter` also `lastFrame` (the blank finished letter); and for `filmed-letter` and
-  `mirror-ball` a `wide` cut with the same fields for screens from 4:5 up. Films live in
-  `public/videos/<slug>/` and never carry words. Their WebM is AV1 Main at level 4.0 or lower, and
-  always ships with its H.264 `mp4`; without `openingVideo` the theme's own opening stays.
+- **`openingVideo`**: `webm`, `mp4` and `poster` (the closed envelope, the still ball or the closed
+  door); for `filmed-letter` also `lastFrame` (the blank finished letter); and for `filmed-letter`,
+  `mirror-ball` and `chapel-door` a `wide` cut with the same fields for screens from 4:5 up. Films
+  live in `public/videos/<slug>/` and never carry words. Their WebM is AV1 Main at level 4.0 or
+  lower, and always ships with its H.264 `mp4`; without `openingVideo` the theme's own opening
+  stays.
 - **Demo openings** («Ver otra entrada», demos only): `entries` in the demo's `invitation.ts` lists
   its own opening first and then the ones a visitor may try with `?entrada=<id>`
   (`src/lib/invitation/demo-entry-catalog.ts`). Each one needs, in the demo's own colours, what the

@@ -14,7 +14,7 @@ export default defineDemoInvitation({
 			alt: 'María sonríe mirando a la cámara sobre el hombro de su mamá',
 		},
 	},
-	entries: ['carta', 'velo', 'revista'],
+	entries: ['puerta', 'velo', 'revista'],
 	entryContent: {
 		revista: {
 			coverEdition: 'especial',

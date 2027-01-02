@@ -43,7 +43,7 @@ const EXPECTED: Record<string, DemoEntryId[]> = {
 	'demo-boda-anil': ['hilo', 'carta', 'velo'],
 	'demo-brisa': ['velo', 'carta', 'hilo'],
 	'demo-cumple-luxury-hacienda': ['carta', 'pista', 'revista'],
-	'demo-bautizo-angelic-presence': ['carta', 'velo', 'revista'],
+	'demo-bautizo-angelic-presence': ['puerta', 'velo', 'revista'],
 	'demo-primera-comunion-angelic-presence': ['carta', 'velo', 'revista'],
 	'demo-graduacion-siguiente-capitulo': ['carta', 'pista', 'revista'],
 };

@@ -5,7 +5,15 @@ import type {
 } from '@/lib/schemas/content/envelope.schema';
 
 /** The ways an invitation can open that a visitor may try inside a demo (`?entrada=<id>`). */
-export const DEMO_ENTRY_IDS = ['carta', 'estuche', 'hilo', 'pista', 'revista', 'velo'] as const;
+export const DEMO_ENTRY_IDS = [
+	'carta',
+	'estuche',
+	'hilo',
+	'pista',
+	'puerta',
+	'revista',
+	'velo',
+] as const;
 export type DemoEntryId = (typeof DEMO_ENTRY_IDS)[number];
 
 interface DemoEntryRecipe {
@@ -16,7 +24,7 @@ interface DemoEntryRecipe {
 	description: string;
 	revealVariant: EnvelopeRevealVariant;
 	/** Name of the film this opening plays; every demo that offers it has its own cut. */
-	film?: 'opening' | 'ball';
+	film?: 'opening' | 'ball' | 'door';
 	/** Envelope fields this opening needs and the demo's own opening may not carry. */
 	envelope?: Record<string, unknown>;
 }
@@ -58,6 +66,14 @@ export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 		revealVariant: 'mirror-ball',
 		film: 'ball',
 	},
+	puerta: {
+		name: 'Puerta de la capilla',
+		label: 'Puerta',
+		description: 'Se abre la puerta y se entra hasta la portada',
+		revealVariant: 'chapel-door',
+		film: 'door',
+		envelope: { microcopy: 'Toque la puerta' },
+	},
 	revista: {
 		name: 'Portada de revista',
 		label: 'Revista',
@@ -74,7 +90,10 @@ export const DEMO_ENTRY_CATALOG: Record<DemoEntryId, DemoEntryRecipe> = {
 };
 
 /** The two cuts of a demo's film and their stills, as `public/videos/<slug>/` names them. */
-export function buildDemoFilm(slug: string, film: 'opening' | 'ball'): EnvelopeOpeningVideo {
+export function buildDemoFilm(
+	slug: string,
+	film: 'opening' | 'ball' | 'door',
+): EnvelopeOpeningVideo {
 	const cut = (name: string) => ({
 		webm: `/videos/${slug}/${name}.webm`,
 		mp4: `/videos/${slug}/${name}.mp4`,

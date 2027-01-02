@@ -77,6 +77,7 @@ export interface EnvelopeSealInput {
  */
 const STANDALONE_REVEAL_VARIANTS = [
 	'celestial-letter',
+	'chapel-door',
 	'disco-night',
 	'filmed-letter',
 	'ivory-medallion',

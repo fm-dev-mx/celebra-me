@@ -201,6 +201,13 @@ invitation profiles.
   has no letter to rest on: a film that is refused, late or stalled clears onto the cover, and
   reduced motion goes straight to it. Profiles tune it only through `--mirror-ball-*` tokens; the
   demos are its first consumers.
+- envelope.revealVariant chapel-door: a pre-rendered film of a closed door in a sunlit wall
+  (`envelope.openingVideo`, with a `wide` cut) that opens and is walked through onto the cover. It
+  shares the player of `mirror-ball`. The last 0.7 s of each cut must be the cover photograph as the
+  page frames it, held still, so the gate clears without a jump; the tall cut is 9:16 and the wide
+  one 16:10. The name goes on the bare wall and the action on the wood, so new films keep the door
+  where `_chapel-door.scss` expects it. Reduced motion goes straight to the cover. Profiles tune it
+  only through `--chapel-door-*` tokens; the Angelical demo is its first consumer.
 - envelope.revealVariant jewel-case: no envelope and no letter. A closed case seen from above
   carries the names, the date and the guest on its lid; on open the lid turns back, the view travels
   into the stone of the crown and its light clears onto the cover (3.2 s). Reduced motion clears the
