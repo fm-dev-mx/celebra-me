@@ -36,15 +36,17 @@ describe('door pass QR', () => {
 	);
 
 	it('opens from a button on the guest pass, in a dialog with the same quiet zone', () => {
-		const markup = readFileSync(
-			join(process.cwd(), 'src/components/invitation/PersonalizedAccess.astro'),
-			'utf8',
-		);
+		const readComponent = (name: string) =>
+			readFileSync(join(process.cwd(), 'src/components/invitation', name), 'utf8');
+		const markup = readComponent('PersonalizedAccess.astro');
+		const button = readComponent('DoorPassButton.astro');
+		expect(markup).toContain('<DoorPassButton class="access-card__door-open" />');
+		expect(markup).toContain('{isDoorPass && <DoorPassButton class="pass-still__open" />}');
 		expect(markup).toContain('const isDoorPass = liveQr !== null;');
-		expect(markup).toContain('data-door-pass-open');
+		expect(button).toContain('data-door-pass-open');
 		expect(markup).toContain('<dialog class="door-pass"');
 		expect(markup).toContain('viewBox={`-4 -4 ${QR_SIZE + 8} ${QR_SIZE + 8}`}');
-		expect(markup).toContain('Ver QR de acceso');
+		expect(button).toContain('Ver QR de acceso');
 		expect(markup).toContain('Suba el brillo de su pantalla');
 	});
 });

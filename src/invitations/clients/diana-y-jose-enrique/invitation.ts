@@ -196,13 +196,10 @@ const content: CanonicalEventContentInput = {
 			startsAt: WEDDING_TIMING.startsAtUtc,
 		},
 		personalizedAccess: {
-			variant: 'formal-pass',
+			variant: 'still-life',
 			presentationOptions: { checkInQr: true },
-			ticket: { signature: COUPLE_NAME, monogram: 'D · J' },
 			title: 'Pase personal',
-			subtitle: 'Será un placer celebrar con usted.',
-			noteText: 'Su pase incluye a {count} {personWord}.',
-			footerText: 'Confirme su asistencia y celebremos juntos.',
+			subtitle: `Boda de ${COUPLE_NAME}`,
 		},
 	},
 	thankYou: {

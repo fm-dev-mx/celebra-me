@@ -644,6 +644,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/thank-you/_still-life.scss',
 	},
 	{
+		section: 'personalizedAccess',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['rsvp.personalizedAccess'],
+		cssOwner: 'src/styles/themes/sections/personalized-access/_still-life.scss',
+	},
+	{
 		section: 'location',
 		variant: 'pinned-program',
 		default: false,

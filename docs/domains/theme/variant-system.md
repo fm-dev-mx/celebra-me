@@ -75,8 +75,8 @@ audit tooling (`pnpm invitation:published-audit`).
 - **RSVP:** `standard`, `editorial-press-pass`, `formal-register`, `reply-card`, `framed-register`,
   `engraved-register`.
 - **Personalized Access:** `standard`, `ornamented`, `editorial-pass`, `formal-pass`, `reply-card`,
-  `framed-pass`, `keepsake-pass` (one of eight printed keepsake styles, picked by
-  `presentationOptions.passStyle`).
+  `framed-pass`, `still-life` (the words on a photographed ticket), `keepsake-pass` (one of eight
+  printed keepsake styles, picked by `presentationOptions.passStyle`).
 - **Thank You:** `standard`, `editorial-back-cover`, `portrait-letter`, `full-bleed-photo`,
   `portrait-keepsake`, `last-song`, `ceremonial-closing`, `veiled-photo`, `inked-letter`,
   `still-life` (the words on one photograph); `full-bleed-photo` and `veiled-photo` require
@@ -378,6 +378,10 @@ invitation profiles.
   text of each cash gift and `note` are printed on the ground it leaves free (the upper part of the
   tall picture, the right side of the wide one); item titles and icons are not shown.
   `--gifts-still-*` (image, image-wide, ground, ink).
+- personalizedAccess.still-life: a photograph of a blank ticket fills the section; `title`, the
+  guest, `subtitle` and the date are printed on its body, and the seats, the children line and the
+  door code button on its tear-off stub; `noteText`, `footerText` and `ticket` are not shown.
+  `--pa-still-*` (image, image-wide, ground, ink, on-ink, focus).
 - thankYou.still-life: one photograph fills the last screen and the message, the names and the date
   are printed on the ground it leaves free (the upper part of the tall picture, the right side of
   the wide one); `image` and `ornament` are not shown. `--thank-you-still-*` (image, image-wide,

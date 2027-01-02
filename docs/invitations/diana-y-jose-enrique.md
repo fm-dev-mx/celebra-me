@@ -191,6 +191,8 @@ generated for this invitation.
 | ribbons wide    | 2560×1440 | WebP   | landscape   |        | production-ready | hero desktop | no        | rendered   | `opening-wide-open.webp`     |
 | veil tall       | 1344×2688 | WebP   | portrait    |        | production-ready | quote mobile | no        | generated  | `quote-veil.webp`            |
 | veil wide       | 2560×1440 | WebP   | landscape   |        | production-ready | quote wide   | no        | generated  | `quote-veil-wide.webp`       |
+| ticket tall     | 1008×1888 | WebP   | portrait    |        | production-ready | pass tall    | no        | generated  | `pass-ticket.webp`           |
+| ticket wide     | 1792×1008 | WebP   | landscape   |        | production-ready | pass wide    | no        | generated  | `pass-ticket-wide.webp`      |
 | petals tall     | 1008×1888 | WebP   | portrait    |        | production-ready | thanks tall  | no        | generated  | `thank-you-petals.webp`      |
 | petals wide     | 1792×1008 | WebP   | landscape   |        | production-ready | thanks wide  | no        | generated  | `thank-you-petals-wide.webp` |
 
@@ -202,6 +204,8 @@ generated for this invitation.
 | hero desktop | ribbons wide | `opening-wide-open.webp`     | yes: last frame of the opening |
 | quote mobile | veil tall    | `quote-veil.webp`            | no                             |
 | quote wide   | veil wide    | `quote-veil-wide.webp`       | no                             |
+| pass tall    | ticket tall  | `pass-ticket.webp`           | no                             |
+| pass wide    | ticket wide  | `pass-ticket-wide.webp`      | no                             |
 | thanks tall  | petals tall  | `thank-you-petals.webp`      | no                             |
 | thanks wide  | petals wide  | `thank-you-petals-wide.webp` | no                             |
 

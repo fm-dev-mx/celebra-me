@@ -1,0 +1,207 @@
+@use '../../../global/mixins' as mixins;
+
+// Measures are shares of the ticket (`cqw`), so the words keep their place on the picture; the
+// floors keep the small ones readable on a narrow phone.
+$title-size: max(18px, 5.2cqw);
+$title-size-wide: max(18px, 2.2cqw);
+$guest-size: 11.4cqw;
+$guest-size-long: 8.6cqw;
+$guest-size-wide: 5cqw;
+$guest-size-long-wide: 3.9cqw;
+$text-size: max(16px, 4.1cqw);
+$text-size-wide: max(16px, 1.6cqw);
+$hint-size-wide: max(16px, 1.4cqw);
+$seats-size: max(17px, 4.8cqw);
+$seats-size-wide: max(17px, 2cqw);
+$count-size: 20cqw;
+$count-size-wide: 8cqw;
+$button-size: max(16px, 4.3cqw);
+$button-size-wide: max(16px, 1.45cqw);
+
+// Still life (pass): a photograph of a blank ticket fills the section. The guest is printed on its
+// body and the seats and the door code on its tear-off stub: below the perforation in the tall
+// picture (1008:1888), to its right in the wide one (16:9). Profiles map the `--pa-still-*` tokens:
+// -image, -image-wide, -ground, -ink, -on-ink (the button text), -focus.
+.event-theme-wrapper .personalized-access[data-variant='still-life'] {
+	padding: 0;
+	background: var(--pa-still-ground, var(--color-surface-dark));
+	color: var(--pa-still-ink, var(--color-text-on-dark));
+
+	.personalized-access__container {
+		container-type: inline-size;
+		width: 100%;
+	}
+
+	.pass-still {
+		position: relative;
+		aspect-ratio: 1008 / 1888;
+		background: var(--pa-still-image, none) 50% / 100% 100% no-repeat;
+		text-align: center;
+	}
+
+	.pass-still__body,
+	.pass-still__stub {
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.pass-still__body {
+		inset: 7% 13% 54%;
+	}
+
+	.pass-still__stub {
+		inset: 53.5% 13% 8%;
+	}
+
+	.pass-still__title,
+	.pass-still__guest,
+	.pass-still__event,
+	.pass-still__seats,
+	.pass-still__party,
+	.pass-still__hint {
+		margin: 0;
+		color: inherit;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.pass-still__title {
+		font: 500 #{$title-size} / 1.2 var(--font-heading);
+	}
+
+	.pass-still__guest {
+		margin-top: 5cqw;
+		font: 500 #{$guest-size} / 1.08 var(--font-heading);
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+
+		&[data-long-name] {
+			font-size: $guest-size-long;
+		}
+	}
+
+	.pass-still__event {
+		margin-top: 5cqw;
+		font: 500 #{$text-size} / 1.4 var(--font-body);
+
+		span {
+			display: block;
+		}
+	}
+
+	.pass-still__seats {
+		font: 500 #{$seats-size} / 1.3 var(--font-body);
+	}
+
+	.pass-still__count {
+		display: block;
+		font: 500 #{$count-size} / 0.95 var(--font-heading);
+		font-variant-numeric: lining-nums;
+	}
+
+	.pass-still__party {
+		font: 500 #{$text-size} / 1.4 var(--font-body);
+	}
+
+	.pass-still__open {
+		display: inline-flex;
+		gap: 0.6em;
+		align-items: center;
+		justify-content: center;
+		min-height: 48px;
+		margin-top: 4cqw;
+		padding: 0 1.5em;
+		border: 0;
+		border-radius: var(--radius-pill);
+		background: var(--pa-still-ink, var(--color-text-on-dark));
+		color: var(--pa-still-on-ink, var(--color-surface-dark));
+		font: 500 #{$button-size} / 1.2 var(--font-body);
+		cursor: pointer;
+
+		svg {
+			flex: none;
+			width: 1.25em;
+			height: 1.25em;
+		}
+
+		&:focus-visible {
+			@include mixins.focus-ring(var(--pa-still-focus, var(--color-text-on-dark)), 3px);
+		}
+	}
+
+	.pass-still__hint {
+		margin-top: 2.6cqw;
+		font: 500 #{$text-size} / 1.4 var(--font-body);
+	}
+
+	// Narrower than this, the stub of the wide ticket cannot hold the button and the children line.
+	@include mixins.respond-to(md) {
+		.pass-still {
+			aspect-ratio: 16 / 9;
+			background-image: var(--pa-still-image-wide, var(--pa-still-image, none));
+		}
+
+		.pass-still__body {
+			inset: 14% 28% 12% 9%;
+		}
+
+		.pass-still__stub {
+			inset: 14% 7% 12% 77.5%;
+		}
+
+		.pass-still__title {
+			font-size: $title-size-wide;
+		}
+
+		.pass-still__guest {
+			margin-top: 1.8cqw;
+			font-size: $guest-size-wide;
+
+			&[data-long-name] {
+				font-size: $guest-size-long-wide;
+			}
+		}
+
+		.pass-still__event {
+			margin-top: 2cqw;
+			font-size: $text-size-wide;
+		}
+
+		.pass-still__seats {
+			font-size: $seats-size-wide;
+		}
+
+		.pass-still__count {
+			font-size: $count-size-wide;
+		}
+
+		.pass-still__party {
+			font-size: $hint-size-wide;
+			line-height: 1.25;
+		}
+
+		.pass-still__open {
+			flex-direction: column;
+			gap: 0.5em;
+			width: 100%;
+			max-width: 9.5em;
+			min-height: max(48px, 3.9cqw);
+			margin-top: 2cqw;
+			padding: 0.8em 0;
+			border-radius: var(--radius-lg);
+			font-size: $button-size-wide;
+
+			span {
+				max-width: 5.5em;
+			}
+		}
+
+		.pass-still__hint {
+			margin-top: 1.2cqw;
+			font-size: $hint-size-wide;
+		}
+	}
+}

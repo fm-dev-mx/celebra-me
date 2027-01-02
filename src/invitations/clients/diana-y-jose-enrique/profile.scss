@@ -111,6 +111,14 @@
 	--gifts-still-ground: rgb(27 52 83);
 	--gifts-still-ink: var(--ribbon-pearl);
 
+	// Pass: a blank navy ticket on paper of its own blue, and the words printed on it
+	--pa-still-image: url('./assets/pass-ticket.webp');
+	--pa-still-image-wide: url('./assets/pass-ticket-wide.webp');
+	--pa-still-ground: rgb(31 59 102);
+	--pa-still-ink: var(--ribbon-pearl);
+	--pa-still-on-ink: var(--ribbon-navy);
+	--pa-still-focus: rgb(109 159 208);
+
 	// Thank you: petals at rest on pale blue, and the farewell on the bare ground
 	--thank-you-still-image: url('./assets/thank-you-petals.webp');
 	--thank-you-still-image-wide: url('./assets/thank-you-petals-wide.webp');
