@@ -73,7 +73,7 @@ audit tooling (`pnpm invitation:published-audit`).
   number pill; the cash gift as a strip; tokens `--gifts-tag-*`), `framed-card`, `sealed-envelope`,
   `still-life` (the words on one photograph; only cash gifts with a text).
 - **RSVP:** `standard`, `editorial-press-pass`, `formal-register`, `reply-card`, `framed-register`,
-  `engraved-register`.
+  `engraved-register`, `still-life` (the form on one photograph).
 - **Personalized Access:** `standard`, `ornamented`, `editorial-pass`, `formal-pass`, `reply-card`,
   `framed-pass`, `still-life` (the words on a photographed ticket), `keepsake-pass` (one of eight
   printed keepsake styles, picked by `presentationOptions.passStyle`).
@@ -382,6 +382,11 @@ invitation profiles.
   guest, `subtitle` and the date are printed on its body, and the seats, the children line and the
   door code button on its tear-off stub; `noteText`, `footerText` and `ticket` are not shown.
   `--pa-still-*` (image, image-wide, ground, ink, on-ink, focus).
+- rsvp.still-life: one photograph fills the section and the form, the sent answer and the locked
+  notice are written on the ground it leaves free (the lower two thirds of the tall picture, the
+  right side of the wide one). The section grows with its content. System eyebrows and the drawings
+  of the sent answer are not shown; an empty `confirmationMessage` leaves only the answer subtitle.
+  `--rsvp-still-*` (image, image-wide, ground, ink, on-ink, fill, error, focus).
 - thankYou.still-life: one photograph fills the last screen and the message, the names and the date
   are printed on the ground it leaves free (the upper part of the tall picture, the right side of
   the wide one); `image` and `ornament` are not shown. `--thank-you-still-*` (image, image-wide,

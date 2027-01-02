@@ -35,7 +35,12 @@ const STEP_HEADINGS: Record<RsvpStep, string> = {
 
 type StepActionsProps = Pick<
 	RsvpFormViewProps,
-	'isSubmitting' | 'submitStatus' | 'buttonLabel' | 'attendanceStatus' | 'onCancelEdit'
+	| 'isSubmitting'
+	| 'submitStatus'
+	| 'buttonLabel'
+	| 'attendanceStatus'
+	| 'onCancelEdit'
+	| 'variant'
 > & {
 	step: RsvpStep;
 	onContinue: () => void;
@@ -48,6 +53,7 @@ function StepActions({
 	submitStatus,
 	buttonLabel,
 	attendanceStatus,
+	variant,
 	onContinue,
 	onBack,
 	onCancelEdit,
@@ -70,6 +76,7 @@ function StepActions({
 							submitStatus={submitStatus}
 							buttonLabel={buttonLabel}
 							attendanceStatus={attendanceStatus}
+							variant={variant}
 						/>
 					</span>
 				</button>
@@ -328,6 +335,7 @@ export const RsvpStepsFormView = forwardRef<HTMLElement, RsvpStepsFormViewProps>
 					submitStatus={submitStatus}
 					buttonLabel={buttonLabel}
 					attendanceStatus={attendanceStatus}
+					variant={variant}
 					onContinue={handleContinue}
 					onBack={back}
 					onCancelEdit={showCancelEdit ? onCancelEdit : undefined}

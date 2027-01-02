@@ -19,7 +19,7 @@ const { title, variant, lockedMessage } = Astro.props;
 		data-state="locked"
 	>
 		<header class="rsvp__header">
-			{variant !== 'reply-card' && (
+			{variant !== 'reply-card' && variant !== 'still-life' && (
 				<>
 					<p class="rsvp__eyebrow">RSVP</p>
 					<span class="rsvp__separator" aria-hidden="true">◆</span>

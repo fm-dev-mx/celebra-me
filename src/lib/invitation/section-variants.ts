@@ -371,6 +371,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/rsvp/_engraved-register.scss',
 	},
 	{
+		section: 'rsvp',
+		variant: 'still-life',
+		default: false,
+		prerequisites: noSpecialPrerequisites,
+		cssOwner: 'src/styles/themes/sections/rsvp/_still-life.scss',
+	},
+	{
 		section: 'personalizedAccess',
 		variant: 'standard',
 		default: true,

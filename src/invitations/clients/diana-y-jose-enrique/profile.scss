@@ -111,6 +111,15 @@
 	--gifts-still-ground: rgb(27 52 83);
 	--gifts-still-ink: var(--ribbon-pearl);
 
+	// Reply: a fountain pen on pale blue, and the form on the bare ground
+	--rsvp-still-image: url('./assets/rsvp-pen.webp');
+	--rsvp-still-image-wide: url('./assets/rsvp-pen-wide.webp');
+	--rsvp-still-ground: rgb(159 179 192);
+	--rsvp-still-ink: var(--ribbon-navy);
+	--rsvp-still-on-ink: var(--ribbon-pearl);
+	--rsvp-still-fill: rgb(255 255 255 / 24%);
+	--rsvp-still-focus: rgb(109 159 208);
+
 	// Pass: a blank navy ticket on paper of its own blue, and the words printed on it
 	--pa-still-image: url('./assets/pass-ticket.webp');
 	--pa-still-image-wide: url('./assets/pass-ticket-wide.webp');

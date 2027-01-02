@@ -174,12 +174,19 @@ const content: CanonicalEventContentInput = {
 		],
 	},
 	rsvp: {
-		variant: 'formal-register',
+		variant: 'still-life',
 		title: 'Confirme su asistencia',
 		subcopy: 'Le pedimos responder a más tardar el 1 de abril de 2027.',
 		accessMode: 'personalized-only',
 		confirmationMode: 'api',
-		confirmationMessage: 'Su respuesta quedó registrada. Le esperamos.',
+		flow: 'steps',
+		holdPosition: true,
+		labels: {
+			notesLabel: `Mensaje para ${COUPLE_NAME}`,
+			notesPlaceholder: `Escriba un mensaje para ${COUPLE_NAME}...`,
+		},
+		// The subtitle of each answer says it all.
+		confirmationMessage: '',
 		responseMessages: {
 			confirmed: {
 				title: 'Confirmación recibida, {guestName}.',
