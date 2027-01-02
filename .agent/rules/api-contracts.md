@@ -100,9 +100,23 @@ Full implementation in `src/lib/rsvp/security/csrf.ts`.
   include `X-CSRF-Token`. Exceptions: `/api/webhook`, `/api/stripe`, `/api/supabase` (see
   `shouldSkipCsrfValidation`).
 - **Admin strong session**: Every admin API route must call `requireAdminStrongSession` (directly or
-  through `requireAdminMutationAccess`) before the handler.
+  through `requireAdminMutationAccess`) before the handler. Single exception, approved by the owner
+  on 2027-01-02: `GET /api/agent/commercial` (see below).
 - **Rate limiting**: Every admin API route must call `requireAdminRateLimit` with the appropriate
   operation key (directly or through `requireAdminMutationAccess`).
+
+### Agent read exception
+
+`GET /api/agent/commercial` lets an agent read commercial figures without a session. It is not a
+precedent: a second route needs its own owner approval. It must keep all of this:
+
+- Read-only: `GET` only, outside `/api/dashboard`, so it protects itself.
+- Order: rate limit (10 per minute per IP) → 404 while `AGENT_READ_TOKEN` is missing or shorter than
+  32 characters → 401 unless the key arrives in `Authorization: Bearer` → loaders. Never in the URL.
+- The response is an allow-list built field by field in
+  `src/lib/commercial/agent-commercial.server.ts`: figures only, never order references, customers,
+  phones, emails, guests, chats or error messages.
+- `no-store`, and the log records only the access outcome.
 
 ## Out of Scope
 

@@ -80,6 +80,8 @@ interface ImportMetaEnv {
 	readonly WHATSAPP_ACCESS_TOKEN: string;
 	/** Server-only WhatsApp Business phone number id for Cloud API requests. */
 	readonly WHATSAPP_PHONE_NUMBER_ID: string;
+	/** Server-only key of the read-only agent figures; the route answers 404 without it. */
+	readonly AGENT_READ_TOKEN: string;
 }
 
 interface ImportMeta {
