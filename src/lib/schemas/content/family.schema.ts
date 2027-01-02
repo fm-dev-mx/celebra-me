@@ -82,6 +82,7 @@ export const familySchema = z
 		structuredFamilySchema.strict().extend({ variant: z.literal(FAMILY_VARIANTS[1]) }),
 		structuredFamilySchema.strict().extend({ variant: z.literal(FAMILY_VARIANTS[2]) }),
 		structuredFamilySchema.strict().extend({ variant: z.literal('framed-groups') }),
+		familyBaseSchema.strict().extend({ variant: z.literal('place-cards') }),
 	])
 	.superRefine((data, ctx) => {
 		if (data.godparents && data.godparentGroups) {
@@ -89,6 +90,21 @@ export const familySchema = z
 				code: 'custom',
 				message: 'Use either godparents or godparentGroups, not both',
 				path: ['godparentGroups'],
+			});
+		}
+		// The picture has four cards, and each one takes a title and two lines of names.
+		if (
+			data.variant === 'place-cards' &&
+			(data.groups?.length !== 4 ||
+				data.godparents ||
+				data.godparentGroups ||
+				data.groups.some(({ items }) => items.length > 2 || items.some(({ role }) => role)))
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				message:
+					'place-cards requires exactly four groups and no other names: one card each, one or two names without role',
+				path: ['groups'],
 			});
 		}
 		if (

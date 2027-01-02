@@ -1,0 +1,488 @@
+@use '../../../global/mixins' as mixins;
+
+// The form sits on the plain part of the picture; the floors keep it readable on a narrow phone.
+// The title shrinks faster there, so a short one stays on a single line.
+$title-size: clamp(25px, min(8.4vw, 10.4vw - 8px), 48px);
+$title-size-wide: clamp(28px, min(3.4vw, 7svh), 60px);
+$step-size: clamp(23px, 6vw, 30px);
+$step-size-wide: clamp(21px, 2.1vw, 32px);
+$answer-size: clamp(28px, 7.6vw, 42px);
+$answer-size-wide: clamp(26px, min(3vw, 6.4svh), 52px);
+$text-size: 17px;
+$control-size: 18px;
+$hint-size: 16px;
+
+// Still life (RSVP): one photograph fills the section and the form is written on the ground it
+// leaves free: below the first third of the tall picture (about 1:1.75) and on the right side of
+// the wide one (16:9). Profiles map the `--rsvp-still-*` tokens: -image, -image-wide, -ground, -ink,
+// -on-ink (the button text), -fill (answers and fields), -error, -focus.
+.event-theme-wrapper .rsvp-section:has(.rsvp[data-variant='still-life']) {
+	display: block;
+
+	// The centred grid of the base would shrink the photograph to its text.
+	place-items: stretch;
+	min-block-size: 0;
+	padding: 0;
+	background: none;
+
+	// The lantern of the step flow does not belong to the picture.
+	&::after {
+		display: none;
+	}
+}
+
+.event-theme-wrapper .rsvp-section .rsvp[data-variant='still-life'] {
+	--still-height: max(100svh, min(190vw, 1120px), 800px);
+	--still-ink: var(--rsvp-still-ink, var(--color-text-primary));
+	--still-on-ink: var(--rsvp-still-on-ink, var(--color-surface-primary));
+	--still-fill: var(--rsvp-still-fill, transparent);
+	--still-line: 1.5px solid var(--still-ink);
+	--still-focus: var(--rsvp-still-focus, var(--still-ink));
+	--rsvp-error-text: var(--rsvp-still-error, rgb(112 14 22));
+	--rsvp-error-field: var(--rsvp-error-text);
+
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	max-width: none;
+	min-height: var(--still-height);
+	padding: calc(var(--still-height) * 0.35) 24px 32px;
+	border: 0;
+	border-radius: 0;
+	background: var(--rsvp-still-image, none) 52% 30% / cover no-repeat
+		var(--rsvp-still-ground, var(--color-surface-primary));
+	backdrop-filter: none;
+	box-shadow: none;
+	color: var(--still-ink);
+	font-family: var(--font-body);
+	font-size: $text-size;
+	font-weight: 500;
+	line-height: 1.5;
+	text-align: center;
+
+	> * {
+		width: 100%;
+		max-width: 440px;
+	}
+
+	.rsvp__header {
+		margin: 0;
+		text-align: inherit;
+	}
+
+	.rsvp__title,
+	.rsvp-steps__heading,
+	.rsvp__greeting-message {
+		margin: 0;
+		color: inherit;
+		font-family: var(--font-heading);
+		font-weight: 500;
+		letter-spacing: 0;
+		text-align: inherit;
+		text-transform: none;
+		text-wrap: balance;
+	}
+
+	.rsvp__title {
+		font-size: $title-size;
+		line-height: 1.12;
+	}
+
+	.rsvp__subcopy,
+	.rsvp__deadline,
+	.rsvp__greeting-message-body,
+	.rsvp__greeting-submessage,
+	.rsvp__locked-message,
+	.rsvp__locked-detail,
+	.rsvp__closed,
+	.rsvp__demo-footer {
+		max-width: 30ch;
+		margin: 10px auto 0;
+		padding: 0;
+		color: inherit;
+		font-family: inherit;
+		font-size: $text-size;
+		letter-spacing: 0;
+		line-height: 1.5;
+		text-align: inherit;
+		text-wrap: balance;
+	}
+
+	.rsvp__form {
+		gap: 0;
+	}
+
+	.rsvp-steps__progress {
+		display: block;
+		margin: 22px 0 0;
+	}
+
+	.rsvp-steps__track {
+		display: none;
+	}
+
+	.rsvp-steps__count {
+		color: inherit;
+		font-family: inherit;
+		font-size: $hint-size;
+		font-variant-caps: normal;
+		letter-spacing: 0;
+	}
+
+	.rsvp-steps__panel {
+		display: block;
+	}
+
+	.rsvp-steps__heading {
+		margin-top: 2px;
+		font-size: $step-size;
+		line-height: 1.2;
+
+		&:focus-visible {
+			outline: none;
+		}
+	}
+
+	// The step heading already asks the question; the labels stay for screen readers.
+	.rsvp-steps .rsvp__legend,
+	.rsvp-steps .rsvp__notes-label {
+		@include mixins.visually-hidden;
+	}
+
+	.rsvp__radio-group {
+		grid-template-columns: 1fr;
+		gap: 12px;
+		margin: 14px 0 0;
+	}
+
+	.rsvp__radio-card {
+		justify-content: flex-start;
+		gap: 14px;
+		min-height: 56px;
+		padding: 0 18px;
+		border: var(--still-line);
+		border-radius: var(--radius-xs);
+		background: var(--still-fill);
+		box-shadow: none;
+		color: inherit;
+		text-align: start;
+
+		&:hover,
+		&:has(input:checked) {
+			border-color: var(--still-ink);
+			background: var(--still-fill);
+			box-shadow: none;
+		}
+
+		&:focus-within {
+			box-shadow: none;
+		}
+
+		&:has(input:focus-visible) {
+			@include mixins.focus-ring(var(--still-focus), 3px);
+		}
+
+		.rsvp__radio-label,
+		&:has(input:checked) .rsvp__radio-label {
+			color: inherit;
+			font-family: inherit;
+			font-size: $control-size;
+			font-weight: 500;
+			letter-spacing: 0;
+		}
+
+		.rsvp__radio-indicator,
+		input:focus-visible + .rsvp__radio-indicator {
+			width: 20px;
+			height: 20px;
+			border-color: currentcolor;
+			background: none;
+			box-shadow: none;
+		}
+
+		&:has(input:checked) .rsvp__radio-indicator::after {
+			background: currentcolor;
+		}
+	}
+
+	// One-card flow: the given answer, folded.
+	.rsvp__attendance-summary,
+	.rsvp__attendance-summary-label,
+	.rsvp__attendance-summary-value,
+	.rsvp__attendance-change {
+		border-color: currentcolor;
+		background: none;
+		color: inherit;
+		font-family: inherit;
+		font-size: $hint-size;
+		letter-spacing: 0;
+		text-align: start;
+		text-transform: none;
+	}
+
+	.rsvp__grid {
+		gap: 0;
+	}
+
+	.rsvp__field {
+		gap: 6px;
+		margin-top: 14px;
+		text-align: start;
+
+		.rsvp__label {
+			color: inherit;
+			font-family: inherit;
+			font-size: $text-size;
+			letter-spacing: 0;
+			line-height: 1.5;
+			text-transform: none;
+		}
+
+		.rsvp__field-line {
+			display: none;
+		}
+
+		.rsvp__field-error {
+			padding: 0;
+			font-family: inherit;
+			font-size: $hint-size;
+			line-height: 1.35;
+		}
+
+		input:not([type='radio']),
+		select,
+		textarea {
+			min-height: 56px;
+			padding: 12px 16px;
+			border: var(--still-line);
+			border-radius: var(--radius-xs);
+			background-color: var(--still-fill);
+			color: inherit;
+			font-family: inherit;
+			font-size: $control-size;
+
+			&:focus {
+				border-color: var(--still-ink);
+				background-color: var(--still-fill);
+				box-shadow: none;
+			}
+
+			&:focus-visible {
+				@include mixins.focus-ring(var(--still-focus), 3px);
+			}
+		}
+
+		textarea {
+			height: 112px;
+			min-height: 112px;
+			max-height: 112px;
+			resize: none;
+
+			&::placeholder {
+				color: inherit;
+				opacity: 82%;
+			}
+		}
+	}
+
+	.rsvp__fieldset {
+		margin-top: 0;
+	}
+
+	// The party and message fields are the whole step, so nothing folds and the ring is not cut.
+	.rsvp__extra-fields,
+	.rsvp__extra-fields-inner {
+		overflow: visible;
+	}
+
+	.rsvp-steps__panel .rsvp__guest-hint {
+		margin: 8px 0 0;
+		padding: 0;
+		color: inherit;
+		font-family: inherit;
+		font-size: $hint-size;
+		line-height: 1.45;
+		text-align: start;
+	}
+
+	.rsvp__error {
+		margin-top: 12px;
+		padding: 10px 14px;
+		border: 1.5px solid var(--rsvp-error-text);
+		border-radius: var(--radius-xs);
+		background: var(--still-fill);
+		font-family: inherit;
+		font-size: $hint-size;
+		text-align: start;
+	}
+
+	.rsvp-steps__actions {
+		display: block;
+		margin: 0;
+	}
+
+	.rsvp__button,
+	.rsvp__secondary-button,
+	.rsvp__cancel-link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 52px;
+		padding: 0 16px;
+		border-radius: var(--radius-xs);
+		box-shadow: none;
+		color: inherit;
+		font-family: inherit;
+		font-size: $text-size;
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1.3;
+		text-transform: none;
+		filter: none;
+		transform: none;
+
+		&:focus-visible {
+			@include mixins.focus-ring(var(--still-focus), 3px);
+		}
+	}
+
+	.rsvp__button,
+	.rsvp__button:hover:not(:disabled),
+	.rsvp__button:active:not(:disabled) {
+		margin-top: 16px;
+		border: 0;
+		background: var(--still-ink);
+		box-shadow: none;
+		color: var(--still-on-ink);
+		font-size: $control-size;
+		font-weight: 600;
+		filter: none;
+		transform: none;
+	}
+
+	// Sending: the button keeps its ink, so the words stay readable while it waits.
+	.rsvp__button:disabled {
+		opacity: 100%;
+
+		.rsvp__button-text {
+			letter-spacing: 0;
+			opacity: 100%;
+		}
+	}
+
+	.rsvp__calendar {
+		margin-top: 22px;
+	}
+
+	.rsvp__calendar .rsvp__button,
+	.rsvp__calendar .rsvp__button:hover:not(:disabled),
+	.rsvp__calendar .rsvp__button:active:not(:disabled) {
+		gap: 10px;
+		margin-top: 0;
+		border: var(--still-line);
+		background: none;
+		color: inherit;
+		font-size: $text-size;
+		font-weight: 500;
+	}
+
+	.rsvp__calendar-popover {
+		border: var(--still-line);
+		border-radius: var(--radius-xs);
+		background: var(--still-on-ink);
+		box-shadow: none;
+	}
+
+	.rsvp__calendar-option {
+		min-height: 48px;
+		color: inherit;
+		font-family: inherit;
+		font-size: $text-size;
+		font-weight: 500;
+		letter-spacing: 0;
+		text-transform: none;
+
+		&:focus-visible {
+			@include mixins.focus-ring(var(--still-focus), 3px);
+		}
+	}
+
+	.rsvp__cancel-link,
+	.rsvp__secondary-button,
+	.rsvp__secondary-button:hover {
+		min-height: 48px;
+		margin-top: 4px;
+		border: 0;
+		background: none;
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 5px;
+	}
+
+	.rsvp__edit-response {
+		margin: 0;
+	}
+
+	.rsvp__greeting {
+		display: block;
+		padding: 0;
+		text-align: inherit;
+	}
+
+	.rsvp__greeting-message {
+		font-size: $answer-size;
+		line-height: 1.16;
+	}
+
+	.rsvp__greeting-message-body,
+	.rsvp__greeting-submessage {
+		margin-top: 14px;
+	}
+
+	@media (aspect-ratio >= 1 / 1) {
+		--still-height: max(100svh, 560px);
+
+		align-items: flex-end;
+		justify-content: center;
+		padding: 24px 6vw;
+		background-image: var(--rsvp-still-image-wide, var(--rsvp-still-image, none));
+		background-position: 0 50%;
+		text-align: start;
+
+		> * {
+			max-width: min(41vw, 520px);
+		}
+
+		.rsvp__title {
+			font-size: $title-size-wide;
+		}
+
+		.rsvp-steps__heading {
+			font-size: $step-size-wide;
+		}
+
+		.rsvp__greeting-message {
+			font-size: $answer-size-wide;
+		}
+
+		.rsvp__subcopy,
+		.rsvp__deadline,
+		.rsvp__greeting-message-body,
+		.rsvp__greeting-submessage,
+		.rsvp__locked-message,
+		.rsvp__locked-detail,
+		.rsvp__closed,
+		.rsvp__demo-footer {
+			max-width: 34ch;
+			margin-inline: 0;
+		}
+
+		.rsvp__cancel-link,
+		.rsvp__secondary-button {
+			justify-content: flex-start;
+			padding-inline: 0;
+		}
+	}
+}

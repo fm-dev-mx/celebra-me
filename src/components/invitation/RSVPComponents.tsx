@@ -67,8 +67,8 @@ export function RsvpVisibleHeader({
 	variant?: RsvpVariant;
 }) {
 	const isEditorialPressPass = variant === 'editorial-press-pass';
-	// The reply card is titled by its own heading; system eyebrows do not belong on it.
-	const isReplyCard = variant === 'reply-card';
+	// These two are titled by their own heading; system eyebrows do not belong on them.
+	const hasOwnHeading = variant === 'reply-card' || variant === 'still-life';
 	const { eventType, deadlineLabel } = useRsvpContext();
 	const edition = resolveEventEdition(eventType);
 
@@ -77,7 +77,7 @@ export function RsvpVisibleHeader({
 			{isEditorialPressPass && (
 				<p className="rsvp__access-kicker">CONFIRMACIÓN DE ASISTENCIA</p>
 			)}
-			{!isReplyCard && (
+			{!hasOwnHeading && (
 				<>
 					<p className="rsvp__eyebrow">{eyebrow}</p>
 					<span className="rsvp__separator" aria-hidden="true">
@@ -123,14 +123,18 @@ export function SubmitButtonText({
 	submitStatus,
 	buttonLabel,
 	attendanceStatus,
+	variant,
 }: {
 	submitStatus: 'idle' | 'loading' | 'success' | 'error';
 	buttonLabel: string;
 	attendanceStatus?: 'confirmed' | 'declined' | null;
+	variant?: RsvpVariant;
 }) {
 	if (submitStatus === 'loading') return 'Enviando...';
 	if (submitStatus === 'success') return '¡Confirmado!';
-	if (attendanceStatus === 'declined') return 'ENVIAR RESPUESTA';
+	if (attendanceStatus === 'declined') {
+		return variant === 'still-life' ? 'Enviar respuesta' : 'ENVIAR RESPUESTA';
+	}
 	return buttonLabel;
 }
 SubmitButtonText.displayName = 'SubmitButtonText';
@@ -285,11 +289,13 @@ export const SubmittedState = forwardRef<
 				aria-live="polite"
 				aria-atomic="true"
 			>
-				<div className="rsvp__greeting-icon">
-					{isConfirmed ? <CheckSealIcon size={64} /> : <HeartbreakIcon size={64} />}
-				</div>
+				{variant !== 'still-life' && (
+					<div className="rsvp__greeting-icon">
+						{isConfirmed ? <CheckSealIcon size={64} /> : <HeartbreakIcon size={64} />}
+					</div>
+				)}
 				<h2 className="rsvp__greeting-message">{greetingTitle}</h2>
-				{isConfirmed && (
+				{isConfirmed && confirmationMessage && (
 					<p className="rsvp__greeting-message-body">{confirmationMessage}</p>
 				)}
 
@@ -596,6 +602,7 @@ export const RsvpFormView = forwardRef<HTMLElement, RsvpFormViewProps>((props, r
 									submitStatus={submitStatus}
 									buttonLabel={buttonLabel}
 									attendanceStatus={attendanceStatus}
+									variant={variant}
 								/>
 							</span>
 						</button>

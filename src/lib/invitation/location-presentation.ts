@@ -34,7 +34,8 @@ export interface LocationPresentationOptions {
 	revealSurface?: LocationRevealSurface;
 	/**
 	 * `list` (default) keeps indications as numbered notes; `band` presents them as their own
-	 * titled band: the first indication featured, the rest as notes under a separator.
+	 * titled band: the first indication featured, the rest as notes under a separator; `enclosure`
+	 * prints them on a small card; `still-life` prints them on one photograph that fills the section.
 	 */
 	indicationsLayout?: LocationIndicationsLayout;
 	/** Indications layout; `list` when omitted. */
@@ -65,7 +66,7 @@ export type LocationScene = (typeof LOCATION_SCENES)[number];
 export const LOCATION_VENUE_CARDS = ['compact', 'plate-last'] as const;
 export type LocationVenueCard = (typeof LOCATION_VENUE_CARDS)[number];
 
-export const LOCATION_INDICATIONS_LAYOUTS = ['list', 'band', 'enclosure'] as const;
+export const LOCATION_INDICATIONS_LAYOUTS = ['list', 'band', 'enclosure', 'still-life'] as const;
 export type LocationIndicationsLayout = (typeof LOCATION_INDICATIONS_LAYOUTS)[number];
 
 export function resolveLocationMediaMode(

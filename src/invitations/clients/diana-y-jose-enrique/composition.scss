@@ -1,0 +1,9 @@
+@use '../../../styles/fonts/montserrat-latin';
+@use '../../../styles/fonts/playfair-display-italic';
+
+// Diana y José Enrique: the cover and the opening come from the shared still-life hero and
+// tied-ribbons gate; this file keeps only the ground of the invitation.
+.event--diana-y-jose-enrique.theme-preset--jewelry-box-wedding {
+	background-color: var(--ribbon-paper);
+	color: var(--ribbon-navy);
+}

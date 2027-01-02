@@ -1,0 +1,80 @@
+// Measures are shares of the section (`cqw`, `cqh`), so the words keep their place on the picture.
+$message-size: min(6.5cqw, 3.5cqh);
+$message-size-wide: max(18px, min(2.3cqw, 4.6cqh));
+$name-size: min(9.6cqw, 5.4cqh);
+$name-size-wide: min(3.9cqw, 8cqh);
+$date-size: max(16px, min(4.2cqw, 2.2cqh));
+$date-size-wide: max(16px, min(1.4cqw, 2.6cqh));
+
+// Still life (thank you): one photograph fills the last screen and the farewell goes on the ground
+// it leaves free: the upper part of the tall picture (about 1:1.9) and the right side of the wide
+// one (16:9). Profiles map the `--thank-you-still-*` tokens: -image, -image-wide, -ground, -ink.
+.event-theme-wrapper .thank-you-section[data-variant='still-life'] {
+	container-type: size;
+	box-sizing: border-box;
+	height: max(100svh, 560px, 150vw);
+	min-height: 0;
+	padding: 0;
+	background: var(--thank-you-still-image, none) 50% 100% / cover no-repeat
+		var(--thank-you-still-ground, var(--color-surface-primary));
+	color: var(--thank-you-still-ink, var(--color-text-primary));
+
+	&::before {
+		display: none;
+	}
+
+	.thank-you-still {
+		position: absolute;
+		inset: 12cqh 8cqw auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	.thank-you-still__message,
+	.thank-you-still__name,
+	.thank-you-still__date {
+		margin: 0;
+		color: inherit;
+		text-wrap: balance;
+	}
+
+	.thank-you-still__message {
+		max-width: 17em;
+		font: 400 #{$message-size} / 1.42 var(--font-heading);
+	}
+
+	.thank-you-still__name {
+		margin-top: 4.2cqh;
+		font: 500 #{$name-size} / 1.12 var(--font-heading);
+	}
+
+	.thank-you-still__date {
+		margin-top: 1.6cqh;
+		font: 500 #{$date-size} / 1.4 var(--font-body);
+	}
+
+	@media (aspect-ratio >= 1 / 1) {
+		height: clamp(390px, 100svh, 60vw);
+		background-image: var(--thank-you-still-image-wide, var(--thank-you-still-image, none));
+		background-position: 0 50%;
+
+		.thank-you-still {
+			inset: 0 3cqw 0 58cqw;
+			justify-content: center;
+		}
+
+		.thank-you-still__message {
+			font-size: $message-size-wide;
+		}
+
+		.thank-you-still__name {
+			font-size: $name-size-wide;
+		}
+
+		.thank-you-still__date {
+			font-size: $date-size-wide;
+		}
+	}
+}

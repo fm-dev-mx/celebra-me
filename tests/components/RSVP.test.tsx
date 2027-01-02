@@ -1914,4 +1914,29 @@ describe('RSVP Component', () => {
 			).toBe(false);
 		});
 	});
+
+	describe('still-life variant', () => {
+		it('sends a declined answer without system eyebrows, drawings or an empty message', async () => {
+			const user = userEvent.setup();
+			const { container } = render(
+				<RSVP
+					{...defaultProps}
+					variant="still-life"
+					flow="steps"
+					confirmationMessage=""
+					initialGuestData={{ ...defaultProps.initialGuestData, fullName: 'Ana Ruiz' }}
+				/>,
+			);
+
+			expect(container.querySelector('.rsvp__eyebrow')).toBeNull();
+			await user.click(screen.getByRole('radio', { name: /No podré asistir/ }));
+			await user.click(await screen.findByRole('button', { name: 'Enviar respuesta' }));
+
+			await waitFor(() =>
+				expect(container.querySelector('.rsvp__greeting-message')).not.toBeNull(),
+			);
+			expect(container.querySelector('.rsvp__greeting-icon')).toBeNull();
+			expect(container.querySelector('.rsvp__greeting-message-body')).toBeNull();
+		});
+	});
 });

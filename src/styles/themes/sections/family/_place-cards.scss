@@ -1,0 +1,159 @@
+$card-name-size: max(17px, calc(var(--picture-width) * 0.0445));
+$title-size-wide: clamp(1.4rem, 2.9vw, 4rem);
+$card-name-size-wide: max(17px, calc(var(--picture-width) * 0.0165));
+
+// Place cards (family): a photograph of blank cards fills the screen and every pair of names is
+// printed on its own card. The tall picture holds five cards, the first for the title; the wide one
+// holds four in two columns and leaves plain cloth on the left for the title.
+// The text is placed from the picture, not from the screen, so no crop takes a name off its card.
+// Profiles map the `--place-cards-*` tokens. Positions are the centre of a card as a share of the
+// picture's width (x) or height (y):
+//   -image, -image-wide       `url()` of the 1:2 and the 16:9 picture
+//   -x, -title-y, -y-1 to -y-4  the tall picture: its column, the title card and the four cards
+//   -x-1-wide, -x-2-wide      the wide picture: its two columns
+//   -y-1-wide, -y-2-wide      and its two rows
+//   -cloth-wide               share of the wide picture's width that is plain cloth
+//   -ground, -ink, -on-cloth  the cloth, the print and the title over the cloth
+.event-theme-wrapper .family[data-variant='place-cards'] {
+	--picture-height: max(200vw, 100svh);
+	--picture-width: calc(var(--picture-height) / 2);
+	--picture-x: calc((100vw - var(--picture-width)) / 2);
+
+	// The picture keeps a tenth of plain cloth to spare, half of it at each end.
+	--stage-height: max(100svh, var(--picture-height) * 0.9);
+
+	height: var(--stage-height);
+	padding: 0;
+	background: var(--place-cards-ground, var(--color-surface-dark));
+	color: var(--place-cards-ink, var(--color-text-primary));
+
+	&::before {
+		content: none;
+	}
+
+	.place-cards {
+		position: absolute;
+		left: var(--picture-x);
+		top: calc((var(--stage-height) - var(--picture-height)) / 2);
+		width: var(--picture-width);
+		height: var(--picture-height);
+		background: var(--place-cards-image, none) 0 0 / 100% 100% no-repeat;
+	}
+
+	.place-cards__title,
+	.place-cards__card {
+		position: absolute;
+		left: calc(var(--picture-width) * var(--card-x, var(--place-cards-x, 0.5)));
+		top: calc(var(--picture-height) * var(--card-y));
+		width: calc(var(--picture-width) * 0.6);
+		margin: 0;
+		translate: -50% -50%;
+		color: inherit;
+		text-align: center;
+	}
+
+	.place-cards__title {
+		--card-y: var(--place-cards-title-y, 0.16);
+
+		font: 500 calc(var(--picture-width) * 0.057) / 1.12 var(--font-heading);
+		letter-spacing: 0;
+		text-transform: none;
+		text-wrap: balance;
+	}
+
+	// Centred by its own box, not by `translate`: the shared entrance animates and resets that
+	// property. Multiplied, so the fibre of the cotton stays visible in the print.
+	.place-cards__card {
+		--card-width: calc(var(--picture-width) * 0.6);
+		--card-height: calc(var(--picture-height) * var(--card-share, 0.14));
+
+		display: grid;
+		align-content: center;
+		width: var(--card-width);
+		height: var(--card-height);
+		margin: calc(var(--card-height) / -2) 0 0 calc(var(--card-width) / -2);
+		translate: none;
+		mix-blend-mode: multiply;
+		font-size: $card-name-size;
+
+		&:nth-child(2) {
+			--card-y: var(--place-cards-y-1, 0.33);
+		}
+
+		&:nth-child(3) {
+			--card-y: var(--place-cards-y-2, 0.49);
+		}
+
+		&:nth-child(4) {
+			--card-y: var(--place-cards-y-3, 0.66);
+		}
+
+		&:nth-child(5) {
+			--card-y: var(--place-cards-y-4, 0.82);
+		}
+	}
+
+	.place-cards__role {
+		margin: 0 0 0.15em;
+		color: inherit;
+		font: 500 max(16px, 0.8em) / 1.3 var(--font-body);
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.place-cards__names {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font: 500 1em / 1.3 var(--font-heading);
+	}
+}
+
+@media (aspect-ratio >= 4 / 5) {
+	.event-theme-wrapper .family[data-variant='place-cards'] {
+		// Never much wider than the screen: a deeper crop would eat the cloth of the title.
+		--picture-width: clamp(100vw, 177.78svh, 104vw);
+		--picture-height: calc(var(--picture-width) * 0.5625);
+		--picture-x: calc(100vw - var(--picture-width));
+		--stage-height: min(100svh, var(--picture-height));
+
+		.place-cards {
+			background-image: var(--place-cards-image-wide, var(--place-cards-image, none));
+		}
+
+		.place-cards__title {
+			left: calc(4vw - var(--picture-x));
+			top: 50%;
+			width: calc(
+				var(--picture-x) + var(--picture-width) * var(--place-cards-cloth-wide, 0.28) - 6vw
+			);
+			translate: 0 -50%;
+			color: var(--place-cards-on-cloth, var(--color-text-on-dark));
+			font-size: $title-size-wide;
+			text-align: start;
+		}
+
+		.place-cards__card {
+			--card-width: calc(var(--picture-width) * 0.3);
+			--card-share: 0.28;
+
+			font-size: $card-name-size-wide;
+
+			&:nth-child(even) {
+				--card-x: var(--place-cards-x-1-wide, 0.45);
+			}
+
+			&:nth-child(odd) {
+				--card-x: var(--place-cards-x-2-wide, 0.8);
+			}
+
+			&:nth-child(-n + 3) {
+				--card-y: var(--place-cards-y-1-wide, 0.34);
+			}
+
+			&:nth-child(n + 4) {
+				--card-y: var(--place-cards-y-2-wide, 0.67);
+			}
+		}
+	}
+}

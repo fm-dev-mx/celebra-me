@@ -1,0 +1,28 @@
+---
+// Names, date and place of the still-life cover. The gate that films the same picture sets them
+// too, so they land where the cover keeps them (`src/styles/tools/_still-life.scss`).
+import { splitSpanishNames } from '@/lib/invitation/spanish-names';
+
+interface Props {
+	name: string;
+	secondaryName?: string;
+	date: string;
+	place?: string;
+	/** The gate shows a copy of the cover's words; the page keeps one heading. */
+	heading?: boolean;
+}
+
+const { name, secondaryName, date, place, heading = false } = Astro.props;
+const Name = heading ? 'h1' : 'p';
+const { first, conjunction, second } = splitSpanishNames(name, secondaryName);
+---
+
+<div class="still-life-words" aria-hidden={heading ? undefined : 'true'}>
+	<Name class="still-life-words__names">
+		<span class="still-life-words__name">{first}{conjunction && <> <span class="still-life-words__and">{conjunction}</span></>}</span>{second && <> <span class="still-life-words__name">{second}</span></>}
+	</Name>
+	<p class="still-life-words__data">
+		<span>{date}</span>
+		{place && <span>{place}</span>}
+	</p>
+</div>

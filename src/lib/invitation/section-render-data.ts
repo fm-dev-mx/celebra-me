@@ -630,8 +630,8 @@ function renderBlock(
 
 /**
  * The dress code notes were drawn as the end of the location chapter: when their section directly
- * follows the location, the chapter's next-section cue and star footnote close it from there. The card list was
- * always a section of its own, so the cue stays in the location.
+ * follows the location, the chapter's next-section cue and star footnote close it from there. The card list and
+ * the still life are sections of their own, so the cue stays in the location.
  */
 function closesLocationChapter(
 	pageContext: InvitationPageContext,
@@ -640,11 +640,13 @@ function closesLocationChapter(
 ): boolean {
 	const dressCode = renderPlan[dressCodeIndex];
 	const previous = renderPlan[dressCodeIndex - 1];
+	const layout = pageContext.viewModel.sections.location?.indicationsLayout;
 	return (
 		dressCode?.type === 'dress-code' &&
 		previous?.type === 'section' &&
 		previous.section === 'location' &&
-		pageContext.viewModel.sections.location?.indicationsLayout !== 'list'
+		layout !== 'list' &&
+		layout !== 'still-life'
 	);
 }
 

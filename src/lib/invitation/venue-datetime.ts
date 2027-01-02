@@ -76,6 +76,15 @@ export function formatSpanishLongDate(value: string | Date): string {
 	});
 }
 
+/** The long date with its weekday (`Sábado, 1 de mayo de 2027`), in UTC like the rest. */
+export function formatSpanishWeekdayDate(value: string | Date): string {
+	const weekday = new Date(value).toLocaleDateString('es-MX', {
+		weekday: 'long',
+		timeZone: 'UTC',
+	});
+	return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${formatSpanishLongDate(value)}`;
+}
+
 /**
  * Spanish display time for venue cards (`5:30 p. m.`).
  * Accepts canonical HH:mm or legacy `a. m.` / `p. m.` / AM/PM forms.

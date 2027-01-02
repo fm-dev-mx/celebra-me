@@ -2,6 +2,7 @@
 import { mountFilmedLetter } from '@/lib/invitation/filmed-letter-reveal';
 import { MIRROR_BALL_EXIT_MS, mountMirrorBall } from '@/lib/invitation/mirror-ball-reveal';
 import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
+import { TIED_RIBBONS_EXIT_MS, mountTiedRibbons } from '@/lib/invitation/tied-ribbons-reveal';
 
 /** Keep in step with `chapel-door-clear` in `_chapel-door.scss`. */
 export const CHAPEL_DOOR_EXIT_MS = 640;
@@ -38,6 +39,11 @@ export function mountGateOpening(
 					host.dataset.variant === 'chapel-door'
 						? CHAPEL_DOOR_EXIT_MS
 						: MIRROR_BALL_EXIT_MS,
+			};
+		case 'tied-ribbons':
+			return {
+				...mountTiedRibbons(host, { still: skipped || Boolean(host.dataset.previewState) }),
+				exitMs: TIED_RIBBONS_EXIT_MS,
 			};
 		default:
 			return null;

@@ -1,0 +1,110 @@
+$title-size-wide: clamp(2.125rem, min(8.4svh, 9.6vw), 5.25rem);
+$lede-size-wide: clamp(0.9375rem, 2.2svh, 1.4375rem);
+
+// Still life: a picture that fills the screen with an object on paper, and the names on the paper
+// it leaves free. The cover and the gate that films it share this geometry, so the words the gate
+// writes land exactly where the cover keeps them.
+
+// The words hang from the picture and not from the screen: `--still-life-rest` is the share of the
+// picture's height where its free paper begins, `--still-life-rest-wide` the same for the wide one.
+
+// Same ratio as STILL_LIFE_WIDE_QUERY in `src/lib/invitation/gate-film.ts`.
+@mixin wide {
+	@media (aspect-ratio >= 5 / 8) {
+		@content;
+	}
+}
+
+@mixin geometry {
+	// Height of a 1:2 picture that covers the screen from its top edge.
+	--still-life-height: max(200vw, 100svh);
+	--still-life-start: var(--still-life-rest, 0.605);
+
+	// The unit is needed: the value goes into calc().
+	// stylelint-disable-next-line length-zero-no-unit
+	--still-life-lift: 0px;
+
+	@include wide {
+		--still-life-height: max(56.25vw, 100svh);
+		--still-life-start: var(--still-life-rest-wide, 0.655);
+	}
+
+	// Wider than the picture: part of its top leaves the screen.
+	@media (aspect-ratio >= 2 / 1) {
+		--still-life-lift: calc((56.25vw - 100svh) * 0.6);
+	}
+}
+
+@mixin picture {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 0;
+
+	@media (aspect-ratio >= 2 / 1) {
+		object-position: 50% 60%;
+	}
+}
+
+// A block centred on the free paper, from `$start` of the picture down to the safe area.
+@mixin on-paper($start) {
+	position: absolute;
+	inset: calc(var(--still-life-height) * #{$start} - var(--still-life-lift)) 20px
+		max(16px, env(safe-area-inset-bottom, 0px));
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	text-align: center;
+}
+
+@mixin words {
+	.still-life-words {
+		@include on-paper(var(--still-life-start));
+
+		color: var(--still-life-ink, var(--color-text-primary));
+	}
+
+	.still-life-words__names {
+		margin: 0;
+		font: 500 clamp(2.5rem, min(14vw, 7.8svh), 4rem) / 1.04
+			var(--still-life-name-font, var(--font-heading));
+		letter-spacing: -0.01em;
+		color: inherit;
+
+		@include wide {
+			font-size: $title-size-wide;
+		}
+	}
+
+	.still-life-words__name {
+		display: block;
+		white-space: nowrap;
+
+		@include wide {
+			display: inline-block;
+		}
+	}
+
+	.still-life-words__and {
+		font-size: 0.72em;
+		font-style: italic;
+		color: var(--still-life-accent, currentcolor);
+	}
+
+	.still-life-words__data {
+		margin: clamp(8px, 1.8svh, 16px) 0 0;
+		font: 500 clamp(0.9375rem, 2.1svh, 1.0625rem) / 1.6
+			var(--still-life-text-font, var(--font-body));
+		color: inherit;
+
+		span {
+			display: block;
+		}
+
+		@include wide {
+			font-size: $lede-size-wide;
+		}
+	}
+}

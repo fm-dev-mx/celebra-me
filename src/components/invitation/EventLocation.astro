@@ -11,6 +11,7 @@ import ScrollScene from '@/components/invitation/ScrollScene.astro';
 import { formatVenueDateForDisplay } from '@/lib/invitation/venue-datetime';
 import { groupVenues, hasRouteScene, type GroupedVenue } from '@/lib/invitation/location-helper';
 import Icon from '@/components/common/icons/Icon.astro';
+import LocationMoments from '@/components/invitation/LocationMoments.astro';
 import SectionNavButton from '@/components/invitation/components/SectionNavButton.astro';
 import { plainImgSrc } from '@/lib/assets/image-delivery-policy';
 import { buildVenueCalendarLinks } from '@/lib/calendar/venue-calendar-links';
@@ -89,6 +90,8 @@ const calendarFor = (venue: GroupedVenue) =>
 const isProgramSheet = variant === 'program-sheet' || variant === 'pinned-program';
 // Star route: editorial rows on a starred line; its notes are light and the lede becomes a footnote.
 const isStarRoute = variant === 'star-route';
+// The three stops of the day printed on one photograph; locked, it keeps the shared layout.
+const isPhotoMoments = variant === 'photo-moments' && !isLocked;
 const headerLede = isStarRoute ? undefined : introLede;
 // A route scene pins the intro and the program together; it needs two stops to travel.
 const isRouteScene = hasRouteScene({ scene, variant, isLocked, venues: venueEntries });
@@ -111,6 +114,9 @@ const venueType = (venue: GroupedVenue) =>
 
 <section class="event-location" id="event-location" data-screenshot-section="location" data-variant={variant} data-presentation={presentation} data-location-scene={isRouteScene ? scene : undefined}>
 	<span class="event-location__anchor" id="location" aria-hidden="true"></span>
+	{isPhotoMoments ? (
+	<LocationMoments heading={introHeading} lede={introLede} venues={venueEntries} />
+	) : (
 	<SceneWrapper {...sceneProps}>
 	{isPinnedRoute && <div class="location-route__sky" aria-hidden="true"></div>}
 	{(introEyebrow || introHeading || headerLede) && (
@@ -224,9 +230,10 @@ const venueType = (venue: GroupedVenue) =>
 		</p>
 	)}
 	</SceneWrapper>
+	)}
 	{isStarRoute && introLede && <p class="event-location__footnote">{introLede}</p>}
 
-	{nextSectionLink && (!isProgramSheet || isRouteScene) && (
+	{nextSectionLink && !isPhotoMoments && (!isProgramSheet || isRouteScene) && (
 		<div class:list={['nav-button-container', { 'location-route__next': isRouteScene }]}>
 			<SectionNavButton
 				href={nextSectionLink.href}

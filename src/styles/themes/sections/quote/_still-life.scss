@@ -1,0 +1,91 @@
+// Still life (quote): one picture of objects fills the screen and the text goes on the plain area it
+// leaves free. The picture is still; the text keeps the reveal of the preset.
+// The text is placed from the picture, not from the screen, so a crop never puts it over an object.
+// Profiles map the `--quote-still-*` tokens, each with a `-wide` twin for the landscape picture:
+//   -image    `url()` of the 1:2 picture (16:9 for the wide one)
+//   -left     share of the picture's width where the free area begins
+//   -top      share of its height where the free area begins
+//   -measure  longest line
+//   -focus-x, -focus-y  which part stays when the picture is cropped (0 start, 1 end)
+// Font, inks and ground come from the `--quote-*` tokens.
+.event-theme-wrapper .quote-section[data-variant='still-life'] {
+	--picture-height: max(200vw, 100svh);
+	--picture-width: calc(var(--picture-height) / 2);
+	--picture-x: calc((var(--picture-width) - 100vw) * var(--quote-still-focus-x, 0.5));
+	--picture-y: calc((var(--picture-height) - 100svh) * var(--quote-still-focus-y, 0.5));
+	--text-left: calc(var(--picture-width) * var(--quote-still-left, 0) - var(--picture-x));
+	--text-top: calc(var(--picture-height) * var(--quote-still-top, 0.4) - var(--picture-y));
+
+	box-sizing: border-box;
+	min-height: 100svh;
+	display: grid;
+	align-items: center;
+	justify-content: stretch;
+
+	// The bottom pad keeps the text above the fixed «Confirmar asistencia» button.
+	padding: max(5rem, var(--text-top)) clamp(1.25rem, 6vw, 4rem) clamp(6rem, 14svh, 8rem)
+		max(clamp(1.5rem, 7vw, 4rem), var(--text-left));
+	background: var(--quote-still-image, none) calc(var(--picture-x) * -1)
+		calc(var(--picture-y) * -1) / auto var(--picture-height) no-repeat
+		var(--quote-bg, var(--quote-bg-fallback));
+	text-align: start;
+
+	.quote-texture,
+	.quote-ornament,
+	.quote-divider-top,
+	.quote-divider-bottom {
+		display: none;
+	}
+
+	.quote-container {
+		max-width: none;
+	}
+
+	.quote-content {
+		max-width: var(--quote-still-measure, none);
+		margin: 0;
+		font-size: var(--quote-content-size, clamp(1.75rem, min(8.6vw, 4.5svh), 3.9rem));
+		line-height: var(--quote-content-line-height, 1.18);
+		text-shadow: none;
+		text-wrap: balance;
+	}
+
+	.quote-line {
+		margin-block: 0;
+	}
+
+	.quote-author-container {
+		justify-content: flex-start;
+		margin-top: clamp(0.9rem, 2.4svh, 1.6rem);
+		opacity: 100%;
+	}
+
+	.quote-author {
+		font-family: var(--quote-author-font, var(--font-body));
+		font-size: var(--quote-author-size, clamp(1rem, 2.2svh, 1.25rem));
+		letter-spacing: var(--quote-author-tracking, 0.01em);
+		text-transform: none;
+	}
+}
+
+@media (aspect-ratio >= 4 / 5) {
+	.event-theme-wrapper .quote-section[data-variant='still-life'] {
+		--picture-width: max(100vw, 177.78svh);
+		--picture-height: calc(var(--picture-width) * 0.5625);
+		--picture-x: calc((var(--picture-width) - 100vw) * var(--quote-still-focus-x-wide, 0.5));
+		--picture-y: calc((var(--picture-height) - 100svh) * var(--quote-still-focus-y-wide, 0.5));
+		--text-left: calc(
+			var(--picture-width) * var(--quote-still-left-wide, 0.5) - var(--picture-x)
+		);
+		--text-top: calc(var(--picture-height) * var(--quote-still-top-wide, 0) - var(--picture-y));
+
+		padding-top: max(4.5rem, var(--text-top));
+		padding-bottom: clamp(4.5rem, 12svh, 7rem);
+		background-image: var(--quote-still-image-wide, var(--quote-still-image, none));
+
+		.quote-content {
+			max-width: var(--quote-still-measure-wide, none);
+			font-size: var(--quote-content-size-wide, clamp(1.6rem, min(7.2svh, 3.5vw), 4.5rem));
+		}
+	}
+}

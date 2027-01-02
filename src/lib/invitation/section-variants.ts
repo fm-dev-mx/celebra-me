@@ -77,6 +77,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/hero/_bleed-portrait.scss',
 	},
 	{
+		section: 'hero',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['hero.backgroundImage'],
+		cssOwner: 'src/styles/themes/sections/hero/_still-life.scss',
+	},
+	{
 		section: 'gallery',
 		variant: 'narrative-stack',
 		default: false,
@@ -364,6 +371,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/rsvp/_engraved-register.scss',
 	},
 	{
+		section: 'rsvp',
+		variant: 'still-life',
+		default: false,
+		prerequisites: noSpecialPrerequisites,
+		cssOwner: 'src/styles/themes/sections/rsvp/_still-life.scss',
+	},
+	{
 		section: 'personalizedAccess',
 		variant: 'standard',
 		default: true,
@@ -546,11 +560,25 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/gifts/_framed-card.scss',
 	},
 	{
+		section: 'gifts',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['gifts.items with only cash gifts that have a text'],
+		cssOwner: 'src/styles/themes/sections/gifts/_still-life.scss',
+	},
+	{
 		section: 'family',
 		variant: 'framed-groups',
 		default: false,
 		prerequisites: ['family.groups'],
 		cssOwner: 'src/styles/themes/sections/family/_framed-groups.scss',
+	},
+	{
+		section: 'family',
+		variant: 'place-cards',
+		default: false,
+		prerequisites: ['family.groups with exactly four groups'],
+		cssOwner: 'src/styles/themes/sections/family/_place-cards.scss',
 	},
 	{
 		section: 'countdown',
@@ -560,11 +588,25 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/countdown/_framed-scene.scss',
 	},
 	{
+		section: 'countdown',
+		variant: 'ringed-day',
+		default: false,
+		prerequisites: ['countdown'],
+		cssOwner: 'src/styles/themes/sections/countdown/_ringed-day.scss',
+	},
+	{
 		section: 'quote',
 		variant: 'veiled-photo',
 		default: false,
 		prerequisites: ['quote.text'],
 		cssOwner: 'src/styles/themes/sections/quote/_veiled-photo.scss',
+	},
+	{
+		section: 'quote',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['quote.text'],
+		cssOwner: 'src/styles/themes/sections/quote/_still-life.scss',
 	},
 	{
 		section: 'rsvp',
@@ -602,6 +644,20 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		cssOwner: 'src/styles/themes/sections/thank-you/_veiled-photo.scss',
 	},
 	{
+		section: 'thankYou',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['thankYou.message', 'thankYou.closingName'],
+		cssOwner: 'src/styles/themes/sections/thank-you/_still-life.scss',
+	},
+	{
+		section: 'personalizedAccess',
+		variant: 'still-life',
+		default: false,
+		prerequisites: ['rsvp.personalizedAccess'],
+		cssOwner: 'src/styles/themes/sections/personalized-access/_still-life.scss',
+	},
+	{
 		section: 'location',
 		variant: 'pinned-program',
 		default: false,
@@ -614,6 +670,13 @@ const canonicalVariantRegistry: readonly CanonicalVariantRegistryEntry[] = [
 		default: false,
 		prerequisites: ['hero.backgroundImage'],
 		cssOwner: 'src/styles/themes/sections/hero/_veiled-arch.scss',
+	},
+	{
+		section: 'location',
+		variant: 'photo-moments',
+		default: false,
+		prerequisites: ['Exactly three visible venues'],
+		cssOwner: 'src/styles/themes/sections/location/_photo-moments.scss',
 	},
 ] as const satisfies readonly CanonicalVariantRegistryEntry[];
 

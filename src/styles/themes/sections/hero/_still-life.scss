@@ -1,0 +1,20 @@
+@use '../../../tools/still-life';
+
+// Still-life cover: the picture is the whole screen and the names rest on its paper. Tokens:
+// `--still-life-paper`, `-ink`, `-accent`, `-name-font`, `-text-font`, and `-rest` / `-rest-wide`
+// for a picture that leaves its paper free at another height.
+.event-theme-wrapper .invitation-hero.still-life-hero[data-variant='still-life'] {
+	@include still-life.geometry;
+	@include still-life.words;
+
+	position: relative;
+	display: block;
+	height: 100svh;
+	min-height: 380px;
+	padding: 0;
+	background: var(--still-life-paper, var(--color-surface-primary));
+
+	.still-life-hero__picture {
+		@include still-life.picture;
+	}
+}

@@ -1,0 +1,154 @@
+@use './composition';
+
+// Diana y José Enrique: cotton paper, navy silk for her family, sky silk for his, and gold only for
+// the rings. Contrast ratios are against the paper.
+
+.event--diana-y-jose-enrique.theme-preset--jewelry-box-wedding {
+	--ribbon-paper: rgb(233 228 218);
+	--ribbon-paper-rgb: 233 228 218;
+	--ribbon-pearl: rgb(251 246 236);
+	--ribbon-pearl-rgb: 251 246 236;
+	--ribbon-navy: rgb(20 33 63); // Body text (12.5:1).
+	--ribbon-navy-rgb: 20 33 63;
+	--ribbon-slate: rgb(71 83 110); // Secondary text (6:1).
+	--ribbon-sky: rgb(126 166 204); // Silk and hairlines; not for text.
+	--ribbon-sky-rgb: 126 166 204;
+	--ribbon-gold: rgb(125 90 44); // Accents (4.8:1).
+	--ribbon-gold-rgb: 125 90 44;
+
+	// Type
+	--font-display: 'Playfair Display Variable', georgia, serif;
+	--font-display-formal: var(--font-display);
+	--font-heading: var(--font-display);
+	--font-body: 'Montserrat Variable', system-ui, sans-serif;
+	--font-ui: var(--font-body);
+	--font-label: var(--font-body);
+
+	// Surfaces and text
+	--color-surface-primary: var(--ribbon-paper);
+	--color-surface-primary-rgb: var(--ribbon-paper-rgb);
+	--color-surface-secondary: var(--ribbon-pearl);
+	--color-surface-soft: var(--ribbon-pearl);
+	--color-surface-elevated: var(--ribbon-pearl);
+	--color-surface-elevated-rgb: var(--ribbon-pearl-rgb);
+	--color-surface-dark: var(--ribbon-navy);
+	--color-surface-dark-rgb: var(--ribbon-navy-rgb);
+	--color-text-primary: var(--ribbon-navy);
+	--color-text-primary-rgb: var(--ribbon-navy-rgb);
+	--color-text-secondary: var(--ribbon-slate);
+	--color-text-emphasis: var(--ribbon-navy);
+	--color-text-on-dark: var(--ribbon-pearl);
+	--color-text-on-light: var(--ribbon-navy);
+	--color-action-primary: var(--ribbon-navy);
+	--color-action-primary-rgb: var(--ribbon-navy-rgb);
+	--color-action-accent: var(--ribbon-gold);
+	--color-action-accent-rgb: var(--ribbon-gold-rgb);
+
+	// Cover and opening
+	--still-life-paper: var(--ribbon-paper);
+	--still-life-ink: var(--ribbon-navy);
+	--still-life-accent: var(--ribbon-gold);
+	--still-life-name-font: var(--font-display);
+	--still-life-text-font: var(--font-body);
+	--tied-ribbons-cue-ink: var(--ribbon-pearl);
+
+	// Countdown: the day printed inside a ring on cotton paper
+	--ringed-day-image: url('./assets/countdown-ring.webp');
+	--ringed-day-image-wide: url('./assets/countdown-ring-wide.webp');
+	--ringed-day-x: 0.494;
+	--ringed-day-y: 0.236;
+	--ringed-day-size: 0.5;
+	--ringed-day-x-wide: 0.2695;
+	--ringed-day-y-wide: 0.494;
+	--ringed-day-size-wide: 0.29;
+	--ringed-day-ink: rgb(20 33 63);
+
+	// Quote: her veil over his jacket, and the verse on the plain wool
+	--quote-still-image: url('./assets/quote-veil.webp');
+	--quote-still-image-wide: url('./assets/quote-veil-wide.webp');
+	--quote-still-top: 0.41;
+	--quote-still-focus-y: 0.36;
+	--quote-still-left-wide: 0.55;
+	--quote-still-focus-x-wide: 0.3;
+	--quote-bg: rgb(8 19 41);
+	--quote-text-color: var(--ribbon-pearl);
+	--quote-content-font: var(--font-display);
+	--quote-author-color: rgb(185 211 234);
+
+	// Family: the names printed on cotton cards over navy linen
+	--place-cards-image: url('./assets/family-cards.webp');
+	--place-cards-image-wide: url('./assets/family-cards-wide.webp');
+	--place-cards-x: 0.5075;
+	--place-cards-title-y: 0.1585;
+	--place-cards-y-1: 0.3267;
+	--place-cards-y-2: 0.4939;
+	--place-cards-y-3: 0.656;
+	--place-cards-y-4: 0.8223;
+	--place-cards-x-1-wide: 0.4485;
+	--place-cards-x-2-wide: 0.7975;
+	--place-cards-y-1-wide: 0.3415;
+	--place-cards-y-2-wide: 0.6735;
+	--place-cards-cloth-wide: 0.284;
+	--place-cards-ground: var(--ribbon-navy);
+	--place-cards-ink: var(--ribbon-navy);
+	--place-cards-on-cloth: var(--ribbon-pearl);
+
+	// Location: the two ribbons cross three times, one knot for each moment of the day
+	--photo-moments-image: url('./assets/location-ribbons.webp');
+	--photo-moments-image-wide: url('./assets/location-ribbons-wide.webp');
+	--photo-moments-ground: var(--ribbon-pearl);
+	--photo-moments-ink: var(--ribbon-navy);
+
+	// Dress code: his navy shoes and her ivory ones on dark oak, and the note on the bare floor
+	--dress-code-still-image: url('./assets/dress-shoes.webp');
+	--dress-code-still-image-wide: url('./assets/dress-shoes-wide.webp');
+	--dress-code-still-ground: rgb(62 40 24);
+	--dress-code-still-ink: var(--ribbon-pearl);
+
+	// Gifts: one blue envelope on paper of its own blue, and the note on the bare paper
+	--gifts-still-image: url('./assets/gifts-envelope.webp');
+	--gifts-still-image-wide: url('./assets/gifts-envelope-wide.webp');
+	--gifts-still-ground: rgb(27 52 83);
+	--gifts-still-ink: var(--ribbon-pearl);
+
+	// Reply: a fountain pen on pale blue, and the form on the bare ground
+	--rsvp-still-image: url('./assets/rsvp-pen.webp');
+	--rsvp-still-image-wide: url('./assets/rsvp-pen-wide.webp');
+	--rsvp-still-ground: rgb(159 179 192);
+	--rsvp-still-ink: var(--ribbon-navy);
+	--rsvp-still-on-ink: var(--ribbon-pearl);
+	--rsvp-still-fill: rgb(255 255 255 / 24%);
+	--rsvp-still-focus: rgb(109 159 208);
+
+	// Pass: a blank navy ticket on paper of its own blue, and the words printed on it
+	--pa-still-image: url('./assets/pass-ticket.webp');
+	--pa-still-image-wide: url('./assets/pass-ticket-wide.webp');
+	--pa-still-ground: rgb(31 59 102);
+	--pa-still-ink: var(--ribbon-pearl);
+	--pa-still-on-ink: var(--ribbon-navy);
+	--pa-still-focus: rgb(109 159 208);
+
+	// Thank you: petals at rest on pale blue, and the farewell on the bare ground
+	--thank-you-still-image: url('./assets/thank-you-petals.webp');
+	--thank-you-still-image-wide: url('./assets/thank-you-petals-wide.webp');
+	--thank-you-still-ground: rgb(169 183 196);
+	--thank-you-still-ink: var(--ribbon-navy); // 4.8:1 on the darkest ground under the words.
+
+	// The menu floats over plain paper: navy ink, no scrim, and a hairline where the bar would cast
+	// a shadow, which stayed on the sheet while the bar was hidden.
+	#event-header {
+		--shadow-emphasis: none;
+		--header-border-scrolled: 1px solid rgb(var(--ribbon-navy-rgb) / 16%);
+		--nav-transparent-scrim: none;
+		--hamburger-color: var(--ribbon-navy);
+		--hamburger-color-menu-open: var(--ribbon-navy);
+		--header-control-min-height: 44px;
+		--header-nav-color: var(--ribbon-navy);
+		--header-nav-color-transparent: var(--ribbon-navy);
+		--header-nav-title-color: var(--ribbon-navy);
+		--header-nav-shadow-transparent: none;
+		--header-nav-filter-transparent: none;
+		--header-nav-cta-color: var(--ribbon-navy);
+		--header-nav-cta-border: var(--ribbon-gold);
+	}
+}

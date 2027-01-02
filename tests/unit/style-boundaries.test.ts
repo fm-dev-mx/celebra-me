@@ -368,6 +368,7 @@ describe('Style boundary governance', () => {
 			'reply-card',
 			'framed-pass',
 			'keepsake-pass',
+			'still-life',
 		];
 
 		expect(forwarded).toContain('base');
@@ -422,6 +423,7 @@ describe('Style boundary governance', () => {
 			'reply-card',
 			'framed-pass',
 			'keepsake-pass',
+			'still-life',
 		];
 
 		// Every file on disk must be intentionally forwarded or imported by a bundle.
@@ -495,6 +497,7 @@ describe('Style boundary governance', () => {
 			'asymmetric-groups',
 			'ceremonial-family',
 			'framed-groups',
+			'place-cards',
 		];
 
 		for (const name of existing) {

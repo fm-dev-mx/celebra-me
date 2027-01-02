@@ -44,16 +44,19 @@ audit tooling (`pnpm invitation:published-audit`).
 - **Hero:** `standard`, `editorial-cover`, `split-cover`, `framed-portrait`, `bleed-portrait`,
   `cased-portrait`, `disco-stage`, `ceremonial-portrait`, `night-arch` (the photograph inside an
   arched window on a night sky, names below; wide screens put the arch on the right), `veiled-arch`
-  (requires `hero.backgroundImage`), `passe-partout-portrait`.
-- **Family:** `standard`, `split-groups`, `asymmetric-groups`, `ceremonial-family`, `framed-groups`;
-  the three group layouts require at least two explicit `groups`.
+  (requires `hero.backgroundImage`), `passe-partout-portrait`, `still-life` (an object on paper in
+  place of a portrait; requires `hero.backgroundImage`).
+- **Family:** `standard`, `split-groups`, `asymmetric-groups`, `ceremonial-family`, `framed-groups`,
+  `place-cards`; the three group layouts require at least two explicit `groups`, and `place-cards`
+  exactly four.
 - **Location:** `standard`, `split-map`, `stacked-venue-plates`, `night-route` (the venue plates as
   numbered stops on one rail under a night sky; editorial invitations draw the rail with scroll),
   `star-route` (editorial rows that alternate a large photo with the time and venue data around one
   line with a star per venue; the intro lede moves to a footnote), `program-sheet`, `pinned-program`
-  (one visible venue or more), `arched-scenes`; prerequisites are enforced by the owning schema.
-  `stacked-venue-plates`, `arched-scenes` and `night-route` need at least two visible venues and
-  accept `venueCard: 'compact'`; `star-route` also needs two visible venues.
+  (one visible venue or more), `arched-scenes`, `photo-moments` (three stops printed beside the
+  objects of one photograph; exactly three visible venues); prerequisites are enforced by the owning
+  schema. `stacked-venue-plates`, `arched-scenes` and `night-route` need at least two visible venues
+  and accept `venueCard: 'compact'`; `star-route` also needs two visible venues.
 - **Gallery:** `uniform-grid`, `editorial-mosaic`, `magazine-spread`, `feature-mosaic`,
   `feature-stack`, `paired-feature-band`, `index-choreography`, `single-keepsake`,
   `narrative-stack`, `mirrored-mosaic`, `paired-portraits`, `album-assemble`, `photo-booth`,
@@ -67,18 +70,20 @@ audit tooling (`pnpm invitation:published-audit`).
   CSS where supported, otherwise a plain list; requires `itinerary.items`).
 - **Gifts:** `standard`, `editorial-catalog`, `gift-tag` (the whole registry fits one screen: a
   flush-left heading, beside the cards on wide screens; the store card as a tag with a bow and a
-  number pill; the cash gift as a strip; tokens `--gifts-tag-*`), `framed-card`, `sealed-envelope`.
+  number pill; the cash gift as a strip; tokens `--gifts-tag-*`), `framed-card`, `sealed-envelope`,
+  `still-life` (the words on one photograph; only cash gifts with a text).
 - **RSVP:** `standard`, `editorial-press-pass`, `formal-register`, `reply-card`, `framed-register`,
-  `engraved-register`.
+  `engraved-register`, `still-life` (the form on one photograph).
 - **Personalized Access:** `standard`, `ornamented`, `editorial-pass`, `formal-pass`, `reply-card`,
-  `framed-pass`, `keepsake-pass` (one of eight printed keepsake styles, picked by
-  `presentationOptions.passStyle`).
+  `framed-pass`, `still-life` (the words on a photographed ticket), `keepsake-pass` (one of eight
+  printed keepsake styles, picked by `presentationOptions.passStyle`).
 - **Thank You:** `standard`, `editorial-back-cover`, `portrait-letter`, `full-bleed-photo`,
-  `portrait-keepsake`, `last-song`, `ceremonial-closing`, `veiled-photo`, `inked-letter`;
-  `full-bleed-photo` and `veiled-photo` require `thankYou.image`.
+  `portrait-keepsake`, `last-song`, `ceremonial-closing`, `veiled-photo`, `inked-letter`,
+  `still-life` (the words on one photograph); `full-bleed-photo` and `veiled-photo` require
+  `thankYou.image`.
 - **Countdown:** `standard`, `editorial-folio`, `magazine-folio`, `clock-face`, `written-days`,
-  `mirror-ball`, `framed-scene`, `foil-calendar`.
-- **Quote:** `standard`, `neon-sign`, `veiled-photo`.
+  `mirror-ball`, `framed-scene`, `foil-calendar`, `ringed-day`.
+- **Quote:** `standard`, `neon-sign`, `veiled-photo`, `still-life`.
 - **Memories:** `card`; requires `memories.publicSlug`. It has no default variant, because the
   section exists only for invitations with a memory space.
 
@@ -302,6 +307,10 @@ invitation profiles.
 - location.presentationOptions.indicationsLayout enclosure: the details card of a suite — one small
   card with an inner hairline, short notes without icons or numbering, and a single color swatch for
   a `reserved` note. `--location-enclosure-*`.
+- location.presentationOptions.indicationsLayout still-life: one photograph fills the dress code and
+  the notes are printed on the ground it leaves free (the lower part of the tall picture, the right
+  side of the wide one); `indicationsHeading` and icons are not shown. `--dress-code-still-*`
+  (image, image-wide, ground, ink).
 - location.pinned-program: the program-sheet entries on an editorial page with a gold rail and, from
   tablets up, two columns whose cards pin while the page scrolls. It loads one sheet that carries
   the program-sheet rules, so `presentationOptions.scene` keeps working. Requires one visible venue.
@@ -315,6 +324,16 @@ invitation profiles.
   the second group answering on the right and a sprig beside the heading; carries the
   asymmetric-groups rules. Requires two groups. `--framed-groups-*` (light, wash-rgb, accent, ink,
   rule-rgb, sprig, stage-top).
+- family.place-cards: a photograph of blank cards fills the screen and each pair of names is printed
+  on its own card, with the title on a fifth card (tall picture) or on the plain cloth beside them
+  (wide one). The text is placed from the picture, so a crop never takes a name off its card. Only
+  `sectionTitle` is used from `labels`. `--place-cards-*` (image, image-wide, x, title-y, y-1 to
+  y-4, x-1-wide, x-2-wide, y-1-wide, y-2-wide, cloth-wide, ground, ink, on-cloth).
+- location.photo-moments: one photograph runs through the section and each venue (hour, event,
+  place, address and «Cómo llegar») is printed beside its object; the text is placed from the
+  picture, so a crop never separates them. `introHeading` and `introLede` open it. A venue at the
+  same place as the one before prints its `label` instead of the address. `--photo-moments-*`
+  (image, image-wide, x, y-1 to y-3, x-1-wide to x-3-wide, y-wide, ground, ink).
 - gallery.rising-stack: the feature-stack grid framed as one screen, the prints rising in a pinned
   scroll scene. Requires three items. `--rising-stack-*` (paper, gold, gold-ink, gold-rgb, title,
   stage-top).
@@ -353,6 +372,38 @@ invitation profiles.
 - quote.veiled-photo: the photograph to the edges under a veil that deepens toward the text, the
   closing line in script over a hairline; scroll-linked.
   `--veiled-photo-{image,veil-rgb,veil-deep-rgb,rule,stage-top}`.
+- quote.still-life: one screen filled by a picture of objects, with the text on the plain area it
+  leaves free; a still, with a 1:2 and a 16:9 picture. The text is placed from the picture, so a
+  crop never puts it over an object. `--quote-still-*` (image, left, top, measure, focus-x,
+  focus-y), each with a `-wide` twin.
+- countdown.ringed-day: a ring on blank paper fills the screen, with the event day and month printed
+  inside it and the live count on the free paper. The day is placed from the picture, so a crop
+  never takes it out of the ring. `presentationOptions.calendar` adds only its save-the-date button.
+  `--ringed-day-*` (image, x, y, size, focus-x, focus-y, each with a `-wide` twin; ground, ink,
+  on-ink).
+- gifts.still-life: a photograph of an envelope fills the section and the title, `subtitle`, the
+  text of each cash gift and `note` are printed on the ground it leaves free (the upper part of the
+  tall picture, the right side of the wide one); item titles and icons are not shown.
+  `--gifts-still-*` (image, image-wide, ground, ink).
+- personalizedAccess.still-life: a photograph of a blank ticket fills the section; `title`, the
+  guest, `subtitle` and the date are printed on its body, and the seats, the children line and the
+  door code button on its tear-off stub; `noteText`, `footerText` and `ticket` are not shown.
+  `--pa-still-*` (image, image-wide, ground, ink, on-ink, focus).
+- rsvp.still-life: one photograph fills the section and the form, the sent answer and the locked
+  notice are written on the ground it leaves free (the lower two thirds of the tall picture, the
+  right side of the wide one). The section grows with its content. System eyebrows and the drawings
+  of the sent answer are not shown; an empty `confirmationMessage` leaves only the answer subtitle.
+  `--rsvp-still-*` (image, image-wide, ground, ink, on-ink, fill, error, focus).
+- thankYou.still-life: one photograph fills the last screen and the message, the names and the date
+  are printed on the ground it leaves free (the upper part of the tall picture, the right side of
+  the wide one); `image` and `ornament` are not shown. `--thank-you-still-*` (image, image-wide,
+  ground, ink).
+- hero.still-life: a picture of an object on paper fills the screen and the names go on the paper it
+  leaves free. `--still-life-*` (paper, ink, accent, name-font, text-font, rest, rest-wide).
+- envelope.revealVariant tied-ribbons: a film in which two silk ribbons cross and hold a pair of
+  rings; the names are written over its last seconds and its last frame is the `still-life` cover,
+  whose geometry it shares (`src/styles/tools/_still-life.scss`). A film that is refused, late or
+  stalled goes to that frame as a still; reduced motion loads no film. `--tied-ribbons-*`.
 - envelope.revealVariant pocket-fold: a paper envelope whose flap folds back, then an iris opens on
   the cover; built on the night-envelope sheet (the arch window flies onto a `night-arch` or
   `veiled-arch` cover). `--pocket-fold-*` (field, field-deep, ink, star, spark, paper, liner,

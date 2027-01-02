@@ -90,6 +90,7 @@ const STANDALONE_REVEAL_VARIANTS = [
 	'silver-thread',
 	'storybook-lanterns',
 	'storybook-butterflies',
+	'tied-ribbons',
 ] as const;
 type StandaloneRevealVariant = (typeof STANDALONE_REVEAL_VARIANTS)[number];
 

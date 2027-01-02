@@ -1,0 +1,33 @@
+---
+/*
+  DressCodeStillLife Component
+  The dress code printed on one photograph that fills the section: the first note is the title, and
+  any other follows it. The picture is a ground of the profile (`--dress-code-still-*`).
+ */
+import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
+import type { DressCodeProps } from '@/lib/invitation/section-render-data';
+
+type Props = Pick<DressCodeProps, 'indications'>;
+
+const { indications } = Astro.props;
+---
+
+<section
+	id="codigo-vestimenta"
+	class="dress-still"
+	data-screenshot-section="dress-code"
+	aria-label="Código de vestimenta"
+>
+	<div class="dress-still__words">
+		{indications.map(({ title, text }, index) => (
+			<div class="dress-still__note" data-reveal-item>
+				{title && (index === 0 ? (
+					<h2 class="dress-still__title">{title}</h2>
+				) : (
+					<h3 class="dress-still__title">{title}</h3>
+				))}
+				<p class="dress-still__text" set:html={sanitizeIndicationHtml(text)} />
+			</div>
+		))}
+	</div>
+</section>

@@ -76,12 +76,34 @@ function formatWrittenDate(dateString: string, timeZone = 'UTC'): string {
 		new Intl.DateTimeFormat('es-MX', { ...opts, timeZone }).format(date);
 	return `${part({ weekday: 'long' })} ${part({ day: 'numeric' })} de ${part({ month: 'long' })} de ${part({ year: 'numeric' })}`;
 }
-const writtenDate = isWrittenDays ? formatWrittenDate(targetIso, eventTimeZone) : '';
+
+// ringed-day: the day and the month printed inside the photographed ring. The written date under
+// the count says the same, so this one is decorative.
+const isRingedDay = variant === 'ringed-day';
+function formatRingedDay(dateString: string, timeZone = 'UTC'): { day: string; month: string } | undefined {
+	const date = new Date(dateString);
+	if (isNaN(date.getTime())) return undefined;
+	const part = (opts: Intl.DateTimeFormatOptions) =>
+		new Intl.DateTimeFormat('es-MX', { ...opts, timeZone }).format(date);
+	return { day: part({ day: 'numeric' }), month: part({ month: 'long' }) };
+}
+const ringedDay = isRingedDay ? formatRingedDay(targetIso, eventTimeZone) : undefined;
+
+const hasWrittenDate = isWrittenDays || isRingedDay;
+const writtenDate = hasWrittenDate ? formatWrittenDate(targetIso, eventTimeZone) : '';
 ---
 
 <section class="countdown-section" id="countdown" data-screenshot-section="countdown" data-variant={variant}>
 	<div class="countdown-texture" aria-hidden="true"></div>
 	<StorybookLanternSky scene="ambient" />
+	{ringedDay && (
+		<div class="countdown-ring" aria-hidden="true">
+			<p class="countdown-ring__day">
+				{ringedDay.day}
+				<span class="countdown-ring__month">{ringedDay.month}</span>
+			</p>
+		</div>
+	)}
 	<div class="countdown-container">
 		<SplitWords class="countdown-title" text={title} />
 
@@ -89,9 +111,9 @@ const writtenDate = isWrittenDays ? formatWrittenDate(targetIso, eventTimeZone) 
 			<CountdownTimer targetIso={targetIso} isDemo={isDemo} visibleUnits={timerUnits} dayUnit={dayUnit} />
 		</div>
 
-		{calendar ? (
+		{calendar && !isRingedDay ? (
 		<EventCalendar month={calendar.month} mark={calendar.mark} />
-		) : isWrittenDays ? (
+		) : hasWrittenDate ? (
 		<p class="countdown-written-date" data-reveal-role="lede">{writtenDate}</p>
 		) : (
 		<div class="countdown-date">
@@ -119,7 +141,7 @@ const writtenDate = isWrittenDays ? formatWrittenDate(targetIso, eventTimeZone) 
 			/>
 		)}
 
-		{footerText && (
+		{footerText && !isRingedDay && (
 			<footer class="countdown-footer">
 				<p class="countdown-invitation-text" data-reveal-role="lede">{footerText}</p>
 			</footer>

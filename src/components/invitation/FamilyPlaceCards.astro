@@ -1,0 +1,40 @@
+---
+// Place cards (family): every couple of names is printed on its own photographed card, so the
+// names are placed from the picture and the markup carries only the text.
+import SplitWords from '@/components/invitation/SplitWords.astro';
+
+interface Props {
+	title: string;
+	/** Exactly four, the cards of the picture (`family.schema.ts`). */
+	groups: Array<{
+		title: string;
+		entries: Array<{ name: string; deceased?: boolean }>;
+	}>;
+}
+
+const { title, groups } = Astro.props;
+---
+
+<section id="family-section" class="family" data-screenshot-section="family" data-variant="place-cards">
+	<div class="place-cards">
+		<SplitWords class="place-cards__title" text={title} />
+		{groups.map((group) => (
+			<div class="place-cards__card" data-reveal-item>
+				<h3 class="place-cards__role">{group.title}</h3>
+				<ul class="place-cards__names">
+					{group.entries.map(({ name, deceased }) => (
+						<li>
+							{name}
+							{deceased && (
+								<>
+									<span aria-hidden="true">†</span>
+									<span class="sr-only">, quien falleció</span>
+								</>
+							)}
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
+	</div>
+</section>

@@ -28,6 +28,7 @@ import EditorialCoverHero from './EditorialCoverHero.astro';
 import FramedPortraitHero from './FramedPortraitHero.astro';
 import ScrollConstellation from './ScrollConstellation.astro';
 import CeremonialPortraitHero from './CeremonialPortraitHero.astro';
+import StillLifeHero from './StillLifeHero.astro';
 
 interface Props {
 	ornament?: ImageAsset;
@@ -219,6 +220,8 @@ if (!isEditorialCover && !isFramedPortrait && !isCeremonialPortrait) {
 		imageSources={{ bgSrc: bgSrc!, mobileBgSrc, desktopBgSrc, portraitSrc }}
 		displayLabel={displayLabel}
 	/>
+	) : variant === 'still-life' ? (
+	<StillLifeHero {...Astro.props} wideSrc={desktopBgSrc} />
 	) : (
 	<CoverStage {...coverStageProps}>
 	<section

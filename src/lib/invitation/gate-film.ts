@@ -2,6 +2,8 @@
 
 /** Screens from this ratio up play the wide cut; keep in step with the reveal stylesheets. */
 export const GATE_FILM_WIDE_QUERY = '(min-aspect-ratio: 4/5)';
+/** The still life changes cut earlier: its words need the wide picture from a tablet up. */
+export const STILL_LIFE_WIDE_QUERY = '(min-aspect-ratio: 5/8)';
 /** Longest wait for the first moving frame before the gate goes on without the film. */
 export const FILM_START_DEADLINE_MS = 1800;
 /** Slack over the film's own length before a stalled film is given up. */
@@ -17,9 +19,13 @@ const WEBM_TYPE = 'video/webm; codecs="av01.0.08M.08"';
  * Loads the cut for this screen while the gate waits, and the other one if the screen turns.
  * Returns the function that settles on the current cut, to call when the film starts.
  */
-export function prepareFilm(film: HTMLVideoElement | null, plays: boolean): () => void {
+export function prepareFilm(
+	film: HTMLVideoElement | null,
+	plays: boolean,
+	wideQuery = GATE_FILM_WIDE_QUERY,
+): () => void {
 	if (!film || !plays) return () => {};
-	const wide = window.matchMedia(GATE_FILM_WIDE_QUERY);
+	const wide = window.matchMedia(wideQuery);
 
 	const loadCut = () => {
 		const { webm, mp4, wideWebm, wideMp4 } = film.dataset;
