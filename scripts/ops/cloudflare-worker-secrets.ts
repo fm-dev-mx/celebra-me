@@ -47,6 +47,7 @@ const SHARED_SECRET_NAMES: readonly string[] = [
 	'WHATSAPP_VERIFY_TOKEN',
 	'WHATSAPP_ACCESS_TOKEN',
 	'WHATSAPP_PHONE_NUMBER_ID',
+	'AGENT_READ_TOKEN',
 	'TRUST_DEVICE_SECRET',
 	'TRUST_DEVICE_MAX_AGE_DAYS',
 	'REQUIRE_FRESH_MFA_FOR_ADMIN',
@@ -173,6 +174,18 @@ export function parseSecretsArgs(argv: string[]): SecretsOptions {
 	};
 }
 
+/** Sends the values through stdin, so they never appear in the command line or the output. */
+export function uploadWorkerSecrets(
+	environment: CloudflareWorkerEnvironment,
+	secrets: Readonly<Record<string, string>>,
+): void {
+	execFileSync(process.execPath, [WRANGLER_BIN, 'secret', 'bulk', '--env', environment], {
+		input: JSON.stringify(secrets),
+		env: { ...process.env, CLOUDFLARE_ENV: environment },
+		stdio: ['pipe', 'inherit', 'inherit'],
+	});
+}
+
 function main(): void {
 	const options = parseSecretsArgs(process.argv.slice(2).filter((arg) => arg !== '--'));
 	const path = resolve(process.cwd(), options.envFile);
@@ -197,11 +210,7 @@ function main(): void {
 		return;
 	}
 	if (names.length === 0) throw new Error('No secret value to upload.');
-	execFileSync(process.execPath, [WRANGLER_BIN, 'secret', 'bulk', '--env', options.environment], {
-		input: JSON.stringify(selection.selected),
-		env: { ...process.env, CLOUDFLARE_ENV: options.environment },
-		stdio: ['pipe', 'inherit', 'inherit'],
-	});
+	uploadWorkerSecrets(options.environment, selection.selected);
 	if (options.environment === 'production')
 		console.info(`Delete ${options.envFile} now; it holds Production values.`);
 }

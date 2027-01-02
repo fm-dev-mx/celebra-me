@@ -35,6 +35,8 @@ export function isPrivateNoStorePath(pathname: string): boolean {
 		pathname.startsWith('/api/dashboard') ||
 		pathname.startsWith('/api/memories') ||
 		pathname.startsWith('/api/auth') ||
+		pathname === '/api/agent' ||
+		pathname.startsWith('/api/agent/') ||
 		pathname.startsWith('/mi-invitacion/') ||
 		pathname === '/api/mi-invitacion' ||
 		pathname.startsWith('/api/mi-invitacion/')

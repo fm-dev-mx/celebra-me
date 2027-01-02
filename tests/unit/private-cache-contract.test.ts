@@ -22,6 +22,12 @@ describe('private cache contract', () => {
 		expect(isPrivateNoStorePath('/api/mi-invitacion/photos')).toBe(true);
 	});
 
+	it('marks the agent figures and no neighbour path', () => {
+		expect(isPrivateNoStorePath('/api/agent')).toBe(true);
+		expect(isPrivateNoStorePath('/api/agent/commercial')).toBe(true);
+		expect(isPrivateNoStorePath('/api/agents')).toBe(false);
+	});
+
 	it('leaves public HTML and public JSON outside the private contract', () => {
 		expect(isPrivateNoStorePath('/login')).toBe(false);
 		expect(isPrivateNoStorePath('/login/')).toBe(false);

@@ -443,6 +443,19 @@ load it internally.
    short-lived file is the only exception to the no-`storageState` rule below; Preview test projects
    still never persist it.
 
+### Commercial figures for agents
+
+`pnpm ops:numbers [--env production|preview] [--json]` prints the figures of the commercial
+dashboard without a session, through `GET /api/agent/commercial`. Production is the default. It
+reads `AGENT_READ_TOKEN_PRODUCTION` or `AGENT_READ_TOKEN_PREVIEW` from `.env.e2e.local`, so run it
+from the checkout that holds that file. Meta figures are collected only in Production: empty ad
+figures in Local or Preview are not a failure.
+
+Only the owner creates or replaces a key, in an interactive terminal:
+`pnpm ops:numbers:key --env production` (or `preview`). It uploads the Worker secret
+`AGENT_READ_TOKEN`, stores the same key in `.env.e2e.local`, never prints it, and invalidates the
+previous one. Until a key exists the route answers 404.
+
 The built-in browser pane cannot receive the password; the owner signs in there by hand when a
 visual check is needed.
 
@@ -517,6 +530,7 @@ These are present in `.env.example` and the lane bootstrap allowlist
 | Admin security | `REQUIRE_FRESH_MFA_FOR_ADMIN`, `TRUST_DEVICE_SECRET`, `TRUST_DEVICE_MAX_AGE_DAYS`                                | `src/lib/rsvp/auth/`, `src/lib/rsvp/security/`               |
 | Meta CAPI      | `META_PIXEL_ID`, `META_CAPI_ACCESS_TOKEN`, `META_CAPI_DELIVERY_MODE`, `META_TEST_EVENT_CODE`                     | `src/lib/commercial/meta-capi/service.ts`                    |
 | WhatsApp API   | `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`              | `src/lib/whatsapp/`                                          |
+| Agent reads    | `AGENT_READ_TOKEN`                                                                                               | `src/pages/api/agent/commercial.ts`                          |
 | Browser tags   | `PUBLIC_GA_MEASUREMENT_ID`, `PUBLIC_META_PIXEL_ENABLED`, `PUBLIC_META_PIXEL_ID`, `PUBLIC_CF_WEB_ANALYTICS_TOKEN` | `src/lib/tracking/`                                          |
 
 ### Build and local server
