@@ -48,14 +48,14 @@
         {
             "image": "gallery01",
             "afterSection": "quote",
-            "alt": "Luciana de pie con su vestido lila entre las linternas del jardín.",
+            "alt": "Luciana enciende un farol de papel al anochecer.",
             "height": "medium",
             "presentation": "framed"
         },
         {
             "image": "interlude02",
             "afterSection": "countdown",
-            "alt": "Luciana con su vestido lila frente al cielo del atardecer.",
+            "alt": "Luciana sentada en la escalinata del jardín, junto a los faroles encendidos.",
             "height": "medium",
             "presentation": "framed"
         }
@@ -66,8 +66,9 @@
         "label": "Mis XV años",
         "date": "2027-10-16T18:00:00.000Z",
         "backgroundImage": "hero",
-        "focalPoint": "50% 55%",
-        "focalPointMobile": "50% 55%",
+        "backgroundImageMobileLandscape": "heroMobileLandscape",
+        "focalPoint": "50% 24%",
+        "focalPointMobile": "50% 40%",
         "presentation": {
             "venueIndex": 0
         }
@@ -90,7 +91,9 @@
     },
     "family": {
         "variant": "standard",
-        "presentation": "text-only",
+        "presentation": "with-photo",
+        "featuredImage": "family",
+        "featuredImageAlt": "Luciana camina del brazo de sus papás por el patio al anochecer.",
         "parentsOrder": "father-first",
         "parents": {
             "father": "Andrés Montes Salazar",
@@ -232,28 +235,28 @@
         "items": [
             {
                 "image": "gallery02",
-                "alt": "Los zapatos de Luciana junto al vestido lila y una linterna.",
-                "focalPoint": "50% 50%"
+                "alt": "Unas manos atan el listón del corsé del vestido de Luciana.",
+                "focalPoint": "60% 60%"
             },
             {
                 "image": "gallery03",
-                "alt": "Luciana sostiene un ramo de flores en el jardín.",
-                "focalPoint": "50% 50%"
+                "alt": "Luciana sonríe con su tiara entre las linternas del jardín.",
+                "focalPoint": "50% 25%"
             },
             {
                 "image": "gallery04",
-                "alt": "Luciana junto a sus padres en un patio iluminado.",
-                "focalPoint": "50% 50%"
+                "alt": "Las zapatillas lilas de Luciana bajo el vestido, junto a un farol con vela.",
+                "focalPoint": "45% 75%"
             },
             {
                 "image": "gallery05",
-                "alt": "Luciana gira con su vestido lila bajo las linternas.",
-                "focalPoint": "50% 50%"
+                "alt": "Luciana da una vuelta con su vestido lila en el patio.",
+                "focalPoint": "47% 25%"
             },
             {
                 "image": "gallery06",
-                "alt": "Luciana en el patio del jardín al anochecer.",
-                "focalPoint": "50% 50%"
+                "alt": "Luciana baila el vals con su papá bajo las luces.",
+                "focalPoint": "45% 20%"
             }
         ]
     },
@@ -310,7 +313,7 @@
         "variant": "portrait-keepsake",
         "image": "thankYouPortrait",
         "imageAspect": "portrait",
-        "focalPoint": "50% 40%",
+        "focalPoint": "48% 28%",
         "message": "Esa noche cada linterna tendrá un nombre. Ojalá una lleve el suyo.",
         "closingName": "Luciana",
         "closingPhrase": "Luciana · XV años · Los Mochis · MMXXVII"
@@ -342,7 +345,7 @@
         }
     ],
     "sharing": {
-        "ogImage": "hero",
+        "ogImage": "heroMobileLandscape",
         "ogDescription": "Sábado 16 de octubre de 2027 · Los Mochis, Sinaloa. Misa a las 18:00 y recepción a las 19:30.",
         "shareMessages": {
             "invitation": "Hola, {{invitado}}: cumplo quince y usted está en mi lista. Aquí va su invitación, con su pase y la opción para confirmar:\n\n{{enlace}}",

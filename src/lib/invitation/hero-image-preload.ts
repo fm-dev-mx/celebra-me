@@ -29,6 +29,7 @@ interface HeroImageInput {
 	backgroundImage?: ImageMetadata | ImageAsset;
 	backgroundImageMobile?: ImageAsset;
 	backgroundImageDesktop?: { src: string; delivery?: ImageDelivery };
+	backgroundImageMobileLandscape?: { src: string; delivery?: ImageDelivery };
 }
 
 function plainSource(
@@ -75,7 +76,12 @@ export function buildHeroImagePreloads(hero: HeroImageInput): HeroImagePreload[]
 		hero.variant === 'disco-stage'
 	) {
 		const portrait = hero.backgroundImage && portraitSource(hero.backgroundImage);
-		return portrait ? [preload(portrait, undefined, PORTRAIT_HERO_SIZES)] : [];
+		if (!portrait) return [];
+		// A sideways phone takes its own crop, so the portrait is not preloaded for it.
+		const media = hero.backgroundImageMobileLandscape
+			? `not all and ${HERO_MOBILE_LANDSCAPE_MEDIA}`
+			: undefined;
+		return [preload(portrait, media, PORTRAIT_HERO_SIZES)];
 	}
 	if (hero.variant !== 'night-arch' && hero.variant !== 'veiled-arch') return [];
 	const links: HeroImagePreload[] = [];
