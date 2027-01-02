@@ -195,6 +195,16 @@ function buildHero(context: AdaptationContext): HeroViewModel {
 				}
 			: undefined,
 		backgroundImageMobile: resolveAsset(eventSlug, data.hero.backgroundImageMobile, data.title),
+		backgroundImageMobileLandscape: data.hero.backgroundImageMobileLandscape
+			? {
+					src: resolveAssetSrc(eventSlug, data.hero.backgroundImageMobileLandscape),
+					delivery: resolveAsset(
+						eventSlug,
+						data.hero.backgroundImageMobileLandscape,
+						data.title,
+					)?.delivery,
+				}
+			: undefined,
 		portrait: resolvePortraitEnabled(data.hero.presentation, themeSupportsPortrait(preset))
 			? resolveAsset(eventSlug, data.hero.portrait, data.title)
 			: undefined,
@@ -232,7 +242,7 @@ function resolveRevealVariant(
 	hasJewelCase: boolean,
 ) {
 	if (revealVariant === 'jewel-case' && !hasJewelCase) return undefined;
-	const isFilm = revealVariant === 'filmed-letter' || revealVariant === 'mirror-ball';
+	const isFilm = ['chapel-door', 'filmed-letter', 'mirror-ball'].includes(revealVariant ?? '');
 	if (isFilm && !openingVideo) return undefined;
 	// The ribbons end on their open still, with or without the film.
 	if (revealVariant === 'tied-ribbons' && !openingVideo?.lastFrame) return undefined;
@@ -507,6 +517,14 @@ function resolveDressShowcase(eventSlug: string, showcase: DressShowcaseInput | 
 	return { lead: showcase.lead, fabric: { ...fabric, alt: '' }, looks };
 }
 
+function resolveIndicationsScene(
+	eventSlug: string,
+	scene: { image: AssetSource | string; alt: string } | undefined,
+): ImageAsset | undefined {
+	const image = resolveAsset(eventSlug, scene?.image, '');
+	return scene && image ? { ...image, alt: scene.alt } : undefined;
+}
+
 function resolveIndicationsReference(
 	eventSlug: string,
 	reference:
@@ -596,6 +614,7 @@ function buildLocationSectionData(context: AdaptationContext) {
 			eventSlug,
 			data.location.indicationsReference,
 		),
+		indicationsScene: resolveIndicationsScene(eventSlug, data.location.indicationsScene),
 		// No default: an explicit `list` selects the dress code card list, an unset layout does not.
 		indicationsLayout: data.location.presentationOptions?.indicationsLayout,
 		showCalendarLinks: data.location.presentationOptions?.showCalendarLinks ?? false,
@@ -629,6 +648,7 @@ function buildGallerySectionData(context: AdaptationContext) {
 		.map(
 			(item: {
 				image: string | AssetSource;
+				imageMobile?: string | AssetSource;
 				alt?: string;
 				caption?: string;
 				key?: string;
@@ -652,6 +672,7 @@ function buildGallerySectionData(context: AdaptationContext) {
 					...item,
 					key: stableKey,
 					image: resolved,
+					imageMobile: resolveAsset(eventSlug, item.imageMobile, data.title),
 				};
 			},
 		)

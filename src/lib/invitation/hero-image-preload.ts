@@ -8,6 +8,8 @@ import { buildR2ResponsiveSrcset } from '@/lib/intake/services/r2-invitation-med
 export const NIGHT_ARCH_MOBILE_SIZES = 'min(74vw, 22rem)';
 export const NIGHT_ARCH_DESKTOP_SIZES = 'min(30vw, 26rem)';
 export const HERO_MOBILE_MEDIA = '(max-width: 991px)';
+export const HERO_MOBILE_LANDSCAPE_MEDIA =
+	'(max-width: 991px) and (orientation: landscape) and (max-height: 500px)';
 export const HERO_DESKTOP_MEDIA = '(min-width: 992px)';
 /** The framed and bleed portraits take the full phone width; `FramedPortraitHero` shares this. */
 export const PORTRAIT_HERO_SIZES = '100vw';
@@ -27,6 +29,7 @@ interface HeroImageInput {
 	backgroundImage?: ImageMetadata | ImageAsset;
 	backgroundImageMobile?: ImageAsset;
 	backgroundImageDesktop?: { src: string; delivery?: ImageDelivery };
+	backgroundImageMobileLandscape?: { src: string; delivery?: ImageDelivery };
 }
 
 function plainSource(
@@ -73,7 +76,12 @@ export function buildHeroImagePreloads(hero: HeroImageInput): HeroImagePreload[]
 		hero.variant === 'disco-stage'
 	) {
 		const portrait = hero.backgroundImage && portraitSource(hero.backgroundImage);
-		return portrait ? [preload(portrait, undefined, PORTRAIT_HERO_SIZES)] : [];
+		if (!portrait) return [];
+		// A sideways phone takes its own crop, so the portrait is not preloaded for it.
+		const media = hero.backgroundImageMobileLandscape
+			? `not all and ${HERO_MOBILE_LANDSCAPE_MEDIA}`
+			: undefined;
+		return [preload(portrait, media, PORTRAIT_HERO_SIZES)];
 	}
 	if (hero.variant !== 'night-arch' && hero.variant !== 'veiled-arch') return [];
 	const links: HeroImagePreload[] = [];

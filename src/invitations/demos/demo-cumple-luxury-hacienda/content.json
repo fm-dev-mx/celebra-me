@@ -164,27 +164,34 @@
         "items": [
             {
                 "image": "gallery02",
+                "alt": "Don Alberto brinda con dos amigos en el patio iluminado",
                 "caption": "Brindis bajo la luz cálida de la Hacienda."
             },
             {
                 "image": "gallery03",
-                "caption": "Momentos de gratitud compartida."
+                "alt": "Don Alberto camina por el corredor de arcos con su sombrero en la mano",
+                "caption": "Seis décadas de camino andado."
             },
             {
                 "image": "gallery06",
+                "alt": "Retrato de Don Alberto sonriendo junto a una ventana",
                 "caption": "Celebrando la vida a plenitud."
             },
             {
                 "image": "gallery01",
-                "caption": "Raíces que sostienen un gran legado."
-            },
-            {
-                "image": "gallery05",
-                "caption": "Nuevas generaciones, misma historia."
+                "alt": "Don Alberto baila con su esposa en el patio, bajo las luces de la noche",
+                "caption": "El baile de siempre, con María Elena."
             },
             {
                 "image": "gallery04",
-                "caption": "La tierra y la Hacienda que vieron crecer la historia."
+                "alt": "Las manos de Don Alberto limpian con un paño una silla de montar",
+                "caption": "Las manos que cuidan lo heredado."
+            },
+            {
+                "image": "gallery05",
+                "imageMobile": "gallery05Mobile",
+                "alt": "El portón de la hacienda de noche, entreabierto y con los faroles encendidos",
+                "caption": "La Hacienda les espera."
             }
         ],
         "variant": "feature-mosaic"
@@ -261,6 +268,7 @@
             }
         ],
         "featuredImage": "family",
+        "featuredImageAlt": "Don Alberto con su esposa y sus cuatro hijos frente al portón de la hacienda",
         "variant": "standard"
     },
     "memories": {
@@ -269,7 +277,7 @@
         "title": "Comparta sus fotos de este día",
         "description": "Ayúdenos a guardar cada momento. Suba aquí sus fotos y videos; solo los anfitriones y usted podrán verlos.",
         "actionLabel": "Subir fotos y videos",
-        "footerText": "Álbum QR · servicio adicional opcional"
+        "footerText": "Álbum QR · incluido en tu Invitación Completa"
     },
     "thankYou": {
         "message": "Contar con su presencia es mi mayor regalo. Gracias por ser parte de mi historia y por llenar mi vida de recuerdos inolvidables.",
@@ -278,7 +286,7 @@
         "variant": "standard"
     },
     "music": {
-        "url": "https://media.celebra-me.com/shared/music/el-rey-ddbb46180bad18f92b4533fc109edb590c0bee2dd142ab142cb9dc3f2862cd45.mp3",
+        "url": "https://media.celebra-me.com/shared/music/candlelit-courtyard-1b2d3e5beb0443a27dfed16dd8323c541db5db391beab2985f416ae2e0cd1cbf.mp3",
         "autoPlay": false,
         "control": "equalizer",
         "title": "Música de fondo"

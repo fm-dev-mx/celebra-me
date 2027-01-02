@@ -34,10 +34,10 @@ Footer remains a visual theme surface and has no independent section variant.
 - **Optional Inputs**: `secondaryName`, `label`, `nickname`, `scrollLabel` (≤80), `scrollCue`
   (`chevron`, the default bouncing arrow, or `constellation`, a cue at the hero's right edge whose
   thread draws itself from star to star beside the vertical `scrollLabel`), `tagline` (≤160),
-  `photoCredit` (≤80), `backgroundImageDesktop`, `backgroundImageMobile`, `portrait`, `ornament`,
-  `accentOrnament`, `ambience`, `focalPoint`, `focalPointMobile`, `focalPointTablet`,
-  `focalPointDesktop`, `presentation` (`portraitEnabled`, `venueIndex`, `nameLeadWords` 1–4,
-  `coverMark`, `coverPage`, `designCredit`).
+  `photoCredit` (≤80), `backgroundImageDesktop`, `backgroundImageMobile`,
+  `backgroundImageMobileLandscape`, `portrait`, `ornament`, `accentOrnament`, `ambience`,
+  `focalPoint`, `focalPointMobile`, `focalPointTablet`, `focalPointDesktop`, `presentation`
+  (`portraitEnabled`, `venueIndex`, `nameLeadWords` 1–4, `coverMark`, `coverPage`, `designCredit`).
 - **Rendering & Omission**: Mandatory first fold; the only required section. The portrait renders
   only when the theme supports it and `presentation.portraitEnabled` allows it.
 
@@ -62,19 +62,20 @@ Footer remains a visual theme surface and has no independent section variant.
   experience: `editorial-cover` replaces the envelope with the editorial cover reveal; `veil`
   replaces it with a wind-blown veil over the real cover photo, which needs `envelope.veil` to place
   it on that photo (`sun`, `sunWide`, `ripple`, `rippleWide`, as fractions of the picture);
-  `celestial-letter`, `filmed-letter`, `mirror-ball` and `tied-ribbons` (need
+  `celestial-letter`, `chapel-door`, `filmed-letter`, `mirror-ball` and `tied-ribbons` (need
   `envelope.openingVideo`), `jewel-case` (needs the three pictures of `envelope.jewelCase`: `scene`,
   `lid`, `lidInside`), `satin-filigree`, `seaside-lineart`, `silver-thread`, `storybook-lanterns`
   and `storybook-butterflies` are standalone reveal skins that replace the preset-driven
   `data-variant` (`resolveEnvelopeDataVariant` in `src/lib/invitation/reveal-card.ts`);
   `celestial-blue` keeps the preset-driven `data-variant` and layers on top of it. See also
   [`invitation-creation-contract.md`](../../core/invitation-creation-contract.md).
-- **`openingVideo`**: `webm`, `mp4` and `poster` (the closed envelope, the still ball or the loose
-  ribbons); for `filmed-letter` and `tied-ribbons` also `lastFrame` (the blank finished letter, or
-  the tied ribbons the cover repeats); and for `filmed-letter`, `mirror-ball` and `tied-ribbons` a
-  `wide` cut with the same fields, for screens from 4:5 up (`tied-ribbons`: from 5:8 up). Films live
-  in `public/videos/<slug>/` and never carry words. Their WebM is AV1 Main at level 4.0 or lower,
-  and always ships with its H.264 `mp4`; without `openingVideo` the theme's own opening stays.
+- **`openingVideo`**: `webm`, `mp4` and `poster` (the closed envelope, the still ball, the closed
+  door or the loose ribbons); for `filmed-letter` and `tied-ribbons` also `lastFrame` (the blank
+  finished letter, or the tied ribbons the cover repeats); and for `filmed-letter`, `mirror-ball`,
+  `chapel-door` and `tied-ribbons` a `wide` cut with the same fields, for screens from 4:5 up
+  (`tied-ribbons`: from 5:8 up). Films live in `public/videos/<slug>/` and never carry words. Their
+  WebM is AV1 Main at level 4.0 or lower, and always ships with its H.264 `mp4`; without
+  `openingVideo` the theme's own opening stays.
 - **Demo openings** («Ver otra entrada», demos only): `entries` in the demo's `invitation.ts` lists
   its own opening first and then the ones a visitor may try with `?entrada=<id>`
   (`src/lib/invitation/demo-entry-catalog.ts`). Each one needs, in the demo's own colours, what the

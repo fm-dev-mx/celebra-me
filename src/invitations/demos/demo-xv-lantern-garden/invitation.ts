@@ -18,7 +18,7 @@ export default defineDemoInvitation({
 		thumbnail: {
 			key: 'hero',
 			alt: 'Luciana Isabel con vestido lila en un jardín de linternas',
-			objectPosition: '50% 55%',
+			objectPosition: '50% 40%',
 		},
 	},
 });

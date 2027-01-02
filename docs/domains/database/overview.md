@@ -337,8 +337,9 @@ Photos and audios are copied to the private R2 bucket bound as `WHATSAPP_MEDIA`,
 `whatsapp-media/<conversation id>/`, after each webhook and again when someone opens one that is not
 there yet (Meta keeps them 7 days). The daily cron deletes them after 12 months. Privacy deletions
 must go through `deleteWhatsAppChats()`, never the RPC alone, because it also deletes those files.
-Preview binds `celebra-me-whatsapp-media-staging`; Production has no bucket yet. The bucket must
-exist before its binding reaches `wrangler.jsonc`, or the deployment fails.
+Preview binds `celebra-me-whatsapp-media-staging` and Production `celebra-me-whatsapp-media`, both
+without a public URL or custom domain. A bucket must exist before its binding reaches
+`wrangler.jsonc`, or the deployment fails.
 
 Privacy requests use `export_whatsapp_chats()` and `delete_whatsapp_chats()`, by `user_id` or by
 phone. The daily `engagement_maintenance` cron calls `purge_whatsapp_chats()`, which deletes in

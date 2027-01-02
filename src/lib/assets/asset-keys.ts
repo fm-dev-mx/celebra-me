@@ -8,6 +8,7 @@
 export const EVENT_KEYS = [
 	'hero',
 	'heroDesktop',
+	'heroMobileLandscape',
 	'portrait',
 
 	'family',
@@ -36,6 +37,8 @@ export const EVENT_KEYS = [
 	'gallery13',
 	'gallery14',
 	'gallery15',
+	// Upright crop of gallery05 for phones held upright (see `imageMobile` in the gallery schema).
+	'gallery05Mobile',
 	'interlude01',
 	'interlude02',
 	'interlude03',

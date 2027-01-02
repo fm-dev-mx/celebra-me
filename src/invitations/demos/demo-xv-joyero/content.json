@@ -335,7 +335,7 @@
         "title": "Comparta sus fotos de mi noche",
         "description": "Ayúdeme a guardar cada momento. Suba aquí sus fotos y videos; solo quien organiza y usted podrán verlos.",
         "actionLabel": "Subir fotos y videos",
-        "footerText": "Álbum QR · servicio adicional opcional"
+        "footerText": "Álbum QR · incluido en tu Invitación Completa"
     },
     "thankYou": {
         "variant": "inked-letter",
@@ -347,7 +347,7 @@
         "memoriesLink": {
             "prompt": "¿Tomó fotos de mi noche?",
             "actionLabel": "Compartir fotos",
-            "note": "Álbum QR · servicio adicional opcional"
+            "note": "Álbum QR · incluido en tu Invitación Completa"
         }
     },
     "sharing": {

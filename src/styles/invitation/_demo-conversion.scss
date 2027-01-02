@@ -11,6 +11,11 @@
 	font-family: var(--font-body);
 	text-align: left;
 
+	// An upright-phone source only swaps the file; the photograph keeps the card's layout.
+	picture {
+		display: contents;
+	}
+
 	&__photo {
 		position: absolute;
 		inset: 0;

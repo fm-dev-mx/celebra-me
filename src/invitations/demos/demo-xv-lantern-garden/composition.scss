@@ -102,6 +102,12 @@
 	// A phone held sideways is lower than one venue or one row of prints, so the scenes let go of
 	// the screen: the night holds both venues side by side and the album lies open as a sheet.
 	@media (orientation: landscape) and (height <= 500px) {
+		// The whole family photograph fits on the short screen.
+		.family__media-frame {
+			max-width: 27rem;
+			margin-inline: auto;
+		}
+
 		.event-location[data-location-scene='lantern-route'],
 		.gallery-section[data-variant='album-assemble'] {
 			.scroll-scene {

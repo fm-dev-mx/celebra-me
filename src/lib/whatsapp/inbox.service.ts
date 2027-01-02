@@ -24,6 +24,7 @@ import {
 	type InboxThread,
 } from '@/lib/whatsapp/inbox-view';
 import {
+	countWhatsAppUnreadMessages,
 	findWhatsAppMessageAttachment,
 	findWhatsAppMessagesByWamid,
 	findWhatsAppReferral,
@@ -47,7 +48,11 @@ import type {
 import { getWhatsAppMediaBucket, readPrivateWhatsAppMedia } from '@/lib/whatsapp/media-storage';
 import { archiveWhatsAppMedia } from '@/lib/whatsapp/media.service';
 import { readWhatsAppMessageMedia } from '@/lib/whatsapp/message-media';
-import { evaluateWhatsAppReplyWindow, sendWhatsAppReply } from '@/lib/whatsapp/reply.service';
+import {
+	evaluateWhatsAppReplyWindow,
+	LOCAL_WAMID_PREFIX,
+	sendWhatsAppReply,
+} from '@/lib/whatsapp/reply.service';
 
 const UUID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const CURSOR_SEPARATOR = '~';
@@ -149,6 +154,10 @@ function describeFailure(kind: WhatsAppCloudFailureKind | 'unknown', code?: numb
 	return `WhatsApp no aceptó el mensaje${code ? ` (código ${code})` : ''}.`;
 }
 
+/** WhatsApp never said whether it took this reply: only an accepted one gets its own wamid. */
+const isUnconfirmed = ({ wamid }: Pick<WhatsAppMessage, 'wamid'>): boolean =>
+	wamid.startsWith(LOCAL_WAMID_PREFIX);
+
 const DELIVERY_ORDER = ['failed', 'read', 'delivered', 'sent'] as const;
 
 function deliveryOf(message: WhatsAppMessage): Pick<InboxMessage, 'delivery' | 'failure'> {
@@ -163,7 +172,7 @@ function deliveryOf(message: WhatsAppMessage): Pick<InboxMessage, 'delivery' | '
 		return { delivery: 'failed', failure: describeFailure(kind, status?.errorCode) };
 	}
 	// Without a status, only a real wamid says that Meta took the message.
-	const accepted: InboxDelivery = message.wamid.startsWith('local:') ? 'unconfirmed' : 'sent';
+	const accepted: InboxDelivery = isUnconfirmed(message) ? 'unconfirmed' : 'sent';
 	return { delivery: reached ?? accepted, failure: null };
 }
 
@@ -247,12 +256,16 @@ const readFailedReplies = async (): Promise<FailedReplies> =>
 	new Set(await listWhatsAppFailedReplies());
 
 /**
- * The newest message of the chat is the person's, or a reply that never arrived: a reply that
- * failed is the last message without anyone having read it.
+ * The newest message of the chat is the person's, or a reply that may not have arrived: one that
+ * failed or was never confirmed is the last message without anyone having read it.
  */
 function awaitsReply({ lastInboundAt, lastMessage }: ReplyClock, failures: FailedReplies): boolean {
 	if (lastInboundAt === null || !lastMessage) return false;
-	return lastMessage.direction === 'inbound' || failures.has(lastMessage.wamid);
+	return (
+		lastMessage.direction === 'inbound' ||
+		failures.has(lastMessage.wamid) ||
+		isUnconfirmed(lastMessage)
+	);
 }
 
 const replyUntilOf = (chat: Pick<ReplyClock, 'lastInboundAt'>): string | null =>
@@ -386,6 +399,10 @@ export async function loadInboxThread(chatId: string, cursor: string | null): Pr
 		nextCursor: cursorAfter(messages, (message) => [message.sentAt, message.createdAt]),
 	};
 }
+
+export const loadInboxUnread = async (): Promise<{ unread: number }> => ({
+	unread: await countWhatsAppUnreadMessages(),
+});
 
 export async function markInboxChatRead(
 	chatId: string,

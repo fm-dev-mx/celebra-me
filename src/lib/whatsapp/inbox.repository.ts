@@ -225,6 +225,15 @@ export async function listWhatsAppFailedReplies(): Promise<string[]> {
 	return rows.map((row) => row.wamid);
 }
 
+/** How many messages nobody has seen, in all the chats. */
+export async function countWhatsAppUnreadMessages(): Promise<number> {
+	const rows = await supabaseRestRequest<Array<Pick<ConversationRow, 'unread_count'>>>({
+		pathWithQuery: `whatsapp_conversations?select=unread_count&unread_count=gt.0&order=last_message_at.desc&limit=${REPLY_CLOCKS_LIMIT}`,
+		useServiceRole: true,
+	});
+	return rows.reduce((total, row) => total + row.unread_count, 0);
+}
+
 /** What Meta said about the ad or post that started a chat: the first message that carries it. */
 export async function findWhatsAppReferral(
 	conversationId: string,

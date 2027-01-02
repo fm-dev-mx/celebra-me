@@ -106,6 +106,8 @@ export const gallerySchema = z
 				layoutRole: z.enum(GALLERY_LAYOUT_ROLES).optional(),
 				aspectRatio: z.string().min(1).max(32).optional(),
 				image: AssetSchema,
+				// Its own frame of the same scene for phones held upright, in the grid and enlarged.
+				imageMobile: AssetSchema.optional(),
 				alt: z.string().min(1).max(500).optional(),
 				caption: z.string().optional(),
 				focalPoint: focalPointSchema.optional(),

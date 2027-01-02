@@ -39,6 +39,10 @@
 	--mobile-nav-copy-size: 0.75rem;
 	--footer-replay-font-size: 0.75rem;
 
+	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+	}
+
 	.mobile-nav-links__link {
 		min-height: var(--header-control-min-height);
 	}

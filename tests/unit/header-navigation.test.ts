@@ -262,6 +262,24 @@ describe('Invitation header navigation contract', () => {
 		});
 	});
 
+	it('keeps the jewelry-box-wedding hamburger light only on the transparent bar', () => {
+		const source = read('src/styles/themes/sections/header/_jewelry-box-wedding.scss');
+		const baseBlock = source.match(
+			/\.theme-preset--jewelry-box-wedding\s+\.header-base\s*\{([^}]+)\}/,
+		)?.[1];
+		const transparentBlock = source.match(
+			/\.theme-preset--jewelry-box-wedding\s+\.header-base\.header-base--transparent:not\(\.header-base--menu-open\)\s*\{([^}]+)\}/,
+		)?.[1];
+
+		expect(baseBlock).toContain('--hamburger-color-fallback: var(--color-text-primary);');
+		expect(baseBlock).toContain(
+			'--hamburger-color-menu-open-fallback: var(--color-text-primary);',
+		);
+		expect(transparentBlock).toContain(
+			'--hamburger-color-fallback: var(--color-text-on-dark);',
+		);
+	});
+
 	it('does not keep a TypeScript navigation config as a second source of truth', () => {
 		expect(fs.existsSync(path.join(projectRoot, 'src/config/navigation.ts'))).toBe(false);
 	});

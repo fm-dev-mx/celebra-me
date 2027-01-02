@@ -8,7 +8,6 @@
 	// The openings this demo borrows, in its own colours.
 	--demo-entry-cover-focus: 50% 100%;
 	--demo-entry-magazine-ground: rgb(82 67 47);
-	--demo-entry-sender-weight: 600;
 	--demo-entry-veil-shade: rgb(184 172 152);
 	--demo-entry-ground: var(--color-eternal-ink);
 	--demo-entry-ink: var(--color-pure-ivory);
@@ -119,20 +118,5 @@
 
 	.invitation-footer {
 		--footer-replay-font-size: 0.75rem;
-	}
-
-	// Ivory paper on linen, with ink words that the light paper can carry.
-	.envelope-wrapper[data-variant='filmed-letter'] {
-		--filmed-letter-ground: rgb(150 138 113);
-		--filmed-letter-foil: linear-gradient(
-			105deg,
-			rgb(76 56 18) 10%,
-			rgb(106 80 30) 45%,
-			rgb(76 56 18) 80%
-		);
-		--filmed-letter-ink: rgb(56 58 70);
-		--filmed-letter-ink-soft: rgb(88 84 78);
-		--filmed-letter-accent: rgb(120 90 36);
-		--filmed-letter-rule: rgb(203 170 98);
 	}
 }

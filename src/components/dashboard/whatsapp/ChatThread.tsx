@@ -11,6 +11,7 @@ import ReplyBox, {
 import ReplyTime, { ReplyRing } from '@/components/dashboard/whatsapp/ReplyTime';
 import { useInboxFeed } from '@/components/dashboard/whatsapp/use-inbox-feed';
 import { useIsWide } from '@/components/dashboard/whatsapp/use-screen';
+import { UNREAD_CHANGED_EVENT } from '@/lib/client/whatsapp-unread';
 import {
 	formatChatDay,
 	originLabel,
@@ -224,7 +225,10 @@ export default function ChatThread(props: Props) {
 			items[0].storedAt,
 		);
 		markChatRead(chatId, through).then(
-			({ unreadCount }) => onChatChange(chatId, { unreadCount }),
+			({ unreadCount }) => {
+				onChatChange(chatId, { unreadCount });
+				window.dispatchEvent(new Event(UNREAD_CHANGED_EVENT));
+			},
 			// The next update tries again.
 			() => undefined,
 		);

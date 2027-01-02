@@ -195,6 +195,10 @@ $quote-ranges: (
 		@include sections.portrait-wall-gallery;
 	}
 
+	.gallery-lightbox {
+		@include sections.lightbox-words-on-screen;
+	}
+
 	.gifts-section.gifts-section {
 		@include sections.brass-plate-gifts;
 	}
@@ -620,8 +624,11 @@ $quote-ranges: (
 		--hamburger-color: #{$roast};
 	}
 
-	// The open menu lies on the night: the cross and the monogram turn gold.
+	// The open menu lies on the night: the cross and the monogram turn gold. The bar stays clear,
+	// because the drawer is near black and would cut a dark strip across the pale sky.
 	.header-base--menu-open {
+		--nav-menu-open-container-bg: transparent;
+		--nav-menu-open-container-border: none;
 		--hamburger-color: var(--hacienda-gold);
 		--header-nav-title-color: var(--hacienda-gold);
 	}

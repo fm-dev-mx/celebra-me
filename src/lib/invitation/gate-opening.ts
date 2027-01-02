@@ -4,6 +4,9 @@ import { MIRROR_BALL_EXIT_MS, mountMirrorBall } from '@/lib/invitation/mirror-ba
 import { SILVER_THREAD_EXIT_MS, mountSilverThread } from '@/lib/invitation/silver-thread-reveal';
 import { TIED_RIBBONS_EXIT_MS, mountTiedRibbons } from '@/lib/invitation/tied-ribbons-reveal';
 
+/** Keep in step with `chapel-door-clear` in `_chapel-door.scss`. */
+export const CHAPEL_DOOR_EXIT_MS = 640;
+
 export interface GateOpening {
 	open: (completeReveal: () => void) => void;
 	/** How long the gate stays over the cover after it hands over, when it has its own time. */
@@ -27,10 +30,15 @@ export function mountGateOpening(
 			return mountFilmedLetter(host, {
 				reducedMotion: reducedMotion || skipped || Boolean(host.dataset.previewState),
 			});
+		// Films that are their own clock. The last moments of the door are the cover, held still.
 		case 'mirror-ball':
+		case 'chapel-door':
 			return {
 				...mountMirrorBall(host, { still: skipped || Boolean(host.dataset.previewState) }),
-				exitMs: MIRROR_BALL_EXIT_MS,
+				exitMs:
+					host.dataset.variant === 'chapel-door'
+						? CHAPEL_DOOR_EXIT_MS
+						: MIRROR_BALL_EXIT_MS,
 			};
 		case 'tied-ribbons':
 			return {

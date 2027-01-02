@@ -25,6 +25,7 @@ type DressCodeFields =
 	| 'indications'
 	| 'indicationsHeading'
 	| 'indicationsReference'
+	| 'indicationsScene'
 	| 'indicationsStyle'
 	| 'indicationsLayout';
 
@@ -39,6 +40,8 @@ export type DressCodeProps = {
 	heading?: string;
 	indications: NonNullable<SectionData<'location'>['indications']>;
 	reference?: SectionData<'location'>['indicationsReference'];
+	/** Cutout of the suggested outfits, shown with the list and band notes. */
+	scene?: SectionData<'location'>['indicationsScene'];
 	/** The location variant and presentation, which the notes designs are styled by. */
 	variant: SectionData<'location'>['variant'];
 	presentation?: SectionData<'location'>['presentation'];
@@ -423,6 +426,7 @@ function renderDressCode(
 			heading: location.indicationsHeading,
 			indications: location.indications,
 			reference: location.indicationsReference,
+			scene: location.indicationsScene,
 			variant: location.variant,
 			presentation: location.presentation,
 			style: location.indicationsStyle,
@@ -446,6 +450,7 @@ function withoutDressCode(
 		indications: _indications,
 		indicationsHeading: _heading,
 		indicationsReference: _reference,
+		indicationsScene: _scene,
 		indicationsStyle: _style,
 		indicationsLayout: _layout,
 		...rest

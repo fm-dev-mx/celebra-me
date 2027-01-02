@@ -386,6 +386,10 @@ $soft-ink: rgb(var(--color-grace-ink-rgb) / 82%);
 	@include readable.answer-row($soft-ink);
 	@include menu.comfortable-drawer($soft-ink);
 
+	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
+	}
+
 	// The form's inner section repeated the padding and the screen height of the outer one.
 	.gifts-section {
 		padding-bottom: 4rem;

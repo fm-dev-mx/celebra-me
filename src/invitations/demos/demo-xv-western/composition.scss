@@ -10,6 +10,7 @@ $gold-light: rgb(236 217 168);
 .event--demo-xv-western.theme-preset--jewelry-box #event-header {
 	--header-control-min-height: 2.75rem;
 	--header-action-size: 0.92rem;
+	--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 
 	// Over the photograph and over the open wine menu.
 	&.header-base--transparent,

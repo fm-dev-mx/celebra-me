@@ -6,6 +6,7 @@ import { THEME_PRESETS } from '@/lib/theme/theme-contract';
 export const envelopeRevealVariantSchema = z.enum([
 	'celestial-blue',
 	'celestial-letter',
+	'chapel-door',
 	'disco-night',
 	'editorial-cover',
 	'filmed-letter',
@@ -38,7 +39,8 @@ const openingCutFields = {
 
 /**
  * A pre-rendered opening clip served from `public/`; the poster is its first frame. The
- * `filmed-letter`, `mirror-ball` and `tied-ribbons` reveals also take a second cut for wide screens.
+ * `filmed-letter`, `mirror-ball`, `chapel-door` and `tied-ribbons` reveals also take a second cut
+ * for wide screens.
  */
 export const envelopeOpeningVideoSchema = z
 	.object({ ...openingCutFields, wide: z.object(openingCutFields).strict().optional() })

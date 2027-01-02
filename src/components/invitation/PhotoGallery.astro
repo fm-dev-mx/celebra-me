@@ -4,11 +4,17 @@ import type { ImageMetadata } from 'astro';
 import type { ImageAsset } from '@/lib/assets/asset-registry';
 import CacheSafeImage from '@/components/common/CacheSafeImage.astro';
 import { getGalleryPreviewRole } from '@/lib/components/gallery/gallery-presentation';
+import PortraitPhonePicture from '@/components/invitation/PortraitPhonePicture.astro';
+import {
+	portraitPhoneData,
+	resolvePortraitPhoneSrc,
+} from '@/lib/invitation/gallery-presentation';
 import type { GalleryLayoutRole } from '@/lib/invitation/gallery-presentation';
 import type { GalleryVariant } from '@/lib/invitation/section-variants';
 
 interface GalleryItem {
 	image: ImageMetadata | ImageAsset;
+	imageMobile?: ImageMetadata | ImageAsset;
 	alt?: string;
 	caption?: string;
 	key?: string;
@@ -60,6 +66,7 @@ const revealAttrs = revealItems && variant !== 'pinned-track' ? { 'data-reveal-i
 			const layoutClass = `gallery-grid__item--${layoutRole}`;
 			const aspectStyle = item.aspectRatio ? `aspect-ratio: ${item.aspectRatio};` : '';
 			const nativeWidthStyle = nativeWidthStyleFor(width);
+			const mobileSrc = resolvePortraitPhoneSrc(item.imageMobile);
 			return (
 			<div
 				class:list={['gallery-grid__item', layoutClass]}
@@ -70,6 +77,7 @@ const revealAttrs = revealItems && variant !== 'pinned-track' ? { 'data-reveal-i
 				data-layout-role={layoutRole}
 				data-image-key={item.key}
 				data-gallery-src={src}
+				{...portraitPhoneData(mobileSrc)}
 				data-gallery-caption={item.caption ?? ''}
 				style={`${aspectStyle}${nativeWidthStyle}${item.focalPoint ? `--gallery-item-focal-point: ${item.focalPoint};` : ''}${item.focalPointMobile ? `--gallery-item-focal-point-mobile: ${item.focalPointMobile};` : ''}${item.focalPointTablet ? `--gallery-item-focal-point-tablet: ${item.focalPointTablet};` : ''}${item.focalPointDesktop ? `--gallery-item-focal-point-desktop: ${item.focalPointDesktop};` : ''}`}
 				tabindex="0"
@@ -77,16 +85,18 @@ const revealAttrs = revealItems && variant !== 'pinned-track' ? { 'data-reveal-i
 				aria-label={item.alt || (variant === 'narrative-stack' ? `Fotografía ${index + 1}` : item.caption) || `Ver imagen ${index + 1}`}
 				aria-describedby={variant === 'narrative-stack' && item.caption ? `gallery-caption-${index}` : undefined}
 			>
-				<CacheSafeImage
-					src={rawSource}
-					delivery={'delivery' in item.image ? item.image.delivery : undefined}
-					alt={item.alt || item.caption || `Imagen ${index + 1}`}
-					width={width}
-					height={height}
-					loading="lazy"
-					decoding="async"
-					fetchpriority={index >= 2 ? 'low' : undefined}
-				/>
+				<PortraitPhonePicture src={mobileSrc}>
+					<CacheSafeImage
+						src={rawSource}
+						delivery={'delivery' in item.image ? item.image.delivery : undefined}
+						alt={item.alt || item.caption || `Imagen ${index + 1}`}
+						width={width}
+						height={height}
+						loading="lazy"
+						decoding="async"
+						fetchpriority={index >= 2 ? 'low' : undefined}
+					/>
+				</PortraitPhonePicture>
 				<!-- "LOOK" is intentionally English — editorial fashion label style -->
 				{isMagazineSpread && (
 					<span class="gallery-grid__editorial-label">
@@ -125,10 +135,16 @@ const revealAttrs = revealItems && variant !== 'pinned-track' ? { 'data-reveal-i
 			) {
 				return;
 			}
+			const upright = item.dataset.gallerySrcMobile;
+			const uprightMedia = item.dataset.galleryMediaMobile;
+			const showUpright =
+				upright && uprightMedia && window.matchMedia(uprightMedia).matches;
 			document.dispatchEvent(
 				new CustomEvent('gallery:open', {
 					detail: {
-						src: item.dataset.gallerySrc || '',
+						src:
+							(showUpright ? upright : item.dataset.gallerySrc) ||
+							'',
 						caption: item.dataset.galleryCaption || '',
 						alt: item.dataset.galleryAlt || item.getAttribute('aria-label') || '',
 						origin: item.querySelector('img'),

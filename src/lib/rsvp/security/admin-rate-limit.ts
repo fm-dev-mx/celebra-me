@@ -57,6 +57,7 @@ const RATE_LIMITS = {
 
 	// WhatsApp inbox: the screen reads the list and the open chat again every few seconds.
 	'whatsapp:inbox:read': { maxHits: 60, windowSec: 60 },
+	'whatsapp:inbox:unread': { maxHits: 60, windowSec: 60 },
 	'whatsapp:inbox:mark-read': { maxHits: 60, windowSec: 60 },
 	'whatsapp:inbox:reply': { maxHits: 30, windowSec: 60 },
 	'whatsapp:inbox:client': { maxHits: 20, windowSec: 60 },

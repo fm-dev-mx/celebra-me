@@ -110,7 +110,9 @@ independently of the selected Worker environment.
 | ------------------------------------------------- | ---------------- | ------------------------------------- | ------------------------------------------ |
 | `wrangler.jsonc`                                  | default          | none                                  | Local development; not a deployment target |
 | `wrangler.jsonc`                                  | `preview`        | `celebra-me-invitation-media-staging` | Preview                                    |
+| `wrangler.jsonc`                                  | `preview`        | `celebra-me-whatsapp-media-staging`   | Preview                                    |
 | `wrangler.jsonc`                                  | `production`     | `celebra-me-invitation-media`         | Production                                 |
+| `wrangler.jsonc`                                  | `production`     | `celebra-me-whatsapp-media`           | Production                                 |
 | `workers/celebra-memories-sign/wrangler.json`     | default or empty | `celebra-memories`                    | Production                                 |
 | `workers/celebra-memories-retrieve/wrangler.json` | default or empty | `celebra-memories`                    | Production                                 |
 | Both memories configurations                      | `staging`        | `celebra-memories-staging`            | Preview                                    |

@@ -100,6 +100,10 @@ export interface HeroViewModel {
 		delivery?: import('@/lib/assets/image-delivery').ImageDelivery;
 	};
 	backgroundImageMobile?: ImageAsset;
+	backgroundImageMobileLandscape?: {
+		src: string;
+		delivery?: import('@/lib/assets/image-delivery').ImageDelivery;
+	};
 	portrait?: ImageAsset;
 	variant: HeroVariant;
 	focalPoint?: string;
@@ -324,6 +328,8 @@ export interface LocationSection {
 			looks: (ImageAsset & { title: string; audience: string })[];
 		};
 	};
+	/** Cutout of the suggested outfits, shown with the list and band notes. */
+	indicationsScene?: ImageAsset;
 	indicationsLayout?: LocationIndicationsLayout;
 	showCalendarLinks?: boolean;
 	scene?: LocationScene;

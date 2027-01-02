@@ -68,6 +68,7 @@ $cream: rgb(251 240 224);
 	}
 
 	&.header-base--menu-open {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 		--hamburger-color: var(--color-text-on-dark);
 		--header-nav-title-color: var(--color-text-on-dark);
 		--header-nav-color-transparent: var(--color-text-on-dark);

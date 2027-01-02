@@ -155,6 +155,14 @@ const locationBaseSchema = z.object({
 		})
 		.strict()
 		.optional(),
+	/**
+	 * Cutout picture (transparent image) of the suggested outfits, shown beside the notes of the
+	 * `list` and `band` designs. The invitation's own composition places it.
+	 */
+	indicationsScene: z
+		.object({ image: AssetSchema, alt: z.string().min(1) })
+		.strict()
+		.optional(),
 	venues: z.array(venueEntrySchema),
 	indications: z
 		.array(

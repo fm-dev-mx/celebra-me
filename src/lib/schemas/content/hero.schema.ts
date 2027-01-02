@@ -29,6 +29,7 @@ export const heroSchema = z
 		backgroundImage: AssetSchema,
 		backgroundImageDesktop: AssetSchema.optional(),
 		backgroundImageMobile: AssetSchema.optional(),
+		backgroundImageMobileLandscape: AssetSchema.optional(),
 		portrait: AssetSchema.optional(),
 		ornament: AssetSchema.optional(),
 		accentOrnament: AssetSchema.optional(),

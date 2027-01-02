@@ -10,6 +10,30 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 
 ## [Unreleased]
 
+## [0.97.0] - 2026-12-30
+
+Adds the Western quinceañera demo, the XV and wedding sales pages, a menu to try other openings
+inside each demo and the WhatsApp inbox, whose webhook and replies stay off in Production while its
+variables are empty. One database migration.
+
+### Added
+
+- Demos: the Western quinceañera demo at `/western`, shown in the catalog and on the home page
+  (#1541, #1542).
+- Demos: a visitor can try other openings inside a demo (#1559, #1562, #1564).
+- Demos: the name typed in `/demos/xv` shows in the five quinceañera demos, their openings and their
+  real covers (#1586, #1589, #1590).
+- Landing: sales pages for XV and weddings; the XV page opens with the visitor's name (#1558,
+  #1561).
+- Demos: the jewel-case opening for Joyero (#1546), the wind-blown veil for Brisa (#1555) and the
+  filmed opening for Rosa encantada (#1545).
+- Demos: Serenata has its own song (#1548).
+- WhatsApp inbox: tables that store chats and delete them after 12 months, created by the migration
+  `20261229170000_whatsapp_inbox.sql` (#1566); a signed Meta webhook (#1574); text replies inside
+  the 24-hour window and private storage of received media (#1575); and the inbox in the dashboard
+  with search, quoted messages, video and the time left to reply (#1581, #1583, #1585, #1587, #1588,
+  #1591). The webhook stays closed and nothing is sent while the `WHATSAPP_*` variables are empty.
+
 ### Changed
 
 - Commercial: a new order gives no referral discount or credit and spends no balance. Stored codes,
@@ -17,19 +41,55 @@ Política por capas (qué va aquí vs notas por invitación vs migraciones):
 - Commercial: orders with more collected than their price are listed under «Por atender» in Ventas,
   Números adds the running month and Técnico is no longer a tab.
 - Demos: the Joyero celebrant is Ivanna Mondragón, so her initials read IM across the invitation and
-  its five openings.
+  its four openings (#1572).
 - Demos: Joyero is about two phone screens shorter, the reply comes earlier and the shared album is
-  a button under the signature.
+  a button under the signature (#1576).
 - Demos: Serenata is easier to follow on a phone: plainer texts, the reception stays in view longer,
   the pass shows its QR, the reply fits one screen without moving the page and the shared album is a
-  button in the farewell.
+  button in the farewell (#1578).
 - Demos: every demo opens in its own colors and «Ver otra entrada» shows its three or four openings
-  by name, one per screen, with a single button to try the one in view.
+  by name, one per screen, with a single button to try the one in view (#1577, #1579).
+- Demos: Serenata is redesigned as one fall of light, with a new model, gown and photographs (#1500,
+  #1505, #1512, #1516, #1533, #1573).
+- Demos: Joyero shows a champagne-gown session and carries the jewel case through the whole
+  invitation (#1506, #1544, #1570).
+- Demos: Celestial has an envelope with real paper, a program drawn as one sky, a moonlit gallery, a
+  dress code with real outfits, both venues in one night scene, the family as a thank-you letter and
+  five new photographs (#1504, #1508, #1511, #1515, #1518, #1520, #1535).
+- Demos: Rosa encantada has its own dress and model and a redesigned cover, opening and gallery
+  (#1507, #1528, #1539).
+- Demos: Editorial has a new photo session and shows the gold tiara in its interlude (#1547, #1554).
+- Demos: Brisa gives each venue its own photograph and has a mirrored gallery, a clear sales card, a
+  fitted pass and four new photographs of the couple (#1524, #1532, #1540).
+- Demos: Añil lands its opening stroke under the couple's names, shows both venues at once and heads
+  the family page and countdown with talavera tiles (#1509, #1513, #1523).
+- Privacy: the notice no longer promises a referral discount or credit (#1568).
+- Tracking: the referral code stays out of the WhatsApp message and out of Meta, and Ventas shows
+  stored credit (#1569, #1571).
+- Workers: the videos of the filmed openings answer byte ranges, which Safari needs to play them
+  (#1580).
+- Operations: the Production uptime monitor checks the released catalog (#1543) and Preview binds
+  the private WhatsApp media bucket (#1584).
+- Dependencies: updates of the Astro platform group, the Supabase CLI and client, es-toolkit,
+  globals and the tooling group (#1490, #1549, #1550, #1551, #1552, #1553).
 
 ### Removed
 
 - Commercial: the tools under Ventas, the lead stage card, the demo follow-up and the panels, API
-  routes and styles that only they used.
+  routes and styles that only they used (#1499, #1565, #1567).
+
+### Fixed
+
+- Calendar: `.ics` files carry a valid `DTSTAMP`, no nested `VTIMEZONE` and lines folded by octets,
+  and the RSVP calendar entry has an end time (#1503, #1510, #1530).
+- Intake: the venue duration is kept when an invitation is republished (#1536).
+- Invitations: the smooth glide no longer clears the header twice (#1521) and the magazine ribbon
+  stays in place on every cover (#1582).
+- Demos: readable texts and phone fixes in Celestial, Añil, Brisa, Hacienda, Jardín de Luz,
+  Editorial, Angelical, the graduation and baptism demos and the open phone menu (#1501, #1502,
+  #1514, #1517, #1519, #1522, #1525, #1526, #1527, #1531, #1534).
+- Landing: the footer Instagram link points to the active profile and the demo names keep their
+  words whole under the thumbnails (#1557, #1560).
 
 ## [0.96.0] - 2026-12-23
 

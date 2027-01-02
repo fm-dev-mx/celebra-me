@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-boda-anil-mobile.png",
             "sha256": "0de50d5c0f2731a315819f6d0601c832f6215e465a6623e87b32c58fc9f48488",
-            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
+            "contentHash": "768c40218c7d809101241276f7f8091b438de35460fce1903dafb62749bf5b2a",
             "assetHash": "52282bc4dcc6a091fc9e179ff29fe1f95e0842bc4045dc445e23141fc64bc31a",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-boda-anil-desktop.png",
             "sha256": "6acfb7d0ad6f53010c80d6702e73fe547ada1f3d4e5cdf8a299510f4445744c6",
-            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
+            "contentHash": "768c40218c7d809101241276f7f8091b438de35460fce1903dafb62749bf5b2a",
             "assetHash": "52282bc4dcc6a091fc9e179ff29fe1f95e0842bc4045dc445e23141fc64bc31a",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-boda-demo-boda-anil-mobile.png",
             "sha256": "0de50d5c0f2731a315819f6d0601c832f6215e465a6623e87b32c58fc9f48488",
-            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
+            "contentHash": "768c40218c7d809101241276f7f8091b438de35460fce1903dafb62749bf5b2a",
             "assetHash": "52282bc4dcc6a091fc9e179ff29fe1f95e0842bc4045dc445e23141fc64bc31a",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-boda-demo-boda-anil-desktop.png",
             "sha256": "6acfb7d0ad6f53010c80d6702e73fe547ada1f3d4e5cdf8a299510f4445744c6",
-            "contentHash": "5b5a217b3be1d3d588aac49e098133970abc7df80b6a65134cabae668be81f8d",
+            "contentHash": "768c40218c7d809101241276f7f8091b438de35460fce1903dafb62749bf5b2a",
             "assetHash": "52282bc4dcc6a091fc9e179ff29fe1f95e0842bc4045dc445e23141fc64bc31a",
             "comparisonResult": "CANDIDATE"
         }

@@ -11,7 +11,7 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
             "sha256": "cf818bf5e148da877ce82dac010700177728def7e4d1041cfa491c788d3c3420",
-            "contentHash": "3fc02c71b918a766b45bfb5f25997efd30329e51dbdc5f3dacb251f7a0fe21ff",
+            "contentHash": "2a92e3bca0fea1d1195aae0c05311a6f863f269acd54d5996c932d49f6662e51",
             "assetHash": "473a229f904ddde1f000203315c2f01fefbfe1f83ab10978f4d029a5a59cc4be",
             "comparisonResult": "ACCEPTED"
         },
@@ -23,7 +23,7 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "sha256": "465ff38384864038f202c870467f29904fb74673c5bf01824533c7d50cae156c",
-            "contentHash": "3fc02c71b918a766b45bfb5f25997efd30329e51dbdc5f3dacb251f7a0fe21ff",
+            "contentHash": "2a92e3bca0fea1d1195aae0c05311a6f863f269acd54d5996c932d49f6662e51",
             "assetHash": "473a229f904ddde1f000203315c2f01fefbfe1f83ab10978f4d029a5a59cc4be",
             "comparisonResult": "ACCEPTED"
         }
@@ -37,7 +37,7 @@
             "viewport": "mobile",
             "file": "pages/demo-xv-demo-xv-joyero-mobile.png",
             "sha256": "cf818bf5e148da877ce82dac010700177728def7e4d1041cfa491c788d3c3420",
-            "contentHash": "3fc02c71b918a766b45bfb5f25997efd30329e51dbdc5f3dacb251f7a0fe21ff",
+            "contentHash": "2a92e3bca0fea1d1195aae0c05311a6f863f269acd54d5996c932d49f6662e51",
             "assetHash": "473a229f904ddde1f000203315c2f01fefbfe1f83ab10978f4d029a5a59cc4be",
             "comparisonResult": "CANDIDATE"
         },
@@ -49,7 +49,7 @@
             "viewport": "desktop",
             "file": "pages/demo-xv-demo-xv-joyero-desktop.png",
             "sha256": "465ff38384864038f202c870467f29904fb74673c5bf01824533c7d50cae156c",
-            "contentHash": "3fc02c71b918a766b45bfb5f25997efd30329e51dbdc5f3dacb251f7a0fe21ff",
+            "contentHash": "2a92e3bca0fea1d1195aae0c05311a6f863f269acd54d5996c932d49f6662e51",
             "assetHash": "473a229f904ddde1f000203315c2f01fefbfe1f83ab10978f4d029a5a59cc4be",
             "comparisonResult": "CANDIDATE"
         }

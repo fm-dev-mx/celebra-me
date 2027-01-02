@@ -133,6 +133,7 @@ $wet-sand: rgb(24 40 42);
 
 	// The scrolled bar and the open menu are pale paper: the icon keeps the ink of the names.
 	.header-base {
+		--nav-menu-open-container-bg: var(--mobile-drawer-bg);
 		--hamburger-color: #{$sea-ink};
 		--hamburger-color-menu-open: #{$sea-ink};
 		--mobile-drawer-footer-copy: rgb(var(--brisa-sea-rgb) / 92%);
@@ -411,6 +412,66 @@ $wet-sand: rgb(24 40 42);
 	// their lower border. A hair of room keeps the line whole.
 	.event-location[data-variant='night-route'] .event-location__container {
 		padding-block-end: 2px;
+	}
+
+	// The dress code opens with a photograph, like the ceremony and reception cards above it.
+	.event-location__indications-container:has(.event-location__indications-scene) {
+		display: grid;
+		padding: 0;
+		overflow: hidden;
+
+		.event-location__indications-scene {
+			order: -1;
+		}
+
+		.event-location__indications-scene img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: 22% 50%;
+		}
+
+		.event-location__indications-heading {
+			margin: 1.6rem var(--location-route-panel-pad) 0.4rem;
+		}
+
+		.event-location__indications {
+			padding: 0 var(--location-route-panel-pad) 0.4rem;
+		}
+
+		@media (width >= 48rem) {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+
+			.event-location__indications-scene {
+				grid-row: 1 / span 2;
+			}
+
+			.event-location__indications-scene img {
+				min-height: 24rem;
+			}
+
+			.event-location__indications-heading {
+				margin-top: 2.2rem;
+			}
+
+			.event-location__indications {
+				grid-template-columns: minmax(0, 1fr);
+				align-content: center;
+				padding-bottom: 1.6rem;
+			}
+
+			.event-location__indication-item + .event-location__indication-item {
+				padding-left: 0;
+				border-top: var(--location-indication-item-divider);
+				border-left: 0;
+			}
+		}
+
+		@media (width >= 62rem) {
+			width: min(100% - 4rem, 58rem);
+		}
 	}
 
 	// Side by side on tablets nothing covers the first stop, so it does not fade.
