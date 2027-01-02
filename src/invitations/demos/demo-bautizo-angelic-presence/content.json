@@ -24,7 +24,7 @@
         "thankYou"
     ],
     "music": {
-        "url": "https://media.celebra-me.com/shared/music/celestial-99c9aeb6ad9d763dbf6ac1a0646640bdcad3483fcd08e1518e91454a8e599a97.mp3",
+        "url": "https://media.celebra-me.com/shared/music/manana-en-la-capilla-fe48c97e170f35ef56bf7d506ab20476415c3eb02d5768f852c659a153887501.mp3",
         "autoPlay": true,
         "title": "Música de fondo",
         "control": "equalizer",
@@ -291,24 +291,21 @@
     ],
     "envelope": {
         "disabled": false,
-        "revealVariant": "filmed-letter",
+        "revealVariant": "chapel-door",
         "openingVideo": {
-            "webm": "/videos/demo-bautizo-angelic-presence/opening.webm",
-            "mp4": "/videos/demo-bautizo-angelic-presence/opening.mp4",
-            "poster": "/videos/demo-bautizo-angelic-presence/opening-closed.webp",
-            "lastFrame": "/videos/demo-bautizo-angelic-presence/opening-letter.webp",
+            "webm": "/videos/demo-bautizo-angelic-presence/door.webm",
+            "mp4": "/videos/demo-bautizo-angelic-presence/door.mp4",
+            "poster": "/videos/demo-bautizo-angelic-presence/door-closed.webp",
             "wide": {
-                "webm": "/videos/demo-bautizo-angelic-presence/opening-wide.webm",
-                "mp4": "/videos/demo-bautizo-angelic-presence/opening-wide.mp4",
-                "poster": "/videos/demo-bautizo-angelic-presence/opening-wide-closed.webp",
-                "lastFrame": "/videos/demo-bautizo-angelic-presence/opening-wide-letter.webp"
+                "webm": "/videos/demo-bautizo-angelic-presence/door-wide.webm",
+                "mp4": "/videos/demo-bautizo-angelic-presence/door-wide.mp4",
+                "poster": "/videos/demo-bautizo-angelic-presence/door-wide-closed.webp"
             }
         },
         "sealStyle": "wax",
         "sealIcon": "wax-organic",
         "guestLabel": "Para",
-        "reducedMotionLetter": true,
-        "microcopy": "Toque el sello",
+        "microcopy": "Toque la puerta",
         "cardLabel": "Mi bautizo",
         "envelopeName": "María Santos",
         "teaserDetails": "22 de octubre · Ciudad de México",

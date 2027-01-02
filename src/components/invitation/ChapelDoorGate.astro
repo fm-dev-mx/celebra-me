@@ -1,0 +1,60 @@
+---
+// Chapel door gate: a closed door in a sunlit wall, with the name written on the wall and the action
+// on the door. The film (one cut for tall screens, one for wide ones) opens the leaves and walks
+// through them onto the cover; `gate-opening.ts` starts and follows it.
+import type { RevealCardData } from '@/lib/invitation/reveal-card';
+import { GATE_FILM_WIDE_QUERY as wideMedia } from '@/lib/invitation/gate-film';
+import type { EnvelopeOpeningVideo } from '@/lib/schemas/content/envelope.schema';
+
+interface Props {
+	film: EnvelopeOpeningVideo;
+	name: string;
+	card: RevealCardData;
+	details?: string;
+	microcopy?: string;
+}
+
+const { film, name, card, details, microcopy } = Astro.props;
+const { wide } = film;
+---
+
+<div class="chapel-door">
+	<div class="chapel-door__stage">
+		<picture>
+			{wide && <source media={wideMedia} srcset={wide.poster} />}
+			<img class="chapel-door__still" src={film.poster} alt="" decoding="async" fetchpriority="high" />
+		</picture>
+		<video
+			class="chapel-door__film"
+			muted
+			playsinline
+			preload="none"
+			tabindex="-1"
+			aria-hidden="true"
+			data-gate-film
+			data-webm={film.webm}
+			data-mp4={film.mp4}
+			data-wide-webm={wide?.webm}
+			data-wide-mp4={wide?.mp4}></video>
+		{microcopy && <p class="chapel-door__cue">{microcopy}</p>}
+	</div>
+	<div class="chapel-door__words">
+		<p class="chapel-door__occasion">{card.label}</p>
+		<p class="chapel-door__name">{name}</p>
+		{details && <p class="chapel-door__details">{details}</p>}
+		{
+			card.guestName && (
+				<p class="chapel-door__guest">
+					{card.guestLabel} {card.guestName}
+				</p>
+			)
+		}
+	</div>
+	<button
+		type="button"
+		class="chapel-door__trigger"
+		data-envelope-open
+		data-screenshot="reveal-trigger"
+		disabled
+		aria-label="Abrir la invitación"></button>
+</div>

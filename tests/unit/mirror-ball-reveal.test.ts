@@ -2,7 +2,9 @@
  * @jest-environment jsdom
  */
 import { FILM_STALL_SLACK_MS, FILM_START_DEADLINE_MS } from '../../src/lib/invitation/gate-film';
+import { CHAPEL_DOOR_EXIT_MS, mountGateOpening } from '../../src/lib/invitation/gate-opening';
 import {
+	MIRROR_BALL_EXIT_MS,
 	MIRROR_BALL_HANDOVER_S,
 	mountMirrorBall,
 } from '../../src/lib/invitation/mirror-ball-reveal';
@@ -49,6 +51,16 @@ describe('mirror ball', () => {
 		wide = isWide;
 		mountMirrorBall(host, { still: false });
 		expect(sources()).toEqual(expected);
+	});
+
+	it.each([
+		['mirror-ball', MIRROR_BALL_EXIT_MS],
+		['chapel-door', CHAPEL_DOOR_EXIT_MS],
+	])('plays the film of %s with its own time to clear', (variant, exitMs) => {
+		host.dataset.variant = variant;
+		const gate = mountGateOpening(host, { reducedMotion: false, skipped: false });
+		expect(gate?.exitMs).toBe(exitMs);
+		expect(sources()).toEqual(['/b.webm', '/b.mp4']);
 	});
 
 	it('loads no film for less motion', () => {
