@@ -135,6 +135,9 @@ $america-lantern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 	--family-media-border: 1px solid rgb(201 164 92 / 70%);
 	--family-media-shadow: none;
 
+	// Side by side the three were too small to read: the photograph sits above the names.
+	--family-panel-columns-desktop: minmax(0, 1fr);
+
 	// Prints lie flat: no 3D settle on the framed photographs or the closing portrait.
 	--interlude-framed-settle: none;
 	--thank-you-keepsake-settle: none;
@@ -820,6 +823,12 @@ $america-lantern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 	// A phone held sideways keeps the photograph at full height, without the arch.
 	@media (orientation: landscape) and (height <= 500px) {
+		// The whole family photograph fits on the short screen.
+		.family__media-frame {
+			max-width: 27rem;
+			margin-inline: auto;
+		}
+
 		.invitation-hero[data-variant='bleed-portrait'] {
 			--hero-bleed-photo-radius-wide: 0;
 			--hero-bleed-photo-frame: none;
