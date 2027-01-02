@@ -823,12 +823,6 @@ $america-lantern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 	// A phone held sideways keeps the photograph at full height, without the arch.
 	@media (orientation: landscape) and (height <= 500px) {
-		// The whole family photograph fits on the short screen.
-		.family__media-frame {
-			max-width: 27rem;
-			margin-inline: auto;
-		}
-
 		.invitation-hero[data-variant='bleed-portrait'] {
 			--hero-bleed-photo-radius-wide: 0;
 			--hero-bleed-photo-frame: none;
