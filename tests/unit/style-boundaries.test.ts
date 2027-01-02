@@ -495,6 +495,7 @@ describe('Style boundary governance', () => {
 			'asymmetric-groups',
 			'ceremonial-family',
 			'framed-groups',
+			'place-cards',
 		];
 
 		for (const name of existing) {

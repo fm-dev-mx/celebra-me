@@ -186,6 +186,31 @@ function validateRouteScene(
 	});
 }
 
+/** How many visible venues each layout is drawn for. */
+function venueCountIssue(variant: string, count: number): string | undefined {
+	if (MULTI_VENUE_VARIANTS.has(variant) && count < 2) {
+		return 'requires at least two visible venues';
+	}
+	if (variant === 'photo-moments' && count !== 3) {
+		return 'requires exactly three visible venues: one per object of the picture';
+	}
+	if (PROGRAM_VARIANTS.has(variant) && count < 1) return 'requires at least one visible venue';
+	return undefined;
+}
+
+function validateVenueCount(
+	location: z.infer<typeof locationBaseSchema> & { variant: string },
+	context: z.RefinementCtx,
+) {
+	const issue = venueCountIssue(location.variant, collectVisibleVenues(location).length);
+	if (!issue) return;
+	context.addIssue({
+		code: 'custom',
+		path: ['variant'],
+		message: `location.variant=${location.variant} ${issue}`,
+	});
+}
+
 export const locationSchema = z
 	.discriminatedUnion('variant', [
 		locationBaseSchema.strict().extend({ variant: z.literal(LOCATION_VARIANTS[0]) }),
@@ -196,6 +221,7 @@ export const locationSchema = z
 		locationBaseSchema.strict().extend({ variant: z.literal(LOCATION_VARIANTS[5]) }),
 		locationBaseSchema.strict().extend({ variant: z.literal(LOCATION_VARIANTS[6]) }),
 		locationBaseSchema.strict().extend({ variant: z.literal(LOCATION_VARIANTS[7]) }),
+		locationBaseSchema.strict().extend({ variant: z.literal('photo-moments') }),
 	])
 	.superRefine((location, context) => {
 		if (
@@ -252,23 +278,5 @@ export const locationSchema = z
 			return;
 		}
 
-		if (MULTI_VENUE_VARIANTS.has(location.variant ?? '')) {
-			const venues = collectVisibleVenues(location);
-			if (venues.length >= 2) return;
-			context.addIssue({
-				code: 'custom',
-				path: ['variant'],
-				message: `location.variant=${location.variant} requires at least two visible venues`,
-			});
-			return;
-		}
-
-		if (PROGRAM_VARIANTS.has(location.variant)) {
-			if (collectVisibleVenues(location).length >= 1) return;
-			context.addIssue({
-				code: 'custom',
-				path: ['variant'],
-				message: `location.variant=${location.variant} requires at least one visible venue`,
-			});
-		}
+		validateVenueCount(location, context);
 	});

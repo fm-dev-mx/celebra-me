@@ -1,4 +1,5 @@
 ---
+import GiftsStillLife from '@/components/invitation/GiftsStillLife.astro';
 import SplitWords from '@/components/invitation/SplitWords.astro';
 import { GiftIcon } from '@/components/common/icons/invitation/Gift';
 import { BankCardIcon } from '@/components/common/icons/ui/BankCard';
@@ -193,8 +194,15 @@ function formatBankNumber(gift: GiftBank): string {
 
 const safeGiftLinks = gifts.map(getSafeGiftLinks);
 const safeGiftUrls = gifts.map(getSafeGiftUrl);
+
+const stillLifeTexts = [...gifts.map((gift) => (gift.type === 'cash' ? gift.text : undefined)), note].filter(
+	(text): text is string => Boolean(text),
+);
 ---
 
+{variant === 'still-life' ? (
+<GiftsStillLife title={title} subtitle={subtitle} texts={stillLifeTexts} />
+) : (
 <section id="regalos" class="gifts-section" data-screenshot-section="gifts" data-variant={variant} data-presentation={presentation}>
 	<div class="gifts-section__container">
 		<header class="gifts-section__header">
@@ -371,6 +379,7 @@ const safeGiftUrls = gifts.map(getSafeGiftUrl);
 		)}
 	</div>
 </section>
+)}
 <script>
 	import { copyToClipboard } from '@/utils/clipboard';
 

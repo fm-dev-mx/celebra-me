@@ -1,3 +1,6 @@
+$still-title-wide: clamp(2rem, min(3.9vw, 8svh), 6rem);
+$still-text-wide: clamp(1.05rem, min(1.65vw, 3svh), 2.3rem);
+
 /* Dress-code section — the opt-in standalone home of location.indications.
  *
  * Base layout only; every visual value is a public `--dress-code-*` token so presets and
@@ -74,4 +77,70 @@
 	font-size: var(--dress-code-text-size);
 	line-height: 1.6;
 	color: var(--dress-code-muted);
+}
+
+/* Still life: one photograph seen from above fills the section, with the notes on the ground it
+ * leaves free: the lower part of the tall picture (1:2.1) and the right side of the wide one
+ * (16:9). The section height follows its width, so a crop never takes the words to an object.
+ * `--dress-code-still-*`: image, image-wide, ground, ink.
+ */
+.dress-still {
+	box-sizing: border-box;
+	position: relative;
+	height: max(100svh, 600px, 160vw);
+	background: var(--dress-code-still-image, none) 50% 0 / cover no-repeat
+		var(--dress-code-still-ground, var(--color-surface-dark));
+	color: var(--dress-code-still-ink, var(--color-text-on-dark));
+	text-align: center;
+}
+
+.dress-still__words {
+	position: absolute;
+	right: 0;
+	bottom: 11%;
+	left: 0;
+	display: grid;
+	gap: 1.5em;
+	padding-inline: max(24px, 7vw);
+}
+
+.dress-still__title {
+	margin: 0;
+	color: inherit;
+	font: 500 clamp(2.1rem, 9.6vw, 4.6rem) / 1.08 var(--font-heading);
+	letter-spacing: 0;
+	text-transform: none;
+	text-wrap: balance;
+}
+
+.dress-still__text {
+	max-width: 27ch;
+	margin: 0.9em auto 0;
+	color: inherit;
+	font: 500 clamp(1.1rem, 4.7vw, 1.75rem) / 1.5 var(--font-body);
+	text-wrap: balance;
+}
+
+@media (aspect-ratio >= 1 / 1) {
+	.dress-still {
+		height: clamp(390px, 100svh, 60vw);
+		background-image: var(--dress-code-still-image-wide, var(--dress-code-still-image, none));
+		background-position: 0 50%;
+		text-align: start;
+	}
+
+	.dress-still__words {
+		inset: 0 4vw 0 61vw;
+		align-content: center;
+		padding: 0;
+	}
+
+	.dress-still__title {
+		font-size: $still-title-wide;
+	}
+
+	.dress-still__text {
+		margin-inline: 0;
+		font-size: $still-text-wide;
+	}
 }

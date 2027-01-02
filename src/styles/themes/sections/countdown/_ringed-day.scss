@@ -1,0 +1,283 @@
+@use '../../../tools/a11y';
+
+$title-size: clamp(1.6rem, min(7.8vw, 3.9svh), 3.2rem);
+$time-size: clamp(1.3rem, 2.7svh, 1.55rem);
+$label-size: clamp(1rem, 2svh, 1.125rem);
+$unit-size: clamp(1.1rem, 2.6svh, 1.6rem);
+$notice-radius: 0.75rem;
+$notice-size: 1rem;
+$title-size-wide: clamp(1.5rem, min(6.4svh, 3.2vw), 4rem);
+$time-size-wide: clamp(1.3rem, 3svh, 2.2rem);
+$label-size-wide: clamp(1rem, 2.2svh, 1.6rem);
+
+// Ringed day (countdown): a ring on blank paper fills the screen and the event day is printed inside
+// it; the live count goes on the paper it leaves free.
+// The day and the count are placed from the picture, not from the screen, so no crop takes the day
+// out of its ring. Profiles map the `--ringed-day-*` tokens, each with a `-wide` twin for the
+// landscape picture:
+//   -image            `url()` of the 1:2 picture (16:9 for the wide one)
+//   -x, -y            centre of the ring, as a share of the picture's width and height
+//   -size             outer diameter of the ring, as a share of the picture's width
+//   -focus-x, -focus-y  which part stays when the picture is cropped (0 start, 1 end)
+// `--ringed-day-ground` continues the paper, `-ink` prints on it and `-on-ink` goes on the button.
+.event-theme-wrapper .countdown-section[data-variant='ringed-day'] {
+	--picture-height: max(200vw, 100svh);
+	--picture-width: calc(var(--picture-height) / 2);
+	--picture-x: calc((var(--picture-width) - 100vw) * var(--ringed-day-focus-x, 0.5));
+	--picture-y: calc((var(--picture-height) - 100svh) * var(--ringed-day-focus-y, 0.3));
+	--ring-x: var(--ringed-day-x, 0.5);
+	--ring-y: var(--ringed-day-y, 0.25);
+	--ring-size: calc(var(--picture-width) * var(--ringed-day-size, 0.49));
+	--ink: var(--ringed-day-ink, var(--color-text-primary));
+
+	box-sizing: border-box;
+	min-height: 100svh;
+	display: grid;
+	align-items: start;
+	justify-content: stretch;
+
+	// The count starts under the shadow of the ring. The bottom pad keeps it above the fixed
+	// «Confirmar asistencia» button.
+	padding: calc(
+			var(--picture-height) * var(--ring-y) - var(--picture-y) + var(--ring-size) * 0.84
+		)
+		clamp(1.25rem, 6vw, 4rem) clamp(4.75rem, 11svh, 7rem);
+	background: var(--ringed-day-ground, var(--color-surface-primary));
+	color: var(--ink);
+
+	.countdown-texture {
+		display: none;
+	}
+
+	.countdown-ring {
+		position: absolute;
+		inset: 0;
+		isolation: isolate;
+		background: var(--ringed-day-image, none) calc(var(--picture-x) * -1)
+			calc(var(--picture-y) * -1) / auto var(--picture-height) no-repeat;
+	}
+
+	// Multiplied, so the shadow of the ring falls on the ink too.
+	.countdown-ring__day {
+		position: absolute;
+		left: calc(var(--picture-width) * var(--ring-x) - var(--picture-x));
+		top: calc(var(--picture-height) * var(--ring-y) - var(--picture-y));
+		margin: 0;
+		translate: -50% -50%;
+		display: grid;
+		justify-items: center;
+		color: var(--ink);
+		font: 500 calc(var(--ring-size) * 0.52) / 1 var(--font-heading);
+		font-variant-numeric: lining-nums;
+		mix-blend-mode: multiply;
+	}
+
+	.countdown-ring__month {
+		margin-top: calc(var(--ring-size) * 0.02);
+		font: 500 max(16px, calc(var(--ring-size) * 0.088)) / 1 var(--font-body);
+	}
+
+	.countdown-container {
+		max-width: none;
+		display: grid;
+		justify-items: center;
+		gap: clamp(0.5rem, 1.5svh, 1rem);
+	}
+
+	.countdown-title {
+		margin: 0;
+		max-width: 11.5em;
+		color: var(--ink);
+		font-family: var(--font-heading);
+		font-size: $title-size;
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1.15;
+		text-transform: none;
+		text-wrap: balance;
+	}
+
+	.countdown-title::before,
+	.countdown-title::after {
+		content: none;
+	}
+
+	.countdown-timer-wrapper {
+		margin: 0;
+	}
+
+	.countdown__timer:not([hidden]) {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		justify-content: center;
+		gap: clamp(0.5rem, 1.5svh, 1rem) clamp(1.1rem, 5vw, 2.2rem);
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.countdown__segment,
+	.countdown__segment:hover {
+		padding: 0;
+		gap: 0.15rem;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+
+	.countdown__segment::before,
+	.countdown__segment::after {
+		content: none;
+	}
+
+	.countdown__value-wrapper {
+		width: auto;
+		height: auto;
+		min-height: 0;
+		overflow: visible;
+	}
+
+	.countdown__value {
+		color: var(--ink);
+		font-family: var(--font-body);
+		font-size: $time-size;
+		font-weight: 500;
+		font-variant-numeric: lining-nums tabular-nums;
+		letter-spacing: 0;
+		line-height: 1.2;
+	}
+
+	.countdown__label,
+	.countdown__unit {
+		color: var(--ink);
+		font-family: var(--font-body);
+		font-size: $label-size;
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1.2;
+		opacity: 100%;
+		text-transform: lowercase;
+	}
+
+	.countdown__segment[data-unit='days'] {
+		grid-column: 1 / -1;
+
+		.countdown__value-wrapper {
+			align-items: baseline;
+			gap: 0.45rem;
+		}
+
+		.countdown__value {
+			font-family: var(--font-heading);
+			font-size: var(--count-size, clamp(4.5rem, min(27vw, 13.5svh), 9rem));
+			font-variant-numeric: lining-nums;
+			line-height: 0.92;
+		}
+
+		.countdown__unit {
+			display: inline;
+			font-size: $unit-size;
+		}
+
+		.countdown__label {
+			display: none;
+		}
+	}
+
+	.countdown__status,
+	.countdown-written-date {
+		margin: 0;
+		color: var(--ink);
+		font: 500 clamp(1rem, 2.1svh, 1.25rem) / 1.3 var(--font-body);
+	}
+
+	.countdown-written-date::first-letter {
+		text-transform: uppercase;
+	}
+
+	.countdown-calendar-links {
+		position: relative;
+		margin: 0;
+	}
+
+	// Nothing left to save once the celebration starts.
+	.countdown-timer-wrapper:has(.countdown__status:not([hidden])) ~ .countdown-calendar-links {
+		display: none;
+	}
+
+	.countdown-calendar-links .event-location__calendar-trigger {
+		padding-inline: 1.3rem;
+		border: 0;
+		background: var(--ink);
+		color: var(--ringed-day-on-ink, var(--color-surface-primary));
+		font: 500 1rem / 1.2 var(--font-body);
+		letter-spacing: 0;
+
+		&:focus-visible {
+			@include a11y.focus-ring(var(--ink));
+		}
+	}
+
+	// The choices open over the count, so the paper never has to grow.
+	.countdown-calendar-links .event-location__calendar-options {
+		position: absolute;
+		inset: auto auto calc(100% + 0.5rem) 50%;
+		z-index: 2;
+		translate: -50%;
+		display: grid;
+		justify-items: start;
+		gap: 0;
+		width: max-content;
+		margin: 0;
+		padding: 0.4rem 1.25rem;
+		border-radius: $notice-radius;
+		background: var(--ringed-day-on-ink, var(--color-surface-primary));
+		box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 22%);
+
+		a {
+			color: var(--ink);
+			font-size: $notice-size;
+		}
+	}
+}
+
+@media (aspect-ratio >= 4 / 5) {
+	.event-theme-wrapper .countdown-section[data-variant='ringed-day'] {
+		--picture-width: max(100vw, 177.78svh);
+		--picture-height: calc(var(--picture-width) * 0.5625);
+		--picture-x: calc((var(--picture-width) - 100vw) * var(--ringed-day-focus-x-wide, 0.5));
+		--picture-y: calc((var(--picture-height) - 100svh) * var(--ringed-day-focus-y-wide, 0.5));
+		--ring-x: var(--ringed-day-x-wide, 0.27);
+		--ring-y: var(--ringed-day-y-wide, 0.5);
+		--ring-size: calc(var(--picture-width) * var(--ringed-day-size-wide, 0.28));
+		--count-size: clamp(4rem, min(23svh, 13vw), 15rem);
+
+		align-items: center;
+		padding: clamp(1rem, 5svh, 4rem) 5vw clamp(1rem, 7svh, 5rem) 50vw;
+
+		.countdown-ring {
+			background-image: var(--ringed-day-image-wide, var(--ringed-day-image, none));
+		}
+
+		.countdown-title {
+			font-size: $title-size-wide;
+		}
+
+		.countdown-container {
+			gap: clamp(0.4rem, 2.2svh, 1.5rem);
+		}
+
+		// The paper has room to spare on a large screen.
+		.countdown__segment:not([data-unit='days']) .countdown__value {
+			font-size: $time-size-wide;
+		}
+
+		.countdown__segment:not([data-unit='days']) .countdown__label,
+		.countdown-written-date {
+			font-size: $label-size-wide;
+		}
+	}
+}

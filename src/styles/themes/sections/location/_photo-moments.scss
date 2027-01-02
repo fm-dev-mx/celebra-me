@@ -1,0 +1,206 @@
+@use '../../../global/a11y' as a11y;
+
+$link-size: max(16px, 0.94em);
+$title-size-wide: clamp(1.7rem, min(3.3vw, 6svh), 4.6rem);
+$lede-size-wide: clamp(1rem, min(1.25vw, 2.1svh), 1.7rem);
+$moment-size-wide: clamp(1rem, min(1.2vw, 2.1svh), 1.7rem);
+
+// Photo moments (location): one photograph runs through the section and the three stops of the day
+// are printed beside its objects. The tall picture carries them one below the other, the wide one
+// side by side under its objects.
+// The text is placed from the picture, not from the screen, so no crop separates an hour from its
+// object. The locked state keeps the shared layout: every rule hangs from `.photo-moments`.
+// Profiles map the `--photo-moments-*` tokens. Positions are shares of the picture:
+//   -image, -image-wide      `url()` of the 19:44 and the 16:9 picture
+//   -x                       tall: left edge of the text column
+//   -y-1 to -y-3             tall: centre of each moment
+//   -x-1-wide to -x-3-wide   wide: centre of each moment
+//   -y-wide                  wide: top of the three moments
+//   -ground, -ink            the cloth or paper of the picture, and the print
+.event-location[data-variant='photo-moments']:has(.photo-moments) {
+	padding: 0;
+	background: var(--photo-moments-ground, var(--color-surface-primary));
+}
+
+.event-location[data-variant='photo-moments'] .photo-moments {
+	--picture-width: max(100vw, 43.18svh, 400px);
+	--picture-height: calc(var(--picture-width) * 2.3158);
+	--picture-x: calc((100vw - var(--picture-width)) / 2);
+	--stage-height: max(100svh, var(--picture-height));
+	--column-x: calc(var(--picture-x) + var(--picture-width) * var(--photo-moments-x, 0.38));
+
+	position: relative;
+	height: var(--stage-height);
+	overflow: clip;
+	color: var(--photo-moments-ink, var(--color-text-primary));
+	text-align: start;
+
+	.photo-moments__picture {
+		position: absolute;
+		left: var(--picture-x);
+		top: 0;
+		width: var(--picture-width);
+		height: var(--picture-height);
+		background: var(--photo-moments-image, none) 0 0 / 100% 100% no-repeat;
+	}
+
+	.photo-moments__head {
+		position: absolute;
+		top: calc(var(--picture-height) * 0.028);
+		right: 4vw;
+		left: var(--column-x);
+	}
+
+	.photo-moments__title {
+		margin: 0;
+		color: inherit;
+		font: 500 clamp(1.7rem, 8vw, 4rem) / 1.12 var(--font-heading);
+		letter-spacing: 0;
+		text-transform: none;
+		text-wrap: balance;
+	}
+
+	.photo-moments__lede {
+		margin: 0.35em 0 0;
+		color: inherit;
+		font: 500 clamp(1rem, 4.2vw, 1.5rem) / 1.3 var(--font-body);
+	}
+
+	.photo-moments__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	// Centred by its own box, not by `translate`: the shared entrance animates that property.
+	.photo-moments__moment {
+		--moment-height: calc(var(--picture-height) * 0.24);
+
+		position: absolute;
+		left: max(20px, var(--column-x));
+		top: calc(var(--picture-height) * var(--moment-y) - var(--moment-height) / 2);
+		display: grid;
+		align-content: center;
+		justify-items: start;
+		width: calc(var(--picture-width) * 0.55);
+		height: var(--moment-height);
+		font: 500 clamp(1rem, 4.1vw, 1.85rem) / 1.35 var(--font-body);
+
+		&:nth-child(1) {
+			--moment-y: var(--photo-moments-y-1, 0.285);
+			--moment-x: var(--photo-moments-x-1-wide, 0.19);
+		}
+
+		&:nth-child(2) {
+			--moment-y: var(--photo-moments-y-2, 0.545);
+			--moment-x: var(--photo-moments-x-2-wide, 0.5);
+		}
+
+		&:nth-child(3) {
+			--moment-y: var(--photo-moments-y-3, 0.8);
+			--moment-x: var(--photo-moments-x-3-wide, 0.81);
+		}
+	}
+
+	:is(
+		.photo-moments__time,
+		.photo-moments__name,
+		.photo-moments__place,
+		.photo-moments__address
+	) {
+		margin: 0;
+		color: inherit;
+		font: inherit;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.photo-moments__time {
+		font: 500 1.95em / 1.1 var(--font-heading);
+		white-space: nowrap;
+	}
+
+	.photo-moments__name {
+		font: 500 1.3em / 1.25 var(--font-heading);
+	}
+
+	.photo-moments__place {
+		margin-top: 0.3em;
+		text-wrap: balance;
+	}
+
+	.photo-moments__address {
+		font-weight: 400;
+		text-wrap: pretty;
+	}
+
+	.photo-moments__link {
+		@include a11y.touch-target;
+
+		display: inline-flex;
+		align-items: center;
+		margin-top: 0.55em;
+		padding: 0 1.15em;
+		border: 1.5px solid;
+		border-radius: var(--radius-pill);
+		color: inherit;
+		font-size: $link-size;
+		text-decoration: none;
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--photo-moments-ink, var(--color-text-primary));
+				color: var(--photo-moments-ground, var(--color-surface-primary));
+			}
+		}
+
+		&:focus-visible {
+			@include a11y.focus-ring(currentcolor);
+		}
+	}
+}
+
+@media (aspect-ratio >= 1 / 1) {
+	.event-location[data-variant='photo-moments'] .photo-moments {
+		--picture-width: max(100vw, 940px);
+		--picture-height: calc(var(--picture-width) * 0.5625);
+		--picture-y: calc((var(--stage-height) - var(--picture-height)) * 0.15);
+
+		// Never shorter than the three moments need, nor taller than the picture.
+		--stage-height: min(var(--picture-height), max(100svh, 528px));
+
+		text-align: center;
+
+		.photo-moments__picture {
+			top: var(--picture-y);
+			background-image: var(--photo-moments-image-wide, var(--photo-moments-image, none));
+		}
+
+		.photo-moments__head {
+			top: clamp(16px, 2.6vw, 56px);
+			right: 5vw;
+			left: 5vw;
+		}
+
+		.photo-moments__title {
+			font-size: $title-size-wide;
+		}
+
+		.photo-moments__lede {
+			font-size: $lede-size-wide;
+		}
+
+		.photo-moments__moment {
+			--moment-width: calc(var(--picture-width) * 0.27);
+
+			left: calc(
+				var(--picture-x) + var(--picture-width) * var(--moment-x) - var(--moment-width) / 2
+			);
+			top: calc(var(--picture-y) + var(--picture-height) * var(--photo-moments-y-wide, 0.56));
+			justify-items: center;
+			width: var(--moment-width);
+			height: auto;
+			font-size: $moment-size-wide;
+		}
+	}
+}

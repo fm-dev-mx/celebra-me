@@ -1,0 +1,22 @@
+---
+// Still life (gifts): the title and the note about envelopes printed on the plain ground of one
+// photograph that fills the section. The picture is a ground of the profile (`--gifts-still-*`).
+import SplitWords from '@/components/invitation/SplitWords.astro';
+
+interface Props {
+	title: string;
+	subtitle?: string;
+	/** Text of each cash gift, then the closing note (`gifts.schema.ts`). */
+	texts: string[];
+}
+
+const { title, subtitle, texts } = Astro.props;
+---
+
+<section id="regalos" class="gifts-section" data-screenshot-section="gifts" data-variant="still-life">
+	<div class="gifts-still__words">
+		<SplitWords class="gifts-still__title" text={title} />
+		{subtitle && <p class="gifts-still__lede" data-reveal-role="lede">{subtitle}</p>}
+		{texts.map((text) => <p class="gifts-still__text" data-reveal-item>{text}</p>)}
+	</div>
+</section>

@@ -1,0 +1,61 @@
+---
+// Photo moments (location): the three stops of the day printed beside the objects of one
+// photograph. Every venue keeps its own moment, also when two of them share a place; the repeated
+// place is named once in full and then by its `label`.
+import SplitWords from '@/components/invitation/SplitWords.astro';
+import type { VenueEntry } from '@/lib/adapters/types';
+import { resolveVenueMapPreviewUrl } from '@/lib/invitation/location-helper';
+import { formatVenueTimeForDisplay } from '@/lib/invitation/venue-datetime';
+
+interface Props {
+	heading?: string;
+	/** The line under the heading, usually the written date. */
+	lede?: string;
+	/** Exactly three (`location.schema.ts`). */
+	venues: VenueEntry[];
+}
+
+const { heading, lede, venues } = Astro.props;
+const moments = venues.map((venue, index) => {
+	const previous = venues[index - 1];
+	const isSamePlace =
+		previous?.venueName === venue.venueName && previous?.address === venue.address;
+	return {
+		name: venue.venueEvent,
+		time: formatVenueTimeForDisplay(venue.time),
+		place: isSamePlace ? (venue.label ?? 'En el mismo lugar') : venue.venueName,
+		// A house number stays on the line of its street.
+		address: isSamePlace ? undefined : venue.address.replace(/ (?=\d)/gu, '\u00a0'),
+		mapUrl: isSamePlace ? undefined : resolveVenueMapPreviewUrl(venue),
+	};
+});
+---
+
+<div class="photo-moments">
+	<div class="photo-moments__picture" aria-hidden="true"></div>
+	<header class="photo-moments__head">
+		{heading && <SplitWords class="photo-moments__title" text={heading} />}
+		{lede && <p class="photo-moments__lede" data-reveal-role="lede">{lede}</p>}
+	</header>
+	<ol class="photo-moments__list">
+		{moments.map(({ name, time, place, address, mapUrl }) => (
+			<li class="photo-moments__moment" data-reveal-item>
+				{time && <p class="photo-moments__time">{time}</p>}
+				<h3 class="photo-moments__name">{name}</h3>
+				<p class="photo-moments__place">{place}</p>
+				{address && <p class="photo-moments__address">{address}</p>}
+				{mapUrl && (
+					<a
+						class="photo-moments__link"
+						href={mapUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={`Cómo llegar: ${name}, ${place}`}
+					>
+						Cómo llegar
+					</a>
+				)}
+			</li>
+		))}
+	</ol>
+</div>

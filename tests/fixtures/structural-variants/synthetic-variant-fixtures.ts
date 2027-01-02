@@ -21,6 +21,43 @@ export interface IncompatiblePrerequisiteExpectation {
 	expectedMessageSubstring?: string;
 }
 
+function syntheticFamilyNames(variant: string) {
+	const names = (...people: string[]) => people.map((name) => ({ name }));
+	const godparents = [{ name: 'Carlos Ramos', role: 'Padrino' }];
+
+	switch (variant) {
+		case 'place-cards':
+			return {
+				groups: [
+					'Padres de la novia',
+					'Padres del novio',
+					'Padrinos de anillos',
+					'Padrinos de arras',
+				].map((title) => ({ title, items: names('Roberto García', 'Lucía Pérez') })),
+			};
+		case 'split-groups':
+		case 'asymmetric-groups':
+		case 'framed-groups':
+			return {
+				groups: [
+					{ title: 'Familia Paterna', items: names('Roberto García', 'Lucía Pérez') },
+					{ title: 'Familia Materna', items: names('Carlos Ramos', 'Elena Torres') },
+				],
+				godparents,
+			};
+		default:
+			return { parents: { father: 'Roberto García', mother: 'Lucía Pérez' }, godparents };
+	}
+}
+
+const SYNTHETIC_BANK_GIFT = {
+	type: 'bank',
+	title: 'Transferencia bancaria',
+	bankName: 'BBVA',
+	clabe: '012345678901234567',
+	accountHolder: 'Celebrante Principal',
+};
+
 export function buildSyntheticVariantEvent(overrides: SyntheticVariantOverrides): {
 	id: string;
 	data: Record<string, unknown>;
@@ -79,30 +116,7 @@ export function buildSyntheticVariantEvent(overrides: SyntheticVariantOverrides)
 		},
 		family: {
 			variant: variantFor('family'),
-			...(section === 'family' &&
-			(variant === 'split-groups' ||
-				variant === 'asymmetric-groups' ||
-				variant === 'framed-groups')
-				? {
-						groups: [
-							{
-								title: 'Familia Paterna',
-								items: [{ name: 'Roberto García' }, { name: 'Lucía Pérez' }],
-							},
-							{
-								title: 'Familia Materna',
-								items: [{ name: 'Carlos Ramos' }, { name: 'Elena Torres' }],
-							},
-						],
-						godparents: [{ name: 'Carlos Ramos', role: 'Padrino' }],
-					}
-				: {
-						parents: {
-							father: 'Roberto García',
-							mother: 'Lucía Pérez',
-						},
-						godparents: [{ name: 'Carlos Ramos', role: 'Padrino' }],
-					}),
+			...syntheticFamilyNames(variantFor('family')),
 		},
 		location: {
 			variant: variantFor('location'),
@@ -165,6 +179,20 @@ export function buildSyntheticVariantEvent(overrides: SyntheticVariantOverrides)
 					},
 					isVisible: true,
 				},
+				...(section === 'location' && variant === 'photo-moments'
+					? [
+							{
+								type: 'custom',
+								venueEvent: 'Brindis',
+								venueName: 'Terraza del salón',
+								address: 'Avenida Ayuntamiento s/n, Jardines de Guadalupe',
+								city: 'Monterrey',
+								date: '21 de noviembre de 2026',
+								time: '21:00',
+								isVisible: true,
+							},
+						]
+					: []),
 			],
 			mapStyle: 'dark',
 		},
@@ -244,13 +272,7 @@ export function buildSyntheticVariantEvent(overrides: SyntheticVariantOverrides)
 			title: 'Mesa de Regalos',
 			subtitle: 'Tu presencia es mi mejor regalo, pero si deseas tener un detalle:',
 			items: [
-				{
-					type: 'bank',
-					title: 'Transferencia bancaria',
-					bankName: 'BBVA',
-					clabe: '012345678901234567',
-					accountHolder: 'Celebrante Principal',
-				},
+				...(variantFor('gifts') === 'still-life' ? [] : [SYNTHETIC_BANK_GIFT]),
 				{
 					type: 'cash',
 					title: 'Lluvia de Sobres',
@@ -350,7 +372,8 @@ function makeLocationIncompatible(data: Record<string, unknown>, variant: string
 		variant === 'stacked-venue-plates' ||
 		variant === 'arched-scenes' ||
 		variant === 'night-route' ||
-		variant === 'star-route'
+		variant === 'star-route' ||
+		variant === 'photo-moments'
 	) {
 		const location = data.location as Record<string, unknown>;
 		location.venues = [(location.venues as Array<unknown>)[0]];
@@ -363,13 +386,19 @@ function makeLocationIncompatible(data: Record<string, unknown>, variant: string
 	}
 }
 
-const GROUPED_FAMILY_VARIANTS = new Set(['split-groups', 'asymmetric-groups', 'framed-groups']);
+const GROUPED_FAMILY_VARIANTS = new Set([
+	'split-groups',
+	'asymmetric-groups',
+	'framed-groups',
+	'place-cards',
+]);
 
 const ITEMIZED_GIFT_VARIANTS = new Set([
 	'editorial-catalog',
 	'gift-tag',
 	'framed-card',
 	'sealed-envelope',
+	'still-life',
 ]);
 
 export function buildIncompatiblePrerequisiteEvent(
@@ -395,6 +424,7 @@ export function buildIncompatiblePrerequisiteEvent(
 					'cased-portrait',
 					'disco-stage',
 					'ceremonial-portrait',
+					'still-life',
 				].includes(entry.variant)
 			) {
 				const hero = data.hero as Record<string, unknown>;
@@ -488,7 +518,8 @@ export function getIncompatiblePrerequisiteExpectation(
 				return { expectedPath: ['family', 'variant'] };
 			return {
 				expectedPath: ['family', 'groups'],
-				expectedMessageSubstring: '>=2',
+				expectedMessageSubstring:
+					entry.variant === 'place-cards' ? 'exactly four groups' : '>=2',
 			};
 		case 'location':
 			if (entry.variant === 'split-map') {
@@ -505,7 +536,10 @@ export function getIncompatiblePrerequisiteExpectation(
 			}
 			return {
 				expectedPath: ['location', 'variant'],
-				expectedMessageSubstring: `${entry.variant} requires at least two visible venues`,
+				expectedMessageSubstring:
+					entry.variant === 'photo-moments'
+						? 'photo-moments requires exactly three visible venues'
+						: `${entry.variant} requires at least two visible venues`,
 			};
 		case 'itinerary':
 			return { expectedPath: ['itinerary', 'items'] };

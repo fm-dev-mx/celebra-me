@@ -1,0 +1,51 @@
+---
+// Still-life cover: a photographed or rendered object fills the screen and the paper it lies on
+// carries the names. `backgroundImage` is the tall picture and `backgroundImageDesktop` the wide
+// one; they change at the ratio of the gate that films them, not at a width.
+import type { ImageMetadata } from 'astro';
+import type { ImageDelivery } from '@/lib/assets/image-delivery';
+import type { ImageAsset } from '@/lib/assets/asset-registry';
+import CacheSafeImage from '@/components/common/CacheSafeImage.astro';
+import { STILL_LIFE_WIDE_QUERY } from '@/lib/invitation/gate-film';
+import { formatSpanishWeekdayDate } from '@/lib/invitation/venue-datetime';
+import StillLifeWords from './StillLifeWords.astro';
+
+interface Props {
+	name: string;
+	secondaryName?: string;
+	date: string;
+	tagline?: string;
+	backgroundImage: ImageMetadata | ImageAsset;
+	/** Resolved address of the wide picture. */
+	wideSrc: string | null;
+	highPriority?: boolean;
+}
+
+const { name, secondaryName, date, tagline, backgroundImage, wideSrc, highPriority = true } = Astro.props;
+const delivery: ImageDelivery | undefined =
+	'delivery' in backgroundImage ? backgroundImage.delivery : undefined;
+---
+
+<section
+	id="inicio"
+	class="invitation-hero still-life-hero"
+	data-variant="still-life"
+	data-screenshot="invitation-open-hero"
+	data-screenshot-section="hero"
+>
+	<picture>
+		{wideSrc && <source media={STILL_LIFE_WIDE_QUERY} srcset={wideSrc} />}
+		<CacheSafeImage
+			class="still-life-hero__picture"
+			src={backgroundImage.src}
+			delivery={delivery}
+			alt=""
+			width={1440}
+			height={2880}
+			loading="eager"
+			fetchpriority={highPriority ? 'high' : undefined}
+			decoding="async"
+		/>
+	</picture>
+	<StillLifeWords heading name={name} secondaryName={secondaryName} date={formatSpanishWeekdayDate(date)} place={tagline} />
+</section>

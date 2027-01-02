@@ -177,33 +177,36 @@ describe('buildInvitationSectionRenderDescriptors', () => {
 		expect(propsOf('dress-code').nextSectionLink?.href).not.toBe('#codigo-vestimenta');
 	});
 
-	it('keeps the cue in the location when the dress code is a card list', () => {
-		const fixture = loadFixture('tests/fixtures/content/xv-jewelry-box.json');
-		const eventEntry = {
-			id: 'event-demos/xv/demo-xv-jewelry-box',
-			data: {
-				...fixture,
-				location: {
-					...fixture.location,
-					presentationOptions: {
-						...fixture.location.presentationOptions,
-						indicationsLayout: 'list',
+	it.each(['list', 'still-life'])(
+		'keeps the cue in the location when the dress code is a %s',
+		(layout) => {
+			const fixture = loadFixture('tests/fixtures/content/xv-jewelry-box.json');
+			const eventEntry = {
+				id: 'event-demos/xv/demo-xv-jewelry-box',
+				data: {
+					...fixture,
+					location: {
+						...fixture.location,
+						presentationOptions: {
+							...fixture.location.presentationOptions,
+							indicationsLayout: layout,
+						},
 					},
 				},
-			},
-		} as Parameters<typeof prepareInvitationPageContext>[0]['eventEntry'];
+			} as Parameters<typeof prepareInvitationPageContext>[0]['eventEntry'];
 
-		const descriptors = buildInvitationSectionRenderDescriptors(
-			prepareInvitationPageContext({ eventEntry }),
-		);
-		const propsOf = (component: string) =>
-			descriptors.find((descriptor) => descriptor.component === component)?.props as {
-				nextSectionLink?: { href: string };
-			};
+			const descriptors = buildInvitationSectionRenderDescriptors(
+				prepareInvitationPageContext({ eventEntry }),
+			);
+			const propsOf = (component: string) =>
+				descriptors.find((descriptor) => descriptor.component === component)?.props as {
+					nextSectionLink?: { href: string };
+				};
 
-		expect(propsOf('location').nextSectionLink?.href).toMatch(/^#/);
-		expect(propsOf('dress-code').nextSectionLink).toBeUndefined();
-	});
+			expect(propsOf('location').nextSectionLink?.href).toMatch(/^#/);
+			expect(propsOf('dress-code').nextSectionLink).toBeUndefined();
+		},
+	);
 
 	it('omits the location next-section cue when an interlude is the next visual plane', () => {
 		const fixture = loadFixture('tests/fixtures/content/xv-jewelry-box.json');

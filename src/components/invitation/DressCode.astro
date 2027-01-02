@@ -3,10 +3,12 @@
   DressCode Component
   The only home of location.indications: its own section, placed after the location unless the
   invitation's section order puts `dressCode` elsewhere. An invitation that declares the `list`
-  indications layout gets the card list below; every other one gets DressCodeNotes.
+  indications layout gets the card list below, `still-life` prints the notes on one photograph, and
+  every other one gets DressCodeNotes.
  */
 import Icon from '@/components/common/icons/Icon.astro';
 import DressCodeNotes from '@/components/invitation/DressCodeNotes.astro';
+import DressCodeStillLife from '@/components/invitation/DressCodeStillLife.astro';
 import { sanitizeIndicationHtml } from '@/lib/invitation/indication-html';
 import type { DressCodeProps } from '@/lib/invitation/section-render-data';
 
@@ -15,9 +17,9 @@ type Props = DressCodeProps;
 const { heading, indications, layout } = Astro.props;
 ---
 
-{layout !== 'list' ? (
-	<DressCodeNotes {...Astro.props} />
-) : (
+{layout === 'still-life' && <DressCodeStillLife indications={indications} />}
+{layout !== 'list' && layout !== 'still-life' && <DressCodeNotes {...Astro.props} />}
+{layout === 'list' && (
 	<section
 		id="codigo-vestimenta"
 		class="dress-code"

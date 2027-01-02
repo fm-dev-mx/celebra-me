@@ -104,5 +104,18 @@ export const giftsSchema = z
 				message: 'legend-only gifts must not include catalog items.',
 			});
 		}
+		// One photograph with the words on it: there is no place for an account, a link or an ornament.
+		if (
+			gifts.variant === 'still-life' &&
+			(gifts.ornament ||
+				items.length === 0 ||
+				items.some((item) => item.type !== 'cash' || !item.text))
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['items'],
+				message: 'still-life gifts require only cash items with a text, and no ornament.',
+			});
+		}
 	})
 	.optional();
